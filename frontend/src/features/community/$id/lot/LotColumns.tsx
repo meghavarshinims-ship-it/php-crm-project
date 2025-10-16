@@ -3,10 +3,14 @@ import EditIcon from '@/assets/Employee/EditIcon.svg';
 import { Trash2 } from 'lucide-react';
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { deleteLot } from '@/api/lot';
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -16,12 +20,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { toast } from '@/lib/toast-utils'
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface LotRecord {
   id: number;
   lotNo: string;
-  phaseType: string | null;
-  buyerName: string;
+  homeDesign: string | null;
+  salesAgent: string;
   price: string;
   sqft: string;
   lotStatus?: string | number;
@@ -46,22 +52,31 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 
 
 
+   const [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false); 
+   
+
 
   const handleDelete = async () => {
   
     try {
+       setLoading(true)
       await deleteLot(id);
       setAddOption(id)
-      toast.success("Lot deleted successfully!");
-      
+     
+      toast.success("Lot deleted successfully!", {duration:3000});
+      setOpen(false);
     } catch (error) {
                                     
-      toast.error("Failed to delete file");
+      toast.error("Failed to delete file",{duration:3000});
+    } finally{
+      setLoading(false)
+      setOpen(false);
     }
   };
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {children ?? <button className="btn btn-red">Delete</button>}
       </AlertDialogTrigger>
@@ -69,12 +84,26 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete this Lot.
+            This action cannot be undone. It permanently deletes this lot.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+          <Button
+    variant="destructive"
+    disabled={loading}
+    onClick={handleDelete}
+    className="flex items-center gap-2"
+  >
+    {loading ? (
+      <>
+
+        Deleting...
+      </>
+    ) : (
+      "Delete"
+    )}
+  </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -103,14 +132,14 @@ export const getLotColumns = ({
       ),
     },
     {
-      accessorKey: 'phaseType',
-      header: () => <div className="w-[100px] font-semibold">Phase Type</div>,
-      cell: ({ row }) => <div>{row.original.phaseType}</div>,
+      accessorKey: 'Home Design',
+      header: () => <div className="w-[100px] font-semibold">Home Designs</div>,
+      cell: ({ row }) => <div>{row.original.homeDesign}</div>,
     },
     {
-      accessorKey: 'buyerName',
-      header: () => <div className="w-[150px] font-semibold">Buyer Name</div>,
-      cell: ({ row }) => <div>{row.original.buyerName}</div>,
+      accessorKey: 'Sales Agent',
+      header: () => <div className="w-[150px] font-semibold">Sales Agent</div>,
+      cell: ({ row }) => <div>{row.original.salesAgent}</div>,
     },
     {
       accessorKey: 'price',
@@ -154,23 +183,41 @@ export const getLotColumns = ({
       id: 'actions',
       header: () => <div className="font-semibold">Actions</div>,
       cell: ({row}) => (
-        <div className="flex items-center gap-2">
-          <button title="Edit" className="" onClick={ () =>  navigate({ to: `/${identifier}/lot/editLot?id=${row.original.id}&community_id=${communityId}` })  }>
-            <img src={EditIcon} alt="edit" className="h-5 w-5" />
-          </button>
+        <TooltipProvider>
+            <div className="flex items-center gap-2">
+              {/* Edit Button */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    className=""
+                    onClick={() =>
+                      navigate({
+                        to: `/${identifier}/lot/editLot?id=${row.original.id}&community_id=${communityId}`,
+                      })
+                    }
+                  >
+                    <img src={EditIcon} alt="edit" className="h-5 w-5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Edit</p>
+                </TooltipContent>
+              </Tooltip>
 
-             <DeleteDialog
-      id={row.original.id}
-      setAddOption={setAddOption}
-    >
+  
 
-          <button title="Delete" className="">
-            <Trash2 className="h-5 w-5 text-red-500" />
-          </button>
-          </DeleteDialog>
-        </div>
+               <DeleteDialog
+                id={row.original.id}
+                setAddOption={setAddOption}
+              >
 
+                    <button title="Delete" className="">
+                      <Trash2 className="h-5 w-5 text-red-500" />
+                    </button>
+                    </DeleteDialog>
         
+            </div>
+          </TooltipProvider> 
       ),
     },
   ];

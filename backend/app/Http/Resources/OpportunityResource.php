@@ -38,6 +38,7 @@ class OpportunityResource extends JsonResource
             "time" => $this->time,
             "meeting_location" => $this->meeting_location,
             "appointment_title" => $this->appointment_title,
+            "country_code" => $this->country_code,
 
             // New fields
             "pipline_id" => $this->pipline_id,

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect } from 'react'
-import { format } from 'date-fns'
+import { useEffect, useState } from 'react'
+import { format, isValid } from 'date-fns'
+import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
 import { CalendarDay } from './calendar-day'
 
 interface CalendarGridProps {
@@ -14,12 +15,19 @@ export function CalendarGrid({
   currentDate,
   events: calendarEvents,
 }: CalendarGridProps) {
+  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
+  const [event, setEvent] = useState<any>(null)
   const year = currentDate.getFullYear()
   const month = currentDate.getMonth()
   // Get first day of month and calculate grid
   const firstDay = new Date(year, month, 1)
   const startDate = new Date(firstDay)
-  startDate.setDate(startDate.getDate() - firstDay.getDay() + 1) // Start from Monday
+
+  // Calculate days to go back to get to Sunday
+  // getDay() returns 0 (Sun) to 6 (Sat)
+  // We want to start from Sunday, so just go back by the day of week value
+  const dayOfWeek = firstDay.getDay()
+  startDate.setDate(startDate.getDate() - dayOfWeek)
 
   const days = []
   const currentGridDate = new Date(startDate)
@@ -42,7 +50,7 @@ export function CalendarGrid({
     currentGridDate.setDate(currentGridDate.getDate() + 1)
   }
 
-  const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+  const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   useEffect(() => {
     console.log(calendarEvents)
@@ -72,9 +80,48 @@ export function CalendarGrid({
             isCurrentMonth={day.isCurrentMonth}
             events={day.events}
             isToday={day.date.toDateString() === new Date().toDateString()}
+            onEditEvent={(event) => {
+              setEvent(event)
+              setAppointmentModalOpen(true)
+            }}
           />
         ))}
       </div>
+
+      <BookAppointmentDialog
+        open={appointmentModalOpen}
+        onOpenChange={setAppointmentModalOpen}
+        data={{
+          id: event?.meta?.id,
+          calendar: event?.meta?.id,
+          calendarId: event?.meta?.calendar?.id,
+          contact: event?.meta?.contact?.id,
+          description: event?.meta?.additional_info,
+          slot: {
+            start_time: isValid(new Date(event?.meta?.start_time))
+              ? format(new Date(event?.meta?.start_time), 'hh-mm a')
+              : '',
+            end_time: isValid(new Date(event?.meta?.end_time))
+              ? format(new Date(event?.meta?.end_time), 'hh-mm a')
+              : '',
+            calendar_timezone_time: {
+              end: event?.meta?.end_time,
+              start: event?.meta?.start_time,
+            },
+          },
+          teamMember: event?.meta?.team_member?.id,
+          timezone: event?.meta?.user_timezone,
+          title: event?.meta?.appointment_title,
+          timezoneSearch: event?.meta?.user_timezone,
+          location: event?.meta?.meeting_location,
+          meetingUrl: event?.meta?.meeting_url,
+          date: isValid(new Date(event?.meta?.start_time))
+            ? format(new Date(event?.meta?.start_time), 'yyyy-MM-dd')
+            : '',
+          person_address: event?.meta?.person_address || '',
+          reminderTime: event?.meta?.reminder_before_minutes || 0,
+        }}
+      />
     </div>
   )
 }

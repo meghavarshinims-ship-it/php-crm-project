@@ -42,7 +42,7 @@ class ImportFailedNotification extends Notification
         return (new MailMessage)
             ->subject('Contacts Import Failed Records')
             ->line('Some contacts failed to import. Please check the attached CSV for details.')
-            ->action('Download Failed Contacts', url($url));
+            ->action('Download Failed Contacts', $url);
     }
 
     /**

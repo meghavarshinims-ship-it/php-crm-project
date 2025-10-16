@@ -7,6 +7,22 @@ export interface CommunityResponse {
   meta: Meta
   links: Link[]
 }
+interface City {
+  id: number
+  state_id: number
+  name: string
+}
+
+export interface salesAgent {
+  first_name: string
+  last_name: string
+}
+
+
+export interface OptionHomeDesign {
+  id: string
+  name: string
+}
 
 export interface Community {
   id: number
@@ -16,6 +32,7 @@ export interface Community {
   video_url: string | null
   home_price_range: string | null
   status_id: number | null
+  status_c: number
   price_range_id: number | null
   overview: string | null
   description: string | null
@@ -45,7 +62,7 @@ export interface Community {
   page_url: string | null
   available_specs: string | null
   logo: string | null
-  city: string | null
+  city: City | null
   country: string | null
   state: string | null
   region: string | null
@@ -57,6 +74,7 @@ export interface Community {
   otherCommunities: any[]
   modelHomes: any[]
   communityTypes: any[]
+  salesAgent: salesAgent | null
 }
 
 export interface Status {
@@ -95,6 +113,7 @@ export interface FileItem {
   id: number
   title: string
   category: string
+  category_id: number | null
   category_name: string | undefined
   sort_order: number
   is_online: string | boolean
@@ -112,4 +131,15 @@ export interface Category {
   id: number
   name: string
   image_size: string
+}
+
+export function getGalleryType(type: string) {
+  switch (type) {
+    case 'community':
+      return 'community-file-management';
+    case 'home_design':
+      return 'home-design-file-management';
+    default:
+      return 'lot-file-management';
+  }
 }

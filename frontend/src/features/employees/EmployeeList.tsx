@@ -189,7 +189,8 @@ const EmployeeListView = () => {
     //     setEmployeeData(filtered);
     // }, [searchedValue, statusFilter]);
     // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
-    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess }) as ColumnDef<Employee, any>[];
+    const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1] 
+    const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess, firstRecord }) as ColumnDef<Employee, any>[];
 
 
     const table = useReactTable({
@@ -208,7 +209,7 @@ const EmployeeListView = () => {
         <>
             <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
                 <CardContent className="p-0">
-                    <EmployeeTableToolbar onExportClick={() => setExportDialogOpen(true)} />
+                    <EmployeeTableToolbar />
                     {showNotFound ? (
                         <Card>
                             <p className="text-center text-gray-500 py-6">

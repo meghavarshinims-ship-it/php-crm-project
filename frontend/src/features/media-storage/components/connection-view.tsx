@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
 import { useConnectStorage } from '../hooks/useConnectStorage'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export function ConnectionView() {
   const { mutateAsync: connect, isPending } = useConnectStorage()
@@ -19,7 +20,7 @@ export function ConnectionView() {
   //   // Placeholder for future files-entry connection
   //   await connectFilesentry()
   // }
-
+const permission = usePermissionStore((state) => state.permissions);
   return (
     <div className='flex min-h-screen items-center justify-center bg-gray-50'>
       <Card className='mx-4 w-full max-w-md'>
@@ -34,6 +35,7 @@ export function ConnectionView() {
           </div>
 
           <div className='space-y-3'>
+             {permission.includes('media_storage.add') && 
             <Button
               onClick={handleConnectGoogleDrive}
               className='w-full'
@@ -46,6 +48,7 @@ export function ConnectionView() {
               )}
               Connect Google Drive
             </Button>
+}
 
             {/* <Button
               onClick={handleConnectFilesEntry}

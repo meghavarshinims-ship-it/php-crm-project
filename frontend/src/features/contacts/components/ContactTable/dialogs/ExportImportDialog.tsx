@@ -23,6 +23,33 @@ type Props = {
   mode: string
 }
 
+ export const handleExport = async (format: 'csv' | 'pdf') => {
+    // setLoading(true)
+    try {
+      const blob = await downloadContacts({ type: format.toUpperCase() },
+        { responseType: 'blob', });
+      const mimeType =
+        format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+
+      const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+      // setOpen(false);
+    } catch (error) {
+      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+    } finally {
+      // setLoading(false)
+    }
+  }
+
 const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -76,7 +103,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   const importContacts = async () => {
     if (!file) return
-    if (file.size > 1024) return toast.error("File size should be less than 1MB", { duration: 3000 })
+    if (file.size > 1024 * 1024) return toast.error("File size should be less than 1MB", { duration: 3000 })
     setLoading(true)
 
     const formData = new FormData()
@@ -90,9 +117,13 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)
-    } catch (error) {
-      console.log(error)
-      toast.error("Failed to import contacts. Please try again.", { duration: 3000 })
+    } catch (error: any) {
+      const resData = error.response.data;
+      if (resData && resData.message) {
+        toast.error(resData.failures_count ? `${resData.failures_count} contacts failed to import` : resData.message, { duration: 3000 })
+      } else {
+        toast.error("Failed to import contacts", { duration: 3000 })
+      }
     } finally {
       setLoading(false)
     }

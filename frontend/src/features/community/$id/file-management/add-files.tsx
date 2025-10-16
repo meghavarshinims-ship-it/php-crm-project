@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { useParams } from '@tanstack/react-router'
 import { AlertCircle, CirclePlus, Save } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { FileUpload, UploadedFile } from '@/components/ui/FileUpload'
@@ -31,6 +30,8 @@ type FileManagementFormProps = {
   editData?: FileItem | null
   onCancelEdit?: () => void
   mode: 'add' | 'edit'
+  type:string
+  formID: string
 }
 
 export function AddFileForm({
@@ -38,10 +39,10 @@ export function AddFileForm({
   onCancelEdit,
   mode,
   onSuccess,
+  type,
+  formID
 }: FileManagementFormProps) {
-  const { id } = useParams({
-    from: '/$identifier/_authenticated/community/$id/',
-  })
+ 
   const [formData, setFormData] = useState({
     id: null as number | null,
     title: '',
@@ -53,7 +54,6 @@ export function AddFileForm({
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
 
-  console.log(editData)
 
   useEffect(() => {
     if (mode === 'edit' && editData) {
@@ -63,13 +63,23 @@ export function AddFileForm({
         ...editData,
         sort_order: editData.sort_order ? String(editData.sort_order) : '',
         is_online: editData.is_online ==='1'?  true :false,
+         category: String(editData.category_id),
       })
+    }  else if (mode === 'add') {
+        setFormData({
+      id: null,
+      title: '',
+      category: '',
+      is_online: false,
+      files: [],
+      sort_order: '',
+    });
     }
   }, [mode, editData])
 
-  const { mutateAsync: addFile } = useAddFile()
+  const { mutateAsync: addFile } = useAddFile(type)
 
-  const { data: categories } = useListCategories()
+  const { data: categories } = useListCategories(type)
 
   const handleChange = <K extends keyof typeof formData>(
     key: K,
@@ -147,7 +157,7 @@ export function AddFileForm({
       }
 
       await addFile({
-        id: id,
+        id: formID,
         data: payload,
         fileId: mode === 'edit' && editData ? String(editData.id) : undefined,
       })
@@ -191,7 +201,7 @@ export function AddFileForm({
     <div className='w-full space-y-4'>
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <div className='space-y-2'>
-          <Label htmlFor='title'>
+          <Label htmlFor='title' className='gap-1'>
             Title <span className='text-destructive'>*</span>
           </Label>
           <Input
@@ -211,7 +221,7 @@ export function AddFileForm({
         </div>
 
         <div className='space-y-2'>
-          <Label htmlFor='category'>
+          <Label htmlFor='category' className='gap-1'>
             Category <span className='text-destructive'>*</span>
           </Label>
           <Select
@@ -304,7 +314,7 @@ export function AddFileForm({
           ) : (
             <CirclePlus className='h-4 w-4' />
           )}
-          {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Add File'}
+          {loading ? 'Saving...' : mode === 'edit' ? 'Update File' : 'Save File'}
         </Button>
 
         <Button variant='outline' onClick={onCancelEdit} disabled={loading}>

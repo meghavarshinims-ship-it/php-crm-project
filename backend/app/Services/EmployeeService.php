@@ -20,8 +20,17 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
+
+         $user = auth()->user();
+
         $query = Employee::with(["calendar","language",'role','country','city','state']);
 
+        if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            $employee = Employee::find($user->id);
+            if($employee){
+                $query->where('id', $employee->id);
+            }
+        }
         // Search by name or email
         if ($search = $request->get('q')) {
             
@@ -53,9 +62,7 @@ class EmployeeService
     public function listSalesAgents(Request $request)
     {
         $query = Employee::with(["calendar","language","role","country","city","state"])
-            ->whereHas('role', function ($q) {
-                $q->where('name', 'LIKE', '%Sales Agent%'); // filter by role name
-            });
+            ->where('is_sales_agent',1);
 
         // 🔍 Search by employee name
         if ($search = $request->get('q')) {
@@ -77,9 +84,7 @@ class EmployeeService
     public function listSupervisors(Request $request)
     {
         $query = Employee::with(["calendar","language","role","country","city","state"])
-            ->whereHas('role', function ($q) {
-                $q->where('name', 'LIKE', 'Supervisor'); // filter by role name
-            });
+           ->where('is_supervisor',1);
 
         // 🔍 Search by employee name
         if ($search = $request->get('q')) {

@@ -45,7 +45,7 @@ return new class extends Migration
         // Employee-type permissions (exclude 'settings' and 'employees')
         $employeePermissions = $allPermissions->whereNotIn('module', ['settings', 'employees'])->pluck('id');
 
-        foreach (['general_user', 'sales_agent', 'supervisor'] as $slug) {
+        foreach (['general_user'] as $slug) {
             $role = Role::where('slug', $slug)->first();
             if ($role) {
                 $role->permissions()->sync($employeePermissions);

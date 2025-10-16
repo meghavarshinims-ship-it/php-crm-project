@@ -8,7 +8,7 @@ use App\Http\Requests\CommunityRequest;
 use App\Http\Resources\CommunityResource;
 use App\Models\Tenant\Community;
 use Illuminate\Http\Request;
-
+use App\Models\Tenant\Media;
 class CommunityController extends Controller
 {
     /**
@@ -53,6 +53,8 @@ class CommunityController extends Controller
      */
     public function update(CommunityRequest $request, Community $community)
     {
+
+
         $community = $community->updateFromRequest($request);
 
         $community = new CommunityResource($community);
@@ -82,5 +84,17 @@ class CommunityController extends Controller
         $community = new CommunityResource($community);
 
         return apiResponse(200, "File updated successfully", $community);
+    }
+
+    public function videoDelete(Request $request)
+    {
+        $request->validate([
+            'fileId' => 'required|integer',
+        ]);
+    
+        $media = Media::findOrFail($request->fileId);
+        $media->delete();
+    
+        return apiResponse(200, "Video deleted successfully");
     }
 }

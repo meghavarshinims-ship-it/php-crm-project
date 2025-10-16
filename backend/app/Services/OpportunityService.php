@@ -23,7 +23,7 @@ class OpportunityService
         }
 
         // Eager load opportunityStage to avoid N+1 query
-        $query = Opportunity::with(['opportunityStage']);
+        $query = Opportunity::with(['opportunityStage'])->where('record_status', 1);
 
         if (!empty($filters)) {
             $query->applyFilters($filters);
@@ -52,19 +52,19 @@ class OpportunityService
         $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
 
         // Total closed revenue (all-time)
-        $totalClosedRevenue = Opportunity::whereHas('opportunityStatus', function ($q) {
+        $totalClosedRevenue = Opportunity::where('record_status',1  )->whereHas('opportunityStatus', function ($q) {
             $q->whereRaw('LOWER(status) = ?', ['won']);
         })->sum('opportunity_value');
 
         // This month closed revenue
-        $thisMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) {
+        $thisMonthRevenue = Opportunity::where('record_status',1)->whereHas('opportunityStatus', function ($q) {
             $q->whereRaw('LOWER(status) = ?', ['won']);
         })
         ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
         ->sum('opportunity_value');
 
         // Last month closed revenue
-        $lastMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) {
+        $lastMonthRevenue = Opportunity::where('record_status',1)->whereHas('opportunityStatus', function ($q) {
             $q->whereRaw('LOWER(status) = ?', ['won']);
         })
         ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
@@ -77,6 +77,7 @@ class OpportunityService
             ? (($thisMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100
             : ($thisMonthRevenue > 0 ? 100 : 0);
 
+        $percentageChange = max(min($percentageChange, 100), -100);
         $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
         return [
@@ -85,7 +86,7 @@ class OpportunityService
             'last_month_revenue'    =>   number_format($lastMonthRevenue),
             'points_change'         => round($pointsChange, 2),
             'percentage_change'     => round($percentageChange, 2),
-            'trend'                 => $trend, // increase / decrease / no change
+            'trend'                 => $trend, 
         ];
     }
 
@@ -102,26 +103,30 @@ class OpportunityService
         $lastMonthEnd   = $now->copy()->subMonth()->endOfMonth();
 
         // Exclude statuses
-        $excludedStatuses = ['abandoned', 'lost'];
+        $excludedStatuses = ['abandon', 'lost'];
 
         // Total revenue (excluding abandoned/lost)
-        $totalRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
-            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
-        })->sum('opportunity_value');
+        $totalRevenue = Opportunity::where('record_status', 1)
+            ->whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+                $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+            })
+            ->sum('opportunity_value');
 
         // This month revenue
-        $thisMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
-            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
-        })
-        ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
-        ->sum('opportunity_value');
+        $thisMonthRevenue = Opportunity::where('record_status', 1)
+            ->whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+                $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+            })
+            ->whereBetween('created_at', [$thisMonthStart, $thisMonthEnd])
+            ->sum('opportunity_value');
 
         // Last month revenue
-        $lastMonthRevenue = Opportunity::whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
-            $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
-        })
-        ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
-        ->sum('opportunity_value');
+        $lastMonthRevenue = Opportunity::where('record_status', 1)
+            ->whereHas('opportunityStatus', function ($q) use ($excludedStatuses) {
+                $q->whereNotIn(\DB::raw('LOWER(status)'), $excludedStatuses);
+            })
+            ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+            ->sum('opportunity_value');
 
         // Comparison
         $pointsChange = $thisMonthRevenue - $lastMonthRevenue;
@@ -129,6 +134,8 @@ class OpportunityService
         $percentageChange = $lastMonthRevenue > 0
             ? (($thisMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100
             : ($thisMonthRevenue > 0 ? 100 : 0);
+
+        $percentageChange = max(min($percentageChange, 100), -100);
 
         $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
@@ -169,11 +176,13 @@ class OpportunityService
             $percentageChange = (($thisMonthCount - $lastMonthCount) / $lastMonthCount) * 100;
         }
 
+        $percentageChange = max(min($percentageChange, 100), -100);
+
         return [
-            'this_month_count' => $thisMonthCount,
-            'last_month_count' => $lastMonthCount,
-            'percentage_change' => round($percentageChange, 2), // rounded to 2 decimal
-            'status' => $thisMonthCount >= $lastMonthCount ? 'increase' : 'decrease'
+            'this_month_count'   => $thisMonthCount,
+            'last_month_count'   => $lastMonthCount,
+            'percentage_change'  => round($percentageChange, 2),
+            'status'             => $thisMonthCount >= $lastMonthCount ? 'increase' : 'decrease',
         ];
     }
 
@@ -224,6 +233,8 @@ class OpportunityService
         $percentageChange = $lastMonthRate
             ? (($thisMonthRate - $lastMonthRate) / $lastMonthRate) * 100
             : ($thisMonthRate > 0 ? 100 : 0);
+        
+        $percentageChange = max(min($percentageChange, 100), -100);
 
         $trend = $pointsChange > 0 ? 'increase' : ($pointsChange < 0 ? 'decrease' : 'no change');
 
@@ -253,7 +264,7 @@ class OpportunityService
             $endDate = $request->get('end_date', Carbon::now()->toDateString());
 
             // Fetch opportunities within date range
-            $opportunities = Opportunity::whereDate('created_at', '>=', $startDate)
+            $opportunities = Opportunity::where('record_status',1)->whereDate('created_at', '>=', $startDate)
                 ->whereDate('created_at', '<=', $endDate)
                 ->whereNotNull('opportunity_value')
                 ->get();
@@ -336,7 +347,7 @@ class OpportunityService
 
     public function getPipelineRevenueStats($request)
     {
-        $query = Opportunity::with(['pipline','opportunityStage']);
+        $query = Opportunity::with(['pipline','opportunityStage'])->where('record_status',1);
 
         // Optional: filter by date range
         if ($request->filled('start_date')) {

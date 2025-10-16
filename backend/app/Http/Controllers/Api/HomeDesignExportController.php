@@ -18,7 +18,7 @@ class HomeDesignExportController extends Controller
     {
         try {
             $fileName = 'home-designs-' . now()->format('d-m-y-h_i_s');
-            $homeDesigns = HomeDesign::with(['status', 'homeDesignStory'])
+            $homeDesigns = HomeDesign::applyFilters($request->all())->with(['status', 'homeDesignStory','homeDesignSeries'])
                 ->orderBy('name', 'asc')
                 ->get();
 
@@ -30,16 +30,16 @@ class HomeDesignExportController extends Controller
             $homeDesigns = $homeDesigns->map(function ($homeDesign) {
                 return [
                     "name" => $homeDesign->name ?? '',
-                    "design_code" => $homeDesign->design_code ?? '',
-                    "product_type" => $homeDesign->product_type ?? '',
-                    "square_footage" => $homeDesign->square_footage ?? '',
-                    "bedrooms" => $homeDesign->number_of_bedrooms ?? '',
-                    "bathrooms" => $homeDesign->number_of_bathrooms ?? '',
-                    "garage_capacity" => $homeDesign->garage_capacity ?? '',
-                    "starting_price" => $homeDesign->starting_price ? '$' . number_format($homeDesign->starting_price, 2) : 'N/A',
-                    "end_price" => $homeDesign->end_price ? '$' . number_format($homeDesign->end_price, 2) : 'N/A',
+            
+                   "square_footage" => $this->formatNumber($homeDesign->square_footage),
+                    "bedrooms"       => $this->formatNumber($homeDesign->number_of_bedrooms),
+                    "bathrooms"      => $this->formatNumber($homeDesign->number_of_bathrooms),
+                    "garage_capacity"=> $this->formatNumber($homeDesign->garage_capacity), 
+                 //   "no_of_exteriors" => $homeDesign->no_of_exteriors ?? '',
+                    
                     "status" => $homeDesign->status->name ?? 'N/A',
                     "design_story" => $homeDesign->homeDesignStory->title ?? 'N/A',
+                     "design_series" => $homeDesign->homeDesignSeries->title ?? 'N/A',
                 ];
             });
 
@@ -62,4 +62,20 @@ class HomeDesignExportController extends Controller
             ], 500);
         }
     }
+
+
+   public function formatNumber($value)
+{
+    if ($value === null || $value === '') {
+        return '';
+    }
+
+    // If it's numeric and a whole number, remove decimals
+    if (is_numeric($value) && floor($value) == $value) {
+        return (int)$value;
+    }
+
+    // Otherwise, return with up to 2 decimal places (trim trailing zeros)
+    return rtrim(rtrim(number_format((float)$value, 2, '.', ''), '0'), '.');
+}
 }

@@ -17,6 +17,7 @@ import { Route as IndexImport } from './routes/index'
 import { Route as authSignUpImport } from './routes/(auth)/sign-up'
 import { Route as authSignIn2Import } from './routes/(auth)/sign-in-2'
 import { Route as authSignInImport } from './routes/(auth)/sign-in'
+import { Route as authResetPasswordImport } from './routes/(auth)/reset-password'
 import { Route as authOtpImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordImport } from './routes/(auth)/forgot-password'
 import { Route as IdentifierClerkRouteImport } from './routes/$identifier/clerk/route'
@@ -92,6 +93,7 @@ import { Route as IdentifierAuthenticatedHomeDesignsEditHomeDesignIdImport } fro
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
+import { Route as IdentifierAuthenticatedContactsEditIdImport } from './routes/$identifier/_authenticated/contacts/edit/$id'
 
 // Create Virtual Routes
 
@@ -126,6 +128,12 @@ const authSignIn2Route = authSignIn2Import.update({
 const authSignInRoute = authSignInImport.update({
   id: '/(auth)/sign-in',
   path: '/sign-in',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const authResetPasswordRoute = authResetPasswordImport.update({
+  id: '/(auth)/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -635,6 +643,13 @@ const IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedContactsEditIdRoute =
+  IdentifierAuthenticatedContactsEditIdImport.update({
+    id: '/contacts/edit/$id',
+    path: '/contacts/edit/$id',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 // Populate the FileRoutesByPath interface
 
 declare module '@tanstack/react-router' {
@@ -679,6 +694,13 @@ declare module '@tanstack/react-router' {
       path: '/otp'
       fullPath: '/otp'
       preLoaderRoute: typeof authOtpImport
+      parentRoute: typeof rootRoute
+    }
+    '/(auth)/reset-password': {
+      id: '/(auth)/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof authResetPasswordImport
       parentRoute: typeof rootRoute
     }
     '/(auth)/sign-in': {
@@ -1080,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedWhatsAppSetupIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/contacts/edit/$id': {
+      id: '/$identifier/_authenticated/contacts/edit/$id'
+      path: '/contacts/edit/$id'
+      fullPath: '/$identifier/contacts/edit/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedContactsEditIdImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/create-template/edit/$templateEditId': {
       id: '/$identifier/_authenticated/create-template/edit/$templateEditId'
       path: '/create-template/edit/$templateEditId'
@@ -1265,6 +1294,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
   IdentifierAuthenticatedWhatsAppSetupIndexRoute: typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
+  IdentifierAuthenticatedContactsEditIdRoute: typeof IdentifierAuthenticatedContactsEditIdRoute
   IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute: typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1348,6 +1378,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedViewTemplateIndexRoute,
     IdentifierAuthenticatedWhatsAppSetupIndexRoute:
       IdentifierAuthenticatedWhatsAppSetupIndexRoute,
+    IdentifierAuthenticatedContactsEditIdRoute:
+      IdentifierAuthenticatedContactsEditIdRoute,
     IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute:
       IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute,
     IdentifierAuthenticatedEmployeesAddemployeeAddRoute:
@@ -1476,6 +1508,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk': typeof IdentifierClerkAuthenticatedRouteRouteWithChildren
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
+  '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
@@ -1532,6 +1565,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
+  '/$identifier/contacts/edit/$id': typeof IdentifierAuthenticatedContactsEditIdRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1556,6 +1590,7 @@ export interface FileRoutesByTo {
   '/$identifier': typeof IdentifierAuthenticatedIndexRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/otp': typeof authOtpRoute
+  '/reset-password': typeof authResetPasswordRoute
   '/sign-in': typeof authSignInRoute
   '/sign-in-2': typeof authSignIn2Route
   '/sign-up': typeof authSignUpRoute
@@ -1610,6 +1645,7 @@ export interface FileRoutesByTo {
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
+  '/$identifier/contacts/edit/$id': typeof IdentifierAuthenticatedContactsEditIdRoute
   '/$identifier/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1637,6 +1673,7 @@ export interface FileRoutesById {
   '/$identifier/clerk': typeof IdentifierClerkRouteRouteWithChildren
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/otp': typeof authOtpRoute
+  '/(auth)/reset-password': typeof authResetPasswordRoute
   '/(auth)/sign-in': typeof authSignInRoute
   '/(auth)/sign-in-2': typeof authSignIn2Route
   '/(auth)/sign-up': typeof authSignUpRoute
@@ -1694,6 +1731,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/_authenticated/whatsApp-setup/': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
+  '/$identifier/_authenticated/contacts/edit/$id': typeof IdentifierAuthenticatedContactsEditIdRoute
   '/$identifier/_authenticated/create-template/edit/$templateEditId': typeof IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRoute
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
@@ -1721,6 +1759,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk'
     | '/forgot-password'
     | '/otp'
+    | '/reset-password'
     | '/sign-in'
     | '/sign-in-2'
     | '/sign-up'
@@ -1777,6 +1816,7 @@ export interface FileRouteTypes {
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
+    | '/$identifier/contacts/edit/$id'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
@@ -1800,6 +1840,7 @@ export interface FileRouteTypes {
     | '/$identifier'
     | '/forgot-password'
     | '/otp'
+    | '/reset-password'
     | '/sign-in'
     | '/sign-in-2'
     | '/sign-up'
@@ -1854,6 +1895,7 @@ export interface FileRouteTypes {
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
+    | '/$identifier/contacts/edit/$id'
     | '/$identifier/create-template/edit/$templateEditId'
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
@@ -1879,6 +1921,7 @@ export interface FileRouteTypes {
     | '/$identifier/clerk'
     | '/(auth)/forgot-password'
     | '/(auth)/otp'
+    | '/(auth)/reset-password'
     | '/(auth)/sign-in'
     | '/(auth)/sign-in-2'
     | '/(auth)/sign-up'
@@ -1936,6 +1979,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/view-template/'
     | '/$identifier/_authenticated/whatsApp-setup/'
+    | '/$identifier/_authenticated/contacts/edit/$id'
     | '/$identifier/_authenticated/create-template/edit/$templateEditId'
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
@@ -1961,6 +2005,7 @@ export interface RootRouteChildren {
   IdentifierRoute: typeof IdentifierRouteWithChildren
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authOtpRoute: typeof authOtpRoute
+  authResetPasswordRoute: typeof authResetPasswordRoute
   authSignInRoute: typeof authSignInRoute
   authSignIn2Route: typeof authSignIn2Route
   authSignUpRoute: typeof authSignUpRoute
@@ -1972,6 +2017,7 @@ const rootRouteChildren: RootRouteChildren = {
   IdentifierRoute: IdentifierRouteWithChildren,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authOtpRoute: authOtpRoute,
+  authResetPasswordRoute: authResetPasswordRoute,
   authSignInRoute: authSignInRoute,
   authSignIn2Route: authSignIn2Route,
   authSignUpRoute: authSignUpRoute,
@@ -1992,6 +2038,7 @@ export const routeTree = rootRoute
         "/$identifier",
         "/(auth)/forgot-password",
         "/(auth)/otp",
+        "/(auth)/reset-password",
         "/(auth)/sign-in",
         "/(auth)/sign-in-2",
         "/(auth)/sign-up",
@@ -2056,6 +2103,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/view-template/",
         "/$identifier/_authenticated/whatsApp-setup/",
+        "/$identifier/_authenticated/contacts/edit/$id",
         "/$identifier/_authenticated/create-template/edit/$templateEditId",
         "/$identifier/_authenticated/employees/Addemployee/add",
         "/$identifier/_authenticated/employees/edit/$employeeId",
@@ -2087,6 +2135,9 @@ export const routeTree = rootRoute
     },
     "/(auth)/otp": {
       "filePath": "(auth)/otp.tsx"
+    },
+    "/(auth)/reset-password": {
+      "filePath": "(auth)/reset-password.tsx"
     },
     "/(auth)/sign-in": {
       "filePath": "(auth)/sign-in.tsx"
@@ -2324,6 +2375,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/whatsApp-setup/": {
       "filePath": "$identifier/_authenticated/whatsApp-setup/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/contacts/edit/$id": {
+      "filePath": "$identifier/_authenticated/contacts/edit/$id.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/create-template/edit/$templateEditId": {

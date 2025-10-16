@@ -10,10 +10,13 @@ use OwenIt\Auditing\Models\Audit;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Integration;
 use App\Models\Tenant\MessageLog;
+use App\Models\Tenant\WhatsAppPhoneNumber;
 use App\Services\MessageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Models\Tenant\WhatsAppTemplate;
 
 class MessageLogsController extends Controller
 {
@@ -36,17 +39,41 @@ class MessageLogsController extends Controller
         if ($validated['type'] === MessageLog::TYPE_WHATSAPP) {
             // If template_id is provided, always send template (no 24h window check needed)
             if (!empty($validated['template_id'])) {
+
                 Log::info('Sending WhatsApp template message', [
                     'contact_id' => $contact->id,
                     'template_id' => $validated['template_id'],
                     'phone_no' => $validated['phone_no']
                 ]);
+
+                $template = WhatsAppTemplate::find($validated['template_id']);
+        
+                if (!$template) {
+                    return apiResponse(422, 'Template not found');
+                }
+
+                // Check if template has required media components
+                $requiredMedia = $this->checkTemplateMediaRequirements($template);
+                
+                if (!empty($requiredMedia['missing'])) {
+                    return apiResponse(422, 'Template has missing media requirements', [
+                        'missing_media' => $requiredMedia['missing'],
+                        'template_components' => $template->components
+                    ]);
+                }
+
+                // If no parameters provided, use contact name as default
+                $templateParameters = $validated['template_parameters'] ?? [];
+                
+                if (empty($templateParameters)) {
+                    $templateParameters = [$contact->first_name . ' ' . $contact->last_name ?? 'Customer'];
+                }
                 
                 $log = $messageService->sendWhatsAppTemplate(
                     $contact,
                     $validated['phone_no'],
                     $validated['template_id'],
-                    $validated['template_parameters'] ?? []
+                    $templateParameters
                 );
             } else {
                 // For custom messages, check 24-hour window
@@ -111,9 +138,49 @@ class MessageLogsController extends Controller
             $contact->updateContactUpdatedAt();
             $statusCode = 200;
             $message = "Message sent successfully";
+
+            Contact::disableAuditing();
+                $contact?->update([
+                    "last_contacted_at" => now()
+                ]);
+            Contact::enableAuditing();
         }
         
         return apiResponse($statusCode, $message, $log);
+    }
+    private function checkTemplateMediaRequirements(WhatsAppTemplate $template): array
+    {
+        $missing = [];
+        $required = [];
+        
+        if (!$template->components || !is_array($template->components)) {
+            return ['missing' => $missing, 'required' => $required];
+        }
+        
+        foreach ($template->components as $component) {
+            if ($component['type'] === 'HEADER' && isset($component['format'])) {
+                $format = $component['format'];
+                
+                if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
+                    $required[] = $format;
+                    
+                    // Check if media URL exists
+                    $hasMedia = false;
+                    
+                    if (isset($template->media_urls[$format]['url'])) {
+                        $hasMedia = true;
+                    } elseif (isset($component['example']['header_handle'][0])) {
+                        $hasMedia = true;
+                    }
+                    
+                    if (!$hasMedia) {
+                        $missing[] = $format;
+                    }
+                }
+            }
+        }
+        
+        return ['missing' => $missing, 'required' => $required];
     }
 
     public function getMessageLogs(Request $request, Contact $contact)
@@ -146,10 +213,6 @@ class MessageLogsController extends Controller
 
     public function smsWebhook(Request $request)
     {
-        $data = $request->all();
-        
-        logger("Hi from sms webhook", $data);
-        
         $toNumber = $request->input('To');   // Your Twilio number
         $fromNumber = $request->input('From'); // Customer number
         $body = $request->input('Body');
@@ -191,6 +254,12 @@ class MessageLogsController extends Controller
             'is_read'   => false,
         ]);
         MessageLog::enableAuditing();
+
+        // Contact::disableAuditing();
+        //     $contact?->update([
+        //         "last_contacted_at" => now()
+        //     ]);
+        // Contact::enableAuditing();
 
         if ($numMedia > 0) {
             for ($i = 0; $i < $numMedia; $i++) {
@@ -423,11 +492,19 @@ class MessageLogsController extends Controller
         try {
             $canSend = $this->messageService->canSendCustomTextMessage($contact);
 
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
+
+            $data = [
+                'whatsapp_from_number' => $activeWhatsAppNumber ? $activeWhatsAppNumber->display_phone_number : null,
+                'can_send_custom' => $canSend
+            ];
+
             $message = $canSend 
                 ? 'Contact can receive custom WhatsApp messages (within 24h window)'
                 : 'Contact requires template message (outside 24h window)';
 
-            return apiResponse(200, $message, $canSend);
+            return apiResponse(200, $message, $data);
 
         } catch (\Exception $e) {
             Log::error('Error checking if contact can send custom message', [

@@ -10,7 +10,7 @@ import { TableToolbarProps } from '../../types/index'
 import TagsDialog from './dialogs/TagsDialog'
 import { useEffect, useState } from 'react'
 import DeleteConfirmDialog from './dialogs/DeleteConfirmDialog'
-import ExportImportDialog from './dialogs/ExportImportDialog'
+import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
 import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
@@ -23,8 +23,23 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { usePermissionStore } from '@/stores/permissionStore'
 
+export const handleSearchContact = async (value: any) => {
+    const params = new URLSearchParams()
+    params.append("search", value)
+    try {
+        const response = await getContacts(params)
+        const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+        useContactStore.setState({ contacts: data })
+    } catch (error) {
+
+    }
+
+}
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
+    const permission = usePermissionStore((state) => state.permissions);
+    const industryType = usePermissionStore((state) => state.industryType)
     const [openTags, setOpenTags] = useState(false)
     const [openDelete, setOpenDelete] = useState(false)
     // const [ realtors, setRealtors ] = useState<{ label: string; value: number }[]>([])
@@ -37,7 +52,9 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const tag = useContactStore((state) => state.tag)
+    const setSearchedValue = useContactStore((state) => state.setSearchedValue)
     const [searchInput, setSearchInput] = useState('')
+    const [lastCreatedTag, setLastCreatedTag] = useState<string>('')
 
     const handleAddContact = () => {
         navigate({ to: `/${identifier}/contacts/addContact` })
@@ -74,8 +91,12 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }
 
     const handleImportExport = (mode: string) => {
-        setOpenImportExport(true)
-        setMode(mode)
+        if (mode === 'export') {
+            handleExport('csv')
+        } else {
+            setOpenImportExport(true)
+            setMode(mode)
+        }
     }
     const clearAllFiltersObj = {
         clearAllFilters,
@@ -108,19 +129,27 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         })
     }
 
-    const handleSearchContact = async (value: any) => {
-        const params = new URLSearchParams()
-        params.append("first_name", value)
-        params.append("last_name", value)
-        try {
-            const response = await getContacts(params)
-            const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-            useContactStore.setState({ contacts: data })
-        } catch (error) {
+    // const handleSearchContact = async (value: any) => {
+    //     const params = new URLSearchParams()
+    //     params.append("search", value)
+    //     try {
+    //         const response = await getContacts(params)
+    //         const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+    //         useContactStore.setState({ contacts: data })
+    //     } catch (error) {
 
-        }
+    //     }
 
-    }
+    // }
+
+    useEffect(() => {
+        const delayDebounce = setTimeout(() => {
+            setSearchedValue(searchInput);
+        }, 500);
+
+        return () => clearTimeout(delayDebounce);
+    }, [searchInput]);
+
     useEffect(() => {
         const fetchDropdownData = async () => {
             // const realtors = await getRealtors()
@@ -144,19 +173,21 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     }, [])
 
     useEffect(() => {
+        if (!tag?.name || tag.name === lastCreatedTag) return
         const createTagReq = async (tag: { name: string }) => {
             try {
                 if (tag.name !== '') {
                     const response = await createTag(tag.name)
                     setTags([...tags, { id: response.id, name: response.name }])
                     toast.success('Tag created successfully!', { duration: 3000 })
+                    setLastCreatedTag(tag.name)
                 }
             } catch (error) {
                 toast.error('Failed to add tag.', { duration: 3000 })
             }
         }
         createTagReq(tag)
-    }, [tag])
+    }, [tag, lastCreatedTag])
 
     useEffect(() => {
         setSearchInput('')
@@ -174,9 +205,10 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                         placeholder="Search"
                         value={searchInput}
                         onChange={e => setSearchInput(e.target.value)}
-                        onKeyDown={e => {
-                            if (e.key === "Enter") handleSearchContact(searchInput)
-                        }}
+                        // onKeyUp={() => handleSearchContact(searchInput)}
+                        // onKeyDown={e => {
+                        //     if (e.key === "Enter") handleSearchContact(searchInput)
+                        // }}
                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
                     />
                 </div>
@@ -186,7 +218,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                 <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 
                     {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                    <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />
+                    {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />}
                     <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                     {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                     {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
@@ -223,16 +255,18 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     <TooltipProvider>
                         <div className="flex gap-2">
                             {/* Add Contact */}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Add Contact</p>
-                                </TooltipContent>
-                            </Tooltip>
+                            {permission.includes('contacts.add') &&
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Add Contact</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            }
 
                             {/* Add Tags */}
                             <Tooltip>
@@ -271,26 +305,28 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                             </Tooltip>
 
                             {/* Delete Contact */}
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleDeleteContact} disabled={!selectedRows}>
-                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M1.22223 3.79412H12.7778M5.55556 11.4412V6.85294M8.44445 11.4412V6.85294M9.8889 14.5H4.11112C3.31337 14.5 2.66667 13.8153 2.66667 12.9706V4.55882C2.66667 4.13649 2.99002 3.79412 3.3889 3.79412H10.6111C11.01 3.79412 11.3333 4.13649 11.3333 4.55882V12.9706C11.3333 13.8153 10.6866 14.5 9.8889 14.5ZM5.55556 3.79412H8.44445C8.84332 3.79412 9.16667 3.45175 9.16667 3.02941V2.26471C9.16667 1.84237 8.84332 1.5 8.44445 1.5H5.55556C5.15669 1.5 4.83334 1.84237 4.83334 2.26471V3.02941C4.83334 3.45175 5.15669 3.79412 5.55556 3.79412Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
+                            {permission.includes('contacts.delete') &&
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={handleDeleteContact} disabled={!selectedRows}>
+                                            <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M1.22223 3.79412H12.7778M5.55556 11.4412V6.85294M8.44445 11.4412V6.85294M9.8889 14.5H4.11112C3.31337 14.5 2.66667 13.8153 2.66667 12.9706V4.55882C2.66667 4.13649 2.99002 3.79412 3.3889 3.79412H10.6111C11.01 3.79412 11.3333 4.13649 11.3333 4.55882V12.9706C11.3333 13.8153 10.6866 14.5 9.8889 14.5ZM5.55556 3.79412H8.44445C8.84332 3.79412 9.16667 3.45175 9.16667 3.02941V2.26471C9.16667 1.84237 8.84332 1.5 8.44445 1.5H5.55556C5.15669 1.5 4.83334 1.84237 4.83334 2.26471V3.02941C4.83334 3.45175 5.15669 3.79412 5.55556 3.79412Z" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                            </svg>
 
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Delete Contact</p>
-                                </TooltipContent>
-                            </Tooltip>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Delete Contact</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            }
 
                             {/* Import */}
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("import")}>
-                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
                                         </svg>
                                     </Button>
                                 </TooltipTrigger>
@@ -303,10 +339,10 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                     <Button variant="secondary" size="icon" className='hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300' onClick={() => handleImportExport("export")}>
-                                        <svg width="14" height="15" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
 
+                                        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
+                                        </svg>
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>

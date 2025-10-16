@@ -61,12 +61,15 @@ export function AppointmentBooking() {
     console.log('Scheduling appointment:', bookingData)
 
     function combineDateAndTime(date: Date, time: string): string {
-      // Parse the time string into a Date object (today's date doesn't matter)
-      console.log('Parsed time:', time)
-      const parsedTime = parse(time, 'hh:mm a', new Date())
-      console.log('Parsed time:', parsedTime)
+      // Extract only the time portion (e.g., "05:32 AM" from "2025-10-13 05:32 AM")
+      const timePart = time.split(' ').slice(-2).join(' ') // -> "05:32 AM"
 
-      // Merge the hours and minutes into the date
+      const parsedTime = parse(timePart, 'hh:mm a', new Date())
+      if (isNaN(parsedTime.getTime())) {
+        console.error('Invalid time string:', time)
+        throw new Error('Invalid time value')
+      }
+
       const combined = set(date, {
         hours: parsedTime.getHours(),
         minutes: parsedTime.getMinutes(),
@@ -96,6 +99,7 @@ export function AppointmentBooking() {
       ),
       end_time: combineDateAndTime(formData.start_time, endTime as string),
       additional_info: bookingData.additionalInfo,
+      appointment_source: 'Calendar',
     })
       .then(() => {
         toast.success('Appointment scheduled successfully!', { duration: 3000 })

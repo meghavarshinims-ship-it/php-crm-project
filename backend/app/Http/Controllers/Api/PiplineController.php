@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PiplineRequest;
 use App\Http\Resources\PiplineResource;
 use App\Models\Tenant\Pipline;
+use App\Models\Tenant\Opportunity;
 use Illuminate\Http\Request;
 
 class PiplineController extends Controller
@@ -64,6 +65,7 @@ class PiplineController extends Controller
      */
     public function destroy(Pipline $pipline)
     {
+        Opportunity::where('pipline_id', $pipline->id)->delete();
         $pipline->delete();
 
         return apiResponse(200, "Pipline deleted successfully");

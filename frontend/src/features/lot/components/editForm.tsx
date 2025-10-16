@@ -1,783 +1,696 @@
-import React,{ useState, useEffect,useRef } from 'react';
-import { useForm, Controller, SubmitHandler, useWatch  } from 'react-hook-form';
-import { Form, FormItem, FormLabel, FormControl } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@/components/ui/select';
-import { Checkbox } from "@/components/ui/checkbox";
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { FormDatePicker } from './FormDatePicker';
+import React, { useState, useEffect, useRef } from 'react'
+import { useForm, Controller } from 'react-hook-form'
+import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
+import {
+  getHomeDesign,
+  getHomeDesignStories,
+  getLotStatus,
+  getLotInfo,
+  updateLot,
+  getSalesAgent,
+} from '@/api/lot'
 import { toast } from '@/lib/toast-utils'
-import { useNavigate, useParams,useSearch} from "@tanstack/react-router";
-import { formatFloatValue } from '@/utils/numberFormat';
+import { formatFloatValue } from '@/utils/numberFormat'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Form, FormItem, FormLabel, FormControl } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import { FormDatePicker } from './FormDatePicker'
+import { z } from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Separator } from '@/components/ui/separator'
+import { AlertCircle } from 'lucide-react'
+
+import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardContent } from '@/components/ui/card'
 
 
-import { getHomeDesign,getHomeDesignStories, getLotStatus,getLotInfo, updateLot,getContacts,getSalesAgent, getSupervisor } from '@/api/lot';
+const FormSkeleton = () => {
+  return (
+    <Card className='w-full rounded-xl bg-white shadow-sm'>
+      <CardContent className='space-y-6 p-6'>
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div>
+          <Skeleton className='mb-2 h-6 w-48' />
+          <Skeleton className='h-10 w-full rounded-md' />
+        </div>
+
+        <div className='mt-4 flex justify-end'>
+          <Skeleton className='h-10 w-24 rounded-md' />
+          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 
 interface HomeDesign {
-  id: number;
-  name: string;
-  number_of_bedrooms: number | null;
-  number_of_bathrooms: number | null;
-  garage_capacity: number | null;
-  home_design_story_id: number | null;
-  square_footage: number | null;
+  id: number
+  name: string
+  number_of_bedrooms: number | null
+  number_of_bathrooms: number | null
+  garage_capacity: number | null
+  home_design_story_id: number | null
+  square_footage: number | null
 }
 
-interface IFormInput {
-  lot_number: string;
-  community_name: string;
-  home_design_id: string;
-  phase: string;
-  lot_status_id:string;
-
-  buyer_id: string;
-  sales_agent_id: string;
-  contract_date: Date | null;
-  closing_date: Date | null;
-  address: string;
-  lot_size: string;
-  ct_st_city: string;
-  lot_facing: string | null;
-
-  bedrooms:string;
-  bathrooms:string,
-  garage_capacity:string;
-  home_design_story_id :string | null;
-
-  base_price: string;
-  lot_premium_price: string;
-  total_price: string;
-  reservation_fee: string;
-  hoa_fees: string;
-
-  construction_meeting_scheduled:Date | null;
-  construction_meeting_held:Date | null;
-  redesign_start_date:Date | null;
-  redesign_finish_date:Date | null;
-  projected_packet_prep_date:Date | null;
-  packet_prep_completed_date:Date | null;
 
 
-  permit_number:string;
-  permit_issued_date: Date | null;
-  construction_start_date: Date | null;
-  supervisor_id: string;
+const schema = z.object({
+  lot_number: z.string().optional(),
+  community_id: z.number().optional(),
+  community_name: z.string().optional(),
+  home_design_id: z.string().optional(),
+  lot_status_id: z.string().optional(),
+  address: z.string().optional(),
+  lot_size: z
+    .string()
+    .regex(/^\d{1,5}(\.\d{1,2})?$/, 'Square footage must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
 
-  dig:string;
-  footing:string;
-  foundation:string;
-  roofing:string;
-  four_way:string;
-  city_final:string;
-  finishing:string;
-  
-  community_id:string;
-    is_qmi: number;
+  lot_facing: z.string().nullable().optional(),
 
-}
+  ct_st_city: z.string().optional(),
+
+  bedrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bedrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  bathrooms: z
+    .string()
+    .regex(/^\d{1,2}(\.5)?$/, 'Bathrooms must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+
+  garage_capacity: z
+    .string()
+    .regex(/^\d{1,2}$/, 'Garage capacity must be a valid number')
+    .or(z.literal('')) // allow empty string
+    .optional(),
+  home_design_story_id: z.string().nullable().optional(),
+  base_price: z
+    .string()
+    .trim()
+    .optional()
+    .refine((val) => !val || /^[0-9]*\.?[0-9]+$/.test(val), {
+      message: 'Base price must be a valid number',
+    }),
+  sales_agent_id: z.string().optional(),
+  contract_date: z.any().optional(),
+  closing_date: z.any().optional(),
+  is_qmi: z.coerce.number().optional(),
+  visiting_hours: z.string().optional(),
+  marketing_description: z.string().optional(),
+  virtual_tour_url: z
+  .string()
+  .optional()
+  .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
+  video_url: z
+    .string()
+    .optional()
+    .refine((val) => !val || val.trim().length === 0 || /^https?:\/\/.+$/.test(val), 'Enter a valid URL'),
+    is_model_home: z.coerce.number().optional(),
+  }).refine((data) => {
+    if (data.contract_date && data.closing_date) {
+      return new Date(data.closing_date) >= new Date(data.contract_date);
+    }
+    return true; // skip check if one of the dates is missing
+  }, {
+    message: "Closing date must be after contract date",
+    path: ["closing_date"], // attach error to closing_date field
+  });
+
+ type FormValues = z.infer<typeof schema>
 
 interface Option {
-  label: string;
-  value: string;
+  label: string
+  value: string
 }
 
 const lotFacingOptions = [
   { label: 'North', value: 'north' },
   { label: 'South', value: 'south' },
-   { label: 'East', value: 'east' },
-    { label: 'West', value: 'west' },
-];
+  { label: 'East', value: 'east' },
+  { label: 'West', value: 'west' },
+]
 
+const EditForm: React.FC = () => {
+  const navigate = useNavigate()
+  const { identifier } = useParams({ strict: false })
+  const { id, community_id }: any = useSearch({
+    from: '/$identifier/_authenticated/lot/editLot',
+  })
 
- const EditForm: React.FC = () => {
-
-  const navigate = useNavigate();
-  const { identifier } = useParams({ strict: false });
-  const { id,community_id }: any = useSearch({ from: '/$identifier/_authenticated/lot/editLot' })
-  
-  const form = useForm<IFormInput>({
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
-      lot_number: '',      
-      community_id:community_id,
+      lot_number: '',
+      community_id: community_id,
       community_name: '',
       home_design_id: '',
-      phase: '',
-      lot_status_id:'',
+
+      lot_status_id: '',
       address: '',
       lot_size: '',
       lot_facing: null,
       ct_st_city: '',
-      bedrooms:'',
-      bathrooms:'',
-      garage_capacity:'',
-        home_design_story_id :null,
+      bedrooms: '',
+      bathrooms: '',
+      garage_capacity: '',
+      home_design_story_id: null,
       base_price: '',
-      lot_premium_price: '',
-      total_price: '',
-      reservation_fee: '',
-      hoa_fees: '',
-      buyer_id: '',
       sales_agent_id: '',
-      contract_date: null, 
+      contract_date: null,
       closing_date: null,
-      construction_meeting_scheduled:null,
-      construction_meeting_held:null,
-      redesign_start_date:null,
-      redesign_finish_date:null,
-      projected_packet_prep_date:null,
-      packet_prep_completed_date:null,
-      permit_number:'',
-      permit_issued_date:null,
-      construction_start_date:null,
-      supervisor_id:'',
-      dig:'',
-      footing:'',
-      foundation:'',
-      roofing:'',
-      four_way:'',
-      city_final:'',
-      finishing:'',  
-      is_qmi:0,
+      is_qmi: 0,
+
+      visiting_hours: '',
+      marketing_description: '',
+      virtual_tour_url: '',
+      video_url: '',
+      is_model_home: 0,
     },
-  });
+  })
 
 
 
-  const [homeDesignOptions, setHomeDesignOptions] = useState<Option[]>([]);
-  const [homeDesignOptionsStories, setHomeDesignOptionsStories] = useState<Option[]>([]);
-  const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([]);
-  const [lotID, setLotID] = useState<string>(id);
-  const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([]);
-   const [buyers, setBuyers] = useState<Option[]>([]);
-   const [searchBuyer, setBuyerSearch] = useState('')
-   const [agents, setAgents] = useState<Option[]>([]);
-   const [searchAgent, setAgentSearch] = useState('')
-
-   const [supervisor, setSupervisor] = useState<Option[]>([]);
-   const [searchSupervisor, setSupervisorSearch] = useState('')
-
+  const [homeDesignOptions, setHomeDesignOptions] = useState<Option[]>([])
+  const [homeDesignOptionsStories, setHomeDesignOptionsStories] = useState<
+    Option[]
+  >([])
+  const [lotStatusOptions, setLotStatusOptions] = useState<Option[]>([])
  
-  
-const toApiDate = (date?: Date | string | null) => {
-  if (!date) return null;
-  const d = typeof date === "string" ? new Date(date) : date;
-  if (isNaN(d.getTime())) return null;
+  const [homeDesigns, setHomeDesigns] = useState<HomeDesign[]>([])
+  const [loadingStatic, setLoadingStatic] = useState(true)
+  const [agents, setAgents] = useState<Option[]>([])
+  const [searchAgent, setAgentSearch] = useState('')
+   const [searchAgentChanged, setSearchAgentChanged] = useState(false)
 
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`; // ✅ YYYY-MM-DD format
-};
-
-const normalizeNumber = (value: string | number | undefined): number =>
-  value === '' || value === undefined ? 0 : Number(value);
+   const userInteractedRef = useRef(false);
 
 
-  const onSubmit: SubmitHandler<IFormInput> = async (data) => {
+  const toApiDate = (date?: Date | string | null) => {
+    if (!date) return null
+    const d = typeof date === 'string' ? new Date(date) : date
+    if (isNaN(d.getTime())) return null
 
-     
-      const payload = {
-    ...data,
-     home_design_story_id : data.home_design_story_id  ? parseInt(data.home_design_story_id as unknown as string, 10) : null,
-     buyer_id : data.buyer_id  ? parseInt(data.buyer_id as unknown as string, 10) : null,
-    sales_agent_id : data.buyer_id  ? parseInt(data.sales_agent_id as unknown as string, 10) : null,
-    
-
-    is_qmi : data.is_qmi ===1 ? 1: 0,
-    lot_facing: data.lot_facing ==='' ? null : data.lot_facing,
-    home_design_id: data.home_design_id ==='' ? null : data.home_design_id,
-    
-    
-    bedrooms: normalizeNumber(data.bedrooms),
-    bathrooms: normalizeNumber(data.bathrooms),
-    garage_capacity: normalizeNumber(data.garage_capacity),
-    base_price: normalizeNumber(data.base_price),
-    lot_premium_price: normalizeNumber(data.lot_premium_price),
-    total_price: normalizeNumber(data.total_price),
-    reservation_fee: normalizeNumber(data.reservation_fee),
-    hoa_fees: normalizeNumber(data.hoa_fees),
-    lot_size: normalizeNumber(data.lot_size),
-
-  
-    contract_date: toApiDate(data.contract_date),
-    closing_date: toApiDate(data.closing_date),
-      pre_construction_schedule: {
-          construction_meeting_scheduled: toApiDate(data.construction_meeting_scheduled),
-          construction_meeting_held: toApiDate(data.construction_meeting_held),
-          redesign_start_date: toApiDate(data.redesign_start_date),
-          redesign_finish_date: toApiDate(data.redesign_finish_date),
-          projected_packet_prep_date: toApiDate(data.projected_packet_prep_date),
-          packet_prep_completed_date: toApiDate(data.packet_prep_completed_date),
-      },
-        construction_tracking: {
-            construction_status: 'planned',
-            supervisor_id:data.supervisor_id  ? parseInt(data.supervisor_id as unknown as string, 10) : null,
-            permit_number: data.permit_number,
-            permit_issued_date:toApiDate(data.permit_issued_date),
-            start_date: toApiDate(data.construction_start_date),
-            dig_date: toApiDate(data.dig),
-            footing_date: toApiDate(data.footing),
-            foundation_date:toApiDate(data.foundation),
-            roofing_date: toApiDate(data.roofing),
-            four_way_date: toApiDate(data.four_way),
-            city_final_date: toApiDate(data.city_final),
-            finishing_date: toApiDate(data.finishing),
-    },
-   
-  };
-     
-  try {
-    await updateLot(lotID, payload);
-     toast.success("Lot updated successfully!", { duration: 3000 });
-     navigate({ to: `/${identifier}/community/${community_id}?tab=lot` });
-   
-  } catch (error) {
-    handleApiError(error, "Failed to update lot");
+    const year = d.getFullYear()
+    const month = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}` // ✅ YYYY-MM-DD format
   }
 
+  const normalizeNumber = (value: string | number | undefined): number =>
+    value === '' || value === undefined ? 0 : Number(value)
 
-  };
+  const onSubmit = async (data:any) => {
+    const payload = {
+      ...data,
+      home_design_story_id: data.home_design_story_id
+        ? parseInt(data.home_design_story_id as unknown as string, 10)
+        : null,
+      sales_agent_id: data.sales_agent_id
+        ? parseInt(data.sales_agent_id as unknown as string, 10)
+        : null,
+      is_qmi: data.is_qmi === 1 ? 1 : 0,
+      is_model_home: data.is_model_home === 1 ? 1 : 0,
+      lot_facing: data.lot_facing === '' ? null : data.lot_facing,
+      home_design_id: data.home_design_id === '' ? null : data.home_design_id,
+      bedrooms: normalizeNumber(data.bedrooms),
+      lot_size: normalizeNumber(data.lot_size),
+      bathrooms: normalizeNumber(data.bathrooms),
+      garage_capacity: normalizeNumber(data.garage_capacity),
+      base_price: normalizeNumber(data.base_price),
+      contract_date: toApiDate(data.contract_date),
+      closing_date: toApiDate(data.closing_date),
+    }
 
-   const handleApiError = (error: unknown, message: string) => {
-      if (error instanceof Error) {
-        toast.error(`${message}: ${error.message}`, { duration: 3000 });
-      } else {
-        toast.error(`${message}: Unknown error`, { duration: 3000 });
-      }
-    };
-
-     const fetchHomeDesign = async () => {
-        try {
-        const data = await getHomeDesign();
-       const formattedOptions = [
-      { label: "Choose Home Design", value: null }, 
-      ...data.map((item: any) => ({
-        label: item.name,
-        value: String(item.id),
-      })),
-    ];
-      setHomeDesigns(data)
-      setHomeDesignOptions(formattedOptions);
+    try {
+      await updateLot(id, payload)
+      toast.success('Lot information updated successfully!', { duration: 3000 })
+      navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
+    } catch (err:any) {
       
-        } catch (error) {
-          handleApiError(error, "Failed to fetch matrix");
-        }
-      };
+       const errorData = err?.response?.data
+                if (errorData?.message) {
+                  toast.error(errorData.message, { duration: 3000 })
+                } else {
+                  toast.error('Something went wrong', { duration: 3000 })
+                }
 
+    }
+  }
 
-        const fetchHomeDesignStories = async () => {
-        try {
-        const data = await getHomeDesignStories();
-       
-        const formattedOptions = [
-      { label: "Choose Stories", value: null }, 
-      ...data.map((item: any) => ({
-        label: item.title,
-        value: String(item.id),
-      })),
-    ];
+  const handleApiError = (error: unknown, message: string) => {
+    if (error instanceof Error) {
+      toast.error(`${message}: ${error.message}`, { duration: 3000 })
+    } else {
+      toast.error(`${message}: Unknown error`, { duration: 3000 })
+    }
+  }
 
-      setHomeDesignOptionsStories(formattedOptions);
+useEffect(() => {
+ 
+  const fetchAll = async () => {
+    try {
+    
+      // Fetch dropdowns in parallel
+      const [homeDesignData, homeDesignStoriesData, lotStatusData, agentsData] =
+        await Promise.all([
+          getHomeDesign(),
+          getHomeDesignStories(),
+          getLotStatus(),
+          getSalesAgent(''),
+         
+        ])
+
+      // Format and set Home Designs
+      const formattedHomeDesigns = [
+        { label: 'Choose Home Design', value: null },
+        ...homeDesignData.map((item: any) => ({
+          label: item.name,
+          value: String(item.id),
+        })),
+      ]
+      setHomeDesigns(homeDesignData)
+      setHomeDesignOptions(formattedHomeDesigns)
+
+      // Format and set Home Design Stories
+      const formattedStories = [
+        { label: 'Choose Stories', value: null },
+        ...homeDesignStoriesData.map((item: any) => ({
+          label: item.title,
+          value: String(item.id),
+        })),
+      ]
+      setHomeDesignOptionsStories(formattedStories)
+
+      // Format and set Lot Status
+      const formattedLotStatus = [
+        { label: 'Choose Status', value: null },
+        ...lotStatusData.map((item: any) => ({
+          label: item.name,
+          value: String(item.id),
+        })),
+      ]
+      setLotStatusOptions(formattedLotStatus)
+
+        setAgents([
+        { label: 'Choose Sales Agent', value: null },
+        ...agentsData.map((item: any) => ({
+          label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+          value: String(item.id),
+        })),
+      ])
+
       
-        } catch (error) {
-          handleApiError(error, "Failed to fetch matrix");
-        }
-      };
+       await loadLotData()
 
-          const fetchLotStatus = async () => {
-        try {
-        const data = await getLotStatus();
-        
-            const formattedOptions = [
-            { label: "Choose Status", value: null }, 
-            ...data.map((item: any) => ({
-              label: item.name,
-              value: String(item.id),
-            })),
-          ];
+  
+    //  setLoadingStatic(false)
+    } catch (error) {
+      handleApiError(error, 'Failed to fetch lot data')
+    }
+  }
 
-          setLotStatusOptions(formattedOptions);
+  fetchAll()
+}, [id])
+
+
+ const loadLotData = async () => {
+   
+    try {
+
+     const lotInfoData = await getLotInfo(id)
+
+      // Set Lot Info values in the form
+      form.setValue('lot_number', lotInfoData.lot_number || '')
+      form.setValue('community_name', lotInfoData.community?.name || '')
+      form.setValue('home_design_id', lotInfoData.home_design_id || '')
+      form.setValue('lot_status_id', lotInfoData.lot_status_id || '')
+      form.setValue('sales_agent_id', lotInfoData.sales_agent_id || '')
       
-        } catch (error) {
-          handleApiError(error, "Failed to fetch Lot status");
+      form.setValue('address', lotInfoData.address || '')
+
+      form.setValue('lot_size', lotInfoData.lot_size == 0 ? "" : formatFloatValue(lotInfoData.lot_size) || '')
+    
+
+       const bedrooms = parseFloat(lotInfoData.bedrooms as any) || 0;
+        if (bedrooms > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('bedrooms', formatFloatValue(bedrooms));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('bedrooms', formatFloatValue(lotInfoData.home_design.number_of_bedrooms));
+          } else {
+            form.setValue('bedrooms', ''); // fallback
+          }
         }
-      };
 
+      const bathrooms = parseFloat(lotInfoData.bathrooms as any) || 0;
+        if (bathrooms > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('bathrooms', formatFloatValue(bathrooms));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('bathrooms', formatFloatValue(lotInfoData.home_design.number_of_bathrooms));
+          } else {
+            form.setValue('bathrooms', ''); // fallback
+          }
+        }
 
-
-       const fetchLotInfo = async () => {
-        try {
-        const data = await getLotInfo(lotID);
-       
-      form.setValue('lot_number', data.lot_number || '');
-      form.setValue('community_name', data.community?.name || '');
-      form.setValue('home_design_id', data.home_design_id || '');
-      form.setValue('lot_status_id', data.lot_status_id || '');
-      form.setValue('phase', data.phase || '');
-      form.setValue('buyer_id', data.buyer_id || '');
-      form.setValue('sales_agent_id', data.sales_agent_id || '');
-      form.setValue('lot_size', formatFloatValue(data.lot_size) || '');
-      form.setValue('address', data.address || '');
-      form.setValue('bedrooms', formatFloatValue(data.bedrooms) || '');
-      form.setValue('bathrooms', formatFloatValue(data.bathrooms) || '');
-      form.setValue('garage_capacity', formatFloatValue(data.garage_capacity) || '');
-      form.setValue('home_design_story_id', data.home_design_story_id  || '');
-      form.setValue('contract_date', data.contract_date || '');
-      form.setValue('closing_date', data.closing_date || '');
-      form.setValue('base_price', formatFloatValue(data.base_price) || '');
-      form.setValue('lot_premium_price', formatFloatValue(data.lot_premium_price) || '');
-      form.setValue('total_price', formatFloatValue(data.total_price) || '');
-      form.setValue('reservation_fee', formatFloatValue(data.reservation_fee) || '');
-      form.setValue('hoa_fees', formatFloatValue(data.hoa_fees) || '');
-     
-
-      form.setValue('permit_number', data.construction_tracking?.permit_number || '');
-      form.setValue('permit_issued_date', data.construction_tracking?.permit_issued_date || '');
-      form.setValue('construction_start_date', data.construction_tracking?.start_date || '');
-      form.setValue('dig', data.construction_tracking?.dig_date || '');
-      form.setValue('footing', data.construction_tracking?.footing_date || '');
-      form.setValue('foundation', data.construction_tracking?.foundation_date || '');
-      form.setValue('roofing', data.construction_tracking?.roofing_date || '');
-      form.setValue('four_way', data.construction_tracking?.four_way_date || '');
-      form.setValue('city_final', data.construction_tracking?.city_final_date || '');
-      form.setValue('finishing', data.construction_tracking?.finishing_date || '');
-      form.setValue('supervisor_id', data.construction_tracking?.supervisor_id || '');
+          const garageCapacity = parseFloat(lotInfoData.garage_capacity as any) || 0;
+        if (garageCapacity > 0) {
+          // Allow 0.1, 1, 2.5, etc.
+          form.setValue('garage_capacity', formatFloatValue(garageCapacity));
+        } else {
+          // bathrooms is exactly zero
+          if (lotInfoData.home_design) {
+            form.setValue('garage_capacity', formatFloatValue(lotInfoData.home_design.garage_capacity));
+          } else {
+            form.setValue('garage_capacity', ''); // fallback
+          }
+        }
 
     
-      form.setValue('construction_meeting_scheduled', data.pre_construction_schedule?.construction_meeting_scheduled || '');
-      form.setValue('construction_meeting_held', data.pre_construction_schedule?.construction_meeting_held || '');
-      form.setValue('redesign_start_date', data.pre_construction_schedule?.redesign_start_date || '');
-      form.setValue('redesign_finish_date', data.pre_construction_schedule?.redesign_finish_date || '');
-      form.setValue('projected_packet_prep_date', data.pre_construction_schedule?.projected_packet_prep_date || '');
-      form.setValue('packet_prep_completed_date', data.pre_construction_schedule?.packet_prep_completed_date || '');                                   
-      form.setValue('packet_prep_completed_date', data.pre_construction_schedule?.packet_prep_completed_date || '');
-      form.setValue('lot_facing', data.lot_facing || '');
-       form.setValue('is_qmi', data.is_qmi || '');
 
+
+      form.setValue(
+        'home_design_story_id',
+        lotInfoData.home_design_story_id || ''
+      )
+      form.setValue('contract_date', lotInfoData.contract_date || '')
+      form.setValue('closing_date', lotInfoData.closing_date || '')
+      form.setValue('base_price', lotInfoData.base_price == 0 ? "": formatFloatValue(lotInfoData.base_price))
+      form.setValue('lot_facing', lotInfoData.lot_facing || '')
+      form.setValue('is_qmi', lotInfoData.is_qmi || 0)
+      form.setValue('visiting_hours', lotInfoData.visiting_hours || '')
+      form.setValue(
+        'marketing_description',
+        lotInfoData.marketing_description || ''
+      )
+      form.setValue('virtual_tour_url', lotInfoData.virtual_tour_url || '')
+      form.setValue('video_url', lotInfoData.video_url || '')
+      form.setValue('is_model_home', lotInfoData.is_model_home || 0)
       form.setValue(
         'ct_st_city',
         [
-          data.community?.city?.name,
-          data.community?.state?.name,
-          data.community?.zip_code
+          lotInfoData.community?.city?.name,
+          lotInfoData.community?.state?.name,
+          lotInfoData.community?.zip_code,
         ]
-          .filter(Boolean) 
-          .join(', ')    
-      );
- 
-        } catch (error) {
-          handleApiError(error, "Failed to fetch Lot Info");
-        }
-      };
+          .filter(Boolean)
+          .join(', ')
+      )
 
-        const fetchContacts = async () => {
-        try {
-        const data = await getContacts(searchBuyer);
-            const formattedOptions = [
-            { label: "Choose Buyer", value: null }, 
-            ...data.map((item: any) => ({
-              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-              value: String(item.id),
-            })),
-          ];
-         setBuyers(formattedOptions)
-   
-        } catch (error) {
-          handleApiError(error, "Failed to fetch contacts");
-        }
-      };
+      } catch (error) {
+            toast.error('Failed to load community data.', { duration: 3000 })
+          } finally {
+         
+            setLoadingStatic(false)
+     }
 
-        useEffect(() => {
-         fetchContacts()
-      },[searchBuyer])
-
-     const fetchAgents = async () => {
-        try {
-        const data = await getSalesAgent(searchAgent);
-            const formattedOptions = [
-            { label: "Choose Sales Agent", value: null }, 
-            ...data.map((item: any) => ({
-              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-              value: String(item.id),
-            })),
-          ];
-         setAgents(formattedOptions)
-   
-        } catch (error) {
-          handleApiError(error, "Failed to fetch agent");
-        }
-      };
-        useEffect(() => {
-         fetchAgents()
-      },[searchAgent])
-
-
-
-       const fetchSupervisor = async () => {
-        try {
-        const data = await getSupervisor(searchSupervisor);
-            const formattedOptions = [
-            { label: "Choose Supervisor", value: null }, 
-            ...data.map((item: any) => ({
-              label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
-              value: String(item.id),
-            })),
-          ];
-         setSupervisor(formattedOptions)
-   
-        } catch (error) {
-          handleApiError(error, "Failed to fetch agent");
-        }
-      };
-        useEffect(() => {
-         fetchSupervisor()
-      },[searchSupervisor])
-
-
-
-      useEffect(() => {
-        setLotID(id)
-        fetchHomeDesign()
-        fetchHomeDesignStories()
-         fetchLotStatus()
-         fetchLotInfo()
-      },[])
-
-
-
-
-
-const homeDesignId = useWatch({ control: form.control, name: "home_design_id" });
-const appliedForIdRef = useRef<string | null | undefined>(undefined);
-useEffect(() => {
-  if (!homeDesigns || homeDesigns.length === 0) return;
-  const idStr = homeDesignId ? String(homeDesignId) : null;
-  if (appliedForIdRef.current === idStr) return;
-  appliedForIdRef.current = idStr;
-  if (!idStr) {
-    const currBed = form.getValues("bedrooms");
-    const currBath = form.getValues("bathrooms");
-    const currGarage = form.getValues("garage_capacity");
-    if (!currBed && !currBath && !currGarage) {
-      form.setValue("bedrooms", "");
-      form.setValue("bathrooms", "");
-      form.setValue("garage_capacity", "");
     }
-    return;
-  }
-  const selectedId = Number(idStr);
-  const selectedDesign = homeDesigns.find((d) => d.id === selectedId);
-  if (!selectedDesign) return;
-  const newBedrooms = formatFloatValue(selectedDesign.number_of_bedrooms);
-  const newBathrooms = formatFloatValue(selectedDesign.number_of_bathrooms);
-  const newGarage = formatFloatValue(selectedDesign.garage_capacity);
-  if (form.getValues("bedrooms") !== newBedrooms) {
-    form.setValue("bedrooms", newBedrooms);
-  }
-  if (form.getValues("bathrooms") !== newBathrooms) {
-    form.setValue("bathrooms", newBathrooms);
-  }
-  if (form.getValues("garage_capacity") !== newGarage) {
-    form.setValue("garage_capacity", newGarage);
-  }
-}, [homeDesignId, homeDesigns, form]);
+
+        
 
 
+useEffect(() => {
+  if(searchAgentChanged)
+  fetchAgents(searchAgent)
+}, [searchAgent])
+
+
+const fetchAgents = async (search = '') => {
+  try {
+    const data = await getSalesAgent(search)
+    setAgents([
+      { label: 'Choose Sales Agent', value: null },
+      ...data.map((item: any) => ({
+        label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
+        value: String(item.id),
+      })),
+    ])
+  } catch (error) {
+    handleApiError(error, 'Failed to fetch agent')
+  }
+}
+
+
+
+  //  if (loadingStatic) return <FormSkeleton />
+  
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-4">
-        <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Community Information</h2>
+      <div style={{ display: loadingStatic ? 'none' : 'block' }}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className='grid grid-cols-12 gap-4 mt-5'
+      >
+          <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">General Information</h2>
           <Separator />
         </div>
+      
 
-    
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Lot No.</FormLabel>
             <FormControl>
               <Controller
-                name="lot_number"
+                name='lot_number'
                 control={form.control}
                 //rules={{ required: 'Lot number is required' }}
-                render={({ field }) => <Input {...field} placeholder="Enter Lot No." readOnly className="bg-gray-100 text-gray-700 cursor-not-allowed"   />}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder='Enter Lot No.'
+                    
+                    className="font-funnel w-full"
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        {/*<div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Community Name</FormLabel>
+            <FormControl>
+              <Controller
+                name='community_name'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder='Enter Community Name'
+                    className='cursor-not-allowed bg-gray-100 text-gray-700'
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div> */}
+
+        {/* Home Design */}
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Home Design</FormLabel>
+            <FormControl>
+              <Controller
+                name='home_design_id'
+                control={form.control}
+                //  rules={{ required: 'Please choose a home design' }}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                   
+                    value={field.value || ''}
+                    onOpenChange={(isOpen) => {
+                        if (isOpen) userInteractedRef.current = true;
+                      }}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    if (!userInteractedRef.current) return;
+                    const selectedId = Number(value);
+                    const selectedDesign = homeDesigns.find(d => d.id === selectedId);
+                    if (selectedDesign) {
+                      form.setValue('bedrooms', formatFloatValue(selectedDesign.number_of_bedrooms));
+                      form.setValue('bathrooms', formatFloatValue(selectedDesign.number_of_bathrooms));
+                      form.setValue('garage_capacity', formatFloatValue(selectedDesign.garage_capacity));
+                    } 
+                  }}
+                  >
+                    <SelectTrigger className='w-[100%]'>
+                      <SelectValue placeholder='Choose Home Design' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {homeDesignOptions?.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Base Price</FormLabel>
+            <FormControl>
+              <Controller
+                name='base_price'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      type='number'
+                      onKeyDown={(e) => {
+                        if (['e', 'E', '+', '-',].includes(e.key)) {
+                          e.preventDefault();
+                        }
+                      }}
+                      placeholder="Enter Base Price"
+                    />
+                    {form.formState.errors.base_price && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.base_price.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Status</FormLabel>
+            <FormControl>
+              <Controller
+                name='lot_status_id'
+                control={form.control}
+                rules={{ required: 'Please choose a lot status' }}
+                render={({ field, fieldState }) => (
+                  <>
+                    <Select
+                      {...field}
+                      onValueChange={field.onChange}
+                      value={field.value || ''}
+                    >
+                      <SelectTrigger className='w-full'>
+                        <SelectValue placeholder='Choose Status' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {lotStatusOptions?.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    {fieldState?.error && (
+                      <p className='text-sm text-red-500'>
+                        {fieldState.error.message}
+                      </p>
+                    )}
+                  </>
+                )}
               />
             </FormControl>
           </FormItem>
         </div>
 
  
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Community Name</FormLabel>
-            <FormControl>
-              <Controller
-                name="community_name"
-                control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter Community Name" className="bg-gray-100 text-gray-700 cursor-not-allowed" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
 
-        {/* Home Design */}
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Home Design Name</FormLabel>
-            <FormControl>
-              <Controller
-                name="home_design_id"
-                control={form.control}
-              //  rules={{ required: 'Please choose a home design' }}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Home Design" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {homeDesignOptions?.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        {/* Phase */}
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Phase</FormLabel>
-            <FormControl>
-              <Controller
-                name="phase"
-                control={form.control}
-                render={({ field }) => <Input {...field} className='font-funnel w-full ' placeholder="Enter Phase" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-         <FormItem>
-  <FormLabel>Status</FormLabel>
-  <FormControl>
-    <Controller
-      name="lot_status_id"
-      control={form.control}
-      rules={{ required: 'Please choose a lot status' }}
-      render={({ field, fieldState }) => (
-        <>
-          <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Choose Status" />
-            </SelectTrigger>
-            <SelectContent>
-              {lotStatusOptions?.map(option => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          {fieldState?.error && (
-            <p className="text-red-500 text-sm">{fieldState.error.message}</p>
-          )}
-        </>
-      )}
-    />
-  </FormControl>
-  </FormItem>
-        </div>
-
-
-        {/* Sales & Tracking */}
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Sales & Tracking</h2>
-          <Separator />
-        </div>
-
-       
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Buyer Information</FormLabel>
-            <FormControl>
-           <Controller
-      name="buyer_id"
-      control={form.control}
-      render={({ field }) => (
-        <Select
-          {...field}
-          onValueChange={field.onChange}
-          value={field.value || ''}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Choose Buyer" />
-          </SelectTrigger>
-
-          <SelectContent>
-            {/* Search input inside dropdown */}
-            <div className="p-2">
-              <Input
-                placeholder="Search Buyer..."
-                value={searchBuyer}
-                onChange={(e) => setBuyerSearch(e.target.value)}
-                className="mb-2 w-full"
-              />
-            </div>
-
-            {/* Filtered options */}
-            {buyers.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-      />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-              <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
           <FormItem>
             <FormLabel>Sales Agent</FormLabel>
             <FormControl>
-           <Controller
-      name="sales_agent_id"
-      control={form.control}
-      render={({ field }) => (
-        <Select
-          {...field}
-          onValueChange={field.onChange}
-          value={field.value || ''}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Choose Sales Agent" />
-          </SelectTrigger>
-
-          <SelectContent>
-            {/* Search input inside dropdown */}
-            <div className="p-2">
-              <Input
-                placeholder="Search Agents..."
-                value={searchAgent}
-                onChange={(e) => setAgentSearch(e.target.value)}
-                className="mb-2 w-full"
-              />
-            </div>
-
-            {/* Filtered options */}
-            {agents.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-      />
-            </FormControl>
-          </FormItem>
-        </div>
-
-      
-
-        
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="contract_date"
-            label="Contract Date"
-            placeholder="Choose a Date"
-            control={form.control}
-            
-          />
-        </div>
-
-          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="closing_date"
-            label="Closing Date"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-        {/* Location Details */}
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Location Details</h2>
-           <Separator />
-        </div>
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Street Address</FormLabel>
-            <FormControl>
               <Controller
-                name="address"
-                control={form.control}
-                render={({ field }) => <Input className='font-funnel w-full ' 
-                {...field} placeholder="Enter address" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>City/ State/ Zip</FormLabel>
-            <FormControl>
-              <Controller
-                name="ct_st_city"
-                control={form.control}
-                render={({ field }) => <Input {...field} placeholder="Enter City/ State/ Zip"  className="bg-gray-100 text-gray-700 cursor-not-allowed" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Lot Size</FormLabel>
-            <FormControl>
-              <Controller
-                name="lot_size"
-                control={form.control}
-                render={({ field }) => <Input {...field} className='font-funnel w-full ' type="number" placeholder="Enter Lot Size" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Lot Facing</FormLabel>
-            <FormControl>
-              <Controller
-                name="lot_facing"
+                name='sales_agent_id'
                 control={form.control}
                 render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Lot Facing" />
+                  <Select
+                    {...field}
+                    onValueChange={field.onChange}
+                    value={field.value || ''}
+                  >
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Choose Sales Agent' />
                     </SelectTrigger>
+
                     <SelectContent>
-                      <SelectItem value="null">Choose Lot Facing</SelectItem>
-                      {lotFacingOptions.map(option => (
+                      {/* Search input inside dropdown */}
+                      <div className='p-2'>
+                        <Input
+                          placeholder='Search Agents...'
+                          value={searchAgent}
+                          onChange={(e) => {
+                            setAgentSearch(e.target.value)
+                            setSearchAgentChanged(true)}
+                          }
+                          className='mb-2 w-full'
+                        />
+                      </div>
+
+                     
+                      {
+                      agents.length > 1 ? (
+                      agents.map((option) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
-                      ))}
+                         ))
+                  ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
                     </SelectContent>
                   </Select>
                 )}
@@ -786,460 +699,455 @@ useEffect(() => {
           </FormItem>
         </div>
 
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Specifications</h2>
-          <Separator />
-        </div>
-
-
-              <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Bedrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name="bedrooms"
-                control={form.control}
-  
-                render={({ field }) => <Input {...field} 
-                className='font-funnel w-full ' type="number" placeholder="Enter Bedroom quantity" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-            <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Bathrooms</FormLabel>
-            <FormControl>
-              <Controller
-                name="bathrooms"
-                control={form.control}
-
-                render={({ field }) => <Input {...field} className='font-funnel w-full ' 
-                type="number" placeholder="Enter Bathroom quantity" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-            <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Garage Capacity</FormLabel>
-            <FormControl>
-              <Controller
-                name="garage_capacity"
-                control={form.control}
-                render={({ field }) => <Input {...field}
-                className='font-funnel w-full '
-                type="number" placeholder="Enter Garage Capacity" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Stories</FormLabel>
-            <FormControl>
-              <Controller
-                name="home_design_story_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Stories" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {homeDesignOptionsStories?.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pricing & Financials</h2>
-          <Separator />
-        </div>
-
-      
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Base Price</FormLabel>
-            <FormControl>
-              <Controller
-                name="base_price"
-                control={form.control}
-                render={({ field }) => <Input {...field} 
-                className='font-funnel w-full '
-                type="number" placeholder="Enter Base Price" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Lot Premium Price</FormLabel>
-            <FormControl>
-              <Controller
-                name="lot_premium_price"
-                control={form.control}
-                render={({ field }) => <Input {...field}
-                className='font-funnel w-full '
-                type="number" placeholder="Enter Lot Premium Price" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Total Price(Home + Lot)</FormLabel>
-            <FormControl>
-              <Controller
-                name="total_price"
-                control={form.control}
-                render={({ field }) => <Input 
-                className='font-funnel w-full '
-                {...field} type="number" placeholder="Enter Total Price" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Reservation Fee</FormLabel>
-            <FormControl>
-              <Controller
-                name="reservation_fee"
-                control={form.control}
-                render={({ field }) => <Input {...field}
-                className='font-funnel w-full '
-                placeholder="Enter Reservation Fee" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>HOA / Community Fees</FormLabel>
-            <FormControl>
-              <Controller
-                name="hoa_fees"
-                control={form.control}
-                render={({ field }) => <Input {...field} 
-                className='font-funnel w-full '
-                type="number" min={0} placeholder="Enter HOA / Community Fees" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Pre Construction Schedule</h2>
-          <Separator />
-        </div>
-
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="construction_meeting_scheduled"
-            label="Construction Metting Scheduled"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="construction_meeting_held"
-            label="Construction Metting held"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="redesign_start_date"
-            label="Redesign Start"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-           
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="redesign_finish_date"
-            label="Redesign Finish"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-
-       <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-           <FormDatePicker
-            name="projected_packet_prep_date"
-            label="Projected Packet Prep"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-
-    <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-                  <FormDatePicker
-            name="packet_prep_completed_date"
-            label="Projected Prep Completed Date"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-     
-        <div className="col-span-12">
-          <h2 className='text-md font-semibold text-[#111322] mb-3 mt-4'>Construction Tracking</h2>
-           <Separator />
-        </div>
-
-
-
-
-
-  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Permit Number(s)</FormLabel>
-            <FormControl>
-              <Controller
-                name="permit_number"
-                control={form.control}
-                render={({ field }) => <Input {...field}
-                className='font-funnel w-full '
-                placeholder="Enter Permit Number(s)" />}
-              />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-<div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-                  <FormDatePicker
-            name="permit_issued_date"
-            label="Permit Issued"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-                  <FormDatePicker
-            name="construction_start_date"
-            label="Start Date"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Supervisor</FormLabel>
-            <FormControl>
-           <Controller
-      name="supervisor_id"
-      control={form.control}
-      render={({ field }) => (
-        <Select
-          {...field}
-          onValueChange={field.onChange}
-          value={field.value || ''}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Choose Supervisor" />
-          </SelectTrigger>
-
-          <SelectContent>
-            {/* Search input inside dropdown */}
-            <div className="p-2">
-              <Input
-                placeholder="Search Supervisor..."
-                value={searchSupervisor}
-                onChange={(e) => setSupervisorSearch(e.target.value)}
-                className="mb-2 w-full"
-              />
-            </div>
-
-            {/* Filtered options */}
-            {supervisor.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-      />
-            </FormControl>
-          </FormItem>
-        </div>
-
-
-         {/*  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-          <FormItem>
-            <FormLabel>Supervisor</FormLabel>
-            <FormControl>
-              <Controller
-                name="supervisor_id"
-                control={form.control}
-                render={({ field }) => (
-                  <Select {...field} onValueChange={field.onChange} value={field.value || ''}>
-                    <SelectTrigger className="w-[100%]">
-                      <SelectValue placeholder="Choose Supervisor" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {priorityOptions.map(option => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </FormControl>
-          </FormItem>
-        </div>*/}
-
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-                  <FormDatePicker
-            name="dig"
-            label="Dig"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="footing"
-            label="Footing"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-            
-         <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="foundation"
-            label="Foundation"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-        <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="roofing"
-            label="Roofing"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="four_way"
-            label="4 way"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-          <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="city_final"
-            label="City Final"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-
-
-
-  <div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
-        <FormDatePicker
-            name="finishing"
-            label="Finishing"
-            placeholder="Choose a Date"
-            control={form.control}
-          />
-        </div>
-<div className="col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4">
+          <div className="col-span-12 sm:col-span-12 md:col-span-4 lg:col-span-4">
   <FormItem>
-    <FormLabel>Home Availability</FormLabel>
-    <FormControl>
-      <Controller
-        name="is_qmi"
-        control={form.control}
-        render={({ field }) => (
-          <Checkbox
-            checked={field.value === 1} // true if value is 1
-            onCheckedChange={(checked) =>
-              field.onChange(checked ? 1 : 0) // store 1 or 0
-            }
-          />
-        )}
-      />
-    </FormControl>
+    <FormLabel>Home Types</FormLabel>
+    <div className="flex items-center space-x-6 mt-2">
+      {/* Available Home */}
+      <FormControl className="flex items-center space-x-2">
+        <Controller
+          name="is_qmi"
+          control={form.control}
+          render={({ field }) => (
+            <>
+              <Checkbox className='me-2'
+                checked={field.value === 1}
+                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
+              />
+              <span className="text-sm ml-1">Available Home</span>
+            </>
+          )}
+        />
+      </FormControl>
+
+      {/* Model Home */}
+      <FormControl className="flex items-center space-x-2">
+        <Controller
+          name="is_model_home"
+          control={form.control}
+          render={({ field }) => (
+            <>
+              <Checkbox className='me-2'
+                checked={field.value === 1}
+                onCheckedChange={(checked) => field.onChange(checked ? 1 : 0)}
+              />
+              <span className="text-sm ml-1">Model Home</span>
+            </>
+          )}
+        />
+      </FormControl>
+    </div>
   </FormItem>
 </div>
 
 
 
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
+          <Separator />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='contract_date'
+            label='Contract Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormDatePicker
+            name='closing_date'
+            label='Closing Date'
+            placeholder='Choose a Date'
+            control={form.control}
+          />
+        </div>
+
+  
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Square Footage</FormLabel>
+            <FormControl>
+              <Controller
+                name='lot_size'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Square Footage'
+                    />
+                    {form.formState.errors.lot_size && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.lot_size.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Bedrooms</FormLabel>
+            <FormControl>
+              <Controller
+                name='bedrooms'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                    <Input
+                      {...field}
+                      className='font-funnel w-full'
+                      type='number'
+                      placeholder='Enter Bedrooms'
+                    />
+                    {form.formState.errors.bedrooms && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.bedrooms.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Bathrooms</FormLabel>
+            <FormControl>
+              <Controller
+                name='bathrooms'
+                control={form.control}
+                render={({ field }) => (
+                 <>
+                  <Input
+                    {...field}
+                    className='font-funnel w-full'
+                    type='number'
+                    placeholder='Enter Bathrooms'
+                  />
+                  {form.formState.errors.bathrooms && (
+                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                      {form.formState.errors.bathrooms.message}
+                    </p>
+                  )}
+                </> 
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Garage Capacity</FormLabel>
+            <FormControl>
+              <Controller
+                name='garage_capacity'
+                control={form.control}
+                render={({ field }) => (
+                   <>
+                      <Input
+                        {...field}
+                        className='font-funnel w-full'
+                        type='number'
+                        placeholder='Enter Garage Capacity'
+                      />
+                      {form.formState.errors.garage_capacity && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                          {form.formState.errors.garage_capacity.message}
+                        </p>
+                      )}
+                    </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Stories</FormLabel>
+            <FormControl>
+              <Controller
+                name='home_design_story_id'
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    onValueChange={field.onChange}
+                    value={field.value || ''}
+                  >
+                    <SelectTrigger className='w-[100%]'>
+                      <SelectValue placeholder='Choose Stories' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {homeDesignOptionsStories?.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
 
 
 
+            <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Location Info</h2>
+          <Separator />
+        </div>
 
-        <div className="col-span-12 mt-4 text-right">
+        
+        
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>
+               <span>Street Address</span>
+              <span className="text-xs text-gray-500">
+                (Max 500 characters)
+              </span>
+            </FormLabel>
+            <FormControl>
+              <Controller
+                name='address'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    className='font-funnel w-full'
+                    {...field}
+                    placeholder='Enter Street Address'
+                    maxLength={500}
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>City/ State/ Zip</FormLabel>
+            <FormControl>
+              <Controller
+                name='ct_st_city'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    placeholder='Enter City/ State/ Zip'
+                   className="
+                        bg-gray-100 text-gray-700 cursor-not-allowed
+                        disabled:bg-gray-100 disabled:text-gray-700 disabled:cursor-not-allowed
+                      "
+                    disabled
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Lot Facing</FormLabel>
+            <FormControl>
+              <Controller
+                name='lot_facing'
+                control={form.control}
+                render={({ field }) => (
+                  <Select
+                    {...field}
+                    onValueChange={field.onChange}
+                    value={field.value || ''}
+                  >
+                    <SelectTrigger className='w-[100%]'>
+                      <SelectValue placeholder='Choose Lot Facing' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='null'>Choose Lot Facing</SelectItem>
+                      {lotFacingOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+  
+
+ <div className="col-span-12">
+          <h2 className="text-md font-semibold text-[#111322] my-3">Sales & Marketing</h2>
+          <Separator />
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Visiting Hours</FormLabel>
+            <FormControl>
+              <Controller
+                name='visiting_hours'
+                control={form.control}
+                render={({ field }) => (
+                  <Input
+                    {...field}
+                    className='font-funnel w-full'
+                    placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Virtual Tour URL</FormLabel>
+            <FormControl>
+             <Controller
+                name="virtual_tour_url"
+                control={form.control}
+                render={({ field }) => (
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the Virtual Tour URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
+                    />
+                    {form.formState.errors.virtual_tour_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.virtual_tour_url.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-4 md:col-span-4 lg:col-span-4'>
+          <FormItem>
+            <FormLabel>Video URL</FormLabel>
+            <FormControl>
+              <Controller
+                name="video_url"
+                control={form.control}
+                render={({ field }) => (
+                  <>
+                    <Input
+                      {...field}
+                      className="font-funnel w-full"
+                      placeholder="Paste the video URL"
+                      onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
+                    />
+                    {form.formState.errors.video_url && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
+                        {form.formState.errors.video_url.message}
+                      </p>
+                    )}
+                  </>
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 sm:col-span-12 md:col-span-12 lg:col-span-12'>
+          <FormItem>
+            <FormLabel>
+              <span>Marketing Description</span>
+              <span className="text-xs text-gray-500">
+                (Max 1500-2000 characters)
+              </span>
+            </FormLabel>
+            <FormControl>
+              <Controller
+                name='marketing_description'
+                control={form.control}
+                render={({ field }) => (
+                  <Textarea
+                    {...field}
+                    maxLength={2000}
+                    className='font-funnel w-full'
+                    placeholder='Enter Marketing Description'
+                    onChange={(e) => {
+                      const value = e.target.value.replace(/^\s+/, '');
+                      field.onChange(value);
+                    }}
+                  />
+                )}
+              />
+            </FormControl>
+          </FormItem>
+        </div>
+
+        <div className='col-span-12 mt-4 text-right'>
           <div className='mt-5 flex flex-col items-center justify-end gap-3 pt-2 sm:flex-row'>
-          <Button type='reset' variant='outline' className='w-full sm:w-auto' onClick={() =>  navigate({ to: `/${identifier}/community/${community_id}?tab=lot` }) }>Cancel</Button>
-          <Button type="submit">Submit</Button>
+            <Button
+              type='reset'
+              variant='outline'
+              className='w-full sm:w-auto'
+              onClick={() =>
+                navigate({
+                  to: `/${identifier}/community/${community_id}?tab=lot`,
+                })
+              }
+            >
+              Cancel
+            </Button>
+            <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                
+              >
+                {form.formState.isSubmitting
+                  ? id
+                    ? 'Updating...'
+                    : 'Submitting...'
+                  : id
+                    ? 'Update'
+                    : 'Submit'}
+              </Button>
           </div>
         </div>
       </form>
+      </div>
+      {loadingStatic && <FormSkeleton/>}
     </Form>
-  );
-};
+  )
+}
 
-
-export default EditForm;
+export default EditForm

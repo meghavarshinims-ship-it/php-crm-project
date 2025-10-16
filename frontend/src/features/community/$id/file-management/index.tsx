@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useParams } from '@tanstack/react-router'
 import { Loader2, Plus } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
@@ -14,15 +13,13 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { AddFileForm } from './add-files'
 import CommunityListFiles from './list-files'
 
-export default function FileManagement() {
-  const { id } = useParams({
-    from: '/$identifier/_authenticated/community/$id/',
-  })
+export default function FileManagement({ type, id }: { type:string; id: string }) {
+ 
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
 
-  const { mutateAsync: deleteFile, isPending } = useDeleteFile()
+  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type)
 
   const [deleteItem, setDeleteItem] = useState<string | null>(null)
 
@@ -40,14 +37,16 @@ export default function FileManagement() {
   }
 
   return (
-    <div className='bg-white py-4 px-0 rounded-md'>
+    <div className='bg-white pb-4 pt-3 px-0 rounded-md'>
       <div>
-        <div className='flex justify-end pb-5'>
-          <Button onClick={addFile}>
-            <Plus className='h-4 w-4' />
-            Add New File
-          </Button>
-        </div>
+        {!selectedFile && (
+          <div className='flex justify-end pb-5'>
+            <Button onClick={addFile}>
+              <Plus className='h-4 w-4' />
+              Add New File
+            </Button>
+          </div>
+        )}
         {selectedFile ? (
           <AddFileForm
             id={selectedFile.id as number}
@@ -56,6 +55,8 @@ export default function FileManagement() {
             editData={selectedFile}
             onCancelEdit={() => setSelectedFile(null)}
             onSuccess={() => setSelectedFile(null)}
+            type={type}
+            formID={id}
           />
         ) : (
           <CommunityListFiles
@@ -64,6 +65,8 @@ export default function FileManagement() {
             onStatusChange={(row, status) =>
               console.log('Status Change', row, status)
             }
+            type={type}
+            formID={id}
           />
         )}
       </div>

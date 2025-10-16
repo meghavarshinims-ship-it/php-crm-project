@@ -58,7 +58,7 @@ export default function Pagination({
           disabled={page === 1}
           onClick={() => onPageChange(page - 1)}
         >
-          <ChevronLeft size={16} /> Go Back
+          <ChevronLeft size={16} /> Previous
         </button>
 
         {/* Page Numbers */}

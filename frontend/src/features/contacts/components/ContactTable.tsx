@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
 import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
@@ -14,6 +14,8 @@ import { RawContact, FormattedContact } from '@/types/contact'
 import { transformContactData } from './ContactTable/table'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export function ContactTableSkeleton() {
     return (
@@ -68,6 +70,20 @@ export function ContactTableSkeleton() {
     );
 }
 
+function ContactTableContentSkeleton() {
+    return (
+        <div className="divide-y">
+            {[...Array(6)].map((_, row) => (
+                <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                    {[...Array(6)].map((_, col) => (
+                        <Skeleton key={col} className="h-4 w-24" />
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function ContactTable() {
     // const [contactData, setContactData] = useState<FormattedContact[]>([])
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
@@ -85,7 +101,14 @@ export default function ContactTable() {
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const allSelected = contactData.length > 0 && contactData.every(d => selectedRows[d.id])
     const [isLoading, setIsLoading] = useState(true);
-
+    const setPage = useContactStore((state) => state.setPage);
+    const [sorting, setSorting] = useState({
+        sortBy: 'created_at',
+        sortOrder: 'asc',
+    });
+    const searchedValue = useContactStore(state => state.searchedValue)
+    const industryType = usePermissionStore((state) => state.industryType)
+    const [ searchLoading, setSearchLoading ] = useState(false)
 
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -103,7 +126,40 @@ export default function ContactTable() {
         })
     }
 
-    const columns = getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier })
+    const handleSort = async (
+        field: string,
+        currentOrder: 'asc' | 'desc',
+        setSorting: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
+    ) => {
+        setIsLoading(true);
+
+        try {
+            const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
+            setSorting({ sortBy: field, sortOrder: newOrder });
+
+            const response = await getContacts({
+                order_by_field: field,
+                order_by: newOrder,
+            });
+
+            const data: FormattedContact[] = transformContactData(
+                response as unknown as RawContact[]
+            );
+
+            useContactStore.setState({ contacts: data });
+            setPage(1);
+        } catch (error) {
+            console.error('Error fetching sorted contacts:', error);
+        } finally {
+            // Always stop loading, even if API fails
+            setIsLoading(false);
+        }
+    };
+
+
+    const columns = useMemo(
+        () =>
+            getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier, handleSort, sorting, setSorting }), [sorting, selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate, identifier])
 
     const table = useReactTable({
         data: contactData,
@@ -115,6 +171,7 @@ export default function ContactTable() {
     const fetchContacts = async (obj?: any) => {
         try {
             setIsLoading(true);
+            setSearchLoading(true)
             const response = await getContacts(obj)
             if (Array.isArray(response)) {
                 const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
@@ -124,13 +181,18 @@ export default function ContactTable() {
             console.log('Error fetching contacts:', error)
         } finally {
             setIsLoading(false);
+            setSearchLoading(false)
         }
     }
 
     useEffect(() => {
         if (selectedFilters?.label === 'Change Status') return
-        if (selectedFilters === null && selectedStatus !== null) {
+        if (selectedFilters === null && selectedStatus !== null && searchedValue.length === 0) {
             fetchContacts()
+        } else if (searchedValue.length > 0 && selectedFilters === null) {
+            const params = new URLSearchParams()
+            params.append("search", searchedValue)
+            fetchContacts(params)
         } else {
             const paramsName = getParams(selectedFilters?.label || '', selectedFilters?.value[0] || '');
             const selectedValue = Array.isArray(selectedFilters?.value)
@@ -139,7 +201,7 @@ export default function ContactTable() {
 
             fetchContacts({ [paramsName]: selectedValue });
         }
-    }, [selectedFilters, selectedStatus])
+    }, [selectedFilters, selectedStatus, searchedValue])
 
     useEffect(() => {
         if (!selectedRows || contactData.length < 0) return
@@ -172,10 +234,20 @@ export default function ContactTable() {
                     <TableToolbar selectedRowsData={selectedRows} />
                     {contactData.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-4">
-                            <p className="text-sm mt-2">No contacts found.</p>
+                            <p className="text-sm mt-2">{industryType === 'homeBuilder' ? 'No buyer found.' : 'No contacts found.'}</p>
                         </div>
-                    )
-                        : <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />}
+                    ) : searchLoading ? (
+                        <div className="border rounded-md">
+                            <div className="bg-[#F3F4F8] h-[50px] border-b">
+                                <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                                    {[...Array(6)].map((_, i) => (
+                                        <Skeleton key={i} className="h-4 w-20" />
+                                    ))}
+                                </div>
+                            </div>
+                            <ContactTableContentSkeleton />
+                        </div>
+                    ) : <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />

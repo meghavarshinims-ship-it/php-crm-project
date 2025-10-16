@@ -6,12 +6,11 @@ import {
   FormControl,
 } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ChevronDown, Plus } from "lucide-react"
+import { ChevronDown } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
 import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 // import TagsDialog from "../components/ContactTable/dialogs/TagsDialog"
 
 interface SelectOption {
@@ -38,7 +37,6 @@ export const MultiSelectField = ({
   form,
   openDropdown,
   setOpenDropdown,
-  addNewTag
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -98,7 +96,7 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-semibold">
+            <FormLabel className="text-foreground font-semibold translate-y-2">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
             </FormLabel>
@@ -153,7 +151,7 @@ export const MultiSelectField = ({
                           </div>
                         ))
                       )}
-                      {addNewTag && <Button
+                      {/* {addNewTag && <Button
                         type="button"
                         variant="secondary"
                         size="sm"
@@ -162,7 +160,7 @@ export const MultiSelectField = ({
                       >
                         <Plus className="w-4 h-4 mr-2" />
                         Add new tag
-                      </Button>}
+                      </Button>} */}
                     </div>
                   </>
                 )}

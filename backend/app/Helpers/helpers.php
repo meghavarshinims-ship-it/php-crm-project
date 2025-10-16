@@ -4,6 +4,7 @@ use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
+use App\Models\Company as parentCompany;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\HomeDesign;
@@ -15,6 +16,8 @@ use App\Models\Tenant\Tag;
 use App\Models\Timezone;
 use Carbon\Carbon;
 use OwenIt\Auditing\Models\Audit;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 
 function apiResponse($code, $message, $data = [], $customMeta = [])
 {
@@ -205,6 +208,10 @@ function auditRelationChange($model, $event, $relationName, $old = [], $new = []
 
     if (class_basename($model) == class_basename(Contact::class)) {
         $contactId = $model->id;
+        if (!$user) {
+            $contact = Contact::find($contactId);
+            $user = $contact?->agent;
+        }
     } elseif (isset($model->contact_id)) {
         $contactId = $model->contact_id;
     } else {
@@ -280,7 +287,7 @@ function getDashboardAuditTitle($audit, $isContact=false)
         'created_by', 'created_ip', 'created_at',
         'updated_by', 'updated_ip', 'updated_at',
         'deleted_by', 'deleted_ip', 'deleted_at',
-        'record_status'
+        'record_status', 'last_stage_changed_at'
     ];
 
     // Filter out ignored fields BEFORE formatting
@@ -361,6 +368,12 @@ function getDashboardAuditTitle($audit, $isContact=false)
                     return "Contact created";
                 }
                 if ($audit->event === "updated") {
+                    if (array_key_exists("message", $newValues)) {
+                        if ($newValues["message"] == "Call connected") {
+                            return $newValues["message"];
+                        }
+                    }
+
                     $changes = $formatChanges($oldValues, $newValues);
                     return !empty($changes)
                         ? "Contact was updated: " . implode(', ', $changes)
@@ -375,6 +388,11 @@ function getDashboardAuditTitle($audit, $isContact=false)
                 }
                 if ($audit->event === "updated") {
                     $changes = $formatChanges($oldValues, $newValues);
+                    if (array_key_exists("message", $newValues)) {
+                        if ($newValues["message"] == "Call connected") {
+                            return $newValues["message"] . " for contact " . $contact?->first_name;
+                        }
+                    }
                     return !empty($changes)
                         ? "Contact {$contact?->first_name} was updated: " . implode(', ', $changes)
                         : "Contact {$contact?->first_name} was updated";
@@ -388,6 +406,9 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'Opportunity':
+            if (array_key_exists("message", $newValues)) {
+                return $newValues["message"] . ' for opportunity ' .$audit?->auditable?->opportunity_name;
+            }
             $oppName = $newValues['opportunity_name'] ?? $oldValues['opportunity_name'] ?? 'Opportunity';
             if ($audit->event === "created") {
                 return "Opportunity {$oppName} was created" . ($contact ? " for {$contact->first_name}" : '');
@@ -565,4 +586,83 @@ function getUserCompanyDetails()
 {
     $company = Company::first();
     return $company;
+}
+function getUserParentCompanyDetails()
+{
+    $childCompany = Company::first();
+    $company = parentCompany::where('id',$childCompany->company_id)->first();
+    return $company;
+}
+function getLocationDetailsBasesOnIP($ip)
+{
+    $defaultLocation = [
+        'city' => 'Unknown',
+        'region' => 'Unknown',
+        'timezone' => 'UTC',
+        'country' => 'Unknown',
+        'latitude' => null,
+        'longitude' => null,
+    ];
+
+    try {
+        $response = \Illuminate\Support\Facades\Http::get("http://ip-api.com/json/{$ip}?fields=status,message,country,regionName,city,lat,lon,timezone");
+
+        if ($response->successful()) {
+            $data = $response->json();
+
+            if (isset($data['status']) && $data['status'] === 'success') {
+                return [
+                    'city' => $data['city'] ?? 'Unknown',
+                    'region' => $data['regionName'] ?? 'Unknown',
+                    'country' => $data['country'] ?? 'Unknown',
+                    'latitude' => $data['lat'] ?? null,
+                    'longitude' => $data['lon'] ?? null,
+                    'timezone' => $data['timezone'] ?? 'UTC',
+                ];
+            } else {
+                // Log the error message from the API
+                Log::warning('IP Geolocation failed: ' . ($data['message'] ?? 'Unknown error'));
+            }
+        } else {
+            Log::warning('IP Geolocation HTTP request failed with status: ' . $response->status());
+        }
+    } catch (\Exception $e) {
+        Log::error('IP Geolocation exception: ' . $e->getMessage());
+    }
+
+    return $defaultLocation;
+}
+
+function generateICS(array $data)
+{
+        $title = $data['title'] ?? 'No Title';
+        $description = $data['description'] ?? '';
+        $location = $data['location'] ?? '';
+        $start = $data['start_time'] ?? now();
+        $end = $data['end_time'] ?? now()->addHour();
+        $timezone = $data['timezone'] ?? 'UTC';
+
+        // Convert times to iCalendar format
+        $dtStart = new DateTime($start, new DateTimeZone($timezone));
+        $dtEnd = new DateTime($end, new DateTimeZone($timezone));
+        $dtStamp = new DateTime('now', new DateTimeZone('UTC'));
+
+        $uid = uniqid() . '@example.com';
+
+        $ics = "BEGIN:VCALENDAR\r\n";
+        $ics .= "VERSION:2.0\r\n";
+        $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
+        $ics .= "CALSCALE:GREGORIAN\r\n";
+        $ics .= "BEGIN:VEVENT\r\n";
+        $ics .= "UID:$uid\r\n";
+        $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
+        $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
+        $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
+        $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";
+        $ics .= "DESCRIPTION:" . addcslashes($description, ",;") . "\r\n";
+        $ics .= "LOCATION:" . addcslashes($location, ",;") . "\r\n";
+        $ics .= "END:VEVENT\r\n";
+        $ics .= "END:VCALENDAR\r\n";
+
+        return $ics;
 }

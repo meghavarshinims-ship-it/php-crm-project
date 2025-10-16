@@ -17,9 +17,20 @@ class LotBuilder extends Builder
         return $this->paginate($limit);
     }
 
-    public function whereLotNumber($lotNumber)
+    public function whereLotNumber($term)
     {
-        return $this->where('lot_number', 'LIKE', '%' . $lotNumber . '%');
+        return $this->where(function ($q) use ($term) {
+        $q->where('lot_number', 'LIKE', "%{$term}%")
+          ->orWhereHas('homeDesign', function ($designQuery) use ($term) {
+              $designQuery->where('name', 'LIKE', "%{$term}%");
+          });
+    });
+
+    }
+
+    public function whereSalesAgent($agentId)
+    {
+        return $this->where('sales_agent_id', $agentId);
     }
 
     public function whereCommunity($communityId)
@@ -48,6 +59,18 @@ class LotBuilder extends Builder
         return $this->where('phase', $phase);
     }
 
+    public function whereHomeType($homeType)
+    {
+        if($homeType == 1){
+
+              return $this->where('is_qmi', 1);
+
+        } elseif($homeType == 2){
+              return $this->where('is_model_home', 1);
+        }
+      
+    }
+
     public function whereHomeDesign($homeDesignId)
     {
         return $this->where('home_design_id', $homeDesignId);
@@ -69,6 +92,17 @@ class LotBuilder extends Builder
         if ($filters->has('community_id')) {
             $this->whereCommunity($filters->get('community_id'));
         }
+
+
+        if ($filters->has('agent')) {
+            $this->whereSalesAgent($filters->get('agent'));
+        }
+
+        if ($filters->has('home_type')) {
+            $this->whereHomeType($filters->get('home_type'));
+        }
+
+    
 
         if ($filters->has('lot_status_id')) {
             $this->whereLotStatus($filters->get('lot_status_id'));

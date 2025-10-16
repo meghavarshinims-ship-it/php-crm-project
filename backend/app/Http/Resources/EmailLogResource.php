@@ -23,9 +23,10 @@ class EmailLogResource extends JsonResource
             "subject" => $this->subject,
             "body" => $this->body,
             "sent_at" => $this->sent_at,
+            "parent_id" => $this->parent_id,
 
             "formatted_sent_at" => $this->sent_at 
-                ? refactorDateTimezone($this->sent_at, 'F d, Y h:i a') 
+                ? refactorDateTimezone($this->sent_at, 'M d, Y h:i a') 
                 : null,
 
             "inbox_formatted_received_at" => $this->received_at 
@@ -42,11 +43,14 @@ class EmailLogResource extends JsonResource
             "is_favorite" => $this->is_favorite,
             'attachments' => $this->attachments,
 
-            "agent" => new EmployeeResource(
-                $this->agent
-            ),
+            // "agent" => new EmployeeResource(
+            //     $this->agent
+            // ),
 
-            "contact" => new ContactResource(
+            // "contact" => new ContactResource(
+            //     $this->contact
+            // ),
+            "contact" => new EmailLogContactResource(
                 $this->contact
             ),
             'replies' => EmailLogResource::collection($this->replies),

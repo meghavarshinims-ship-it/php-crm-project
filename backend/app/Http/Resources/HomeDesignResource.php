@@ -19,16 +19,20 @@ class HomeDesignResource extends JsonResource
             "square_footage" => $this->square_footage,
             "number_of_bedrooms" => $this->number_of_bedrooms,
             "number_of_bathrooms" => $this->number_of_bathrooms,
+            "no_of_exteriors" => $this->no_of_exteriors,
             "garage_capacity" => $this->garage_capacity,
             "home_design_story_id" => $this->home_design_story_id,
+            "home_design_series_id" => $this->home_design_series_id,
             "starting_price" => $this->starting_price,
             "end_price" => $this->end_price,
             "plan_description" => $this->plan_description,
             "virtual_walkthrough" => $this->virtual_walkthrough,
             "video_url" => $this->video_url,
             "brochure" => $this->getImage("brochure"),
+            "brochure_id" => $this->getMedia('brochure')->first()?->id,
             "status" => new HomeDesignStatusResource($this->whenLoaded('status')),
             "homeDesignStory" => new HomeDesignStoryResource($this->whenLoaded('homeDesignStory')),
+            "homeDesignSeries" => new HomeDesignSeriesResource($this->whenLoaded('homeDesignSeries')),
             "communities" => $this->whenLoaded('communities', function () {
                 return $this->communities->map(function ($community) {
                     return [

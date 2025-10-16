@@ -1,25 +1,21 @@
 // pages/HomeDesignsPage.tsx
 'use client'
 
-import React, { useState } from 'react'
+import React from 'react'
 import { useParams } from '@tanstack/react-router'
 import { PageHeader } from '@/components/ui/page-header'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import HomeDesignsForm from '../HomeDesignsForm'
-import FileManagement from '../components/FileManagement/FileManagement'
+//import FileManagement from '../components/FileManagement/FileManagement'
+import FileManagement from '@/features/community/$id/file-management'
 
 // pages/HomeDesignsPage.tsx
 
 function Index(): React.ReactElement {
   const { identifier, homeDesignId } = useParams({ strict: false })
   const isEditMode = !!homeDesignId
-  const [refreshTrigger, setRefreshTrigger] = useState(0)
-
-  const handleRefreshTable = () => {
-    setRefreshTrigger((prev) => prev + 1)
-  }
 
   return (
     <EmployeesProvider>
@@ -29,7 +25,7 @@ function Index(): React.ReactElement {
         backTo={`/${identifier}/home-designs/`}
       >
         <p className='text-lg font-semibold'>
-          {isEditMode ? 'Edit Home Design' : 'Add New Home Designs'}
+          {isEditMode ? 'Edit Home Design' : 'Add Home Design'}
         </p>
       </PageHeader>
       <Main className='px-4 py-4'>
@@ -48,7 +44,7 @@ function Index(): React.ReactElement {
                   value='fileManagement'
                   className='rounded-none border-0 px-0 py-4 text-[14px] font-normal text-gray-700 focus-visible:ring-0 data-[state=active]:border-b-2 data-[state=active]:border-blue-600 data-[state=active]:bg-[var(--Surfaces---surface-subtle,#F9F9FF)] data-[state=active]:text-blue-600'
                 >
-                  File Management
+                  Gallery
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -63,9 +59,8 @@ function Index(): React.ReactElement {
             <TabsContent value='fileManagement'>
               <div className='mt-4'>
                 <FileManagement
-                  homeDesignId={Number(homeDesignId)}
-                  refreshTrigger={refreshTrigger}
-                  onSuccess={handleRefreshTable}
+                 id={homeDesignId}
+                 type="home_design"
                 />
               </div>
             </TabsContent>

@@ -2,131 +2,138 @@
 
 namespace Database\Seeders\Tenant;
 
-use Illuminate\Database\Seeder;
 use App\Models\Tenant\GalleryCategory;
+use Illuminate\Database\Seeder;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class GalleryCategorySeeder extends Seeder
 {
     public function run(): void
     {
         $data = [
-            // Model homes photo category
+            // Categories that apply to ALL types
             [
-                'name' => 'Elevation (900X900)',
+                'name' => 'Main image',
                 'image_size' => '900X900',
-                'type' => 'model_home',
+                'type' => ['model_home', 'home_design', 'community'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Floor Plans (900X900)',
+                'name' => 'Interior',
                 'image_size' => '900X900',
-                'type' => 'model_home',
+                'type' => ['model_home', 'home_design'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
             [
-                'name' => 'Photos (900X900)',
+                'name' => 'Exterior',
                 'image_size' => '900X900',
-                'type' => 'model_home',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Interior Photos (900X900)',
-                'image_size' => '900X900',
-                'type' => 'model_home',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Banner (900X900)',
-                'image_size' => '900X900',
-                'type' => 'model_home',
+                'type' => ['model_home', 'home_design'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
 
-            // Homes design photo category
+            // Community specific categories
             [
-                'name' => 'Elevation (900X900)',
+                'name' => 'Photos',
                 'image_size' => '900X900',
-                'type' => 'home_design',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Floor Plans (900X900)',
-                'image_size' => '900X900',
-                'type' => 'home_design',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Photos (900X900)',
-                'image_size' => '900X900',
-                'type' => 'home_design',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Interior Photos (900X900)',
-                'image_size' => '900X900',
-                'type' => 'home_design',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Banner (900X900)',
-                'image_size' => '900X900',
-                'type' => 'home_design',
+                'type' => ['community'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
 
-            // Community photo category
+            // Home design specific
             [
-                'name' => 'Fact Sheet(900x1150)',
-                'image_size' => '900x1150',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Subdivision Map(1100x900)',
-                'image_size' => '1100x900',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Photos (900X900)',
+                'name' => 'Floor Plan',
                 'image_size' => '900X900',
-                'type' => 'community',
+                'type' => ['home_design'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
-            [
-                'name' => 'Full View(1100x900)',
-                'image_size' => '1100x900',
-                'type' => 'community',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
-            [
-                'name' => 'Banner (900X900)',
+            // Additional categories that might be needed
+            /* [
+                'name' => 'Floor Plan',
                 'image_size' => '900X900',
-                'type' => 'community',
+                'type' => ['model_home', 'home_design'],
+                'is_default' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
             ],
+            [
+                'name' => 'Site Plan',
+                'image_size' => '900X900',
+                'type' => ['model_home', 'community'],
+                'is_default' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Amenities',
+                'image_size' => '900X900',
+                'type' => ['community'],
+                'is_default' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'name' => 'Location Map',
+                'image_size' => '900X900',
+                'type' => ['model_home', 'home_design', 'community'],
+                'is_default' => true,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ], */
         ];
 
+        // Delete old categories that are no longer needed
+        $oldCategories = [
+            'Fact Sheet(900x1150)',
+            'Subdivision Map(1100x900)',
+            'Photos (900X900)',
+            'Full View(1100x900)',
+            'Banner (900X900)',
+            'Interior Photos (900X900)',
+            'Floor Plans (900X900)',
+            'Elevation (900X900)',
+            // Add the additional categories you want to remove
+            //'Floor Plan',
+            'Site Plan',
+            'Amenities',
+            'Location Map',
+        ];
+
+        GalleryCategory::whereIn('name', $oldCategories)->delete();
+
+        // Create or update categories
         foreach ($data as $item) {
             GalleryCategory::updateOrCreate(
-                ['name' => $item['name'], 'type' => $item['type']],
-                ['image_size' => $item['image_size'], 'updated_at' => $item['updated_at']]
+                [
+                    'name' => $item['name']
+                ],
+                [
+                    'image_size' => $item['image_size'],
+                    'type' => $item['type'],
+                    'is_default' => $item['is_default'],
+                    'created_at' => $item['created_at'],
+                    'updated_at' => $item['updated_at']
+                ]
             );
         }
+
+        // Display summary
+        $this->command->info('Gallery categories seeded successfully!');
+        $this->command->info('Total categories: ' . GalleryCategory::count());
+
+        // Show breakdown by type
+        $this->command->info('Categories by type:');
+        $this->command->info('- Model Home: ' . GalleryCategory::modelHome()->count());
+        $this->command->info('- Home Design: ' . GalleryCategory::homeDesign()->count());
+        $this->command->info('- Community: ' . GalleryCategory::community()->count());
     }
 }

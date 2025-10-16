@@ -2,11 +2,13 @@
 
 //import { Link, Share, Video } from 'lucide-react'
 import { useState } from 'react'
-import { format, formatDistanceToNow, set } from 'date-fns'
+import { format, formatDistanceToNow } from 'date-fns'
 import {
   Bell,
   Calendar,
+  Check,
   Clock8,
+  Copy,
   Link,
   PencilLine,
   Trash2,
@@ -22,7 +24,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
 import { DeleteConfirmDialog } from '../media-storage/components/delete-confirm-dialog'
 import { useDeleteAppointment } from './hooks/useDeleteAppointment'
 
@@ -42,6 +43,7 @@ interface CalendarDayProps {
   isCurrentMonth: boolean
   events: CalendarEvent[]
   isToday: boolean
+  onEditEvent: (event: CalendarEvent) => void
 }
 
 export function CalendarDay({
@@ -49,6 +51,7 @@ export function CalendarDay({
   isCurrentMonth,
   events,
   isToday,
+  onEditEvent,
 }: CalendarDayProps) {
   const hasEvents = events.length > 0
   const blockedEvent = events.find((e) => e.type === 'blocked')
@@ -82,7 +85,7 @@ export function CalendarDay({
         )}
 
         {events.slice(0, 1).map((event) => (
-          <Event key={event.id} event={event} />
+          <Event key={event.id} event={event} onEditEvent={onEditEvent} />
         ))}
 
         {events.length > 1 && (
@@ -93,7 +96,11 @@ export function CalendarDay({
             <PopoverContent className='border-primary w-[300px] p-2'>
               <div className='space-y-2'>
                 {events.map((event) => (
-                  <Event key={event.id} event={event} />
+                  <Event
+                    key={event.id}
+                    event={event}
+                    onEditEvent={onEditEvent}
+                  />
                 ))}
               </div>
             </PopoverContent>
@@ -104,13 +111,18 @@ export function CalendarDay({
   )
 }
 
-const Event = ({ event }: { event: CalendarEvent }) => {
+const Event = ({
+  event,
+  onEditEvent,
+}: {
+  event: CalendarEvent
+  onEditEvent: (event: CalendarEvent) => void
+}) => {
   const [open, setOpen] = useState(false)
-  const [appointmentModalOpen, setAppointmentModalOpen] = useState(false)
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
 
-  const { mutateAsync } = useDeleteAppointment()
+  const { mutateAsync, isPending: isLoadingDelete } = useDeleteAppointment()
 
   const handleDelete = async () => {
     if (!selectedEvent) return
@@ -119,6 +131,20 @@ const Event = ({ event }: { event: CalendarEvent }) => {
     setOpen(false)
     setSelectedEvent(null)
   }
+
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = () => {
+    const textToCopy = `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
+    navigator.clipboard.writeText(textToCopy)
+    toast.success('Link copied to clipboard', { duration: 2000 })
+    setCopied(true)
+
+    // Reset icon after 2 seconds
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  console.log(event?.meta?.calendar?.meeting_colour)
 
   return (
     <>
@@ -138,25 +164,29 @@ const Event = ({ event }: { event: CalendarEvent }) => {
             </div>
           ) : (
             <div>
-              {event.title === 'New Lead' && (
-                <div className='text-muted-foreground mb-1 text-xs'>
-                  {event.attendees?.map((user) => <div>{user}</div>)}
-                </div>
-              )}
-
               <PopoverTrigger
                 asChild
-                className='text-primary truncate text-xs font-medium'
+                className={`text-[${event?.meta?.calendar?.meeting_colour}] truncate text-xs font-medium`}
               >
-                <div className='border-primary flex items-center gap-1 rounded-[4px] border-l-4 bg-[#F0F1FE] p-1'>
+                <div
+                  className={`border-[${event?.meta?.calendar?.meeting_colour}] flex items-center gap-1 rounded-[4px] border-l-4 bg-[${event?.meta?.calendar?.meeting_colour}] p-1`}
+                  style={{
+                    color: event?.meta?.calendar?.meeting_colour,
+                    borderColor: event?.meta?.calendar?.meeting_colour,
+                    backgroundColor: `${event?.meta?.calendar?.meeting_colour}20`,
+                  }}
+                >
                   {/* <Video className='stroke-primary h-4 w-4' /> */}
-                  <span className='w-[70%] flex-1 overflow-hidden text-ellipsis whitespace-nowrap'>
-                    {event.title}
+                  <span
+                    className={`w-[70%] text-[${event?.meta?.calendar?.meeting_colour}] flex-1 overflow-hidden text-ellipsis whitespace-nowrap`}
+                  >
+                    {event?.meta?.appointment_title ||
+                      event?.meta?.calendar?.name}
                   </span>
 
                   <span>
                     <Link
-                      className='stroke-primary h-4 w-4 bg-[#FFFFFF] p-1'
+                      className={`stroke-primary h-4 w-4 bg-[${event?.meta?.calendar?.meeting_colour}] p-1`}
                       onClick={() => {
                         navigator.clipboard.writeText(
                           `${window.location.origin}${event.meta?.calendar?.custom_url?.toString()}`
@@ -219,12 +249,17 @@ const Event = ({ event }: { event: CalendarEvent }) => {
           <div className='space-y-2 p-2'>
             {/* Header */}
             <div className='flex items-center gap-2'>
-              <div className='flex-1 text-xl font-bold'>{event.title}</div>
+              <div className='flex-1 text-xl font-bold'>
+                {' '}
+                {event?.meta?.appointment_title || event?.meta?.calendar?.name}
+              </div>
               <div>
                 <Button
                   variant={'ghost'}
                   size={'icon'}
-                  onClick={() => setAppointmentModalOpen(true)}
+                  onClick={() => {
+                    onEditEvent(event)
+                  }}
                 >
                   <PencilLine color='#A4A7AE' />
                 </Button>
@@ -233,7 +268,10 @@ const Event = ({ event }: { event: CalendarEvent }) => {
                 <Button
                   variant={'ghost'}
                   size={'icon'}
-                  onClick={() => setSelectedEvent(event)}
+                  onClick={() => {
+                    setSelectedEvent(event)
+                    setDeleteConfirmOpen(true)
+                  }}
                 >
                   <Trash2 color='#A4A7AE' />
                 </Button>
@@ -266,15 +304,23 @@ const Event = ({ event }: { event: CalendarEvent }) => {
             {/* Meeting Link */}
             {event.meta?.calendar?.custom_url && (
               <div className='flex items-center gap-1'>
-                <Link className='h-4 w-4' color='#A4A7AE' />
-                <a
-                  href={event.meta?.calendar?.custom_url.toString()}
-                  target='_blank'
-                  rel='noreferrer'
-                  className='text-sm font-semibold'
+                <button
+                  className='flex items-center gap-1 rounded bg-blue-500 px-2 py-1 text-sm font-semibold text-white hover:bg-gray-200'
+                  onClick={() => {
+                    const url = event.meta?.calendar?.custom_url?.toString()
+                    if (url) window.open(url, '_blank', 'noreferrer')
+                  }}
                 >
-                  {event.meta?.calendar?.custom_url.toString()}
-                </a>
+                  Join Meet
+                </button>
+
+                <button onClick={handleCopy} className='p-1'>
+                  {copied ? (
+                    <Check size={16} color='green' />
+                  ) : (
+                    <Copy size={16} color='black' />
+                  )}
+                </button>
               </div>
             )}
             {/* Notification Time */}
@@ -293,24 +339,26 @@ const Event = ({ event }: { event: CalendarEvent }) => {
             )}
             {/* Description */}
             <div>
-              <p className='text-muted-foreground w-md text-sm text-wrap'>
-                {event.meta?.calendar?.description}
-              </p>
+              {/* <p className='text-muted-foreground w-md text-sm text-wrap'>
+                {event.meta?.additional_info}
+              </p> */}
+              <p
+                className='text-muted-foreground w-md text-sm text-wrap'
+                dangerouslySetInnerHTML={{
+                  __html: event.meta?.additional_info || '',
+                }}
+              ></p>
             </div>
           </div>
         </PopoverContent>
       </Popover>
-      {open && (
-        <BookAppointmentDialog
-          open={appointmentModalOpen}
-          onOpenChange={setAppointmentModalOpen}
-        />
-      )}
 
       <DeleteConfirmDialog
         open={deleteConfirmOpen}
         onOpenChange={setDeleteConfirmOpen}
         onConfirm={handleDelete}
+        isLoading={isLoadingDelete}
+        title='Delete Appointment'
       />
     </>
   )

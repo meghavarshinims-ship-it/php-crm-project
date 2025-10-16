@@ -34,13 +34,15 @@ class HomeDesignRequest extends FormRequest
             "square_footage" => ["nullable", "numeric", "min:0"],
             "number_of_bedrooms" => ["nullable", "numeric", "min:0"],
             "number_of_bathrooms" => ["nullable", "numeric", "min:0"],
+            "no_of_exteriors" => ["nullable", "numeric", "min:0"],
             "garage_capacity" => ["nullable", "integer", "min:0"],
             "home_design_story_id" => ["nullable", Rule::exists("tenant.home_design_stories", "id")],
+            "home_design_series_id" => ["nullable", Rule::exists("tenant.home_design_series", "id")],
             "starting_price" => ["nullable", "numeric", "min:0"],
             "end_price" => ["nullable", "numeric", "min:0"],
             "plan_description" => ["nullable", "string"],
-            "virtual_walkthrough" => ["nullable", "url", "max:255"],
-            "video_url" => ["nullable", "url", "max:255"],
+            "virtual_walkthrough" => ["nullable", "string", "max:255", "regex:/^https?:\/\/[^\s]+$/i"],
+            "video_url" => ["nullable", "string", "max:255", "regex:/^https?:\/\/[^\s]+$/i"],
             "communities" => ["nullable", "array"],
             "communities.*" => ["nullable", Rule::exists("tenant.communities", "id")],
             "brochure" => ["nullable", "file", "max:2048"], // Allow for both create and update
@@ -64,10 +66,10 @@ class HomeDesignRequest extends FormRequest
         }
 
         // Auto-generate design code only for POST requests (new records)
-        if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
+       /* if (($this->isMethod('POST') || $this->isMethod('PUT')) && $this->has('name')) {
             $generatedCode = $this->generateDesignCode();
             $this->merge(['design_code' => $generatedCode]);
-        }
+        }*/
     }
 
     /**

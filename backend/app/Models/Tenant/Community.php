@@ -79,6 +79,7 @@ class Community extends Model implements HasMedia, AuditableContract
         $this->addMediaCollection('community_terms_file');
         $this->addMediaCollection('ccnr');
         $this->addMediaCollection('hoa_budget');
+        $this->addMediaCollection('video');
     }
 
     public function getImage($media)
@@ -156,6 +157,11 @@ class Community extends Model implements HasMedia, AuditableContract
     {
         return $this->hasMany(Lot::class);
     }
+
+    public function salesAgent()
+    {
+        return $this->belongsTo(Employee::class, 'sales_agent_id');
+    }
     
     public static function createFromRequest(CommunityRequest $request)
     {
@@ -170,6 +176,10 @@ class Community extends Model implements HasMedia, AuditableContract
 
     public function uploadFiles($request)
     {
+        if ($request->video) {
+            $this->addMediaFromRequest('video')->toMediaCollection("video");
+        }
+
         if ($request->logo) {
             $this->addMediaFromRequest('logo')->toMediaCollection("logo");
         }
@@ -196,7 +206,7 @@ class Community extends Model implements HasMedia, AuditableContract
     public function updateFromRequest(CommunityRequest $request)
     {
         $this->update($request->getCommunityPayload());
-
+        $this->uploadFiles($request);
         $this->syncRelations($request);
 
         return $this;
@@ -219,8 +229,10 @@ class Community extends Model implements HasMedia, AuditableContract
 
         // model Homes
         if ($request->model_homes) {
-            $this->modelHomes()->sync($request->model_homes);
-        }
+    $modelHomes = array_filter($request->model_homes, fn($id) => $id !== '' && is_numeric($id));
+    $this->modelHomes()->sync($modelHomes);
+}
+
 
         // Community Types
         if ($request->community_types) {

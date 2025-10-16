@@ -2,28 +2,25 @@ import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateP
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from '@/context/AuthContext';
 import { calender, language } from "@/types/profile";
 import { Separator } from "@radix-ui/react-separator";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
+import PhoneInput from 'react-phone-input-2'
 import fallbackLogo from '@/assets/user.png'
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
 
     const [selectedImage, setSelectedImage] = useState<{ file: File | null; preview: string | null } | null>(null);
-
-
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [email, setEmail] = useState("");
     const [emailError, setEmailError] = useState("");
-    const [phone, setPhone] = useState("");
-    const [telephone, settelePhone] = useState("");
+
     const [phoneError, setPhoneError] = useState(false);
     const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
@@ -55,10 +52,168 @@ const MyProfile = () => {
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
     const [showFallback, setShowFallback] = useState(true);
+    const [selectedTimeZoneName, setSelectedTimeZoneName] = useState('');
+    const [isTimezoneDropdownOpen, setIsTimezoneDropdownOpen] = useState(false);
+    const [filteredTimeZones, setFilteredTimeZones] = useState(timeZones);
+    const [selectedLanguageName, setSelectedLanguageName] = useState('');
+    const [isLanguageDropdownOpen, setIsLanguageDropdownOpen] = useState(false);
+    const [filteredLanguages, setFilteredLanguages] = useState(languages);
+    const languageDropdownRef = useRef<HTMLDivElement>(null);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [selectedCalendarName, setSelectedCalendarName] = useState('');
+    const [isCalendarDropdownOpen, setIsCalendarDropdownOpen] = useState(false);
+    const [filteredCalendars, setFilteredCalendars] = useState(calendars);
+    const calendarDropdownRef = useRef<HTMLDivElement>(null);
+    const [phone, setPhone] = useState<string>('')
+    const [telephone, settelePhone] = useState<string>("");
 
 
 
     useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            const target = event.target as Node;
+
+            if (isTimezoneDropdownOpen &&
+                dropdownRef.current &&
+                !dropdownRef.current.contains(target)) {
+                setIsTimezoneDropdownOpen(false);
+            }
+
+            if (isLanguageDropdownOpen &&
+                languageDropdownRef.current &&
+                !languageDropdownRef.current.contains(target)) {
+                setIsLanguageDropdownOpen(false);
+            }
+
+            if (isCalendarDropdownOpen &&
+                calendarDropdownRef.current &&
+                !calendarDropdownRef.current.contains(target)) {
+                setIsCalendarDropdownOpen(false)
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isTimezoneDropdownOpen, isLanguageDropdownOpen, isCalendarDropdownOpen]);
+
+    const handleTimezoneSearch = (value: any) => {
+        setSelectedTimeZoneName(value);
+        setFilteredTimeZones(
+            timeZones.filter((tz) =>
+                tz.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectTimezone = (tz: any) => {
+        setSelectedTimeZone(tz.id);
+        setSelectedTimeZoneName(tz.name);
+        setIsTimezoneDropdownOpen(false);
+    };
+
+    const toggleTimezoneDropdown = () => {
+        setIsTimezoneDropdownOpen((prev) => !prev);
+    };
+
+    const handleTimezoneFocus = () => {
+        setIsFocusedTimezone(true);
+        setIsTimezoneDropdownOpen(true);
+        setFilteredTimeZones(timeZones);
+    };
+
+    useEffect(() => {
+        if (selectedTimeZone && timeZones.length > 0) {
+            const tz = timeZones.find(t => t.id.toString() === selectedTimeZone);
+            setSelectedTimeZoneName(tz?.name);
+        }
+    }, [selectedTimeZone, timeZones]);
+
+    const handleLanguageSearch = (value: string) => {
+        setSelectedLanguageName(value);
+        setFilteredLanguages(
+            languages.filter((l) =>
+                l.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectLanguage = (lan: any) => {
+        setSelectedLanguage(lan);
+        setSelectedLanguageName(lan.name);
+        setIsLanguageDropdownOpen(false);
+    };
+
+    const toggleLanguageDropdown = () => {
+        setIsLanguageDropdownOpen((prev) => !prev);
+    };
+
+    const handleLanguageFocus = () => {
+        setIsFocusedLanguage(true);
+        setIsLanguageDropdownOpen(true);
+        setFilteredLanguages(languages);
+    };
+
+    const handleCalendarSearch = (value: string) => {
+        setSelectedCalendarName(value);
+        setFilteredCalendars(
+            calendars.filter((c) =>
+                c.name.toLowerCase().includes(value.toLowerCase())
+            )
+        );
+    };
+
+    const handleSelectCalendar = (cal: any) => {
+        setSelectedCalendar(cal);
+        setSelectedCalendarName(cal.name);
+        setIsCalendarDropdownOpen(false);
+    };
+
+    const toggleCalendarDropdown = () => {
+        setIsCalendarDropdownOpen((prev) => !prev);
+    };
+
+    const handleCalendarFocus = () => {
+        setIsFocusedCalendar(true);
+        setIsCalendarDropdownOpen(true);
+        setFilteredCalendars(calendars);
+    };
+
+
+    useEffect(() => {
+        getLoginApi();
+    }, []);
+
+    const onUserDetails = (user_details: any) => {
+        setProfileData(user_details);
+        setFirstName(user_details.first_name || user_details.name || "");
+        setLastName(user_details.last_name || "");
+        setEmail(user_details.personal_email || user_details.work_email || "");
+        let formattedPhone = (user_details?.mobile_no?.toString());
+        setPhone(formattedPhone || "");
+        let formattedTelephone = (user_details?.work_phone_no?.toString());
+        settelePhone(formattedTelephone || "");
+        if (user_details?.profile_picture) {
+            setSelectedImage({ file: null, preview: user_details.profile_picture });
+        } else {
+            setSelectedImage(null);
+        }
+        setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
+        setSignature(user_details?.signature_description || "");
+        setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
+        setSelectedCalendar({
+            id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
+            name: user_details?.preferred_calendar || "Default Calendar",
+        });
+        setSelectedLanguage({
+            id: user_details?.language_id ? Number(user_details?.language_id) : 0,
+            name: user_details?.language_id,
+        })
+    }
+
+    const getLoginApi = async () => {
         const user_role = user?.role;
         if (user_role) {
             getLoginEmployee().then((res) => {
@@ -70,33 +225,6 @@ const MyProfile = () => {
                 }
             });
         }
-    }, []);
-
-    const onUserDetails = (user_details: any) => {
-        setProfileData(user_details);
-        setFirstName(user_details.first_name || user_details.name || "");
-        setLastName(user_details.last_name || "");
-        setEmail(user_details.personal_email || user_details.work_email || "");
-        let formattedPhone = formatPhoneValue(user_details?.mobile_no?.toString());
-        setPhone(formattedPhone || "");
-        let formattedTelephone = formatPhoneValue(user_details?.work_phone_no?.toString());
-        settelePhone(formattedTelephone || "");
-        if (user_details?.profile_picture) {
-            setSelectedImage({ file: null, preview: user_details.profile_picture });
-        } else {
-            setSelectedImage(null);
-        }
-        setSelectedTimeZone(user_details?.timezone_id ? String(user_details?.timezone_id) : "");
-        setSignature(user_details?.signature_description || "");
-        setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
-        setSelectedCalendar({
-            id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
-            name: user_details?.preferred_calendar || "Default Calendar",
-        });
-        setSelectedLanguage({
-            id: user_details?.language_id ? Number(user_details?.language_id) : 0,
-            name: user_details?.language_id,
-        })
     }
 
     const getAllApis = async () => {
@@ -170,23 +298,52 @@ const MyProfile = () => {
             setLoading(false)
             return;
         }
-        let isValid = true;
 
         if (!validateEmail(email)) {
             setEmailError("Email id is required");
-            isValid = false;
         } else {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
-        if (!isFirstNameValid) isValid = false;
-
         const isLastNameValid = validateField("lastName", lastName);
-        if (!isLastNameValid) isValid = false;
-
-        if (!isValid) {
+        if (!isFirstNameValid || !isLastNameValid) {
             setLoading(false);
             return;
+        }
+
+        // const phoneDigits = phone.replace(/\D/g, '');
+        // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
+        //     setPhoneError(true);
+        //     isValid = false;
+        // } else {
+        //     setPhoneError(false);
+        // }
+
+        // if (!isValid) {
+        //     setLoading(false);
+        //     return;
+        // }
+
+        const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
+
+        console.log(
+            !phoneRegex.test(phone),
+            phoneRegex,
+            phone
+        )
+        if (phone?.trim()) {
+            setPhoneError(false)
+        } else if (!phoneRegex.test(phone)) {
+            setPhoneError(true)
+        } else {
+            setPhoneError(false)
+        }
+        if (telephone?.trim()) {
+            setTelePhoneError(false)
+        } else if (!phoneRegex.test(telephone)) {
+            setTelePhoneError(true)
+        } else {
+            setTelePhoneError(false)
         }
 
         const formData = new FormData();
@@ -250,10 +407,11 @@ const MyProfile = () => {
                     ...prev,
                     ...updated,
                 }));
-
                 toast.success("User Profile Updated", {
                     duration: 3000,
                 });
+                getLoginApi();
+
             }
 
         } catch (err: any) {
@@ -290,18 +448,18 @@ const MyProfile = () => {
         if (!file) return;
 
         // ✅ Allowed file types
-        const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+        const allowedTypes = ["image/jpeg", "image/png"];
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            alert("Only JPG, PNG, or GIF files are allowed.");
+            toast.error("Only JPG or PNGfiles are allowed.", { duration: 3000 });
             event.target.value = ""; // reset the input
             return;
         }
 
         // ✅ Validate file size (<= 2MB)
         if (file.size > 2 * 1024 * 1024) {
-            alert("File size must be under 2MB.");
+            toast.error("File size must be under 2MB.", { duration: 3000 });
             event.target.value = "";
             return;
         }
@@ -327,42 +485,42 @@ const MyProfile = () => {
     };
 
 
-    const formatPhoneValue = (value: any) => {
-        value = value?.replace(/\D/g, '');
+    // const formatPhoneValue = (value: any) => {
+    //     value = value?.replace(/\D/g, '');
 
-        if (value?.length > 10) value = value?.slice(0, 10);
+    //     if (value?.length > 10) value = value?.slice(0, 10);
 
-        let formatted = value;
-        if (value?.length > 6) {
-            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
-        } else if (value?.length > 3) {
-            formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
-        } else if (value?.length > 0) {
-            formatted = `(${value}`;
-        }
-        return formatted;
-    }
+    //     let formatted = value;
+    //     if (value?.length > 6) {
+    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3, 6)}-${value.slice(6)}`;
+    //     } else if (value?.length > 3) {
+    //         formatted = `(${value?.slice(0, 3)}) ${value?.slice(3)}`;
+    //     } else if (value?.length > 0) {
+    //         formatted = `(${value}`;
+    //     }
+    //     return formatted;
+    // }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let value = e.target.value.replace(/\D/g, "");
+    // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     let value = e.target.value.replace(/\D/g, "");
 
-        if (value.length > 10) {
-            value = value.slice(0, 10);
-        }
-        setPhoneError(value.length > 0 && value.length !== 10);
+    //     if (value.length > 10) {
+    //         value = value.slice(0, 10);
+    //     }
+    //     setPhoneError(value.length > 0 && value.length !== 10);
 
-        setPhone(formatPhoneValue(value));
-    };
-    const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        let value = e.target.value.replace(/\D/g, "");
-        if (value.length > 10) {
-            value = value.slice(0, 10);
-        }
-        setTelePhoneError(value.length > 0 && value.length !== 10);
+    //     setPhone(formatPhoneValue(value));
+    // };
+    // const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     let value = e.target.value.replace(/\D/g, "");
+    //     if (value.length > 10) {
+    //         value = value.slice(0, 10);
+    //     }
+    //     setTelePhoneError(value.length > 0 && value.length !== 10);
 
-        settelePhone(formatPhoneValue(value));
+    //     settelePhone((value));
 
-    };
+    // };
 
     const validateField = (field: "firstName" | "lastName", value: string) => {
         if (!value.trim()) {
@@ -573,20 +731,31 @@ const MyProfile = () => {
                         >
                             Mobile Number
                         </label>
-                        <Input
-                            type="tel"
-                            placeholder="Enter Mobile Number"
-                            value={phone}
-                            onChange={handleChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${phoneError ? "border-red-500" : "border-[#CBD5E1]"
-                                }`}
-                            onBlur={() => {
-                                setIsFocusedMobile(false);
-                            }}
-                            onFocus={() => setIsFocusedMobile(true)}
-                        />
+                        <div>
+                            <PhoneInput
+                                country={'in'}
+                                value={phone}
+                                onChange={(_, __, ___, formattedValue) => {
+                                    setPhone(formattedValue)
+                                }}
+                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                                dropdownClass='overflow-auto top-8'
+                                inputStyle={{ width: '100% !important' }}
+                                containerClass='w-full'
+                                containerStyle={{ width: '100%' }}
+                                inputProps={{
+                                    name: 'work_phone',
+                                    placeholder: 'Enter Phone Number',
+                                    autoFocus: false,
+                                }}
+                                enableSearch
+                                onBlur={() => {
+                                    setIsFocusedMobile(false);
+                                }}
+                                onFocus={() => setIsFocusedMobile(true)}
+                            />
+                        </div>
                         {phoneError && (
                             <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
                         )}
@@ -600,15 +769,39 @@ const MyProfile = () => {
                         >
                             Telephone Number
                         </label>
-                        <Input
+                        {/* <Input
                             type="tel"
                             placeholder="Enter Telephone Number"
                             value={telephone}
                             onChange={handleTelephoneChange}
                             className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
+                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
                                 }`}
+                            onBlur={() => {
+                                setIsFocusedPhone(false);
+                            }}
+                            onFocus={() => setIsFocusedPhone(true)}
+                        /> */}
+
+                        <PhoneInput
+                            country={'in'}
+                            value={telephone}
+                            onChange={(_, __, ___, formattedValue) => {
+                                settelePhone(formattedValue)
+                            }}
+                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                            buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                            dropdownClass='overflow-auto top-8'
+                            inputStyle={{ width: '100% !important' }}
+                            containerClass='w-full'
+                            containerStyle={{ width: '100%' }}
+                            inputProps={{
+                                name: 'work_phone',
+                                placeholder: 'Enter Phone Number',
+                                autoFocus: false,
+                            }}
+                            enableSearch
                             onBlur={() => {
                                 setIsFocusedPhone(false);
                             }}
@@ -624,104 +817,191 @@ const MyProfile = () => {
                 <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
-                    <div className="mb-3">
+                    <div className="relative mb-3" ref={calendarDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Calendar
                         </label>
-                        <Select
-                            value={selectedCalendar?.id?.toString() || ""}
-                            onValueChange={(idStr) => {
-                                const cal = calendars.find(c => c.id === Number(idStr));
-                                setSelectedCalendar(cal || null);
-                            }}
-                        >
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedCalendar(false)}
-                                onFocus={() => setIsFocusedCalendar(true)}>
-                                <SelectValue placeholder="Select calendar" />
-                                {/* <CalendarIcon className="h-4 w-4 text-gray-500" /> */}
-                            </SelectTrigger>
-                            <SelectContent>
-                                {calendars.map((cal) => (
-                                    <SelectItem key={cal.id} value={cal.id.toString()}>
-                                        {cal.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Calendar"
+                                value={selectedCalendarName}
+                                onChange={(e) => handleCalendarSearch(e.target.value)}
+                                onFocus={handleCalendarFocus}
+                                onBlur={() => {
+                                    setIsFocusedCalendar(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
+
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleCalendarDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isCalendarDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isCalendarDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredCalendars.length > 0 ? (
+                                        filteredCalendars.map((cal) => (
+                                            <div
+                                                key={cal.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${selectedCalendar?.id === cal.id ? "bg-blue-50" : ""
+                                                    }`}
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault();
+                                                    handleSelectCalendar(cal);
+                                                }}
+                                            >
+                                                <span>{cal.name}</span>
+                                                {selectedCalendar?.id === cal.id && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
 
-                    <div>
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                    <div className="relative" ref={languageDropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLanguage ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Platform Language
                         </label>
-                        <Select
-                            value={selectedLanguage?.id?.toString() || ""}
-                            onValueChange={(idStr) => {
-                                const lan = languages.find((l) => l.id === Number(idStr));
-                                setSelectedLanguage(lan || null);
-                            }}
-                        >
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedLanguage(false)}
-                                onFocus={() => setIsFocusedLanguage(true)}>
-                                <SelectValue placeholder="Select language" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {languages.map((lan) => (
-                                    <SelectItem key={lan.id} value={lan.id.toString()}>
-                                        {lan.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
 
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Language"
+                                value={selectedLanguageName}
+                                onChange={(e) => handleLanguageSearch(e.target.value)}
+                                onFocus={handleLanguageFocus}
+                                onBlur={() => {
+                                    setIsFocusedLanguage(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
 
-                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleLanguageDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isLanguageDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isLanguageDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredLanguages.length > 0 ? (
+                                        filteredLanguages.map((lan) => (
+                                            <div
+                                                key={lan.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${selectedLanguage?.id === lan.id ? "bg-blue-50" : ""
+                                                    }`}
+                                                onMouseDown={(e) => {
+                                                    e.preventDefault(); // prevents blur before selection
+                                                    handleSelectLanguage(lan);
+                                                }}
+                                            >
+                                                <span>{lan.name}</span>
+                                                {selectedLanguage?.id === lan.id && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                     {/* Time Zone */}
 
-                    <div>
-                        {/* <label className="block text-xs font-medium text-[#030712] mb-1">Platform Language</label> */}
+                    <div className="relative" ref={dropdownRef}>
                         <label
                             className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
                                 }`}
                         >
                             Time Zone
                         </label>
-                        <Select value={selectedTimeZone} onValueChange={setSelectedTimeZone}>
-                            <SelectTrigger className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                onBlur={() => setIsFocusedTimezone(false)}
-                                onFocus={() => setIsFocusedTimezone(true)}>
-                                <SelectValue placeholder="Select Timezone" />
-                            </SelectTrigger>
-                            <SelectContent
-                                className="z-[999] max-h-80 overflow-auto text-sm"
-                            >
-                                {timeZones.map((time) => (
-                                    <SelectItem key={time.id} value={time.id.toString()}>
-                                        {time.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
 
+                        <div className="relative">
+                            <Input
+                                placeholder="Search or select Time Zone"
+                                value={selectedTimeZoneName}
+                                onChange={(e) => handleTimezoneSearch(e.target.value)}
+                                onFocus={handleTimezoneFocus}
+                                onBlur={() => {
+                                    setIsFocusedTimezone(false)
+                                }}
+                                autoComplete="off"
+                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                            focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                            />
 
-                        {/* <p className="text-xs mt-2 text-muted-foreground">Selected: <strong>{languages}</strong></p> */}
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                                <button
+                                    type="button"
+                                    onClick={toggleTimezoneDropdown}
+                                    className="p-1 hover:bg-gray-100 rounded text-gray-400 hover:text-gray-600"
+                                >
+                                    <ChevronDown
+                                        className={`w-4 h-4 transition-transform ${isTimezoneDropdownOpen ? "rotate-180" : ""
+                                            }`}
+                                    />
+                                </button>
+                            </div>
+
+                            {isTimezoneDropdownOpen && (
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                    {filteredTimeZones.length > 0 ? (
+                                        filteredTimeZones.map((tz) => (
+                                            <div
+                                                key={tz.id}
+                                                className={`px-3 py-2 hover:bg-blue-50 cursor-pointer flex justify-between items-center ${tz.id.toString() === selectedTimeZone ? "bg-blue-50" : ""}`}
+                                                onClick={() => handleSelectTimezone(tz)}
+                                            >
+                                                <span>{tz.name}</span>
+                                                {tz.id.toString() === selectedTimeZone && (
+                                                    <span className="text-blue-500 font-bold">✔</span>
+                                                )}
+                                            </div>
+                                        ))
+                                    ) : (
+                                        <div className="px-3 py-2 text-gray-400">No results found</div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
@@ -744,9 +1024,11 @@ const MyProfile = () => {
                                     type={showPassword ? "text" : "password"}
                                     onChange={(e) => setIsChangingPassword(e.target.value)}
                                     placeholder="Enter current password"
+                                    name="current-password"
+                                    autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 pr-10 py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
                                     onBlur={() => setIsFocusedCurrentPassword(false)}
                                     onFocus={() => setIsFocusedCurrentPassword(true)}
                                 />
@@ -909,10 +1191,10 @@ const MyProfile = () => {
                     </div>
                     <div
                         className="border border-gray-300
-            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
-            focus-within:bg-blue-50 rounded-md p-2"
+                            focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500
+                            focus-within:bg-blue-50 rounded-md p-2"
                     >
-                        <textarea
+                        {/* <textarea
                             value={signature}
                             onChange={(e) => setSignature(e.target.value)}
                             contentEditable
@@ -921,6 +1203,25 @@ const MyProfile = () => {
                             data-placeholder="Enter Description"
                         />
 
+                        <TextEditorToolbar targetRef={textRef} /> */}
+
+                        <div
+                            ref={textRef}
+                            contentEditable
+                            onInput={(e: React.FormEvent<HTMLDivElement>) =>
+                                setSignature(e.currentTarget.innerHTML) // :white_check_mark: use innerHTML instead of textContent
+                            }
+                            //onInput={(e) => setBodyText((e.currentTarget as HTMLDivElement).innerText)}
+                            className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
+                            suppressContentEditableWarning
+                            data-placeholder="Body Text"
+                            onPaste={(e) => {
+                                e.preventDefault();
+                                const text = e.clipboardData.getData("text/plain"); // get only plain text
+                                document.execCommand("insertText", false, text);
+                            }}
+                        ></div>
+                        {/* <TextEditorToolbar targetRef={textRef} /> */}
                         <TextEditorToolbar targetRef={textRef} />
                     </div>
 

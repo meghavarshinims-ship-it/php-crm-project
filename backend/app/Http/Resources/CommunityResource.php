@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\Tenant\ProductTypeCategory;
+use App\Models\Tenant\Employee;
 
 class CommunityResource extends JsonResource
 {
@@ -24,7 +25,8 @@ class CommunityResource extends JsonResource
             "product_type_category" => $this->product_type_category_id
                 ? explode(',', $this->product_type_category_id)
                 : [],
-            "video_url" => $this->video_url,
+            "video_url" => $this->getFirstMediaUrl('video'),
+            "video_id" => $this->getMedia('video')->first()?->id,
             "home_price_range" => $this->home_price_range,
             "status_id" => $this->status_id,
             "price_range_id" => $this->price_range_id,
@@ -33,6 +35,7 @@ class CommunityResource extends JsonResource
             "phone" => $this->phone,
             "fax" => $this->fax,
             "status_c" => $this->status_c,
+            "sales_agent_id" => $this->sales_agent_id,
             "address" => $this->address,
             "country_id" => $this->country_id,
             "state_id" => $this->state_id,
@@ -98,6 +101,13 @@ class CommunityResource extends JsonResource
             "communityTypes" => CommunityTypeResource::collection(
                 $this->communityTypes
             ),
+            "salesAgent" => $this->sales_agent_id
+                        ? Employee::select('first_name', 'last_name')
+                            ->find($this->sales_agent_id)
+                            ->only(['first_name', 'last_name'])
+                        : null
+
+           
         ];
     }
 }

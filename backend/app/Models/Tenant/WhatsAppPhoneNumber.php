@@ -16,6 +16,7 @@ class WhatsAppPhoneNumber extends Model
 
     protected $fillable = [
         'phone_number_id',
+        'business_account_id',
         'display_phone_number',
         'country_code',
         'country_name',

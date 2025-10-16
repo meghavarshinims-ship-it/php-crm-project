@@ -15,10 +15,12 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox"; // ✅ for gallery types
 import EditIcon from "@/assets/Employee/EditIcon.svg";
 import Pagination from "@/components/pagination/pagination";
 import { Trash2 } from "lucide-react";
-
+import { toast } from '@/lib/toast-utils'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 interface ListProps {
   tab: string;
   label: string;
@@ -29,17 +31,19 @@ interface UpdatePayload {
   name?: string;
   status?: string;
   title?: string;
+  type?: string[];
+
 }
 
-// For create
 interface CreatePayload {
   name?: string;
   status?: string;
   title?: string;
+  type?: string[];
+
 }
 
 export default function List({ tab, label }: ListProps) {
-
   const createMutation = useCreateInfo(tab, label);
   const updateMutation = useUpdateInfo(tab, label);
   const deleteMutation = useDeleteInfo(tab, label);
@@ -48,13 +52,16 @@ export default function List({ tab, label }: ListProps) {
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [openCreate, setOpenCreate] = useState(false);
-   const [page, setPage] = useState(1);
-  
-   const { data } = useListInfo(tab,page);
+  const [page, setPage] = useState(1);
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
+  const { data } = useListInfo(tab, page);
 
   const handleEdit = (item: any) => {
     setSelected(item);
+    if (tab === "gallery-categories" && item?.type) {
+      setSelectedTypes(item.type);
+    }
     setOpenEdit(true);
   };
 
@@ -64,64 +71,97 @@ export default function List({ tab, label }: ListProps) {
   };
 
   const handleDeleteConfirm = () => {
-  if (!selected) return;
-  deleteMutation.mutate(selected.id, {
-    onSuccess: () => {
-      setOpenDelete(false); 
-      setPage(1)
-    },
-  });
+    if (!selected) return;
+    deleteMutation.mutate(selected.id, {
+      onSuccess: () => {
+        setOpenDelete(false);
+        setPage(1);
+      },
+    });
+  };
+
+  // --- Handle Edit Submit ---
+  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!selected) return;
+
+    const form = new FormData(e.currentTarget);
+    const payload: UpdatePayload = { id: selected.id };
+
+    if (tab === "statuses") {
+      payload.status = form.get("name")?.toString() || selected.status;
+    } else if (tab === "home-design-stories" || tab === "home-design-series") {
+      payload.title = form.get("name")?.toString() || selected.title;
+    } else if (tab === "gallery-categories") {
+      payload.name = form.get("name")?.toString() || selected.name;
+
+      payload.type = selectedTypes;
+
+       if (!selectedTypes.length) {
+         toast.error("Please select at least one type.", { duration: 3000 })
+        return;
+      }
+      
+    } else {
+      payload.name = form.get("name")?.toString() || selected.name;
+    }
+
+    updateMutation.mutate(payload, {
+      onSuccess: () => setOpenEdit(false),
+    });
+  };
+
+  // --- Handle Create Submit ---
+  const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const form = new FormData(e.currentTarget);
+    const payload: CreatePayload = {};
+
+    if (tab === "statuses") {
+      payload.status = form.get("name")?.toString() || "";
+    } else if (tab === "home-design-stories" || tab === "home-design-series") {
+      payload.title = form.get("name")?.toString() || "";
+    } else if (tab === "gallery-categories") {
+      payload.name = form.get("name")?.toString() || "";
+
+      payload.type = selectedTypes;
+
+      if (!selectedTypes.length) {
+         toast.error("Please select at least one type.", { duration: 3000 })
+        return;
+      }
+    } else {
+      payload.name = form.get("name")?.toString() || "";
+    }
+
+    createMutation.mutate(payload, {
+      onSuccess: () => {
+        setOpenCreate(false);
+        setSelectedTypes([]);
+      },
+    });
+  };
+
+  const galleryTypes = ["community", "model_home", "home_design"];
+
+  const typeNameMap: Record<string, string> = {
+  community: "Community",
+  home_design: "Home Designs",
+  model_home: "Homes",
 };
 
-// --- Handle Edit Submit ---
-const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-  if (!selected) return;
 
-  const form = new FormData(e.currentTarget);
-
-  // Create payload with dynamic key based on tab
-  const payload: UpdatePayload = { id: selected.id };
-
-  if (tab === "statuses") {
-    payload.status = form.get("name")?.toString() || selected.status;
-  } else if (tab === "home-design-stories") {
-    payload.title = form.get("name")?.toString() || selected.title;
-  } else {
-    payload.name = form.get("name")?.toString() || selected.name;
-  }
-
-  updateMutation.mutate(payload, {
-    onSuccess: () => setOpenEdit(false), // close dialog after success
-  });
-};
-
-// --- Handle Create Submit ---
-const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
-
-  const form = new FormData(e.currentTarget);
-
-  // Create payload without id
-  const payload: CreatePayload = {};
-
-  if (tab === "statuses") {
-    payload.status = form.get("name")?.toString() || "";
-  } else if (tab === "home-design-stories") {
-    payload.title = form.get("name")?.toString() || "";
-  } else {
-    payload.name = form.get("name")?.toString() || "";
-  }
-
-  createMutation.mutate(payload, {
-    onSuccess: () => setOpenCreate(false), // close create dialog
-  });
-};
-
+  const toggleType = (type: string) => {
+    setSelectedTypes((prev) =>
+      prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
+    );
+  };
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-4">
-      <div className="flex justify-between items-center mb-4">
+    <div className=" bg-white">
+      <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3">
+      <div className="flex justify-between items-center p-4">
         <h2 className="font-semibold">{label} List</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
@@ -136,6 +176,27 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
                 <Label htmlFor="name">Name</Label>
                 <Input id="name" name="name" required />
               </div>
+
+              {tab === "gallery-categories" && (
+                <>
+              
+             
+                  <div className="grid gap-2">
+                    <Label>Type (select at least one)</Label>
+                    {galleryTypes.map((type) => (
+                      <div key={type} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={type}
+                          checked={selectedTypes.includes(type)}
+                          onCheckedChange={() => toggleType(type)}
+                        />
+                        <Label htmlFor={type}>{typeNameMap[type]}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
+
               <DialogFooter>
                 <DialogClose asChild>
                   <Button variant="outline">Cancel</Button>
@@ -149,50 +210,97 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         </Dialog>
       </div>
 
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="px-6 py-4 text-left font-semibold">Name</th>
-            <th className="px-6 py-4 text-left font-semibold">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data?.data?.map((c: any) => {
-            const name: string =
-              tab === "statuses" ? c.status : tab === "home-design-stories" ? c.title : c.name;
-
-            return (
-              <tr key={c.id || c.name} className="border-b last:border-b-0">
-                <td className="px-6 py-4">{name}</td>
-                <td className="flex items-center gap-3 px-6 py-4">
-                  <img
-                    src={EditIcon}
-                    alt="edit"
-                    className="h-5 w-5 cursor-pointer hover:scale-110 transition-transform"
-                    onClick={() => handleEdit(c)}
-                  />
-  
-                  <button title="Delete" className="" onClick={() => handleDelete(c)}>
-                    <Trash2 className="h-5 w-5 text-red-500" />
-                </button>
-
-                </td>
+      {/* --- TABLE --- */}
+      <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Name</th>
+                {tab === "gallery-categories" && (
+                  <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Modules</th>
+                )}
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Action</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+            <tbody>
+              {data?.data && data.data.length > 0 ? (
+                data?.data?.map((c: any) => {
+                  const name: string =
+                    tab === "statuses"
+                      ? c.status
+                      : tab === "home-design-stories" || tab === "home-design-series"
+                      ? c.title
+                      : c.name;
 
-       {data?.meta && data?.data?.length > 0 && (
-              <Pagination
-          page={page}
-          total={data?.meta?.total ?? 0}     
-          pageSize={data?.meta?.per_page ?? 10} 
-          onPageChange={setPage}
-        />
-            )}
+                  const isDefault = tab === "gallery-categories" && !c.is_default || tab !== "gallery-categories" && true;
 
-      {/* Edit Dialog */}
+
+                  return (
+                    <tr key={c.id || c.name} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
+                      <td className="px-6 py-4">{name}</td>
+                      {tab === "gallery-categories" && (
+                        <td className="px-6 py-4">
+                          {c.type
+                            ?.map((t: string) => typeNameMap[t] || t)
+                            .join(", ")}
+                        </td>
+                      )}
+                      <td className="flex items-center gap-3 px-6 py-4">
+                      { isDefault && (
+                        <>
+                        <TooltipProvider>
+                              {/* Edit Icon */}
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <img
+                                    src={EditIcon}
+                                    alt="edit"
+                                    className="h-5 w-5 cursor-pointer"
+                                    onClick={() => handleEdit(c)}
+                                  />
+                                </TooltipTrigger>
+                                <TooltipContent>Edit</TooltipContent>
+                              </Tooltip>
+
+                              {/* Delete Icon */}
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <button onClick={() => handleDelete(c)}>
+                                    <Trash2 className="h-5 w-5 text-red-500" />
+                                  </button>
+                                </TooltipTrigger>
+                                <TooltipContent>Delete</TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                        </>)}
+                      </td> 
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={2} className="text-center py-4 text-gray-500">
+                    No Data Found
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+      </div>
+      </div>
+      {/* --- PAGINATION --- */}
+      {data?.meta && data?.data?.length > 0 && (
+        <div className="my-5">
+            <Pagination
+            page={page}
+            total={data?.meta?.total ?? 0}
+            pageSize={data?.meta?.per_page ?? 10}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
+
+      {/* --- EDIT DIALOG --- */}
       <Dialog open={openEdit} onOpenChange={setOpenEdit}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
@@ -207,13 +315,34 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
                 defaultValue={
                   tab === "statuses"
                     ? selected?.status
-                    : tab === "home-design-stories"
+                    : tab === "home-design-stories" || tab === "home-design-series"
                     ? selected?.title
                     : selected?.name
                 }
                 required
               />
             </div>
+
+            {tab === "gallery-categories" && (
+              <>
+                
+    
+                <div className="grid gap-2">
+                  <Label>Type (select at least one)</Label>
+                  {galleryTypes.map((type) => (
+                    <div key={type} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={type}
+                        checked={selectedTypes.includes(type)}
+                        onCheckedChange={() => toggleType(type)}
+                      />
+                      <Label htmlFor={type}>{typeNameMap[type]}</Label>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
@@ -226,25 +355,27 @@ const handleCreateSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
+      {/* --- DELETE DIALOG --- */}
       <Dialog open={openDelete} onOpenChange={setOpenDelete}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Delete {label}</DialogTitle>
           </DialogHeader>
-          <p>Are you sure you want to delete “{selected?.name || selected?.status}”? This action cannot be undone.</p>
+          <p>
+            Are you sure you want to delete “{selected?.name || selected?.status || selected?.title }”? This action
+            cannot be undone.
+          </p>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline">Cancel</Button>
             </DialogClose>
             <Button
-                variant="destructive"
-                onClick={handleDeleteConfirm}
-                disabled={deleteMutation.isPending}
-                >
-                {deleteMutation.isPending ? "Deleting..." : "Confirm"}
-                </Button>
-
+              variant="destructive"
+              onClick={handleDeleteConfirm}
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Confirm"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

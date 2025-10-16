@@ -111,7 +111,8 @@ class MessageService
 
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
-                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+                $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+                $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
                 if ($activeWhatsAppNumber) {
                     $params['from'] = "whatsapp:" . $activeWhatsAppNumber->display_phone_number;
                 } else {
@@ -625,7 +626,8 @@ class MessageService
 
     public function sendWhatsAppMessage(Contact $contact, string $phoneNo, string $message, $attachments = [])
     {
-        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+        $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
         if ($activeWhatsAppNumber) {
             $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
         } else {
@@ -761,7 +763,9 @@ class MessageService
             // Get WhatsApp credentials from integrations
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
             
-            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
+            
             if ($activeWhatsAppNumber) {
                 $phoneNumberId = $activeWhatsAppNumber->phone_number_id;
             } else {
@@ -771,7 +775,9 @@ class MessageService
             if (!$accessToken || !$phoneNumberId) {
                 throw new \Exception('WhatsApp integration not configured');
             }
+            
             $cleanPhoneNo = preg_replace('/[^0-9]/', '', $phoneNo);
+            
             // Prepare template payload
             $payload = [
                 'messaging_product' => 'whatsapp',
@@ -785,17 +791,19 @@ class MessageService
                 ]
             ];
 
-            // Add parameters if provided
-            if (!empty($parameters)) {
-                $payload['template']['components'] = [
-                    [
-                        'type' => 'body',
-                        'parameters' => array_map(function($param) {
-                            return ['type' => 'text', 'text' => $param];
-                        }, $parameters)
-                    ]
-                ];
+            // Build template components from the template structure
+            $components = $this->buildTemplateComponents($template, $parameters, $contact);
+            
+            if (!empty($components)) {
+                $payload['template']['components'] = $components;
             }
+
+            Log::info('Sending WhatsApp template', [
+                'template_name' => $template->name,
+                'parameters' => $parameters,
+                'components' => $components,
+                'payload' => $payload
+            ]);
 
             // Send template message via Facebook Graph API
             $response = Http::withToken($accessToken)
@@ -858,13 +866,279 @@ class MessageService
     }
 
     /**
+     * Build template components based on template structure and parameters
+     */
+    private function buildTemplateComponents(WhatsAppTemplate $template, array $parameters, Contact $contact): array
+    {
+        $components = [];
+
+        if (!$template->components || !is_array($template->components)) {
+            return $components;
+        }
+        
+        foreach ($template->components as $component) {
+            // Handle HEADER component
+            if ($component['type'] === 'HEADER') {
+                if (isset($component['format'])) {
+                    switch ($component['format']) {
+                        case 'IMAGE':
+                            // Try to get image from media_urls or example
+                            $imageUrl = null;
+                            
+                            if (isset($template->media_urls['IMAGE']['url'])) {
+                                $imageUrl = $template->media_urls['IMAGE']['url'];
+                            } elseif (isset($component['example']['header_handle'][0])) {
+                                $imageUrl = $component['example']['header_handle'][0];
+                            }
+                            
+                            if ($imageUrl) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [
+                                        [
+                                            'type' => 'image',
+                                            'image' => [
+                                                'link' => $imageUrl
+                                            ]
+                                        ]
+                                    ]
+                                ];
+                                
+                                Log::info('Added image header from media_urls', [
+                                    'image_url' => $imageUrl
+                                ]);
+                            } else {
+                                Log::warning('Image header required but no image URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+                            
+                        case 'VIDEO':
+                            $videoParam = null;
+                            
+                            // Only use public URLs for video templates (same as IMAGE)
+                            if (isset($template->media_urls['VIDEO']['url'])) {
+                                $videoUrl = $template->media_urls['VIDEO']['url'];
+                                
+                                // Make sure it's a full public URL
+                                if (!str_starts_with($videoUrl, 'http')) {
+                                    $videoUrl = url($videoUrl); // Convert to full URL
+                                }
+                                
+                                $videoParam = [
+                                    'type' => 'video',
+                                    'video' => [
+                                        'link' => $videoUrl
+                                    ]
+                                ];
+                                
+                                Log::info('Using video URL for template (same as image)', [
+                                    'video_url' => $videoUrl
+                                ]);
+                            }
+                            
+                            if ($videoParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$videoParam]
+                                ];
+                            } else {
+                                Log::warning('Video header required but no valid video URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+                            
+                        case 'DOCUMENT':
+                            $documentParam = null;
+                            
+                            // Only use public URLs for document templates (same as IMAGE)
+                            if (isset($template->media_urls['DOCUMENT']['url'])) {
+                                $documentUrl = $template->media_urls['DOCUMENT']['url'];
+                                
+                                // Make sure it's a full public URL
+                                if (!str_starts_with($documentUrl, 'http')) {
+                                    $documentUrl = url($documentUrl); // Convert to full URL
+                                }
+                                
+                                $documentParam = [
+                                    'type' => 'document',
+                                    'document' => [
+                                        'link' => $documentUrl,
+                                        'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
+                                    ]
+                                ];
+                                
+                                Log::info('Using document URL for template (same as image)', [
+                                    'document_url' => $documentUrl,
+                                    'filename' => $template->media_urls['DOCUMENT']['filename'] ?? basename($documentUrl)
+                                ]);
+                            }
+                            
+                            if ($documentParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$documentParam]
+                                ];
+                            } else {
+                                Log::warning('Document header required but no valid document URL found', [
+                                    'template_id' => $template->id,
+                                    'template_name' => $template->name
+                                ]);
+                            }
+                            break;
+
+                        case 'LOCATION':
+                            // Handle location header
+                            $locationParam = null;
+                            
+                            // First check if location data is available in media_urls
+                            if (isset($template->media_urls['LOCATION'])) {
+                                $locationData = $template->media_urls['LOCATION'];
+                                
+                                // Build location parameter
+                                $locationParam = [
+                                    'type' => 'location',
+                                    'location' => []
+                                ];
+                                
+                                // Add required fields
+                                if (isset($locationData['latitude']) && isset($locationData['longitude'])) {
+                                    $locationParam['location']['latitude'] = (float) $locationData['latitude'];
+                                    $locationParam['location']['longitude'] = (float) $locationData['longitude'];
+                                }
+                                
+                                // Add optional fields
+                                if (isset($locationData['name'])) {
+                                    $locationParam['location']['name'] = $locationData['name'];
+                                }
+                                
+                                if (isset($locationData['address'])) {
+                                    $locationParam['location']['address'] = $locationData['address'];
+                                }
+                                
+                                Log::info('Using location data from media_urls', [
+                                    'location_data' => $locationData,
+                                    'location_param' => $locationParam
+                                ]);
+                            } else {
+                                // Fallback: use default location or from parameters
+                                // You can modify this to use location from parameters if needed
+                                $locationParam = [
+                                    'type' => 'location',
+                                    'location' => [
+                                        'latitude' => 19.0760, // Default Mumbai coordinates
+                                        'longitude' => 72.8777,
+                                        'name' => 'Default Location',
+                                        'address' => 'Mumbai, India'
+                                    ]
+                                ];
+                                
+                                Log::info('Using default location (no location data found in template)', [
+                                    'template_id' => $template->id,
+                                    'default_location' => $locationParam['location']
+                                ]);
+                            }
+                            
+                            if ($locationParam) {
+                                $components[] = [
+                                    'type' => 'header',
+                                    'parameters' => [$locationParam]
+                                ];
+                            }
+                            break;
+                            
+                        case 'TEXT':
+                            // Handle text headers with variables
+                            if (isset($component['text'])) {
+                                $headerPlaceholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
+                                
+                                if ($headerPlaceholderCount > 0) {
+                                    $headerParameters = [];
+                                    for ($i = 0; $i < $headerPlaceholderCount; $i++) {
+                                        $paramValue = $parameters[$i] ?? 'Customer';
+                                        $headerParameters[] = [
+                                            'type' => 'text',
+                                            'text' => $paramValue
+                                        ];
+                                    }
+                                    
+                                    $components[] = [
+                                        'type' => 'header',
+                                        'parameters' => $headerParameters
+                                    ];
+                                }
+                            }
+                            break;
+                    }
+                }
+            }
+            
+            // Handle BODY component (existing code)
+            if ($component['type'] === 'BODY' && isset($component['text'])) {
+                $placeholderCount = preg_match_all('/\{\{(\d+)\}\}/', $component['text'], $matches);
+                
+                if ($placeholderCount > 0) {
+                    $bodyParameters = [];
+                    
+                    if (empty($parameters)) {
+                        $parameters = [$contact->name ?? 'Customer'];
+                    }
+                    
+                    for ($i = 0; $i < $placeholderCount; $i++) {
+                        $paramValue = $parameters[$i] ?? 'Customer';
+                        $bodyParameters[] = [
+                            'type' => 'text',
+                            'text' => $paramValue
+                        ];
+                    }
+                    
+                    $components[] = [
+                        'type' => 'body',
+                        'parameters' => $bodyParameters
+                    ];
+                }
+            }
+        }
+        
+        return $components;
+    }
+
+    /**
+     * Check if URL is publicly accessible (not a Facebook internal URL)
+     */
+    private function isPubliclyAccessibleUrl(string $url): bool
+    {
+        // Facebook/WhatsApp internal URLs are not reliable for template sending
+        $internalDomains = [
+            'scontent.whatsapp.net',
+            'scontent.facebook.com',
+            'scontent-',
+            'lookaside.fbsbx.com'
+        ];
+        
+        foreach ($internalDomains as $domain) {
+            if (str_contains($url, $domain)) {
+                return false;
+            }
+        }
+        
+        // Check if URL starts with https and is properly formatted
+        return filter_var($url, FILTER_VALIDATE_URL) && str_starts_with($url, 'https://');
+    }
+
+    /**
      * Upload media to WhatsApp and get media ID
      */
     private function uploadMediaToWhatsApp($file): array
     {
         try {
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->first();
+            $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+            $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
     
             if (!$activeWhatsAppNumber || !$accessToken) {
                 return [

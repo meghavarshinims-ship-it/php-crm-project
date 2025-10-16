@@ -20,7 +20,8 @@ class Lot extends Model implements HasMedia,AuditableContract
         'address', 'lot_size', 'lot_size_acres', 'lot_facing', 'bedrooms',
         'bathrooms', 'garage_capacity', 'home_design_story_id', 'base_price', 'lot_premium_price',
         'total_price', 'reservation_fee', 'hoa_fees', 'buyer_id',
-        'sales_agent_id', 'contract_date', 'closing_date', 'is_qmi'
+        'sales_agent_id', 'contract_date', 'closing_date', 'is_qmi',
+        'visiting_hours','marketing_description','virtual_tour_url','video_url','is_model_home'
     ];
 
     protected $casts = [
@@ -135,5 +136,10 @@ class Lot extends Model implements HasMedia,AuditableContract
                     'created_at' => $media->created_at,
                 ];
             });
+    }
+
+    public function files()
+    {
+        return $this->media()->where('collection_name', 'lot_image');
     }
 }

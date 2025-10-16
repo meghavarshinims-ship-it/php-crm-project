@@ -2,30 +2,48 @@ import { useState } from 'react'
 import { PlusCircle, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Drawer } from '@/features/lot/components/Drawer'
-import { Lot } from './LotItem'
 import LotsList from './LotListItems'
 import { createLot } from '@/api/lot'
 import { toast } from '@/lib/toast-utils'
 import { useParams } from '@tanstack/react-router'
+import { OptionHomeDesign } from '../../types'
 
 interface LotsDrawerProps {
    setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+    homeDesigns: OptionHomeDesign[];
 }
-export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
+
+ interface Lot {
+  id: number
+  number: string
+  phase: string
+  sqft: string
+  price: string
+  home_design_id:string | null
+}
+
+
+
+export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
 
    const { id } = useParams({
         from: '/$identifier/_authenticated/community/$id/',
       })
 
+   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
   const [lots, setLots] = useState<Lot[]>([
-    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+    { id: Date.now(), number: '', phase: '', sqft: '', price: '',home_design_id:'' },
   ])
+
+
+  const emptyInfo = { id: Date.now(), number: '', phase: '', sqft: '', price: '',home_design_id:'' }
+
 
   const addLot = () =>
     setLots([
       ...lots,
-      { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
+      emptyInfo,
     ])
   const removeLot = (id: number) =>
     setLots((prev) => prev.filter((lot) => lot.id !== id))
@@ -36,29 +54,54 @@ export default function LotsDrawer({setAddOption}:LotsDrawerProps) {
 
   const handleSave = async () => {
 
- 
-const missingLots: string[] = [];
 
+     const missingLots: string[] = [];
+        const duplicateLots: string[] = [];
+
+        const seen = new Map<string, number>(); // track lot numbers and their first index
 
       lots.forEach((lot, index) => {
-        if (!lot.number || lot.number.trim().length === 0) {
+        const num = lot.number?.trim();
+
+        // Check missing
+        if (!num || num.length === 0) {
           missingLots.push(`#${index + 1}`);
+        } else {
+          // Check duplicates
+          if (seen.has(num)) {
+            // push both first and current indexes if duplicate
+            const firstIndex = seen.get(num)!;
+            if (!duplicateLots.includes(`#${firstIndex + 1}`))
+              duplicateLots.push(`#${firstIndex + 1}`);
+            duplicateLots.push(`#${index + 1}`);
+          } else {
+            seen.set(num, index);
+          }
         }
       });
 
+      // 🧩 Validation messages
       if (missingLots.length > 0) {
         const message =
           missingLots.length === 1
             ? `Enter lot number for lot ${missingLots[0]}`
             : `Enter lot numbers for lots ${missingLots.join(", ")}`;
+        toast.error(message, { duration: 3000 });
+        return;
+      }
 
+      if (duplicateLots.length > 0) {
+        const message =
+          duplicateLots.length === 1
+            ? `Lot number already used at ${duplicateLots[0]}`
+            : `Duplicate lot numbers found at lots ${duplicateLots.join(", ")}`;
         toast.error(message, { duration: 3000 });
         return;
       }
 
 
-
         try {
+      setLoading(true)
     const payload = {
       lots: lots.map(lotInfo => ({
         lot_number: lotInfo.number,
@@ -67,19 +110,19 @@ const missingLots: string[] = [];
         phase: lotInfo.phase,
         base_price: lotInfo.price === '' ? 0 : lotInfo.price ,
         lot_size: lotInfo.sqft ==='' ? 0 : lotInfo.sqft,
-        
+        home_design_id:lotInfo.home_design_id ? lotInfo.home_design_id : null
       }))
     };
     const {data} = await createLot(payload)
       setAddOption(data[0]?.id)
     setOpen(false)
-    setLots([
-    { id: Date.now(), number: '', phase: '', sqft: '', price: '' },
-  ])
+    setLots([emptyInfo])
     toast.success("Lot created successfully!", { duration: 3000 });
 
     } catch (error) {
        handleApiError(error, "Failed to update lot");
+  } finally{
+    setLoading(false)
   }
 
   }
@@ -101,7 +144,10 @@ const missingLots: string[] = [];
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>
+      <Button onClick={() => {
+        setOpen(true)
+        setLots([emptyInfo])
+      }} className='h-10'>
         <PlusCircle className='h-4 w-4' /> Add lot
       </Button>
 
@@ -109,7 +155,7 @@ const missingLots: string[] = [];
         {/* Close button for small devices */}
         <button
           onClick={() => setOpen(false)}
-          className='absolute top-4 right-4 rounded p-1 hover:bg-gray-100 sm:hidden'
+          className='absolute top-4 right-4 rounded p-1 hover:bg-gray-100'
         >
           <X className='h-5 w-5' />
         </button>
@@ -123,7 +169,7 @@ const missingLots: string[] = [];
 
         {/* Scrollable lots */}
         <div className='flex-1 space-y-4 overflow-y-auto'>
-          <LotsList lots={lots} updateLot={updateLot} removeLot={removeLot} />
+          <LotsList homeDesigns={homeDesigns} lots={lots} updateLot={updateLot} removeLot={removeLot} />
         </div>
 
         {/* Buttons right after list */}
@@ -131,8 +177,14 @@ const missingLots: string[] = [];
           <Button variant='outline' onClick={addLot}>
             <PlusCircle className='h-4 w-4' /> Add
           </Button>
-          <Button onClick={handleSave} className='ml-auto'>
-            Save
+          <Button disabled={loading} onClick={handleSave} className='ml-auto'>
+             {loading ? (
+              <>
+                Saving...
+              </>
+            ) : (
+              "Save"
+            )}
           </Button>
         </div>
       </Drawer>

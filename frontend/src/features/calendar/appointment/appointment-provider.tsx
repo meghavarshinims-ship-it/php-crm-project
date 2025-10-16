@@ -43,6 +43,7 @@ type CalendarResponse = {
     end_time: string
   }[]
   available_days: string[]
+  user_timezone: string
 }
 
 type AppointmentProviderValue = {

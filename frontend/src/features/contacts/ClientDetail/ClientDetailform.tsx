@@ -49,11 +49,11 @@ interface ContactFormValues {
     intendToBuy: string;
     homeRequirement: string;
     employerName: string;
-    jobTitle: string;
+    job_title: string;
     gender: string;
-    linkedinUrl: string;
-    facebookUrl: string;
-    instagramUrl: string;
+    linkedin_url: string;
+    facebook_url: string;
+    instagram_url: string;
     secondaryName: string;
     secondaryContactNo: string;
     secondaryEmail: string;
@@ -64,12 +64,12 @@ interface ContactFormValues {
     totalFamilyMembers: string;
     knowAboutUs: string;
     businessName: string;
-    firstContactDate: Date | null;
-    secondContactDate: Date | null;
+    first_contact_date: Date | null;
+    second_contact_date: Date | null;
     country: string;
     state: string;
     city: string;
-    zipCode: string;
+    zip_code: string;
     notes: string;
     currentlyRenting: string;
     howManyChildren: string;
@@ -893,11 +893,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         defaultValues: {
             username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
             home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
-            employerName: '', jobTitle: '', gender: '', linkedinUrl: '', facebookUrl: '', instagramUrl: '',
+            employerName: '', job_title: '', gender: '', linkedin_url: '', facebook_url: '', instagram_url: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
-            knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
-            state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
+            knowAboutUs: '', businessName: '', first_contact_date: null, second_contact_date: null, country: '',
+            state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
             first_name: '', last_name: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
             dnd_call: 0,
@@ -912,207 +912,209 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
     });
 
-    useEffect(() => {
-        const fetchContact = async () => {
-            setIsLoading(true);
-            try {
-                const [contact, homeReqList] = await Promise.all([
-                    getContactById(contactId),
-                    getHomeRequirements()
-                ]);
-                setContact(contact);
-                if (contact?.first_name || contact?.last_name) {
-                    const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
-                    const profileUrl = contact?.profile || "";
-                    setProfileData({ name: fullName, profileUrl });
-                }
-
-                const homeRequirementOptions = homeReqList.map((req: any) => ({
-                    value: String(req.id),
-                    label: req.name
-                }));
-                setHomeRequirementOptions(homeRequirementOptions);
-
-                // Preselect saved homeRequirements
-                if (contact.homeRequirements?.length) {
-                    const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
-                    form.setValue('homeRequirement', selectedHomeReqs);
-                }
-
-                // Prefill form fields
-                form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
-                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
-                form.setValue('phone_no', contact.phone_no || '');
-
-                form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
-
-                form.setValue('home_phone_no', contact.home_phone_no || '');
-                form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
-
-
-                form.setValue('email', contact.email || '');
-                form.setValue('business_email', contact.business_email || '');
-                form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
-                form.setValue('homeType', contact.home_type || '');
-                form.setValue('intendToBuy', contact.intend_to_buy || '');
-                form.setValue('employerName', contact.employer_name || '');
-
-                form.setValue('knowAboutUs', contact?.socialReference?.name || '');
-                form.setValue('jobTitle', contact.job_title || '');
-                form.setValue('gender', contact.gender || '');
-                form.setValue('linkedinUrl', contact.linkedin_url || '');
-                form.setValue('facebookUrl', contact.facebook_url || '');
-                form.setValue('instagramUrl', contact.instagram_url || '');
-                form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
-                form.setValue('aboutClient', contact.description || '');
-                form.setValue('specialInstruction', contact.special_instruction || '');
-                form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
-                form.setValue('businessName', contact.business_name || '');
-                form.setValue('firstContactDate', contact.first_contact_date || '');
-                form.setValue('secondContactDate', contact.second_contact_date || '');
-                form.setValue('country', contact.country_id ? String(contact.country_id) : '');
-                form.setValue('state', contact.state_id ? String(contact.state_id) : '');
-                form.setValue('city', contact.city_id ? String(contact.city_id) : '');
-                form.setValue('zipCode', contact.zip_code || '');
-                form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
-                form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
-                form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
-                form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
-
-                // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
-                form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
-                form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
-                form.setValue('comment', contact.additional_information || '');
-
-
-
-                // Example: mapping tags if your form expects comma-separated
-                // if (contact.tags?.length) {
-                //     form.setValue('tags', contact.tags.map(t => t.name).join(', '));
-                // }
-                if (contact.country) {
-                    setCountryOptions([{ value: String(contact.country.id), label: contact.country.name }]);
-                }
-
-                if (contact.state) {
-                    const stateOption = { value: String(contact.state.id), label: contact.state.name };
-                    setStateOptions([stateOption]);
-                    form.setValue('state', String(contact.state.id));
-                }
-
-                if (contact.city) {
-                    const cityOption = { value: String(contact.city.id), label: contact.city.name };
-                    setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
-                    form.setValue('city', contact.city?.name || '');
-                }
-
-                if (contact.priceRange) {
-                    // const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
-                    // setPriceRangeOptions([priceRangeOption]);  //Shaheer: Razak i commented because creating build issues
-                }
-                if (contact.homeRequirements?.length) {
-                    setHomeRequirementOptions(
-                        contact.homeRequirements.map((r: any) => ({ value: String(r.id), label: r.name }))
-                    );
-                }
-                // if (contact.tags?.length) {
-                //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
-                // } //Shaheer: Razak i commented because creating build issues
-                if (contact.tags?.length) {
-                    setContactTags(contact.tags);
-                    const tagOpts = (contact.tags as Tag[]).map((t) => ({
-                        value: String(t.id),
-                        label: t.name,
-                    }));
-
-                    setTagOptions(tagOpts);
-                    form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
-                }
-                // if (contact.tags?.length) {
-                //     const tagOpts = contact.tags.map((t: any) => ({
-                //         value: String(t.id),
-                //         label: t.name
-                //     }));
-                //     setTagOptions(tagOpts);
-                //     form.setValue('tags', tagOpts.map(t => t.value));
-                // }
-
-                if (contact.homeType) {
-                    setHomeTypeOptions([{ value: String(contact.homeType.id), label: contact.homeType.name }]);
-                    form.setValue('homeType', contact.home_type || '');
-                }
-
-                if (contact.socialReference) {
-                    const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
-                    setHearAboutOptions([socialRefOption]);
-                    form.setValue('knowAboutUs', String(contact.socialReference.id));
-
-                }
-
-                if (contact.gender) {
-                    const genderValue = contact.gender.toUpperCase(); // Ensure value matches option format
-
-                    const options = [
-                        { value: 'MALE', label: 'Male' },
-                        { value: 'FEMALE', label: 'Female' },
-                        { value: 'OTHER', label: 'Other' }
-                    ];
-
-                    setGenderOptions(options);
-
-                    const matchedOption = options.find(option => option.value === genderValue);
-
-                    if (matchedOption) {
-                        form.setValue('gender', matchedOption.value); // Set the actual value
-                    }
-                }
-
-
-                if (contact.priceRange) {
-                    // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
-                }
-
-                if (contact.secondaryContact) {
-                    const sc = contact.secondaryContact;
-                    form.setValue('secondaryName', `${sc.first_name || ''} ${sc.last_name || ''}`.trim());
-                    form.setValue('secondaryContactNo', sc.mobile_no || '');
-                    form.setValue('secondaryEmail', sc.email || '');
-                    form.setValue('relationship', sc.relationship || '');
-                }
-
-                if (contact.realtorInfo) {
-                    const r = contact.realtorInfo;
-                    form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
-                    form.setValue('realtorEmail', r.email || '');
-                    form.setValue('realtorPhoneNo', r.phone_no || '');
-                    form.setValue('brokerage', r.brokerage || '');
-                    form.setValue('comment', r.comment || '');
-                }
-                form.setValue('first_name', contact.first_name || '');
-                form.setValue('last_name', contact.last_name || '');
-                // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
-                form.setValue('office_no', formatPhoneNumber(contact.office_no || '') || '');
-                form.setValue('home_phone_no', contact.home_phone_no || '');
-                form.setValue('status', contact.status || '');
-                if (contact.is_email_verified === 1 || verifiedPersonalEmail) {
-                    form.setValue('is_email_verified', 1);
-                    setVerifiedPersonalEmail(true);
-                }
-                if (contact.is_business_email_verified === 1 || verifiedWorkEmail) {
-                    form.setValue('is_business_email_verified', 1);
-                    setVerifiedWorkEmail(true);
-                }
-
-            } catch (error) {
-                console.error('Error fetching contact:', error);
-            } finally {
-                setIsLoading(false);
+    const fetchContact = async () => {
+        setIsLoading(true);
+        try {
+            const [contact, homeReqList] = await Promise.all([
+                getContactById(contactId),
+                getHomeRequirements()
+            ]);
+            setContact(contact);
+            if (contact?.first_name || contact?.last_name) {
+                const fullName = `${contact.first_name || ''} ${contact.last_name || ''}`.trim();
+                const profileUrl = contact?.profile || "";
+                setProfileData({ name: fullName, profileUrl });
             }
-        };
 
+            const homeRequirementOptions = homeReqList.map((req: any) => ({
+                value: String(req.id),
+                label: req.name
+            }));
+            setHomeRequirementOptions(homeRequirementOptions);
+
+            // Preselect saved homeRequirements
+            if (contact.homeRequirements?.length) {
+                const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
+                form.setValue('homeRequirement', selectedHomeReqs);
+            }
+
+            // Prefill form fields
+            form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
+            // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+            // form.setValue('office_no', formatPhoneNumber(contact.office_no) || '');
+            form.setValue('phone_no', contact.phone_no || '');
+
+            form.setValue('phone_number_country_code', contact.phone_number_country_code || '');
+
+            form.setValue('home_phone_no', contact.home_phone_no || '');
+            form.setValue('home_phone_number_country_code', contact.home_phone_number_country_code || '');
+
+
+            form.setValue('email', contact.email || '');
+            form.setValue('business_email', contact.business_email || '');
+            form.setValue('home_budget', contact.home_budget ? String(contact.home_budget) : '');
+            form.setValue('homeType', contact.home_type || '');
+            form.setValue('intendToBuy', contact.intend_to_buy || '');
+            form.setValue('employerName', contact.employer_name || '');
+
+            form.setValue('knowAboutUs', contact?.socialReference?.name || '');
+            form.setValue('job_title', contact.job_title || '');
+            form.setValue('gender', contact.gender || '');
+            form.setValue('linkedin_url', contact.linkedin_url || '');
+            form.setValue('facebook_url', contact.facebook_url || '');
+            form.setValue('instagram_url', contact.instagram_url || '');
+            form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
+            form.setValue('aboutClient', contact.description || '');
+            form.setValue('specialInstruction', contact.special_instruction || '');
+            form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
+            form.setValue('businessName', contact.business_name || '');
+            form.setValue('first_contact_date', contact.first_contact_date.split('T')[0] || '');
+            form.setValue('second_contact_date', contact.second_contact_date.split('T')[0] || '');
+            form.setValue('country', contact.country_id ? String(contact.country_id) : '');
+            form.setValue('state', contact.state_id ? String(contact.state_id) : '');
+            form.setValue('city', contact.city_id ? String(contact.city_id) : '');
+            form.setValue('zip_code', contact.zip_code || '');
+            form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
+            form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
+            form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
+            form.setValue('dnd_whatsapp', contact.dnd_whatsapp ? contact.dnd_whatsapp : 0);
+
+            // form.setValue('currentlyRenting', contact.currently_renting ? String(contact.currently_renting) : '');
+            form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
+            form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
+            form.setValue('comment', contact.additional_information || '');
+
+
+
+            // Example: mapping tags if your form expects comma-separated
+            // if (contact.tags?.length) {
+            //     form.setValue('tags', contact.tags.map(t => t.name).join(', '));
+            // }
+            if (contact.country) {
+                setCountryOptions([{ value: String(contact.country.id), label: contact.country.name }]);
+            }
+
+            if (contact.state) {
+                const stateOption = { value: String(contact.state.id), label: contact.state.name };
+                setStateOptions([stateOption]);
+                form.setValue('state', String(contact.state.id));
+            }
+
+            if (contact.city) {
+                const cityOption = { value: String(contact.city.id), label: contact.city.name };
+                setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
+                form.setValue('city', contact.city?.name || '');
+            }
+
+            if (contact.priceRange) {
+                // const priceRangeOption = { value: String(contact.priceRange.id), label: contact.priceRange.range };
+                // setPriceRangeOptions([priceRangeOption]);  //Shaheer: Razak i commented because creating build issues
+            }
+            if (contact.homeRequirements?.length) {
+                setHomeRequirementOptions(
+                    contact.homeRequirements.map((r: any) => ({ value: String(r.id), label: r.name }))
+                );
+            }
+            // if (contact.tags?.length) {
+            //     setTagOptions(contact.tags.map((t: any) => ({ value: String(t.id), label: t.name })));
+            // } //Shaheer: Razak i commented because creating build issues
+            if (contact.tags?.length) {
+                setContactTags(contact.tags);
+                const tagOpts = (contact.tags as Tag[]).map((t) => ({
+                    value: String(t.id),
+                    label: t.name,
+                }));
+
+                setTagOptions(tagOpts);
+                form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
+            }
+            // if (contact.tags?.length) {
+            //     const tagOpts = contact.tags.map((t: any) => ({
+            //         value: String(t.id),
+            //         label: t.name
+            //     }));
+            //     setTagOptions(tagOpts);
+            //     form.setValue('tags', tagOpts.map(t => t.value));
+            // }
+
+            if (contact.homeType) {
+                setHomeTypeOptions([{ value: String(contact.homeType.id), label: contact.homeType.name }]);
+                form.setValue('homeType', contact.home_type || '');
+            }
+
+            if (contact.socialReference) {
+                const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
+                setHearAboutOptions([socialRefOption]);
+                form.setValue('knowAboutUs', String(contact.socialReference.id));
+
+            }
+
+            if (contact.gender) {
+                const genderValue = contact.gender.toUpperCase(); // Ensure value matches option format
+
+                const options = [
+                    { value: 'MALE', label: 'Male' },
+                    { value: 'FEMALE', label: 'Female' },
+                    { value: 'OTHER', label: 'Other' }
+                ];
+
+                setGenderOptions(options);
+
+                const matchedOption = options.find(option => option.value === genderValue);
+
+                if (matchedOption) {
+                    form.setValue('gender', matchedOption.value); // Set the actual value
+                }
+            }
+
+
+            if (contact.priceRange) {
+                // setPriceRangeOptions([{ value: String(contact.priceRange.id), label: contact.priceRange.range }]); //Shaheer: Razak i commented because creating build issues
+            }
+
+            if (contact.secondaryContact) {
+                const sc = contact.secondaryContact;
+                form.setValue('secondaryName', `${sc.first_name || ''} ${sc.last_name || ''}`.trim());
+                form.setValue('secondaryContactNo', sc.mobile_no || '');
+                form.setValue('secondaryEmail', sc.email || '');
+                form.setValue('relationship', sc.relationship || '');
+            }
+
+            if (contact.realtorInfo) {
+                const r = contact.realtorInfo;
+                form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
+                form.setValue('realtorEmail', r.email || '');
+                form.setValue('realtorPhoneNo', r.phone_no || '');
+                form.setValue('brokerage', r.brokerage || '');
+                form.setValue('comment', r.comment || '');
+            }
+            form.setValue('first_name', contact.first_name || '');
+            form.setValue('last_name', contact.last_name || '');
+            // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
+            form.setValue('office_no', formatPhoneNumber(contact.office_no || '') || '');
+            form.setValue('home_phone_no', contact.home_phone_no || '');
+            form.setValue('status', contact.status || '');
+            if (contact.is_email_verified === 1 || verifiedPersonalEmail) {
+                form.setValue('is_email_verified', 1);
+                setVerifiedPersonalEmail(true);
+            }
+            if (contact.is_business_email_verified === 1 || verifiedWorkEmail) {
+                form.setValue('is_business_email_verified', 1);
+                setVerifiedWorkEmail(true);
+            }
+
+        } catch (error) {
+            console.error('Error fetching contact:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
         fetchContact();
-    }, [form]);
+    }, [isAnyThingChangedInContactDetails]);
+
+
 
     const [dnd_call, dnd_mail, dnd_sms, dnd_whatsapp, dndAllChannels] = form.watch([
         "dnd_call",
@@ -1153,14 +1155,22 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             // Construct initial payload
             const payload = {
                 ...data,
-                first_name: data.username.split(' ')[0],
-                last_name:  data.username.split(' ')[1],
+                first_name: data.first_name,
+                last_name: data.last_name,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
                 home_phone_number_country_code: data.home_phone_number_country_code,
                 is_email_verified: verifiedPersonalEmail ? 1 : 0,
                 is_business_email_verified: verifiedWorkEmail ? 1 : 0,
+                second_contact_date: data.second_contact_date
+                    ? new Date(data.second_contact_date).toISOString().split('T')[0]
+                    : null,
+
+                first_contact_date: data.first_contact_date
+                    ? new Date(data.first_contact_date).toISOString().split('T')[0]
+                    : null,
+
             };
 
             // Remove keys with empty values ("" | null | undefined)
@@ -1173,13 +1183,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 )
             );
 
+            // Replace all empty strings ("") with null
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).map(([key, value]) => [
+            //         key,
+            //         value === "" ? null : value,
+            //     ])
+            // );
+
             await updateContactsBId(cleanedPayload, contactId);
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Contact details updated successfully", { duration: 3000 });
+            toast.success(`${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`, { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).message, {
+            toast.error(`Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {
@@ -1355,8 +1373,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             ? `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim()
                             : 'Jerry Helfer'}
                     </h2>
-                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center">
-                        {contactTags.slice(0, 2).map((tag, i) => (
+                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
+                        {contactTags.map((tag, i) => (
                             <span
                                 key={tag.name}
                                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
@@ -1365,14 +1383,14 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 <span className="font-semibold text-xs">{tag.name}</span>
                             </span>
                         ))}
-                        {contactTags.length > 2 && (
+                        {/* {contactTags.length > 2 && (
                             <span
                                 onClick={() => setOpenShowAllTags(true)}
                                 className="cursor-pointer text-xs font-semibold text-blue-600"
                             >
                                 +{contactTags.length - 2} more
                             </span>
-                        )}
+                        )} */}
                     </div>
                 </div>
                 <div>
@@ -1449,14 +1467,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     <div className="space-y-4">
 
                         <CollapsibleSection
-                            title="Contact Overview"
+                            title={permission === "homeBuilder" ? "Buyer Overview" : "Contact Overview"}
                             sectionId="contactOverview"
                             activeSection={activeSection}
                             isCollapsed={true}
                             // onToggle={() => setCollapsed(!collapsed)}
                             onToggle={(id) => setActiveSection(prev => prev === id ? null : id)}
                         >
-                            <FormInput control={form.control} name="username" label="First Name and Last Name" placeholder="Enter User Name" />
+                            <FormInput control={form.control} name="first_name" label="First Name" placeholder="Enter First Name" />
+                            <FormInput control={form.control} name="last_name" label="Last Name" placeholder="Enter Last Name" />
                             {/* <FormSelect control={form.control} name="tags" label="Tags" placeholder="Select Tags" options={tagOptions} /> */}
                             <FormMultiSelect
                                 control={form.control}
@@ -1495,7 +1514,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 ) : verifyingPersonalEmail || form.getValues("is_email_verified") ? (
                                     <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
-                                    <span
+                                    form.getValues('email') && <span
                                         className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
@@ -1524,7 +1543,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     ) : verifyingEmail || form.getValues("is_business_email_verified") ? (
                                         <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
-                                        <span
+                                        form.getValues('business_email') && <span
                                             className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
@@ -1570,11 +1589,11 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                             )}
 
-                            <FormInput control={form.control} name="jobTitle" label="Job Title" placeholder="Enter Job Title" />
+                            <FormInput control={form.control} name="job_title" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
-                            <FormInput control={form.control} name="linkedinUrl" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
-                            <FormInput control={form.control} name="facebookUrl" label="Facebook URL" placeholder="Enter Facebook URL" />
-                            <FormInput control={form.control} name="instagramUrl" label="Instagram URL" placeholder="Enter Instagram URL" />
+                            <FormInput control={form.control} name="linkedin_url" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
+                            <FormInput control={form.control} name="facebook_url" label="Facebook URL" placeholder="Enter Facebook URL" />
+                            <FormInput control={form.control} name="instagram_url" label="Instagram URL" placeholder="Enter Instagram URL" />
                             {permission === "homeBuilder" && (
                                 <>
                                     <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
@@ -1600,13 +1619,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         >
                             {/* <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" /> */}
-                            <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
-                            <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
+                            <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
+                            <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
                             <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
                             <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
                             <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
-                            <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
+                            <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
                             {/* <Controller
                                 control={form.control}
@@ -1763,7 +1782,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`}
                         </Button>
                     </div>
                 </Form>

@@ -160,7 +160,7 @@ export const addAppointment = async (body: any) => {
 }
 
 export const getAppointments = async (id: number) => {
-  const { data } = await axios.get(`/appointments?contact_id=${id}`)
+  const { data } = await axios.get(`/calendar-appointment?contact=${id}`)
   return data.data
 }
 
@@ -208,6 +208,11 @@ export const sendMessage = async (body: any) => {
 
 export const getApprovedWhatsAppTemplates = async () => {
   const { data } = await axios.get(`/whatsapp-templates/approved`)
+  return data.data
+}
+
+export const getApprovedWhatsAppTemplatesById = async (id: any) => {
+  const { data } = await axios.get(`/whatsapp-templates/${id}`)
   return data.data
 }
 

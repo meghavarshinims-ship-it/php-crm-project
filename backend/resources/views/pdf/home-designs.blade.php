@@ -80,33 +80,29 @@
     <table>
         <thead>
             <tr>
-                <th>Name</th>
-                <th>Design Code</th>
-                <th>Product Type</th>
-                <th>Square Footage</th>
-                <th>Bedrooms</th>
-                <th>Bathrooms</th>
-                <th>Garage</th>
-                <th>Starting Price</th>
-                <th>End Price</th>
+                <th>Home Designs</th>
+                <th>Sq feet</th>
+                <th>Beds</th>
+                <th>Baths</th>
+                <th>Garages</th>
+                {{-- <th>Series</th> --}}
+                <th>Stories</th>
                 <th>Status</th>
-                <th>Design Story</th>
             </tr>
         </thead>
         <tbody>
             @foreach ($homeDesigns as $design)
                 <tr>
                     <td>{{ $design['name'] }}</td>
-                    <td>{{ $design['design_code'] }}</td>
-                    <td>{{ $design['product_type'] }}</td>
+
                     <td>{{ $design['square_footage'] }}</td>
                     <td>{{ $design['bedrooms'] }}</td>
                     <td>{{ $design['bathrooms'] }}</td>
                     <td>{{ $design['garage_capacity'] }}</td>
-                    <td>{{ $design['starting_price'] }}</td>
-                    <td>{{ $design['end_price'] }}</td>
-                    <td>{{ $design['status'] }}</td>
+                 {{-- <td>{{ $design['design_series'] }}</td> --}}
+
                     <td>{{ $design['design_story'] }}</td>
+                    <td>{{ $design['status'] }}</td>
                 </tr>
             @endforeach
         </tbody>

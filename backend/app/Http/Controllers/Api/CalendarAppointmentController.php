@@ -9,6 +9,7 @@ use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Contact;
 use App\Mail\CalendarAppointmentScheduleMail;
+use App\Mail\CalendarAppointmentForContactMail;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -29,32 +30,26 @@ class CalendarAppointmentController extends Controller
     {
         try {
             $role = null;
-            if(!is_null(auth()->user()->role_id)){
+            if (!is_null(auth()->user()->role_id)) {
                 $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
             }
 
             $limit = $request->limit ?? config('crm.limit', 10);
 
-            if($role->slug == 'administrator' || $role->slug == 'super_admin'){
-                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
-                    ->applyFilters($request->all())
-                    ->latest()
-                    ->paginate($limit);
+            // Fetch appointments based on role
+            $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'opportunity'])
+                ->applyFilters($request->all())
+                ->latest();
 
-            } else {
-                $appointments = CalendarAppointment::with(['calendar', 'teamMember', 'contact'])
-                    ->where('team_member',auth()->user()->id)
-                    ->applyFilters($request->all())
-                    ->latest()
-                    ->paginate($limit);
-
+            if (!in_array($role->slug, ['administrator', 'super_admin'])) {
+                $query->where('team_member', auth()->user()->id);
             }
 
-            return apiResponse(
-                200,
-                "Calendar appointments retrieved successfully",
-                CalendarAppointmentResource::collection($appointments)
-            );
+            $appointments = $query->paginate($limit);
+
+            // No transformation needed here because we'll handle timezone formatting in the Resource
+
+            return apiResponse(200, "Calendar appointments retrieved successfully", CalendarAppointmentResource::collection($appointments));
 
         } catch (\Exception $e) {
             return apiResponse(500, "Failed to retrieve appointments: " . $e->getMessage());
@@ -67,36 +62,43 @@ class CalendarAppointmentController extends Controller
     public function store(CalendarAppointmentRequest $request)
     {
         try {
-            $validated   = $request->validated();
+            $validated = $request->validated();
 
-            $calendarId   = $validated['calendar_id'];
-            $calendar     = Calendar::with('timezone')->findOrFail($calendarId);
+            $calendarId = $validated['calendar_id'];
+            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $teamMemberId = $validated['team_member'] ?? $calendar->team_member_id;
 
-            // Step 1: Detect user timezone (frontend should ideally send it, fallback from IP if needed)
-            $userTimezone = $validated['user_timezone'] ?? $request->header('X-Timezone') ?? 'UTC';
+            // User timezone from payload or headers (default UTC)
+            $userTimezone = $validated['user_timezone'] ?? $validated['user_timezone'] ?? 'Asia/Kolkata';
 
-            // Step 2: Calendar timezone
+            // Calendar timezone from DB or config
             $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
-            // Step 3: Convert from user timezone → calendar timezone → store as UTC
-            $startTime = $validated['start_time'] ?? null;
+            // Parse incoming user timezone times
+            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
+            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
 
-            $endTime = $validated['end_time'] ?? null;
+            // Convert to calendar timezone
+            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
+            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
 
+            // Store in UTC
+            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+
+            // --- Handle Contact ---
             $contactId = $validated['contact_id'] ?? null;
 
-            $profileController = new BusinessProfileController();
-            $profileResponse   = $profileController->getBusinessProfile($request);
-            $profile = $profileResponse->getData(true);
-            $company = $profile['data']['company'];
+            $profileResponse = (new BusinessProfileController())->getBusinessProfile($request);
+            $company = $profileResponse->getData(true)['data']['company'];
 
-            // Create or fetch contact
+            $contactEmail = $validated['email'] ?? null;
+
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
 
                 if (!$contactId) {
-                    $contactData = [
+                    $contact = Contact::create([
                         'first_name'    => $validated['first_name'] ?? null,
                         'last_name'     => $validated['last_name'] ?? null,
                         'email'         => $validated['email'],
@@ -104,43 +106,41 @@ class CalendarAppointmentController extends Controller
                         'status'        => 'PROTECT',
                         'home_phone_no' => $validated['phone'] ?? null,
                         'office_no'     => $company->id ?? null,
-                    ];
+                    ]);
 
-                    $contact = Contact::create($contactData);
                     $contactId = $contact->id;
                 }
             }
 
-            // Fill contact details if available
+            // Get final contact details (use existing if any missing)
             $first_name = $validated['first_name'] ?? null;
-            $last_name  = $validated['last_name'] ?? null;
-            $email      = $validated['email'] ?? null;
-            $phone_no   = $validated['phone'] ?? null;
+            $last_name = $validated['last_name'] ?? null;
+            $email = $validated['email'] ?? null;
+            $phone_no = $validated['phone'] ?? null;
 
             if (!is_null($contactId)) {
                 $contact = Contact::find($contactId);
                 if ($contact) {
                     $first_name = $first_name ?? $contact->first_name;
-                    $last_name  = $last_name ?? $contact->last_name;
-                    $email      = $email ?? $contact->email;
-                    $phone_no   = $phone_no ?? $contact->phone_no;
+                    $last_name = $last_name ?? $contact->last_name;
+                    $email = $email ?? $contact->email;
+                    $phone_no = $phone_no ?? $contact->phone_no;
+                    $contactEmail = $contact->email;
                 }
             }
 
-            // Prevent overlapping in calendar timezone
+            // --- Conflict Check ---
             $exists = CalendarAppointment::where('calendar_id', $calendar->id)
                 ->where('record_status', 1)
-                ->where(function ($q) use ($startTime, $endTime) {
-                    $q->where('start_time', '<', $endTime)
-                    ->where('end_time', '>', $startTime);
+                ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
+                    $q->where('start_time', '<', $endTimeUTC)
+                    ->where('end_time', '>', $startTimeUTC);
                 })
                 ->exists();
 
             if ($exists) {
                 return apiResponse(409, "Selected slot is already booked");
             }
-
-            $employee = Employee::find($teamMemberId);
 
             // Save appointment
             $appointment = CalendarAppointment::create([
@@ -153,14 +153,33 @@ class CalendarAppointmentController extends Controller
                 'team_member'       => $teamMemberId,
                 'contact_id'        => $contactId,
                 'status'            => $validated['status'] ?? 'confirmed',
-                'start_time'        => $startTime,
-                'end_time'          => $endTime,
+                'start_time'        => $startTimeUTC,
+                'end_time'          => $endTimeUTC,
                 'additional_info'   => $validated['additional_info'] ?? null,
+                'meeting_location'  => $validated['meeting_location'] ?? null,
+                'meeting_url'       => $validated['meeting_url'] ?? null,
+                'appointment_source'=> $validated['appointment_source'] ?? null,
+                'opportunity_id'    => $validated['opportunity_id'] ?? null,
+                'reminder_enabled'  => $validated['reminder_enabled'] ?? true,
+                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? 30,
+                'user_timezone'     => $userTimezone,
+                'reminder_type'     => $validated['reminder_type'] ?? null,
+                'person_address'    => $validated['person_address'] ?? null,
             ]);
 
+            
             try {
-                Mail::to($email)
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
+                $employee = Employee::find($teamMemberId);
+                $contact = Contact::find($contactId);
+
+                Mail::to($contactEmail)->send(
+                    new CalendarAppointmentForContactMail($company, $employee, $appointment, $contact, $userTimezone)
+                );
+
+                // Send to employee in CALENDAR timezone
+                Mail::to($employee?->work_email)->send(
+                    new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar)
+                );
             } catch (\Exception $mailException) {
                 return apiResponse(500, "Appointment booked but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
             }
@@ -172,6 +191,7 @@ class CalendarAppointmentController extends Controller
         }
     }
 
+
     public function update(CalendarAppointmentRequest $request, $id)
     {
         try {
@@ -179,27 +199,36 @@ class CalendarAppointmentController extends Controller
 
             $appointment = CalendarAppointment::findOrFail($id);
 
-            // Determine calendar and team member
-            $calendarId   = $validated['calendar_id'] ?? $appointment->calendar_id;
-            $calendar     = Calendar::findOrFail($calendarId);
+            // Calendar & team member
+            $calendarId = $validated['calendar_id'] ?? $appointment->calendar_id;
+            $calendar = Calendar::with('timezone')->findOrFail($calendarId);
             $teamMemberId = $validated['team_member'] ?? $appointment->team_member;
 
-            // Step 1: Get start and end times exactly as sent
-            $startTime = $validated['start_time'] ?? $appointment->start_time;
-            $endTime   = $validated['end_time'] ?? $appointment->end_time;
+            // Timezones
+            $userTimezone = $validated['user_timezone'] ?? $appointment->user_timezone ?? 'UTC';
+            $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
 
-            // Step 2: Create or fetch contact
+            // Parse and convert times
+            $startTimeUser = Carbon::parse($validated['start_time'], $userTimezone);
+            $endTimeUser = Carbon::parse($validated['end_time'], $userTimezone);
+
+            $startTimeCal = $startTimeUser->clone()->setTimezone($calendarTimezone);
+            $endTimeCal = $endTimeUser->clone()->setTimezone($calendarTimezone);
+
+            $startTimeUTC = $startTimeCal->clone()->setTimezone('UTC');
+            $endTimeUTC = $endTimeCal->clone()->setTimezone('UTC');
+
+            // Handle contact
             $contactId = $validated['contact_id'] ?? $appointment->contact_id;
-            $profileController = new BusinessProfileController();
-            $profileResponse = $profileController->getBusinessProfile($request);
-            $profile = $profileResponse->getData(true);
-            $company = $profile['data']['company'];
+            $profileResponse = (new BusinessProfileController())->getBusinessProfile($request);
+            $company = $profileResponse->getData(true)['data']['company'];
+            $contactEmail = $validated['email'] ?? null;
 
             if (!empty($validated['email']) && is_null($contactId)) {
                 $contactId = Contact::where('email', $validated['email'])->value('id');
 
                 if (!$contactId) {
-                    $contactData = [
+                    $contact = Contact::create([
                         'first_name'    => $validated['first_name'] ?? null,
                         'last_name'     => $validated['last_name'] ?? null,
                         'email'         => $validated['email'],
@@ -207,46 +236,43 @@ class CalendarAppointmentController extends Controller
                         'status'        => 'PROTECT',
                         'home_phone_no' => $validated['phone'] ?? null,
                         'office_no'     => $company->id ?? null,
-                    ];
+                    ]);
 
-                    $contact = Contact::create($contactData);
                     $contactId = $contact->id;
                 }
             }
 
-            // Fill contact details if available
+            // Fill missing contact data
             $first_name = $validated['first_name'] ?? null;
-            $last_name  = $validated['last_name'] ?? null;
-            $email      = $validated['email'] ?? null;
-            $phone_no   = $validated['phone'] ?? null;
+            $last_name = $validated['last_name'] ?? null;
+            $email = $validated['email'] ?? null;
+            $phone_no = $validated['phone'] ?? null;
 
             if (!is_null($contactId)) {
                 $contact = Contact::find($contactId);
                 if ($contact) {
                     $first_name = $first_name ?? $contact->first_name;
-                    $last_name  = $last_name ?? $contact->last_name;
-                    $email      = $email ?? $contact->email;
-                    $phone_no   = $phone_no ?? $contact->phone_no;
+                    $last_name = $last_name ?? $contact->last_name;
+                    $email = $email ?? $contact->email;
+                    $phone_no = $phone_no ?? $contact->phone_no;
+                    $contactEmail = $contact->email;
                 }
             }
 
-            // Step 3: Prevent overlapping appointments
+            // Conflict check (exclude this appointment)
             $exists = CalendarAppointment::where('calendar_id', $calendar->id)
                 ->where('id', '!=', $appointment->id)
                 ->where('record_status', 1)
-                ->where(function ($q) use ($startTime, $endTime) {
-                    $q->where('start_time', '<', $endTime)
-                    ->where('end_time', '>', $startTime);
-                })
-                ->exists();
+                ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
+                    $q->where('start_time', '<', $endTimeUTC)
+                        ->where('end_time', '>', $startTimeUTC);
+                })->exists();
 
             if ($exists) {
                 return apiResponse(409, "Selected slot is already booked");
             }
 
-            $employee = Employee::find($teamMemberId);
-
-            // Step 4: Update the appointment
+            // Update appointment
             $appointment->update([
                 'calendar_id'       => $calendar->id,
                 'first_name'        => $first_name,
@@ -257,21 +283,30 @@ class CalendarAppointmentController extends Controller
                 'team_member'       => $teamMemberId,
                 'contact_id'        => $contactId,
                 'status'            => $validated['status'] ?? $appointment->status,
-                'start_time'        => $startTime,  // store exactly as sent
-                'end_time'          => $endTime,    // store exactly as sent
+                'start_time'        => $startTimeUTC,
+                'end_time'          => $endTimeUTC,
                 'additional_info'   => $validated['additional_info'] ?? $appointment->additional_info,
+                'meeting_location'  => $validated['meeting_location'] ?? $appointment->meeting_location,
+                'meeting_url'       => $validated['meeting_url'] ?? $appointment->meeting_url,
+                'appointment_source'=> $validated['appointment_source'] ?? $appointment->appointment_source,
+                'opportunity_id'    => $validated['opportunity_id'] ?? $appointment->opportunity_id,
+                'reminder_enabled'  => $validated['reminder_enabled'] ?? $appointment->reminder_enabled,
+                'reminder_before_minutes' => $validated['reminder_before_minutes'] ?? $appointment->reminder_before_minutes,
+                'user_timezone'     => $userTimezone,
+                'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
+                'person_address'    => $validated['person_address'] ?? $appointment->person_address,
             ]);
 
-            // Optional: Send email notification about update
+            // Send updated mail (optional)
             try {
-                Mail::to($email)
-                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment));
+                $employee = Employee::find($teamMemberId);
+                $contact = Contact::find($contactId);
+
+                Mail::to($contactEmail)
+                    ->cc([$employee?->work_email])
+                    ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
             } catch (\Exception $mailException) {
-                return apiResponse(
-                    500,
-                    "Appointment updated but failed to send email: " . $mailException->getMessage(),
-                    new CalendarAppointmentResource($appointment)
-                );
+                return apiResponse(500, "Appointment updated but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
             }
 
             return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));

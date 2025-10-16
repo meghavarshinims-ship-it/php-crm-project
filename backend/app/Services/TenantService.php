@@ -51,6 +51,56 @@ class TenantService
                file_exists('/usr/local/cpanel');
     }
 
+    private function registerOnNinjaSupport($company)
+    {
+        $envValue = config('app.env', 'production');
+
+        if ($envValue !== 'production') {
+            return null;
+        }
+
+        try {
+            $payload = [
+                'authKey'      => env('NINJASUPPORT_AUTH_KEY'),
+                'company_name' => $company->name,
+                'domain_name'  => $company->identifier,
+                'name'         => $company->name,
+                'email'        => $company->email,
+            ];
+
+            // Log the request
+            Log::info('NinjaSupport API Request', $payload);
+
+            $response = Http::asForm()->post(env("NINJASUPPORT_API_URL"), $payload);
+
+            // Log the raw response
+            Log::info('NinjaSupport API Response', [
+                'status_code' => $response->status(),
+                'body' => $response->body()
+            ]);
+
+            if ($response->successful() && $response->json('status') === true) {
+                $data = $response->json();
+                $organization = $data['organization'] ?? null;
+
+                return [
+                    'company_id' => $organization['com_id'] ?? null,
+                    'apikey'     => $organization['apikey'] ?? null,
+                ];
+            }
+
+            return null;
+
+        } catch (\Exception $e) {
+            Log::error('NinjaSupport API Exception', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return null;
+        }
+    }
+
     private function registerOnGotincite($company)
     {
         $envValue = config('app.env', 'production');
@@ -145,6 +195,7 @@ class TenantService
                 'status' => 'active',
                 "country_code" => $companyData['country_code'] ?? null,
                 "crm_type" => $companyData['crm_type'] ?? null,
+                "timezone_id" => $companyData['timezone_id'] ?? null,
             ]);
 
             // Call Gotincite API
@@ -153,6 +204,19 @@ class TenantService
             if ($gotincite) {
                 $company->gotincite_company_id = $gotincite['company_id'];
                 $company->gotincite_apikey     = $gotincite['apikey'];
+                $company->gotincite_email      = $companyData['email'];
+                $company->gotincite_username   = $identifier;
+                $company->save();
+            }
+
+            //Call Ninja Support
+            $ninjaSupport = $this->registerOnNinjaSupport($company);
+
+            if ($ninjaSupport) {
+                $company->ninja_support_company_id = $ninjaSupport['company_id'];
+                $company->ninja_support_apikey     = $ninjaSupport['apikey'];
+                $company->ninja_support_name = $companyData['name'];
+                $company->ninja_support_email     = $companyData['email'];
                 $company->save();
             }
 
@@ -283,7 +347,14 @@ class TenantService
                     'updated_at' => now(),
                     "gotincite_company_id" => $company->gotincite_company_id,
                     "gotincite_apikey" => $company->gotincite_apikey,
-                    "crm_type" => $company->crm_type
+                    "ninja_support_company_id" => $company->ninja_support_company_id,
+                    "ninja_support_apikey" => $company->ninja_support_apikey,
+                    "ninja_support_name" => $company->ninja_support_name,
+                    "ninja_support_email" => $company->ninja_support_email,
+                    "gotincite_username" => $company->gotincite_username,
+                    "gotincite_email" => $company->gotincite_email,
+                    "crm_type" => $company->crm_type,
+                    "timezone_id" => $company->timezone_id ?? null
                 ]);
 
                 $roleService = app(\App\Services\RoleService::class);
@@ -313,7 +384,12 @@ class TenantService
                 
                 $employeeData['role_id'] = $role->id;
 
-                return Employee::create($employeeData);
+                $tenantEmployee = Employee::create($employeeData);
+
+                // Also create employee in master database
+                $this->createEmployeeInMaster($tenantEmployee, $company);
+
+                return $tenantEmployee;
             });
 
             
@@ -589,4 +665,194 @@ class TenantService
             return false;
         }
     }
+    //Master Employees Methods start
+    /**
+     * Create employee record in master database
+     */
+    protected function createEmployeeInMaster($tenantEmployee, Company $company): void
+    {
+        try {
+            // Switch back to master database connection temporarily
+            $originalConnection = DB::getDefaultConnection();
+            
+            // Prepare employee data for master database
+            $masterEmployeeData = [
+                'company_id' => $company->id,
+                'tenant_employee_id' => $tenantEmployee->id,
+                'username' => $tenantEmployee->username,
+                'password' => $tenantEmployee->password, // Already hashed from tenant
+                'first_name' => $tenantEmployee->first_name,
+                'last_name' => $tenantEmployee->last_name,
+                'work_email' => $tenantEmployee->work_email,
+                'personal_email' => $tenantEmployee->personal_email,
+                'mobile_no' => $tenantEmployee->mobile_no,
+                'work_phone_no' => $tenantEmployee->work_phone_no,
+                'country_id' => $tenantEmployee->country_id,
+                'state_id' => $tenantEmployee->state_id,
+                'city_id' => $tenantEmployee->city_id,
+                'address' => $tenantEmployee->address,
+                'employee_id' => $tenantEmployee->employee_id,
+                'profile_picture' => $tenantEmployee->profile_picture,
+                'date_of_birth' => $tenantEmployee->date_of_birth,
+                'job_title' => $tenantEmployee->job_title,
+                'role_id' => $this->mapTenantRoleToMaster($tenantEmployee->role_id),
+                'salary_type' => $tenantEmployee->salary_type,
+                'current_pay' => $tenantEmployee->current_pay,
+                'salary_effective_date' => $tenantEmployee->salary_effective_date,
+                'emergency_first_name' => $tenantEmployee->emergency_first_name,
+                'emergency_last_name' => $tenantEmployee->emergency_last_name,
+                'emergency_relationship' => $tenantEmployee->emergency_relationship,
+                'emergency_email' => $tenantEmployee->emergency_email,
+                'emergency_mobile_no' => $tenantEmployee->emergency_mobile_no,
+                'is_active' => $tenantEmployee->is_active ?? true,
+                'created_at' => $tenantEmployee->created_at,
+                'updated_at' => $tenantEmployee->updated_at,
+                'deleted_at' => $tenantEmployee->deleted_at,
+                'record_status' => $tenantEmployee->record_status ?? 1,
+                'created_by' => $tenantEmployee->created_by,
+                'created_ip' => $tenantEmployee->created_ip ?? request()->ip(),
+                'updated_by' => $tenantEmployee->updated_by,
+                'updated_ip' => $tenantEmployee->updated_ip ?? request()->ip(),
+                'deleted_by' => $tenantEmployee->deleted_by,
+                'deleted_ip' => $tenantEmployee->deleted_ip,
+            ];
+
+            // Insert into master database employees table
+            DB::connection('mysql')->table('employees')->insert($masterEmployeeData);
+
+            Log::info('Employee created in master database during registration', [
+                'company_id' => $company->id,
+                'tenant_employee_id' => $tenantEmployee->id,
+                'work_email' => $tenantEmployee->work_email,
+                'employee_id' => $tenantEmployee->employee_id
+            ]);
+
+        } catch (Exception $e) {
+            Log::error('Failed to create employee in master database during registration', [
+                'company_id' => $company->id,
+                'tenant_employee_id' => $tenantEmployee->id ?? null,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            // Don't throw exception here to avoid breaking the registration process
+            // The tenant employee was created successfully, master DB sync can be done later
+        }
+    }
+
+    /**
+     * Map tenant role ID to master role ID
+     */
+    protected function mapTenantRoleToMaster($tenantRoleId): ?int
+    {
+        if (empty($tenantRoleId)) {
+            return $this->getDefaultMasterRoleId();
+        }
+
+        try {
+            // Get tenant role details
+            $tenantRole = DB::connection('tenant')->table('roles')->where('id', $tenantRoleId)->first();
+            
+            if (!$tenantRole) {
+                return $this->getDefaultMasterRoleId();
+            }
+
+            // Check if similar role exists in master by slug or name
+            $masterRole = DB::connection('mysql')
+                ->table('roles')
+                ->where(function($query) use ($tenantRole) {
+                    $query->where('slug', $tenantRole->slug)
+                        ->orWhere('name', $tenantRole->name);
+                })
+                ->first();
+
+            if ($masterRole) {
+                return $masterRole->id;
+            }
+
+            // Create new role in master database if it doesn't exist
+            return $this->createRoleInMaster($tenantRole);
+
+        } catch (Exception $e) {
+            Log::error('Error mapping tenant role to master role', [
+                'tenant_role_id' => $tenantRoleId,
+                'error' => $e->getMessage()
+            ]);
+            
+            return $this->getDefaultMasterRoleId();
+        }
+    }
+
+    /**
+     * Create role in master database from tenant role
+     */
+    protected function createRoleInMaster($tenantRole): int
+    {
+        try {
+            $roleData = [
+                'name' => $tenantRole->name,
+                'slug' => $tenantRole->slug,
+                'status' => $tenantRole->status ?? 'active',
+                'description' => $tenantRole->description,
+                'is_protected' => false, // New roles from tenant are not protected
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            $roleId = DB::connection('mysql')
+                ->table('roles')
+                ->insertGetId($roleData);
+
+            Log::info('Created new role in master during registration', [
+                'role_name' => $tenantRole->name,
+                'role_id' => $roleId
+            ]);
+
+            return $roleId;
+
+        } catch (Exception $e) {
+            Log::error('Error creating role in master database during registration', [
+                'tenant_role' => $tenantRole,
+                'error' => $e->getMessage()
+            ]);
+
+            // Return default role if creation fails
+            return $this->getDefaultMasterRoleId();
+        }
+    }
+
+    /**
+     * Get default role ID for master database
+     */
+    protected function getDefaultMasterRoleId(): int
+    {
+        try {
+            $defaultRole = DB::connection('mysql')
+                ->table('roles')
+                ->where('slug', 'super_admin')
+                ->orWhere('name', 'Super Admin')
+                ->first();
+
+            return $defaultRole ? $defaultRole->id : 7; // Fallback to Super Admin ID
+            
+        } catch (Exception $e) {
+            Log::error('Error getting default master role ID', [
+                'error' => $e->getMessage()
+            ]);
+            
+            return 7; // Hard-coded fallback to Super Admin ID
+        }
+    }
+
+    /**
+     * Reset to master database connection
+     */
+    public function resetToMasterDatabase(): void
+    {
+        DB::setDefaultConnection('mysql');
+        DB::purge('tenant');
+    }
+    // Master Employees Methods end
+
+
 }

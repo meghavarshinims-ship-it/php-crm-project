@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import GMeet from '@/assets/GMeet.svg'
+import zoomIcon from "@/assets/zoomIcon.svg"
+import teamsIcon from "@/assets/teamsIcon.svg"
 import addIcon from '@/assets/addAppointmentIcon.svg'
 import calendar from '@/assets/appointmentCalendar.svg'
 import locationIcon from '@/assets/appointmentLocation.svg'
@@ -14,6 +16,51 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog'
+
+export function identifyMeetingPlatform(url: string): any {
+  if (!url) return "Unknown";
+
+  try {
+    const { hostname } = new URL(url.toLowerCase());
+
+    // Platform matchers
+    const patterns: Record<string, RegExp> = {
+      "Zoom": /zoom\.us$/,
+      "Google Meet": /meet\.google\.com$/,
+      "Microsoft Teams": /teams\.microsoft\.com$/,
+      "Webex": /webex\.com$/,
+      "BlueJeans": /bluejeans\.com$/,
+      "GoTo Meeting": /gotomeet\.me|gotomeeting\.com$/,
+      "RingCentral": /ringcentral\.com$/,
+      "Slack": /slack\.com$/,
+      "Discord": /discord\.gg|discord\.com$/,
+      "Skype": /join\.skype\.com$/,
+      "Jitsi Meet": /meet\.jit\.si$/,
+      "Whereby": /whereby\.com$/,
+      "Facebook Rooms": /facebook\.com$/,
+      "WhatsApp": /whatsapp\.com$/,
+      "Telegram": /t\.me$/,
+      "BigBlueButton": /bigbluebutton\.org$/,
+      "Livestorm": /livestorm\.co$/,
+      "Demio": /demio\.com$/,
+    };
+
+    for (const [platform, regex] of Object.entries(patterns)) {
+      if (regex.test(hostname)) {
+        switch (platform) {
+          case "Zoom":
+            return zoomIcon
+          case "Google Meet":
+            return GMeet
+          case "Microsoft Teams":
+            return teamsIcon
+        }
+      }
+    }
+  } catch {
+    return "Invalid URL";
+  }
+}
 
 const propertyData = [
   {
@@ -193,58 +240,70 @@ function AppointmentsCards({ contactId }: any) {
               No appointments available
             </div>
           ) : (
-            appointmentData.map((item: any) => (
-              <div className='border-b-[1px] border-[#E2E4E9] py-3'>
-                <div className='mb-3'>
-                  <p className='font-semibold'>{item.title}</p>
-                  <p className='text-xs'>
-                    <span className='text-[#8E8E8E]'>Description: </span>
-                    {item.description}
-                  </p>
-                </div>
-                <div className='mb-3 flex flex-col gap-2'>
-                  <div className='flex items-center gap-2'>
-                    <Avatar className='h-8 w-8'>
-                      <AvatarImage
-                        src={item?.contact?.profile}
-                        alt={item?.contact?.profile}
-                      />
-                      <AvatarFallback>
-                        {item?.contact?.first_name
-                          ? item?.contact?.first_name.charAt(0).toUpperCase()
-                          : 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <p>{item?.contact?.first_name}</p>
+            appointmentData.map((item: any) => {
+              const meetingPlatformIcon = identifyMeetingPlatform(item.meeting_url)
+              return (
+                <div className='border-b-[1px] border-[#E2E4E9] py-3'>
+                  <div className='mb-3'>
+                    <p className='font-semibold'>{item.appointment_title}</p>
+                    <p className='text-xs'>
+                      <span className='text-[#8E8E8E]'>Description: </span>
+                      {/* {item.additional_info} */}
+                      <p dangerouslySetInnerHTML={{ __html: item.additional_info || '' }}></p>
+                    </p>
                   </div>
-                  <div className='flex items-center gap-2'>
-                    <img src={GMeet} alt='' className='h-6 w-6' />
-                    <p className='text-xs text-blue-600'>{item.meeting_link}</p>
+                  <div className='mb-3 flex flex-col gap-2'>
+                    <div className='flex items-center gap-2'>
+                      <Avatar className='h-8 w-8'>
+                        <AvatarImage
+                          src={item?.contact?.profile}
+                          alt={item?.contact?.profile}
+                        />
+                        <AvatarFallback>
+                          {item?.contact?.first_name
+                            ? item?.contact?.first_name.charAt(0).toUpperCase()
+                            : 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <p>{item?.contact?.first_name}</p>
+                    </div>
+                    {item.meeting_url &&
+                      <div className='flex items-center gap-2'>
+                        <img src={meetingPlatformIcon} alt='' className='h-6 w-6' />
+                        <p className='text-xs text-blue-600'>{item.meeting_url}</p>
+                      </div>
+                    }
+                  </div>
+                  <div className='flex items-center justify-start'>
+                    <div className='flex flex-wrap items-center justify-start gap-3'>
+                      {item.date_updated &&
+                        <div className='flex items-center gap-1'>
+                          <img src={selectCalendar} alt='' className='h-4 w-4' />
+                          <p>{item.date_updated}</p>
+                        </div>
+                      }
+                      {item.start_time &&
+                        <div className='flex items-center gap-1'>
+                          <img src={timerIcon} alt='' className='h-4 w-4' />
+                          <p className='whitespace-nowrap'>{item.start_time} - {item.end_time}</p>
+                        </div>
+                      }
+
+                      <div className='flex items-center gap-1'>
+                        <img src={locationIcon} alt='' className='h-4 w-4' />
+                        <p>{item.meeting_location}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className='flex items-center justify-start'>
-                  <div className='flex flex-wrap items-center justify-start gap-3 md:flex-nowrap'>
-                    <div className='flex items-center gap-1'>
-                      <img src={selectCalendar} alt='' className='h-4 w-4' />
-                      <p>{item.formatted_date}</p>
-                    </div>
-                    <div className='flex items-center gap-1'>
-                      <img src={timerIcon} alt='' className='h-4 w-4' />
-                      <p className='whitespace-nowrap'>{item.formatted_time}</p>
-                    </div>
-                    <div className='flex items-center gap-1'>
-                      <img src={locationIcon} alt='' className='h-4 w-4' />
-                      <p>{item.location}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))
+              )
+            })
           )}
         </div>
         <BookAppointmentDialog
           open={openAddAppointment}
           onOpenChange={setOpenAddAppointment}
+          data={undefined}
           contactId={contactId}
         />
         {/* <AddAppointment open={openAddAppointment} setOpen={setOpenAddAppointment} contactId={contactId} /> */}

@@ -1,20 +1,21 @@
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
-import { CommunityProvider } from '../context/community-context'
 import UpdateCommunity from './manage'
 import { useParams } from '@tanstack/react-router'
 
 export default function ManageCommunity() {
-    const { identifier } = useParams({ strict: false })
+    const { id ,identifier } = useParams({ strict: false })
   
+
+   
   return (
-    <CommunityProvider>
+      <>
       <PageHeader showBackButton hideSidebar backTo={`/${identifier}/community`} >
-     <p className="text-lg font-semibold"> Manage Community</p>
+     <p className="text-lg font-semibold">{id ==='add' ? "Add" : "Edit"} Community</p>
       </PageHeader>
-      <Main className="pt-6 px-4 py-4">
+      <Main className="px-4 py-6">
         <UpdateCommunity />
       </Main>
-    </CommunityProvider>
+    </>
   )
 }

@@ -1,0 +1,9 @@
+.react-tel-input .form-control {
+  @apply border border-input bg-background text-foreground rounded-md px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  /* fallback for non-Tailwind environments: */
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #111827;
+  min-height: 44px;
+}

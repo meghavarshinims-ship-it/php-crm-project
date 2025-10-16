@@ -1,11 +1,20 @@
 import React, { useState, useRef, ChangeEvent, useEffect } from 'react'
-import { Separator } from '@/components/ui/separator'
-import { Form, } from '@/components/ui/form'
-import { Avatar, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import { useForm, FieldError, useFormContext, Controller } from 'react-hook-form'
+import { AxiosError } from 'axios'
+import {
+  useForm,
+  FieldError,
+  useFormContext,
+  Controller,
+} from 'react-hook-form'
+import { useNavigate } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
+import type { Option } from '@/types/api'
+// import { CheckboxField } from '../form/CheckboxField'
+import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
-import { useAuth } from '@/context/AuthContext'
+import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css'
+import { getEmployees, getSources } from '@/api/Opportunity'
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -19,28 +28,26 @@ import {
   // getHomeDesigns,
   // getRealtors,
   getRelationships,
-} from '@/api/contact';
-import { InputField } from '../form/InputField'
-import { SelectField } from '../form/SelectField'
-import { MultiSelectField } from '../form/Multiselect'
-// import { CheckboxField } from '../form/CheckboxField'
-import { Contact } from "@/types/contact"
-import type { Option } from '@/types/api';
-import { useNavigate } from '@tanstack/react-router'
-import { useParams } from '@tanstack/react-router'
-import { toast } from '@/lib/toast-utils'
-import { AxiosError } from 'axios';
-import PhoneInput from "react-phone-input-2";
-import 'react-phone-input-2/lib/style.css';
-import { getEmployees } from '@/api/Opportunity'
+} from '@/api/contact'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { toast } from '@/lib/toast-utils'
+import { useAuth } from '@/context/AuthContext'
+import { Avatar, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
+import { Form } from '@/components/ui/form'
+import { Separator } from '@/components/ui/separator'
+import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
+import { InputField } from '../form/InputField'
+import { MultiSelectField } from '../form/Multiselect'
+import { SelectField } from '../form/SelectField'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 
 interface PhoneInputFieldProps {
-  name: string;
-  label: string;
-  placeholder?: string;
-  onCountryCodeChange?: (countryCode: string) => void;
-  required?: boolean;
+  name: string
+  label: string
+  placeholder?: string
+  onCountryCodeChange?: (countryCode: string) => void
+  required?: boolean
 }
 
 const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
@@ -50,47 +57,66 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   onCountryCodeChange,
   required = false,
 }) => {
-  const { control } = useFormContext();
+  const { control } = useFormContext()
 
   return (
-    <div className="mb-4 w-full">
+    <div className='relative mb-4 w-full'>
       <div className='flex items-center'>
-        <label className="block font-medium mb-1">{label}</label>
-        {required && <span className="text-red-500"> *</span>}
+        <label className='mb-1 block font-medium'>{label}</label>
+        {required && <span className='text-red-500'> *</span>}
       </div>
       <Controller
         control={control}
         name={name}
-        render={({ field }) => (
-          <PhoneInput
-            country={"in"}
-            value={field.value}
-            onChange={(value, data) => {
-              field.onChange(value);
-              if (onCountryCodeChange) {
-                onCountryCodeChange((data as any)?.dialCode || "");
-              }
-            }}
-            inputClass="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300"
-            buttonClass="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white"
-            dropdownClass="overflow-auto top-8"
-            // inputClass="text-sm px-3 py-2 border-none outline-none"
-            inputStyle={{ width: '100% !important' }}
-            containerClass="w-full"
-            containerStyle={{ width: '100%' }}
-            inputProps={{
-              name,
-              required: true,
-              placeholder,
-              autoFocus: false,
-            }}
-            enableSearch
-          />
+        rules={{
+          required: required ? 'Phone number is required' : false,
+          validate: (value) => {
+            if (!value) return true // skip if optional
+            const phoneRegex = /^[0-9]{7,15}$/ // allows 7 to 15 digits
+            return (
+              phoneRegex.test(value.replace(/\D/g, '')) ||
+              'Invalid phone number'
+            )
+          },
+        }}
+        render={({ field, fieldState }) => (
+          <>
+            <div>
+              <PhoneInput
+                country={'in'}
+                value={field.value}
+                onChange={(value, data) => {
+                  field.onChange(value)
+                  if (onCountryCodeChange) {
+                    onCountryCodeChange((data as any)?.dialCode || '')
+                  }
+                }}
+                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                dropdownClass='overflow-auto top-8'
+                inputStyle={{ width: '100% !important' }}
+                containerClass='w-full'
+                containerStyle={{ width: '100%' }}
+                inputProps={{
+                  name,
+                  placeholder,
+                  autoFocus: false,
+                }}
+                enableSearch
+              />
+            </div>
+            {fieldState.error && (
+              <div className='text-destructive absolute bottom-[-35px] flex items-center gap-1 text-[12px]'>
+                <AlertCircle className='h-4 w-4' />
+                <span>{fieldState.error.message}</span>
+              </div>
+            )}
+          </>
         )}
       />
     </div>
-  );
-};
+  )
+}
 type Employee = {
   id: number
   username: string
@@ -100,7 +126,9 @@ type Employee = {
 function AddContact(): React.ReactElement {
   //   const { identifier } = useParams({ strict: false })
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const [profileImage, setProfileImage] = useState<string>("/images/formAvatar.png")
+  const [profileImage, setProfileImage] = useState<string>(
+    '/images/formAvatar.png'
+  )
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   // const [passwordError, setPasswordError] = useState<string | null>(null)
@@ -108,37 +136,63 @@ function AddContact(): React.ReactElement {
 
   // const [countries, setCountries] = useState([]);
   // const [states, setStates] = useState([]);
-  const [cities, setCities] = useState([]);
-  const [countries, setCountries] = useState<{ label: string; value: string }[]>([]);
-  const [allStates, setAllStates] = useState<{ label: string; value: string }[]>([]);
+  const [cities, setCities] = useState([])
+  const [countries, setCountries] = useState<
+    { label: string; value: string }[]
+  >([])
+  const [allStates, setAllStates] = useState<
+    { label: string; value: string }[]
+  >([])
   // const [allCities, setAllCities] = useState<(Option & { stateId?: number })[]>([]);
 
-  const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
-  const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
+  const [selectedCountryId, setSelectedCountryId] = useState<number | null>(
+    null
+  )
+  const [selectedStateId, setSelectedStateId] = useState<number | null>(null)
 
-   const [priceRanges, setPriceRanges] = useState<{ label: string; value: string }[]>([]);
+  const [priceRanges, setPriceRanges] = useState<
+    { label: string; value: string }[]
+  >([])
   // const [communitiesOptions, setCommunitiesOptions] = useState<{ label: string; value: string }[]>([])
   // const [regionsOptions, setRegionsOptions] = useState<{ label: string; value: string }[]>([])
-  const [tagsOptions, setTagsOptions] = useState<{ label: string; value: string }[]>([])
+  const [tagsOptions, setTagsOptions] = useState<
+    { label: string; value: string }[]
+  >([])
   // const [homeDesignOptions, setHomeDesignOptions] = useState<{ label: string; value: string }[]>([])
   // const [realtorOptions, setRealtorOptions] = useState<{ label: string; value: string }[]>([])
-  const [relationshipOptions, setRelationshipOptions] = useState<{ value: string, label: string }[]>([]);
+  const [relationshipOptions, setRelationshipOptions] = useState<
+    { value: string; label: string }[]
+  >([])
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isCitiesLoading, setIsCitiesLoading] = useState(false);
-  const [isStateLoading, setIsStateLoading] = useState(false);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [isCitiesLoading, setIsCitiesLoading] = useState(false)
+  const [isStateLoading, setIsStateLoading] = useState(false)
+  const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
-
-
+  const [sources, setSources] = useState([])
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
   // const [showPreferredFields, setShowPreferredFields] = useState<boolean>(false)
-  const priorityOptions = [
-    { label: "A - High", value: "A-HIGH" },
-    { label: "B - Medium", value: "B-MEDIUM" },
-    { label: "C - Low", value: "C-LOW" },
-  ]
+  // const priorityOptions = [
+  //   { label: 'A - High', value: 'A-HIGH' },
+  //   { label: 'B - Medium', value: 'B-MEDIUM' },
+  //   { label: 'C - Low', value: 'C-LOW' },
+  // ]
+
+  const fetchSources = async () => {
+    const data = await getSources()
+    setSources(data)
+  }
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    setTagsOptions(data.map((tag: any) => ({ label: tag.name, value: tag.id })))
+  }
+
+  useEffect(() => {
+    fetchSources()
+  }, [])
+
 
   // const statusOptions = [
   //   { label: "Protect", value: "PROTECT" },
@@ -198,62 +252,63 @@ function AddContact(): React.ReactElement {
       LeaseThrough: false,
       // status: '',
       priority: '',
-      owner_id: "",
+      owner_id: '',
       followers: [],
+      contactSource: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
   })
-    const { user } = useAuth()
+  const { user } = useAuth()
   const handleFileUpload = (event: ChangeEvent<HTMLInputElement>): void => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    const file = event.target.files?.[0]
+    if (!file) return
 
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      form.setError('profilePicture', { message: 'Please upload a valid image file (JPEG or PNG)' });
-      return;
+      form.setError('profilePicture', {
+        message: 'Please upload a valid image file (JPEG or PNG)',
+      })
+      return
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      form.setError('profilePicture', { message: 'File must be under 2MB' });
-      return;
-    }
+    // if (file.size > 2 * 1024 * 1024) {
+    //   form.setError('profilePicture', { message: 'File must be under 2MB' })
+    //   return
+    // }
 
-    const img = new Image();
+    const img = new Image()
     img.onload = (): void => {
-      const { width, height } = img;
+      // const { width, height } = img
 
-      if (width > 512 || height > 512) {
-        form.setError('profilePicture', {
-          message: 'Image dimensions must not exceed 512×512 pixels',
-        });
-        return;
-      }
+      // if (width > 512 || height > 512) {
+      //   form.setError('profilePicture', {
+      //     message: 'Image dimensions must not exceed 512×512 pixels',
+      //   })
+      //   return
+      // }
 
-      form.clearErrors('profilePicture');
-      form.setValue('profilePicture', file);
-      setProfileImage(URL.createObjectURL(file));
-      setHasCustomImage(true);
-    };
+      form.clearErrors('profilePicture')
+      form.setValue('profilePicture', file)
+      setProfileImage(URL.createObjectURL(file))
+      setHasCustomImage(true)
+    }
 
     img.onerror = (): void => {
-      form.setError('profilePicture', { message: 'Invalid image file' });
-    };
+      form.setError('profilePicture', { message: 'Invalid image file' })
+    }
 
-    img.src = URL.createObjectURL(file);
-  };
-
+    img.src = URL.createObjectURL(file)
+  }
 
   const removeProfilePicture = (): void => {
     form.setValue('profilePicture', null)
     form.clearErrors('profilePicture')
-    setProfileImage("/images/formAvatar.png")
+    setProfileImage('/images/formAvatar.png')
     setHasCustomImage(false)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
   }
-
 
   useEffect(() => {
     const fetchStaticOptions = async () => {
@@ -261,7 +316,7 @@ function AddContact(): React.ReactElement {
         const [
           countriesRes,
           // statesRes,
-           priceRangeRes,
+          priceRangeRes,
           // communitiesRes,
           // regionsRes,
           tagsRes,
@@ -278,148 +333,194 @@ function AddContact(): React.ReactElement {
           // getHomeDesigns(),
           // getRealtors(),
           getRelationships(),
-        ]);
-        setCountries(countriesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        ])
+        setCountries(
+          countriesRes.map((c: Option) => ({
+            label: c.name,
+            value: String(c.id),
+          }))
+        )
         // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-         setPriceRanges(priceRangeRes.map((p: Option) => ({ label: p.range || '', value: String(p.id) })));
+        setPriceRanges(
+          priceRangeRes.map((p: Option) => ({
+            label: p.range || '',
+            value: String(p.id),
+          }))
+        )
         // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
         // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) })));
+        setTagsOptions(
+          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        )
         // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
         // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(relationshipsRes.map((rel: string) => ({ label: rel, value: rel })));
+        setRelationshipOptions(
+          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        )
       } catch (err) {
-        console.error('Failed to load form options:', err);
+        console.error('Failed to load form options:', err)
       }
-    };
+    }
 
-    fetchStaticOptions();
-  }, []);
+    fetchStaticOptions()
+  }, [])
 
   // Dynamic: States by Country
   useEffect(() => {
     if (!selectedCountryId) {
-      setAllStates([]); // Clear states if no country selected
-      return;
+      setAllStates([]) // Clear states if no country selected
+      return
     }
     const fetchStates = async () => {
       try {
-        setIsStateLoading(true);
-        const res = await getStatesByCountry(selectedCountryId);
-        setAllStates(res.map((s: Option) => ({ label: s.name, value: String(s.id) })));
+        setIsStateLoading(true)
+        const res = await getStatesByCountry(selectedCountryId)
+        setAllStates(
+          res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
+        )
         // setCities([]); // Clear cities if country changes
       } catch (err) {
-        console.error('Failed to load states:', err);
+        console.error('Failed to load states:', err)
       } finally {
-        setIsStateLoading(false);
+        setIsStateLoading(false)
       }
-    };
-    fetchStates();
-  }, [selectedCountryId]);
+    }
+    fetchStates()
+  }, [selectedCountryId])
 
   // Dynamic: Cities by State
   useEffect(() => {
-    if (!selectedStateId) return;
+    if (!selectedStateId) return
     const fetchCities = async () => {
       try {
-        setIsCitiesLoading(true);
-        const res = await getCitiesByState(selectedStateId);
-        setCities(res.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        setIsCitiesLoading(true)
+        const res = await getCitiesByState(selectedStateId)
+        setCities(
+          res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
+        )
       } catch (err) {
-        console.error("Failed to load cities:", err);
-        setCities([]);
+        console.error('Failed to load cities:', err)
+        setCities([])
       } finally {
-        setIsCitiesLoading(false);
+        setIsCitiesLoading(false)
       }
-    };
-    fetchCities();
-  }, [selectedStateId]);
-
+    }
+    fetchCities()
+  }, [selectedStateId])
 
   useEffect(() => {
-    form.register('profilePicture');
-  }, [form]);
+    form.register('profilePicture')
+  }, [form])
 
   useEffect(() => {
     async function fetchEmployees() {
       try {
-        const data = await getEmployees();
-        setEmployees(data);
+        const data = await getEmployees()
+        setEmployees(data)
 
         if (data && data.length > 0 && !form.getValues('owner_id')) {
-          form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : data[0].id.toString(), {
-            shouldValidate: true,
-            shouldDirty: true,
-          });
+          form.setValue(
+            'owner_id',
+            permission !== 'homeBuilder'
+              ? String(user?.id)
+              : data[0].id.toString(),
+            {
+              shouldValidate: true,
+              shouldDirty: true,
+            }
+          )
         }
       } catch (error) {
-        console.error('Failed to fetch employees', error);
+        console.error('Failed to fetch employees', error)
       }
     }
-    fetchEmployees();
-  }, []);
+    fetchEmployees()
+  }, [])
 
   useEffect(() => {
     if (employees.length > 0 && !form.getValues('owner_id')) {
-      form.setValue('owner_id', permission !== "homeBuilder" ? String(user?.id) : employees[0].id.toString(), {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
+      form.setValue(
+        'owner_id',
+        permission !== 'homeBuilder'
+          ? String(user?.id)
+          : employees[0].id.toString(),
+        {
+          shouldValidate: true,
+          shouldDirty: true,
+        }
+      )
     }
-  }, [employees, form]);
+  }, [employees, form])
 
   // const formatPhone = (phone: string): string => {
   //   return `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`
   // }
 
   const onSubmit = async (data: Contact): Promise<void> => {
-    setIsSubmitting(true);
+    setIsSubmitting(true)
     try {
       const formData = new FormData()
-      if (data.firstName) formData.append('first_name', data.firstName);
-      if (data.lastName) formData.append('last_name', data.lastName);
-      if (data.gender) formData.append('gender', data.gender.toUpperCase());
-      if (data.nickName) formData.append('nick_name', data.nickName);
-      if (data.email) formData.append('email', data.email);
+      if (data.firstName) formData.append('first_name', data.firstName)
+      if (data.lastName) formData.append('last_name', data.lastName)
+      if (data.gender) formData.append('gender', data.gender.toUpperCase())
+      if (data.nickName) formData.append('nick_name', data.nickName)
+      if (data.email) formData.append('email', data.email)
       // if (data.personalNumber) formData.append('phone_no', formatPhone(data.personalNumber));
       // if (data.homePhone) formData.append('home_phone_no', formatPhone(data.homePhone));
-      if (data.personalNumber) formData.append("phone_no", data.personalNumber);
-      if (data.phone_number_country_code) formData.append("phone_number_country_code", data.phone_number_country_code);
+      if (data.personalNumber) formData.append('phone_no', data.personalNumber)
+      if (data.phone_number_country_code)
+        formData.append(
+          'phone_number_country_code',
+          data.phone_number_country_code
+        )
 
-      if (data.homePhone) formData.append("home_phone_no", data.homePhone);
-      if (data.home_phone_number_country_code) formData.append("home_phone_number_country_code", data.home_phone_number_country_code);
+      if (data.homePhone) formData.append('home_phone_no', data.homePhone)
+      if (data.home_phone_number_country_code)
+        formData.append(
+          'home_phone_number_country_code',
+          data.home_phone_number_country_code
+        )
       // if (data.officeNo) formData.append('office_no', data.officeNo);
-      if (data.address) formData.append('address', data.address);
-      if (data.zipCode) formData.append('zip_code', data.zipCode);
-      if (data.city) formData.append('city_id', data.city);
-      if (data.state) formData.append('state_id', data.state);
-      if (selectedCountryId) formData.append('country_id', selectedCountryId.toString());
-      if (data.priceRange) formData.append('price_range_id', data.priceRange.toString());
+      if (data.address) formData.append('address', data.address)
+      if (data.zipCode) formData.append('zip_code', data.zipCode)
+      if (data.city) formData.append('city_id', data.city)
+      if (data.state) formData.append('state_id', data.state)
+      if (selectedCountryId)
+        formData.append('country_id', selectedCountryId.toString())
+      if (data.priceRange)
+        formData.append('price_range_id', data.priceRange.toString())
 
-      formData.append('financial_fit', data.financialFit ? "1" : "0");
+      formData.append('financial_fit', data.financialFit ? '1' : '0')
 
       // if (data.status) formData.append('status', data.status);
-      if (data.priority) formData.append('priority', data.priority);
-      formData.append('is_email_verified', '1');
-      formData.append('is_business_email_verified', '1');
-      if (data.owner_id) formData.append('owner_id', data.owner_id);
+      if (data.priority) formData.append('priority', data.priority)
+      formData.append('is_email_verified', '1')
+      formData.append('is_business_email_verified', '1')
+      if (data.owner_id) formData.append('owner_id', data.owner_id)
       if (Array.isArray(data.followers)) {
-        data.followers.forEach(followerId => formData.append('followers[]', followerId.toString()));
+        data.followers.forEach((followerId) =>
+          formData.append('followers[]', followerId.toString())
+        )
       }
-
 
       // if (data.password) formData.append('password', data.password);
 
       // formData.append('password', data.password)
 
-
       // Secondary Contact
-      if (data.secondaryFirstName) formData.append('secondaryContact[first_name]', data.secondaryFirstName);
-      if (data.secondaryLastName) formData.append('secondaryContact[last_name]', data.secondaryLastName);
-      if (data.secondaryEmail) formData.append('secondaryContact[email]', data.secondaryEmail);
-      if (data.secondaryPhone) formData.append('secondaryContact[mobile_no]', data.secondaryPhone);
-      if (data.secondaryRelationship) formData.append('secondaryContact[relationship]', data.secondaryRelationship);
-
+      if (data.secondaryFirstName)
+        formData.append('secondaryContact[first_name]', data.secondaryFirstName)
+      if (data.secondaryLastName)
+        formData.append('secondaryContact[last_name]', data.secondaryLastName)
+      if (data.secondaryEmail)
+        formData.append('secondaryContact[email]', data.secondaryEmail)
+      if (data.secondaryPhone)
+        formData.append('secondaryContact[mobile_no]', data.secondaryPhone)
+      if (data.secondaryRelationship)
+        formData.append(
+          'secondaryContact[relationship]',
+          data.secondaryRelationship
+        )
 
       // Realtor Info
       // formData.append('realtorInfo[first_name]', data.realtorFirstName)
@@ -432,7 +533,7 @@ function AddContact(): React.ReactElement {
       // formData.append('realtorInfo[realtor_id]', data.realtor)
 
       // Optional: Loop through arrays if backend expects them
-      data.preferredCities.forEach(id => {
+      data.preferredCities.forEach((id) => {
         formData.append('cities[]', id)
       })
 
@@ -441,7 +542,7 @@ function AddContact(): React.ReactElement {
       // })
 
       if (Array.isArray(data.tag) && data.tag.length) {
-        data.tag.forEach(id => formData.append('tags[]', id));
+        data.tag.forEach((id) => formData.append('tags[]', id))
       }
       // data.preferredCommunities.forEach(id => {
       //   formData.append('communities[]', id)
@@ -456,53 +557,64 @@ function AddContact(): React.ReactElement {
       formData.append('sell_through', data.SellThrough ? '1' : '0')
       formData.append('lease_through', data.LeaseThrough ? '1' : '0')
 
-      const file = data.profilePicture;
+      const file = data.profilePicture
       if (file) {
-        formData.append("profile_picture", data.profilePicture as File);
+        formData.append('profile_picture', data.profilePicture as File)
       }
 
-      await createContact(formData);
-      toast.success('Contact created successfully', { duration: 3000 });
-      setIsSubmitting(false);
+      await createContact(formData)
+      toast.success('Contact created successfully', { duration: 3000 })
+      setIsSubmitting(false)
       form.reset()
       navigate({ to: `/${identifier}/contacts/` })
     } catch (error) {
-      const err = error as AxiosError<any>;
-      console.error('Form submission failed:', err);
+      const err = error as AxiosError<any>
+      console.error('Form submission failed:', err)
 
-      const responseMessage = err.response?.data?.message || 'Something went wrong while submitting the form.';
-      const fieldErrors = err.response?.data?.errors;
+      const responseMessage =
+        err.response?.data?.message ||
+        'Something went wrong while submitting the form.'
+      const fieldErrors = err.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
         const messages = Object.values(fieldErrors)
           .flat()
-          .filter((msg): msg is string => typeof msg === 'string');
+          .filter((msg): msg is string => typeof msg === 'string')
 
         if (messages.length > 0) {
-          messages.forEach((msg) => toast.error(`${msg}`, { duration: 3000 }));
+          messages.forEach((msg) => toast.error(`${msg}`, { duration: 3000 }))
         } else {
-          toast.error(`${responseMessage}`, { duration: 3000 });
+          toast.error(`${responseMessage}`, { duration: 3000 })
         }
       } else {
-        toast.error(`${responseMessage}`, { duration: 3000 });
+        toast.error(`${responseMessage}`, { duration: 3000 })
       }
-
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
   }
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(emp => ({
-    label: `${emp.username}`,
-    value: emp.id.toString(),
-  }))
+  const employeeOptions: { label: string; value: string }[] = employees.map(
+    (emp) => ({
+      label: `${emp.username}`,
+      value: emp.id.toString(),
+    })
+  )
 
-  const CustomFormMessage = ({ error, isFileUpload = false }: { error?: FieldError; isFileUpload?: boolean }): React.ReactElement | null => {
+  const CustomFormMessage = ({
+    error,
+    isFileUpload = false,
+  }: {
+    error?: FieldError
+    isFileUpload?: boolean
+  }): React.ReactElement | null => {
     if (!error) return null
 
     return (
-      <div className={`flex items-center gap-1 text-destructive text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}>
-        <AlertCircle className="w-4 h-4" />
+      <div
+        className={`text-destructive flex items-center gap-1 text-sm ${isFileUpload ? 'absolute top-19 bottom-[-40px] text-[12px]' : 'absolute bottom-[-23px]'}`}
+      >
+        <AlertCircle className='h-4 w-4' />
         <span>{error.message}</span>
       </div>
     )
@@ -563,65 +675,57 @@ function AddContact(): React.ReactElement {
   // console.log(relationshipOptions, 'relationshipOptions');
   // console.log(communitiesOptions, 'communitiesOptions');
 
+  const { contactSource } = form.watch()
+
+  console.log('@contactSource', contactSource)
+  console.log(sources)
+
   return (
     <>
       {isSubmitting && (
-        <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
-          <p className="mt-2 text-gray-600 text-sm">Submitting contact data...</p>
+        <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
+          <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
+          <p className='mt-2 text-sm text-gray-600'>
+            Submitting contact data...
+          </p>
         </div>
       )}
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)}>
-          <div className="bg-white p-4 rounded-md ctl-block-border space-y-6">
+          <div className='ctl-block-border space-y-6 rounded-md bg-white p-4'>
             <section>
-              <h1 className="text-lg font-semibold mb-2">Primary Contact</h1>
-              <Separator className="mb-4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-                <InputField
-                  name="firstName"
-                  label="First Name *"
-                  placeholder="Enter First Name"
-                  form={form}
-                  rules={{
-                    required: { value: true, message: "First name is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'First name can only contain letters and spaces'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
-                <div className="md:col-span-1 lg:col-span-1 flex flex-col sm:flex-col md:flex-row gap-4 items-center text-center sm:text-center md:text-left lg:text-left lg:h-16">
-                  <Avatar className="w-16 h-16">
-                    <AvatarImage
-                      src={profileImage}
-                      alt="Profile left"
-                    />
+              <h1 className='mb-2 text-lg font-semibold'>Primary Contact</h1>
+              <Separator className='mb-4' />
+              <div className='grid grid-cols-1 gap-8 md:grid-cols-3 lg:grid-cols-3'>
+                <div className='flex flex-col items-center gap-4 text-center sm:flex-col sm:text-center md:col-span-1 md:flex-row md:text-left lg:col-span-1 lg:h-16 lg:text-left'>
+                  <Avatar className='h-16 w-16'>
+                    <AvatarImage src={profileImage} alt='Profile left' />
                   </Avatar>
-                  <div className="relative">
-                    <p className="font-semibold text-xs">Profile Picture</p>
-                    <p className="text-xs text-muted-foreground xl:whitespace-nowrap">Image size should be 512×512px</p>
-                    <p className="text-xs text-muted-foreground xl:whitespace-nowrap mb-1">No bigger than 2MB</p>
-                    <div className="flex gap-2 items-center justify-center lg:justify-start md:justify-start sm:justify-center">
-                      {!hasCustomImage && <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => fileInputRef.current?.click()}
-                      >
-                        <Upload className="w-4 h-4 mr-1" />
-                        Upload
-                      </Button>}
+                  <div className='relative'>
+                    <p className='text-xs font-semibold'>Profile Picture</p>
+                    {/* <p className='text-muted-foreground text-xs xl:whitespace-nowrap'>
+                      Image size should be 512×512px
+                    </p> */}
+                    {/* <p className='text-muted-foreground mb-1 text-xs xl:whitespace-nowrap'>
+                      No bigger than 2MB
+                    </p> */}
+                    <div className='flex items-center justify-center gap-2 sm:justify-center md:justify-start lg:justify-start'>
+                      {!hasCustomImage && (
+                        <Button
+                          type='button'
+                          variant='outline'
+                          size='sm'
+                          onClick={() => fileInputRef.current?.click()}
+                        >
+                          <Upload className='mr-1 h-4 w-4' />
+                          Upload
+                        </Button>
+                      )}
                       {hasCustomImage && (
                         <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
+                          type='button'
+                          variant='outline'
+                          size='sm'
                           onClick={removeProfilePicture}
                         >
                           Remove
@@ -630,46 +734,77 @@ function AddContact(): React.ReactElement {
                     </div>
                     <input
                       ref={fileInputRef}
-                      type="file"
-                      accept="image/jpeg,image/png"
+                      type='file'
+                      accept='image/jpeg,image/png'
                       onChange={handleFileUpload}
-                      className="hidden"
+                      className='hidden'
                     />
                     {form.formState.errors.profilePicture && (
-                      <CustomFormMessage error={form.formState.errors.profilePicture} isFileUpload={true} />
+                      <CustomFormMessage
+                        error={form.formState.errors.profilePicture}
+                        isFileUpload={true}
+                      />
                     )}
                   </div>
                 </div>
+                <InputField
+                  name='firstName'
+                  label='First Name *'
+                  placeholder='Enter First Name'
+                  form={form}
+                  rules={{
+                    required: {
+                      value: true,
+                      message: 'First name is required',
+                    },
+                    validate: {
+                      pattern: (value: unknown) => {
+                        if (
+                          typeof value === 'string' &&
+                          value &&
+                          !/^[A-Za-z\s]+$/.test(value)
+                        ) {
+                          return 'First name can only contain letters and spaces'
+                        }
+                        return true
+                      },
+                    },
+                  }}
+                  handleInputTrim={handleInputTrim}
+                />
 
-                
 
                 <InputField
-                  name="lastName"
-                  label="Last Name"
-                  placeholder="Enter Last Name"
+                  name='lastName'
+                  label='Last Name'
+                  placeholder='Enter Last Name'
                   form={form}
                   rules={{
                     // required: { value: true, message: "Last name is required" },
                     validate: {
                       pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
+                        if (
+                          typeof value === 'string' &&
+                          value &&
+                          !/^[A-Za-z\s]+$/.test(value)
+                        ) {
                           return 'Last name can only contain letters and spaces'
                         }
                         return true
-                      }
-                    }
+                      },
+                    },
                   }}
                   handleInputTrim={handleInputTrim}
                 />
 
                 <SelectField
-                  name="gender"
-                  label="Gender"
-                  placeholder="Select Gender"
+                  name='gender'
+                  label='Gender'
+                  placeholder='Select Gender'
                   options={[
                     { value: 'male', label: 'Male' },
                     { value: 'female', label: 'Female' },
-                    { value: 'other', label: 'Other' }
+                    { value: 'other', label: 'Other' },
                   ]}
                   form={form}
                 />
@@ -683,20 +818,24 @@ function AddContact(): React.ReactElement {
                 /> */}
 
                 <InputField
-                  name="email"
-                  label="Email *"
-                  placeholder="Enter Email"
+                  name='email'
+                  label='Email *'
+                  placeholder='Enter Email'
                   form={form}
                   rules={{
-                    required: { value: true, message: "Email is required" },
+                    required: { value: true, message: 'Email is required' },
                     validate: {
                       pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                        if (
+                          typeof value === 'string' &&
+                          value &&
+                          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                        ) {
                           return 'Enter a valid email.'
                         }
                         return true
-                      }
-                    }
+                      },
+                    },
                   }}
                   handleInputTrim={handleInputTrim}
                 />
@@ -721,21 +860,37 @@ function AddContact(): React.ReactElement {
                   handleInputTrim={handleInputTrim}
                 /> */}
                 <PhoneInputField
-                  name="personalNumber"
-                  label="Primary Number"
-                  placeholder="Enter Primary Number"
-                  onCountryCodeChange={(code) => form.setValue("phone_number_country_code", code)}
+                  name='personalNumber'
+                  label='Primary Number'
+                  placeholder='Enter Primary Number'
+                  onCountryCodeChange={(code) =>
+                    form.setValue('phone_number_country_code', code)
+                  }
                   required={true}
                 />
-                {permission && permission === "homeBuilder"  && (
+                {permission && permission === 'homeBuilder' && (
                   <PhoneInputField
-                    name="homePhone"
-                    label="Secondary Number"
-                    placeholder="Enter Secondary Number"
-                    onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                    name='homePhone'
+                    label='Secondary Number'
+                    placeholder='Enter Secondary Number'
+                    onCountryCodeChange={(code) =>
+                      form.setValue('home_phone_number_country_code', code)
+                    }
                   />
                 )}
-
+                <InputField
+                  name='address'
+                  label='Street Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  // as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
 
                 {/* <InputField
                   name="password"
@@ -799,49 +954,49 @@ function AddContact(): React.ReactElement {
                 /> */}
 
                 <SelectField
-                  name="country"
-                  label="Country"
-                  placeholder="Select Country"
+                  name='country'
+                  label='Country'
+                  placeholder='Select Country'
                   options={countries}
                   form={form}
                   onValueChange={(val) => {
-                    setSelectedCountryId(Number(val));
-                    form.setValue('country', val);
-                    form.setValue('state', '');
-                    form.setValue('city', '');
+                    setSelectedCountryId(Number(val))
+                    form.setValue('country', val)
+                    form.setValue('state', '')
+                    form.setValue('city', '')
                   }}
                 />
 
                 <SelectField
-                  name="state"
-                  label="State"
+                  name='state'
+                  label='State'
                   // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
-                  placeholder="Select State"
+                  placeholder='Select State'
                   options={allStates}
                   form={form}
                   onValueChange={(val) => {
-                    setSelectedStateId(Number(val));
-                    form.setValue('state', val);
-                    form.setValue('city', '');
+                    setSelectedStateId(Number(val))
+                    form.setValue('state', val)
+                    form.setValue('city', '')
                   }}
                   loading={isStateLoading}
                 // disabled={!selectedCountryId || states.length === 0}
                 />
 
                 <SelectField
-                  name="city"
-                  label="City"
+                  name='city'
+                  label='City'
                   // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
-                  placeholder="Select City"
+                  placeholder='Select City'
                   options={cities}
                   form={form}
                   loading={isCitiesLoading}
                 // disabled={!selectedStateId || cities.length === 0}
                 />
                 <InputField
-                  name="zipCode"
-                  label="Zip Code"
-                  placeholder="Enter Zip Code"
+                  name='zipCode'
+                  label='Zip Code'
+                  placeholder='Enter Zip Code'
                   // type="number"
                   form={form}
                 // rules={{
@@ -856,26 +1011,15 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
-                <InputField
-                  name="address"
-                  label="Address"
-                  placeholder="Enter Address"
-                  form={form}
-                  handleInputTrim={handleInputTrim}
-                  as="textarea"
-                  rules={{
-                    // required: { value: true, message: "Address is required" }
-                  }}
-                />
-                 {permission && permission === "homeBuilder"  && (
-                <SelectField
-                  name="priceRange"
-                  label="Price Range"
-                  placeholder="Select Price Range"
-                  options={priceRanges}
-                  form={form}
-                />
-                 )}
+                {permission && permission === 'homeBuilder' && (
+                  <SelectField
+                    name='priceRange'
+                    label='Price Range'
+                    placeholder='Select Price Range'
+                    options={priceRanges}
+                    form={form}
+                  />
+                )}
 
                 {/* <MultiSelectField
                   name="preferredCommunities"
@@ -887,16 +1031,28 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                 /> */}
                 {/* Shaheer: Commented */}
-                <MultiSelectField
-                  name="tag"
-                  label="Tag"
-                  placeholder="Select Tag"
+
+                {/* ----- */}
+                {/* <MultiSelectField
+                  name='tag'
+                  label='Tag'
+                  placeholder='Select Tag'
                   options={tagsOptions}
                   form={form}
                   openDropdown={openDropdown}
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
+                /> */}
+                <TagMultiSelectField
+                  form={form}
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+
+
+
+                {/* ------- */}
                 {/* Shaheer: Commented */}
                 {/* <MultiSelectField
                   name="tag"
@@ -958,13 +1114,13 @@ function AddContact(): React.ReactElement {
                 form={form}
               /> */}
 
-                <SelectField
-                  name="priority"
-                  label="Priority"
-                  placeholder="Select Priority"
+                {/* <SelectField
+                  name='priority'
+                  label='Priority'
+                  placeholder='Select Priority'
                   options={priorityOptions}
                   form={form}
-                />
+                /> */}
 
                 {/* <SelectField
                   name="status"
@@ -983,107 +1139,137 @@ function AddContact(): React.ReactElement {
                   form={form}
                 /> */}
 
-                {permission && permission === "homeBuilder"  && (
-                <SelectField
-                  name="owner_id"
-                  label="Owner (Assign To)"
-                  placeholder="Select Owner"
-                  options={employeeOptions}
-                  form={form}
-                />)
-                }
+                {permission && permission === 'homeBuilder' && (
+                  <SelectField
+                    name='owner_id'
+                    label='Owner (Assign To)'
+                    placeholder='Select Owner'
+                    options={employeeOptions}
+                    form={form}
+                  />
+                )}
 
-                 {permission && permission === "homeBuilder"  && (
+                {permission && permission === 'homeBuilder' && (
+                  <MultiSelectField
+                    name='followers'
+                    label='Followers'
+                    placeholder='Select Followers'
+                    options={employeeOptions}
+                    form={form}
+                    openDropdown={openDropdown}
+                    setOpenDropdown={setOpenDropdown}
+                  />
+                )}
 
-                 <MultiSelectField
-                  name="followers"
-                  label="Followers"
-                  placeholder="Select Followers"
-                  options={employeeOptions}
-                  form={form}
-                  openDropdown={openDropdown}
-                  setOpenDropdown={setOpenDropdown}
-                /> )}
-
-              </div >
-            </section >
-
-           {permission === "homeBuilder" && <section>
-              <h2 className="text-lg font-semibold mb-2">Secondary Contact</h2>
-              <Separator className="mb-4" />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-                <InputField
-                  name="secondaryFirstName"
-                  label="First Name"
-                  placeholder="Enter First Name"
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Secondary first name is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'First name only letters & spaces.'
-                        }
-                        return true
-                      }
-                    }
+                <SourceSelect
+                  onChange={(value) => {
+                    console.log('selected', value)
+                    form.setValue('contactSource', value)
                   }}
-                  handleInputTrim={handleInputTrim}
-                />
-
-                <InputField
-                  name="secondaryLastName"
-                  label="Last Name"
-                  placeholder="Enter Last Name"
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Secondary last name is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[A-Za-z\s]+$/.test(value)) {
-                          return 'Last name can only letters & spaces'
-                        }
-                        return true
-                      }
-                    }
+                  sources={sources}
+                  value={contactSource}
+                  // setValue={(val: any) => {
+                  //   console.log('val', val)
+                  //   form.setValue('contactSource', val)
+                  // }}
+                  onSourceAdd={async () => {
+                    await fetchSources()
                   }}
-                  handleInputTrim={handleInputTrim}
                 />
+              </div>
+            </section>
 
-                <SelectField
-                  name="secondaryRelationship"
-                  label="Relationship"
-                  placeholder="Select Relationship"
-                  options={relationshipOptions}
-                  form={form}
-                />
+            {permission === 'homeBuilder' && (
+              <section>
+                <h2 className='mb-2 text-lg font-semibold'>
+                  Secondary Contact
+                </h2>
+                <Separator className='mb-4' />
+                <div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-2'>
+                  <InputField
+                    name='secondaryFirstName'
+                    label='First Name'
+                    placeholder='Enter First Name'
+                    form={form}
+                    rules={{
+                      // required: { value: true, message: "Secondary first name is required" },
+                      validate: {
+                        pattern: (value: unknown) => {
+                          if (
+                            typeof value === 'string' &&
+                            value &&
+                            !/^[A-Za-z\s]+$/.test(value)
+                          ) {
+                            return 'First name only letters & spaces.'
+                          }
+                          return true
+                        },
+                      },
+                    }}
+                    handleInputTrim={handleInputTrim}
+                  />
 
-                <InputField
-                  name="secondaryEmail"
-                  label="Email"
-                  placeholder="Enter Email"
-                  form={form}
-                  rules={{
-                    // required: { value: true, message: "Secondary email is required" },
-                    validate: {
-                      pattern: (value: unknown) => {
-                        if (typeof value === 'string' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                          return 'Please enter a valid email address'
-                        }
-                        return true
-                      }
-                    }
-                  }}
-                  handleInputTrim={handleInputTrim}
-                />
+                  <InputField
+                    name='secondaryLastName'
+                    label='Last Name'
+                    placeholder='Enter Last Name'
+                    form={form}
+                    rules={{
+                      // required: { value: true, message: "Secondary last name is required" },
+                      validate: {
+                        pattern: (value: unknown) => {
+                          if (
+                            typeof value === 'string' &&
+                            value &&
+                            !/^[A-Za-z\s]+$/.test(value)
+                          ) {
+                            return 'Last name can only letters & spaces'
+                          }
+                          return true
+                        },
+                      },
+                    }}
+                    handleInputTrim={handleInputTrim}
+                  />
 
-                <PhoneInputField
-                  name="secondaryPhone"
-                  label="Primary Number"
-                  placeholder="Enter Primary Number"
-                // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
-                />
-                {/* <InputField
+                  <SelectField
+                    name='secondaryRelationship'
+                    label='Relationship'
+                    placeholder='Select Relationship'
+                    options={relationshipOptions}
+                    form={form}
+                  />
+
+                  <InputField
+                    name='secondaryEmail'
+                    label='Email'
+                    placeholder='Enter Email'
+                    form={form}
+                    rules={{
+                      // required: { value: true, message: "Secondary email is required" },
+                      validate: {
+                        pattern: (value: unknown) => {
+                          if (
+                            typeof value === 'string' &&
+                            value &&
+                            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+                          ) {
+                            return 'Please enter a valid email address'
+                          }
+                          return true
+                        },
+                      },
+                    }}
+                    handleInputTrim={handleInputTrim}
+                  />
+
+                  <PhoneInputField
+                    name='secondaryPhone'
+                    label='Primary Number'
+                    placeholder='Enter Primary Number'
+                  // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
+                  />
+                  {/* <InputField
                   name="secondaryPhone"
                   label="Personal Number"
                   placeholder="Enter Personal Number"
@@ -1102,8 +1288,9 @@ function AddContact(): React.ReactElement {
                   }}
                   handleInputTrim={handleInputTrim}
                 /> */}
-              </div>
-            </section>}
+                </div>
+              </section>
+            )}
 
             {/* <section>
               <h2 className="text-lg font-semibold mb-2">Realtor Info</h2>
@@ -1261,21 +1448,31 @@ function AddContact(): React.ReactElement {
               </div>
             </section> */}
 
-            <div className="flex justify-end gap-2 pt-6">
-              <Button type="button" variant="outline" className='w-[155px] h-[48px]' onClick={() =>  navigate({ to: `/${identifier}/contacts/` }) }>Cancel</Button>
+            <div className='flex justify-end gap-2 pt-6'>
+              <Button
+                type='button'
+                variant='outline'
+                className='h-[48px] w-[155px]'
+                onClick={() => navigate({ to: `/${identifier}/contacts/` })}
+              >
+                Cancel
+              </Button>
               {/* <Button type="submit">Submit</Button> */}
-              <Button type="submit" disabled={isSubmitting} className='w-[155px] h-[48px] bg-[var(--crm-btn-color)]'>
+              <Button
+                type='submit'
+                disabled={isSubmitting}
+                className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+              >
                 {isSubmitting ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                 ) : (
                   'Submit'
                 )}
               </Button>
-
             </div>
-          </div >
-        </form >
-      </Form >
+          </div>
+        </form>
+      </Form>
     </>
   )
 }

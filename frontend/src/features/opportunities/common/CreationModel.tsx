@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
 import profileIcon from "@/assets/CreationProfileIcon.svg"
 import calendar from "@/assets/appointmentSelectCalendar.svg"
-import timer from "@/assets/timer.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -51,7 +50,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
     }
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -188,12 +187,83 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
     }
     return (
         <div className="p-4 flex flex-col gap-4">
+            <div className="flex items-center gap-4">
+                {/* <div className="flex items-center gap-2">
+                        <img src={profileIcon} alt="" className="h-4 w-4" />
+                        <p className="font-semibold">Jerry Helfer</p>
+                    </div> */}
+                <div className="flex items-center gap-2">
+                    <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
+                    <p className="font-semibold">{profileData.name || ''}</p>
+                </div>
+                <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
+                    <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
+                        <PopoverTrigger asChild>
+                            <div className="flex items-center gap-2">
+                                <p className="text-xs text-gray-500">{taskReq.start_date ? taskReq.start_date : 'Start Date'} <span className="text-red-500">*</span></p>
+                                <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                            </div>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={
+                                    taskReq.start_date
+                                        ? new Date(taskReq.start_date + "T00:00") // treat as local midnight
+                                        : undefined
+                                }
+                                captionLayout="label"
+                                onSelect={(date) => {
+                                    startCalendarSetOpen(false)
+                                    if (date) {
+                                        // format as YYYY-MM-DD using local date
+                                        const year = date.getFullYear()
+                                        const month = String(date.getMonth() + 1).padStart(2, "0")
+                                        const day = String(date.getDate()).padStart(2, "0")
+                                        setTaskReq({ ...taskReq, start_date: `${year}-${month}-${day}` })
+                                    }
+                                }}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
+                    <PopoverTrigger asChild>
+                        <div className="flex items-center gap-2">
+                            <p className="text-xs text-gray-500">{taskReq.due_date ? taskReq.due_date : 'Due Date'} <span className="text-red-500">*</span></p>
+                            <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
+                        </div>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            selected={
+                                taskReq.due_date
+                                    ? new Date(taskReq.due_date + "T00:00")
+                                    : undefined
+                            }
+                            captionLayout="label"
+                            onSelect={(date) => {
+                                dueCalendarSetOpen(false)
+                                if (date) {
+                                    // format as YYYY-MM-DD using local date
+                                    const year = date.getFullYear()
+                                    const month = String(date.getMonth() + 1).padStart(2, "0")
+                                    const day = String(date.getDate()).padStart(2, "0")
+                                    setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
+                                }
+                            }}
+                        />
+
+                    </PopoverContent>
+                </Popover>
+            </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg translate-y-4">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -247,79 +317,6 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                         )}
                     </Button>
                 </div>
-                <div className="flex items-center gap-4">
-                    {/* <div className="flex items-center gap-2">
-                        <img src={profileIcon} alt="" className="h-4 w-4" />
-                        <p className="font-semibold">Jerry Helfer</p>
-                    </div> */}
-                    <div className="flex items-center gap-2">
-                        <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
-                        <p className="font-semibold">{profileData.name || ''}</p>
-                    </div>
-                    <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
-                        <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
-                            <PopoverTrigger asChild>
-                                <div className="flex items-center gap-2">
-                                    <p className="text-xs text-gray-500">{taskReq.start_date ? taskReq.start_date : 'Start Date'} <span className="text-red-500">*</span></p>
-                                    <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
-                                </div>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={
-                                        taskReq.start_date
-                                            ? new Date(taskReq.start_date + "T00:00") // treat as local midnight
-                                            : undefined
-                                    }
-                                    captionLayout="label"
-                                    onSelect={(date) => {
-                                        startCalendarSetOpen(false)
-                                        if (date) {
-                                            // format as YYYY-MM-DD using local date
-                                            const year = date.getFullYear()
-                                            const month = String(date.getMonth() + 1).padStart(2, "0")
-                                            const day = String(date.getDate()).padStart(2, "0")
-                                            setTaskReq({ ...taskReq, start_date: `${year}-${month}-${day}` })
-                                        }
-                                    }}
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-                    <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
-                        <PopoverTrigger asChild>
-                            <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500">{taskReq.due_date ? taskReq.due_date : 'Due Date'} <span className="text-red-500">*</span></p>
-                                <img src={timer} alt="" className="h-4 w-4 cursor-pointer" />
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={
-                                    taskReq.due_date
-                                        ? new Date(taskReq.due_date + "T00:00")
-                                        : undefined
-                                }
-                                captionLayout="label"
-                                onSelect={(date) => {
-                                    dueCalendarSetOpen(false)
-                                    if (date) {
-                                        // format as YYYY-MM-DD using local date
-                                        const year = date.getFullYear()
-                                        const month = String(date.getMonth() + 1).padStart(2, "0")
-                                        const day = String(date.getDate()).padStart(2, "0")
-                                        setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
-                                    }
-                                }}
-                            />
-
-                        </PopoverContent>
-                    </Popover>
-                </div>
-
-
             </div>
         </div>
     )
@@ -386,63 +383,134 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         return cleaned
     }
 
+    // const handleSentEmail = async () => {
+    //     const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
+    //     if (isEmpty) {
+    //         toast.error("Please fill all the fields", { duration: 3000 });
+    //         return;
+    //     }
+
+    //     let cleanedEmailObj = {
+    //         ...requestEmailObj,
+    //         contact_id,
+    //         opportunity_id: opportunityId,
+    //         body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
+    //         attachments: [...attachedFileData], // this is an array of File objects
+    //     };
+
+    //     // remove empty cc, bcc, etc.
+    //     cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+
+    //     // Prepare FormData
+    //     const formData = new FormData();
+
+    //     // Append normal fields
+    //     formData.append("to_email", cleanedEmailObj.to_email);
+    //     if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
+    //         cleanedEmailObj?.cc.forEach((item: any) => {
+    //             formData.append("cc[]", item);
+    //         });
+    //     }
+    //     if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
+    //         cleanedEmailObj?.bcc.forEach((item: any) => {
+    //             formData.append("bcc[]", item);
+    //         });
+    //     }
+    //     // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
+    //     // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
+    //     formData.append("subject", cleanedEmailObj.subject);
+    //     formData.append("body", cleanedEmailObj.body);
+    //     formData.append("contact_id", String(cleanedEmailObj.contact_id));
+    //     formData.append("opportunity_id", String(cleanedEmailObj.opportunity_id));
+
+    //     // Append files (attachments[])
+    //     if (cleanedEmailObj.attachments?.length) {
+    //         cleanedEmailObj.attachments.forEach((file: any) => {
+    //             formData.append("attachments[]", file);
+    //         });
+    //     }
+
+    //     setLoading(true);
+    //     try {
+    //         await sendMail(formData);
+    //         // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+    //         toast.success("Email sent successfully", { duration: 3000 });
+    //         setRequestEmailObj(prev => resetObj(prev))
+    //         setAttachedFileData([]);
+    //         if (textRef.current) {
+    //             textRef.current.textContent = "";
+    //         }
+    //         refreshData();
+    //     } catch (error) {
+    //         toast.error("Failed to send email", { duration: 3000 });
+    //         console.log(error);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
+
     const handleSentEmail = async () => {
-        const isEmpty = isRequestEmailObjEmpty(requestEmailObj);
-        if (isEmpty) {
+        const toEmail = requestEmailObj.to_email?.trim();
+        const subject = requestEmailObj.subject?.trim();
+        const body = bodyText?.trim();
+
+        // Use isRequestEmailObjEmpty for full empty check
+        if (isRequestEmailObjEmpty({ ...requestEmailObj, body: body })) {
             toast.error("Please fill all the fields", { duration: 3000 });
             return;
         }
 
-        let cleanedEmailObj = {
+        // Also validate individual required fields (optional, for better UX)
+        if (!toEmail) {
+            toast.error("Please enter recipient email", { duration: 3000 });
+            return;
+        }
+        if (!subject) {
+            toast.error("Please enter subject", { duration: 3000 });
+            return;
+        }
+        if (!body) {
+            toast.error("Please enter body text", { duration: 3000 });
+            return;
+        }
+
+        // Build email object
+        let emailObj = {
             ...requestEmailObj,
+            cc: Array.isArray(requestEmailObj.cc)
+                && requestEmailObj.cc[0]?.trim()?.split(','),
+            bcc: Array.isArray(requestEmailObj.bcc)
+                && requestEmailObj.bcc[0]?.trim()?.split(','),
             contact_id,
             opportunity_id: opportunityId,
-            body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
-            attachments: [...attachedFileData], // this is an array of File objects
+            body: textRef.current?.innerHTML || "",
+            attachments: [...attachedFileData],
         };
 
-        // remove empty cc, bcc, etc.
-        cleanedEmailObj = cleanEmailObj(cleanedEmailObj);
+        // Clean empty cc, bcc, attachments
+        emailObj = cleanEmailObj(emailObj);
 
         // Prepare FormData
         const formData = new FormData();
-
-        // Append normal fields
-        formData.append("to_email", cleanedEmailObj.to_email);
-        if (cleanedEmailObj?.cc && cleanedEmailObj?.cc.length) {
-            cleanedEmailObj?.cc.forEach((item: any) => {
-                formData.append("cc[]", item);
-            });
-        }
-        if (cleanedEmailObj?.bcc && cleanedEmailObj?.bcc.length) {
-            cleanedEmailObj?.bcc.forEach((item: any) => {
-                formData.append("bcc[]", item);
-            });
-        }
-        // if (cleanedEmailObj.cc) formData.append("cc[]", cleanedEmailObj?.cc);
-        // if (cleanedEmailObj.bcc) formData.append("bcc[]", cleanedEmailObj?.bcc);
-        formData.append("subject", cleanedEmailObj.subject);
-        formData.append("body", cleanedEmailObj.body);
-        formData.append("contact_id", String(cleanedEmailObj.contact_id));
-        formData.append("opportunity_id", String(cleanedEmailObj.opportunity_id));
-
-        // Append files (attachments[])
-        if (cleanedEmailObj.attachments?.length) {
-            cleanedEmailObj.attachments.forEach((file: any) => {
-                formData.append("attachments[]", file);
-            });
-        }
+        formData.append("to_email", emailObj.to_email);
+        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c.trim()));
+        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b.trim()));
+        formData.append("subject", emailObj.subject);
+        formData.append("body", emailObj.body);
+        formData.append("contact_id", String(emailObj.contact_id));
+        formData.append("opportunity_id", String(emailObj.opportunity_id));
+        if (emailObj.attachments)
+            emailObj.attachments.forEach((file: any) => formData.append("attachments[]", file));
 
         setLoading(true);
         try {
             await sendMail(formData);
-            // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
             toast.success("Email sent successfully", { duration: 3000 });
-            setRequestEmailObj(prev => resetObj(prev))
+            setRequestEmailObj(prev => resetObj(prev));
             setAttachedFileData([]);
-            if (textRef.current) {
-                textRef.current.textContent = "";
-            }
+            setBodyText("");
+            if (textRef.current) textRef.current.textContent = "";
             refreshData();
         } catch (error) {
             toast.error("Failed to send email", { duration: 3000 });
@@ -513,7 +581,27 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
 
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                {/* <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Sending...
+                        </>
+                    ) : (
+                        'Send'
+                    )}
+                </Button> */}
+
+                <Button
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    onClick={handleSentEmail}
+                    disabled={
+                        loading ||
+                        !requestEmailObj.to_email?.trim() ||
+                        !requestEmailObj.subject?.trim() ||
+                        !bodyText?.trim()
+                    }
+                >
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
+import fallbackLogo from '@/assets/Logo_ACRM.png'
 import { getBusinessLogo } from '@/api/businessProfile'
 import {
   Sidebar,
@@ -10,8 +11,6 @@ import {
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
-import fallbackLogo from '@/assets/Logo_ACRM.png'
-
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -23,41 +22,45 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
   useEffect(() => {
-    let ignore = false
-
-    const cachedLogo = localStorage.getItem('businessLogo')
-    if (cachedLogo) {
-      setBusinessLogo(cachedLogo)
-    }
-
-    const fetchBusinessDetails = async () => {
-      try {
-        const res = await getBusinessLogo()
-        if (!ignore && res?.logo) {
-          setBusinessLogo(res.logo)
-          localStorage.setItem('businessLogo', res.logo)
-        } else {
-          setBusinessLogo(fallbackLogo) 
-          localStorage.removeItem('businessLogo')
-        }
-      } catch (error) {
-        console.error('Failed to fetch business logo', error)
+    getBusinessLogo().then((res) => {
+      if (res?.logo) {
+        setBusinessLogo(res.logo)
+      } else {
         setBusinessLogo(fallbackLogo)
       }
-    }
-
-    if (business?.company?.logo) {
-      setBusinessLogo(business.company.logo)
-      localStorage.setItem('businessLogo', business.company.logo)
-    } else if (!cachedLogo) {
-      fetchBusinessDetails()
-    }
-
-    return () => {
-      ignore = true
-    }
-  }, [business])
-
+    })
+  })
+  // useEffect(() => {
+  //   let ignore = false
+  //   const cachedLogo = localStorage.getItem(identifier + '_' + 'businessLogo')
+  //   if (cachedLogo) {
+  //     setBusinessLogo(cachedLogo)
+  //   }
+  //   const fetchBusinessDetails = async () => {
+  //     try {
+  //       const res = await getBusinessLogo()
+  //       if (!ignore && res?.logo) {
+  //         setBusinessLogo(res.logo)
+  //         localStorage.setItem(identifier + '_' + 'businessLogo', res.logo)
+  //       } else {
+  //         setBusinessLogo(fallbackLogo)
+  //         localStorage.removeItem(identifier + '_' + 'businessLogo')
+  //       }
+  //     } catch (error) {
+  //       console.error('Failed to fetch business logo', error)
+  //       setBusinessLogo(fallbackLogo)
+  //     }
+  //   }
+  //   if (business?.company?.logo) {
+  //     setBusinessLogo(business.company.logo)
+  //     localStorage.setItem('businessLogo', business.company.logo)
+  //   } else if (!cachedLogo) {
+  //     fetchBusinessDetails()
+  //   }
+  //   return () => {
+  //     ignore = true
+  //   }
+  // }, [business])
   return (
     <Sidebar collapsible='icon' variant='floating' {...props}>
       <SidebarHeader>
@@ -66,11 +69,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
               <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
                 <img
-                  src={businessLogo}
-                  alt=""
-                  className="max-w-full object-contain max-h-[50px]"
+                  src={businessLogo ?? '/images/logo-img.png'}
+                  alt=''
+                  className='max-h-[50px] max-w-full object-contain'
                 />
-
               </div>
             </div>
           </Link>

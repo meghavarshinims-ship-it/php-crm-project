@@ -23,6 +23,7 @@ class ContactBuilder extends Builder
             $query->where('first_name', 'LIKE', '%' . $search . '%')
                 ->orWhere('last_name', 'LIKE', '%' . $search . '%')
                 ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"])
+                ->orWhere('phone_no', 'LIKE', '%' . $search . '%')
                 ->orWhere('email', 'LIKE', '%' . $search . '%');
         });
     }
@@ -65,22 +66,22 @@ class ContactBuilder extends Builder
 
     public function whereFirstName($firstName)
     {
-        $this->where('first_name', $firstName);
+        $this->where('first_name', 'LIKE', '%' . $firstName . '%');
     }
 
     public function whereLastName($lastName)
     {
-        $this->where('last_name', $lastName);
+        $this->where('last_name', 'LIKE', '%' . $lastName . '%');
     }
 
     public function whereEmail($email)
     {
-        $this->where('email', $email);
+        $this->where('email', 'LIKE', '%' . $email . '%');
     }
 
     public function wherePhoneNo($phoneNo)
     {
-        $this->where('phone_no', $phoneNo);
+        $this->where('phone_no', 'LIKE', '%' . $phoneNo . '%');
     }
 
     // ✅ New: Filter by tag(s)

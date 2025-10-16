@@ -6,6 +6,7 @@ use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\Integration;
+use App\Models\Tenant\WhatsAppWabaAccount;
 
 class WhatsAppTemplateService
 {
@@ -18,7 +19,10 @@ class WhatsAppTemplateService
         // $this->accessToken = config('services.meta.token');
         // $this->businessAccountId = config('services.meta.business_account_id');
         $this->accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-        $this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+        //$this->businessAccountId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
+
+        $selectedWaba = WhatsAppWabaAccount::getSelected();
+        $this->businessAccountId = $selectedWaba ? $selectedWaba->waba_id : Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
     }
 
     /**
@@ -226,7 +230,8 @@ class WhatsAppTemplateService
             if ($response->successful()) {
                 return [
                     'success' => true,
-                    'data' => $response->json()
+                    'data' => $response->json(),
+                    'business_account_id' => $this->businessAccountId
                 ];
             }
 

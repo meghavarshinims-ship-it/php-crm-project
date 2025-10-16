@@ -18,12 +18,19 @@ import type { Event } from './daily-calendar-view'
 
 interface CalendarEventProps {
   event: Event & { meta?: any; [key: string]: any }
+  onEditEvent?: (event: Event & { meta?: any; [key: string]: any }) => void
+  onDeleteEvent?: (event: Event & { meta?: any; [key: string]: any }) => void
 }
 
-export function CalendarEvent({ event }: CalendarEventProps) {
+export function CalendarEvent({
+  event,
+  onDeleteEvent,
+  onEditEvent,
+}: CalendarEventProps) {
   const [isOpen, setIsOpen] = useState(false)
   // Format time for display
   const formatTime = (time: string) => {
+    console.log(time, '@time')
     const [hours, minutes] = time.split(':').map(Number)
     const period = hours >= 12 ? 'PM' : 'AM'
     const displayHours = hours % 12 || 12
@@ -39,16 +46,19 @@ export function CalendarEvent({ event }: CalendarEventProps) {
   const duration = timeToMinutes(event.endTime) - timeToMinutes(event.startTime)
   const isSmallEvent = duration < 45
 
-  console.log(event)
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <div
           className={cn(
-            'group h-full cursor-pointer overflow-hidden rounded-md border-l-4 px-2 py-1 transition-all hover:shadow-md',
+            'group border-primary h-full w-max cursor-pointer overflow-hidden rounded-md border-l-4 px-2 py-1 transition-all hover:shadow-md',
             event.color,
             'bg-opacity-90 hover:bg-opacity-100'
           )}
+          style={{
+            color: event?.meta?.calendar?.meeting_colour,
+            borderColor: event?.meta?.calendar?.meeting_colour,
+          }}
         >
           <div className='flex h-full flex-col'>
             <div
@@ -63,7 +73,9 @@ export function CalendarEvent({ event }: CalendarEventProps) {
                   isSmallEvent ? 'line-clamp-1' : 'line-clamp-2'
                 )}
               >
-                {event.title}
+                {event?.meta?.appointment_title ||
+                  event?.meta?.calendar?.name ||
+                  ''}
               </span>
             </div>
             {isSmallEvent && (
@@ -82,14 +94,30 @@ export function CalendarEvent({ event }: CalendarEventProps) {
         <div className='space-y-2 p-2'>
           {/* Header */}
           <div className='flex items-center gap-2'>
-            <div className='flex-1 text-xl font-bold'>{event.title}</div>
+            <div className='flex-1 text-xl font-bold'>
+              {event.meta?.appointment_title}
+            </div>
             <div>
-              <Button variant={'ghost'} size={'icon'}>
+              <Button
+                variant={'ghost'}
+                size={'icon'}
+                onClick={async () => {
+                  await onEditEvent?.(event)
+                  setIsOpen(false)
+                }}
+              >
                 <PencilLine color='#A4A7AE' />
               </Button>
             </div>
             <div>
-              <Button variant={'ghost'} size={'icon'}>
+              <Button
+                variant={'ghost'}
+                size={'icon'}
+                onClick={async () => {
+                  await onDeleteEvent?.(event)
+                  setIsOpen(false)
+                }}
+              >
                 <Trash2 color='#A4A7AE' />
               </Button>
             </div>
@@ -143,13 +171,13 @@ export function CalendarEvent({ event }: CalendarEventProps) {
           {event?.attendees && event?.attendees?.length > 0 && (
             <div className='flex items-center gap-1 text-sm font-semibold'>
               <Users className='h-4 w-4' color='#A4A7AE' />
-              <span>{event?.attendees?.join(', ')}</span>
+              <span>{event?.meta?.attendees?.join(', ')}</span>
             </div>
           )}
           {/* Description */}
           <div>
             <p className='text-muted-foreground w-md text-sm text-wrap'>
-              {event.meta?.calendar?.description}
+              {event.meta?.additional_info}
             </p>
           </div>
         </div>

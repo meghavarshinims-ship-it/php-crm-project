@@ -6,21 +6,22 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
     getWhatsAppStatus,
-    saveWhatsAppCredentials,
     disconnectWhatsApp,
-    type WhatsAppCredentials
+    getAvailableWabaAccounts,
+    selectWabaAccount,
+    getStoredWabaAccounts,
+    type WhatsAppCredentials,
+    type WhatsAppWabaAccount
 } from "@/api/whatsapp"
 import IntegrationCard from "./IntegrationCard"
 import { ConnectTwilio } from "../dialogs/ConnectTwilio"
 import { getTwilioDetails } from "@/api/twilio"
-
-// import { getOpenAIDetails } from "@/api/openai"  
 import { ConnectOpenAI } from "../dialogs/ConnectOpenAI"
 import { getGrammarProvider } from "@/api/openai"
-
 import { ConnectGemini } from "../dialogs/ConnectGemini"
 import { getGeminiProvider } from "@/api/gemini"
-
+import { useConnectionStatusStore } from "@/stores/connectionStatus"
+import { WabaSelectionModal } from "../components/WabaSelectionModal"
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
         case 'GREEN':
@@ -33,7 +34,6 @@ const getQualityRatingColor = (rating: string) => {
             return 'text-gray-600 bg-gray-100'
     }
 }
-
 const formatExpiryDate = (dateString: string) => {
     try {
         return new Date(dateString).toLocaleDateString('en-US', {
@@ -46,18 +46,22 @@ const formatExpiryDate = (dateString: string) => {
     }
 }
 
-
 export default function WhatsAppConnect() {
     const [isConnected, setIsConnected] = useState(false)
     const [loading, setLoading] = useState(true)
     const [connecting, setConnecting] = useState(false)
     const [disconnecting, setDisconnecting] = useState(false)
     const [credentials, setCredentials] = useState<WhatsAppCredentials | null>(null)
+    
+    //  Add WABA selection state
+    const [availableWabaAccounts, setAvailableWabaAccounts] = useState<WhatsAppWabaAccount[]>([])
+    const [showWabaSelection, setShowWabaSelection] = useState(false)
+    const [facebookResponse, setFacebookResponse] = useState<any>(null)
+    const [selectedWaba, setSelectedWaba] = useState<WhatsAppWabaAccount | null>(null)
 
     const FACEBOOK_APP_ID = import.meta.env.VITE_PUBLIC_FACEBOOK_APP_ID;
 
-
-    // Initialize Facebook SDK
+    // Initialize Facebook SDK and check status
     useEffect(() => {
         const initFacebookSDK = () => {
             // Check if Facebook SDK is already loaded
@@ -86,25 +90,80 @@ export default function WhatsAppConnect() {
         checkConnectionStatus()
     }, [])
 
-    // Check WhatsApp connection status
+    // Check WhatsApp connection status and stored WABA accounts
     const checkConnectionStatus = async () => {
         try {
             setLoading(true)
+            
+            // Check WhatsApp connection status
             const statusData = await getWhatsAppStatus()
             setIsConnected(statusData.connected)
             if (statusData.credentials) {
                 setCredentials(statusData.credentials)
             }
+
+            // Get stored WABA accounts if connected
+            if (statusData.connected) {
+                try {
+                    const wabaData = await getStoredWabaAccounts()
+                    console.log('WABA Data:', wabaData) // Debug log
+                    
+                    // Fix: Check for code 200 instead of success property
+                    if (wabaData.data?.selected_waba) {
+                        setSelectedWaba(wabaData.data.selected_waba)
+                    }
+                } catch (error) {
+                    console.warn('Could not fetch stored WABA accounts:', error)
+                }
+            }
         } catch (error: any) {
             console.error('Error checking WhatsApp status:', error)
             setIsConnected(false)
-            // Don't show error toast for initial status check
+            setSelectedWaba(null)
         } finally {
             setLoading(false)
         }
     }
 
-    // Facebook login handler
+    //  Handle async operations inside the callback
+    const handleWabaAccountsFlow = async (response: any) => {
+        const accessToken = response.authResponse.accessToken
+        const userId = response.authResponse.userID
+
+        try {
+            //  Get available WABA accounts first
+            const wabaResponse = await getAvailableWabaAccounts({
+                access_token: accessToken,
+                user_id: userId
+            })
+
+            //  Fixed: Check for success response properly based on your API response structure
+            if (wabaResponse.code !== 200 || !wabaResponse.data) {
+                throw new Error(wabaResponse.message || 'Failed to get WABA accounts')
+            }
+
+            const wabaAccounts = wabaResponse.data.waba_accounts
+
+            if (wabaAccounts.length === 0) {
+                toast.error('No WhatsApp Business Accounts found for your account')
+                setConnecting(false)
+                return
+            }
+
+            //  Always show selection modal regardless of account count
+            setAvailableWabaAccounts(wabaAccounts)
+            setFacebookResponse(response)
+            setShowWabaSelection(true)
+            setConnecting(false) // Reset for modal
+
+        } catch (error: any) {
+            console.error('Error getting WABA accounts:', error)
+            toast.error(error.message || 'Failed to get WABA account information')
+            setConnecting(false)
+        }
+    }
+
+    //  Updated Facebook login handler with WABA selection
     const handleFacebookLogin = () => {
         if (!window.FB) {
             toast.error('Facebook SDK not loaded. Please refresh the page and try again.')
@@ -113,15 +172,13 @@ export default function WhatsAppConnect() {
 
         setConnecting(true)
 
+        //  Removed async keyword from the callback function
         window.FB.login(function (response: any) {
             console.log('Facebook Login Response:', response)
 
             if (response.status === 'connected') {
-                const accessToken = response.authResponse.accessToken
-                const userId = response.authResponse.userID
-
-                // Save credentials to backend
-                saveCredentials(accessToken, userId)
+                //  Call the async function separately
+                handleWabaAccountsFlow(response)
             } else {
                 console.error('Facebook login failed:', response)
                 toast.error('Facebook login failed. Please try again.')
@@ -132,26 +189,105 @@ export default function WhatsAppConnect() {
         })
     }
 
-    // Save credentials to backend using API
-    const saveCredentials = async (accessToken: string, userId: string) => {
+    //  Handle WABA selection
+    const handleWabaSelection = async (selectedWaba: WhatsAppWabaAccount) => {
         try {
-            const payload = {
-                access_token: accessToken,
-                user_id: userId
-            }
-
-            await saveWhatsAppCredentials(payload)
-
-            toast.success('WhatsApp connected successfully!', { duration: 3000 })
-            setIsConnected(true)
-            // Refresh status to get credentials
-            await checkConnectionStatus()
+            setConnecting(true)
+            setShowWabaSelection(false)
+            
+            await selectWabaWithCredentials(facebookResponse, selectedWaba)
         } catch (error: any) {
-            console.error('Failed to save credentials:', error)
-            const errorMessage = error.response?.data?.message || 'Failed to connect WhatsApp. Please try again.'
-            toast.error(errorMessage, { duration: 3000 })
+            console.error('Error selecting WABA:', error)
+            toast.error(error.message || 'Failed to select WABA account')
         } finally {
             setConnecting(false)
+        }
+    }
+
+    //  Handle WABA selection cancel
+    const handleWabaSelectionCancel = () => {
+        setShowWabaSelection(false)
+        setFacebookResponse(null)
+        setAvailableWabaAccounts([])
+        setConnecting(false)
+    }
+
+    //  Switch WABA Account for connected users
+    const handleSwitchWaba = async () => {
+        try {
+            setConnecting(true)
+            
+            // Get available WABA accounts using stored credentials
+            const wabaResponse = await getAvailableWabaAccounts({
+                access_token: credentials?.access_token || '',
+                user_id: credentials?.facebook_user_id || ''
+            })
+
+            if (wabaResponse.code !== 200 || !wabaResponse.data) {
+                throw new Error(wabaResponse.message || 'Failed to get WABA accounts')
+            }
+
+            const wabaAccounts = wabaResponse.data.waba_accounts
+
+            if (wabaAccounts.length === 0) {
+                toast.error('No WhatsApp Business Accounts found')
+                return
+            }
+
+            // Show selection modal with current credentials
+            setAvailableWabaAccounts(wabaAccounts)
+            setFacebookResponse({
+                authResponse: {
+                    accessToken: credentials?.access_token,
+                    userID: credentials?.facebook_user_id
+                }
+            })
+            setShowWabaSelection(true)
+
+        } catch (error: any) {
+            console.error('Error switching WABA:', error)
+            toast.error(error.message || 'Failed to load WABA accounts')
+        } finally {
+            setConnecting(false)
+        }
+    }
+
+    //  Select WABA and save credentials
+    const selectWabaWithCredentials = async (fbResponse: any, wabaAccount: WhatsAppWabaAccount) => {
+        try {
+            const payload = {
+                waba_id: wabaAccount.waba_id,
+                waba_name: wabaAccount.waba_name,
+                access_token: fbResponse.authResponse.accessToken,
+                user_id: fbResponse.authResponse.userID
+            }
+
+            const result = await selectWabaAccount(payload)
+
+            if (result.code === 200) {
+                toast.success('WhatsApp connected successfully!', { 
+                    description: `Connected to ${wabaAccount.business_name}`,
+                    duration: 3000 
+                })
+                
+                useConnectionStatusStore.getState().setWhatsAppConnectionStatus(true)
+                setIsConnected(true)
+                setSelectedWaba(wabaAccount) // Set immediately
+                setConnecting(false)
+                
+                // Refresh status to get updated credentials and confirm selectedWaba
+                setTimeout(() => {
+                    checkConnectionStatus()
+                }, 1000)
+                
+            } else {
+                throw new Error(result.message || 'Failed to connect WhatsApp')
+            }
+        } catch (error: any) {
+            console.error('Failed to select WABA and save credentials:', error)
+            const errorMessage = error.response?.data?.message || error.message || 'Failed to connect WhatsApp. Please try again.'
+            toast.error(errorMessage, { duration: 3000 })
+            throw error
         }
     }
 
@@ -165,6 +301,8 @@ export default function WhatsAppConnect() {
             toast.success('WhatsApp disconnected successfully!', { duration: 3000 })
             setIsConnected(false)
             setCredentials(null)
+            setSelectedWaba(null)
+            useConnectionStatusStore.getState().setWhatsAppConnectionStatus(false)
         } catch (error: any) {
             console.error('Failed to disconnect:', error)
             const errorMessage = error.response?.data?.message || 'Failed to disconnect WhatsApp. Please try again.'
@@ -175,39 +313,58 @@ export default function WhatsAppConnect() {
     }
 
     return (
-        <IntegrationCard
-            name="WhatsApp"
-            icon={<FaWhatsapp size={40} />}
-            description={
-                <>
-                    Integrate WhatsApp to connect with over <b>2 billion customers</b>{" "}
-                    worldwide.{" "}
-                    <a
-                        href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
-                        target="_blank"
-                        className="text-blue-600 hover:underline"
-                    >
-                        Learn More
-                    </a>
-                </>
-            }
-            isConnected={isConnected}
-            isLoading={loading}
-            credentials={{
-                account: credentials?.verified_name,
-                quality: (
-                    <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor(credentials?.quality_rating || '')}`}>
-                        {credentials?.quality_rating}
-                    </span>
-                ),
-                status: credentials?.status,
-            }}
-            onConnect={() => handleFacebookLogin()}
-            onDisconnect={() => handleDisconnect()}
-            isConnecting={connecting}
-            isDisconnecting={disconnecting}
-            expiryDate={formatExpiryDate(credentials?.token_expires_at || '')}
-        />
+        <>
+            <IntegrationCard
+                name="WhatsApp"
+                icon={<FaWhatsapp size={40} />}
+                description={
+                    <>
+                        Integrate WhatsApp to connect with over <b>2 billion customers</b>{" "}
+                        worldwide.{" "}
+                        <a
+                            href="https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+                            target="_blank"
+                            className="text-blue-600 hover:underline"
+                        >
+                            Learn More
+                        </a>
+                        {selectedWaba && (
+                            <div className="mt-2 text-sm text-muted-foreground">
+                                Connected to: <span className="font-medium">{selectedWaba.business_name}</span>
+                                {/*  Add switch button for connected users */}
+                                <button
+                                    onClick={handleSwitchWaba}
+                                    className="ml-2 text-blue-600 hover:underline text-xs"
+                                    disabled={connecting}
+                                >
+                                    Switch Account
+                                </button>
+                            </div>
+                        )}
+                    </>
+                }
+                isConnected={isConnected}
+                isLoading={loading}
+                credentials={{
+                    account: credentials?.verified_name,
+                    //  Removed quality and status fields
+                }}
+                onConnect={() => handleFacebookLogin()}
+                onDisconnect={() => handleDisconnect()}
+                isConnecting={connecting}
+                isDisconnecting={disconnecting}
+                expiryDate={formatExpiryDate(credentials?.token_expires_at || '')}
+            />
+
+            {/*  WABA Selection Modal */}
+            <WabaSelectionModal
+                wabaAccounts={availableWabaAccounts}
+                isOpen={showWabaSelection}
+                onSelect={handleWabaSelection}
+                onCancel={handleWabaSelectionCancel}
+                isLoading={connecting}
+            />
+        </>
     )
 }
 
@@ -231,7 +388,11 @@ export function TwilioConnect() {
                 setIsConnected(true)
                 const data = JSON.parse(twilioDetails.value)
                 setConfig(data)
+                useConnectionStatusStore.getState().setTwilioConfig(data)
+                useConnectionStatusStore.getState().setTwilioConnectionStatus(true)
             } else {
+                useConnectionStatusStore.getState().setTwilioConfig({})
+                useConnectionStatusStore.getState().setTwilioConnectionStatus(false)
                 setIsConnected(false)
             }
         } catch (error) {

@@ -40,6 +40,7 @@ class Contact extends Model implements HasMedia, AuditableContract
         'agent_assign_date' => 'date',
         'created_at' => 'date',
         'updated_at' => 'date',
+        "last_contacted_at" => "datetime",
     ];
 
     public const GENDER_MALE = 'MALE';
@@ -169,7 +170,7 @@ class Contact extends Model implements HasMedia, AuditableContract
             $documents[$key]['name'] = $document->name;
             $documents[$key]['order_column'] = $document->order_column;
             $documents[$key]['url'] = $document->getUrl();
-            $documents[$key]['date'] = $document->created_at->format('F d, Y');
+            $documents[$key]['date'] = $document->created_at->format('M d, Y');
         }
 
         return array_values(Arr::sort($documents, function ($value) {
@@ -461,9 +462,11 @@ class Contact extends Model implements HasMedia, AuditableContract
 
     public function updateContactUpdatedAt()
     {
+        self::disableAuditing();
         $this->update([
             "updated_at" => now()
         ]);
+        self::enableAuditing();
 
         return true;
     }

@@ -33,7 +33,16 @@ class CalendarAppointmentRequest extends FormRequest
             'status'           => 'nullable|string|in:pending,confirmed,cancelled',
 
             'calendar_id'      => 'required|integer',
-            'additional_info'  => 'nullable|string'
+            'additional_info'  => 'nullable|string',
+            'meeting_location'  => 'nullable|string|max:255',
+            'meeting_url'       => 'nullable|url|max:255',
+            'appointment_source' => 'nullable|string|max:255',
+            'opportunity_id'     => 'nullable|integer',
+            'reminder_enabled'   => 'nullable|boolean',
+            'reminder_before_minutes' => 'nullable|integer',
+            'user_timezone'    => 'nullable|string',
+            'reminder_type'     => 'nullable|string',
+            'person_address'   => 'nullable|string|max:255',
         ];
     }
 }

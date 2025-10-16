@@ -31,7 +31,7 @@ class BusinessProfileRequest extends FormRequest
         $rules = [
             "name" => ["nullable", "string"],
             "email" => ["nullable", "email:rfc,dns", Rule::unique("companies", "email")->ignore($company->company_id)],
-            "phone" => ["nullable", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',],
+            "phone" => ["nullable"],
             "address" => ["nullable", "string"],
             "friendly_business_name" => ["nullable", "string"],
             "business_website" => ["nullable", "url"],

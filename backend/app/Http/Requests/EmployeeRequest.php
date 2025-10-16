@@ -86,6 +86,8 @@ class EmployeeRequest extends FormRequest
             'emergency_relationship' => 'nullable|string|max:255',
             'emergency_email' => 'nullable|email|max:255',
             'emergency_mobile_no' => 'nullable|string|max:30',
+            'is_sales_agent' => 'nullable|integer|in:0,1',
+            'is_supervisor' => 'nullable|integer|in:0,1'
         ];
     }
 }

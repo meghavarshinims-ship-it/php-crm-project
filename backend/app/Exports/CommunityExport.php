@@ -22,14 +22,26 @@ class CommunityExport implements FromCollection, WithHeadings
         $data = [];
 
         foreach ($this->communities as $community) {
-            $modelHomes = $community->modelHomes->pluck('name')->implode(', ');
 
             $data[] = [
                 "name" => $community->name ?? '-',
-                "price_range" => $community?->priceRange?->range ?? '-',
-                "model_home" => $modelHomes ?: '-',
-                "region" => $community?->region?->name ?? '-',
-                "status" => $community?->status?->status ?? '-',
+                "contact_number" => $community->phone,
+                "city" => $community?->city?->name,
+                "price" => $community->starting_price ? '$' . number_format($community->starting_price, 2) : '-',
+                "sales_agent" => $community?->salesAgent?->first_name ?? '-',
+                "status" => ($community->status_c)? "Active" : "Inactive",
+                // "model_home" => $community?->modelHomes?->pluck('name')->implode(', ') ?? '-',
+                // "home_designs" => $community?->homeDesigns?->pluck('name')->implode(', ') ?? '-',
+                // "address" => $community->address,
+                // "state" => $community?->state?->name,
+                // "country" => $community?->country?->name,
+                // "zip_code" => $community->zip_code,
+                // "nearby_landmarks" => $community->nearby_landmarks,
+                // "latitude" => $community->latitude ?? '-',
+                // "longitude" => $community->longitude ?? '-',
+                // "page_url" => $community->page_url,
+                // "description" => $community->description,
+
             ];
         }
 
@@ -40,10 +52,22 @@ class CommunityExport implements FromCollection, WithHeadings
     {
         return [
             "Community Name",
-            "price Range",
-            "Model Home",
-            "Region",
-            "Status"
+            "Contact Number",
+            "City",
+            "Price",
+            "Sales Agent",
+            "Status",
+            // "Model Homes",
+            // "Home Designs",
+            // "Address",
+            // "State",
+            // "Country",
+            // "Zip Code",
+            // "Nearby Landmarks",
+            // "Latitude",
+            // "Longitude",
+            // "Website Url",
+            // "Description",
         ];
     }
 }

@@ -79,6 +79,13 @@ use App\Http\Controllers\Api\TaskAttachmentsController;
 use App\Http\Controllers\Api\LotFileController;
 use App\Http\Controllers\Api\ModelHomeFileController;
 use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\HomeDesignSeriesController;
+use App\Http\Controllers\Api\GalleryCategoryController;
+use App\Http\Controllers\Api\LotFileManagmentController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\MailSetupController;
+use App\Http\Controllers\Api\NinjaSupportController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -89,6 +96,9 @@ Route::get('/test', function (Request $request) {
 });
 
 Route::prefix('v1')->group(function () {
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
+
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
         Route::get('/designs', [DropdownController::class, 'homeDesigns']);
@@ -122,7 +132,7 @@ Route::prefix('v1')->group(function () {
         Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
 
         // Compose email via Gmail API
-       // Route::post('compose', [EmailLogController::class, 'compose']);
+        // Route::post('compose', [EmailLogController::class, 'compose']);
 
         // Email actions
         Route::patch('mark-read/{emailLog}', [EmailLogController::class, 'markAsRead']);
@@ -288,12 +298,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/get-home-designs-status', [HomeDesignStatusController::class, 'getHomeDesignStatus']);
 
         Route::apiResource("home-designs-status", HomeDesignStatusController::class);
-        
+
         // Model Homes
         //----------------------------------
         Route::apiResource("model-homes", ModelHomeController::class);
 
-         Route::prefix('model-home-file-management/{modelhome}')->group(function () {
+        Route::prefix('model-home-file-management/{modelhome}')->group(function () {
             Route::get('files', [ModelHomeFileController::class, 'index']);
             Route::post('files', [ModelHomeFileController::class, 'store']);
             Route::get('files/{fileId}', [ModelHomeFileController::class, 'show']);
@@ -302,7 +312,7 @@ Route::prefix('v1')->group(function () {
             Route::patch('files/{fileId}/toggle-online', [ModelHomeFileController::class, 'toggleOnline']);
             Route::patch('files/{fileId}/sort-order', [ModelHomeFileController::class, 'updateSortOrder']);
         });
- 
+
 
         Route::post("model-home-files/{model_home}", [ModelHomeController::class, "updateMotelHomeFiles"]);
 
@@ -317,6 +327,7 @@ Route::prefix('v1')->group(function () {
         // Communities
         //----------------------------------
         Route::apiResource("communities", CommunityController::class);
+        Route::delete("file-delete/{fileId}", [CommunityController::class, "videoDelete"]);
 
         // Update Communities files
         //----------------------------------
@@ -365,11 +376,24 @@ Route::prefix('v1')->group(function () {
             Route::patch('files/{fileId}/sort-order', [HomeDesignFileController::class, 'updateSortOrder']);
         });
 
+        Route::prefix('lot-file-management/{lot}')->group(function () {
+            Route::get('files', [LotFileManagmentController::class, 'index']);
+            Route::post('files', [LotFileManagmentController::class, 'store']);
+            Route::get('files/{fileId}', [LotFileManagmentController::class, 'show']);
+            Route::put('files/{fileId}', [LotFileManagmentController::class, 'update']);
+            Route::delete('files/{fileId}', [LotFileManagmentController::class, 'destroy']);
+            Route::patch('files/{fileId}/toggle-online', [LotFileManagmentController::class, 'toggleOnline']);
+            Route::patch('files/{fileId}/sort-order', [LotFileManagmentController::class, 'updateSortOrder']);
+        });
+
 
         //Home Design stories
         //----------------------------------
 
         Route::apiResource('home-design-stories', HomeDesignStoryController::class);
+
+        //Home Design Series
+        Route::apiResource('home-design-series', HomeDesignSeriesController::class);
 
         // Import contacts
         //----------------------------------
@@ -456,7 +480,7 @@ Route::prefix('v1')->group(function () {
         // Email endpoints
         //----------------------------------
         Route::apiResource("email-logs", EmailLogController::class);
-        
+
 
         // opportunity Stages
         //----------------------------------
@@ -464,7 +488,7 @@ Route::prefix('v1')->group(function () {
             ->except(["store", "update"]);
 
         //Update Opportunity Stage Reorder
-            Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
+        Route::post('/opportunity-stages-reorder', [OpportunityStageController::class, 'reorderOpportunityStages']);
 
         // opportunity Statuses
         //----------------------------------
@@ -497,6 +521,7 @@ Route::prefix('v1')->group(function () {
         // Calendars
         //----------------------------------
         Route::apiResource("calendars", CalendarController::class);
+        Route::get('calendars/{calendar}/slots', [CalendarController::class, 'slots']);
         Route::post('calendars/{id}/duplicate', [CalendarController::class, 'duplicate']);
         Route::post('calendars/{id}/archive', [CalendarController::class, 'archive']);
         Route::post('calendars/{id}/toggle-status', [CalendarController::class, 'toggleStatus']);
@@ -569,7 +594,7 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::post("business-logo", [BusinessProfileController::class, "uploadBusinessLogo"]);
 
-        // Get Business favicon 
+        // Get Business favicon
         //----------------------------------
         Route::get('/business-favicon', [BusinessProfileController::class, 'favicon']);
 
@@ -665,11 +690,20 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/whatsapp-templates/{template}/send', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'sendMessage']);
 
+        Route::post('/fetch-templates-from-whatsapp', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'fetchTemplatesFromWhatsApp']);
+
         Route::prefix('integrations/whatsapp')->group(function () {
             Route::post('/save-credentials', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'saveCredentials']);
             Route::get('/status', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStatus']);
             Route::delete('/disconnect', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'disconnect']);
+
+            Route::post('/get-available-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getAvailableWabaAccounts']);
+            Route::post('/select-waba-account', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'selectWabaAccount']);
+            Route::get('/stored-waba-accounts', [App\Http\Controllers\Api\WhatsAppIntegrationController::class, 'getStoredWabaAccounts']);
+
         });
+
+
 
 
         // Filesentry endpoints
@@ -742,9 +776,15 @@ Route::prefix('v1')->group(function () {
 
         //Qmi Lots
         Route::get('qmi-lots', [LotController::class, 'qmiLots']);
-        
+
         Route::get('qmi-lots/{lot}/pdf', [LotController::class, 'generateQmiPdf']);
         Route::post('send-qmi-email', [LotController::class, 'sendQmiEmail']);
+        // QMI List routes
+        // QMI List routes
+        Route::get('qmi-lots/download-list-pdf', [LotController::class, 'downloadQmiListPdf']);
+        Route::post('send-qmi-list-email', [LotController::class, 'sendQmiListEmail']);
+        // routes/api.php
+        Route::post('send-combined-qmi-email', [LotController::class, 'sendCombinedQmiEmail']);
 
         // Outlook endpoints
         //----------------------------------
@@ -767,6 +807,21 @@ Route::prefix('v1')->group(function () {
         // Gotincite URL
         //----------------------------------
         Route::get('/gotincite/url', GotinciteController::class);
+
+        Route::apiResource('gallery-categories', GalleryCategoryController::class);
+        Route::get('gallery-categories/type/{type}', [GalleryCategoryController::class, 'getByType']);
+        Route::patch('gallery-categories/{id}/mark-default', [GalleryCategoryController::class, 'markAsDefault']);
+        Route::patch('gallery-categories/{id}/mark-non-default', [GalleryCategoryController::class, 'markAsNonDefault']);
+
+        // Ninja Support URL
+        //----------------------------------
+        Route::get('/ninja-support-url', NinjaSupportController::class);
+
+        // Sendgrid Mail Setup
+        //----------------------------------
+        Route::get('sendgrid/integration', [MailSetupController::class, 'getMailDetails']);
+        Route::post('sendgrid/integration', [MailSetupController::class, 'updateMailDetails']);
+        Route::delete('sendgrid/integration', [MailSetupController::class, 'removeMailDetails']);
     });
 });
 
@@ -775,6 +830,8 @@ Route::get('/gmail-callback', [App\Http\Controllers\Api\EmailIntegrationControll
 
 Route::get('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'verify']);
 Route::post('/webhooks/whatsapp', [App\Http\Controllers\Api\WhatsAppWebhookController::class, 'handleWebhook']);
+Route::get('/whatsapp/webhook/master', [App\Http\Controllers\Api\WhatsAppMasterWebhookController::class, 'verifyMaster']);
+Route::post('/whatsapp/webhook/master', [App\Http\Controllers\Api\WhatsAppMasterWebhookController::class, 'handleMasterWebhook']);
 
 Route::post('/webhooks/gmail/{tenantId}/{employeeId}', [App\Http\Controllers\Api\GmailWebhookController::class, 'handleGmailWebhook']);
 
@@ -802,7 +859,6 @@ Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
 Route::get('/model-status-options', [DropdownController::class, 'modelStatusOptions']);
 Route::get('/gellary_categories/{type}', [DropdownController::class, 'gellaryCategories']);
-
 // Handle preflight requests
 Route::options('{any}', function () {
     return response()->json([], 200);

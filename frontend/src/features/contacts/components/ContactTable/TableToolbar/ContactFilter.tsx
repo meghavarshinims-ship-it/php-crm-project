@@ -6,6 +6,8 @@ import { getContacts } from '@/api/contact'
 import { FormattedContact, RawContact } from '@/types/contact'
 import { transformContactData } from '../table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { usePermissionStore } from '@/stores/permissionStore'
+import { handleSearchContact } from '../TableToolbar'
 
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
@@ -47,6 +49,7 @@ const handleResetFilter = (setAdvancedFilters: any) => {
     logNotes: '',
     realtor: '',
   })
+  handleSearchContact('')
 }
 
 const checkAnyFieldFilled = (obj: Record<string, any>) => {
@@ -57,6 +60,7 @@ export function FilterBlock() {
   const [isOpen, setIsOpen] = useState(false)
   const advancedFilter = useContactStore((state) => state.advancedFilters)
   const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
+  const industryType = usePermissionStore((state) => state.industryType)
 
   return (
     <>
@@ -145,21 +149,23 @@ export function FilterBlock() {
               onChange={(e) => { setAdvancedFilters({ ...advancedFilter, logNotes: e.target.value }) }}
             />
           </div>
-          <div>
-            <label className="text-sm font-medium">Realtor</label>
-            <input
-              className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter Realtor"
-              value={advancedFilter.realtor}
-              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, realtor: e.target.value }) }}
-            />
-          </div>
+          {industryType === 'homeBuilder' && (
+            <div>
+              <label className="text-sm font-medium">Realtor</label>
+              <input
+                className="w-full mt-1 border rounded px-3 py-2 text-sm"
+                placeholder="Enter Realtor"
+                value={advancedFilter.realtor}
+                onChange={(e) => { setAdvancedFilters({ ...advancedFilter, realtor: e.target.value }) }}
+              />
+            </div>
+          )}
           {/* Add other fields here as needed */}
         </div>
 
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={() => {handleResetFilter(setAdvancedFilters);handleApplyFilter(advancedFilter)}} className='h-[44px] w-[144px] text-sm'>Reset</Button>
+          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[44px] w-[144px] text-sm'>Reset</Button>
           <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>Apply</Button>
         </div>
       </div>

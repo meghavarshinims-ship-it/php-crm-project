@@ -1,12 +1,21 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+  SelectValue,
+} from "@/components/ui/select"
+import { OptionHomeDesign } from '../../types'
 
-export interface Lot {
+ interface Lot {
   id: number
   number: string
   phase: string
   sqft: string
   price: string
+  home_design_id:string | null
 }
 
 interface LotItemProps {
@@ -14,41 +23,73 @@ interface LotItemProps {
   id:number
   updateLot: (id: number, field: keyof Lot, value: string) => void
   removeLot: (id: number) => void
+   homeDesigns: OptionHomeDesign[];
 }
 
-export default function LotItem({ lot, updateLot, removeLot,id }: LotItemProps) {
+export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: LotItemProps) {
+  
+
   return (
     <div className='rounded-lg border p-4 shadow-sm'>
       <div className='flex flex-col items-start gap-3 sm:flex-row sm:items-center'>
         <Input
-         
           placeholder='Lot #'
           value={lot.number}
-          onChange={(e) => updateLot(lot.id, 'number', e.target.value)}
-          className='min-w-[60px] flex-1'
+          maxLength={10}
+          onChange={(e) => {
+          const value = e.target.value
+          if (/^(?!0)[a-zA-Z0-9]{0,10}$/.test(value)) {
+            updateLot(lot.id, 'number', value)
+          }
+        }}
         />
 
-        <Input
-         type="number"
-          placeholder='Phase'
-          value={lot.phase}
-          onChange={(e) => updateLot(lot.id, 'phase', e.target.value)}
-          className='min-w-[80px] flex-1'
-        />
+        <Select
+          value={lot.home_design_id ? String(lot.home_design_id) : ''}
+          onValueChange={(value) =>
+            updateLot(lot.id, "home_design_id", value === "null" ? '' : value)
+          }
+        >
+          <SelectTrigger className="min-w-[190px] flex-1">
+            <SelectValue placeholder="Select Home Design" />
+          </SelectTrigger>
+          <SelectContent className="z-[9999]">
+            {homeDesigns.map((design:any) => (
+              <SelectItem key={design.id} value={String(design.id)}>
+                {design.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
 
         <Input
          type="number"
           placeholder='Square feet'
           value={lot.sqft}
-          onChange={(e) => updateLot(lot.id, 'sqft', e.target.value)}
-          className='min-w-[100px] flex-1'
+          maxLength={10}
+          onChange={(e) => {
+          const value = e.target.value;
+          if (/^\d*\.?\d*$/.test(value) && value.length <= 8) {
+            updateLot(lot.id, 'sqft', value);
+          }
+        }}
+
+          className='min-w-[105px] flex-1'
         />
 
         <Input
          type="number"
           placeholder='Enter Price'
           value={lot.price}
-          onChange={(e) => updateLot(lot.id, 'price', e.target.value)}
+          maxLength={10}
+          onChange={(e) => {
+            const value = e.target.value;
+            // Allow digits and at most one decimal point, max length 8
+            if (/^\d*\.?\d*$/.test(value) && value.length <= 8) {
+              updateLot(lot.id, 'price', value);
+            }
+          }}
           className='min-w-[100px] flex-1'
         />
       </div>

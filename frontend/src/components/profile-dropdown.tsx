@@ -1,5 +1,6 @@
 import { toast } from '@/lib/toast-utils'
 import { useNavigate } from '@tanstack/react-router'
+import fallbackLogo from '@/assets/Logo_ACRM.png'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,7 +18,10 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
-
+import { useEffect, useState } from 'react'
+// import { getEmployeeProfile } from '@/api/profile'
+import { getBusinessLogo } from '@/api/businessProfile'
+import { getEmployeeProfile } from '@/api/profile'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout } = useAuth()
@@ -29,7 +33,7 @@ export function ProfileDropdown() {
       await logout()
 
       // Navigate to sign-in page
-      navigate({ to: `/${identifier}/sign-in` })
+      navigate({ to: `/sign-in` })
 
     } catch (error) {
       console.error('Logout error:', error)
@@ -58,15 +62,95 @@ export function ProfileDropdown() {
     return null
   }
 
+  const [profile, setProfile] = useState<any | null>(null);
+  const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
+  console.log("businesslogooo=========>", businessLogo);
+
+  // const fetchFavicon = async () => {
+  //   try {
+  //     // localStorage.removeItem('favicon'); // Clear previous favicon
+  //     const res = await getFaviconLogo();
+  //     const arrayBuffer = res;
+  //     console.log("array buffer----->>", arrayBuffer);
+  //     const blob = new Blob([arrayBuffer], { type: 'image/png' });
+  //     console.log('Favicon blob:', blob);
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //       const base64data = reader.result as string;
+  //       localStorage.setItem('favicon', base64data);
+  //       console.log('Favicon stored in localStorage:', base64data);
+  //       // Apply favicon immediately
+  //       let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+  //       if (!link) {
+  //         link = document.createElement('link');
+  //         link.rel = 'icon';
+  //         document.head.appendChild(link);
+  //       }
+  //       link.href = base64data;
+  //     };
+  //     reader.readAsDataURL(blob);
+  //   } catch (err) {
+  //     console.error('Failed to fetch favicon:', err);
+  //   }
+  // };
+  // const fetchFavicon = async () => {
+  //   try {
+  //     const res = await getFaviconLogo(); // This should return ArrayBuffer or Blob data
+  //     const blob = new Blob([res], { type: "image/png" });
+  //     const reader = new FileReader();
+  //     // reader.onloadend = () => {
+  //     //   const base64data = reader.result as string;
+  //     //   console.log("bs64=========>", base64data);
+
+  //     //   // Apply favicon immediately (no localStorage)
+  //     //   let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+  //     //   if (!link) {
+  //     //     link = document.createElement("link");
+  //     //     link.rel = "icon";
+  //     //     document.head.appendChild(link);
+  //     //   }
+  //     //   link.href = base64data;
+  //     // };
+  //     reader.readAsDataURL(blob);
+  //   } catch (err) {
+  //     console.error("Failed to fetch favicon:", err);
+  //   }
+  // };
+  // useEffect(() => {
+  //   getEmployeeProfile().then((data) => {
+  //     setProfile(data.profile_picture)
+  //   })
+  //   fetchFavicon();
+  // })
+  useEffect(() => {
+    getEmployeeProfile().then((data) => {
+      setProfile(data.profile_picture)
+    })
+    getBusinessLogo().then((res) => {
+      setBusinessLogo(res.logo)
+      if (res.logo) {
+        let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+        if (!link) {
+          link = document.createElement("link");
+          link.rel = "icon";
+          document.head.appendChild(link);
+        }
+        link.href = res.logo;
+      }
+    })
+  })
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant='ghost' className='flex items-center gap-2 px-3 py-2 h-auto'>
-          <Avatar className='h-8 w-8'>
-            <AvatarImage src='/avatars/01.png' alt={user.name || 'User'} />
-            <AvatarFallback>
-              {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
-            </AvatarFallback>
+          <Avatar className="h-8 w-8">
+            {profile ? (
+              <AvatarImage src={profile} alt={profile || 'User'} />
+            ) : (
+              <AvatarFallback>
+                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+              </AvatarFallback>
+            )}
           </Avatar>
           <span className="text-sm font-medium">{user.name}</span>
           <ChevronDown className="h-4 w-4 opacity-50" />
@@ -88,7 +172,7 @@ export function ProfileDropdown() {
 
         <DropdownMenuItem
           onClick={handleProfile}
-          className="text-dark-600 focus:text-dark-600 focus:bg-gray-50 cursor-pointer"
+          className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
         >
           My Profile
         </DropdownMenuItem>

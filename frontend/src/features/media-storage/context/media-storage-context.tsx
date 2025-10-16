@@ -135,6 +135,15 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const handleChangeDrive = async (value: STORAGE_PROVIDERS) => {
     try {
       if (!value.trim().length) return
+      console.log(`@change-drive`, value)
+      router.navigate({
+        from: '/$identifier/media-storage',
+        // @ts-ignore
+        search: (prev) => ({
+          ...prev,
+          reset: true,
+        }),
+      })
       await setStorageProvider(value)
       toast.success(`Updated storage provider to ${value}`, { duration: 3000 })
     } catch (error) {

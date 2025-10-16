@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from 'react'
 import * as z from 'zod'
-import { useForm } from 'react-hook-form'
+import { useForm,Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import {
   getHomeDesignStatus,
-  getPropertyCategory,
   getCommunities,
   getHomeDesignStories,
+ // getHomeDesignSeries
 } from '@/api/Dropdown'
 import {
   createHomeDesign,
@@ -31,6 +31,13 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import MultiSelect from '@/components/multi-select'
+import { ReactNode } from "react";
+import { AlertCircle } from 'lucide-react'
+import { Separator } from '@/components/ui/separator'
+import { X } from 'lucide-react'
+import { deleteVideo } from '@/api/Community'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 
 /* ------------------- Validation Schema ------------------- */
 const schema = z
@@ -51,48 +58,49 @@ const schema = z
       .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
       .optional()
       .or(z.literal('')),
-    product_type: z
-      .string()
-      .min(1, 'Property Type is required')
-      .refine((val) => val.trim().length > 0, 'Property Type is required'),
+
     status_id: z
       .string()
       .min(1, 'Status is required')
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Invalid square footage')
+      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Invalid bedrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bedrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bathrooms: z
       .string()
-      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Invalid bathrooms')
+      .regex(/^(?:\d{1,2}(?:\.5)?)?$/, 'Bathrooms must be a valid number')
       .optional()
       .or(z.literal('')),
     garage_capacity: z
       .string()
-      .regex(/^(?:\d{1,2})?$/, 'Invalid garage capacity')
+      .regex(/^(?:\d{1,2})?$/, 'Garage capacity must be a valid number')
       .optional()
       .or(z.literal('')),
+
+       no_of_exteriors: z
+      .string()
+      .regex(/^(?:\d{1,2})?$/, 'No of exteriors must be a valid number')
+      .optional()
+      .or(z.literal('')),
+
+      
     home_design_story_id: z
       .string()
       .min(1, 'Stories is required')
       .refine((val) => val.trim().length > 0, 'Stories is required'),
-    starting_price: z
-      .string()
-      .regex(/^(?:\d{1,7}(?:\.\d{1,2})?)?$/, 'Invalid starting price')
-      .optional()
-      .or(z.literal('')),
-    end_price: z
-      .string()
-      .regex(/^(?:\d{1,7}(?:\.\d{1,2})?)?$/, 'Invalid end price')
-      .optional()
-      .or(z.literal('')),
+
+      home_design_series_id: z
+      .string().optional(),
+    //  .min(1, 'Series is required')
+      //.refine((val) => val.trim().length > 0, 'Stories is required'),
+
     plan_description: z
       .string()
       .optional()
@@ -122,6 +130,9 @@ const schema = z
     communities: z
       .array(z.string().min(1, 'Community is required'))
       .min(1, 'At least one community must be selected'),
+
+      brochure_id: z.number().nullable().optional(),
+      
   })
   .superRefine((data, ctx) => {
     // Trim all string values for validation with proper null checks
@@ -166,40 +177,37 @@ const schema = z
         message: 'Garage capacity must be between 0 and 99',
       })
 
-    const start = parseFloat(trimmedData.starting_price || '0')
-    const end = parseFloat(trimmedData.end_price || '0')
-    if (trimmedData.starting_price && (start < 0 || start > 9999999))
-      ctx.addIssue({
-        path: ['starting_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'Starting price must be between 0 and 9,999,999',
-      })
-    if (trimmedData.end_price && (end < 0 || end > 9999999))
-      ctx.addIssue({
-        path: ['end_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'End price must be between 0 and 9,999,999',
-      })
-    if (trimmedData.starting_price && trimmedData.end_price && end < start)
-      ctx.addIssue({
-        path: ['end_price'],
-        code: z.ZodIssueCode.custom,
-        message: 'End price must be greater than or equal to starting price',
-      })
+    
+  
+
+
   })
 
 type FormValues = z.infer<typeof schema>
 
 /* ------------------- Input Components ------------------- */
 interface InputWithLabelProps {
-  label: string
+  label: ReactNode,
   name: string
   type?: string
   placeholder?: string
   error?: string
   register: any
   readOnly?: boolean
+  required?: boolean
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void
+  
+}
+
+const generateSeoUrl = (name: string) => {
+  if (!name) return ''
+
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
 }
 
 const InputWithLabel = ({
@@ -210,14 +218,15 @@ const InputWithLabel = ({
   error,
   register,
   readOnly = false,
+  required = false,
   onBlur,
 }: InputWithLabelProps) => (
   <div className='space-y-2'>
-    <Label htmlFor={name}>{label}</Label>
+    <Label htmlFor={name} className='gap-1'>{label} {required && <span className='text-red-500'>*</span>}</Label>
     <Input
       id={name}
       type={type}
-      placeholder={placeholder || label}
+      placeholder={placeholder || "Enter "+label}
       readOnly={readOnly}
       {...register(name, {
         onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
@@ -235,7 +244,7 @@ const InputWithLabel = ({
         },
       })}
     />
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
@@ -261,9 +270,9 @@ const SelectWithLabel = ({
   required = false,
 }: SelectWithLabelProps) => (
   <div className='space-y-2'>
-    <Label>
+    <Label className='gap-1'>
       {label}
-      {required && <span className='ml-1 text-red-500'>*</span>}
+      {required && <span className='text-red-500'>*</span>}
     </Label>
     <Select
       value={value}
@@ -282,101 +291,23 @@ const SelectWithLabel = ({
         ))}
       </SelectContent>
     </Select>
-    {error && <p className='text-sm text-red-500'>{error}</p>}
+    {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'> <AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
 
-interface MultiSelectWithLabelProps {
-  label: string
-  name: string
-  options: Array<{ label: string; value: string }>
-  value: string[]
-  setValue: any
-  error?: string
-  required?: boolean
-}
 
-const MultiSelectWithLabel = ({
-  label,
-  name,
-  options,
-  value,
-  setValue,
-  error,
-  required = false,
-}: MultiSelectWithLabelProps) => {
-  const handleSelectChange = (selectedValue: string) => {
-    const newValue = value.includes(selectedValue)
-      ? value.filter((v: string) => v !== selectedValue)
-      : [...value, selectedValue]
-    setValue(name, newValue, { shouldValidate: true })
-  }
-
-  const removeCommunity = (val: string) => {
-    setValue(
-      name,
-      value.filter((v: string) => v !== val),
-      { shouldValidate: true }
-    )
-  }
-
-  return (
-    <div className='space-y-2'>
-      <Label>
-        {label}
-        {required && <span className='ml-1 text-red-500'>*</span>}
-      </Label>
-
-      {value.length > 0 && (
-        <div className='mb-2 flex flex-wrap gap-2'>
-          {value.map((val: string) => {
-            const opt = options.find((o) => o.value === val)
-            return (
-              <div
-                key={val}
-                className='flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800'
-              >
-                {opt?.label}
-                <button
-                  type='button'
-                  onClick={() => removeCommunity(val)}
-                  className='ml-1 text-blue-600 hover:text-blue-800'
-                >
-                  ×
-                </button>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      <Select onValueChange={handleSelectChange}>
-        <SelectTrigger className='w-full'>
-          <SelectValue placeholder={`Select ${label}`} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((opt) => (
-            <SelectItem
-              key={opt.value}
-              value={opt.value}
-              disabled={value.includes(opt.value)}
-            >
-              {opt.label} {value.includes(opt.value) && '✓'}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      {error && <p className='text-sm text-red-500'>{error}</p>}
-    </div>
-  )
-}
 
 interface FileUploadWithLabelProps {
   label: string
   error?: string
   existingFile?: string
   onFileChange: (file: File | null) => void
-  accept?: string
+  accept?: string,
+  brochure_id?: number | null
+  handleDeleteConfirm: () => void
+  setOpen: (open: boolean) => void
+  open: boolean
+  loading: boolean
 }
 
 const FileUploadWithLabel = ({
@@ -385,6 +316,9 @@ const FileUploadWithLabel = ({
   existingFile,
   onFileChange,
   accept = '.pdf',
+  brochure_id,
+  handleDeleteConfirm
+  ,setOpen, open, loading
 }: FileUploadWithLabelProps) => {
   const [fileError, setFileError] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
@@ -400,7 +334,7 @@ const FileUploadWithLabel = ({
         !file.type.includes('pdf') &&
         !file.name.toLowerCase().endsWith('.pdf')
       ) {
-        setFileError('Only PDF files are allowed')
+        setFileError('Only PDF file is allowed')
         onFileChange(null) // Don't pass invalid file to parent
         return
       }
@@ -445,52 +379,72 @@ const FileUploadWithLabel = ({
         {/* Show selected file even if invalid */}
         {selectedFile && (
           <div
-            className={`flex items-center justify-between rounded border p-2 ${
+            className={`flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between ${
               fileError
                 ? 'border-red-200 bg-red-50'
-                : 'border-green-200 bg-green-50'
+                : 'border-blue-200 bg-blue-100'
             }`}
           >
-            <div className='flex items-center space-x-2'>
-              <span
-                className={`text-sm ${
-                  fileError ? 'text-red-800' : 'text-green-800'
+            <span
+                className={`text-sm w-[80%] truncate inline-block ${
+                  fileError ? 'text-red-800' : 'text-blue-800'
                 }`}
               >
                 {selectedFile.name}
-              </span>
-              {!fileError && (
-                <span className='text-xs text-green-600'>
-                  ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                 </span>
+            <div className='flex items-center gap-2 p-0 rounded justify-between'>
+              {!fileError && (
+                 <div className="flex items-center gap-2 p-0 rounded justify-between">
+                    <span className="text-sm max-w-[calc(100% - 50px)] truncate inline-block">
+                      ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                    </span>
+                    <X
+                      className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                      onClick={removeFile}
+                    />
+                  </div>
               )}
             </div>
-            <Button
-              type='button'
-              variant='ghost'
-              size='sm'
-              onClick={removeFile}
-              className='text-red-600 hover:text-red-800'
-            >
-              Remove
-            </Button>
           </div>
         )}
 
         {/* Existing file info */}
-        {existingFile && !selectedFile && (
-          <div className='flex items-center justify-between rounded border border-blue-200 bg-blue-50 p-2 w-fit gap-2'>
-            <a
-              href={existingFile}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-sm text-blue-600 hover:underline'
-            >
-            <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" height="20" viewBox="0 0 24 24" width="20" data-name="Layer 1"><path fill='#155dfc' d="m17 14a1 1 0 0 1 -1 1h-8a1 1 0 0 1 0-2h8a1 1 0 0 1 1 1zm-4 3h-5a1 1 0 0 0 0 2h5a1 1 0 0 0 0-2zm9-6.515v8.515a5.006 5.006 0 0 1 -5 5h-10a5.006 5.006 0 0 1 -5-5v-14a5.006 5.006 0 0 1 5-5h4.515a6.958 6.958 0 0 1 4.95 2.05l3.484 3.486a6.951 6.951 0 0 1 2.051 4.949zm-6.949-7.021a5.01 5.01 0 0 0 -1.051-.78v4.316a1 1 0 0 0 1 1h4.316a4.983 4.983 0 0 0 -.781-1.05zm4.949 7.021c0-.165-.032-.323-.047-.485h-4.953a3 3 0 0 1 -3-3v-4.953c-.162-.015-.321-.047-.485-.047h-4.515a3 3 0 0 0 -3 3v14a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3z"/></svg>
-            </a>
-            <span className='text-xs text-blue-600'>✓ Already uploaded</span>
-          </div>
+        {brochure_id && !selectedFile && (
+             <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
+                   <span className="text-sm max-w-[calc(100% -20px)] truncate inline-block">
+                     <a href={existingFile} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">
+                     {existingFile ? existingFile.split('/').pop() : 'No Video'}
+                     </a>
+                   </span>
+         
+                   <X
+                     className="h-4 w-4 cursor-pointer text-red-500 hover:text-red-700 flex-shrink-0"
+                     onClick={() => setOpen(true)}
+                   /> 
+                 </div>
         )}
+
+
+        <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete Video?</DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">
+            Are you sure you want to delete this video? This action cannot be undone.
+          </p>
+
+          <DialogFooter className="mt-4">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteConfirm} disabled={loading}>
+              {loading ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
         {/* Error messages */}
         {fileError && <p className='text-sm text-red-500'>{fileError}</p>}
@@ -500,18 +454,6 @@ const FileUploadWithLabel = ({
   )
 }
 
-const generateDesignCode = (name: string) => {
-  if (!name) return ''
-
-  const cleanName = name.replace(/\s+/g, '') // remove spaces
-  if (cleanName.length < 3) return '' // must be at least 3 chars
-
-  const year = new Date().getFullYear().toString().slice(-2) // e.g. "25"
-  const prefix = cleanName.slice(0, 2).toUpperCase() // first 2 chars
-  const lastChar = cleanName.slice(-1).toUpperCase() // last char
-
-  return `${prefix}${lastChar}${year}` // e.g. HOY254839
-}
 
 /* ------------------- Skeleton Loader ------------------- */
 const AddHomeDesignSkeleton = () => (
@@ -550,56 +492,71 @@ export default function HomeDesignsForm({
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    watch,
-    trigger,
-    formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
+ const form = useForm<FormValues>({
     resolver: zodResolver(schema),
+    mode: 'onChange',
     defaultValues: {
       name: '',
       design_code: '',
-      product_type: '',
       status_id: '',
       square_footage: '',
       number_of_bedrooms: '',
       number_of_bathrooms: '',
       garage_capacity: '',
       home_design_story_id: '',
-      starting_price: '',
-      end_price: '',
+      home_design_series_id:'',
       plan_description: '',
       virtual_walkthrough: '',
       video_url: '',
       communities: [],
+      no_of_exteriors:'',
+      brochure_id:null
     },
   })
 
-  const watchedCommunities = watch('communities') || []
+   const  {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    trigger,
+    formState: { errors, isSubmitting },
+  } = form
+
+ // const watchedCommunities = watch('communities') || []
   const watchedStatus = watch('status_id')
-  const watchedProduct = watch('product_type')
   const watchedStory = watch('home_design_story_id')
   const watchedName = watch('name')
+  //const watchedSeries = watch('home_design_series_id')
+  const watchedBrochureId = watch('brochure_id')
 
-  useEffect(() => {
-    if (watchedName) {
-      const newCode = generateDesignCode(watchedName.trim())
-      setValue('design_code', newCode, { shouldValidate: true })
+  
+
+useEffect(() => {
+  if (watchedName != null) {
+    const newCode = generateSeoUrl(watchedName.trim());
+    const currentCode = watch('design_code');
+    if (currentCode !== newCode) {
+      setValue('design_code', newCode, { shouldValidate: true });
     }
-  }, [watchedName, setValue])
+  }
+}, [watchedName, setValue]);
+
 
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [isLoadingData, setIsLoadingData] = useState(isEditMode)
   const [status, setStatus] = useState<DropdownOption[]>([])
-  const [propertycategory, setPropertycategory] = useState<DropdownOption[]>([])
+
   const [communities, setCommunities] = useState<DropdownOption[]>([])
+  //const [series, setSeries] = useState<DropdownOption[]>([])
   const [story, setStory] = useState<DropdownOption[]>([])
   const [brochureFile, setBrochureFile] = useState<File | null>(null)
   const [existingBrochure, setExistingBrochure] = useState('')
   const [brochureError, setBrochureError] = useState('')
+  const [open, setOpen] = useState(false)
+    const [loading, setLoading] = useState(false)
+
+
 
   const resetForm = () => navigate({ to: `/${identifier}/home-designs` })
 
@@ -607,17 +564,17 @@ export default function HomeDesignsForm({
   useEffect(() => {
     async function fetchData() {
       try {
-        const [statusData, propertyData, communityData, storyData] =
+        const [statusData, communityData, storyData] =
           await Promise.all([
             getHomeDesignStatus(),
-            getPropertyCategory(),
             getCommunities(),
             getHomeDesignStories(),
+           // getHomeDesignSeries()
           ])
         setStatus(statusData as DropdownOption[])
-        setPropertycategory(propertyData as DropdownOption[])
         setCommunities(communityData as DropdownOption[])
         setStory(storyData as DropdownOption[])
+        //setSeries(seriesData as DropdownOption[])
       } catch {
         toast.error('Failed to load static data', { duration: 3000 })
       } finally {
@@ -643,7 +600,7 @@ export default function HomeDesignsForm({
         // Trim values when setting with proper null checks
         setValue('name', (data.name || '').trim())
         setValue('design_code', (data.design_code || '').trim())
-        setValue('product_type', data.product_type?.toString() || '')
+      
         setValue('status_id', data.status?.id?.toString() || '')
         setValue('square_footage', formatFloatValue(data.square_footage))
         setValue(
@@ -654,13 +611,24 @@ export default function HomeDesignsForm({
           'number_of_bathrooms',
           formatFloatValue(data.number_of_bathrooms)
         )
+         setValue(
+          'no_of_exteriors',
+          formatFloatValue(data.no_of_exteriors)
+        )
+
+        setValue('brochure_id',data.brochure_id || null)
+        
         setValue('garage_capacity', formatFloatValue(data.garage_capacity))
         setValue(
           'home_design_story_id',
           data.homeDesignStory?.id?.toString() || ''
         )
-        setValue('starting_price', data.starting_price?.toString() || '')
-        setValue('end_price', data.end_price?.toString() || '')
+
+         setValue(
+          'home_design_series_id',
+          data.homeDesignSeries?.id?.toString() || ''
+        )
+ 
         setValue('plan_description', (data.plan_description || '').trim())
         setValue('virtual_walkthrough', (data.virtual_walkthrough || '').trim())
         setValue('video_url', (data.video_url || '').trim())
@@ -751,46 +719,62 @@ export default function HomeDesignsForm({
     label: s.name,
     value: s.id.toString(),
   }))
-  const propertyOptions = propertycategory.map((p) => ({
-    label: p.name,
-    value: p.id.toString(),
-  }))
-  const communityOptions = communities.map((c) => ({
-    label: c.name,
-    value: c.id.toString(),
-  }))
+
+
   const storyOptions = story.map((s) => ({
     label: s.title || s.name,
     value: s.id.toString(),
   }))
 
+
+    /*const seriesOptions = series.map((s) => ({
+    label: s.title || s.name,
+    value: s.id.toString(),
+  }))*/
+
+
+      const handleDeleteConfirm = async () => {
+      try {
+        setLoading(true)
+        await deleteVideo(watchedBrochureId as number) 
+         setValue('brochure_id', null)
+         toast.success('Video deleted Successfully', { duration: 3000 })
+      } catch (error) {
+        console.error("Error deleting video:", error)
+        toast.success('Video delete failed', { duration: 3000 })
+      } finally {
+         setLoading(false)
+          setOpen(false)
+      }
+    }
+
   /* ------------------- Render Form ------------------- */
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='w-full space-y-8'>
       {/* Basic Info */}
+
+        <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+            General Information
+          </h3>
+          <Separator className='mb-5' />
+          
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
         <InputWithLabel
-          label='Home Design Name'
+          label="Home Design Name"
           name='name'
           register={register}
           error={errors.name?.message}
-        />
-        <InputWithLabel
-          label='Design Code / ID'
+          required
+        /> 
+
+        {/*<InputWithLabel
+          label='Slug'
           name='design_code'
           register={register}
           error={errors.design_code?.message}
           readOnly={true}
-        />
-        <SelectWithLabel
-          label='Property Type'
-          name='product_type'
-          value={watchedProduct}
-          options={propertyOptions}
-          setValue={setValue}
-          error={errors.product_type?.message}
-          required
-        />
+        />*/}
+       
         <SelectWithLabel
           label='Status'
           name='status_id'
@@ -800,6 +784,14 @@ export default function HomeDesignsForm({
           error={errors.status_id?.message}
           required
         />
+      </div>
+
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Home Design Attribute
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+
         <InputWithLabel
           label='Square Footage'
           name='square_footage'
@@ -824,6 +816,24 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.garage_capacity?.message}
         />
+
+         <InputWithLabel
+          label='No of Exteriors'
+          name='no_of_exteriors'
+          register={register}
+          error={errors.no_of_exteriors?.message}
+        />
+
+       {/* <SelectWithLabel
+          label='Series'
+          name='home_design_series_id'
+          options={seriesOptions}
+          setValue={setValue}
+          value={watchedSeries}
+          error={errors.home_design_series_id?.message}
+          required
+        /> */}
+
         <SelectWithLabel
           label='Stories'
           name='home_design_story_id'
@@ -833,50 +843,32 @@ export default function HomeDesignsForm({
           error={errors.home_design_story_id?.message}
           required
         />
-        <InputWithLabel
-          label='Starting Price'
-          name='starting_price'
-          register={register}
-          error={errors.starting_price?.message}
-        />
-        <InputWithLabel
-          label='End Price'
-          name='end_price'
-          register={register}
-          error={errors.end_price?.message}
-        />
 
-         <div>
-          <Label className='mb-2'>Plan Description</Label>
-          <Textarea
-            {...register('plan_description', {
-              onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
-                // Auto-trim on blur
-                const trimmedValue = e.target.value.trim()
-                if (trimmedValue !== e.target.value) {
-                  e.target.value = trimmedValue
-                  setTimeout(() => {
-                    const event = new Event('input', { bubbles: true })
-                    e.target.dispatchEvent(event)
-                  }, 100)
-                }
-              },
-            })}
-            placeholder='Enter description...'
-          />
-          {errors.plan_description && (
-            <p className='text-sm text-red-500'>
-              {errors.plan_description.message}
-            </p>
-          )}
         </div>
-         <FileUploadWithLabel
-          label='Brochure Upload (PDF only)'
-          error={brochureError}
-          existingFile={existingBrochure}
-          onFileChange={handleBrochureChange}
-          accept='.pdf'
+
+         <h3 className='text-md mb-3 font-semibold text-[#111322]'>
+           Sales & Marketing
+          </h3>
+          <Separator className='mb-5' />
+      <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
+     
+               <Controller
+          control={form.control}
+          name='communities'
+          render={({ field }) => (
+            <MultiSelect
+              label='Communities Available In'
+              options={communities}
+              // normalize to strings so includes() works as expected:
+              value={(field.value || []).map(String)}
+              onChange={(v) => field.onChange(v)}
+              required
+              error={errors.communities?.message}
+            />
+          )}
         />
+        
+        
         <InputWithLabel
           label='Video URL'
           name='video_url'
@@ -889,18 +881,63 @@ export default function HomeDesignsForm({
           register={register}
           error={errors.virtual_walkthrough?.message}
         />
-         <div>
-        <MultiSelectWithLabel
-          label='Communities Available In'
-          name='communities'
-          options={communityOptions}
-          value={watchedCommunities}
-          setValue={setValue}
-          error={errors.communities?.message}
-          required
-        />
+    
+    
+
+
+
       </div>
-      </div>
+<div className="grid grid-cols-12 gap-4">
+  {/* Brochure Upload (PDF only) - span 4 columns */}
+  <div className="col-span-12 md:col-span-4">
+    <FileUploadWithLabel
+      label="Brochure Upload (PDF only)"
+      error={brochureError}
+      existingFile={existingBrochure}
+      onFileChange={handleBrochureChange}
+      accept=".pdf"
+      brochure_id={watchedBrochureId}
+      handleDeleteConfirm={handleDeleteConfirm}
+      setOpen={setOpen}
+      open={open}
+      loading={loading}
+    />
+  </div>
+
+  {/* Description - span 8 columns */}
+  <div className="col-span-12 md:col-span-8 space-y-2">
+    <Label className="mb-2">
+      <span>Description</span>
+      <span className="text-xs text-gray-500">
+        (Max 1500-2000 characters)
+      </span>
+    </Label>
+    <Textarea
+      {...register("plan_description", {
+        onBlur: (e: React.FocusEvent<HTMLTextAreaElement>) => {
+          // Auto-trim on blur
+          const trimmedValue = e.target.value.trim()
+          if (trimmedValue !== e.target.value) {
+            e.target.value = trimmedValue
+            setTimeout(() => {
+              const event = new Event("input", { bubbles: true })
+              e.target.dispatchEvent(event)
+            }, 100)
+          }
+        },
+      })}
+      placeholder="Enter description..."
+    />
+    {errors.plan_description && (
+      <p className="text-sm text-red-500">
+        {errors.plan_description.message}
+      </p>
+    )}
+  </div>
+</div>
+
+
+
       {/* Actions */}
       <div className='flex justify-end gap-4'>
         <Button type='button' variant='outline' onClick={resetForm}>

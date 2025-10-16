@@ -150,9 +150,6 @@ export default function UpdateCalendar() {
           <h1 className='text-2xl font-semibold text-gray-900'>
             {calendarName}
           </h1>
-          <p className='mt-1 text-sm text-gray-500'>
-            ID: {calendarData?.unique_id}
-          </p>
         </div>
         <div className='my-4 w-full border-b border-gray-200' />
 
@@ -311,12 +308,12 @@ export default function UpdateCalendar() {
                           <FormLabel>Custom URL</FormLabel>
                           <FormControl>
                             <div className='flex'>
-                              <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
+                              <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
                                 /{identifier}/widget/booking/
                               </div>
                               <Input
                                 {...field}
-                                className='rounded-l-none border-l-0'
+                                className='rounded-l-none border-l-0 pl-1'
                                 disabled
                               />
                             </div>
@@ -390,6 +387,7 @@ export default function UpdateCalendar() {
                 slot_interval={calendarData?.slot_interval}
                 slot_interval_type='minutes'
                 meeting_duration={calendarData?.meeting_duration}
+                timezone={calendarData?.timezone_details?.name}
               />
             </TabsContent>
           </Tabs>

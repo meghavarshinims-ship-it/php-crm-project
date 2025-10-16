@@ -27,7 +27,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [tenantIdentifier, setTenantIdentifier] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [hasInitialized, setHasInitialized] = useState(false)
-  const setPermission = usePermissionStore((state) => state.setIndustryType)
+  const setIndustryType = usePermissionStore((state) => state.setIndustryType)
+  const setPermissions = usePermissionStore((state) => state.setPermissions)
 
   const clearAuthData = () => {
     localStorage.removeItem('auth_token')
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }
 
   const setAuthData = (token: string, userData: User, companyData: Company) => {
+    // Get identifier from company data returned by API
     const identifier = companyData.identifier
     localStorage.setItem('auth_token', token)
     localStorage.setItem('user_data', JSON.stringify(userData))
@@ -48,7 +50,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(userData)
     setCompany(companyData)
     setTenantIdentifier(identifier)
-    setPermission(companyData.crm_type)
+    setIndustryType(companyData.crm_type)
+    setPermissions(userData.permissions)
   }
 
   const checkAuth = async () => {
@@ -79,7 +82,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
       setUser(parsedUser)
       setCompany(parsedCompany)
+      // Use identifier from stored company data
       setTenantIdentifier(parsedCompany.identifier)
+      setIndustryType(parsedCompany.crm_type)
+      setPermissions(parsedUser.permissions)
     } catch (error) {
       clearAuthData()
     } finally {
@@ -88,7 +94,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Pass identifier on login
+  // Login without requiring identifier parameter
   const login = async (email: string, password: string) => {
     try {
       const response = await api.auth.login({ email, password })
@@ -96,6 +102,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(response.data.message || 'Login failed')
       }
       const { token, user: userData, company: companyData } = response.data.data
+      
+      // Company data from API should contain the identifier
+      if (!companyData.identifier) {
+        throw new Error('Company identifier not found in response')
+      }
+      
       setAuthData(token, userData, companyData)
     } catch (error: any) {
       clearAuthData()
@@ -103,15 +115,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  // Pass identifier on register
+  // Register without requiring identifier parameter
   const register = async (data: RegisterData) => {
     try {
-      
-      const response = await api.auth.register({ ...data})
+      const response = await api.auth.register({ ...data })
       if (!response.data.success) {
         throw new Error(response.data.message || 'Registration failed')
       }
       const { token, user: userData, company: companyData } = response.data.data
+      
+      // Company data from API should contain the identifier
+      if (!companyData.identifier) {
+        throw new Error('Company identifier not found in response')
+      }
+      
       setAuthData(token, userData, companyData)
     } catch (error: any) {
       clearAuthData()

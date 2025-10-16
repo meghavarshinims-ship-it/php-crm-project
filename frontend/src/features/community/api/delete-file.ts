@@ -1,8 +1,10 @@
 import axios from 'axios'
+import { getGalleryType } from '../types';
 
-export const deleteFile = async (community_id: string, file_id: string) => {
+export const deleteFile = async (type:string,community_id: string, file_id: string) => {
+
   const { data } = await axios.delete(
-    `/community-file-management/${community_id}/files/${file_id}`
+    `/${getGalleryType(type)}/${community_id}/files/${file_id}`
   )
   return data
 }

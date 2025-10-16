@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { z } from 'zod'
 import { useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Copy, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -54,7 +54,12 @@ const timeSlotSchema = z
 const dayAvailabilitySchema = z.object({
   day: z.string(),
   isAvailable: z.boolean(),
-  timeSlots: z.array(timeSlotSchema),
+  timeSlots: z
+    .array(timeSlotSchema)
+    .refine(
+      (timeSlots) => !hasOverlap(timeSlots),
+      'Time slots cannot overlap within the same day'
+    ),
 })
 
 const availabilitySchema = z
@@ -108,6 +113,7 @@ export default function AvailabilityScheduler({
   availability,
   slot_interval,
   meeting_duration,
+  timezone = '',
 }: {
   id: string
   availability: ICalendar['weekly_availability']
@@ -115,6 +121,7 @@ export default function AvailabilityScheduler({
   meeting_duration?: ICalendar['meeting_duration']
   slot_interval_type?: string
   meeting_duration_type?: string
+  timezone?: string
 }) {
   const form = useForm<AvailabilityForm>({
     resolver: zodResolver(availabilitySchema),
@@ -167,12 +174,6 @@ export default function AvailabilityScheduler({
     }
   }, [availability])
 
-  console.log(
-    typeof slot_interval === 'string'
-      ? (slot_interval.split(' ')[1] as 'minutes') || 'hours'
-      : (slot_interval?.unit as 'minutes') || 'hours'
-  )
-
   const { mutateAsync: updateAvailability, isPending: isUpdating } =
     useUpdateAvailability()
 
@@ -187,14 +188,14 @@ export default function AvailabilityScheduler({
     })
   }
 
-  const copyTimeSlot = (dayIndex: number, slotIndex: number) => {
-    const currentDay = form.getValues(`weeklyAvailability.${dayIndex}`)
-    const slotToCopy = currentDay.timeSlots[slotIndex]
-    update(dayIndex, {
-      ...currentDay,
-      timeSlots: [...currentDay.timeSlots, { ...slotToCopy }],
-    })
-  }
+  // const copyTimeSlot = (dayIndex: number, slotIndex: number) => {
+  //   const currentDay = form.getValues(`weeklyAvailability.${dayIndex}`)
+  //   const slotToCopy = currentDay.timeSlots[slotIndex]
+  //   update(dayIndex, {
+  //     ...currentDay,
+  //     timeSlots: [...currentDay.timeSlots, { ...slotToCopy }],
+  //   })
+  // }
 
   const removeTimeSlot = (dayIndex: number, slotIndex: number) => {
     const currentDay = form.getValues(`weeklyAvailability.${dayIndex}`)
@@ -239,13 +240,11 @@ export default function AvailabilityScheduler({
         })
       })
   }
-  console.log(form.formState?.errors)
+
   return (
     <div>
       My availability
-      <p className='text-muted-foreground text-sm'>
-        GMT+04:00 Asia/Dubai (+04)
-      </p>
+      <p className='text-muted-foreground text-sm'>{timezone}</p>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
           {fields.map((field, dayIndex) => {
@@ -336,10 +335,23 @@ export default function AvailabilityScheduler({
                               </FormItem>
                             )}
                           />
-
+                          {form.formState.errors.weeklyAvailability &&
+                            form.formState.errors.weeklyAvailability[
+                              dayIndex
+                            ] &&
+                            form.formState.errors.weeklyAvailability[dayIndex]
+                              .timeSlots?.root?.message && (
+                              <span className='text-sm text-red-500'>
+                                {
+                                  form.formState.errors.weeklyAvailability[
+                                    dayIndex
+                                  ].timeSlots?.root?.message
+                                }
+                              </span>
+                            )}
                           {/* Row actions */}
                           <div className='flex items-center gap-1'>
-                            <Button
+                            {/* <Button
                               type='button'
                               variant='ghost'
                               size='sm'
@@ -347,7 +359,7 @@ export default function AvailabilityScheduler({
                               className='h-8 w-8 p-0'
                             >
                               <Copy className='h-4 w-4' />
-                            </Button>
+                            </Button> */}
                             <Button
                               type='button'
                               variant='ghost'
@@ -423,7 +435,7 @@ export default function AvailabilityScheduler({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value='minutes'>Minutes</SelectItem>
-                                <SelectItem value='hours'>Hourss</SelectItem>
+                                <SelectItem value='hours'>Hours</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -575,4 +587,30 @@ function convertFromWeeklyAvailability(data: {
   })
 
   return result
+}
+
+function hasOverlap(timeSlots: { startTime: string; endTime: string }[]) {
+  if (timeSlots.length < 2) return false
+
+  const sorted = [...timeSlots].sort((a, b) =>
+    a.startTime.localeCompare(b.startTime)
+  )
+
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const currentEnd = sorted[i].endTime
+    const nextStart = sorted[i + 1].startTime
+
+    // Convert to minutes for accurate comparison
+    const [currentEndHour, currentEndMin] = currentEnd.split(':').map(Number)
+    const [nextStartHour, nextStartMin] = nextStart.split(':').map(Number)
+
+    const currentEndMinutes = currentEndHour * 60 + currentEndMin
+    const nextStartMinutes = nextStartHour * 60 + nextStartMin
+
+    // Overlap occurs if current slot ends after (or at) the next slot starts
+    if (currentEndMinutes > nextStartMinutes) {
+      return true
+    }
+  }
+  return false
 }

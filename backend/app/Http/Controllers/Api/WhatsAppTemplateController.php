@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use App\Models\Tenant\Integration;
 use Illuminate\Support\Facades\Http;
+use App\Models\Tenant\WhatsAppWabaAccount;
 
 class WhatsAppTemplateController extends Controller
 {
@@ -31,7 +32,16 @@ class WhatsAppTemplateController extends Controller
     public function index(Request $request): JsonResponse
     {
         try {
-            $query = WhatsAppTemplate::query();
+            $selectedWaba = WhatsAppWabaAccount::getSelected();
+            
+            if (!$selectedWaba) {
+                return apiResponse(200, 'No WABA account selected', [
+                    'templates' => [],
+                    'message' => 'Please select a WABA account first'
+                ]);
+            }
+
+            $query = WhatsAppTemplate::where('business_account_id', $selectedWaba->waba_id);
 
             // Search by name 
             if ($search = $request->query('search')) {
@@ -51,13 +61,14 @@ class WhatsAppTemplateController extends Controller
                     'media_urls' => $template->media_urls,
                     'status' => $template->status,
                     'template_id' => $template->template_id,
+                    'business_account_id' => $template->business_account_id,
                     'rejection_reason' => $template->rejection_reason,
                     'created_at' => $template->created_at,
                     'updated_at' => $template->updated_at,
                 ];
             });
 
-            return apiResponse(200, 'Templates retrieved successfully', $templateData);
+            return apiResponse(200, 'Templates retrieved successfully',$templateData);
         } catch (\Exception $e) {
             return apiResponse(500, 'Error retrieving templates', ['error' => $e->getMessage()]);
         }
@@ -69,17 +80,29 @@ class WhatsAppTemplateController extends Controller
     public function getApprovedTemplates(): JsonResponse
     {
         try {
+            $selectedWaba = WhatsAppWabaAccount::getSelected();
+            
+            if (!$selectedWaba) {
+                return apiResponse(200, 'No WABA account selected', [
+                    'templates' => [],
+                    'total' => 0,
+                    'message' => 'Please select a WABA account first'
+                ]);
+            }
+
             $approvedTemplates = WhatsAppTemplate::where('status', WhatsAppTemplate::STATUS_APPROVED)
+                ->where('business_account_id', $selectedWaba->waba_id)
                 ->orderBy('name')
-                ->get(['id', 'name', 'language', 'category', 'components', 'template_id', 'status', 'created_at']);
+                ->get(['id', 'name', 'language', 'category', 'components', 'template_id', 'business_account_id', 'status', 'created_at']);
 
             $templateData = $approvedTemplates->map(function ($template) {
                 return [
                     'id' => $template->id,
-                    'name' => $template->name,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
                     'language' => $template->language,
                     'category' => $template->category,
                     'template_id' => $template->template_id,
+                    'business_account_id' => $template->business_account_id,
                     'status' => $template->status,
                     'created_at' => $template->created_at,
                     'components_count' => count($template->components),
@@ -90,7 +113,8 @@ class WhatsAppTemplateController extends Controller
 
             return apiResponse(200, 'Approved templates retrieved successfully', [
                 'templates' => $templateData,
-                'total' => $approvedTemplates->count()
+                'total' => $approvedTemplates->count(),
+                'selected_waba' => $selectedWaba
             ]);
         } catch (\Exception $e) {
             return apiResponse(500, 'Error retrieving approved templates', ['error' => $e->getMessage()]);
@@ -119,7 +143,7 @@ class WhatsAppTemplateController extends Controller
             $templateData = $templates->map(function ($template) {
                 return [
                     'id' => $template->id,
-                    'name' => $template->name,
+                    'name' => ucwords(str_replace('_', ' ', $template->name)),
                     'language' => $template->language,
                     'category' => $template->category,
                     'template_id' => $template->template_id,

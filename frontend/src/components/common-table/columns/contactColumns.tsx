@@ -9,6 +9,7 @@ import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
 import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -20,6 +21,9 @@ interface ContactColumnOptions {
   setOpenDelete: (open: boolean) => void
   navigate: (path: string) => void,
   identifier: string | undefined
+  setSorting: (fn: (prev: any) => any) => void
+  sorting: any
+  handleSort: (field: string, currentOrder: 'asc' | 'desc', setSorting: any) => void
 }
 
 export const getSortIcon = (
@@ -43,6 +47,7 @@ const avatarPalette = [
   { bg: "#E0E7FF", text: "#3730A3" },
 ];
 
+
 export const getContactColumns = ({
   selectedRows,
   toggleRow,
@@ -52,32 +57,38 @@ export const getContactColumns = ({
   setTagsData,
   setOpenDelete,
   navigate,
-  identifier
+  identifier,
+  handleSort,
+  sorting,
+  setSorting,
 }: ContactColumnOptions): ColumnDef<Contact>[] => [
     {
       accessorKey: 'name',
-      header: ({ column }) => (
-        <div className="flex items-center mt-1 ml-2 w-[250px]">
+      header: () => (
+        <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
           <Checkbox
             checked={allSelected}
+            onClick={(e) => e.stopPropagation()}
             onCheckedChange={toggleSelectAll}
             className='mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]'
           />
           <div
             className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
-            onClick={column.getToggleSortingHandler()}
+            onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
           >
             Name
-            {getSortIcon(column.getIsSorted())}
+            {getSortIcon(
+              sorting.sortBy === 'first_name' ? sorting.sortOrder : undefined
+            )}
           </div>
         </div>
       ),
       cell: ({ row }) => {
         const contact = row.original
 
-         const paletteIndex = contact.id % avatarPalette.length;
-const color = avatarPalette[paletteIndex];
-        
+        const paletteIndex = contact.id % avatarPalette.length;
+        const color = avatarPalette[paletteIndex];
+
         return (
           <div className="flex items-center gap-3 ml-2 w-[250px]">
             <Checkbox
@@ -89,7 +100,7 @@ const color = avatarPalette[paletteIndex];
             <div className="relative">
               <Avatar>
                 <AvatarImage src={contact.profile} className="object-contain" />
-                <AvatarFallback style={{ color: color.text,backgroundColor:color.bg }}  className="font-bold">{contact.name[0]}</AvatarFallback>
+                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-bold">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
                 <img
@@ -121,7 +132,7 @@ const color = avatarPalette[paletteIndex];
         </div>
       ),
       cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">{row.original.phone}</div>
+        <div className="font-semibold text-[#64676E]">+{row.original.phone}</div>
       ),
     },
     {
@@ -196,60 +207,147 @@ const color = avatarPalette[paletteIndex];
     //   },
     // },
     {
-      accessorKey: 'date',
-      header: ({ column }) => (
+      accessorKey: 'lastContacted',
+      header: () => (
         <div
           className="font-bold text-black cursor-pointer"
-          onClick={column.getToggleSortingHandler()}
+          onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
         >
           <div className="flex items-center gap-1">
-            Date
-            {getSortIcon(column.getIsSorted())}
+            Last Contacted
+            {getSortIcon(
+            sorting.sortBy === 'last_contacted_at' ? sorting.sortOrder : undefined
+          )}
           </div>
         </div>
       ),
       cell: ({ row }) => (
+        <div className="font-semibold text-[#64676E]">{row.original.lastContacted}</div>
+      ),
+    },
+    {
+      accessorKey: 'date',
+      header: () => (
+        <div
+          className="font-bold text-black cursor-pointer flex items-center gap-1"
+          onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
+        >
+          Date
+          {getSortIcon(
+            sorting.sortBy === 'created_at' ? sorting.sortOrder : undefined
+          )}
+        </div>
+      ),
+      cell: ({ row }: any) => (
         <div className="font-semibold text-[#64676E]">{row.original.date}</div>
       ),
     },
+    // {
+    //   accessorKey: 'actions',
+    //   header: () => (<div className="font-bold text-black">Action</div>),
+    //   enableSorting: false,
+    //   enableHiding: false,
+    //   cell: ({ row }) => {
+    //     const contact = row.original
+    //     const permission = usePermissionStore((state) => state.permissions);
+    //     return (
+    //       <div className="relative flex items-center">
+    //         <Popover>
+    //           <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+    //             <Button size="icon" variant="ghost">
+    //               <MoreVertical className="w-4 h-4" />
+    //             </Button>
+    //           </PopoverTrigger>
+    //           <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+    //             <div className="flex flex-col gap-2">
+    //               {permission.includes('contacts.edit') && 
+    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
+    //                   toggleRow(contact);
+    //                   navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
+    //                   }}>
+    //                   <img src={EditIcon} alt="" className='w-6 h-6' />
+    //                   <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+    //                 </div>
+    //               }
+
+
+    //               {permission.includes('contacts.delete') && 
+    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
+    //                   event.stopPropagation();
+    //                   setOpenDelete(true);
+    //                   toggleRow(contact);
+    //                   useContactStore.getState().setDeleteSingleRow(contact.id)
+    //                   }}>
+    //                   <Trash2 className="w-5 h-5" />
+    //                   <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+    //                 </div>
+    //               }
+    //             </div>
+    //           </PopoverContent>
+    //         </Popover>
+    //       </div>
+    //     )
+    //   }
+    // }
     {
       accessorKey: 'actions',
       header: () => (<div className="font-bold text-black">Action</div>),
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
-        const contact = row.original
+        const contact = row.original;
+        const permission = usePermissionStore((state) => state.permissions);
+
+        // Check permissions
+        const canEdit = permission.includes('contacts.edit');
+        const canDelete = permission.includes('contacts.delete');
+        const hasAnyAction = canEdit || canDelete;
+
         return (
           <div className="relative flex items-center">
-            <Popover>
-              <PopoverTrigger asChild onClick={(e)=> e.stopPropagation()}>
-                <Button size="icon" variant="ghost">
-                  <MoreVertical className="w-4 h-4" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto h-auto p-0 right-0 absolute">
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
-                    toggleRow(contact);
-                    navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
-                    }}>
-                    <img src={EditIcon} alt="" className='w-6 h-6' />
-                    <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+            {hasAnyAction && (
+              <Popover>
+                <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button size="icon" variant="ghost">
+                    <MoreVertical className="w-4 h-4" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                  <div className="flex flex-col gap-2">
+                    {canEdit && (
+                      <div
+                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        onClick={() => {
+                          toggleRow(contact);
+                          navigate(`/${identifier}/contacts/edit/${contact.id}`);
+                        }}
+                      >
+                        <img src={EditIcon} alt="" className="w-6 h-6" />
+                        <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+                      </div>
+                    )}
+
+                    {canDelete && (
+                      <div
+                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setOpenDelete(true);
+                          toggleRow(contact);
+                          useContactStore.getState().setDeleteSingleRow(contact.id);
+                        }}
+                      >
+                        <Trash2 className="w-5 h-5" />
+                        <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
-                    event.stopPropagation();
-                    setOpenDelete(true);
-                    toggleRow(contact);
-                    useContactStore.getState().setDeleteSingleRow(contact.id)
-                    }}>
-                    <Trash2 className="w-5 h-5" />
-                    <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
-                  </div>
-                </div>
-              </PopoverContent>
-            </Popover>
+                </PopoverContent>
+              </Popover>
+            )}
           </div>
-        )
-      }
+        );
+      },
     }
+
   ]

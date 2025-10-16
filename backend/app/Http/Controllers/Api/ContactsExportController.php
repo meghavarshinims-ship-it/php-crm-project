@@ -32,7 +32,12 @@ class ContactsExportController extends Controller
                 "email" => $contact->email,
                 "phone_no" => $contact->phone_no ?? '-',
                 "tags" => $contact->tags->pluck('name')->implode(', ') ?: '-',
-                "assigned_agent_date" => $contact->agent_assign_date ? $contact->agent_assign_date->format('F d, Y') : '-',
+                "created_at" => $contact->created_at 
+                    ? refactorDateTimezone($contact->created_at, 'M d, Y h:i a') 
+                    : '-',
+                "last_contacted_at" => $contact->last_contacted_at 
+                    ? refactorDateTimezone($contact->last_contacted_at, 'M d, Y h:i a') 
+                    : '-',
             ];
         });
 

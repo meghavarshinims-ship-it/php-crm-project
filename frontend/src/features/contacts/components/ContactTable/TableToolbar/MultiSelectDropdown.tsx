@@ -77,6 +77,9 @@ export function MultiSelectDropdown({
       setSelectedFilters({ label: label || '', value: selected })
       // toast.success(`Filtered by ${label}: ${selected.join(', ')}`, { duration: 3000 });
     }
+    if (selected.length === 0) {
+      setSelectedFilters(null);
+    }
   }, [clearAll, selected, label])
 
 

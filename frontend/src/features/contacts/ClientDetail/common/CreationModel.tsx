@@ -15,7 +15,7 @@ import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import { toast } from '@/lib/toast-utils'
 import { Loader2, Trash2 } from "lucide-react";
-import { useSearch } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -150,9 +150,9 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         let cleanedEmailObj = {
             ...requestEmailObj,
             cc: Array.isArray(requestEmailObj.cc)
-                && requestEmailObj.cc[0].split(','),
+                && requestEmailObj.cc[0]?.split(','),
             bcc: Array.isArray(requestEmailObj.bcc)
-                && requestEmailObj.bcc[0].split(','),
+                && requestEmailObj.bcc[0]?.split(','),
             contact_id,
             body: textRef.current?.innerHTML || "", // use innerHTML if you want rich text
             attachments: [...attachedFileData], // this is an array of File objects
@@ -185,7 +185,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 .map((item: any) => item.trim()) // remove spaces
                 .filter((item: any) => item) // remove empty items
                 .forEach((item: any) => {
-                    formData.append("cc[]", item)
+                    formData.append("cc[]", item.trim())
                 })
         }
 
@@ -198,7 +198,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                 .map((item: any) => item.trim())
                 .filter((item: any) => item)
                 .forEach((item: any) => {
-                    formData.append("bcc[]", item)
+                    formData.append("bcc[]", item.trim())
                 })
         }
 
@@ -352,7 +352,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     }
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -570,8 +570,8 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
-            <div>
-                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
+            <div className="translate-y-4">
+                <p className="font-semibold text-sm rounded-lg ">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -656,6 +656,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     const [progress, setProgress] = useState<number>(0)
     const [timeRemaining, setTimeRemaining] = useState<string>("")
     const [isSimulating, setIsSimulating] = useState(false)
+    const [disabled, setDisabled] = useState(false)
 
     const setIsAnyThingChangedInContactDetails = useContactStore(
         (state) => state.setIsAnyThingChangedInContactDetails
@@ -689,23 +690,56 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
         }, interval)
     }
 
+    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const selectedFiles = e.target.files ? Array.from(e.target.files) : []
+    //     if (!selectedFiles.length) return
+    //     if (selectedFiles.length >= 10) toast.error("You can upload a maximum of 10 files", { duration: 3000 })
+    //     setFiles((prev) => {
+    //         if (prev.length >= 10) {
+    //             toast.error("You can upload a maximum of 10 files", { duration: 3000 })
+    //             return prev
+    //         }
+
+    //         const remainingSlots = 10 - prev.length
+    //         const allowedFiles = selectedFiles.slice(0, remainingSlots)
+    //         return [...prev, ...allowedFiles]
+    //     })
+
+    //     simulateProgress()
+    // }
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFiles = e.target.files ? Array.from(e.target.files) : []
         if (!selectedFiles.length) return
-        if (selectedFiles.length >= 5) toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+
+        if (selectedFiles.length >= 10) {
+            toast.error("You can upload a maximum of 10 files", { duration: 3000 })
+        }
+
         setFiles((prev) => {
-            if (prev.length >= 5) {
-                toast.error("You can upload a maximum of 5 files", { duration: 3000 })
+            if (prev.length >= 10) {
+                toast.error("You can upload a maximum of 10 files", { duration: 3000 })
                 return prev
             }
 
-            const remainingSlots = 5 - prev.length
-            const allowedFiles = selectedFiles.slice(0, remainingSlots)
+            const remainingSlots = 10 - prev.length
+            const allowedFiles = selectedFiles.slice(0, remainingSlots).map((file) => {
+                const isTooLarge = file.size / 1024 / 1024 > 250 // 250 MB limit
+                if (isTooLarge) {
+                    toast.error(`"${file.name}" exceeds 250 MB limit`, { duration: 4000 })
+                    setDisabled(true)
+                    // Add a custom property to mark it invalid
+                    return Object.assign(file, { invalid: true })
+                }
+                return file
+            })
+
+            // Merge and remove invalid files from actual upload list, but keep them in UI for indication
             return [...prev, ...allowedFiles]
         })
 
         simulateProgress()
     }
+
 
 
     const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
@@ -718,9 +752,21 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
         }
     }
 
-    const handleRemoveFile = (fileToRemove: File) => {
-        setFiles((prev) => prev.filter((f) => f !== fileToRemove))
+    // const handleRemoveFile = (fileToRemove: File) => {
+    //     setFiles((prev) => prev.filter((f) => f !== fileToRemove))
+    // }
+    const handleRemoveFile = (fileToRemove: File & { invalid?: boolean }) => {
+        setFiles((prev) => {
+            const updatedFiles = prev.filter((f) => f !== fileToRemove)
+
+            // if any remaining file is invalid, keep disabled true
+            const hasInvalid = updatedFiles.some((f: any) => f.invalid)
+            setDisabled(hasInvalid)
+
+            return updatedFiles
+        })
     }
+
 
     const handleAddDocuments = async () => {
         if (files.length === 0) {
@@ -751,10 +797,9 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm">Media Upload</p>
-
             {/* Upload Box */}
             <div className="rounded-md p-2">
+                <p className="font-semibold text-sm pb-2">Media Upload</p>
                 <label
                     htmlFor="fileInput"
                     onDragOver={(e) => {
@@ -770,6 +815,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                         <img src={uploadIcon} alt="upload" className="w-16 h-16" />
                     </div>
                     <p className="text-black font-semibold">Drag your file(s) to start uploading</p>
+                    <p className="text-muted-foreground font-semibold text-xs">(You can upload up to 10 files with a size limit of 250 MB)</p>
                     <div className="flex items-center gap-2">
                         <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
                         <p className="text-gray-500 text-sm">OR</p>
@@ -814,28 +860,63 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                                 </div>
                             </div>
                         ) : (
-                            files.map((file) => (
+                            // files.map((file) => (
+                            //     <div
+                            //         key={file.name + file.size}
+                            //         className="flex items-center justify-between p-3 border rounded-lg bg-white shadow-sm"
+                            //     >
+                            //         <div className="flex items-center gap-3">
+                            //             <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
+                            //             <div>
+                            //                 <p className="font-medium text-sm">{file.name}</p>
+                            //                 <p className="text-xs text-gray-500">
+                            //                     {(file.size / 1024 / 1024).toFixed(2)} MB
+                            //                 </p>
+                            //             </div>
+                            //         </div>
+                            //         <button
+                            //             onClick={() => handleRemoveFile(file)}
+                            //             className="text-gray-400 hover:text-red-500"
+                            //         >
+                            //             <Trash2 className="w-4 h-4" />
+                            //         </button>
+                            //     </div>
+                            // ))
+                            files.map((file: any) => (
                                 <div
                                     key={file.name + file.size}
-                                    className="flex items-center justify-between p-3 border rounded-lg bg-white shadow-sm"
+                                    className={`flex items-center justify-between p-3 border rounded-lg shadow-sm ${file.invalid ? 'bg-red-50 border-red-400' : 'bg-white'
+                                        }`}
                                 >
                                     <div className="flex items-center gap-3">
                                         <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
                                         <div>
-                                            <p className="font-medium text-sm">{file.name}</p>
-                                            <p className="text-xs text-gray-500">
+                                            <p
+                                                className={`font-medium text-sm ${file.invalid ? 'text-red-600' : ''
+                                                    }`}
+                                            >
+                                                {file.name}
+                                            </p>
+                                            <p
+                                                className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
+                                                    }`}
+                                            >
                                                 {(file.size / 1024 / 1024).toFixed(2)} MB
+                                                {file.invalid && ' — exceeds 250 MB limit'}
                                             </p>
                                         </div>
                                     </div>
                                     <button
-                                        onClick={() => handleRemoveFile(file)}
+                                        onClick={() => {
+                                            handleRemoveFile(file)
+                                        }}
                                         className="text-gray-400 hover:text-red-500"
                                     >
                                         <Trash2 className="w-4 h-4" />
                                     </button>
                                 </div>
                             ))
+
                         )}
                     </div>
                 )}
@@ -844,7 +925,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
             <div className="flex justify-end">
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
-                    disabled={loading}
+                    disabled={loading || files.length === 0 || disabled}
                     onClick={handleAddDocuments}
                 >
                     {loading ? (
@@ -862,7 +943,8 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 }
 
 const CreationModel = ({ mode, profileData }: any) => {
-    const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
+    const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     return (
         <Card>
             {mode === "email" && <EmailModel contact_id={id} profileData={profileData} />}

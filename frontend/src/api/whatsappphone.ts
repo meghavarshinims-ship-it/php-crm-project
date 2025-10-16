@@ -1,12 +1,12 @@
 import axios from 'axios';
 
-
 export const getWhatsappPhoneNumbers = async (): Promise<any> => {
   const { data } = await axios.get<{ code: number; message: string; data: any[] }>(
     `/whatsapp-phone-numbers`
   );
   return data.data;
 };
+
 export const addWhatsappPhoneNumber = async (body: any): Promise<any> => {
   const { data } = await axios.post<{ code: number; message: string; data: any }>(
     `/whatsapp-phone-numbers`,
@@ -29,4 +29,20 @@ export const searchWhatsappPhoneNumbers = async (searchTerm: string = ""): Promi
 
   const { data } = await axios.get<{ code: number; message: string; data: any[] }>(url);
   return data.data;
+};
+
+// Add the new function for updating phone number status
+export const updatePhoneNumberStatus = async (id: number, isActive: number): Promise<any> => {
+  const { data } = await axios.put<{ code: number; message: string; data: any }>(
+    `/whatsapp-phone-numbers/${id}/status`,
+    { is_active: isActive }
+  );
+  return data.data;
+};
+export const syncTemplateFromFacebook = async (body: any): Promise<any> => {
+  const { data } = await axios.post<{ data: any }>(
+    `/fetch-templates-from-whatsapp`,
+    body
+  );
+  return data;
 };

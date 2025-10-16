@@ -8,6 +8,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -42,6 +43,15 @@ export default function CalendarManagement() {
   const [typeFilter, setTypeFilter] = useState('All')
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
+  const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
+
+  const handleSelectCalendar = (id: number, checked: boolean) => {
+    if (checked) {
+      setSelectedCalendars((prev) => [...prev, id])
+    } else {
+      setSelectedCalendars((prev) => prev.filter((calId) => calId !== id))
+    }
+  }
 
   const [searchValue, setSearchValue] = useState('')
   // Debounce search value to avoid too many API calls
@@ -71,7 +81,6 @@ export default function CalendarManagement() {
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
     })
-    
 
   const clearFilters = () => {
     setSearchTerm('')
@@ -185,7 +194,9 @@ export default function CalendarManagement() {
 
           {/* Help Button */}
           <div className='flex justify-end lg:justify-start'>
-            <AddCalendarModal timeZone ={listCalenderResponse?.meta?.company_timezone ?? null} />
+            <AddCalendarModal
+              timeZone={listCalenderResponse?.meta?.company_timezone ?? null}
+            />
           </div>
         </div>
 
@@ -196,7 +207,28 @@ export default function CalendarManagement() {
               <thead className='border-b bg-gray-50'>
                 <tr>
                   <th className='w-12 px-4 py-3'>
-                    <Checkbox />
+                    <Checkbox
+                      checked={
+                        selectedCalendars.length ===
+                        listCalenderResponse?.data?.length
+                      }
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          console.log(
+                            listCalenderResponse?.data?.map((calendar) =>
+                              calendar.id.toString()
+                            )
+                          )
+                          setSelectedCalendars(
+                            listCalenderResponse?.data?.map(
+                              (calendar) => calendar.id
+                            ) ?? []
+                          )
+                        } else {
+                          setSelectedCalendars([])
+                        }
+                      }}
+                    />
                   </th>
                   <th className='px-4 py-3 text-left text-sm font-medium text-gray-900'>
                     Calendar Name
@@ -242,6 +274,8 @@ export default function CalendarManagement() {
                       isArchiving={isArchiving}
                       toggleStatus={toggleStatus}
                       isToggling={isToggling}
+                      handleSelectCalendar={handleSelectCalendar}
+                      selectedCalendars={selectedCalendars}
                     />
                   ))
                 )}
@@ -323,10 +357,12 @@ const TableRow = ({
   identifier,
   toggleStatus,
   isToggling,
+  handleSelectCalendar,
+  selectedCalendars,
 }: any) => {
   const [actionsOpen, setActionsOpen] = useState(false)
   const [shareModalOpen, setShareModalOpen] = useState(false)
-
+  const permission = usePermissionStore((state) => state.permissions)
   return (
     <tr
       key={calendar.id}
@@ -343,16 +379,17 @@ const TableRow = ({
     >
       <td className='px-4 py-4'>
         <Checkbox
-        // checked={selectedCalendars.includes(calendar.id)}
-        // onCheckedChange={(checked) =>
-        //   handleSelectCalendar(calendar.id, checked as boolean)
-        // }
+          onClick={(e) => e.stopPropagation()}
+          checked={selectedCalendars.includes(calendar.id)}
+          onCheckedChange={(checked) => {
+            handleSelectCalendar(calendar.id, checked)
+          }}
         />
       </td>
       <td className='px-4 py-4'>
         <div>
           <div className='font-medium text-gray-900'>{calendar.name}</div>
-          <div className='text-sm text-gray-500'>id: {calendar.id}</div>
+          {/* <div className='text-sm text-gray-500'>id: {calendar.id}</div> */}
         </div>
       </td>
       <td className='px-4 py-4 text-sm text-gray-600'>
@@ -450,22 +487,25 @@ const TableRow = ({
                 ? 'Deactivate'
                 : 'Activate'}
             </Button>
-            <Button
-              variant='ghost'
-              className='w-full justify-start text-red-600'
-              size='sm'
-              onClick={() =>
-                handleDeleteCalendar(calendar.id?.toString()).finally(() =>
-                  setActionsOpen(false)
-                )
-              }
-              disabled={isDeleting}
-            >
-              {isDeleting ? (
-                <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
-              ) : null}
-              Delete
-            </Button>
+
+            {permission.includes('settings.calendar_master.delete') && (
+              <Button
+                variant='ghost'
+                className='w-full justify-start text-red-600'
+                size='sm'
+                onClick={() =>
+                  handleDeleteCalendar(calendar.id?.toString()).finally(() =>
+                    setActionsOpen(false)
+                  )
+                }
+                disabled={isDeleting}
+              >
+                {isDeleting ? (
+                  <LoaderCircle className='mr-2 h-4 w-4 animate-spin' />
+                ) : null}
+                Delete
+              </Button>
+            )}
           </PopoverContent>
         </Popover>
 

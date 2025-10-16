@@ -1,26 +1,73 @@
-import axios from 'axios'
+import axios, {AxiosResponse} from 'axios'
 import { CommunityResponse } from '../types'
 
 type Params = {
   page: number
   q?: string
-  status?: string
+  statusAI?:string
+  agent?:string
+}
+export const listCommunity = async (params: Params) => {
+  const queryParams: Record<string, any> = {
+    page: params.page,
+    limit: 10,
+  };
+
+
+  if (params?.statusAI !== undefined && params.statusAI !== null && params.statusAI !== '') {
+    queryParams.status_c = Number(params.statusAI);
+  }
+
+
+  if (params?.agent !== undefined && params.agent !== null && params.agent !== '') {
+    queryParams.sales_agent_id = Number(params.agent);
+  }
+
+  if (params?.q?.trim().length) {
+    queryParams.name = params.q.trim();
+  }
+
+  const { data } = await axios.get<CommunityResponse>('/communities', {
+    params: queryParams,
+  });
+
+  return data;
+};
+
+interface ExportParams {
+  type: 'PDF' | 'CSV'
+  limit?: string
+  filters?: {
+    page?: number
+    statusAI?: string | number
+    agent?: string | number
+    q?: string
+  }
 }
 
-export const listCommunity = async (params: Params) => {
-  const { data } = await axios.get<CommunityResponse>('/communities', {
-    params: {
-     status_id: params?.status && params.status.trim().toLowerCase() !== 'all' 
-  ? params.status 
-  : undefined,
+export const exportCommunity = async ({
+  type,
+  limit = 'all',
+  filters = {},
+}: ExportParams): Promise<AxiosResponse<Blob>> => {
+  const queryParams: Record<string, any> = {
+    type,
+    limit,
+  }
 
-      name: params?.q?.trim().length ? params.q : undefined,
-      page:params.page,
-      limit: 10,
-    },
+
+  if (filters.page) queryParams.page = filters.page
+  if (filters.statusAI !== undefined && filters.statusAI !== null && filters.statusAI !== '')
+    queryParams.status_c = Number(filters.statusAI)
+  if (filters.agent !== undefined && filters.agent !== null && filters.agent !== '')
+    queryParams.sales_agent_id = Number(filters.agent)
+  if (filters.q?.trim().length) queryParams.name = filters.q.trim()
+
+  // 📨 Send request
+  return await axios.post('/export-communities', {}, {
+    params: queryParams,
+    responseType: 'blob', // important for binary file data
   })
-
-  return data
 }
 
 
