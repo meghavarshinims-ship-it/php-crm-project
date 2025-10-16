@@ -174,7 +174,7 @@ type TaskCardProps = {
   avatar: string
   title: string
   user: string
-  date: string
+  date: { startDate: string; dueDate: string }
   status: 'Overdue' | 'Completed' | 'Upcoming'
   onDelete?: () => void
   description: string
@@ -185,13 +185,13 @@ function transformTasks(rawTasks: any[]) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
-      new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+      new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
   )
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date)
+      const dateObj = new Date(task.start_date ?? task.created_at)
 
       // Month-Year header (e.g. "Aug, 2025")
       const monthYear = dateObj.toLocaleString('en-US', {
@@ -204,7 +204,8 @@ function transformTasks(rawTasks: any[]) {
         id: task.id,
         title: task.title,
         user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
-        date: task.formatted_start_date, // already "dd/mm/yyyy"
+        startDate: task.formatted_start_date,
+        dueDate: task.formatted_due_date,
         status: task.status || 'Upcoming', // fallback if null
         description: task.description,
         attachments: task.attachments,
@@ -281,7 +282,7 @@ function transformTasks(rawTasks: any[]) {
 
 //                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
 //                                 <img
-//                                     src="/images/ClientInfoIcons/duedate.svg"
+//                                     src="/images/ClientInfoIcons/calender.svg"
 //                                     alt="due date"
 //                                     className="w-4 h-4"
 //                                 />
@@ -336,19 +337,18 @@ function TaskCard({
                 <p className='text-sm text-[#535862]'>{user}</p>
               </div>
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
-                <img
-                  src='/images/ClientInfoIcons/calender.svg'
-                  alt='calendar'
-                  className='h-4 w-4'
-                />
-                <div className='flex flex-col justify-center'>
-                  <span className='mt-[2px]'>Start Date:</span>
-                  <span className='mt-[2px] font-medium text-black'>
-                    {date}
-                  </span>
-                </div>
-              </div>
+              {date?.startDate?.length > 0 &&
+                <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+                  <img
+                    src='/images/ClientInfoIcons/calender.svg'
+                    alt='calendar'
+                    className='h-4 w-4'
+                  />
+                    <span className='mt-[2px]'>Start Date:</span>
+                    <span className='mt-[2px] font-medium text-black'>
+                      {date.startDate}
+                    </span>
+                </div>}
             </div>
 
             <div className='flex flex-col items-start gap-2 sm:items-end'>
@@ -370,15 +370,15 @@ function TaskCard({
                 </div>
               )}
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+              {date?.dueDate?.length > 0 && <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                 <img
-                  src='/images/ClientInfoIcons/duedate.svg'
+                  src='/images/ClientInfoIcons/calender.svg'
                   alt='due date'
                   className='h-4 w-4'
                 />
                 <span>Due Date:</span>
-                <span className='font-medium text-black'>{date}</span>
-              </div>
+                <span className='font-medium text-black'>{date.dueDate}</span>
+              </div>}
             </div>
           </div>
         </div>
@@ -3909,7 +3909,7 @@ const EditOpportunities = ({ }) => {
                               avatar={opportunityData?.contact?.profile || ''}
                               title={task.title}
                               user={task.user}
-                              date={task.date}
+                              date={{ startDate: task.startDate, dueDate: task.dueDate }}
                               status={task.status}
                               onDelete={() => {
                                 setDeleteTaskId(task.id)

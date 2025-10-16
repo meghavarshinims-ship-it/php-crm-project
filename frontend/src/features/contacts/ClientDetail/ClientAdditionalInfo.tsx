@@ -1617,12 +1617,13 @@ type TaskCardProps = {
 function transformTasks(rawTasks: any[]) {
     // Step 1: sort by start_date
     const sorted = [...rawTasks].sort(
-        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
-    );
+        (a, b) =>
+            new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
+    )
 
     // Step 2: reduce into grouped structure
     return sorted.reduce((acc, task) => {
-        const dateObj = new Date(task.start_date);
+        const dateObj = new Date(task.start_date ?? task.created_at)
 
         // Month-Year header (e.g. "Aug, 2025")
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -1678,7 +1679,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.startDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
                                     src="/images/ClientInfoIcons/calender.svg"
                                     alt="calendar"
@@ -1686,7 +1687,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 />
                                 <span className="font-semibold mt-[2px]">Start Date:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
-                            </div>
+                            </div>}
                         </div>
 
                         <div className="flex flex-col sm:items-end items-start gap-2">
@@ -1706,15 +1707,15 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
-                                    src="/images/ClientInfoIcons/duedate.svg"
+                                    src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
                                 <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                 </div>
