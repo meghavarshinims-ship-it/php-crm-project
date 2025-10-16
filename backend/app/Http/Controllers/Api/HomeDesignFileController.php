@@ -246,8 +246,8 @@ class HomeDesignFileController extends Controller
         $sortOrderChanged = $request->filled('sort_order');
 
         if ($categoryChanged || $sortOrderChanged) {
-            $newSort = $request->filled('sort_order') ? max(1, (int) $request->sort_order) : $this->getNextSortOrder($homeDesign, $newCategory);
-
+            //$newSort = $request->filled('sort_order') ? max(1, (int) $request->sort_order) : $this->getNextSortOrder($homeDesign, $newCategory);
+            $newSort = max(1, (int) $request->sort_order);
             // If category changed, reorder both old and new categories
             if ($categoryChanged) {
                 // Reorder OLD category (remove current file)
@@ -299,7 +299,10 @@ class HomeDesignFileController extends Controller
                 return $file->id != $includeFileId;
             });
         }
-
+        $totalSiblings = $files->count();
+        if ($includeFileSort > $totalSiblings + 1) {
+            $includeFileSort = $totalSiblings + 1;
+        }
         // Re-index all files with sequential order starting from 1
         $currentSort = 1;
         foreach ($files as $file) {
