@@ -17,8 +17,23 @@ class OpportunititesExportController extends Controller
      */
     public function __invoke(ExportContactRequest $request)
     {
+        $user = $request->user();
+        $roleSlug = $user?->role?->slug;
+
         $fileName = 'opportunity-' . now()->format('d-m-y-h_i_s');
-        $opportunities = Opportunity::applyFilters($request->all())->latest()->get();
+        $opportunities = Opportunity::applyFilters($request->all())
+            ->when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($user) {
+                $query->where(function ($q) use ($user) {
+                    // 1️⃣ Check if user is the owner
+                    $q->where('owner_id', $user->id)
+                    // 2️⃣ OR if user is one of the followers
+                    ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                        $followerQuery->where('follower_id', $user->id);
+                    });
+                });
+            })
+            ->latest()
+            ->get();
 
         if ($request->type == "CSV") {
             return Excel::download(new OpportunityExport(
