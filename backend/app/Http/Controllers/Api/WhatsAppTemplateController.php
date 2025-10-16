@@ -555,7 +555,7 @@ class WhatsAppTemplateController extends Controller
                     'start_date' => $startDate,
                     'end_date' => $endDate
                 ],
-                'analytics' => $analyticsResult['data'],
+                'analytics' => $analyticsResult['data']['analytics'],
                 'metrics' => $metricsResult['success'] ? $metricsResult['data'] : [],
                 'chart_data' => $analyticsResult['data']['chart_data']
             ]);
