@@ -269,7 +269,7 @@ const QmiTableToolbar = React.memo(
                 selectedQmiLots={selectedRowIds}
                 isMultiple={true}
                 trigger={
-                  <Button className='w-full sm:w-fit'>
+                  <Button className='w-fit sm:w-fit'>
                     <Mail className='h-5 w-5' />
                   </Button>
                 }

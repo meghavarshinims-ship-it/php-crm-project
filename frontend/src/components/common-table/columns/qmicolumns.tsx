@@ -98,7 +98,7 @@ export const getQmiColumns = ({
   },
   {
     accessorKey: 'total_price',
-    header: () => <div className='w-[130px] font-semibold'>Price</div>,
+    header: () => <div className='w-[80px] font-semibold'>Price</div>,
     cell: ({ row }) => {
       const price = row.original.base_price
       return (

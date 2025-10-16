@@ -69,6 +69,12 @@ import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import { EmptyCardState } from "../components/EmptyCard/EmptyState";
 
+import EmptyNoCall from "@/assets/Contact/4nocall.svg"
+import EmptyNoText from "@/assets/Contact/6notext.svg"
+import EmptyNoEmail from "@/assets/Contact/1email.png"
+import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
+import EmptyNoTask from "@/assets/Contact/3notask.svg"
+import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 
 type CallRecord = {
@@ -919,7 +925,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     (
                         // <img src={EmptyMsgState} alt="" className="mx-auto" />
                         <EmptyCardState
-                                    imageSrc="/src/assets/Contact/6notext.svg"
+                                    imageSrc={EmptyNoText}
                                     title="No messages yet."
                                     description="Start a new chat to stay connected."
                                     secondaryButton={{ label: "Refresh", onClick: () => {} }}
@@ -1422,7 +1428,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                     {/* No email history available. */}
 
                     {!showCreationModel && <EmptyCardState
-                        imageSrc="/src/assets/Contact/1email.png"
+                        imageSrc={EmptyNoEmail}
                         title="Inbox is clear"
                         description="No new mail right now—check back later."
                         primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
@@ -1634,12 +1640,13 @@ type TaskCardProps = {
 function transformTasks(rawTasks: any[]) {
     // Step 1: sort by start_date
     const sorted = [...rawTasks].sort(
-        (a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
-    );
+        (a, b) =>
+            new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
+    )
 
     // Step 2: reduce into grouped structure
     return sorted.reduce((acc, task) => {
-        const dateObj = new Date(task.start_date);
+        const dateObj = new Date(task.start_date ?? task.created_at)
 
         // Month-Year header (e.g. "Aug, 2025")
         const monthYear = dateObj.toLocaleString("en-US", {
@@ -1695,7 +1702,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-sm text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.startDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
                                     src="/images/ClientInfoIcons/calender.svg"
                                     alt="calendar"
@@ -1703,7 +1710,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 />
                                 <span className="font-semibold mt-[2px]">Start Date:</span>
                                 <span className="text-black font-medium mt-[2px]">{date.startDate}</span>
-                            </div>
+                            </div>}
                         </div>
 
                         <div className="flex flex-col sm:items-end items-start gap-2">
@@ -1723,15 +1730,15 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
-                                    src="/images/ClientInfoIcons/duedate.svg"
+                                    src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
                                 <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>
+                            </div>}
                         </div>
                     </div>
                 </div>
@@ -2471,7 +2478,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No call history found. */}
                                 {!showCreationModel &&<EmptyCardState
-                                            imageSrc="/src/assets/Contact/4nocall.svg"
+                                            imageSrc={EmptyNoCall}
                                             title="No calls found."
                                             description="Log or schedule a call to track your interactions."
                                             secondaryButton={{ label: "Refresh", onClick: () => {} }}
@@ -2557,8 +2564,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No notes available */}
                                 {!showCreationModel && <EmptyCardState
-                                    imageSrc="/src/assets/Contact/9nonotes.svg"
-                                    title="No notes yet."
+                                    imageSrc={EmptyNoNote}
+                                    title="No notes yet"
                                     description="Add a note to capture your thoughts or updates."
                                     primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
                                     secondaryButton={{ label: "Refresh", onClick: () => {} }}
@@ -2632,7 +2639,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No tasks available */}
                                         {!showCreationModel && <EmptyCardState
-                                            imageSrc="/src/assets/Contact/3notask.svg"
+                                           imageSrc={EmptyNoTask}
                                             title="You’re all caught up. No tasks waiting for action."
                                             description="Stay on top add your next task to keep the flow going."
                                             primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
@@ -2716,7 +2723,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No documents available */}
                                         {!showCreationModel &&<EmptyCardState
-                                            imageSrc="/src/assets/Contact/5nofile.svg"
+                                            imageSrc={EmptyNoFile}
                                             title="No files found"
                                             description="Upload a file to get started"
                                             primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
