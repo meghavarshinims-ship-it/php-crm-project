@@ -54,9 +54,17 @@ class WhatsAppMasterWebhookController extends Controller
      */
     public function handleMasterWebhook(Request $request): JsonResponse
     {
-        $body = $request->all();
+        // Get raw body to avoid Laravel's automatic normalization
+        $rawBody = $request->getContent();
+        $body = json_decode($rawBody, true) ?? $request->all();
         
-        Log::info('WhatsApp master webhook received', ['payload' => $body]);
+        // Log with size limit to avoid "over 9 levels deep" issue
+        Log::info('WhatsApp master webhook received', [
+            'payload_size' => strlen($rawBody),
+            'has_entry' => isset($body['entry']),
+            'entry_count' => is_array($body['entry'] ?? null) ? count($body['entry']) : 0,
+            'raw_keys' => array_keys($body ?? [])
+        ]);
 
         // Verify the request is from Meta
         if (!$this->verifyWebhookSignature($request)) {
@@ -65,15 +73,27 @@ class WhatsAppMasterWebhookController extends Controller
         }
 
         try {
-            // Process the webhook data
+            // Process the webhook data with enhanced error handling
             if (isset($body['entry']) && is_array($body['entry'])) {
-                foreach ($body['entry'] as $entry) {
-                    $this->processWebhookEntry($entry);
+                foreach ($body['entry'] as $entryIndex => $entry) {
+                    Log::info('Processing webhook entry', [
+                        'entry_index' => $entryIndex,
+                        'entry_id' => $entry['id'] ?? 'unknown',
+                        'has_changes' => isset($entry['changes']),
+                        'changes_count' => is_array($entry['changes'] ?? null) ? count($entry['changes']) : 0
+                    ]);
+                    
+                    $this->processWebhookEntry($entry, $entryIndex);
                 }
             } elseif (isset($body['field']) && $body['field'] === 'messages' && isset($body['value'])) {
                 $this->processMessageChange($body['value']);
             } elseif (isset($body['field']) && $body['field'] === 'message_template_status_update' && isset($body['value'])) {
                 $this->processTemplateStatusUpdate($body['value']);
+            } else {
+                Log::info('Webhook received with no processable data', [
+                    'body_keys' => array_keys($body ?? []),
+                    'field' => $body['field'] ?? 'not_set'
+                ]);
             }
 
             return response()->json(['status' => 'success'], 200);
@@ -81,7 +101,9 @@ class WhatsAppMasterWebhookController extends Controller
         } catch (\Exception $e) {
             Log::error('Error processing WhatsApp master webhook', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'line' => $e->getLine(),
+                'file' => $e->getFile(),
+                'payload_size' => strlen($rawBody)
             ]);
 
             return response()->json(['error' => 'Internal server error'], 500);
@@ -89,15 +111,18 @@ class WhatsAppMasterWebhookController extends Controller
     }
 
     /**
-     * Process individual webhook entry
+     * Process individual webhook entry with enhanced error handling
      */
-    private function processWebhookEntry(array $entry): void
+    private function processWebhookEntry(array $entry, int $entryIndex = 0): void
     {
         // Extract business account ID to find the correct tenant
         $businessAccountId = $entry['id'] ?? null;
         
         if (!$businessAccountId) {
-            Log::warning('No business account ID in webhook entry');
+            Log::warning('No business account ID in webhook entry', [
+                'entry_index' => $entryIndex,
+                'entry_keys' => array_keys($entry)
+            ]);
             return;
         }
 
@@ -106,7 +131,8 @@ class WhatsAppMasterWebhookController extends Controller
         
         if (!$company) {
             Log::warning('No tenant found for business account ID', [
-                'business_account_id' => $businessAccountId
+                'business_account_id' => $businessAccountId,
+                'entry_index' => $entryIndex
             ]);
             return;
         }
@@ -114,42 +140,96 @@ class WhatsAppMasterWebhookController extends Controller
         Log::info('Found tenant for webhook processing', [
             'business_account_id' => $businessAccountId,
             'tenant' => $company->identifier,
-            'company_id' => $company->id
+            'company_id' => $company->id,
+            'entry_index' => $entryIndex
         ]);
 
         if (!isset($entry['changes']) || !is_array($entry['changes'])) {
+            Log::warning('No changes array in webhook entry', [
+                'business_account_id' => $businessAccountId,
+                'entry_keys' => array_keys($entry)
+            ]);
             return;
         }
 
-        foreach ($entry['changes'] as $change) {
-            if ($change['field'] === 'messages') {
-                $this->processMessageChangeForTenant($change['value'], $company);
-            } elseif ($change['field'] === 'message_template_status_update') {
-                $this->processTemplateStatusUpdateForTenant($change['value'], $company);
+        foreach ($entry['changes'] as $changeIndex => $change) {
+            try {
+                Log::info('Processing change', [
+                    'tenant' => $company->identifier,
+                    'change_index' => $changeIndex,
+                    'field' => $change['field'] ?? 'unknown',
+                    'has_value' => isset($change['value'])
+                ]);
+
+                if ($change['field'] === 'messages') {
+                    $this->processMessageChangeForTenant($change['value'], $company, $changeIndex);
+                } elseif ($change['field'] === 'message_template_status_update') {
+                    $this->processTemplateStatusUpdateForTenant($change['value'], $company);
+                } else {
+                    Log::info('Unhandled webhook field type', [
+                        'tenant' => $company->identifier,
+                        'field' => $change['field'],
+                        'change_index' => $changeIndex
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error('Error processing individual change', [
+                    'tenant' => $company->identifier,
+                    'change_index' => $changeIndex,
+                    'field' => $change['field'] ?? 'unknown',
+                    'error' => $e->getMessage()
+                ]);
             }
         }
     }
 
     /**
-     * Process message changes from webhook for specific tenant
+     * Process message changes from webhook for specific tenant with enhanced status processing
      */
-    private function processMessageChangeForTenant(array $value, Company $company): void
+    private function processMessageChangeForTenant(array $value, Company $company, int $changeIndex = 0): void
     {
         // Switch to tenant database
         $this->messageService->switchToTenantDatabase($company);
 
         try {
+            Log::info('Processing message change for tenant', [
+                'tenant' => $company->identifier,
+                'change_index' => $changeIndex,
+                'has_messages' => isset($value['messages']),
+                'has_statuses' => isset($value['statuses']),
+                'messages_count' => is_array($value['messages'] ?? null) ? count($value['messages']) : 0,
+                'statuses_count' => is_array($value['statuses'] ?? null) ? count($value['statuses']) : 0
+            ]);
+
             // Process incoming messages
             if (isset($value['messages']) && is_array($value['messages'])) {
-                foreach ($value['messages'] as $message) {
-                    $this->processIncomingMessage($message, $value, $company);
+                foreach ($value['messages'] as $messageIndex => $message) {
+                    try {
+                        $this->processIncomingMessage($message, $value, $company, $messageIndex);
+                    } catch (\Exception $e) {
+                        Log::error('Error processing individual incoming message', [
+                            'tenant' => $company->identifier,
+                            'message_index' => $messageIndex,
+                            'message_id' => $message['id'] ?? 'unknown',
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
             }
 
-            // Process message status updates
+            // ✅ Enhanced message status processing
             if (isset($value['statuses']) && is_array($value['statuses'])) {
-                foreach ($value['statuses'] as $status) {
-                    $this->processMessageStatus($status, $company);
+                foreach ($value['statuses'] as $statusIndex => $status) {
+                    try {
+                        $this->processMessageStatusEnhanced($status, $company, $statusIndex);
+                    } catch (\Exception $e) {
+                        Log::error('Error processing individual message status', [
+                            'tenant' => $company->identifier,
+                            'status_index' => $statusIndex,
+                            'status_id' => $status['id'] ?? 'unknown',
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
             }
 
@@ -160,6 +240,390 @@ class WhatsAppMasterWebhookController extends Controller
         } finally {
             $this->messageService->resetToMasterDatabase();
         }
+    }
+
+    /**
+     * ✅ Enhanced message status processing with detailed error extraction
+     */
+    private function processMessageStatusEnhanced(array $status, Company $company, int $statusIndex = 0): void
+    {
+        $messageId = $status['id'] ?? 'unknown';
+        $statusType = $status['status'] ?? 'unknown';
+        $recipientId = $status['recipient_id'] ?? 'unknown';
+        $timestamp = $status['timestamp'] ?? 'unknown';
+
+        // Base log data
+        $logData = [
+            'tenant' => $company->identifier,
+            'status_index' => $statusIndex,
+            'message_id' => $messageId,
+            'status' => $statusType,
+            'recipient_id' => $recipientId,
+            'timestamp' => $timestamp
+        ];
+
+        // Handle different status types with detailed logging
+        switch ($statusType) {
+            case 'sent':
+                Log::info('WhatsApp message sent', $logData);
+                break;
+                
+            case 'delivered':
+                Log::info('WhatsApp message delivered', $logData);
+                break;
+                
+            case 'read':
+                Log::info('WhatsApp message read', $logData);
+                break;
+                
+            case 'failed':
+                // ✅ Extract detailed error information
+                $this->processFailedMessageStatus($status, $company, $logData);
+                break;
+                
+            default:
+                Log::info('WhatsApp message status update', array_merge($logData, [
+                    'unknown_status' => true,
+                    'full_status' => $status
+                ]));
+        }
+
+        // Update message delivery status in database
+        $this->updateMessageLogStatus($messageId, $statusType, $status, $company);
+    }
+
+    /**
+     * ✅ Process failed message status with detailed error extraction
+     */
+    private function processFailedMessageStatus(array $status, Company $company, array $baseLogData): void
+    {
+        $errorDetails = [];
+        
+        // Extract error information from various possible locations
+        if (isset($status['errors']) && is_array($status['errors'])) {
+            foreach ($status['errors'] as $errorIndex => $error) {
+                $errorInfo = [
+                    'error_index' => $errorIndex,
+                    'code' => $error['code'] ?? 'unknown',
+                    'title' => $error['title'] ?? 'unknown',
+                    'message' => $error['message'] ?? 'unknown',
+                    'error_subcode' => $error['error_subcode'] ?? null,
+                    'error_user_title' => $error['error_user_title'] ?? null,
+                    'error_user_msg' => $error['error_user_msg'] ?? null,
+                    'fbtrace_id' => $error['fbtrace_id'] ?? null,
+                    'details' => $error['error_data'] ?? $error['details'] ?? null,
+                    'href' => $error['href'] ?? null
+                ];
+                
+                $errorDetails[] = $errorInfo;
+                
+                // Log each error separately for maximum visibility
+                Log::error('WhatsApp delivery error detail', array_merge($baseLogData, [
+                    'error_detail' => $errorInfo,
+                    'error_classification' => $this->classifyWhatsAppError($errorInfo['code'])
+                ]));
+
+                // Log specific error patterns
+                $this->logSpecificErrorPatterns($errorInfo, $baseLogData);
+            }
+        } else {
+            Log::warning('Failed message status but no errors array found', array_merge($baseLogData, [
+                'status_keys' => array_keys($status),
+                'full_status' => $status
+            ]));
+        }
+        
+        // Main failure log
+        Log::error('WhatsApp message failed - Summary', array_merge($baseLogData, [
+            'error_count' => count($errorDetails),
+            'errors_summary' => array_map(function($error) {
+                return [
+                    'code' => $error['code'],
+                    'title' => $error['title'],
+                    'message' => $error['message']
+                ];
+            }, $errorDetails),
+            'full_status' => $status
+        ]));
+    }
+
+    /**
+     * ✅ Classify WhatsApp error codes for better understanding
+     */
+    private function classifyWhatsAppError(string $errorCode): string
+    {
+        $errorClassifications = [
+            '130429' => 'Rate limit exceeded',
+            '131047' => 'Re-engagement message outside 24h window',
+            '131045' => 'Unsupported message type',
+            '131026' => 'Message undeliverable',
+            '130472' => 'User phone number is part of an experiment',
+            '132000' => 'Parameter format error',
+            '132001' => 'Template parameter format error',
+            '132005' => 'Template not found',
+            '132012' => 'Template parameter format mismatch',
+            '132015' => 'Template paused',
+            '132016' => 'Template deleted',
+            '133016' => 'Message template quality too low',
+            '135000' => 'Generic user error',
+            '131031' => 'Unsupported message',
+            '131030' => 'Message failed to send',
+            '131021' => 'Recipient not found',
+            '131008' => 'Message expired',
+            '131000' => 'Something went wrong',
+        ];
+
+        return $errorClassifications[$errorCode] ?? 'Unknown error classification';
+    }
+
+    /**
+     * ✅ Get user-friendly error message for display
+     */
+    private function getUserFriendlyErrorMessage(string $errorCode, string $originalMessage = ''): string
+    {
+        $userFriendlyMessages = [
+            '130429' => 'Message sending rate limit exceeded. Please try again later.',
+            '131047' => 'This message was not delivered to maintain healthy ecosystem engagement.',
+            '131045' => 'The message format is not supported.',
+            '131026' => 'Message could not be delivered to this number.',
+            '130472' => 'This phone number is currently unavailable for messaging.',
+            '132000' => 'Message format error. Please check the message content.',
+            '132001' => 'Template message format error. Please verify the template parameters.',
+            '132005' => 'The message template was not found or is no longer available.',
+            '132012' => 'Template parameters do not match the expected format.',
+            '132015' => 'The message template is currently paused.',
+            '132016' => 'The message template has been deleted.',
+            '133016' => 'Message template quality is too low and cannot be sent.',
+            '135000' => 'Unable to send message due to user restrictions.',
+            '131031' => 'This message type is not supported.',
+            '131030' => 'Message failed to send due to technical issues.',
+            '131021' => 'The recipient phone number was not found.',
+            '131008' => 'Message expired before it could be delivered.',
+            '131000' => 'Something went wrong while sending the message.',
+        ];
+
+        // Return user-friendly message if available, otherwise return the original message
+        return $userFriendlyMessages[$errorCode] ?? ($originalMessage ?: 'Message delivery failed due to an unknown error.');
+    }
+
+    /**
+     * ✅ Log specific error patterns for common issues
+     */
+    private function logSpecificErrorPatterns(array $errorInfo, array $baseLogData): void
+    {
+        $errorCode = $errorInfo['code'];
+        $errorMessage = $errorInfo['message'];
+
+        // Template-related errors
+        if (in_array($errorCode, ['132012', '132001', '132000'])) {
+            Log::error('Template format error detected', array_merge($baseLogData, [
+                'error_type' => 'template_format_error',
+                'error_code' => $errorCode,
+                'error_message' => $errorMessage,
+                'possible_causes' => [
+                    'Parameter count mismatch',
+                    'Parameter type mismatch (e.g., expected LOCATION, got TEXT)',
+                    'Invalid coordinate values',
+                    'Missing required template parameters'
+                ],
+                'recommended_actions' => [
+                    'Verify template parameters match template definition',
+                    'Check coordinate values for location templates',
+                    'Ensure template is approved and active'
+                ]
+            ]));
+        }
+
+        // Rate limiting errors
+        if ($errorCode === '130429') {
+            Log::error('Rate limit error detected', array_merge($baseLogData, [
+                'error_type' => 'rate_limit_error',
+                'recommended_actions' => [
+                    'Implement exponential backoff',
+                    'Reduce message sending frequency',
+                    'Check rate limits for your tier'
+                ]
+            ]));
+        }
+
+        // Template quality/approval errors
+        if (in_array($errorCode, ['133016', '132015', '132016'])) {
+            Log::error('Template quality/approval error detected', array_merge($baseLogData, [
+                'error_type' => 'template_approval_error',
+                'error_code' => $errorCode,
+                'recommended_actions' => [
+                    'Check template approval status',
+                    'Review template content for policy violations',
+                    'Re-submit template for approval if needed'
+                ]
+            ]));
+        }
+
+        // Re-engagement errors (ecosystem engagement)
+        if ($errorCode === '131047') {
+            Log::error('Re-engagement policy violation detected', array_merge($baseLogData, [
+                'error_type' => 're_engagement_error',
+                'error_code' => $errorCode,
+                'error_message' => $errorMessage,
+                'recommended_actions' => [
+                    'Wait for user to initiate conversation',
+                    'Send only approved template messages',
+                    'Ensure user has opted in to receive messages',
+                    'Use session messages within 24-hour window only'
+                ]
+            ]));
+        }
+    }
+
+    /**
+     * ✅ Enhanced database update with proper error message and status update
+     */
+    private function updateMessageLogStatus(string $messageId, string $statusType, array $fullStatus, Company $company): void
+    {
+        try {
+            if ($messageId === 'unknown') {
+                return;
+            }
+
+            // ✅ Try multiple ways to find the message log
+            $messageLog = null;
+            
+            // Method 1: Search by WhatsApp message ID in response JSON (for outgoing messages)
+            $messageLog = \App\Models\Tenant\MessageLog::whereRaw(
+                "JSON_EXTRACT(response, '$.messages[0].id') = ?", 
+                [$messageId]
+            )->first();
+            
+            // Method 2: If not found, try searching in whatsapp_message_id field
+            if (!$messageLog) {
+                $messageLog = \App\Models\Tenant\MessageLog::whereRaw(
+                    "JSON_EXTRACT(response, '$.whatsapp_message_id') = ?", 
+                    [$messageId]
+                )->first();
+            }
+            
+            // Method 3: Search by LIKE pattern (less precise but more forgiving)
+            if (!$messageLog) {
+                $messageLog = \App\Models\Tenant\MessageLog::where('response', 'LIKE', "%{$messageId}%")->first();
+            }
+            
+            // Method 4: Find recent outgoing message to same recipient (enhanced for phone 917874711433)
+            if (!$messageLog) {
+                $recipientId = $fullStatus['recipient_id'] ?? '';
+                // Clean phone number for comparison
+                $cleanRecipient = preg_replace('/[^0-9]/', '', $recipientId);
+                
+                $messageLog = \App\Models\Tenant\MessageLog::where(function($query) use ($cleanRecipient, $recipientId) {
+                        $query->where('to', 'LIKE', "%{$cleanRecipient}%")
+                              ->orWhere('to', $cleanRecipient)
+                              ->orWhere('to', $recipientId);
+                    })
+                    ->where('direction', 'outgoing')
+                    ->where('type', \App\Models\Tenant\MessageLog::TYPE_WHATSAPP)
+                    ->where('created_at', '>=', now()->subMinutes(30)) // Extended to 30 minutes
+                    ->orderBy('created_at', 'desc')
+                    ->first();
+            }
+            
+            if ($messageLog) {
+                $response = json_decode($messageLog->response, true) ?? [];
+                $response['delivery_status'] = $statusType;
+                $response['status_updated_at'] = now()->toISOString();
+                $response['whatsapp_message_id'] = $messageId; // Store for future reference
+                
+                // ✅ Handle failed messages with user-friendly error messages
+                if ($statusType === 'failed' && isset($fullStatus['errors'])) {
+                    $response['failure_details'] = $fullStatus['errors'];
+                    $response['failure_timestamp'] = $fullStatus['timestamp'] ?? now()->timestamp;
+                    
+                    // Extract the main error for user-friendly display
+                    $mainError = $fullStatus['errors'][0] ?? [];
+                    $errorCode = $mainError['code'] ?? 'unknown';
+                    $originalErrorMessage = $mainError['message'] ?? '';
+                    
+                    // Get user-friendly error message
+                    $userFriendlyMessage = $this->getUserFriendlyErrorMessage($errorCode, $originalErrorMessage);
+                    
+                    // ✅ Update the message content to show the error reason
+                    $originalMessage = $messageLog->message;
+                    $updatedMessage = "\n\n❌ Delivery Failed: " . $userFriendlyMessage;
+                    
+                    // Update both status and message content
+                    $messageLog->update([
+                        'status' => false, // Mark as failed
+                        'message' => $updatedMessage, // Update message with error
+                        'response' => json_encode($response)
+                    ]);
+                    
+                    Log::info('Message marked as failed with user-friendly error', [
+                        'tenant' => $company->identifier,
+                        'message_log_id' => $messageLog->id,
+                        'message_id' => $messageId,
+                        'error_code' => $errorCode,
+                        'user_friendly_message' => $userFriendlyMessage,
+                        'original_message' => $originalMessage
+                    ]);
+                } else {
+                    // For successful status updates
+                    $messageLog->update([
+                        'status' => true,
+                        'response' => json_encode($response)
+                    ]);
+                }
+
+                Log::info('Updated message status in database', [
+                    'tenant' => $company->identifier,
+                    'message_log_id' => $messageLog->id,
+                    'message_id' => $messageId,
+                    'status' => $statusType,
+                    'has_error_details' => isset($response['failure_details']),
+                    'found_by_method' => $this->getFoundByMethod($messageLog, $messageId)
+                ]);
+            } else {
+                Log::warning('Message log not found for status update', [
+                    'tenant' => $company->identifier,
+                    'message_id' => $messageId,
+                    'status' => $statusType,
+                    'recipient_id' => $fullStatus['recipient_id'] ?? 'unknown',
+                    'search_attempts' => [
+                        'json_extract_messages_id' => 'tried',
+                        'json_extract_whatsapp_message_id' => 'tried',
+                        'like_pattern' => 'tried',
+                        'recent_recipient_match' => 'tried'
+                    ]
+                ]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error updating message log status', [
+                'tenant' => $company->identifier,
+                'message_id' => $messageId,
+                'status' => $statusType,
+                'error' => $e->getMessage(),
+                'line' => $e->getLine()
+            ]);
+        }
+    }
+
+    /**
+     * ✅ Helper method to determine how the message log was found (enhanced)
+     */
+    private function getFoundByMethod(\App\Models\Tenant\MessageLog $messageLog, string $messageId): string
+    {
+        $response = json_decode($messageLog->response, true) ?? [];
+        
+        if (isset($response['messages'][0]['id']) && $response['messages'][0]['id'] === $messageId) {
+            return 'json_extract_messages_id';
+        }
+        
+        if (isset($response['whatsapp_message_id']) && $response['whatsapp_message_id'] === $messageId) {
+            return 'json_extract_whatsapp_message_id';
+        }
+        
+        if (strpos($messageLog->response, $messageId) !== false) {
+            return 'like_pattern';
+        }
+        
+        return 'recent_recipient_match';
     }
 
     /**
@@ -187,7 +651,7 @@ class WhatsAppMasterWebhookController extends Controller
     /**
      * Process incoming WhatsApp message for specific tenant
      */
-    private function processIncomingMessage(array $message, array $value, Company $company): void
+    private function processIncomingMessage(array $message, array $value, Company $company, int $messageIndex = 0): void
     {
         $phoneNumber = $message['from'] ?? '';
         $messageText = '';
@@ -225,9 +689,10 @@ class WhatsAppMasterWebhookController extends Controller
 
         Log::info('Processing incoming WhatsApp message for tenant', [
             'tenant' => $company->identifier,
+            'message_index' => $messageIndex,
             'from' => $phoneNumber,
             'type' => $messageType,
-            'text' => $messageText,
+            'text' => substr($messageText, 0, 100) . (strlen($messageText) > 100 ? '...' : ''),
             'message_id' => $message['id'] ?? 'unknown',
             'has_attachments' => !empty($attachments)
         ]);
@@ -238,10 +703,11 @@ class WhatsAppMasterWebhookController extends Controller
         if (!$contact) {
             Log::info('No Contact Found for WhatsApp message', [
                 'tenant' => $company->identifier,
-                'phone' => $phoneNumber
+                'phone' => $phoneNumber,
+                'message_index' => $messageIndex
             ]);
         } else {
-            // ✅ Create message log entry with safe attachment mapping
+            // Create message log entry with safe attachment mapping
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
                 'to' => $value['metadata']['phone_number_id'] ?? '',
@@ -476,7 +942,7 @@ class WhatsAppMasterWebhookController extends Controller
                             'sha256' => $attachment['sha256'] ?? null,
                             'media_type' => $attachment['type']
                         ])
-                        ->toMediaCollection('whatsapp_attachments');
+                        ->toMediaCollection('attachments');
 
                     // Clean up temp file
                     if (file_exists($tempFilePath)) {
@@ -649,41 +1115,13 @@ class WhatsAppMasterWebhookController extends Controller
     }
 
     /**
-     * Process message status updates (delivered, read, etc.)
+     * Process message status updates (delivered, read, etc.) - Legacy method
      */
     private function processMessageStatus(array $status, Company $company = null): void
     {
-        $messageId = $status['id'] ?? '';
-        $statusType = $status['status'] ?? '';
-        $recipientId = $status['recipient_id'] ?? '';
-
-        Log::info('Processing WhatsApp message status', [
-            'tenant' => $company ? $company->identifier : 'unknown',
-            'message_id' => $messageId,
-            'status' => $statusType,
-            'recipient_id' => $recipientId
-        ]);
-
-        // Update message delivery status if needed
-        if ($messageId) {
-            $messageLog = \App\Models\Tenant\MessageLog::where('response->whatsapp_message_id', $messageId)->first();
-            
-            if ($messageLog) {
-                $response = json_decode($messageLog->response, true) ?? [];
-                $response['delivery_status'] = $statusType;
-                $response['status_updated_at'] = now()->toISOString();
-                
-                $messageLog->update([
-                    'response' => json_encode($response)
-                ]);
-
-                Log::info('Updated message status in database', [
-                    'tenant' => $company ? $company->identifier : 'unknown',
-                    'message_log_id' => $messageLog->id,
-                    'status' => $statusType
-                ]);
-            }
-        }
+        // This method is kept for backward compatibility
+        // The new enhanced method is processMessageStatusEnhanced
+        $this->processMessageStatusEnhanced($status, $company);
     }
 
     /**
@@ -722,5 +1160,53 @@ class WhatsAppMasterWebhookController extends Controller
         }
 
         return $isValid;
+    }
+
+    /**
+     * ✅ Get error recommendations based on error code
+     */
+    public function getErrorRecommendations(string $errorCode): array
+    {
+        $recommendations = [
+            '130472' => [
+                'title' => 'User phone number is part of an experiment',
+                'solutions' => [
+                    'Use different phone numbers for testing',
+                    'Add the number as a test user in WhatsApp Business Manager',
+                    'Contact Meta support if this is a production number',
+                    'Try sending to verified business contacts'
+                ],
+                'is_temporary' => true,
+                'severity' => 'medium'
+            ],
+            '131047' => [
+                'title' => 'Re-engagement message policy violation',
+                'solutions' => [
+                    'Wait for user to initiate conversation',
+                    'Send only template messages within 24-hour window',
+                    'Use approved template messages only',
+                    'Ensure user has opted in to receive messages'
+                ],
+                'is_temporary' => false,
+                'severity' => 'high'
+            ],
+            '132012' => [
+                'title' => 'Template parameter format mismatch',
+                'solutions' => [
+                    'Check template parameter types (e.g., LOCATION vs TEXT)',
+                    'Verify coordinate values for location templates',
+                    'Ensure parameter count matches template definition'
+                ],
+                'is_temporary' => false,
+                'severity' => 'high'
+            ]
+        ];
+        
+        return $recommendations[$errorCode] ?? [
+            'title' => 'Unknown error',
+            'solutions' => ['Contact WhatsApp support with error code: ' . $errorCode],
+            'is_temporary' => false,
+            'severity' => 'high'
+        ];
     }
 }

@@ -67,7 +67,7 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
       >
-        <Link target={`${item.title === "Survey" ? "_blank" : "_self"}`} to={item.url} onClick={() => setOpenMobile(false)}
+        <Link target={`${item.title === "Survey" || item.title === "Tickets" ? "_blank" : "_self"} `} to={item.url} onClick={() => setOpenMobile(false)}
           className={`${checkIsActive(href, item)
               ? "active-btn-left"
               : "border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]"

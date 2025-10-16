@@ -13,6 +13,7 @@ import {
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
+  TicketIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
@@ -22,10 +23,12 @@ import {
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { useTicketsURL } from '@/hooks/useTicketsURL'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const surveyURL = useSurveyURL()
+  const ticketsURL = useTicketsURL()
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
@@ -93,26 +96,40 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',            
           },
           {
+          title: 'Tickets',
+          url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+          icon: TicketIcon,
+          permission: 'tickets.view',
+          },
+          {
             title: 'Email',
             url: `/${identifier}/email`,
             icon: Emailsidebaricon,   
             permission: 'email.view',          
           },
+          
           {
             title: 'Settings',
             icon: SettingsIcon,
             items: [
-              ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
-                user?.role?.name === 'Super Administrator'
-                ? [
-                    {
-                      title: 'Company Setup',
-                      url: `/${identifier}/company-profile`,
-                      icon: BusinessProfileIcon, 
-                      permission: 'settings.business_profile.view',                       
-                    },
-                  ]
-                : []),
+              // ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
+              //   user?.role?.name === 'Super Administrator'
+              //   ? [
+              //       {
+              //         title: 'Company Setup',
+              //         url: `/${identifier}/company-profile`,
+              //         icon: BusinessProfileIcon, 
+              //         permission: 'settings.business_profile.view',                       
+              //       },
+              //     ]
+              //   : []),
+
+              {
+                title: 'Company Setup',
+                url: `/${identifier}/company-profile`,
+                icon: BusinessProfileIcon, 
+                permission: 'settings.business_profile.view',                       
+              },
               {
                 title: 'User Role',
                 url: `/${identifier}/User-Role`,
@@ -122,7 +139,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
                 icon: SoftwareIcon, 
-                permission: 'settings.business_profile.view',                  
+                permission: 'settings.software_integration.view',                  
               },
               {
                 title: 'Sites',
@@ -180,7 +197,7 @@ export function getSidebarData(identifier: any): SidebarData {
           permission: 'home_builders.qmi_brochure.view',             
         },
          {
-          title: 'Settings',
+          title: 'Builder Options',
           url: `/${identifier}/home-builders-settings`,
           icon: SettingsIcon, 
           permission: 'home_builders.settings.view',             

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { format, isValid } from 'date-fns'
 import { BookAppointmentDialog } from '@/features/calendar/manage-calendar/add-appointment-dialog'
 import { DeleteConfirmDialog } from '@/features/media-storage/components/delete-confirm-dialog'
 import { useDeleteAppointment } from '../hooks/useDeleteAppointment'
@@ -41,6 +42,7 @@ function calculateEventPositions(events: Event[]): EventWithPosition[] {
   const columns: { endTime: number; events: EventWithPosition[] }[] = []
 
   sortedEvents.forEach((event) => {
+    console.log(event, '@nnn')
     const startMinutes = timeToMinutes(event.startTime)
     const endMinutes = timeToMinutes(event.endTime)
 
@@ -75,6 +77,7 @@ function calculateEventPositions(events: Event[]): EventWithPosition[] {
       totalColumns: Math.max(columns.length, overlappingEvents.length),
     }
 
+    console.log(eventWithPos, '@eventWithPos')
     columns[columnIndex].events.push(eventWithPos)
     eventsWithPosition.push(eventWithPos)
   })
@@ -168,8 +171,15 @@ export function DailyCalendarView({
           contact: selectedEvent?.meta?.contact?.id,
           description: selectedEvent?.meta?.additional_info,
           slot: {
-            start_time: selectedEvent?.meta?.start_time?.split(' ')[1],
-            end_time: selectedEvent?.meta?.end_time?.split(' ')[1],
+            start_time: isValid(new Date(selectedEvent?.meta?.start_time))
+              ? format(
+                  new Date(selectedEvent?.meta?.start_time as string),
+                  'hh-mm a'
+                )
+              : '',
+            end_time: isValid(new Date(selectedEvent?.meta?.end_time))
+              ? format(new Date(selectedEvent?.meta?.end_time), 'hh-mm a')
+              : '',
             calendar_timezone_time: {
               end: selectedEvent?.meta?.end_time,
               start: selectedEvent?.meta?.start_time,
@@ -182,6 +192,8 @@ export function DailyCalendarView({
           location: selectedEvent?.meta?.meeting_location,
           meetingUrl: selectedEvent?.meta?.meeting_url,
           date: selectedEvent?.meta?.start_time?.split(' ')[0],
+          person_address: selectedEvent?.meta?.person_address,
+          reminderTime: selectedEvent?.meta?.reminder_before_minutes,
         }}
       />
 

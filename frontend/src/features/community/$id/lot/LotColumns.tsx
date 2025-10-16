@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/tooltip";
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -21,6 +20,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { toast } from '@/lib/toast-utils'
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface LotRecord {
   id: number;
@@ -51,22 +52,31 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 
 
 
+   const [loading, setLoading] = useState(false)
+    const [open, setOpen] = useState(false); 
+   
+
 
   const handleDelete = async () => {
   
     try {
+       setLoading(true)
       await deleteLot(id);
       setAddOption(id)
-      toast.success("Lot deleted successfully!");
-      
+     
+      toast.success("Lot deleted successfully!", {duration:3000});
+      setOpen(false);
     } catch (error) {
                                     
-      toast.error("Failed to delete file");
+      toast.error("Failed to delete file",{duration:3000});
+    } finally{
+      setLoading(false)
+      setOpen(false);
     }
   };
 
   return (
-    <AlertDialog>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         {children ?? <button className="btn btn-red">Delete</button>}
       </AlertDialogTrigger>
@@ -74,12 +84,26 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete this Lot.
+            This action cannot be undone. It permanently deletes this lot.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
+          <Button
+    variant="destructive"
+    disabled={loading}
+    onClick={handleDelete}
+    className="flex items-center gap-2"
+  >
+    {loading ? (
+      <>
+
+        Deleting...
+      </>
+    ) : (
+      "Delete"
+    )}
+  </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -180,19 +204,18 @@ export const getLotColumns = ({
                 </TooltipContent>
               </Tooltip>
 
-              {/* Delete Button */}
-              <DeleteDialog id={row.original.id} setAddOption={setAddOption}>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button className="">
+  
+
+               <DeleteDialog
+                id={row.original.id}
+                setAddOption={setAddOption}
+              >
+
+                    <button title="Delete" className="">
                       <Trash2 className="h-5 w-5 text-red-500" />
                     </button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Delete</p>
-                  </TooltipContent>
-                </Tooltip>
-              </DeleteDialog>
+                    </DeleteDialog>
+        
             </div>
           </TooltipProvider> 
       ),

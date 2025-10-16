@@ -22,6 +22,7 @@ import {
     Videotape,
     Download,
     Eye,
+    PlayCircle
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -216,7 +217,7 @@ const formateMessageLog = (messages: any[]) => {
             text: message.message,
             time,
             avatar: message.loggable.profile,
-            status: msgResponse.hasOwnProperty("error") ? "failed" : "sent"
+            status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? "failed" : "sent"
         }
 
         if (!grouped[dateKey]) {
@@ -227,8 +228,9 @@ const formateMessageLog = (messages: any[]) => {
             formattedMessage.isTemplate = true,
                 formattedMessage.templateData = message.template_data,
                 formattedMessage.templateData.button_text = btnText?.buttons[0].text,
-                formattedMessage.text = message.template_data?.preview_text || message.template_data.body || "Template message",
-                formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` : undefined
+                formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
+                formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
+                    message.template_data?.media_urls?.IMAGE?.url
         }
         if (message.attachments.length > 0) {
             formattedMessage.attachments = message.attachments
@@ -251,6 +253,94 @@ function LoaderComp() {
                 <p className="mt-2 text-gray-600">Loading chats...</p>
             </div>
         </div>
+    );
+}
+
+export function MessageAttachments({ msg, downloadFileFromChat }: any) {
+    const [preview, setPreview] = useState<{ type: string; url: string } | null>(null);
+
+    const handlePreview = (type: string, url: string) => {
+        setPreview({ type, url });
+    };
+
+    const handleClose = () => setPreview(null);
+
+    return (
+        <>
+            {msg.attachments.map((attachment: any, idx: number) => {
+                const { type, url, file_name } = attachment;
+
+                if (type?.startsWith("image/")) {
+                    return (
+                        <div key={idx} className="flex items-center">
+                            <img
+                                src={url}
+                                alt={`Attachment ${idx}`}
+                                className="w-40 h-40 object-cover rounded-md cursor-pointer hover:opacity-90 transition"
+                                onClick={() => handlePreview(type, url)}
+                            />
+                        </div>
+                    );
+                }
+
+                if (type?.startsWith("video/") || type?.startsWith("audio/")) {
+                    return (
+                        <div key={idx} className="flex items-center gap-2">
+                            <PlayCircle
+                                className="w-5 h-5 text-[var(--crm-btn-color)] cursor-pointer hover:scale-110 transition"
+                                onClick={() => handlePreview(type, url)}
+                            />
+                            <p className="truncate max-w-[200px]">{file_name}</p>
+                            <Download
+                                className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110"
+                                onClick={() => downloadFileFromChat(url, file_name)}
+                            />
+                        </div>
+                    );
+                }
+
+                // Fallback: for PDFs, docs, etc.
+                return (
+                    <div key={idx} className="flex items-center gap-3">
+                        <p className="truncate max-w-[200px]">{file_name}</p>
+                        <Download
+                            className="w-4 h-4 text-[var(--crm-btn-color)] hover:text-[var(--crm-btn-color)] cursor-pointer hover:scale-110"
+                            onClick={() => downloadFileFromChat(url, file_name)}
+                        />
+                    </div>
+                );
+            })}
+
+            {/* Preview Dialog */}
+            <Dialog open={!!preview} onOpenChange={handleClose}>
+                <DialogContent className="max-w-3xl">
+                    <DialogHeader>
+                        <DialogTitle>Preview</DialogTitle>
+                    </DialogHeader>
+                    {preview?.type?.startsWith("video/") && (
+                        <video
+                            src={preview.url}
+                            controls
+                            className="w-full max-h-[80vh] rounded-lg"
+                        />
+                    )}
+                    {preview?.type?.startsWith("audio/") && (
+                        <audio
+                            src={preview.url}
+                            controls
+                            className="w-full rounded-lg"
+                        />
+                    )}
+                    {preview?.type?.startsWith("image/") && (
+                        <img
+                            src={preview.url}
+                            alt="Preview"
+                            className="w-full rounded-lg object-contain max-h-[80vh]"
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }
 
@@ -351,7 +441,7 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                             )}
 
                                             {msg.text && <div className="whitespace-pre-line">{msg.text}</div>}
-                                            {msg.attachments && msg.attachments.length > 0 && (
+                                            {/* {msg.attachments && msg.attachments.length > 0 && (
                                                 <div className="flex flex-wrap gap-2 mt-2">
                                                     {msg.attachments.map((attachment: any, idx: number) => {
                                                         return (
@@ -372,7 +462,8 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                                         )
                                                     })}
                                                 </div>
-                                            )}
+                                            )} */}
+                                            {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
 
                                             {/* Template Button Display */}
                                             {msg.isTemplate && msg.templateData?.button_text && (
@@ -497,11 +588,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const whatsAppStatus = useConnectionStatusStore((state) => state.whatsAppConnectionStatus)
     const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus)
     const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
+    const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
 
     // Phone numbers
-    const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : [""]
+    const SMSfromNumbersArray = twilioConfig ? [twilioConfig['TWILIO_FROM']] : ["Please configure Twilio"]
     // const SMStoNumbersArray = ["+919019095749"]
-    const WHATSAPPfromNumbersArray = ["+14155238886"]
+    const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : ["Please configure WhatsApp"]
     // const WHATSAPPtoNumbersArray = ["+918105231859"]
 
     const handleEmojiClick = (emoji: string) => {
@@ -779,7 +871,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-2 hover:text-gray-700 w-30 justify-between">
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? '14155238886' : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
@@ -1041,7 +1133,7 @@ export const downloadFile = (fileUrl: string, fileName?: string) => {
             link.setAttribute('download', name);
         }
 
-        link.setAttribute('target', '_blank');
+        // link.setAttribute('target', '_blank');
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -2039,7 +2131,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const verifyCanSendCustomMessage = async (contactId: number) => {
         try {
             const response = await checkCanSendCustomMessage(contactId)
-            setCanSendCustomMessage(response)
+            setCanSendCustomMessage(response.can_send_custom)
         } catch (error) {
             console.error('Error fetching contact:', error);
         }

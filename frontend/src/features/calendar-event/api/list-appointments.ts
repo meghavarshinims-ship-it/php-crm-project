@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { format, isValid } from 'date-fns'
 
 type Params = {
   calendar_id?: string
@@ -21,19 +22,14 @@ function transformData(data: any[]) {
   data.forEach((item) => {
     const date = new Date(item.start_time)
     // Use full date string (YYYY-MM-DD) as key to avoid month issues
-    const dayKey = date.toISOString().slice(0, 10) // '2024-06-29'
+    const dayKey = format(date, 'yyyy-MM-dd')
 
-    const start = date.toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    })
-    const end = new Date(item.end_time).toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    })
+    const start = isValid(date) ? format(date, 'hh-mm a') : ''
+    const end = isValid(new Date(item.end_time))
+      ? format(new Date(item.end_time), 'hh-mm a')
+      : ''
 
+    console.log('Processing appointment:', dayKey, date, item.start_time)
     const entry = {
       id: item.id.toString(),
       title: item.calendar?.name || item.additional_info || 'Untitled',

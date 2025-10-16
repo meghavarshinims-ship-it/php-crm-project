@@ -20,7 +20,7 @@ import EditIcon from "@/assets/Employee/EditIcon.svg";
 import Pagination from "@/components/pagination/pagination";
 import { Trash2 } from "lucide-react";
 import { toast } from '@/lib/toast-utils'
-
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 interface ListProps {
   tab: string;
   label: string;
@@ -159,8 +159,9 @@ export default function List({ tab, label }: ListProps) {
   };
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white shadow-sm p-4">
-      <div className="flex justify-between items-center mb-4">
+    <div className=" bg-white">
+      <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3">
+      <div className="flex justify-between items-center p-4">
         <h2 className="font-semibold">{label} List</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
@@ -210,74 +211,93 @@ export default function List({ tab, label }: ListProps) {
       </div>
 
       {/* --- TABLE --- */}
-      <table className="w-full border-collapse">
-        <thead>
-          <tr className="bg-gray-100">
-            <th className="px-6 py-4 text-left font-semibold">Name</th>
-            {tab === "gallery-categories" && (
-              <th className="px-6 py-4 text-left font-semibold">Modules</th>
-            )}
-            <th className="px-6 py-4 text-left font-semibold">Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data?.data && data.data.length > 0 ? (
-            data?.data?.map((c: any) => {
-              const name: string =
-                tab === "statuses"
-                  ? c.status
-                  : tab === "home-design-stories" || tab === "home-design-series"
-                  ? c.title
-                  : c.name;
+      <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr className="bg-gray-100">
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Name</th>
+                {tab === "gallery-categories" && (
+                  <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Modules</th>
+                )}
+                <th className="px-6 py-4 text-left font-semibold whitespace-nowrap w-1/3">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data?.data && data.data.length > 0 ? (
+                data?.data?.map((c: any) => {
+                  const name: string =
+                    tab === "statuses"
+                      ? c.status
+                      : tab === "home-design-stories" || tab === "home-design-series"
+                      ? c.title
+                      : c.name;
 
-               const isDefault = tab === "gallery-categories" && !c.is_default || tab !== "gallery-categories" && true;
+                  const isDefault = tab === "gallery-categories" && !c.is_default || tab !== "gallery-categories" && true;
 
 
-              return (
-                <tr key={c.id || c.name} className="border-b last:border-b-0">
-                  <td className="px-6 py-4">{name}</td>
-                   {tab === "gallery-categories" && (
-                    <td className="px-6 py-4">
-                      {c.type
-                        ?.map((t: string) => typeNameMap[t] || t)
-                        .join(", ")}
-                    </td>
-                  )}
-                  <td className="flex items-center gap-3 px-6 py-4">
-                  { isDefault && (
-                    <>
-                    <img
-                      src={EditIcon}
-                      alt="edit"
-                      className="h-5 w-5 cursor-pointer hover:scale-110 transition-transform"
-                      onClick={() => handleEdit(c)}
-                    />
-                    <button title="Delete" onClick={() => handleDelete(c)}>
-                      <Trash2 className="h-5 w-5 text-red-500" />
-                    </button>
-                    </>)}
-                  </td> 
+                  return (
+                    <tr key={c.id || c.name} className="group h-[50px] hover:bg-[#E7EBF5] transition-colors duration-150">
+                      <td className="px-6 py-4">{name}</td>
+                      {tab === "gallery-categories" && (
+                        <td className="px-6 py-4">
+                          {c.type
+                            ?.map((t: string) => typeNameMap[t] || t)
+                            .join(", ")}
+                        </td>
+                      )}
+                      <td className="flex items-center gap-3 px-6 py-4">
+                      { isDefault && (
+                        <>
+                        <TooltipProvider>
+                              {/* Edit Icon */}
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <img
+                                    src={EditIcon}
+                                    alt="edit"
+                                    className="h-5 w-5 cursor-pointer"
+                                    onClick={() => handleEdit(c)}
+                                  />
+                                </TooltipTrigger>
+                                <TooltipContent>Edit</TooltipContent>
+                              </Tooltip>
+
+                              {/* Delete Icon */}
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <button onClick={() => handleDelete(c)}>
+                                    <Trash2 className="h-5 w-5 text-red-500" />
+                                  </button>
+                                </TooltipTrigger>
+                                <TooltipContent>Delete</TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                        </>)}
+                      </td> 
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={2} className="text-center py-4 text-gray-500">
+                    No Data Found
+                  </td>
                 </tr>
-              );
-            })
-          ) : (
-            <tr>
-              <td colSpan={2} className="text-center py-4 text-gray-500">
-                No Data Found
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-
+              )}
+            </tbody>
+          </table>
+      </div>
+      </div>
       {/* --- PAGINATION --- */}
       {data?.meta && data?.data?.length > 0 && (
-        <Pagination
-          page={page}
-          total={data?.meta?.total ?? 0}
-          pageSize={data?.meta?.per_page ?? 10}
-          onPageChange={setPage}
-        />
+        <div className="my-5">
+            <Pagination
+            page={page}
+            total={data?.meta?.total ?? 0}
+            pageSize={data?.meta?.per_page ?? 10}
+            onPageChange={setPage}
+          />
+        </div>
       )}
 
       {/* --- EDIT DIALOG --- */}

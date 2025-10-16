@@ -50,7 +50,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
     }
     return (
         <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg">Note</p>
+            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -263,7 +263,7 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg translate-y-4">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -478,6 +478,10 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         // Build email object
         let emailObj = {
             ...requestEmailObj,
+            cc: Array.isArray(requestEmailObj.cc)
+                && requestEmailObj.cc[0]?.trim()?.split(','),
+            bcc: Array.isArray(requestEmailObj.bcc)
+                && requestEmailObj.bcc[0]?.trim()?.split(','),
             contact_id,
             opportunity_id: opportunityId,
             body: textRef.current?.innerHTML || "",
@@ -490,8 +494,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         // Prepare FormData
         const formData = new FormData();
         formData.append("to_email", emailObj.to_email);
-        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c));
-        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b));
+        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c.trim()));
+        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b.trim()));
         formData.append("subject", emailObj.subject);
         formData.append("body", emailObj.body);
         formData.append("contact_id", String(emailObj.contact_id));

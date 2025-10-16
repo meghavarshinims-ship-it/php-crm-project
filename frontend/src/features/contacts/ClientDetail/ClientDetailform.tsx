@@ -64,12 +64,12 @@ interface ContactFormValues {
     totalFamilyMembers: string;
     knowAboutUs: string;
     businessName: string;
-    firstContactDate: Date | null;
-    secondContactDate: Date | null;
+    first_contact_date: Date | null;
+    second_contact_date: Date | null;
     country: string;
     state: string;
     city: string;
-    zipCode: string;
+    zip_code: string;
     notes: string;
     currentlyRenting: string;
     howManyChildren: string;
@@ -896,8 +896,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             employerName: '', job_title: '', gender: '', linkedin_url: '', facebook_url: '', instagram_url: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
-            knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
-            state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
+            knowAboutUs: '', businessName: '', first_contact_date: null, second_contact_date: null, country: '',
+            state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
             first_name: '', last_name: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
             dnd_call: 0,
@@ -962,18 +962,18 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('gender', contact.gender || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
             form.setValue('facebook_url', contact.facebook_url || '');
-            form.setValue('instagram_url', contact.instagram_url || '');           
+            form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
             form.setValue('aboutClient', contact.description || '');
             form.setValue('specialInstruction', contact.special_instruction || '');
             form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
             form.setValue('businessName', contact.business_name || '');
-            form.setValue('firstContactDate', contact.first_contact_date || '');
-            form.setValue('secondContactDate', contact.second_contact_date || '');
+            form.setValue('first_contact_date', contact.first_contact_date.split('T')[0] || '');
+            form.setValue('second_contact_date', contact.second_contact_date.split('T')[0] || '');
             form.setValue('country', contact.country_id ? String(contact.country_id) : '');
             form.setValue('state', contact.state_id ? String(contact.state_id) : '');
             form.setValue('city', contact.city_id ? String(contact.city_id) : '');
-            form.setValue('zipCode', contact.zip_code || '');
+            form.setValue('zip_code', contact.zip_code || '');
             form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
             form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
             form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
@@ -1156,13 +1156,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const payload = {
                 ...data,
                 first_name: data.first_name,
-                last_name:  data.last_name,
+                last_name: data.last_name,
                 phone_no: data.phone_no,
                 phone_number_country_code: data.phone_number_country_code,
                 home_phone_no: data.home_phone_no,
                 home_phone_number_country_code: data.home_phone_number_country_code,
                 is_email_verified: verifiedPersonalEmail ? 1 : 0,
                 is_business_email_verified: verifiedWorkEmail ? 1 : 0,
+                second_contact_date: data.second_contact_date
+                    ? new Date(data.second_contact_date).toISOString().split('T')[0]
+                    : null,
+
+                first_contact_date: data.first_contact_date
+                    ? new Date(data.first_contact_date).toISOString().split('T')[0]
+                    : null,
+
             };
 
             // Remove keys with empty values ("" | null | undefined)
@@ -1175,13 +1183,21 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 )
             );
 
+            // Replace all empty strings ("") with null
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).map(([key, value]) => [
+            //         key,
+            //         value === "" ? null : value,
+            //     ])
+            // );
+
             await updateContactsBId(cleanedPayload, contactId);
 
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
 
-            toast.success("Contact details updated successfully", { duration: 3000 });
+            toast.success(`${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'} updated successfully`, { duration: 3000 });
         } catch (error) {
-            toast.error("Failed to update contact details: " + (error as any).response?.data.message, {
+            toast.error(`Failed to update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}: ` + (error as any).response?.data.message, {
                 duration: 3000,
             });
         } finally {
@@ -1451,7 +1467,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                     <div className="space-y-4">
 
                         <CollapsibleSection
-                            title="Contact Overview"
+                            title={permission === "homeBuilder" ? "Buyer Overview" : "Contact Overview"}
                             sectionId="contactOverview"
                             activeSection={activeSection}
                             isCollapsed={true}
@@ -1498,7 +1514,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 ) : verifyingPersonalEmail || form.getValues("is_email_verified") ? (
                                     <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                 ) : (
-                                    <span
+                                    form.getValues('email') && <span
                                         className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                         onClick={async () => {
                                             setVerifyingPersonalEmail(true); // start spinner
@@ -1527,7 +1543,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     ) : verifyingEmail || form.getValues("is_business_email_verified") ? (
                                         <Loader2 className="absolute top-[0%] right-2 w-4 h-4 text-[var(--crm-btn-color)] animate-spin" />
                                     ) : (
-                                        <span
+                                        form.getValues('business_email') && <span
                                             className="absolute top-[0%] right-2 text-xs text-[var(--crm-btn-color)] cursor-pointer hover:text-[var(--crm-btnHover-color)]"
                                             onClick={async () => {
                                                 setVerifyingEmail(true); // start spinner
@@ -1603,13 +1619,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         >
                             {/* <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" /> */}
-                            <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
-                            <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
+                            <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
+                            <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
                             <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
                             <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
                             <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
-                            <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
+                            <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
                             {/* <Controller
                                 control={form.control}
@@ -1766,7 +1782,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             className="w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white"
                             disabled={isSubmitting}
                         >
-                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Update Contact Details'}
+                            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : `Update ${permission === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}`}
                         </Button>
                     </div>
                 </Form>

@@ -20,10 +20,8 @@
                         <td align="center" style="background-color:#f4f3ff; padding:30px 20px;">
                             <table cellpadding="0" cellspacing="0" border="0" width="100%">
                                 <tr>
-                                    <td align="left" style="font-size:22px; font-weight:600; color:#3b3b99; padding-bottom:10px;">
-                                        Ready to get more out of<br>Arches CRM?
-                                    </td>
-                                    <td align="right">
+                                    
+                                    <td align="center">
                                         <img src="{{ asset('images/logo-img.png') }}" alt="Arches CRM" width="120" style="display:block;">
                                     </td>
                                 </tr>
@@ -31,12 +29,7 @@
                         </td>
                     </tr>
 
-                    <!-- Hero Image -->
-                    <tr>
-                        <td>
-                            <img src="{{ asset('images/meeting-people.jpg') }}" alt="Team Meeting" width="600" style="width:100%; height:auto; display:block;">
-                        </td>
-                    </tr>
+                    
 
                     <!-- Body -->
                     <tr>
@@ -55,20 +48,19 @@
                                     <td style="font-size:14px; color:#333;">
                                         📅 <strong>Date:</strong> {{$appointment_date}}<br>
                                         ⏰ <strong>Time:</strong> {{$appointment_date_time}}<br>
-                                        🔗 <strong>Link:</strong> 
-                                        <a href="{{$appointment_url}}" style="color:#4f46e5; text-decoration:none;">
-                                            {{$appointment_url}}
-                                        </a>
+                                        @if($appoinment_description)
+                                            📝 <strong>Meeting Description:</strong><br>
+                                            {!! $appoinment_description !!}<br>
+                                        @endif  
+                                        @if($meeting_location)
+                                            📍 <strong>Location:</strong> {{$meeting_location}}<br>
+                                        @endif
+                                       
                                     </td>
                                 </tr>
                             </table>
 
-                            <!-- Button -->
-                            <div style="text-align:center; margin:25px 0;">
-                                <a href="{{$url}}" style="background-color:#4f46e5; color:#ffffff; text-decoration:none; padding:12px 30px; border-radius:6px; font-weight:bold; display:inline-block;">
-                                    Login Now
-                                </a>
-                            </div>
+                            
                         </td>
                     </tr>
 

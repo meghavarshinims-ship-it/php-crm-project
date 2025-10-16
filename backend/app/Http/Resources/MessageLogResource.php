@@ -31,6 +31,7 @@ class MessageLogResource extends JsonResource
                     'components' => $template->components,
                     'parameters' => $this->template_parameters ? json_decode($this->template_parameters, true) : [],
                     'preview_text' => $this->getPreviewText($template->components),
+                    'media_urls' => $template->media_urls,
                 ];
             }
         }
@@ -41,7 +42,7 @@ class MessageLogResource extends JsonResource
             "loggable_type" => $this->loggable_type,
             "type" => $this->type,
             "to" => $this->to,
-            "message" => $this->message,
+            "message" => $this->shouldShowMessage($this->message) ? $this->message : '',
             "status" => $this->status,
             "direction" => $this->direction,
             "is_read" => $this->is_read,
@@ -88,5 +89,45 @@ class MessageLogResource extends JsonResource
         }
 
         return trim($preview);
+    }
+    /**
+     * ✅ Determine if message content should be displayed
+     */
+    private function shouldShowMessage(?string $message): bool
+    {
+        if (empty($message)) {
+            return false;
+        }
+
+        // List of media message types that should not show the message content
+        $mediaMessages = [
+            '[Image]',
+            '[Video]', 
+            '[Audio message]',
+            '[Document]',
+            '[Sticker]'
+        ];
+
+        // Check if the message starts with any of the media indicators
+        foreach ($mediaMessages as $mediaType) {
+            if (str_starts_with(trim($message), $mediaType)) {
+                return false;
+            }
+        }
+
+        // Also check for messages that contain only media indicators (case-insensitive)
+        $cleanMessage = trim($message);
+        $mediaMessagesLowercase = array_map('strtolower', $mediaMessages);
+        
+        if (in_array(strtolower($cleanMessage), $mediaMessagesLowercase)) {
+            return false;
+        }
+
+        // Check for unsupported message types pattern
+        if (preg_match('/^\[Unsupported message type:.*\]$/i', $cleanMessage)) {
+            return false;
+        }
+
+        return true;
     }
 }

@@ -42,9 +42,12 @@ class EmailLogController extends Controller
 
         $provider = EmailLog::getProvider($request);
 
+        $user = $request->user();
+
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)   // filter by provider from route
             ->where('status', EmailLog::STATUS_RECEIVED)
+            ->where("agent_id", $user->id)
             // ->whereNull('parent_id')
             ->orderBy('received_at', 'desc')
             ->paginateData($limit);
@@ -63,9 +66,12 @@ class EmailLogController extends Controller
 
         $provider = EmailLog::getProvider($request);
 
+        $user = $request->user();
+
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('status', EmailLog::STATUS_SENT)
+            ->where("agent_id", $user->id)
             // ->whereNull('parent_id')
             ->orderBy('sent_at', 'desc')
             ->paginateData($limit);
@@ -84,9 +90,12 @@ class EmailLogController extends Controller
 
         $provider = EmailLog::getProvider($request);
 
+        $user = $request->user();
+
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('is_read', 1)
+            ->where("agent_id", $user->id)
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
@@ -105,9 +114,12 @@ class EmailLogController extends Controller
 
         $provider = EmailLog::getProvider($request);
 
+        $user = $request->user();
+
         $emailLogs = EmailLog::applyFilters($request->all())
             ->where('provider', $provider)
             ->where('is_read', 0)
+            ->where("agent_id", $user->id)
             ->where('status', EmailLog::STATUS_RECEIVED)
             ->orderBy('created_at', 'desc')
             ->paginateData($limit);
@@ -240,10 +252,10 @@ class EmailLogController extends Controller
                 $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
             })
             ->orderBy('created_at', 'asc')
-            ->get();
+            ->first();
 
         $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", EmailLogResource::collection($thread));
+        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
     }
 
     /**
@@ -296,6 +308,12 @@ class EmailLogController extends Controller
      */
     public function destroy(EmailLog $emailLog)
     {
+        $emailLogs = EmailLog::where("parent_id", $emailLog->id)->get();
+
+        $emailLogs->map(function($existingEmailLog) {
+            $existingEmailLog->delete();
+        });
+
         $emailLog->delete();
 
         return apiResponse(200, "Email Deleted successfully");
