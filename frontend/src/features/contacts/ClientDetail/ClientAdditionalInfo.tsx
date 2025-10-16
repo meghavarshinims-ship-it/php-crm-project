@@ -69,6 +69,12 @@ import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import { EmptyCardState } from "../components/EmptyCard/EmptyState";
 
+import EmptyNoCall from "@/assets/Contact/4nocall.svg"
+import EmptyNoText from "@/assets/Contact/6notext.svg"
+import EmptyNoEmail from "@/assets/Contact/1email.png"
+import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
+import EmptyNoTask from "@/assets/Contact/3notask.svg"
+import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 
 type CallRecord = {
@@ -919,7 +925,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     (
                         // <img src={EmptyMsgState} alt="" className="mx-auto" />
                         <EmptyCardState
-                                    imageSrc="/src/assets/Contact/6notext.svg"
+                                    imageSrc={EmptyNoText}
                                     title="No messages yet."
                                     description="Start a new chat to stay connected."
                                     secondaryButton={{ label: "Refresh", onClick: () => {} }}
@@ -1422,7 +1428,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                     {/* No email history available. */}
 
                     {!showCreationModel && <EmptyCardState
-                        imageSrc="/src/assets/Contact/1email.png"
+                        imageSrc={EmptyNoEmail}
                         title="Inbox is clear"
                         description="No new mail right now—check back later."
                         primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
@@ -2471,7 +2477,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No call history found. */}
                                 {!showCreationModel &&<EmptyCardState
-                                            imageSrc="/src/assets/Contact/4nocall.svg"
+                                            imageSrc={EmptyNoCall}
                                             title="No calls found."
                                             description="Log or schedule a call to track your interactions."
                                             secondaryButton={{ label: "Refresh", onClick: () => {} }}
@@ -2557,7 +2563,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No notes available */}
                                 {!showCreationModel && <EmptyCardState
-                                    imageSrc="/src/assets/Contact/9nonotes.svg"
+                                    imageSrc={EmptyNoNote}
                                     title="No notes yet."
                                     description="Add a note to capture your thoughts or updates."
                                     primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
@@ -2632,7 +2638,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No tasks available */}
                                         {!showCreationModel && <EmptyCardState
-                                            imageSrc="/src/assets/Contact/3notask.svg"
+                                           imageSrc={EmptyNoTask}
                                             title="You’re all caught up. No tasks waiting for action."
                                             description="Stay on top add your next task to keep the flow going."
                                             primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
@@ -2716,7 +2722,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No documents available */}
                                         {!showCreationModel &&<EmptyCardState
-                                            imageSrc="/src/assets/Contact/5nofile.svg"
+                                            imageSrc={EmptyNoFile}
                                             title="No files found"
                                             description="Upload a file to get started"
                                             primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
