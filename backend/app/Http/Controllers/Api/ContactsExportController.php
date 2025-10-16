@@ -17,8 +17,16 @@ class ContactsExportController extends Controller
      */
     public function __invoke(ExportContactRequest $request)
     {
+        $user = $request->user();
+        $roleSlug = $user?->role?->slug;
+
         $fileName = 'contact-' . now()->format('d-m-y-h_i_s');
-        $contacts = Contact::applyFilters($request->all())->latest()->get();
+        $contacts = Contact::applyFilters($request->all())
+            ->when(($roleSlug !== "super_admin" || $roleSlug !== "administrator"), function ($query) use ($user) {
+                $query->where("agent_id", $user->id);
+            })
+            ->latest()
+            ->get();
 
         if ($request->type == "CSV") {
             return Excel::download(new ContactExport(
