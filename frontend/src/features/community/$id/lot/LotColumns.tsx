@@ -64,7 +64,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       await deleteLot(id);
       setAddOption(id)
      
-      toast.success("Lot deleted successfully!", {duration:3000});
+      toast.success("Lot deleted successfully", {duration:3000});
       setOpen(false);
     } catch (error) {
                                     
@@ -82,9 +82,9 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>Are you sure you want to delete this lot?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. It permanently deletes this lot.
+            This action cannot be undone and will permanently remove all associated data
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -148,7 +148,7 @@ export const getLotColumns = ({
     {
       accessorKey: 'price',
       header: () => <div className="w-[100px] font-semibold">Price</div>,
-      cell: ({ row }) => <div>{row.original.price}</div>,
+      cell: ({ row }) => <div>{row.original.price}</div>
     },
     {
       accessorKey: "lotStatus",

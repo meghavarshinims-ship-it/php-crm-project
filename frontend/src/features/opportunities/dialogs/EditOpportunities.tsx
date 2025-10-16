@@ -196,7 +196,7 @@ function TaskCard({ avatar, title, user, date, status, onDelete }: TaskCardProps
 
                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
-                                    src="/images/ClientInfoIcons/duedate.svg"
+                                    src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
                                     className="w-4 h-4"
                                 />
