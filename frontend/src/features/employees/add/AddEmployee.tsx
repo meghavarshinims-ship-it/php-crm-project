@@ -286,6 +286,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   useEffect(() => {
     getUserLocation().then((res) => {
       console.log("resssss=====>>>", res);
+      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '')
       setUserCountry(res?.country?.name)
       setUserTimezone(res?.timezone?.name)
     })
