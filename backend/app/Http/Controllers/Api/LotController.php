@@ -213,19 +213,44 @@ class LotController extends Controller
 
     public function preparePdfData(Lot $lot)
     {
+
+
+        $lot_images = $lot->files ?? collect();
         $files = $lot->homeDesign->files ?? collect();
-        // Extract elevation image (category 6)
-        $elevationImage = $files->where('custom_properties.category', '1')->first();
-        // Extract floor plan images (category 7)
-        $floorPlans = $files->where('custom_properties.category', '5')
-            ->take(4) // Only allow max 4 floor plans
+
+        // Sort both collections by sort_order
+        $lot_images = $lot->files ?? collect();
+        $files = $lot->homeDesign->files ?? collect();
+
+        // Filter only online files (is_online = 1) and sort by sort_order
+        $lot_images = $lot_images
+            ->where('custom_properties.is_online', '1')
+            ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+
+        $files = $files
+            ->where('custom_properties.is_online', '1')
+            ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0);
+
+        // Elevation image: try from $lot_images (category = 1), else fallback to $files
+        $elevationImage = $lot_images->where('custom_properties.category', '1')->first()
+            ?? $files->where('custom_properties.category', '1')->first();
+
+        // Floor plan images: from $files only (category = 5, is_online = 1)
+        $floorPlans = $files
+            ->where('custom_properties.category', '5')
+            ->where('custom_properties.is_online', '1')
+            ->take(4)
             ->map(function ($file) {
                 return [
                     'label' => $file->custom_properties['title'] ?? 'Floor Plan',
-                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url)
+                    'imageUrl' => $this->getAbsoluteImagePath($file->original_url),
+                    'sort_order' => $file->custom_properties['sort_order'] ?? 0,
                 ];
             })
+            ->values()
             ->toArray();
+
+
         // Function to format float values
         $formatFloatValue = function ($value) {
             if ($value === null || $value === '') {
@@ -385,7 +410,12 @@ class LotController extends Controller
         foreach ($lots as $lot) {
             // Get main image (elevation image - category 1)
             $files = $lot->homeDesign->files ?? collect();
-            $mainImage = $files->where('custom_properties.category', '1')->first();
+            $mainImage = $files
+                ->where('custom_properties.category', '1')
+                ->where('custom_properties.is_online', '1')
+                ->sortBy(fn($file) => $file->custom_properties['sort_order'] ?? 0)
+                ->first();
+
             $mainImageUrl = $mainImage ? $this->getAbsoluteImagePath($mainImage->original_url) : null;
 
             // If no main image, try to get any image
@@ -623,9 +653,9 @@ class LotController extends Controller
 
             // Prepare data for the image gallery PDF
             $pdfData = $this->prepareMultipleLotsGalleryData($lots);
-           /*  $htmlContent = view('pdf.qmi-list', $pdfData)->render();
+            /*  $htmlContent = view('pdf.qmi-list', $pdfData)->render();
 
-            return $htmlContent; */
+             return $htmlContent; */
             $pdf = PDF::loadView('pdf.qmi-list', $pdfData);
             $pdf->setPaper('a4', 'portrait');
             $pdf->setOption('enable-local-file-access', true);
