@@ -31,20 +31,32 @@
 
         /* PAGE 1 STYLES */
         .page-1 {
-            background: #1C2245;
+            background: #fff;
             color: white;
         }
 
         .hero-container {
             width: 100%;
-            height: 160mm;
+            height: 140mm;
+            position: relative;
+            margin: 0 auto;
+            border-bottom: 1px solid #ccc;
             overflow: hidden;
+            text-align: center;
         }
 
         .hero {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            max-width: 100%;
+            max-height: 140mm;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: block;
+            margin: 0 auto;
         }
 
         .content-section {
@@ -56,25 +68,21 @@
             font-size: 28px;
             font-weight: bold;
             margin: 0 0 10px 0;
-            color: #fff;
+            color: #111322;
         }
 
         .description {
             font-size: 14px;
             line-height: 1.6;
             margin: 0 0 15px 0;
-            color: #fff;
+            color: #111322;
         }
 
         .location {
             font-size: 16px;
-            color: #fff;
+            color: #111322;
             margin: 0;
         }
-
-        /*   .location::before {
-            content: "📍 ";
-        } */
 
         .footer {
             position: absolute;
@@ -101,7 +109,7 @@
 
         /* PAGE 2 STYLES */
         .page-2 {
-            background: #1C2245;
+            background: #fff;
             color: white;
         }
 
@@ -119,7 +127,7 @@
         .lot-info-section h2 {
             font-size: 20px;
             margin: 0 0 15px 0;
-            color: #fff;
+            color: #111322;
         }
 
         .lot-info {
@@ -127,6 +135,7 @@
             line-height: 1.8;
             padding-left: 20px;
             margin: 0;
+            color: #111322;
         }
 
         .highlight {
@@ -139,13 +148,19 @@
             left: 0;
             right: 0;
             height: 140mm;
-            padding: 0 15mm;
+            padding: 0 0mm;
+            overflow: hidden;
+            text-align: center;
         }
 
         .interior {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            max-width: 100%;
+            max-height: 100%;
+            transform: translate(-50%, -50%);
+            object-fit: contain;
             border-radius: 8px 8px 0 0;
         }
 
@@ -234,70 +249,59 @@
             text-overflow: ellipsis;
             line-height: 1.6;
             max-height: 12.8em;
+            color: #111322;
         }
     </style>
 </head>
 
 <body>
     @php
-        $hasMainImage = $mainImage;
-        $hasFloorPlans = false;
-        $availableFloorPlans = [];
-
-        if (isset($floorPlans) && count($floorPlans) > 0) {
-            $availableFloorPlans = array_filter($floorPlans, function ($plan) {
-                return $plan['imageUrl'];
-            });
-            $availableFloorPlans = array_slice($availableFloorPlans, 0, 4);
-            $hasFloorPlans = count($availableFloorPlans) > 0;
-        }
-
-        // Function to truncate text with ellipsis
-        function truncateText($text, $maxLength = 720)
-        {
+        // Helper functions as closures to avoid function redeclaration
+        $truncateText = function ($text, $maxLength = 720) {
             if (strlen($text) > $maxLength) {
                 return substr($text, 0, $maxLength) . '...';
             }
             return $text;
-        }
-
-        // Function to truncate floor plan titles
-        function truncateFloorTitle($title, $maxLength = 25)
-        {
+        };
+        $truncateFloorTitle = function ($title, $maxLength = 25) {
             if (strlen($title) > $maxLength) {
                 return substr($title, 0, $maxLength) . '...';
             }
             return $title;
-        }
-
-        // Function to format float values
-        function formatFloatValue($value)
-        {
+        };
+        $formatFloatValue = function ($value) {
             if ($value === null || $value === '') {
                 return '';
             }
-
             $floatValue = floatval($value);
             $truncated = floor($floatValue * 100) / 100;
             $str = (string) $truncated;
-
             if (strpos($str, '.') !== false && substr($str, -1) === '0') {
                 $str = rtrim(rtrim($str, '0'), '.');
             }
-
             return $str;
+        };
+        if ($mainImage == '') {
+            $mainImage = $businessLogo;
         }
-
+        $hasMainImage = !empty($mainImage);
+        $hasFloorPlans = false;
+        $availableFloorPlans = [];
+        if (isset($floorPlans) && count($floorPlans) > 0) {
+            $availableFloorPlans = array_filter($floorPlans, function ($plan) {
+                return !empty($plan['imageUrl']);
+            });
+            $availableFloorPlans = array_slice($availableFloorPlans, 0, 4);
+            $hasFloorPlans = count($availableFloorPlans) > 0;
+        }
         // Apply truncation to descriptions
-        $truncatedDescription = truncateText($description ?? '', 720);
-        $truncatedPlanDescription = truncateText($planDescription ?? '', 720);
-
+        $truncatedDescription = $truncateText($description ?? '', 720);
+        $truncatedPlanDescription = $truncateText($planDescription ?? '', 720);
         $hasValidDescription =
             !empty(trim($truncatedDescription ?? '')) && trim($truncatedDescription) !== 'No description available.';
         $hasPlanDescription =
             !empty(trim($truncatedPlanDescription ?? '')) &&
             trim($truncatedPlanDescription) !== 'No description available for this home design.';
-
         // Build location string - remove any question marks
         $locationParts = array_filter([
             str_replace('?', '', $address ?? ''),
@@ -306,25 +310,20 @@
             str_replace('?', '', $zipCode ?? ''),
         ]);
         $locationString = implode(', ', $locationParts);
-
         // Format numeric values
-        $formattedTotalSqFt = !empty($totalSqFt) ? formatFloatValue($totalSqFt) : 'N/A';
-        $formattedBedrooms = !empty($bedrooms) ? formatFloatValue($bedrooms) : 'N/A';
-        $formattedBathrooms = !empty($bathrooms) ? formatFloatValue($bathrooms) : 'N/A';
-        $formattedGarages = !empty($garages) ? formatFloatValue($garages) : 'N/A';
+        $formattedTotalSqFt = !empty($totalSqFt) ? $formatFloatValue($totalSqFt) : 'N/A';
+        $formattedBedrooms = !empty($bedrooms) ? $formatFloatValue($bedrooms) : 'N/A';
+        $formattedBathrooms = !empty($bathrooms) ? $formatFloatValue($bathrooms) : 'N/A';
+        $formattedGarages = !empty($garages) ? $formatFloatValue($garages) : 'N/A';
         $formattedBedBath = $formattedBedrooms . ' / ' . $formattedBathrooms;
-
         $floorPlanRows = [];
         if (count($availableFloorPlans) > 0) {
             $floorPlanRows = array_chunk($availableFloorPlans, 2);
         }
     @endphp
-
     @if (!$hasMainImage && !$hasFloorPlans)
         <div class="page">
-            {{--  <div style="padding: 20px; text-align: center; color: red; font-weight: bold;">
-                Error: No images available for this property. Cannot generate PDF.
-            </div> --}}
+            {{-- Error message commented out --}}
         </div>
     @else
         <!-- PAGE 1 -->
@@ -332,12 +331,8 @@
             <div class="hero-container">
                 @if ($hasMainImage)
                     <img class="hero" src="{{ $mainImage }}" alt="Property Image">
-                    {{--  @else
-                    <div class="no-image">No Image Available</div>
-                @endif --}}
                 @endif
             </div>
-
             <div class="content-section">
                 <h1 class="title">{{ $title ?? 'Property' }}</h1>
                 @if ($hasValidDescription)
@@ -347,54 +342,44 @@
                     <p class="location">{{ $locationString }}</p>
                 @endif
             </div>
-
             <div class="footer">
                 <div class="logo-container">
-                    @if ($businessLogo)
+                    @if (!empty($businessLogo))
                         <img class="logo-img" src="{{ $businessLogo }}" alt="Logo">
-                    @else
-                        <div class="logo-placeholder">Company Logo</div>
                     @endif
-                    <p style="color: #aaa; margin: 2px 0; font-size: 11px;">skaditsolutions.com</p>
+                    <p style="color: #aaa; margin: 2px 0; font-size: 13px;">{{ $businessname }}</p>
                 </div>
                 <div class="disclaimer">
-                    *This is an estimate only. This will change based on the buyer, interest rate and mortgage term.
-                    Does not include closing costs, mortgage insurance and property taxes.
+                    *This is an estimate only. This will change based on the buyer.
                 </div>
             </div>
         </div>
-
         <!-- PAGE 2 -->
         <div class="page page-2">
             <div class="page-2-content">
                 @if ($hasPlanDescription)
                     <div class="plan-description truncate-text">{{ $truncatedPlanDescription }}</div>
                 @endif
-
                 <div class="lot-info-section">
                     <h2>Lot Information</h2>
                     <ul class="lot-info">
-                        <li>Lot Size: <span class="highlight">{{ $formattedTotalSqFt }} sq. ft.</span></li>
-                        {{--  <li>Total Area: <span class="highlight">{{ $formattedTotalSqFt }} sq. ft.</span></li> --}}
+                        <li>Lot No: <span class="highlight">{{ $lotnumber }}</span></li>
+                        <li>Lot Size: <span class="highlight">{{ $formattedTotalSqFt }} </span></li>
                         <li>Style: <span class="highlight">{{ $style ?? 'N/A' }}</span></li>
                         <li>Design: <span class="highlight">{{ $homeDesign ?? 'N/A' }}</span></li>
                         <li>Bedrooms / Bathrooms: <span class="highlight">{{ $formattedBedBath }}</span></li>
-                        <li>Garage: <span class="highlight">{{ $formattedGarages }}-car garage</span></li>
+                        <li>Garage: <span class="highlight">{{ $formattedGarages }}</span></li>
                         <li>Status: <span class="highlight">{{ $status ?? 'Available' }}</span></li>
-                        @if (!empty($price) && $price !== 'N/A')
-                            <li>Price: <span class="highlight">{{ $price }}</span></li>
-                        @endif
+                        <li>Price: <span class="highlight">{{ $price }}</span></li>
                     </ul>
                 </div>
             </div>
-
             @if ($hasMainImage)
                 <div class="interior-container">
                     <img class="interior" src="{{ $mainImage }}" alt="Interior">
                 </div>
             @endif
         </div>
-
         <!-- PAGE 3: FLOOR PLANS -->
         @if ($hasFloorPlans)
             <div class="page floor-page">
@@ -405,7 +390,7 @@
                             <tr>
                                 @foreach ($row as $plan)
                                     <td class="image-cell">
-                                        <p class="header-cell">{{ truncateFloorTitle($plan['label']) }}</p>
+                                        <p class="header-cell">{{ $truncateFloorTitle($plan['label']) }}</p>
                                         <img src="{{ $plan['imageUrl'] }}" alt="{{ $plan['label'] }}"
                                             class="floor-plan-image">
                                     </td>

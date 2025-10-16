@@ -64,12 +64,12 @@ interface ContactFormValues {
     totalFamilyMembers: string;
     knowAboutUs: string;
     businessName: string;
-    firstContactDate: Date | null;
-    secondContactDate: Date | null;
+    first_contact_date: Date | null;
+    second_contact_date: Date | null;
     country: string;
     state: string;
     city: string;
-    zipCode: string;
+    zip_code: string;
     notes: string;
     currentlyRenting: string;
     howManyChildren: string;
@@ -896,8 +896,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             employerName: '', job_title: '', gender: '', linkedin_url: '', facebook_url: '', instagram_url: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
-            knowAboutUs: '', businessName: '', firstContactDate: null, secondContactDate: null, country: '',
-            state: '', city: '', zipCode: '', notes: '', currentlyRenting: '', howManyChildren: '',
+            knowAboutUs: '', businessName: '', first_contact_date: null, second_contact_date: null, country: '',
+            state: '', city: '', zip_code: '', notes: '', currentlyRenting: '', howManyChildren: '',
             realtorName: '', realtorEmail: '', realtorPhoneNo: '', brokerage: '', comment: '', documentUpload: null,
             first_name: '', last_name: '', phone_no: '', office_no: '', home_phone_no: '', status: '',
             dnd_call: 0,
@@ -968,12 +968,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('specialInstruction', contact.special_instruction || '');
             form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
             form.setValue('businessName', contact.business_name || '');
-            form.setValue('firstContactDate', contact.first_contact_date || '');
-            form.setValue('secondContactDate', contact.second_contact_date || '');
+            form.setValue('first_contact_date', contact.first_contact_date.split('T')[0] || '');
+            form.setValue('second_contact_date', contact.second_contact_date.split('T')[0] || '');
             form.setValue('country', contact.country_id ? String(contact.country_id) : '');
             form.setValue('state', contact.state_id ? String(contact.state_id) : '');
             form.setValue('city', contact.city_id ? String(contact.city_id) : '');
-            form.setValue('zipCode', contact.zip_code || '');
+            form.setValue('zip_code', contact.zip_code || '');
             form.setValue('dnd_call', contact.dnd_call ? contact.dnd_call : 0);
             form.setValue('dnd_mail', contact.dnd_mail ? contact.dnd_mail : 0);
             form.setValue('dnd_sms', contact.dnd_sms ? contact.dnd_sms : 0);
@@ -1163,25 +1163,33 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 home_phone_number_country_code: data.home_phone_number_country_code,
                 is_email_verified: verifiedPersonalEmail ? 1 : 0,
                 is_business_email_verified: verifiedWorkEmail ? 1 : 0,
+                second_contact_date: data.second_contact_date
+                    ? new Date(data.second_contact_date).toISOString().split('T')[0]
+                    : null,
+
+                first_contact_date: data.first_contact_date
+                    ? new Date(data.first_contact_date).toISOString().split('T')[0]
+                    : null,
+
             };
 
             // Remove keys with empty values ("" | null | undefined)
-            // const cleanedPayload = Object.fromEntries(
-            //     Object.entries(payload).filter(
-            //         ([_, value]) =>
-            //             value !== "" &&
-            //             value !== null &&
-            //             value !== undefined
-            //     )
-            // );
+            const cleanedPayload = Object.fromEntries(
+                Object.entries(payload).filter(
+                    ([_, value]) =>
+                        value !== "" &&
+                        value !== null &&
+                        value !== undefined
+                )
+            );
 
             // Replace all empty strings ("") with null
-            const cleanedPayload = Object.fromEntries(
-                Object.entries(payload).map(([key, value]) => [
-                    key,
-                    value === "" ? null : value,
-                ])
-            );
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).map(([key, value]) => [
+            //         key,
+            //         value === "" ? null : value,
+            //     ])
+            // );
 
             await updateContactsBId(cleanedPayload, contactId);
 
@@ -1611,13 +1619,13 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                         >
                             {/* <FormInput control={form.control} name="businessName" label="Company Name" placeholder="Enter Company Name" /> */}
-                            <DatePickerInput control={form.control} name="firstContactDate" label="First Contact Date" placeholder='Select First Contact Date' />
-                            <DatePickerInput control={form.control} name="secondContactDate" label="Second Contact Date" placeholder='Select Second Contact Date' />
+                            <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
+                            <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
                             <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
                             <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
                             <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
-                            <FormInput control={form.control} name="zipCode" label="Zip Code" placeholder="Enter Zip Code" />
+                            <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
                             <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
                             {/* <Controller
                                 control={form.control}

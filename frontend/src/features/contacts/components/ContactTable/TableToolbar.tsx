@@ -25,6 +25,18 @@ import {
 } from "@/components/ui/tooltip"
 import { usePermissionStore } from '@/stores/permissionStore'
 
+export const handleSearchContact = async (value: any) => {
+    const params = new URLSearchParams()
+    params.append("search", value)
+    try {
+        const response = await getContacts(params)
+        const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+        useContactStore.setState({ contacts: data })
+    } catch (error) {
+
+    }
+
+}
 export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
@@ -117,18 +129,18 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
         })
     }
 
-    const handleSearchContact = async (value: any) => {
-        const params = new URLSearchParams()
-        params.append("search", value)
-        try {
-            const response = await getContacts(params)
-            const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-            useContactStore.setState({ contacts: data })
-        } catch (error) {
+    // const handleSearchContact = async (value: any) => {
+    //     const params = new URLSearchParams()
+    //     params.append("search", value)
+    //     try {
+    //         const response = await getContacts(params)
+    //         const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
+    //         useContactStore.setState({ contacts: data })
+    //     } catch (error) {
 
-        }
+    //     }
 
-    }
+    // }
 
     useEffect(() => {
         const delayDebounce = setTimeout(() => {

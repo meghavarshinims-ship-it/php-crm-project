@@ -478,6 +478,10 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         // Build email object
         let emailObj = {
             ...requestEmailObj,
+            cc: Array.isArray(requestEmailObj.cc)
+                && requestEmailObj.cc[0]?.trim()?.split(','),
+            bcc: Array.isArray(requestEmailObj.bcc)
+                && requestEmailObj.bcc[0]?.trim()?.split(','),
             contact_id,
             opportunity_id: opportunityId,
             body: textRef.current?.innerHTML || "",
@@ -490,8 +494,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
         // Prepare FormData
         const formData = new FormData();
         formData.append("to_email", emailObj.to_email);
-        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c));
-        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b));
+        if (emailObj.cc) emailObj.cc.forEach((c: string) => formData.append("cc[]", c.trim()));
+        if (emailObj.bcc) emailObj.bcc.forEach((b: string) => formData.append("bcc[]", b.trim()));
         formData.append("subject", emailObj.subject);
         formData.append("body", emailObj.body);
         formData.append("contact_id", String(emailObj.contact_id));

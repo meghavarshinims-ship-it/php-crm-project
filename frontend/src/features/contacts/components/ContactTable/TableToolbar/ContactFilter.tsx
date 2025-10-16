@@ -7,6 +7,7 @@ import { FormattedContact, RawContact } from '@/types/contact'
 import { transformContactData } from '../table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { handleSearchContact } from '../TableToolbar'
 
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
@@ -48,6 +49,7 @@ const handleResetFilter = (setAdvancedFilters: any) => {
     logNotes: '',
     realtor: '',
   })
+  handleSearchContact('')
 }
 
 const checkAnyFieldFilled = (obj: Record<string, any>) => {

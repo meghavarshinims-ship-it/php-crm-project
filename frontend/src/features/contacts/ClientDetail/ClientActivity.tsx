@@ -248,7 +248,8 @@ function AppointmentsCards({ contactId }: any) {
                     <p className='font-semibold'>{item.appointment_title}</p>
                     <p className='text-xs'>
                       <span className='text-[#8E8E8E]'>Description: </span>
-                      {item.additional_info}
+                      {/* {item.additional_info} */}
+                      <p dangerouslySetInnerHTML={{ __html: item.additional_info || '' }}></p>
                     </p>
                   </div>
                   <div className='mb-3 flex flex-col gap-2'>

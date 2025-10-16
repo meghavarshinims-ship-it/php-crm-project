@@ -6,7 +6,7 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
   Check,
   CheckCheck,
-  Download,
+  // Download,
   Loader2,
   Mail,
   MessageSquareMore,
@@ -86,7 +86,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
-import { downloadFile } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
+import { downloadFile, MessageAttachments } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
 import { ReplyEditor } from '@/features/contacts/ClientDetail/common/ReplyEditor'
 // import { getTwilioDetails } from "@/api/twilio";
@@ -785,18 +785,30 @@ const formateMessageLog = (messages: any[]) => {
     // Extract only the date part (without time)
     const dateKey = format(new Date(processedAt), 'MMM dd, yyyy')
 
-    const formattedMessage = {
+    const formattedMessage: any = {
       id: message.id,
       sender: message.direction === 'outgoing' ? 'me' : 'client',
       name: message.loggable.first_name,
       text: message.message,
       time,
       avatar: message.loggable.profile,
-      status: msgResponse.hasOwnProperty('error') ? 'failed' : 'sent',
+      status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? 'failed' : 'sent',
     }
 
     if (!grouped[dateKey]) {
       grouped[dateKey] = []
+    }
+    if (message.hasOwnProperty("template_data") && message.is_template_message) {
+      const btnText = message.template_data.components.find((item: any) => item.type === "BUTTONS")
+      formattedMessage.isTemplate = true,
+        formattedMessage.templateData = message.template_data,
+        formattedMessage.templateData.button_text = btnText?.buttons[0].text,
+        formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
+        formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
+          message.template_data?.media_urls?.IMAGE?.url
+    }
+    if (message.attachments.length > 0) {
+      formattedMessage.attachments = message.attachments
     }
     grouped[dateKey].push(formattedMessage)
   })
@@ -920,7 +932,7 @@ function MessagesList({
                       {msg.text && (
                         <div className='whitespace-pre-line'>{msg.text}</div>
                       )}
-                      {msg.attachments && msg.attachments.length > 0 && (
+                      {/* {msg.attachments && msg.attachments.length > 0 && (
                         <div className='mt-2 flex flex-wrap gap-2'>
                           {msg.attachments.map(
                             (attachment: any, idx: number) => {
@@ -954,7 +966,8 @@ function MessagesList({
                             }
                           )}
                         </div>
-                      )}
+                      )} */}
+                      {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
                       {/* Template Button Display */}
                       {msg.isTemplate && msg.templateData?.button_text && (
                         <Button className='mt-2 w-full rounded-lg bg-[var(--crm-btn-color)] p-2 hover:bg-[var(--crm-btnHover-color)]'>
@@ -1064,6 +1077,7 @@ function ChatSection({
   )
   // const [twilioConfig, setTwilioConfig] = useState<any>({});
   const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
+  const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
   // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
   const emojis = [
     '😀',
@@ -1148,7 +1162,7 @@ function ChatSection({
     ? [twilioConfig['TWILIO_FROM']]
     : ['']
   // const SMStoNumbersArray = ["+919019095749"]
-  const WHATSAPPfromNumbersArray = ['+14155238886']
+  const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : [""]
   // const WHATSAPPtoNumbersArray = ["+918105231859"]
 
   const handleEmojiClick = (emoji: string) => {
@@ -3697,7 +3711,7 @@ const EditOpportunities = ({ }) => {
   const verifyCanSendCustomMessage = async (contactId: number) => {
     try {
       const response = await checkCanSendCustomMessage(contactId)
-      setCanSendCustomMessage(response)
+      setCanSendCustomMessage(response.can_send_custom)
     } catch (error) {
       console.error('Error fetching contact:', error)
     }
