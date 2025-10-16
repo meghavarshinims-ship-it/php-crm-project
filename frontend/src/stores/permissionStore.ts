@@ -3,6 +3,8 @@ import { create } from 'zustand'
 interface Permission {
     industryType: string,
     permissions: string[],
+    role: any,
+    setRole: (role: any) => void
     setPermissions: (permissions: string[]) => void
     setIndustryType: (industryType: string) => void
 }
@@ -14,11 +16,13 @@ export const usePermissionStore = create<Permission>()(
     (set) => ({
       industryType: '',
       permissions: [],
+      role: {},
       setPermissions: (permissions) => set({ permissions }),
       setIndustryType: (industryType) => set({ industryType }),
+      setRole: (role) => set({ role }),
     }),
     {
-      name: 'permission-store', // 🗝 storage key name in localStorage
+      name: 'permission-store',
     }
   )
 )
