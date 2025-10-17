@@ -3,12 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { format } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
-import { FormattedContact, RawContact } from '@/types/contact'
 import { CalendarIcon, Loader2, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
-import { getEmployees, getUserLocation } from '@/api/Employee'
-import { getContact } from '@/api/Opportunity'
-import { getAllTime } from '@/api/businessProfile'
+import { getUserLocation } from '@/api/Employee'
 import { useContactStore } from '@/stores/contactStore'
 import { cn } from '@/lib/utils'
 import { useContacts } from '@/hooks/useContact'
@@ -37,7 +34,6 @@ import {
 } from '@/components/ui/select'
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor'
 import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
-import { transformContactData } from '@/features/contacts/components/ContactTable/table'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { createAppointment } from '../api/create-appointment'
 import { getAllCalendarsList } from '../api/get-calendar'
@@ -45,85 +41,85 @@ import { getAppointmentAvailability } from '../api/get-calendar-availability'
 import { useListTeamMembers } from '../hooks/useListTeamMember'
 import { useListTimezones } from '../hooks/useListTimezones'
 
-interface TeamMember {
-  id: string
-  username: string
-  first_name: string
-  last_name: string
-}
+// interface TeamMember {
+//   id: string
+//   username: string
+//   first_name: string
+//   last_name: string
+// }
 
 interface Slot {
   id: string
   label: string
 }
 
-interface SearchableSelectProps {
-  value: string
-  onChange: (val: string) => void
-  options: { id: string | number; name: string }[]
-  placeholder?: string
-  inputClass?: string
-  isCalendarSelected?: boolean
-}
+// interface SearchableSelectProps {
+//   value: string
+//   onChange: (val: string) => void
+//   options: { id: string | number; name: string }[]
+//   placeholder?: string
+//   inputClass?: string
+//   isCalendarSelected?: boolean
+// }
 
-const SearchableSelect: React.FC<SearchableSelectProps> = ({
-  value,
-  onChange,
-  options,
-  placeholder = 'Select...',
-  inputClass = '',
-  isCalendarSelected,
-}) => {
-  const [search, setSearch] = useState('')
+// const SearchableSelect: React.FC<SearchableSelectProps> = ({
+//   value,
+//   onChange,
+//   options,
+//   placeholder = 'Select...',
+//   inputClass = '',
+//   isCalendarSelected,
+// }) => {
+//   const [search, setSearch] = useState('')
 
-  const filteredOptions = options.filter((o) =>
-    o.name.toLowerCase().includes(search.toLowerCase())
-  )
+//   const filteredOptions = options.filter((o) =>
+//     o.name.toLowerCase().includes(search.toLowerCase())
+//   )
 
-  return (
-    <Select
-      value={value}
-      onValueChange={onChange}
-      disabled={!isCalendarSelected}
-    >
-      <SelectTrigger className={`${inputClass}`}>
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
+//   return (
+//     <Select
+//       value={value}
+//       onValueChange={onChange}
+//       disabled={!isCalendarSelected}
+//     >
+//       <SelectTrigger className={`${inputClass}`}>
+//         <SelectValue placeholder={placeholder} />
+//       </SelectTrigger>
 
-      <SelectContent className='min-h-[200px] p-0'>
-        {/* Sticky search input */}
-        <div className='sticky top-0 z-10 border-b border-gray-200 bg-white p-2'>
-          <Input
-            placeholder='Search...'
-            value={search}
-            onChange={(e) => {
-              e.preventDefault()
-              setSearch(e.target.value)
-            }}
-            onKeyDown={(e) => e.stopPropagation()} // Prevent Radix typeahead
-            autoFocus
-            className='w-full rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0'
-          />
-        </div>
+//       <SelectContent className='min-h-[200px] p-0'>
+//         {/* Sticky search input */}
+//         <div className='sticky top-0 z-10 border-b border-gray-200 bg-white p-2'>
+//           <Input
+//             placeholder='Search...'
+//             value={search}
+//             onChange={(e) => {
+//               e.preventDefault()
+//               setSearch(e.target.value)
+//             }}
+//             onKeyDown={(e) => e.stopPropagation()} // Prevent Radix typeahead
+//             autoFocus
+//             className='w-full rounded-md border border-gray-300 px-2 py-1 text-sm focus:border-[var(--crm-btn-color)] focus:ring-0 focus-visible:border-[var(--crm-btn-color)] focus-visible:ring-0'
+//           />
+//         </div>
 
-        {/* Scrollable dropdown items */}
-        <div className='max-h-[200px] overflow-y-auto'>
-          {filteredOptions.length > 0 ? (
-            filteredOptions.map((o) => (
-              <SelectItem key={o.id} value={o.name}>
-                {o.name}
-              </SelectItem>
-            ))
-          ) : (
-            <p className='text-muted-foreground w-full p-2 text-center text-sm'>
-              No data found
-            </p>
-          )}
-        </div>
-      </SelectContent>
-    </Select>
-  )
-}
+//         {/* Scrollable dropdown items */}
+//         <div className='max-h-[200px] overflow-y-auto'>
+//           {filteredOptions.length > 0 ? (
+//             filteredOptions.map((o) => (
+//               <SelectItem key={o.id} value={o.name}>
+//                 {o.name}
+//               </SelectItem>
+//             ))
+//           ) : (
+//             <p className='text-muted-foreground w-full p-2 text-center text-sm'>
+//               No data found
+//             </p>
+//           )}
+//         </div>
+//       </SelectContent>
+//     </Select>
+//   )
+// }
 
 function createAppointmentPayload(formData: any) {
   if (!formData.slot?.calendar_timezone_time) {
