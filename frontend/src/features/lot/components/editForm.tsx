@@ -513,7 +513,11 @@ const fetchAgents = async (search = '') => {
                         const value = e.target.value.replace(/^\s+/, '');
                         field.onChange(value);
                       }}
-                    className="font-funnel w-full"
+                    className={`font-funnel w-full outline-none ${
+                      form.formState.errors.lot_number
+                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                        : ""
+                    }`}
                   />
                 )}
               />
@@ -603,7 +607,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                      className={`font-funnel w-full outline-none ${
+                        form.formState.errors.base_price
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       onKeyDown={(e) => {
                         if (['e', 'E', '+', '-',].includes(e.key)) {
@@ -795,7 +803,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className='font-funnel w-full'
+                      className={`font-funnel w-full outline-none ${
+                        form.formState.errors.lot_size
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       placeholder='Enter Square Footage'
                     />
@@ -822,7 +834,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className='font-funnel w-full'
+                      className={`font-funnel w-full outline-none ${
+                        form.formState.errors.bedrooms
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       placeholder='Enter Bedrooms'
                     />
@@ -849,7 +865,11 @@ const fetchAgents = async (search = '') => {
                  <>
                   <Input
                     {...field}
-                    className='font-funnel w-full'
+                    className={`font-funnel w-full outline-none ${
+                      form.formState.errors.bathrooms
+                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                        : ""
+                    }`}
                     type='number'
                     placeholder='Enter Bathrooms'
                   />
@@ -876,7 +896,11 @@ const fetchAgents = async (search = '') => {
                    <>
                       <Input
                         {...field}
-                        className='font-funnel w-full'
+                        className={`font-funnel w-full outline-none ${
+                          form.formState.errors.garage_capacity
+                            ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                            : ""
+                        }`}
                         type='number'
                         placeholder='Enter Garage Capacity'
                       />
@@ -1054,7 +1078,11 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                      className={`font-funnel w-full outline-none ${
+                        form.formState.errors.virtual_tour_url
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       placeholder="Paste the Virtual Tour URL"
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
@@ -1084,7 +1112,11 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                     className={`font-funnel w-full outline-none ${
+                        form.formState.errors.video_url
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       placeholder="Paste the video URL"
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
