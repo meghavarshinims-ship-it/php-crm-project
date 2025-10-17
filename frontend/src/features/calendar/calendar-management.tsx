@@ -29,6 +29,9 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
+import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
+import showEmptyIconCalender from "@/assets/calender_management.svg"
+
 
 export default function CalendarManagement() {
   const router = useRouter()
@@ -256,6 +259,17 @@ export default function CalendarManagement() {
                     <td colSpan={7}>
                       <div className='flex items-center justify-center py-8'>
                         <LoaderCircle className='h-6 w-6 animate-spin text-gray-400' />
+                      </div>
+                    </td>
+                  </tr>
+                ) : listCalenderResponse?.data?.length === 0 ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className="flex flex-col items-center justify-center py-8 text-gray-500">
+                        <EmptyCardState
+                              imageSrc={showEmptyIconCalender}
+                              title="No data found"
+                          />
                       </div>
                     </td>
                   </tr>

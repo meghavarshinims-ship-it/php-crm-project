@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import CommunityExportDailog from './export'
+import { useAuth } from '@/context/AuthContext';
 import {
   Tooltip,
   TooltipContent,
@@ -56,6 +57,12 @@ export default function CommunityListHeader({
   const [searchAgent, setAgentSearch] = useState('')
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
 
+  const { user, company } = useAuth();
+  const isHomeBuilder = company?.crm_type == "homeBuilder";
+  const isPermission =  user?.permissions?.includes('home_builders.community.add');
+
+
+
   const fetchAgents = async () => {
     try {
       const data = await getSalesAgent(searchAgent)
@@ -74,9 +81,6 @@ export default function CommunityListHeader({
   useEffect(() => {
     fetchAgents()
   }, [searchAgent])
-
-
-  console.log(agent)
 
 
 
@@ -154,45 +158,46 @@ export default function CommunityListHeader({
         </div>
 
         {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {/* Circular Add Button */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  onClick={() => navigate({ to: `/${identifier}/community/add` })}
-                  size="icon"
-                  className="rounded-lg text-white"
-                >
-                  <PlusCircle className="h-5 w-5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" align="center">
-                <p>Add Community</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+        <div className='flex items-center gap-2'>
+            {/* Circular Button - Primary */}
+            {isHomeBuilder && isPermission && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => navigate({ to: `/${identifier}/community/add` })}
+                      size='icon'
+                      className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
+                    >
+                      <PlusCircle className='h-5 w-5' />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side='top' align='center'>
+                    <p>Add Community</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
 
-          {/* Upload/Export Button */}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  onClick={() => setExportDialogOpen(true)}
-                  size="icon"
-                  variant="outline"
-                  className="rounded-lg"
-                >
-                  <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="top" align="center">
-                <p>Export Community</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-
+            {/* Upload Icon Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={() => setExportDialogOpen(true)}
+                    size='icon'
+                    variant='outline'
+                    className='rounded-lg'
+                  >
+                    <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side='top' align='center'>
+                  <p>Export Communities</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
       </div>
       <CommunityExportDailog open={exportDialogOpen} statusAI={statusAI} search={search} agent={agent} setOpen={setExportDialogOpen} />
     </div>

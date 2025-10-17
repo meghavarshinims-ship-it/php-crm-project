@@ -61,6 +61,8 @@ import {
 import { getPermissionsList } from '@/api/permissionsList'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { useAuth } from '@/context/AuthContext'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 
 interface Role {
   id: number
@@ -516,7 +518,12 @@ export default function UserRole() {
                   colSpan={2}
                   className='text-muted-foreground py-8 text-center'
                 >
-                  No roles found
+                  {/* No roles found */}
+
+                  <EmptyCardState
+                        imageSrc={showEmptyIconUserRole}
+                        title="No roles found"
+                    />
                 </TableCell>
               </TableRow>
             )}

@@ -37,7 +37,7 @@ export function EmptyCardState({
         icon && <div className="w-20 h-20 flex items-center justify-center">{icon}</div>
       )}
 
-      <h3 className="text-base font-semibold text-gray-800">{title}</h3>
+      <h3 className="text-sm font-semibold text-gray-800">{title}</h3>
       {description && (
         <p className="text-sm text-gray-500 text-center">{description}</p>
       )}

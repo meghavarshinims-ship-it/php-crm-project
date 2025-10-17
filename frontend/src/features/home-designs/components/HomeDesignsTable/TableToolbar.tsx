@@ -13,6 +13,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
+import { useAuth } from '@/context/AuthContext';
+
 type Props = {
   currentFilters: Filters
   onFiltersChange: (filters: Filters) => void
@@ -22,6 +24,12 @@ type Props = {
 const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExportClick }) => {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+
+    const { user, company } = useAuth();
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermission =  user?.permissions?.includes('home_builders.home_designs.add');
+  
+  
 
   const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
  // const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
@@ -184,8 +192,8 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
       </div>
 
       <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
-          {/* Add Home Design Button with Tooltip */}
-          <TooltipProvider>
+
+       { isHomeBuilder && isPermission && ( <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -199,7 +207,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
                 <p>Add Home Design</p>
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
+          </TooltipProvider>)}
 
           {/* Export Button with Tooltip */}
           <TooltipProvider>
