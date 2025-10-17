@@ -35,6 +35,36 @@ export default function CreateTemplate(type: any) {
     const [videoUrl, setVideoUrl] = useState("");
     const [documentUrl, setDocumentUrl] = useState("");
 
+    const extractApiErrorMessage = (resOrErr: any): string => {
+        const data = resOrErr?.data ?? resOrErr?.response?.data ?? resOrErr;
+
+        // Laravel validation errors: { code:422, data: { errors: { field: ["msg"] } } }
+        const errors = data?.errors ?? data?.data?.errors;
+        if (errors && typeof errors === "object") {
+            const firstKey = Object.keys(errors)[0];
+            const firstVal = errors[firstKey];
+            if (Array.isArray(firstVal) && firstVal.length) return String(firstVal[0]);
+            if (typeof firstVal === "string") return firstVal;
+        }
+
+        // WhatsApp error shapes
+        const wa =
+            data?.error?.error_user_msg ||
+            data?.error?.message ||
+            data?.data?.error?.error_user_msg ||
+            data?.data?.error?.message ||
+            data?.data?.error?.error?.error_user_msg ||
+            data?.data?.error?.error?.message;
+        if (typeof wa === "string" && wa.trim()) return wa;
+
+        // Generic message fields
+        const msg = data?.message || resOrErr?.message;
+        if (typeof msg === "string" && msg.trim()) return msg;
+
+        const status = resOrErr?.status || resOrErr?.response?.status;
+        return status ? `Request failed with status ${status}` : "Failed to save template";
+    };
+
     const validateForm = () => {
         let newErrors: { [key: string]: string } = {}
 
@@ -144,6 +174,7 @@ export default function CreateTemplate(type: any) {
                     : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
             let headerComponent: any = null;
             let bodyComponent: any = null;
+            
             if (activeTab === "text" || activeTab === "location") {
                 if (activeTab === "text") {
                     headerComponent = {
@@ -178,16 +209,19 @@ export default function CreateTemplate(type: any) {
                         }
                     };
                 }
+                
                 const components: any[] = [
                     headerComponent,
                     bodyComponent,
                 ];
+                
                 if (typeof footerText === "string" && footerText.trim() !== "") {
                     components.push({
                         type: "FOOTER",
                         text: footerText.trim(),
                     });
                 }
+                
                 if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
                     components.push({
                         type: "BUTTONS",
@@ -200,37 +234,38 @@ export default function CreateTemplate(type: any) {
                         ],
                     });
                 }
-                let messageTemplate: any = {};
-                messageTemplate = {
+                
+                let messageTemplate: any = {
                     name: templateName,
                     language: "en_US",
                     category: "MARKETING",
                     components: components,
                 };
-                let updated;
+                
+                let result;
                 if (templateId) {
-                    updated = await updateTemplateById(templateId, messageTemplate, "json");
-                    if (updated) {
-                        toast.success("Template Created", { duration: 3000 });
-                        window.history.back();
-                        setLoading(false);
-                        return
-                    }
-                    else {
-                        setLoading(false);
-                    }
+                    result = await updateTemplateById(templateId, messageTemplate, "json");
+                } else {
+                    result = await getAllWhatsappTemplatesPost(messageTemplate, "json");
                 }
-                else {
-                    updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
-                    if (updated) {
-                        toast.success("Template Created", { duration: 3000 });
-                        window.history.back();
-                        setLoading(false);
-                        return
+                
+                // ✅ Enhanced error handling
+                if (result && result.success !== false) {
+                    toast.success(templateId ? "Template Updated Successfully" : "Template Created Successfully", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return;
+                } else {
+                    // Always show error from data.error if present
+                    let errorMessage = "Failed to save template";
+                    if (result?.data?.error) {
+                        errorMessage = result.data.error;
+                    } else if (result?.message) {
+                        errorMessage = result.message;
                     }
-                    else {
-                        setLoading(false);
-                    }
+                    toast.error(errorMessage, { duration: 5000 });
+                    setLoading(false);
+                    return;
                 }
             }
             else if (["image", "video", "document"].includes(activeTab)) {
@@ -240,37 +275,51 @@ export default function CreateTemplate(type: any) {
                 formData.append("category", "MARKETING");
                 formData.append("components[0][type]", "HEADER");
                 formData.append("components[0][format]", activeTab.toUpperCase());
+                
                 files.forEach((file, index) => {
                     formData.append(`components[0][example][header_handle][${index}]`, file);
                 });
+                
                 formData.append("components[1][type]", "BODY");
                 formData.append("components[1][text]", bodyText);
+                
                 let compIndex = 2;
                 if (footerText?.trim()) {
                     formData.append(`components[${compIndex}][type]`, "FOOTER");
                     formData.append(`components[${compIndex}][text]`, footerText);
                     compIndex++;
                 }
+                
                 if (buttonText?.trim() && buttonLink?.trim()) {
                     formData.append(`components[${compIndex}][type]`, "BUTTONS");
                     formData.append(`components[${compIndex}][buttons][0][type]`, "URL");
                     formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
                     formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
                 }
+                
+                let result;
                 if (templateId) {
-                    await updateTemplateById(templateId, formData, "form-data");
-                    setLoading(false);
-                    toast.success("Template Created", { duration: 3000 });
-                    return
+                    result = await updateTemplateById(templateId, formData, "form-data");
+                } else {
+                    result = await getAllWhatsappTemplatesPost(formData, "form-data");
                 }
-                else {
-                    await getAllWhatsappTemplatesPost(formData, "form-data");
+                
+                // ✅ Enhanced error handling for media templates
+                if (result && result.success !== false) {
+                toast.success(templateId ? "Template Updated Successfully" : "Template Created Successfully", { duration: 3000 });
+                    window.history.back();
                     setLoading(false);
-                    toast.success("Template Created", { duration: 3000 });
-                    return
+                    return;
+                } else {
+                    const errorMessage = extractApiErrorMessage(result);
+                    toast.error(errorMessage, { duration: 5000 });
+                    setLoading(false);
+                    return;
                 }
             }
-        } finally {
+        } catch (error: any) {
+            console.error("Error creating/updating template:", error);
+            toast.error(extractApiErrorMessage(error), { duration: 5000 });
             setLoading(false);
         }
     };
@@ -582,11 +631,12 @@ export default function CreateTemplate(type: any) {
                             {loading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Updating...
+                                    {templateId ? "Updating..." : "Creating..."}
                                 </>
                             ) : (
-                                'Update Template'
-                            )}</Button>
+                                templateId ? 'Update Template' : 'Create Template'
+                            )}
+                        </Button>
                     </div>
                 </div>
                 {/* Right Preview Section */}

@@ -222,6 +222,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [loadingStatic, setLoadingStatic] = useState(true)
+  const companyData = JSON.parse(localStorage.getItem('company_data') || '{}')
 
   // Options for selects
   const [countries, setCountries] = useState<
@@ -1780,17 +1781,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
 
-          <div className='space-y-2'>
-            <Label>Sales Agent</Label>
-            <Checkbox
-              className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-              checked={formData.is_sales_agent === "1"}
-              onCheckedChange={(checked) =>
-                handleChange('is_sales_agent', checked ? "1" : "0")
-              }
-            />
-
-          </div>
+          {
+            companyData?.crm_type === "homeBuilder" &&
+            <div className='space-y-2'>
+              <Label>Sales Agent</Label>
+              <Checkbox
+                className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
+                checked={formData.is_sales_agent === "1"}
+                onCheckedChange={(checked) =>
+                  handleChange('is_sales_agent', checked ? "1" : "0")
+                }
+              />
+            </div>
+          }
 
         </div>
 

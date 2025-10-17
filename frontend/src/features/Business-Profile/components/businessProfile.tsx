@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
+import { useQueryClient } from '@tanstack/react-query'
 import { Trash2, Upload } from 'lucide-react'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
@@ -20,6 +21,7 @@ import {
   updateBusiness,
   updateBusinessLogo,
 } from '@/api/businessProfile'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { CardContent, CardTitle } from '@/components/ui/card'
@@ -36,9 +38,9 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
-import { usePermissionStore } from '@/stores/permissionStore'
 
 export const BusinessProfile = () => {
+  const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
@@ -402,8 +404,7 @@ export const BusinessProfile = () => {
         setSelectedJobPosition(data.employee.job_title)
       if (data?.employee?.mobile_no)
         setSelectedWorkPhone(data.employee.mobile_no)
-      if (data?.employee?.mobile_no)
-        setSelectedPhone(data.company?.phone)
+      if (data?.employee?.mobile_no) setSelectedPhone(data.company?.phone)
       if (data?.company?.business_registration_no)
         setBusinessRegistrationNo(data.company.business_registration_no)
     })
@@ -527,6 +528,13 @@ export const BusinessProfile = () => {
         logoFormData.append('remove_logo', '0')
       }
       await updateBusinessLogo(logoFormData)
+
+      queryClient.invalidateQueries({
+        queryKey: ['businessLogo'],
+      })
+
+      localStorage.removeItem('businessLogo')
+
       toast.success('Company Profile Updated', { duration: 3000 })
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
@@ -605,8 +613,10 @@ export const BusinessProfile = () => {
   //     setError('')
   //   }
   // }
- const permission = usePermissionStore((state) => state.permissions);
- const hasAccess = permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit');
+  const permission = usePermissionStore((state) => state.permissions)
+  const hasAccess =
+    permission.includes('settings.business_profile.add') ||
+    permission.includes('settings.business_profile.edit')
 
   return (
     <>
@@ -734,7 +744,8 @@ export const BusinessProfile = () => {
                 <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
-                {(permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit')) && (
+                {(permission.includes('settings.business_profile.add') ||
+                  permission.includes('settings.business_profile.edit')) && (
                   <div className='flex flex-col gap-2 sm:flex-row'>
                     <input
                       type='file'
@@ -742,14 +753,14 @@ export const BusinessProfile = () => {
                       ref={fileInputRef}
                       onChange={handleImageChange}
                       className='hidden'
-                
                     />
 
                     <Button
                       variant='outline'
                       onClick={handleRemove}
                       disabled={
-                        !hasAccess || (!selectedImage?.preview && !business?.company?.logo)
+                        !hasAccess ||
+                        (!selectedImage?.preview && !business?.company?.logo)
                       }
                       className='font-funnel gap-2 text-xs sm:w-32'
                     >
@@ -759,7 +770,6 @@ export const BusinessProfile = () => {
 
                     <Button
                       onClick={handleButtonClick}
-                    
                       className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
                     >
                       <Upload className='h-4 w-4' />
@@ -1416,20 +1426,21 @@ export const BusinessProfile = () => {
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>
-        {(permission.includes('settings.business_profile.add') || permission.includes('settings.business_profile.edit')) && (
-        <Button
-          className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
-          onClick={handleUpdateProfile}
-        >
-          {loading ? (
-            <>
-              <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-              Updating...
-            </>
-          ) : (
-            'Update Profile'
-          )}
-        </Button>
+        {(permission.includes('settings.business_profile.add') ||
+          permission.includes('settings.business_profile.edit')) && (
+          <Button
+            className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
+            onClick={handleUpdateProfile}
+          >
+            {loading ? (
+              <>
+                <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                Updating...
+              </>
+            ) : (
+              'Update Profile'
+            )}
+          </Button>
         )}
       </div>
       {latestBusiness && (

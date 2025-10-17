@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
+import React from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
-import './nav-grp.css'
 import {
   Collapsible,
   CollapsibleContent,
@@ -27,8 +27,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import './nav-grp.css'
 import { NavCollapsible, NavItem, NavLink, type NavGroup } from './types'
-import React from 'react'
 
 export function NavGroup({ items }: NavGroup) {
   const { state } = useSidebar()
@@ -68,13 +68,20 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
       >
-        <Link target={`${item.title === "Survey" || item.title === "Tickets" ? "_blank" : "_self"} `} to={item.url} onClick={() => setOpenMobile(false)}
-          className={`${checkIsActive(href, item)
-              ? "active-btn-left"
-              : "border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]"
-            }`}        >
+        <Link
+          target={`${item.title === 'Survey' || item.title === 'Tickets' ? '_blank' : '_self'}`}
+          to={item.url}
+          onClick={() => setOpenMobile(false)}
+          className={`${
+            checkIsActive(href, item)
+              ? 'active-btn-left'
+              : 'm-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-hover)]'
+          }`}
+        >
           {item.icon && <item.icon />}
-          <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>{item.title}</span>
+          <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>
+            {item.title}
+          </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link>
         {/* <Link
@@ -88,7 +95,6 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
           </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link> */}
-
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
@@ -140,7 +146,13 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
 //   )
 // }
 
-const SidebarMenuCollapsible = ({ item, href }: { item: NavCollapsible, href: string }) => {
+const SidebarMenuCollapsible = ({
+  item,
+  href,
+}: {
+  item: NavCollapsible
+  href: string
+}) => {
   const { setOpenMobile } = useSidebar()
   const ref = React.useRef<HTMLLIElement>(null)
   const [open, setOpen] = React.useState(false)
@@ -167,10 +179,15 @@ const SidebarMenuCollapsible = ({ item, href }: { item: NavCollapsible, href: st
           <SidebarMenuSub>
             {item.items.map((subItem) => (
               <SidebarMenuSubItem key={subItem.title}>
-                <SidebarMenuSubButton asChild isActive={checkIsActive(href, subItem)}>
+                <SidebarMenuSubButton
+                  asChild
+                  isActive={checkIsActive(href, subItem)}
+                >
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}>
                     {subItem.icon && <subItem.icon />}
-                    <span className='text-muted-foreground'>{subItem.title}</span>
+                    <span className='text-muted-foreground'>
+                      {subItem.title}
+                    </span>
                     {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
                   </Link>
                 </SidebarMenuSubButton>
@@ -190,7 +207,6 @@ const SidebarMenuCollapsedDropdown = ({
   item: NavCollapsible
   href: string
 }) => {
-
   return (
     <SidebarMenuItem>
       <DropdownMenu>
