@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/select'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import CommunityExportDailog from './export'
+import { useAuth } from '@/context/AuthContext';
 
 type CommunityListHeaderProps = {
   search?: string
@@ -51,6 +52,12 @@ export default function CommunityListHeader({
   const [searchAgent, setAgentSearch] = useState('')
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
 
+  const { user, company } = useAuth();
+  const isHomeBuilder = company?.crm_type == "homeBuilder";
+  const isPermission =  user?.permissions?.includes('home_builders.community.add');
+
+
+
   const fetchAgents = async () => {
     try {
       const data = await getSalesAgent(searchAgent)
@@ -69,9 +76,6 @@ export default function CommunityListHeader({
   useEffect(() => {
     fetchAgents()
   }, [searchAgent])
-
-
-  console.log(agent)
 
 
 
@@ -151,7 +155,7 @@ export default function CommunityListHeader({
         {/* Right Controls */}
         <div className='flex items-center gap-2'>
           {/* Circular Button - Primary */}
-          <Button
+         { isHomeBuilder && isPermission && (  <Button
             onClick={() => navigate({ to: `/${identifier}/community/add` })}
             size='icon'
             className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
@@ -159,7 +163,8 @@ export default function CommunityListHeader({
           >
             {/* Plus icon in a circle */}
             <PlusCircle className='h-5 w-5' />
-          </Button>
+          </Button> )
+         }
           {/* Upload Icon Button */}
           <Button
             onClick={() => setExportDialogOpen(true)}

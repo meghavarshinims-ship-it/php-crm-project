@@ -104,7 +104,23 @@ class HomeDesignFileController extends Controller
         $uploadedMedia = [];
 
         foreach ($request->file('files') as $file) {
-            $sortOrder = $this->getNextSortOrder($homeDesign, $request->category);
+            // Get all files in this category to determine proper sort order
+            $existingFiles = $homeDesign->files()
+                ->where('custom_properties->category', $request->category)
+                ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+                ->get();
+
+            // If no existing files, start with 1
+            if ($existingFiles->isEmpty()) {
+                $sortOrder = 1;
+            } else {
+                // Get the maximum sort order and increment by 1
+                $maxSort = $existingFiles->max(function ($media) {
+                    return (int) $media->getCustomProperty('sort_order');
+                });
+                $sortOrder = $maxSort + 1;
+            }
+
 
             $media = $homeDesign
                 ->addMedia($file)
@@ -131,7 +147,8 @@ class HomeDesignFileController extends Controller
     public function update(Request $request, HomeDesign $homeDesign, $fileId)
     {
         $media = $homeDesign->files()->findOrFail($fileId);
-
+        $oldCategory = $media->getCustomProperty('category');
+        
         $request->validate([
             'title' => 'sometimes|string',
             'category' => 'sometimes|string',
@@ -140,56 +157,187 @@ class HomeDesignFileController extends Controller
             'files' => 'nullable|array',
             'files.*' => 'file|max:10240',
         ]);
-
-        $oldCategory = $media->getCustomProperty('category');
-        $newCategory = $request->has('category') ? $request->category : $oldCategory;
-
-        $categoryChanged = $request->has('category') && $oldCategory != $newCategory;
-        $sortOrderChanged = $request->filled('sort_order');
-
-        // Assign sort order if not provided during category change
-        if ($categoryChanged && !$sortOrderChanged) {
-            $request->merge(['sort_order' => $this->getNextSortOrder($homeDesign, $newCategory)]);
-            $sortOrderChanged = true;
-        }
-
-        $newSort = $request->filled('sort_order')
-            ? max(1, (int) $request->sort_order)
-            : (int) $media->getCustomProperty('sort_order');
-
-        // Handle file replacement
+    
+        // If file replaced
         if ($request->hasFile('files') && count($request->file('files')) > 0) {
             $file = $request->file('files')[0];
             $media->delete();
-
             $media = $homeDesign->addMedia($file)->toMediaCollection('home_design_files');
+            
+            // Restore properties after file replacement
+            $media->setCustomProperty('title', $request->title ?? $media->getCustomProperty('title'));
+            $media->setCustomProperty('category', $request->category ?? $oldCategory);
+            $media->setCustomProperty('is_online', $request->is_online ?? $media->getCustomProperty('is_online'));
+            $media->setCustomProperty('sort_order', $request->sort_order ?? $media->getCustomProperty('sort_order'));
         }
-
-        // Set custom properties
+    
+        // Store whether category is being changed
+        $isCategoryChanged = $request->has('category') && $request->category != $oldCategory;
+        $newCategory = $request->has('category') ? $request->category : $oldCategory;
+    
+        // Update basic properties
         if ($request->has('title')) $media->setCustomProperty('title', $request->title);
-        if ($request->has('category')) $media->setCustomProperty('category', $request->category);
         if ($request->has('is_online')) $media->setCustomProperty('is_online', $request->is_online);
-
-        // Reorder if needed
-        if ($categoryChanged || $sortOrderChanged) {
-            $this->reorderCategoryFiles($homeDesign, $newCategory, $media->id, $newSort);
-            $media->setCustomProperty('sort_order', $newSort);
+    
+        // Handle category change
+        if ($isCategoryChanged) {
+            // Remove from old category and reorder it
+            $this->removeFileAndReorderCategory($homeDesign, $oldCategory, $media->id);
+            
+            // Update the category property
+            $media->setCustomProperty('category', $newCategory);
+            
+            // Handle sort order for new category
+            if ($request->filled('sort_order')) {
+                $maxSort = $this->getMaxSortOrder($homeDesign, $newCategory);
+                $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
+                $this->insertFileIntoCategory($homeDesign, $newCategory, $media->id, $newSort);
+            } else {
+                // Add to end of new category
+                $lastSort = $this->getLastSortOrder($homeDesign, $newCategory);
+                $media->setCustomProperty('sort_order', $lastSort + 1);
+            }
         }
-
+        // Handle sort order change within same category
+        else if ($request->filled('sort_order')) {
+            $maxSort = $this->getMaxSortOrder($homeDesign, $oldCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort);
+            $currentSort = (int) $media->getCustomProperty('sort_order');
+            
+            // Only reorder if sort order actually changed
+            if ($newSort != $currentSort) {
+                $this->reorderCategoryWithFile($homeDesign, $oldCategory, $media->id, $newSort);
+            }
+        }
+    
         $media->save();
-
-        return apiResponse(200, "Home Design File updated successfully", $this->formatMedia($media));
+    
+        return apiResponse(200, "HomeDesign File updated successfully", $media);
     }
+    
+    // Helper method to reorder category with file at new position (same category)
+    private function reorderCategoryWithFile(HomeDesign $homeDesign, $category, $fileId, $newPosition)
+    {
+        // Get all files in the category including the one we're moving
+        $allFiles = $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
+    
+        // Remove the file we're moving from the collection
+        $otherFiles = $allFiles->filter(function ($file) use ($fileId) {
+            return $file->id != $fileId;
+        });
+    
+        $maxPosition = $otherFiles->count() + 1;
+        $newPosition = min($newPosition, $maxPosition);
+    
+        $current = 1;
+        foreach ($otherFiles as $file) {
+            if ($current == $newPosition) {
+                $current++; // Make space for the moved file
+            }
+            $file->setCustomProperty('sort_order', $current);
+            $file->save();
+            $current++;
+        }
+    
+        // Update the target file
+        $targetFile = $homeDesign->files()->find($fileId);
+        if ($targetFile) {
+            $targetFile->setCustomProperty('sort_order', $newPosition);
+            $targetFile->save();
+        }
+    }
+    
+    // Helper method to remove a file from category and reorder the remaining files
+    private function removeFileAndReorderCategory(HomeDesign $homeDesign, $category, $fileId)
+    {
+        $files = $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->where('id', '!=', $fileId)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
+    
+        $current = 1;
+        foreach ($files as $file) {
+            $file->setCustomProperty('sort_order', $current);
+            $file->save();
+            $current++;
+        }
+    }
+    
+    // Helper method to insert a file into a category at specific position
+    private function insertFileIntoCategory(HomeDesign $homeDesign, $category, $fileId, $newPosition)
+    {
+        $files = $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->where('id', '!=', $fileId)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
+    
+        $maxPosition = $files->count() + 1;
+        $newPosition = min($newPosition, $maxPosition);
+    
+        $current = 1;
+        foreach ($files as $file) {
+            if ($current == $newPosition) {
+                $current++; // Skip the position where new file will be inserted
+            }
+            $file->setCustomProperty('sort_order', $current);
+            $file->save();
+            $current++;
+        }
+    
+        // Update the target file's sort order
+        $targetFile = $homeDesign->files()->find($fileId);
+        if ($targetFile) {
+            $targetFile->setCustomProperty('sort_order', $newPosition);
+            $targetFile->save();
+        }
+    }
+    
+    // Helper method to get the last sort order in a category
+    private function getLastSortOrder(HomeDesign $homeDesign, $category)
+    {
+        $lastFile = $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED) DESC")
+            ->first();
+    
+        return $lastFile ? (int) $lastFile->getCustomProperty('sort_order') : 0;
+    }
+    
+    // Helper method to get the maximum possible sort order in a category (total files count)
+    private function getMaxSortOrder(HomeDesign $homeDesign, $category)
+    {
+        return $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->count();
+    }   
 
+    // Delete file
     public function destroy(HomeDesign $homeDesign, $fileId)
     {
         $media = $homeDesign->files()->findOrFail($fileId);
         $category = $media->getCustomProperty('category');
+        $sortOrder = $media->getCustomProperty('sort_order');
         $media->delete();
 
-        $this->reorderCategoryFiles($homeDesign, $category);
+        // Rearrange sort order for remaining
+        $siblings = $homeDesign->files()
+            ->where('custom_properties->category', $category)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
 
-        return apiResponse(204, "Home Design File deleted successfully");
+        $current = 1;
+        foreach ($siblings as $sibling) {
+            $sibling->setCustomProperty('sort_order', $current);
+            $sibling->save();
+            $current++;
+        }
+
+        return apiResponse(204, "HomeDesign File deleted successfully", $media);
     }
 
     public function toggleOnline(Request $request, HomeDesign $homeDesign, $fileId)
@@ -209,59 +357,39 @@ class HomeDesignFileController extends Controller
     {
         $request->validate([
             'sort_order' => 'required|integer|min:1',
+            'category' => 'sometimes|string',
         ]);
-
+    
         $media = $homeDesign->files()->findOrFail($fileId);
-        $category = $media->getCustomProperty('category');
-        $newSort = max(1, (int) $request->sort_order);
-
-        $this->reorderCategoryFiles($homeDesign, $category, $media->id, $newSort);
-
-        $media = $homeDesign->files()->find($fileId);
-
-        return apiResponse(200, "File Order sorted successfully", $this->formatMedia($media));
-    }
-
-    private function reorderCategoryFiles(HomeDesign $homeDesign, $category, $includeFileId = null, $includeFileSort = null)
-    {
-        $files = $homeDesign->files()
-            ->where('custom_properties->category', $category)
-            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
-            ->get();
-
-        if ($includeFileId && $includeFileSort !== null) {
-            $files = $files->filter(fn($file) => $file->id != $includeFileId);
-        }
-
-        $includeFileSort = max(1, min($includeFileSort ?? 1, $files->count() + 1));
-
-        $currentSort = 1;
-        foreach ($files as $file) {
-            if ($includeFileSort !== null && $currentSort == $includeFileSort) {
-                $currentSort++;
-            }
-
-            $file->setCustomProperty('sort_order', $currentSort);
-            $file->save();
-            $currentSort++;
-        }
-
-        if ($includeFileId && $includeFileSort !== null) {
-            $includedFile = $homeDesign->files()->find($includeFileId);
-            if ($includedFile) {
-                $includedFile->setCustomProperty('sort_order', $includeFileSort);
-                $includedFile->save();
+        $oldCategory = $media->getCustomProperty('category');
+        $currentSort = (int) $media->getCustomProperty('sort_order');
+    
+        // Handle category change if provided
+        if ($request->has('category') && $request->category != $oldCategory) {
+            $newCategory = $request->category;
+            $maxSort = $this->getMaxSortOrder($homeDesign, $newCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
+            
+            // Remove from old category and reorder it
+            $this->removeFileAndReorderCategory($homeDesign, $oldCategory, $media->id);
+            
+            // Update category and insert into new category
+            $media->setCustomProperty('category', $newCategory);
+            $this->insertFileIntoCategory($homeDesign, $newCategory, $media->id, $newSort);
+        } else {
+            // Same category - validate sort order doesn't exceed max
+            $maxSort = $this->getMaxSortOrder($homeDesign, $oldCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort);
+            
+            // Only reorder if sort order actually changed
+            if ($newSort != $currentSort) {
+                $this->reorderCategoryWithFile($homeDesign, $oldCategory, $media->id, $newSort);
             }
         }
-    }
-
-    private function getNextSortOrder(HomeDesign $homeDesign, $category)
-    {
-        $maxSort = $homeDesign->files()
-            ->where('custom_properties->category', $category)
-            ->max('custom_properties->sort_order');
-
-        return $maxSort ? ((int) $maxSort) + 1 : 1;
+    
+        $media->save();
+    
+        return apiResponse(200, "File Order sorted successfully", $media);
     }
 
     private function formatMedia($media)
@@ -269,7 +397,7 @@ class HomeDesignFileController extends Controller
         return [
             'id' => $media->id,
             'title' => $media->getCustomProperty('title'),
-            'category' => $media->getCustomProperty('category'),
+            'category' => $media->category_name,
             'category_id' => $media->getCustomProperty('category'),
             'sort_order' => $media->getCustomProperty('sort_order'),
             'is_online' => $media->getCustomProperty('is_online'),

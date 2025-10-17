@@ -9,7 +9,6 @@ import 'react-phone-input-2/lib/style.css'
 
 import {
   getAllCommunityHomeDesigns,
-  getAllCommunityModalHome,
   getIndividualCommunity,
   saveCommunity,
   updateCommunity,
@@ -310,7 +309,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [countrySearch, setCountrySearch] = useState('')
   const [stateSearch, setStateSearch] = useState('')
   const [citySearch, setCitySearch] = useState('')
-  const [communityModalHome, setCommunityModalHome] = useState<Option[]>([])
+
   const [communityHomeDesign, setCommunityHomeDesign] = useState<Option[]>([])
   const [communitiesRelated, setCommunitiesRelated] = useState<Option[]>([])
   const [agents, setAgents] = useState<OptionStatus[]>([])
@@ -367,19 +366,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [modalHomeRes, homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
-          getAllCommunityModalHome(),
+        const [ homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
+         
           getAllCommunityHomeDesigns(),
           getCountries(),
           getCommunities()
         ])
 
-        setCommunityModalHome([
-          { id: '0', name: 'Select Model Homes' },
-          ...modalHomeRes,
-        ])
-
-      
+  
 
         setCommunityHomeDesign(homeDesignRes)
 
@@ -1139,31 +1133,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
           
 
-            <div className='space-y-2'>
-              <Label>Model Homes</Label>
-              <Select
-                value={watch('modelHomes')}
-                onValueChange={(val) =>
-                  setValue('modelHomes', val === '0' ? '' : val)
-                }
-              >
-                <SelectTrigger className='font-funnel mb-0 w-full'>
-                  <SelectValue placeholder='Select Model Homes' />
-                </SelectTrigger>
-                <SelectContent>
-                  {communityModalHome.map((item: any) => (
-                    <SelectItem key={item.id} value={String(item.id)}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-
-
-
-            
+           
             <div className='space-y-2'>
         
               <Controller
