@@ -1,10 +1,9 @@
-// import { useQuery } from '@tanstack/react-query'
-// import { getContacts } from '@/api/contact'
+import { useQuery } from '@tanstack/react-query'
+import { getContactsForAppointment } from '@/api/contact'
 
-export const useContacts = () => {
-  // return useQuery({
-  //   queryKey: ['contacts'],
-  //   queryFn: getContacts,
-  //   staleTime: 5 * 60 * 1000, 
-  // })
+export const useContacts = (params: any) => {
+  return useQuery({
+    queryKey: ['contacts', params],
+    queryFn: async () => getContactsForAppointment(params),
+  })
 }
