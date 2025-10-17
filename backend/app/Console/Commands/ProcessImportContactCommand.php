@@ -56,6 +56,9 @@ class ProcessImportContactCommand extends Command
                 continue;
             }
 
+            $job->status = 1;
+            $job->save();
+
             Config::set('database.connections.tenant.database', $masterCompany->database_name);
             DB::purge('tenant');
             DB::reconnect('tenant');
@@ -68,11 +71,13 @@ class ProcessImportContactCommand extends Command
                 $this->handleImportFailures($import, $job, $masterCompany);
 
                 // Mark job complete
-                $job->status = 1;
-                $job->save();
+                // $job->status = 1;
+                // $job->save();
 
                 $this->info("✅ Job #{$job->id} completed.");
             } catch (\Throwable $e) {
+                $job->status = 0;
+                $job->save();
                 $this->error("❌ Error processing job #{$job->id}: " . $e->getMessage());
             }
 

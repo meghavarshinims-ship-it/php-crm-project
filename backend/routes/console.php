@@ -6,4 +6,4 @@ Schedule::command('queue:work --stop-when-empty')->withoutOverlapping()->everyMi
 
 Schedule::command('outlook:renew-subscriptions')->withoutOverlapping()->daily();
 Schedule::command('appointments:send-reminders')->withoutOverlapping()->everyMinute();
-Schedule::command('outlook:renew-subscriptions')->withoutOverlapping()->everyFifteenMinutes();
+Schedule::command('process-import-contact-jobs')->withoutOverlapping()->everyFiveMinutes();
