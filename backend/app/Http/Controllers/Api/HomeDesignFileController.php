@@ -6,7 +6,7 @@ use App\Models\Tenant\HomeDesign;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB as FacadesDB;
-
+use Illuminate\Support\Facades\Log;
 class HomeDesignFileController extends Controller
 {
     public function index(HomeDesign $homeDesign, Request $request)
@@ -178,7 +178,7 @@ class HomeDesignFileController extends Controller
         // Update basic properties
         if ($request->has('title')) $media->setCustomProperty('title', $request->title);
         if ($request->has('is_online')) $media->setCustomProperty('is_online', $request->is_online);
-    
+        $newPosition="";
         // Handle category change
         if ($isCategoryChanged) {
             // Remove from old category and reorder it
@@ -191,7 +191,7 @@ class HomeDesignFileController extends Controller
             if ($request->filled('sort_order')) {
                 $maxSort = $this->getMaxSortOrder($homeDesign, $newCategory);
                 $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
-                $this->insertFileIntoCategory($homeDesign, $newCategory, $media->id, $newSort);
+                $newPosition = $this->insertFileIntoCategory($homeDesign, $newCategory, $media->id, $newSort);
             } else {
                 // Add to end of new category
                 $lastSort = $this->getLastSortOrder($homeDesign, $newCategory);
@@ -209,7 +209,10 @@ class HomeDesignFileController extends Controller
                 $this->reorderCategoryWithFile($homeDesign, $oldCategory, $media->id, $newSort);
             }
         }
-    
+        if($newPosition){
+            $media->setCustomProperty('sort_order', $newPosition);
+        }
+        
         $media->save();
     
         return apiResponse(200, "HomeDesign File updated successfully", $media);
@@ -295,6 +298,7 @@ class HomeDesignFileController extends Controller
             $targetFile->setCustomProperty('sort_order', $newPosition);
             $targetFile->save();
         }
+        return $newPosition;
     }
     
     // Helper method to get the last sort order in a category

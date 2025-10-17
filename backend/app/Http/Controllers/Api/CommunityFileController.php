@@ -247,7 +247,7 @@ class CommunityFileController extends Controller
         // Update basic properties
         if ($request->has('title')) $media->setCustomProperty('title', $request->title);
         if ($request->has('is_online')) $media->setCustomProperty('is_online', $request->is_online);
-    
+        $newPosition = "";
         // Handle category change
         if ($isCategoryChanged) {
             // Remove from old category and reorder it
@@ -260,7 +260,7 @@ class CommunityFileController extends Controller
             if ($request->filled('sort_order')) {
                 $maxSort = $this->getMaxSortOrder($community, $newCategory);
                 $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
-                $this->insertFileIntoCategory($community, $newCategory, $media->id, $newSort);
+                $newPosition = $this->insertFileIntoCategory($community, $newCategory, $media->id, $newSort);
             } else {
                 // Add to end of new category
                 $lastSort = $this->getLastSortOrder($community, $newCategory);
@@ -278,7 +278,9 @@ class CommunityFileController extends Controller
                 $this->reorderCategoryWithFile($community, $oldCategory, $media->id, $newSort);
             }
         }
-    
+        if($newPosition){
+            $media->setCustomProperty('sort_order', $newPosition);
+        }
         $media->save();
     
         return apiResponse(200, "Community File updated successfully", $media);
@@ -364,6 +366,7 @@ class CommunityFileController extends Controller
             $targetFile->setCustomProperty('sort_order', $newPosition);
             $targetFile->save();
         }
+        return $newPosition;
     }
     
     // Helper method to get the last sort order in a category
