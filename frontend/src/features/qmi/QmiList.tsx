@@ -91,6 +91,9 @@ const QmiListView: React.FC = () => {
     home_design: '',
     per_page: 10,
   })
+  const [loadingStates, setLoadingStates] = useState<Record<number, boolean>>(
+    {}
+  )
 
   const toggleRow = useCallback((e: React.MouseEvent, row: QmiLotForTable) => {
     e.stopPropagation()
@@ -105,9 +108,21 @@ const QmiListView: React.FC = () => {
     })
   }, [])
 
+  const setLoadingState = useCallback((id: number, loading: boolean) => {
+    setLoadingStates((prev) => ({
+      ...prev,
+      [id]: loading,
+    }))
+  }, [])
+
   const fetchQmiData = useCallback(async (currentFilters: QmiFilters) => {
     try {
       setLoading(true)
+      // Clear selected rows when fetching new data
+      setSelectedRows({})
+      // Clear loading states when fetching new data
+      setLoadingStates({})
+
       const response: QmiResponse = await getQmiLots(currentFilters)
 
       const transformedData: QmiLotForTable[] = response.data.map(
@@ -135,6 +150,9 @@ const QmiListView: React.FC = () => {
     } catch (error) {
       console.error('Error fetching QMI data:', error)
       setQmiData([])
+      // Also clear selected rows on error
+      setSelectedRows({})
+      setLoadingStates({})
     } finally {
       setLoading(false)
     }
@@ -205,8 +223,16 @@ const QmiListView: React.FC = () => {
         selectedRows,
         toggleRow,
         onStatusChangeSuccess,
+        loadingStates,
+        setLoadingState,
       }) as ColumnDef<QmiLotForTable, any>[],
-    [selectedRows, toggleRow, onStatusChangeSuccess]
+    [
+      selectedRows,
+      toggleRow,
+      onStatusChangeSuccess,
+      loadingStates,
+      setLoadingState,
+    ]
   )
 
   const table = useReactTable({

@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Imports;
+
+use App\Models\Tenant\Employee;
+use App\Models\Tenant\Role;
+use App\Notifications\SendEmployeeSetPasswordNotification;
+use App\Services\MasterEmployeeSyncService;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Concerns\ToCollection;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Concerns\SkipsFailures;
+use Maatwebsite\Excel\Concerns\Importable;
+use Illuminate\Support\Facades\DB;
+
+class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
+{
+    use Importable, SkipsFailures;
+
+    protected $company;
+
+    public function __construct($company)
+    {
+        $this->company = $company;
+    }
+
+    public function collection(Collection $rows)
+    {
+        foreach ($rows as $row) {
+            // Assign General User role by default
+            $role = Role::on("tenant")->where('slug', 'general-user')->first();
+
+            $token = Str::random(64);
+
+            // Split name into first and last name
+            $names = explode(' ', $row['name'], 3);
+            $first_name = $names[0];
+            $last_name = $names[1] ?? $names[0];
+
+            // Generate unique employee_id (e.g., EMP0001)
+            $lastEmployee = Employee::orderBy('id', 'desc')->first();
+            $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
+
+            $employee = Employee::create([
+                "employee_id" => 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT),
+                'username' => $row['username'],
+                'first_name' => $first_name,
+                'last_name' => $last_name,
+                'work_email' => $row['email'],
+                'mobile_no' => $row['mobile_no'],
+                'role_id' => $role?->id,
+                'password_setup_token' => $token,
+            ]);
+
+            $frontendUrl = config('app.frontend_url');
+            $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
+
+            Notification::route(
+                'mail', 
+                $employee->work_email
+            )->notify(new SendEmployeeSetPasswordNotification($resetUrl, $employee->first_name));
+
+            // Sync with master DB
+            app(MasterEmployeeSyncService::class)
+                ->syncEmployeeToMaster($employee, 'create');
+        }
+    }
+
+    public function rules(): array
+    {
+        return [
+            '*.username' => [
+                'required',
+                'string',
+                Rule::unique('tenant.employees', 'username')->whereNull('deleted_at'),
+            ],
+            '*.name' => ['required', 'string', 'max:255'],
+            '*.email' => [
+                'required',
+                'email',
+                Rule::unique('tenant.employees', 'work_email')->whereNull('deleted_at'),
+                function ($attribute, $value, $fail) {
+                    $existsInMaster = DB::connection('mysql')
+                        ->table('employees')
+                        ->where('work_email', $value)
+                        ->first();
+
+                    if ($existsInMaster) {
+                        // Get the company name from master companies table
+                        $company = DB::connection('mysql')
+                            ->table('companies')
+                            ->where('id', $existsInMaster->company_id)
+                            ->first();
+
+                        $companyName = $company->name ?? $company->name ?? 'another company';
+
+                        $fail("This work email is already registered under Company: {$companyName}.");
+                    }
+                },
+            ],
+            '*.mobile_no' => [
+                'required',
+                Rule::unique('tenant.employees', 'mobile_no')->whereNull('deleted_at'),
+            ],
+        ];
+    }
+}

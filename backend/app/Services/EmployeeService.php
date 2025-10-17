@@ -139,9 +139,6 @@ class EmployeeService
             $data['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
 
-
-            $roleService = app(\App\Services\RoleService::class);
-            $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
             $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
             $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
             $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
