@@ -191,16 +191,14 @@ class CalendarAppointmentController extends Controller
         }
     }
 
-    public function getCalendarLinks($id)
+    public function getCalendarLinks(Request $request, $type, $id)
     {
         // Fetch appointment with calendar and team member
         $appointment = CalendarAppointment::with(['calendar.timezone', 'calendar.teamMember'])
             ->findOrFail($id);
 
-        // Use calendar timezone if available
         $calendarTz = $appointment->calendar->timezone->name ?? 'UTC';
 
-        // Convert start and end times from string → Carbon in calendar timezone
         $start = Carbon::parse($appointment->start_time)->setTimezone($calendarTz);
         $end   = Carbon::parse($appointment->end_time)->setTimezone($calendarTz);
 
@@ -208,7 +206,7 @@ class CalendarAppointmentController extends Controller
         $description = strip_tags($appointment->additional_info ?? '');
         $location = $appointment->meeting_url ?? $appointment->person_address ?? 'Online';
 
-        // === Google Calendar URL ===
+        // Google Calendar web URL
         $googleUrl = sprintf(
             'https://calendar.google.com/calendar/render?action=TEMPLATE&text=%s&dates=%s/%s&details=%s&location=%s&ctz=%s',
             urlencode($title),
@@ -219,19 +217,14 @@ class CalendarAppointmentController extends Controller
             urlencode($calendarTz)
         );
 
-        // === Outlook Web URL ===
-        $outlookUrl = sprintf(
-            'https://outlook.live.com/calendar/0/deeplink/compose?subject=%s&body=%s&startdt=%s&enddt=%s&location=%s',
-            urlencode($title),
-            urlencode($description),
-            urlencode($start->format('Y-m-d\TH:i:s')),
-            urlencode($end->format('Y-m-d\TH:i:s')),
-            urlencode($location)
-        );
+        if ($type === 'google') {
+            return redirect($googleUrl);
+        }
 
-        // === Apple/ICS file link ===
+        // ICS content for Outlook & Apple
         $icsContent = "BEGIN:VCALENDAR\r\n" .
             "VERSION:2.0\r\n" .
+            "PRODID:-//YourApp//EN\r\n" .
             "BEGIN:VEVENT\r\n" .
             "UID:" . uniqid() . "@yourapp.com\r\n" .
             "SUMMARY:" . addslashes($title) . "\r\n" .
@@ -242,18 +235,11 @@ class CalendarAppointmentController extends Controller
             "END:VEVENT\r\n" .
             "END:VCALENDAR\r\n";
 
-        // Store ICS temporarily and generate download URL (or you can generate route)
-        $icsFileName = 'appointment-' . $appointment->id . '.ics';
-        $icsPath = storage_path('app/public/' . $icsFileName);
-        file_put_contents($icsPath, $icsContent);
-        $icsUrl = asset('storage/' . $icsFileName);
+        $fileName = 'appointment-' . $appointment->id . '.ics';
 
-        // Return all three links as JSON
-        return response()->json([
-            'google_calendar'  => $googleUrl,
-            'outlook_calendar' => $outlookUrl,
-            'apple_calendar'   => $icsUrl
-        ]);
+        return response($icsContent)
+            ->header('Content-Type', 'text/calendar')
+            ->header('Content-Disposition', "attachment; filename=\"{$fileName}\"");
     }
 
 

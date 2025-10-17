@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { CirclePlus, Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -59,7 +59,7 @@ export default function FileManagement({ type, id }: { type:string; id: string }
         {!selectedFile && isHomeBuilder && hasAddPermission && (
           <div className='flex justify-end pb-5'>
             <Button onClick={addFile}>
-              <Plus className='h-4 w-4' />
+              <CirclePlus className='h-4 w-4' />
               Add New File
             </Button>
           </div>
