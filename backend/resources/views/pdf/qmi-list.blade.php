@@ -10,6 +10,7 @@
             margin: 5mm;
             padding: 0;
         }
+
         body {
             font-family: DejaVu Sans, sans-serif;
             color: #111;
@@ -170,15 +171,19 @@
 
                 <!-- Right: Agent Name, Email, Phone -->
                 <td style="width: 50%; text-align: right; vertical-align: middle;">
-                    <div style="font-weight:bold; color:#000;">{{ $agentName ?? 'Agent Name' }}</div>
-                    <div style="font-size:13px; color:#000; margin-top:2px; display:flex; align-items:center; justify-content:flex-end;">
-                         <img src="{{ asset('images/email.png') }}" alt="Phone" style="width:15px; height:12px; margin-right:4px;">
-                        {{ $agentEmail ?? 'email@example.com' }}
+                    <div style="font-weight:bold; color:#000;">{{ $agentName ?? '' }}</div>
+                    <div
+                        style="font-size:13px; color:#000; margin-top:2px; display:flex; align-items:center; justify-content:flex-end;">
+                        <img src="{{ asset('images/email.png') }}" alt="Phone"
+                            style="width:15px; height:12px; margin-right:4px;">
+                        {{ $agentEmail ?? '' }}
                     </div>
-                     <div style="font-size:13px; color:#000; margin-top:2px; display:flex; align-items:center; justify-content:flex-end;">
+                    <div
+                        style="font-size:13px; color:#000; margin-top:2px; display:flex; align-items:center; justify-content:flex-end;">
                         <!-- Inline phone SVG icon -->
-                        <img src="{{ asset('images/phone.png') }}" alt="Phone" style="width:12px; height:12px; margin-right:4px;">
-                        {{ $agentPhone ?? '123-456-7890' }}
+                        <img src="{{ asset('images/phone.png') }}" alt="Phone"
+                            style="width:12px; height:12px; margin-right:4px;">
+                        {{ $agentPhone ?? '' }}
                     </div>
                 </td>
             </tr>

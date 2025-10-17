@@ -9,7 +9,7 @@ import { useAppointments } from './appointment-provider'
 export function Calendar() {
   const [currentMonth, setCurrentMonth] = useState(new Date())
 
-  const { formData, setFormData, calendarAvailability } = useAppointments()
+  const { formData, setFormData, userTimezone } = useAppointments()
 
   const onDateSelect = (date: Date) => {
     setFormData((prev) => ({
@@ -134,7 +134,7 @@ export function Calendar() {
 
       <div className='text-muted-foreground flex items-center space-x-2 pt-1 text-sm'>
         <Globe className='h-4 w-4' />
-        <span>{calendarAvailability?.user_timezone}</span>
+        <span>{userTimezone?.timezone?.name}</span>
       </div>
     </div>
   )
