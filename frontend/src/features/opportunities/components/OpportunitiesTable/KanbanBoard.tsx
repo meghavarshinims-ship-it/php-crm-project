@@ -28,7 +28,7 @@ type Deal = {
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
-    status: "Open" | "Lost" | "Abandon"
+    status: "Open" | "Lost" | "Abandon" | "Won"
     avatar: string
     contact_id: string
 }
@@ -74,7 +74,8 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
                             "absolute top-2 right-2 rounded-md text-[10px] px-2 py-1",
                             deal.status === "Open" && "bg-blue-100 text-blue-700",
                             deal.status === "Lost" && "bg-red-100 text-red-700",
-                            deal.status === "Abandon" && "bg-yellow-100 text-yellow-700"
+                            deal.status === "Abandon" && "bg-yellow-100 text-yellow-700",
+                            deal.status === "Won" && "bg-green-100 text-green-700"
                         )}
                     >
                         {deal.status}
@@ -202,7 +203,9 @@ function mapApiDataToColumns(
                 statusName.toLowerCase().includes("abandon")
                     ? "Abandon"
                     : statusName.toLowerCase().includes("lost")
-                        ? "Lost"
+                        ? "Lost" 
+                        :  statusName.toLowerCase().includes("won")
+                        ? "Won"
                         : "Open";
 
             const deal: any = {
