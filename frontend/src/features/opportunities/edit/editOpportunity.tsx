@@ -47,9 +47,9 @@ import {
   getContactById,
   getMailLogs,
   getMessagesLogs,
-  getNotes,
+  getNoteLogs,
   getTags,
-  getTasks,
+  getTasksLogs,
   /*makeCall ,*/ sendMessage,
   updateEmailLog,
 } from '@/api/contact'
@@ -1541,7 +1541,7 @@ function ChatSection({
                 You are on Do Not Disturb mode. You can't send messages.
               </div>
             ) : twilioStatus ? (
-              <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+              <div className='fixed w-3/4 bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
                 <Popover
                   open={showEmojiPicker}
                   onOpenChange={setShowEmojiPicker}
@@ -1579,7 +1579,7 @@ function ChatSection({
                     e.key === 'Enter' &&
                     handleSend(contactData?.phone_no.replace(/\D/g, ''))
                   }
-                  className='w-auto flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
+                  className='w-auto  flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
                   placeholder='Start typing...'
                 />
 
@@ -3004,7 +3004,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Pipeline111111' />
+                    <SelectValue placeholder='Select Pipeline' />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.length > 0 ? (
@@ -3526,7 +3526,8 @@ const EditOpportunities = ({ }) => {
   const [loading, setLoading] = useState(false)
   const [showCreationModel, setShowCreationModel] = useState(false)
   const [notesData, setNotesData] = useState<any[]>([])
-  const [taskData, setTaskData] = useState<any[]>([])
+  // const [taskData, setTaskData] = useState<any[]>([])
+  const [taskData, setTaskData] = useState<{ [monthYear: string]: any[] }>({});
   const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false)
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
@@ -3577,7 +3578,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNotes(id, 'opportunity_id')
+      const response = await getNoteLogs(contact_id)      
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
     } catch (error) { }
@@ -3585,31 +3586,14 @@ const EditOpportunities = ({ }) => {
 
   const fetchAllTasks = async () => {
     try {
-      // if (contact_id === undefined) return
-      const response = await getTasks(id, 'opportunity_id')
-      const formattedData = transformTasks(response)
-      // const filteredTasks = formattedData[Object.keys(formattedData)[0]].filter((task: any) => {
-      //     const search = searchTasks.toLowerCase();
-      //     setTaskData(filteredTasks)
-      //     return (
-      //         task.title.toLowerCase().includes(search) ||
-      //         task.user.toLowerCase().includes(search) ||
-      //         task.date.toLowerCase().includes(search) ||
-      //         task.status.toLowerCase().includes(search)
-      //     );
-      // });
-      setTaskData(formattedData)
-    } catch (error) { }
+      if (!contact_id) return;
+      const res = await getTasksLogs(contact_id);
+      const formattedData = transformTasks(res)
+      setTaskData(formattedData);
+    } catch (error) {
+      console.error(error);
+    }
   }
-
-  // const fetchContactById = async () => {
-  //     try {
-  //         const response = await getContactById(contact_id)
-  //         setContactDataById(response)
-  //     } catch (error) {
-  //         console.error('Error fetching contact:', error);
-  //     }
-  // };
   const fetchContactById = async () => {
     try {
       const response = await getContactById(contact_id)

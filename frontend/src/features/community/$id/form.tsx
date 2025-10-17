@@ -1,6 +1,6 @@
 import { useEffect, useState,useRef } from 'react'
 import * as z from 'zod'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
@@ -682,6 +682,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
   if (loadingStatic) return <FormSkeleton />
+  // error class helper
+  const getErrorClass = <TFieldValues extends Record<string, any>>(
+    errors: FieldErrors<TFieldValues>,
+    field: keyof TFieldValues
+  ) => (errors[field] ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : "");
+
 
   return (
     <div className='bg-white px-0 py-4'>
@@ -701,7 +707,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Name'
                 {...register('communityName')}
-                className='font-funnel w-full'
+                className={`font-funnel w-full ${getErrorClass(errors, "communityName")}`}
                 // onChange={preventLeadingSpace}
               />
               {errors.communityName && (
@@ -725,7 +731,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     e.preventDefault();
                   }
                 }}
-                className='font-funnel w-full'
+                className={`font-funnel w-full ${getErrorClass(errors, "startPrice")}`}
               />
 
               {errors.startPrice && (
@@ -1185,7 +1191,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
-                className='w-full'
+                className={`font-funnel w-full ${getErrorClass(errors, "communityWebsite")}`}
+                
               />
               {errors.communityWebsite && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />

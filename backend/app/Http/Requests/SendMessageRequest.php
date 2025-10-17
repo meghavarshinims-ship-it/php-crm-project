@@ -38,8 +38,26 @@ class SendMessageRequest extends FormRequest
                 "string"
             ],
             
-            "attachments.*" => ["nullable", "file", "mimes:jpg,jpeg,png,pdf,doc,docx,mp4", "max:6000"]
+            "attachments.*" => [
+                "nullable",
+                "file",
+                "mimes:jpg,jpeg,png,pdf,doc,docx,mp4,mp3,aac,wav",
+                function ($attribute, $value, $fail) {
+                    $mime = $value->getMimeType();
+                    $size = $value->getSize();
+                    if (str_starts_with($mime, 'image/') && $size > 5 * 1024 * 1024) {
+                        $fail('Image must not exceed 5MB.');
+                    } elseif (str_starts_with($mime, 'video/') && $size > 16 * 1024 * 1024) {
+                        $fail('Video must not exceed 16MB.');
+                    } elseif (str_starts_with($mime, 'audio/') && $size > 16 * 1024 * 1024) {
+                        $fail('Audio must not exceed 16MB.');
+                    } elseif (in_array($mime, ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']) && $size > 100 * 1024 * 1024) {
+                        $fail('Document must not exceed 100MB.');
+                    }
+                }
+            ],
         ];
+
 
         // For WhatsApp, either message or template_id is required
         if ($this->type === MessageLog::TYPE_WHATSAPP) {

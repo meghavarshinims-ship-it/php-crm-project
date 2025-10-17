@@ -210,7 +210,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             />
                         </div> */}
 
-                        <div className="relative">
+                        {/* <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                             <input
                                 type="text"
@@ -223,6 +223,28 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                     }
                                 }}
                                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
+                            />
+                        </div> */}
+
+                        <div className="relative">
+                            <Search
+                                className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
+                                ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
+                            />
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                value={searchOpportunities}
+                                onChange={(e) => {
+                                const value = e.target.value;
+                                setSearchOpportunities(value);
+                                // 🔍 automatically filter as user types
+                                setSearchedValue({ opportunity_name: value });
+                                }}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
+                                ${searchOpportunities
+                                    ? "border-blue-400 text-blue-700 font-semibold"
+                                    : "border-gray-300 text-gray-900 font-normal"}`}
                             />
                         </div>
                     </div>

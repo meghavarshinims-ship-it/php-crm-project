@@ -214,7 +214,6 @@ const generateSeoUrl = (name: string) => {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
 }
-
 const InputWithLabel = ({
   label,
   name,
@@ -248,6 +247,7 @@ const InputWithLabel = ({
           }
         },
       })}
+      className={`font-funnel w-full outline-none ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
     />
     {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
@@ -285,7 +285,7 @@ const SelectWithLabel = ({
         setValue(name, val, { shouldValidate: true })
       }
     >
-      <SelectTrigger className='w-full mb-0'>
+      <SelectTrigger  className={`w-full mb-0 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
         <SelectValue placeholder={placeholder || `Select ${label}`} />
       </SelectTrigger>
       <SelectContent>
@@ -299,9 +299,6 @@ const SelectWithLabel = ({
     {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'> <AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
-
-
-
 interface FileUploadWithLabelProps {
   label: string
   error?: string

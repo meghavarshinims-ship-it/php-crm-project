@@ -33,7 +33,7 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
-    const [errors, setErrors] = useState<{ firstName?: string; lastName?: string }>({});
+    const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user } = useAuth()
     const [loading, setLoading] = useState(false)
     const [isFocusedFname, setIsFocusedFname] = useState(false);
@@ -302,16 +302,29 @@ const MyProfile = () => {
         }
 
         if (!validateEmail(email)) {
-            setEmailError("Email id is required");
+            // setEmailError(" is required");
+            toast.error("Email id is required", { duration: 3000 });
         } else {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
         const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid || !isLastNameValid) {
-            setLoading(false);
+            toast.error("First name and last name are required", { duration: 3000 });
             return;
         }
+
+        // if(!validatePassword(newPassword)){
+        //     toast.error("password neee ", { duration: 3000 });
+        // }
+
+        // if (newPassword && !currentPassword) {
+        //     toast.error("Current password is required to set a new password.", { duration: 3000 });
+        //     setLoading(false);
+        //     return;
+        // }
+
+
 
         // const phoneDigits = phone.replace(/\D/g, '');
         // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
@@ -418,10 +431,14 @@ const MyProfile = () => {
 
         } catch (err: any) {
             const message = err?.response?.data?.message;
-
-            if (message?.toLowerCase().includes("email")) {
+            toast.error(message, { duration: 3000 });
+            if (message?.toLowerCase().includes("current password")) {
                 toast.error(message, { duration: 3000 });
-                setEmailError(message);
+                setErrors((prev) => ({ ...prev, currentPassword: message }));
+            }
+            if (message?.toLowerCase().includes("password")) {
+                toast.error(message, { duration: 3000 });
+                setErrors((prev) => ({ ...prev, newPassword: message }));
             }
         }
         finally {
@@ -615,7 +632,7 @@ const MyProfile = () => {
                                 Remove <Trash2 className="h-4 w-4" />
                             </Button>
                         </div>
-                        <p className="text-xs text-[#64748B] font-funnel">We support PNGs, JPEGs and GIFs under 2MB</p>
+                        <p className="text-xs text-[#64748B] font-funnel">We support PNGs and JPEGs under 2MB</p>
                     </div>
                 </div>
 
@@ -984,7 +1001,7 @@ const MyProfile = () => {
                             </div>
 
                             {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
                                         filteredTimeZones.map((tz) => (
                                             <div
@@ -1034,6 +1051,9 @@ const MyProfile = () => {
                                     onBlur={() => setIsFocusedCurrentPassword(false)}
                                     onFocus={() => setIsFocusedCurrentPassword(true)}
                                 />
+                                {errors.currentPassword && (
+                                    <p className="text-red-500 text-xs mt-1 font-funnel">{errors.currentPassword}</p>
+                                )}
                                 <button
                                     type="button"
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center z-10"
@@ -1078,6 +1098,9 @@ const MyProfile = () => {
                                     )}
                                 </button>
                                 {/* Password strength indicator */}
+                                {errors.newPassword && (
+                                    <p className="text-red-500 text-xs mt-1 font-funnel">{errors.newPassword}</p>
+                                )}
                                 {newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
                                         <div

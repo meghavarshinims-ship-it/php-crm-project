@@ -22,7 +22,7 @@ class ContactsExportController extends Controller
 
         $fileName = 'contact-' . now()->format('d-m-y-h_i_s');
         $contacts = Contact::applyFilters($request->all())
-            ->when(($roleSlug !== "super_admin" || $roleSlug !== "administrator"), function ($query) use ($user) {
+            ->when($roleSlug == "general-user", function ($query) use ($user) {
                 $query->where("agent_id", $user->id);
             })
             ->latest()

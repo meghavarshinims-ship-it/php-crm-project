@@ -24,7 +24,7 @@ class OpportunityController extends Controller
         $roleSlug = $user?->role?->slug;
         
         $opportunities = Opportunity::applyFilters($request->all())
-            ->when(!in_array($roleSlug, ['super_admin', 'administrator']), function ($query) use ($user) {
+            ->when($roleSlug == "general-user", function ($query) use ($user) {
                 $query->where(function ($q) use ($user) {
                     // 1️⃣ Check if user is the owner
                     $q->where('owner_id', $user->id)

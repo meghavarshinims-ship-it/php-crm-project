@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
 use App\Imports\ContactImport;
 use App\Models\Tenant\Employee;
+use App\Notifications\ContactImportSuccessNotification;
 use App\Notifications\ImportFailedNotification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -91,9 +92,16 @@ class ProcessImportContactCommand extends Command
      */
     private function handleImportFailures($import, ImportJob $job, Company $masterCompany): void
     {
+        $user = Employee::find($job->user_id);
+        
         $failures = $import->failures();
 
         if ($failures->isEmpty()) {
+            Notification::route(
+                'mail',
+                $user->work_email
+            )->notify(new ContactImportSuccessNotification());
+
             return;
         }
 
@@ -125,8 +133,6 @@ class ProcessImportContactCommand extends Command
         // Save failed file path in job
         $job->failed_data_file = $filename;
         $job->save();
-
-        $user = Employee::find($job->user_id);
 
         // Send notification to company owner or related user
         Notification::route(

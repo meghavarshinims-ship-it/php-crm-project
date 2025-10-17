@@ -70,6 +70,8 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\EmployeeImportController;
+use App\Http\Controllers\Api\EmployeePasswordController;
 use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
@@ -98,6 +100,8 @@ Route::get('/test', function (Request $request) {
 Route::prefix('v1')->group(function () {
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
+
+    Route::post("employee-set-password", [EmployeePasswordController::class, 'reset']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -534,7 +538,7 @@ Route::prefix('v1')->group(function () {
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
-        Route::get('/calendar/add/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
+        Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
@@ -822,6 +826,11 @@ Route::prefix('v1')->group(function () {
         Route::get('sendgrid/integration', [MailSetupController::class, 'getMailDetails']);
         Route::post('sendgrid/integration', [MailSetupController::class, 'updateMailDetails']);
         Route::delete('sendgrid/integration', [MailSetupController::class, 'removeMailDetails']);
+
+        // Employee Import Routes
+        //----------------------------------
+        Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
+        Route::post('import-employees', [EmployeeImportController::class, 'import']);
     });
 });
 
