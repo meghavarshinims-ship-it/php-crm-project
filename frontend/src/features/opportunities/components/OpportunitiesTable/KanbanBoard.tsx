@@ -17,6 +17,8 @@ import { getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/a
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
+import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState"
+import showEmptyIconOpportunity from "@/assets/Opportunity/tableListEmptyOpportunity.svg"
 
 
 type Deal = {
@@ -429,7 +431,11 @@ export default function KanbanBoard({ type, data }: any) {
             {columns.length === 0 ? (
                 // Show this when no deals found
                 <div className="flex items-center justify-center h-40">
-                    <p className="text-gray-500">No Deals Found</p>
+                    {/* <p className="text-gray-500">No Deals Found</p> */}
+                    <EmptyCardState
+                        imageSrc={showEmptyIconOpportunity}
+                        title="No Deals Found"
+                    />
                 </div>
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">

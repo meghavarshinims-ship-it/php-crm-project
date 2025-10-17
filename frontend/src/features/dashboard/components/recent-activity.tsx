@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { getRecentActivity } from "@/api/Dashboard";
 import { toast } from '@/lib/toast-utils'
+import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
+import showEmptyIconActivities from "@/assets/dashboard_emptyactivitites.svg"
 
 type ActivityItem = {
   id:number
@@ -44,7 +46,12 @@ export function RecentActivity() {
     <div className='space-y-8'>
 
  {activities?.length === 0 ? (
-        <p>No activities found.</p>
+        // <p>No activities found.</p>
+
+        <EmptyCardState
+            imageSrc={showEmptyIconActivities}
+            title="No activities found"
+        />
       ) : (
 <>
 {activities.map((activity) => {  
