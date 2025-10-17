@@ -52,7 +52,7 @@ const ExportQmiDialog = ({
       window.open(url, '_blank')
 
       // Also create download link
-      const link = document.createElement('a')
+      /* const link = document.createElement('a')
       link.href = url
       link.setAttribute(
         'download',
@@ -65,7 +65,7 @@ const ExportQmiDialog = ({
       // Clean up
       setTimeout(() => {
         URL.revokeObjectURL(url)
-      }, 1000)
+      }, 1000) */
 
       toast.success(`PDF downloaded successfully.`, {
         duration: 3000,

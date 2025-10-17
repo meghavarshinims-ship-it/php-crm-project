@@ -103,7 +103,9 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   const importContacts = async () => {
     if (!file) return
-    if (file.size > 1024 * 1024) return toast.error("File size should be less than 1MB", { duration: 3000 })
+    if (file.size > 25 * 1024 * 1024) {
+      return toast.error("File size should be less than 25 MB", { duration: 3000 });
+    }
     setLoading(true)
 
     const formData = new FormData()

@@ -24,6 +24,7 @@ interface MultiSelectProps {
   required?: boolean
   error?:string
   placeholder?:string
+  width?: string;
 }
 
 const MultiSelect = ({
@@ -33,7 +34,8 @@ const MultiSelect = ({
   onChange,
   required = false,
   error,
-  placeholder
+  placeholder,
+  width = "w-fit",
 }: MultiSelectProps) => {
   const toggleOption = (id: string) => {
     const next = value.includes(id)
@@ -61,7 +63,7 @@ const MultiSelect = ({
             variant='outline'
             role='combobox'
             className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
-              !label ? 'rounded-[5px] border-[1.5px] border-gray-300 max-w-[180px] min-h-[40px] overflow-auto' : ''
+              !label ? `rounded-[5px] border-[1.5px] border-gray-300 ${width} min-h-[40px] overflow-auto` : ''
             }`}
           >
             {value.length > 0 ? (
