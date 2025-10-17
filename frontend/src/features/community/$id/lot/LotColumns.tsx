@@ -22,6 +22,7 @@ import {
 import { toast } from '@/lib/toast-utils'
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
 
 interface LotRecord {
   id: number;
@@ -125,6 +126,15 @@ export const getLotColumns = ({
       })
 
 
+      const { user, company } = useAuth();
+      const requiredPermissionEdit ='home_builders.community.edit';
+      const requiredPermissionDelete ='home_builders.community.delete';
+      const isHomeBuilder = company?.crm_type == "homeBuilder";
+  
+      const isPermissionEdit =  user?.permissions?.includes(requiredPermissionEdit);
+      const isPermissionDelete =  user?.permissions?.includes(requiredPermissionDelete);
+
+
   return [
     {
       accessorKey: 'lotNo',
@@ -187,12 +197,13 @@ export const getLotColumns = ({
       id: 'actions',
       header: () => <div className="font-semibold">Actions</div>,
       cell: ({row}) => (
-        <TooltipProvider>
+       
+       <TooltipProvider>
             <div className="flex items-center gap-2">
               {/* Edit Button */}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                 { isHomeBuilder && isPermissionEdit && ( <button
                     className=""
                     onClick={() =>
                       navigate({
@@ -201,7 +212,7 @@ export const getLotColumns = ({
                     }
                   >
                     <img src={EditIcon} alt="edit" className="h-5 w-5" />
-                  </button>
+                  </button> )}
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>Edit</p>
@@ -209,7 +220,7 @@ export const getLotColumns = ({
               </Tooltip>
 
   
-
+              { isHomeBuilder && isPermissionDelete && (
                <DeleteDialog
                 id={row.original.id}
                 setAddOption={setAddOption}
@@ -219,6 +230,7 @@ export const getLotColumns = ({
                       <Trash2 className="h-5 w-5 text-red-500" />
                     </button>
                     </DeleteDialog>
+              )}
         
             </div>
           </TooltipProvider> 
