@@ -45,19 +45,16 @@ export default function ViewTemplate(type: any) {
     messages_delivered: 0,
     spam_complaints: 0,
   })
-  // console.log("analytics==========>",analytics);
 
   const [templateStatus, setTemplateStatus] = useState()
   const [chartData, setChartData] = useState<any[]>([])
   const [name, setName] = useState<any[]>([])
   const [tempname, setTempName] = useState<any[]>([])
-//   console.log("tempname=========>",tempname);
-  
-
-  // console.log("name=======>",name);
-
+  const [tempImage, setTempImage] = useState<string | undefined>()
+  const [buttonText, setButtonText] = useState<any[]>([])
+  const [buttonLink, setButtonLink] = useState("")
   const [originalData, setOriginalData] = useState<any[]>([])
-  // console.log("ogdataaaaa===========<<<<<",originalData);
+
 
   const [date, setDate] = React.useState<DateRange | undefined>({
     from: new Date(2025, 0, 1),
@@ -79,9 +76,8 @@ export default function ViewTemplate(type: any) {
     end_date: formatDate(range.to),
   }
   useEffect(() => {
-    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date).then(
+    getBusinessAnalticsSummary(formatted.start_date, formatted.end_date, templateViewId).then(
       (data: any) => {
-        // console.log('dataaa===========>', data)
 
         if (data.total_analytics.messages_sent) {
           // setDate(formatted.start_date, formatted.end_date)
@@ -100,7 +96,6 @@ export default function ViewTemplate(type: any) {
   useEffect(() => {
     if (templateViewId) {
       getViewTemplateById(templateViewId).then((emp) => {
-        console.log('empppppppppppp=============>', emp)
 
         setAnalytics({
           messages_sent: emp.analytics.messages_sent ?? 0,
@@ -136,8 +131,20 @@ export default function ViewTemplate(type: any) {
           setName(emp.template.name)
         }
 
+        if (emp.template?.components[0]?.example?.header_handle) {
+            setTempImage(emp.template?.components[0]?.example?.header_handle)
+        }
+
         if(emp.template.preview_text){
             setTempName(emp.template.preview_text)
+        }
+
+        if (emp.template?.components[2]?.buttons[0].text){
+         setButtonText(emp.template?.components[2]?.buttons[0].text) 
+        }
+
+        if (emp.template?.components[2]?.buttons[0].phone_number){
+          setButtonLink(emp.template?.components[2]?.buttons[0].phone_number)
         }
       })
     }
@@ -349,14 +356,60 @@ export default function ViewTemplate(type: any) {
           <CardContent className='flex flex-1 items-start p-5'>
             <div className='w-full'>
               {/* Message Bubble */}
-              <div className='relative rounded-2xl bg-blue-400 px-5 py-3 text-white shadow-md'>
+              {/* <div className='relative rounded-2xl bg-blue-400 px-5 py-3 text-white shadow-md'>
+                <img src={tempImage} alt=""
+                className='h-36 w-full object-cover' />
                 <p className='font-medium'>{name}</p>
                 <p className='mt-1 text-sm opacity-90'>
                   {tempname}
                 </p>
                 {/* Tail for bubble */}
+                {/* <a
+                    href={buttonLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block w-full text-center bg-white mt-2 text-blue-500 text-sm px-3 py-2 rounded-md font-medium hover:bg-blue-100"
+                >
+                    {buttonText}
+                </a>
                 <div className='absolute -bottom-2 left-4 h-0 w-0 border-t-[10px] border-r-[10px] border-t-blue-400 border-r-transparent'></div>
+              </div> */}
+              <div className="relative rounded-2xl bg-blue-400 px-5 py-3 text-white shadow-md">
+                {/* 🖼️ Image (only if tempImage exists) */}
+                {tempImage && (
+                  <img
+                    src={tempImage}
+                    alt="Template"
+                    className="h-36 w-full rounded-md object-cover"
+                  />
+                )}
+
+                {/* 🧾 Name (only if name exists) */}
+                {name && <p className="mt-2 font-medium">{name}</p>}
+
+                {/* 💬 Text (only if tempname exists) */}
+                {tempname && (
+                  <p className="mt-1 text-sm opacity-90">
+                    {tempname}
+                  </p>
+                )}
+
+                {/* 🔘 Button (only if buttonText or buttonLink exists) */}
+                {buttonText && buttonLink && (
+                  <a
+                    href={buttonLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block w-full text-center bg-white mt-3 text-blue-500 text-sm px-3 py-2 rounded-md font-medium hover:bg-blue-100"
+                  >
+                    {buttonText}
+                  </a>
+                )}
+
+                {/* 💬 Tail for bubble */}
+                <div className="absolute -bottom-2 left-4 h-0 w-0 border-t-[10px] border-r-[10px] border-t-blue-400 border-r-transparent"></div>
               </div>
+
             </div>
           </CardContent>
         </Card>

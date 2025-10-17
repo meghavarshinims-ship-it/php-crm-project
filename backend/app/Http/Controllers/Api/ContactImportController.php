@@ -3,15 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Imports\ContactImport;
 use App\Models\ImportJob;
 use App\Models\Tenant\Company;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
-use App\Notifications\ImportFailedNotification;
 
 class ContactImportController extends Controller
 {

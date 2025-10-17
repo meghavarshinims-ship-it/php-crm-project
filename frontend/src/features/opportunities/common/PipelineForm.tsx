@@ -268,6 +268,8 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                     <Input
                         placeholder="Enter Pipeline Name"
                         value={pipelineName}
+                        maxLength={150}
+                        className="break-words"
                         onChange={(e) => {
                             setPipelineName(e.target.value);
                             setNameError(null);

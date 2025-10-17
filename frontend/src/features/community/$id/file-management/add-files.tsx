@@ -216,6 +216,9 @@ export function AddFileForm({
                 handleChange('title', trimmed)
               }
             }}
+          className={`font-funnel w-full outline-none ${
+              errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+            }`}
           />
           {renderError('title')}
         </div>
@@ -228,7 +231,10 @@ export function AddFileForm({
             value={formData.category}
             onValueChange={(value) => handleChange('category', value)}
           >
-            <SelectTrigger id='category' className='w-full'>
+            <SelectTrigger id='category'
+              className={`w-full ${
+                  errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                }`}>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>
             <SelectContent>
