@@ -7,6 +7,14 @@ import { Button } from '@/components/ui/button'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import MultiSelect from '@/components/multi-select'
 import { Filters } from '../HomeDesignsTable'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { useAuth } from '@/context/AuthContext';
+
 type Props = {
   currentFilters: Filters
   onFiltersChange: (filters: Filters) => void
@@ -16,6 +24,12 @@ type Props = {
 const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExportClick }) => {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+
+    const { user, company } = useAuth();
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermission =  user?.permissions?.includes('home_builders.home_designs.add');
+  
+  
 
   const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
  // const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
@@ -70,7 +84,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
 
 
   const bedOptions = [
-    { id: 'l3', name: '< 3 Beds' },
+    { id: 'l3', name: '<3 Beds' },
     { id: '3', name: '3 Beds' },
     { id: '3.5', name: '3.5 Beds' },
     { id: '4', name: '4 Beds' },
@@ -79,7 +93,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
   ]
 
     const bathOptions = [
-    { id: 'l3', name: '< 3 Baths' },
+    { id: 'l3', name: '<3 Baths' },
     { id: '3', name: '3 Baths' },
     { id: '3.5', name: '3.5 Baths' },
     { id: '4', name: '4 Baths' },
@@ -89,7 +103,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
 
 
   const squareFeetOptions = [
-    { id: 'l3', name: ' < 3000' },
+    { id: 'l3', name: ' <3000' },
     { id: '3000-3500', name: '3000-3500' },
     { id: '3500-4000', name: '3500-4000' },
     { id: '4000-4500', name: '4000-4500' },
@@ -138,6 +152,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             value={currentFilters.beds}
             onChange={v => onFiltersChange({ ...currentFilters, beds: v })}
             placeholder="Beds"
+            width="w-[140px]"
           />
 
           <MultiSelect
@@ -146,6 +161,7 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             value={currentFilters.baths}
             onChange={v => onFiltersChange({ ...currentFilters, baths: v})}
             placeholder="Baths"
+            width="w-[140px]"
           />
 
           <MultiSelect
@@ -153,7 +169,8 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
             options={squareFeetOptions}
             value={currentFilters.squareFeet}
             onChange={v => onFiltersChange({ ...currentFilters, squareFeet: v})}
-            placeholder="Square Feet"
+            placeholder="Sq Ft"
+            width="w-[145px]"
           />
 
           <SingleSelectDropdown
@@ -175,21 +192,40 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
       </div>
 
       <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
-        <Button
-          className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
-          onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
-        >
-          <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-        </Button>
 
-        <Button
-          onClick={() => onExportClick?.()}
-          className="hover:bg-gray-300 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
-          title="Export home designs"
-        >
-          <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
-        </Button>
-      </div>
+       { isHomeBuilder && isPermission && ( <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
+                  onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
+                >
+                  <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" align="center">
+                <p>Add Home Design</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>)}
+
+          {/* Export Button with Tooltip */}
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={() => onExportClick?.()}
+                  className="hover:bg-gray-200 hover:shadow bg-white border-[1.5px] border-gray-300 px-2 rounded-lg"
+                >
+                  <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" align="center">
+                <p>Export Home Designs</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
     </div>
   )
 }

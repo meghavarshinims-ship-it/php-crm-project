@@ -10,6 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { searchEmployees } from "@/api/Employee";
+import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
+import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 
 type EmployeeApiResponse = {
     id: number;
@@ -218,7 +220,11 @@ const EmployeeListView = () => {
                         </Card>
                     ) : employeeData.length === 0 ? (
                         <Card>
-                            <p className="text-center text-gray-500 py-6">No data found</p>
+                            {/* <p className="text-center text-gray-500 py-6">No data found</p> */}
+                            <EmptyCardState
+                                imageSrc={showEmptyIconEmployees}
+                                title="No data found"
+                            />
                         </Card>
                     ) : searchLoading ? (
                         // Show only table content skeleton during search

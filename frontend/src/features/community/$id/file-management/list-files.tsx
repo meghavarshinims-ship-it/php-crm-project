@@ -10,6 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from '@/context/AuthContext';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 type CommunityListFilesProps = {
   onEdit?: (row: any) => void
@@ -19,10 +20,22 @@ type CommunityListFilesProps = {
   formID: string
 }
 
+const permissionMap: Record<string, string> = {
+  homes: "community",
+  home_design: "home_designs",
+};
+
+
 export default function CommunityListFiles(props: CommunityListFilesProps) {
 const [page, setPage] = useState(1);
 const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,props?.type,props?.formID);
 
+ const { user, company } = useAuth();
+  const typePermission = permissionMap[props.type] ?? props.type;
+  const isHomeBuilder = company?.crm_type === "homeBuilder";
+  const hasAddPermission = user?.permissions?.includes(
+    `home_builders.${typePermission}.delete`
+  );
 
 
   return (
@@ -120,7 +133,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                             </Tooltip>
 
                             {/* Delete Button */}
-                            <Tooltip>
+                            {isHomeBuilder && hasAddPermission && (<Tooltip>
                               <TooltipTrigger asChild>
                                 <button
                                   className=""
@@ -132,7 +145,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                               <TooltipContent>
                                 <p>Delete</p>
                               </TooltipContent>
-                            </Tooltip>
+                            </Tooltip> )}
                           </div>
                         </TooltipProvider>
 

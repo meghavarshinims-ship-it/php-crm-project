@@ -45,6 +45,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SourceSelect } from './SourceSelect'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 
 type Pipeline = {
   id: number
@@ -1163,7 +1165,12 @@ export function AddOpportunityDialog({
                     >
                       {employees.length === 0 ? (
                         <div className='p-2 text-center text-sm text-gray-500'>
-                          No employees found
+                          {/* No employees found */}
+
+                          <EmptyCardState
+                              imageSrc={showEmptyIconEmployees}
+                              title="No employees found "
+                          />
                         </div>
                       ) : (
                         <div className='flex flex-col gap-2'>

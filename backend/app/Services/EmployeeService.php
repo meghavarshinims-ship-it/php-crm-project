@@ -20,8 +20,8 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-
-         $user = auth()->user();
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $user = auth()->user();
 
         $query = Employee::with(["calendar","language",'role','country','city','state']);
 
@@ -55,8 +55,10 @@ class EmployeeService
             $query->where('is_active', $request->get('is_active'));
         }
 
-        return $query->orderBy('id', 'desc')
-            ->paginate($request->get('per_page', Pagination::PER_PAGE));
+        if($limit == 'all'){
+            return $query->orderBy('id', 'desc')->get();
+        }
+        return $query->orderBy('id', 'desc')->paginate($limit);
     }
 
     public function listSalesAgents(Request $request)
