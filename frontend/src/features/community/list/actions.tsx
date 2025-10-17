@@ -78,9 +78,9 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
-            <DialogTitle>Are you absolutely sure?</DialogTitle>
+            <DialogTitle>Are you sure ?</DialogTitle>
             <DialogDescription>
-              This action cannot be undone. It permanently deletes this community.
+              You want to delete this community. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
