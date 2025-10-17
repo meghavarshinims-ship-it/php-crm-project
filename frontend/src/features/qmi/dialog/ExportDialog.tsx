@@ -47,6 +47,11 @@ const ExportQmiDialog = ({
 
       const blob = new Blob([response.data], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)
+
+      // Open in new tab
+      window.open(url, '_blank')
+
+      // Also create download link
       const link = document.createElement('a')
       link.href = url
       link.setAttribute(
@@ -56,7 +61,11 @@ const ExportQmiDialog = ({
       document.body.appendChild(link)
       link.click()
       document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+
+      // Clean up
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 1000)
 
       toast.success(`PDF downloaded successfully.`, {
         duration: 3000,

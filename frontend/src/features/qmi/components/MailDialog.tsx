@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -126,6 +127,7 @@ export function MailDialog({
 }: MailDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const [isSending, setIsSending] = useState(false)
+  const dialogCloseRef = useRef<HTMLButtonElement>(null)
 
   // Use controlled open state if provided, otherwise use internal state
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
@@ -174,12 +176,18 @@ export function MailDialog({
         toast.success(response.message || 'Email sent successfully!', {
           duration: 3000,
         })
+
+        // Close dialog after successful submission by triggering the close button
+        if (dialogCloseRef.current) {
+          dialogCloseRef.current.click()
+        } else {
+          // Fallback: close dialog directly
+          setIsOpen(false)
+        }
+        resetForm()
       } else {
         throw new Error(response.message || 'Failed to send email')
       }
-
-      reset()
-      setIsOpen(false)
     } catch (error: any) {
       toast.dismiss(loadingToast)
       console.error('Error in email process:', error)
@@ -285,6 +293,11 @@ export function MailDialog({
       </DialogTrigger>
 
       <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px]'>
+        {/* Hidden close button ref for programmatic closing */}
+        <DialogClose asChild>
+          <button ref={dialogCloseRef} className='hidden' />
+        </DialogClose>
+
         {/* Header */}
         <DialogHeader className='p-4 pb-0'>
           <DialogTitle>{getDialogTitle()}</DialogTitle>

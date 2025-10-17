@@ -1,7 +1,9 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { format } from 'date-fns'
-import { useSearch } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 import { useGetAvailability } from '../hooks/useGetAvailability'
+import { useGetTimezone } from '../hooks/useGetLocation'
+import { useListCalendars } from '../hooks/useListCalendars'
 
 type AppointmentProviderProps = {
   children: React.ReactNode
@@ -51,14 +53,33 @@ type AppointmentProviderValue = {
   setFormData: React.Dispatch<React.SetStateAction<AppointmentFormData>>
   calendarAvailability: CalendarResponse | null
   isLoading: boolean
+  userTimezone: { timezone: { name: string } } | undefined
+  calendarId: string | undefined
 }
 
 const AppointmentContext = createContext<AppointmentProviderValue | null>(null)
 
 export const AppointmentProvider = ({ children }: AppointmentProviderProps) => {
-  const { calendar_id } = useSearch({
+  const { calendarName } = useParams({
     from: '/$identifier/widget/booking/$calendarName/',
   })
+
+  const [calendarId, setCalendarId] = useState<string>()
+
+  const { data: calendarResponse } = useListCalendars({
+    page: 1,
+    limit: 1,
+    q: calendarName?.replace(/-/g, ' '),
+  })
+
+  useEffect(() => {
+    if (!calendarResponse?.data?.length) return
+    // @ts-ignore
+    setCalendarId(calendarResponse.data[0].id)
+  }, [calendarResponse])
+
+  const { data: userTimezone } = useGetTimezone()
+
   const [formData, setFormData] = useState<AppointmentFormData>({
     first_name: '',
     last_name: '',
@@ -71,13 +92,21 @@ export const AppointmentProvider = ({ children }: AppointmentProviderProps) => {
   })
 
   const { data: calendarAvailability, isLoading } = useGetAvailability(
-    calendar_id as string,
-    format(formData.start_time, 'yyyy-MM-dd')
+    calendarId as string,
+    format(formData.start_time, 'yyyy-MM-dd'),
+    userTimezone?.timezone?.name
   )
 
   return (
     <AppointmentContext.Provider
-      value={{ formData, setFormData, calendarAvailability, isLoading }}
+      value={{
+        formData,
+        setFormData,
+        calendarAvailability,
+        userTimezone,
+        isLoading,
+        calendarId,
+      }}
     >
       {children}
     </AppointmentContext.Provider>

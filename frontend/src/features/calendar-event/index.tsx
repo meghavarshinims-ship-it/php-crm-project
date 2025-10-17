@@ -37,12 +37,10 @@ export default function CalendarView() {
     const userData = localStorage.getItem('user_data')
     if (userData) {
       const user = JSON.parse(userData)
-      return user?.role?.slug === 'super_admin'
+      return ['super_admin', 'administrator'].includes(user?.role?.slug)
     }
     return false
   }
-
-  console.log(currentDayEvents, '@currentDayEvents')
 
   return (
     <>

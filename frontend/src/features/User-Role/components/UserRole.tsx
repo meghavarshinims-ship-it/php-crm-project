@@ -60,6 +60,7 @@ import {
 } from '@/components/icons/custom-icons'
 import { getPermissionsList } from '@/api/permissionsList'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { useAuth } from '@/context/AuthContext'
 
 interface Role {
   id: number
@@ -216,6 +217,8 @@ export default function UserRole() {
   const setModulePermissions = usePermissionStore((state) => state.setPermissions);
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
+
+  const { updateUserPermissions } = useAuth()
 
   const fetchRolesData = async () => {
     try {
@@ -378,6 +381,8 @@ export default function UserRole() {
 
      const resp = await getPermissionsList()
     setModulePermissions(resp)
+
+    updateUserPermissions(resp)
  
       await fetchRolesData()
       toast.success(update_id ? 'Role updated' : 'Role added', {duration: 3000})
