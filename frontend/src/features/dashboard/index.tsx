@@ -60,7 +60,10 @@ import { getMatrix, getRevenueTask, getLeadReports, getSalesPipeline } from '@/a
 import { getWhatsAppStatus } from '@/api/whatsapp';
 import { getTwilioDetails } from '@/api/twilio';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
+import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
+import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
+
 
 interface CalendarFormValues {
   type: string;
@@ -1018,7 +1021,13 @@ export default function Dashboard() {
                   </ResponsiveContainer>
                 </div>
 
-                     : <p>No Sales Pipleline found.</p> }
+                     : 
+                    //  <p>No Sales Pipleline found.</p>
+                      <EmptyCardState
+                          imageSrc={showEmptyIconPipeline}
+                          title="No Sales Pipleline found"
+                      />
+                     }
 
               </CardContent>
             </Card>
