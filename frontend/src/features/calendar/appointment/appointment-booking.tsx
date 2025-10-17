@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { format, parse, set } from 'date-fns'
-import { useParams, useRouter, useSearch } from '@tanstack/react-router'
+import { useParams, useRouter } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import { useUpdateAppointment } from '../hooks/useUpdateAppointment'
 import { useAppointments } from './appointment-provider'
@@ -22,17 +22,14 @@ export type BookingData = {
 
 export function AppointmentBooking() {
   const router = useRouter()
-  const { identifier } = useParams({
+  const { identifier, calendarName } = useParams({
     from: '/$identifier/widget/booking/$calendarName/',
   })
   const [currentStep, setCurrentStep] = useState<'appointment' | 'contact'>(
     'appointment'
   )
-  const { calendar_id } = useSearch({
-    from: '/$identifier/widget/booking/$calendarName/',
-  })
 
-  const { formData, calendarAvailability } = useAppointments()
+  const { formData, calendarAvailability, calendarId } = useAppointments()
   const { mutateAsync: updateAppointment, isPending } = useUpdateAppointment()
   const [bookingData, setBookingData] = useState<BookingData>({
     selectedDate: null,
@@ -92,7 +89,7 @@ export function AppointmentBooking() {
       last_name: bookingData.lastName,
       email: bookingData.email,
       phone: bookingData.phone,
-      calendar_id: calendar_id as number,
+      calendar_id: parseInt(calendarId as string, 10),
       start_time: combineDateAndTime(
         formData.start_time,
         formData.selected_time as string
@@ -101,13 +98,19 @@ export function AppointmentBooking() {
       additional_info: bookingData.additionalInfo,
       appointment_source: 'Calendar',
     })
-      .then(() => {
+      .then((result) => {
         toast.success('Appointment scheduled successfully!', { duration: 3000 })
+
+        console.log(result, 'RESULT')
         router.navigate({
-          to: '/$identifier/calendar',
+          to: '/$identifier/widget/booking/$calendarName/success',
           params: {
             identifier: identifier,
+            calendarName,
           },
+          search: () => ({
+            appointment_id: result?.data?.id,
+          }),
         })
       })
       .catch(() => {

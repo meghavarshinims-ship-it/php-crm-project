@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 
 import { getTasks } from '@/api/Dashboard';
+import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
+import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
 
 type TaskItem = {
   title: string;
@@ -44,7 +46,11 @@ export function OpenTasks() {
     <div className="space-y-6">
 
       {tasks?.length === 0 ? (
-        <p>No Tasks found.</p>
+        // <p>No Tasks found.</p>
+        <EmptyCardState
+            imageSrc={showEmptyIconTask}
+            title="No Tasks found"
+        />
       ) : (
 
         <>

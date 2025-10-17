@@ -22,7 +22,7 @@ import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
 import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
-import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
+//import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
 import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import uploadIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
 import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
@@ -107,6 +107,14 @@ import AddAppointment from './addAppointment'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { MultiSelectField } from '@/features/contacts/form/Multiselect'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+
+import EmptyNoCall from "@/assets/Contact/4nocall.svg"
+import EmptyNoText from "@/assets/Contact/6notext.svg"
+import EmptyNoEmail from "@/assets/Contact/1email.png"
+import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
+import EmptyNoTask from "@/assets/Contact/3notask.svg"
+//import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 type Pipeline = {
   id: number
@@ -1496,7 +1504,13 @@ function ChatSection({
 
         <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3'>
           {messages.length === 0 ? (
-            <img src={EmptyMsgState} alt='' className='mx-auto' />
+            // <img src={EmptyMsgState} alt='' className='mx-auto' />
+            <EmptyCardState
+                imageSrc={EmptyNoText}
+                title="No messages yet."
+                description="Start a new chat to stay connected."
+                secondaryButton={{ label: "Refresh", onClick: () => {} }}
+            />
           ) : (
             <MessagesList
               messages={messages}
@@ -1728,6 +1742,7 @@ type EmailHistoryProps = {
   refreshData: any
   searchEmailLogs: any
   toEmail: any
+   setShowCreationModel: any
 }
 
 function formatEmail(email: any) {
@@ -2046,6 +2061,7 @@ function EmailHistory({
   refreshData,
   searchEmailLogs,
   toEmail,
+  setShowCreationModel,
 }: EmailHistoryProps) {
   const isEmpty =
     Object.keys(groupedEmails).length === 0 ||
@@ -2062,7 +2078,14 @@ function EmailHistory({
           />
         )}
         <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
-          No email history available.
+          {/* No email history available. */}
+          {!showCreationModel && <EmptyCardState
+              imageSrc={EmptyNoEmail}
+              title="Inbox is clear"
+              description="No new mail right now—check back later."
+              primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+              secondaryButton={{ label: "Refresh", onClick: () => {} }}
+          />}
         </div>
       </div>
     )
@@ -2079,7 +2102,14 @@ function EmailHistory({
       )}
       {Object.keys(groupedEmails).length === 0 ? (
         <div className='py-6 text-center text-sm text-gray-500'>
-          No emails found
+          {/* No emails found */}
+          {!showCreationModel && <EmptyCardState
+                imageSrc={EmptyNoEmail}
+                title="Inbox is clear"
+                description="No new mail right now—check back later."
+                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                secondaryButton={{ label: "Refresh", onClick: () => {} }}
+            />}
         </div>
       ) : (
         Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
@@ -3887,7 +3917,14 @@ const EditOpportunities = ({ }) => {
                 <div className='space-y-6'>
                   {Object.keys(taskData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No tasks available
+                      {/* No tasks available */}
+                      {!showCreationModel && <EmptyCardState
+                          imageSrc={EmptyNoTask}
+                          title="You’re all caught up. No tasks waiting for action."
+                          description="Stay on top add your next task to keep the flow going."
+                          primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
+                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                      />}
                     </div>
                   ) : (
                     Object.entries(taskData).map(([monthYear, tasks]) => {
@@ -3990,7 +4027,14 @@ const EditOpportunities = ({ }) => {
                 <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
                   {Object.keys(notesData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No notes available
+                      {/* No notes available */}
+                      {!showCreationModel && <EmptyCardState
+                          imageSrc={EmptyNoNote}
+                          title="No notes yet"
+                          description="Add a note to capture your thoughts or updates."
+                          primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
+                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                      />}
                     </div>
                   ) : (
                     Object.entries(notesData).map(([month, notes]) => {
@@ -4141,7 +4185,13 @@ const EditOpportunities = ({ }) => {
                 <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
                   {Object.keys(callLogsData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No call history found
+                      {/* No call history found */}
+                      {!showCreationModel &&<EmptyCardState
+                          imageSrc={EmptyNoCall}
+                          title="No calls found."
+                          description="Log or schedule a call to track your interactions."
+                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                      />}
                     </div>
                   ) : (
                     Object.entries(callLogsData).map(([month, logs]: any) => {
@@ -4314,6 +4364,7 @@ const EditOpportunities = ({ }) => {
                     refreshData={refreshData}
                     searchEmailLogs={searchEmailLogs}
                     toEmail={emails}
+                     setShowCreationModel={setShowCreationModel}
                   />
                   <ConfirmDeleteMailLog
                     open={openConfirmDelete}

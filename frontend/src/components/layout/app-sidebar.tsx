@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+//import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import fallbackLogo from '@/assets/Logo_ACRM.png'
 import { getBusinessLogo } from '@/api/businessProfile'
@@ -16,20 +17,37 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
 }
 
+export const useGetLogo = () => {
+  const { identifier } = useParams({ strict: false })
+
+  return useQuery({
+    queryKey: ['businessLogo', identifier], // ✅ cache per business
+    queryFn: async () => {
+      const res = await getBusinessLogo()
+      return res?.logo || fallbackLogo
+    },
+    staleTime: 60 * 1000, // ✅ 1 minute: prevents re-fetch
+    gcTime: 5 * 60 * 1000, // optional: keep cache 5 mins
+    refetchOnWindowFocus: false, // ✅ no auto refresh
+    refetchOnMount: false, // ✅ skip re-fetch if cache exists
+  })
+}
+
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier } = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
-  const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
+  const { data: businessLogo } = useGetLogo()
+  // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
-  useEffect(() => {
-    getBusinessLogo().then((res) => {
-      if (res?.logo) {
-        setBusinessLogo(res.logo)
-      } else {
-        setBusinessLogo(fallbackLogo)
-      }
-    })
-  })
+  // useEffect(() => {
+  //   getBusinessLogo().then((res) => {
+  //     if (res?.logo) {
+  //       setBusinessLogo(res.logo)
+  //     } else {
+  //       setBusinessLogo(fallbackLogo)
+  //     }
+  //   })
+  // })
   // useEffect(() => {
   //   let ignore = false
   //   const cachedLogo = localStorage.getItem(identifier + '_' + 'businessLogo')

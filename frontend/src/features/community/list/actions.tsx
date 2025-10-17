@@ -8,6 +8,7 @@ import { toast } from '@/lib/toast-utils'
 import { Button } from "@/components/ui/button";
 import { Trash2,EllipsisVertical,Loader2 } from 'lucide-react';
 import EditIcon from '@/assets/Employee/EditIcon.svg';
+import { useAuth } from '@/context/AuthContext';
 
 interface ActionsCellProps {
   row: any;
@@ -21,6 +22,13 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+
+
+  const { user, company } = useAuth();
+  const isHomeBuilder = company?.crm_type == "homeBuilder";
+  const isPermissionEdit =  user?.permissions?.includes('home_builders.community.edit');
+  const isPermissionDelete =  user?.permissions?.includes('home_builders.community.delete');
+
 
   const onEdit = () => {
     setPopoverOpen(false);
@@ -48,7 +56,7 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
   }, [dialogOpen]);
 
   return (
-    <div className='relative flex w-full items-center'>
+     isHomeBuilder && (isPermissionEdit || isPermissionDelete) ?  ( <div className='relative flex w-full items-center'>
       <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button size='icon' variant='ghost' aria-label='Open action menu'>
@@ -57,20 +65,20 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
         </PopoverTrigger>
         <PopoverContent className='absolute right-0 w-[155px] p-0' align='end'>
           <div className='flex w-full flex-col gap-2'>
-            <button
+           { isHomeBuilder && isPermissionEdit && ( <button
               className='flex h-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
               onClick={onEdit}
             >
               <img src={EditIcon} alt='editIcon' />
               Edit
-            </button>
-            <button
+            </button> )}
+            { isHomeBuilder && isPermissionDelete && ( <button
               className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
               onClick={() => setDialogOpen(true)}
             >
               <Trash2 className='h-5 w-5' />
               Delete
-            </button>
+            </button> ) }
           </div>
         </PopoverContent>
       </Popover>
@@ -78,9 +86,9 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className='sm:max-w-[425px]'>
           <DialogHeader>
-            <DialogTitle>Are you absolutely sure?</DialogTitle>
+            <DialogTitle>Are you sure ?</DialogTitle>
             <DialogDescription>
-              This action cannot be undone. It permanently deletes this community.
+              You want to delete this community. This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -102,6 +110,6 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </div> ) :"-" 
   );
 }

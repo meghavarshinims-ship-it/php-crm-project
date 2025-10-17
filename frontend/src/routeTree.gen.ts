@@ -95,6 +95,7 @@ import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from '.
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
 import { Route as IdentifierAuthenticatedContactsEditIdImport } from './routes/$identifier/_authenticated/contacts/edit/$id'
+import { Route as IdentifierWidgetBookingCalendarNameSuccessIndexImport } from './routes/$identifier/widget/booking/$calendarName/success/index'
 
 // Create Virtual Routes
 
@@ -656,6 +657,13 @@ const IdentifierAuthenticatedContactsEditIdRoute =
     id: '/contacts/edit/$id',
     path: '/contacts/edit/$id',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierWidgetBookingCalendarNameSuccessIndexRoute =
+  IdentifierWidgetBookingCalendarNameSuccessIndexImport.update({
+    id: '/widget/booking/$calendarName/success/',
+    path: '/widget/booking/$calendarName/success/',
+    getParentRoute: () => IdentifierRoute,
   } as any)
 
 // Populate the FileRoutesByPath interface
@@ -1243,6 +1251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierWidgetBookingCalendarNameIndexImport
       parentRoute: typeof IdentifierImport
     }
+    '/$identifier/widget/booking/$calendarName/success/': {
+      id: '/$identifier/widget/booking/$calendarName/success/'
+      path: '/widget/booking/$calendarName/success'
+      fullPath: '/$identifier/widget/booking/$calendarName/success'
+      preLoaderRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexImport
+      parentRoute: typeof IdentifierImport
+    }
   }
 }
 
@@ -1496,6 +1511,7 @@ interface IdentifierRouteChildren {
   Identifiererrors500Route: typeof Identifiererrors500Route
   Identifiererrors503Route: typeof Identifiererrors503Route
   IdentifierWidgetBookingCalendarNameIndexRoute: typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  IdentifierWidgetBookingCalendarNameSuccessIndexRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 const IdentifierRouteChildren: IdentifierRouteChildren = {
@@ -1514,6 +1530,8 @@ const IdentifierRouteChildren: IdentifierRouteChildren = {
   Identifiererrors503Route: Identifiererrors503Route,
   IdentifierWidgetBookingCalendarNameIndexRoute:
     IdentifierWidgetBookingCalendarNameIndexRoute,
+  IdentifierWidgetBookingCalendarNameSuccessIndexRoute:
+    IdentifierWidgetBookingCalendarNameSuccessIndexRoute,
 }
 
 const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
@@ -1602,6 +1620,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -1683,6 +1702,7 @@ export interface FileRoutesByTo {
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRoutesById {
@@ -1770,6 +1790,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/_authenticated/model-homes/add/': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
   '/$identifier/widget/booking/$calendarName/': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/widget/booking/$calendarName/success/': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -1856,6 +1877,7 @@ export interface FileRouteTypes {
     | '/$identifier/home-designs/add'
     | '/$identifier/model-homes/add'
     | '/$identifier/widget/booking/$calendarName'
+    | '/$identifier/widget/booking/$calendarName/success'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1936,6 +1958,7 @@ export interface FileRouteTypes {
     | '/$identifier/home-designs/add'
     | '/$identifier/model-homes/add'
     | '/$identifier/widget/booking/$calendarName'
+    | '/$identifier/widget/booking/$calendarName/success'
   id:
     | '__root__'
     | '/'
@@ -2021,6 +2044,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/home-designs/add/'
     | '/$identifier/_authenticated/model-homes/add/'
     | '/$identifier/widget/booking/$calendarName/'
+    | '/$identifier/widget/booking/$calendarName/success/'
   fileRoutesById: FileRoutesById
 }
 
@@ -2087,7 +2111,8 @@ export const routeTree = rootRoute
         "/$identifier/(errors)/404",
         "/$identifier/(errors)/500",
         "/$identifier/(errors)/503",
-        "/$identifier/widget/booking/$calendarName/"
+        "/$identifier/widget/booking/$calendarName/",
+        "/$identifier/widget/booking/$calendarName/success/"
       ]
     },
     "/$identifier/_authenticated": {
@@ -2476,6 +2501,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/widget/booking/$calendarName/": {
       "filePath": "$identifier/widget/booking/$calendarName/index.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/widget/booking/$calendarName/success/": {
+      "filePath": "$identifier/widget/booking/$calendarName/success/index.tsx",
       "parent": "/$identifier"
     }
   }
