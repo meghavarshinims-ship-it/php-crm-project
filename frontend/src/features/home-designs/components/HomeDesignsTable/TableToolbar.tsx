@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import MultiSelect from '@/components/multi-select'
 import { Filters } from '../HomeDesignsTable'
+import { useAuth } from '@/context/AuthContext';
+
 type Props = {
   currentFilters: Filters
   onFiltersChange: (filters: Filters) => void
@@ -16,6 +18,12 @@ type Props = {
 const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExportClick }) => {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+
+    const { user, company } = useAuth();
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermission =  user?.permissions?.includes('home_builders.home_designs.add');
+  
+  
 
   const [statusOptions, setStatusOptions] = useState<{ label: string; value: string }[]>([])
  // const [storyOptions, setStoryOptions] = useState<{ name: string; id: string }[]>([])
@@ -175,12 +183,13 @@ const TableToolbar: React.FC<Props> = ({ currentFilters, onFiltersChange, onExpo
       </div>
 
       <div className="flex w-full items-top justify-end gap-2 sm:w-auto">
-        <Button
+
+       { isHomeBuilder && isPermission && ( <Button
           className="rounded-lg bg-[var(--crm-btn-color)] p-2 text-white"
           onClick={() => navigate({ to: `/${identifier}/home-designs/add/` })}
         >
           <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-        </Button>
+        </Button> )}
 
         <Button
           onClick={() => onExportClick?.()}
