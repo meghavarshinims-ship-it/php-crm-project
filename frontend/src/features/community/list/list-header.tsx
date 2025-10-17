@@ -53,9 +53,8 @@ export default function CommunityListHeader({
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
 
   const { user, company } = useAuth();
-  const requiredPermission ='home_builders.community.add';
   const isHomeBuilder = company?.crm_type == "homeBuilder";
-  const isPermission =  user?.permissions?.includes(requiredPermission);
+  const isPermission =  user?.permissions?.includes('home_builders.community.add');
 
 
 

@@ -127,12 +127,9 @@ export const getLotColumns = ({
 
 
       const { user, company } = useAuth();
-      const requiredPermissionEdit ='home_builders.community.edit';
-      const requiredPermissionDelete ='home_builders.community.delete';
       const isHomeBuilder = company?.crm_type == "homeBuilder";
-  
-      const isPermissionEdit =  user?.permissions?.includes(requiredPermissionEdit);
-      const isPermissionDelete =  user?.permissions?.includes(requiredPermissionDelete);
+      const isPermissionEdit =  user?.permissions?.includes('home_builders.community.edit');
+      const isPermissionDelete =  user?.permissions?.includes('home_builders.community.delete');
 
 
   return [

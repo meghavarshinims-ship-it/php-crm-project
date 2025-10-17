@@ -36,14 +36,11 @@ interface OptionLot {
 const LotTableToolbar = React.memo(
   ({ filters, setFilters, setAddOption, homeDesigns }: Props) => {
 
-      const { user, company } = useAuth();
-      const requiredPermission ='home_builders.community.add';
-      const isHomeBuilder = company?.crm_type == "homeBuilder";
-      const isPermission =  user?.permissions?.includes(requiredPermission);
-    
-    
-    
-
+    const { user, company } = useAuth();
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermission =  user?.permissions?.includes('home_builders.community.add');
+  
+  
     const [lotStatusOptions, setLotStatusOptions] = useState<OptionLot[]>([])
     const [agents, setAgents] = useState<OptionLot[]>([])
     const [searchAgent, setAgentSearch] = useState('')
