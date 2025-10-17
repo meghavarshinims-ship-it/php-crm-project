@@ -167,7 +167,7 @@ export default function CommunityListHeader({
                     <Button
                       onClick={() => navigate({ to: `/${identifier}/community/add` })}
                       size='icon'
-                      className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
+                      className='rounded-lg  text-white '
                     >
                       <PlusCircle className='h-5 w-5' />
                     </Button>

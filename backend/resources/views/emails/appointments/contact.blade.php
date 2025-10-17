@@ -46,9 +46,9 @@
                             <table width="100%" cellpadding="10" cellspacing="0" border="0" style="background-color:#f4f6ff; border-radius:8px; margin:15px auto;">
                                 <tr>
                                     <td style="font-size:14px; color:#333; text-align:center;">
-                                        <p style="margin-bottom: 10px; text-align:center; ">📅 <strong>Date:</strong> {{$appointment_date}}</p>
-                                        <p style="margin-bottom: 10px; text-align:center; ">⏰ <strong>Time:</strong> {{$appointment_date_time}}</p>
-                                        <p style="margin-bottom: 10px; text-align:center; ">
+                                        <p style="margin-bottom: 10px; text-align:left; ">📅 <strong>Date:</strong> {{$appointment_date}}</p>
+                                        <p style="margin-bottom: 10px; text-align:left; ">⏰ <strong>Time:</strong> {{$appointment_date_time}}</p>
+                                        <p style="margin-bottom: 10px; text-align:left; ">
                                         @if($appoinment_description)
                                             📝 <strong>Meeting Description:</strong><br>
                                             {!! $appoinment_description !!}<br>
@@ -76,7 +76,7 @@
                             <!-- Feature 1 -->
                             <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
                                 <tr>
-                                    <td style="width: 55%; text-align:center;">
+                                    <td style="width: 50%; text-align:center;padding-right:25px;">
                                         <img src="{{ asset('images/all-in-one.png') }}" alt="All-in-One Platform" width="100%" style="border-radius:8px; margin-bottom:10px;">
                                         {{-- <h3 style="margin:5px 0; font-size:18px; color:#ffffff;">All-in-One Platform</h3>
                                         <p style="margin:0; font-size:14px; color:#dfe4ff;">Manage leads, sales, support, and analytics seamlessly in one place.</p> --}}
@@ -91,7 +91,7 @@
                             <!-- Feature 2 -->
                             <table width="100%" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
-                                    <td style="width: 55%; text-align:center;">
+                                    <td style="width: 50%; text-align:center;padding-right:25px;">
                                         <img src="{{ asset('images/productivity.png') }}" alt="Boosted Productivity" width="100%" style="border-radius:8px; margin-bottom:10px;">
                                         {{-- <h3 style="margin:5px 0; font-size:18px; color:#ffffff;">Boosted Productivity</h3>
                                         <p style="margin:0; font-size:14px; color:#dfe4ff;">Automate routine tasks and give your team more time to focus on customers.</p> --}}
