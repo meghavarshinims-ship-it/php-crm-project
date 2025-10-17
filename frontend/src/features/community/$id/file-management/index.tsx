@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { CirclePlus, Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,12 +14,27 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { AddFileForm } from './add-files'
 import CommunityListFiles from './list-files'
 import { DialogDescription } from '@radix-ui/react-dialog'
+import { useAuth } from '@/context/AuthContext'
+
+const permissionMap: Record<string, string> = {
+  homes: "community",
+  home_design: "home_designs",
+};
+
 
 export default function FileManagement({ type, id }: { type:string; id: string }) {
  
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
+
+ 
+  const { user, company } = useAuth();
+  const typePermission = permissionMap[type] ?? type;
+  const isHomeBuilder = company?.crm_type === "homeBuilder";
+  const hasAddPermission = user?.permissions?.includes(
+    `home_builders.${typePermission}.add`
+  );
 
   const { mutateAsync: deleteFile, isPending } = useDeleteFile(type)
 
@@ -41,10 +56,10 @@ export default function FileManagement({ type, id }: { type:string; id: string }
   return (
     <div className='bg-white pb-4 pt-3 px-0 rounded-md'>
       <div>
-        {!selectedFile && (
+        {!selectedFile && isHomeBuilder && hasAddPermission && (
           <div className='flex justify-end pb-5'>
             <Button onClick={addFile}>
-              <Plus className='h-4 w-4' />
+              <CirclePlus className='h-4 w-4' />
               Add New File
             </Button>
           </div>

@@ -331,27 +331,27 @@
             <table style="width:100%; border-collapse: collapse; margin-bottom: 10px; border-bottom: 1px solid #ccc;">
                 <tr>
                     <!-- Left: Logo -->
-                    <td style="width: 50%; vertical-align: middle;">
+                    <td style="width: 80%; vertical-align: middle;">
                         @if (!empty($businessLogo))
                             <img class="logo-img" src="{{ $businessLogo }}" alt="Logo">
                         @endif
                     </td>
 
                     <!-- Right: Agent Name, Email, Phone -->
-                    <td style="width: 50%; text-align: right; vertical-align: middle;">
+                    <td style="width: 20%; text-align: left; vertical-align: middle;">
                         <div style="font-weight:bold; color:#000;">{{ $agentName ?? '' }}</div>
                         <div
                             style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;">
                             <img src="{{ asset('images/email.png') }}" alt="Phone"
                                 style="width:15px; height:12px; margin-right:4px;">
-                            {{ $agentEmail ?? '' }}
+                            &nbsp;{{ $agentEmail ?? '' }}
                         </div>
                         <div
                             style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;  margin-bottom: 10px;">
                             <!-- Inline phone SVG icon -->
                             <img src="{{ asset('images/phone.png') }}" alt="Phone"
                                 style="width:12px; height:12px; margin-right:4px;">
-                            {{ $agentPhone ?? '' }}
+                            &nbsp;{{ $agentPhone ?? '' }}
                         </div>
                     </td>
                 </tr>
@@ -376,20 +376,20 @@
                 <h2 style="margin-bottom:15px;">Community Neighborhoods</h2>
                 <table style="width:100%; border-collapse: collapse; font-size:13px; color:#111322;">
                     <tr>
-                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Amenities</td>
-                        <td style="width:25%; padding: 7px 0px;">{{ $community_amenities }}</td>
-                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Education Zone</td>
-                        <td style="width:25%; padding: 7px 0px;">{{ $nearest_school }}</td>
+                        <td style="width:12%; font-weight:bold; padding: 7px 0px;">Amenities :</td>
+                        <td style="width:29%; padding: 7px 0px;">{{ $community_amenities }}</td>
+                        <td style="width:12%; font-weight:bold; padding: 7px 0px;">Education Zone :</td>
+                        <td style="width:29%; padding: 7px 0px;">{{ $nearest_school }}</td>
                     </tr>
                     <tr>
-                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Hospital</td>
-                        <td style="width:25%; padding: 7px 0px;">{{ $hospitals }}</td>
-                        <td style="width:25%;font-weight:bold; padding: 7px 0px;">Supermarket</td>
-                        <td style="width:25%; padding: 7px 0px;">{{ $nearest_supermarket }}</td>
+                        <td style="width:12%; font-weight:bold; padding: 7px 0px;">Hospital :</td>
+                        <td style="width:29%; padding: 7px 0px;">{{ $hospitals }}</td>
+                        <td style="width:12%;font-weight:bold; padding: 7px 0px;">Supermarket :</td>
+                        <td style="width:29%; padding: 7px 0px;">{{ $nearest_supermarket }}</td>
                     </tr>
                     <tr>
-                        <td style="width:25%; font-weight:bold; padding: 7px 0px;">Parks</td>
-                        <td style="width:25%; padding: 7px 0px;">{{ $parks }} </td>
+                        <td style="width:12%; font-weight:bold; padding: 7px 0px;">Parks :</td>
+                        <td style="width:29%; padding: 7px 0px;">{{ $parks }} </td>
                     </tr>
                 </table>
             </div>
@@ -417,28 +417,28 @@
                     @endif
                     <table style="width:100%; border-collapse: collapse; font-size:13px; color:#111322;">
                         <tr>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Lot No</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $lotnumber }}</td>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Lot Size</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $formattedTotalSqFt }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Lot No :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $lotnumber }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Lot Size :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $formattedTotalSqFt }}</td>
                         </tr>
                         <tr>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Style</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $style ?? 'N/A' }}</td>
-                            <td style="width:25%;font-weight:bold; padding: 7px 0px;">Design</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $homeDesign ?? 'N/A' }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Style :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $style ?? 'N/A' }}</td>
+                            <td style="width:12%;font-weight:bold; padding: 7px 0px;">Design :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $homeDesign ?? 'N/A' }}</td>
                         </tr>
                         <tr>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Bedrooms / Bathrooms</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $formattedBedBath }}</td>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Garage</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $formattedGarages }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Bedrooms / Bathrooms :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $formattedBedBath }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Garage :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $formattedGarages }}</td>
                         </tr>
                         <tr>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Status</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $status ?? 'Available' }}</td>
-                            <td style="width:25%; font-weight:bold; padding: 7px 0px;">Price</td>
-                            <td style="width:25%; padding: 7px 0px;">{{ $price }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Status :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $status ?? 'Available' }}</td>
+                            <td style="width:12%; font-weight:bold; padding: 7px 0px;">Price :</td>
+                            <td style="width:29%; padding: 7px 0px;">{{ $price }}</td>
                         </tr>
                     </table>
                 </div>

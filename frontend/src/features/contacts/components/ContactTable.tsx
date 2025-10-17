@@ -16,6 +16,8 @@ import { DataTableNewPagination } from '@/components/common-table/pagination/Dat
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { EmptyCardState } from './EmptyCard/EmptyState'
+import showEmptyIcon from "@/assets/Contact/tableListEmpty.svg"
 
 export function ContactTableSkeleton() {
     return (
@@ -233,8 +235,22 @@ export default function ContactTable() {
                 <CardContent className="p-0">
                     <TableToolbar selectedRowsData={selectedRows} />
                     {contactData.length === 0 ? (
+                        // <div className="flex flex-col items-center justify-center py-4">
+                        //     <p className="text-sm mt-2">{industryType === 'homeBuilder' ? 'No buyer found.' : 'No contacts found.'}</p>
+                        // </div>
+
                         <div className="flex flex-col items-center justify-center py-4">
-                            <p className="text-sm mt-2">{industryType === 'homeBuilder' ? 'No buyer found.' : 'No contacts found.'}</p>
+                            {industryType === 'homeBuilder' ? (
+                                <EmptyCardState
+                                    imageSrc={showEmptyIcon}
+                                    title="No buyer found"
+                                />
+                            ) : (
+                                <EmptyCardState
+                                    imageSrc={showEmptyIcon}
+                                    title="No contact found"
+                                />
+                            )}
                         </div>
                     ) : searchLoading ? (
                         <div className="border rounded-md">

@@ -10,6 +10,8 @@ import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportun
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
 
 export function ListViewSkeleton() {
     return (
@@ -208,8 +210,14 @@ export const ListView = ({ tabsValue }: any) => {
                         <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                             <CardContent className="p-0">
                                 <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
-                                {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                    <p className="text-sm mt-2">No pipeline found.</p>
+                                {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
+                                    {/* <p className="text-sm mt-2">No pipeline found.</p> */}
+                                    
+                                    <EmptyCardState
+                                        imageSrc={showEmptyIconPipeline}
+                                        title="No pipeline found"
+                                    />
+
                                 </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
                             </CardContent>
                             {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}

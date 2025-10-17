@@ -57,7 +57,7 @@ class EmployeeRequest extends FormRequest
                     $masterEmployee = DB::connection('mysql')
                         ->table('employees')
                         ->where('work_email', $value)
-                        ->when($employeeId, fn($q) => $q->where('id', '!=', $employeeId))
+                        ->when($employeeId, fn($q) => $q->where('tenant_employee_id', '!=', $employeeId))
                         ->first();
 
                     if ($masterEmployee) {
@@ -99,7 +99,7 @@ class EmployeeRequest extends FormRequest
                     $masterEmployee = DB::connection('mysql')
                         ->table('employees')
                         ->where('personal_email', $value)
-                        ->when($employeeId, fn($q) => $q->where('id', '!=', $employeeId))
+                        ->when($employeeId, fn($q) => $q->where('tenant_employee_id', '!=', $employeeId))
                         ->first();
 
                     if ($masterEmployee) {
