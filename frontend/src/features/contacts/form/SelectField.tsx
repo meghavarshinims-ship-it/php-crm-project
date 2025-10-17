@@ -24,7 +24,7 @@ interface Option {
 interface Props {
   name: keyof Contact
   label: string
-  placeholder: string
+  placeholder: any
   options: Option[]
   form: UseFormReturn<Contact>
   onValueChange?: (val: string) => void

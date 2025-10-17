@@ -222,10 +222,16 @@ export const getMessagesLogs = async (id: number, type: string) => {
   return data.data
 }
 
+export const getNoteLogs = async (id: number) => {
+  const { data } = await axios.get(`/notes?contact_id=${id}`)
+  return data.data
+}
+
 export const getTasksLogs = async (id: number) => {
   const { data } = await axios.get(`/tasks?contact_id=${id}`)
   return data.data
 }
+
 
 export const sendMessage = async (body: any) => {
   const { data } = await axios.post(`/message-log`, body)
