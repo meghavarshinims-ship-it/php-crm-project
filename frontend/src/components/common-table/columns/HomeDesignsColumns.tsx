@@ -47,7 +47,7 @@ export const getHomeColumns = ({
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {formatFloatValue(row.original.square_footage) || ' - '}
+        {formatFloatValue(row.original.square_footage) || ''}
       </div>
     ),
   },
@@ -59,7 +59,7 @@ export const getHomeColumns = ({
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {`${formatFloatValue(row.original.number_of_bedrooms) || ' - '}`}
+        {`${formatFloatValue(row.original.number_of_bedrooms) || ''}`}
       </div>
     ),
   },
@@ -70,7 +70,7 @@ export const getHomeColumns = ({
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {`${formatFloatValue(row.original.number_of_bathrooms) || ' - '}`}
+        {`${formatFloatValue(row.original.number_of_bathrooms) || ''}`}
       </div>
     ),
   },
@@ -82,7 +82,7 @@ export const getHomeColumns = ({
     ),
     cell: ({ row }) => (
       <div className='ml-2 pl-4 font-medium'>
-        {`${formatFloatValue(row.original.garage_capacity) || ' - '}`}
+        {`${formatFloatValue(row.original.garage_capacity) || ''}`}
       </div>
     ),
   },
