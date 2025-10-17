@@ -20,7 +20,8 @@ import {
 import { getPipelines } from "@/api/Opportunity";
 import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
 import { usePermissionStore } from '@/stores/permissionStore';
-
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
+import showEmptyIconLeadSource from "@/assets/dashboard_emptyleadsourcereport.svg"
 
 
 interface CalendarFormValues {
@@ -139,7 +140,12 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       {/* Table or No Data Message */}
       {data.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-4">
-          <p className="text-sm mt-2">No data found.</p>
+          {/* <p className="text-sm mt-2">No data found.</p> */}
+          <EmptyCardState
+              imageSrc={showEmptyIconLeadSource}
+              title="No data found"
+          />
+
         </div>
       ) : (
         <CommonTable columns={columns} data={data} />
