@@ -15,7 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Command;
 
-class ProcessImportContactJobs extends Command
+class ProcessImportContactCommand extends Command
 {
     /**
      * The name and signature of the console command.

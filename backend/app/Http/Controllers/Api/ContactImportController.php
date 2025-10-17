@@ -133,7 +133,7 @@ class ContactImportController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => '✅ File uploaded successfully. The import will be processed in the background shortly.',
+                'message' => 'File uploaded successfully. The import will be processed in the background shortly.',
             ]);
         } catch (\Exception $e) {
             return response()->json([
