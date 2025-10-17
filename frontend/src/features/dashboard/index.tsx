@@ -62,6 +62,7 @@ import { getTwilioDetails } from '@/api/twilio';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
+import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
 
 
@@ -1054,6 +1055,12 @@ export default function Dashboard() {
 
               </CardHeader>
               <CardContent>
+                {leadChart.length === 0 ? (
+                    <EmptyCardState
+                        imageSrc={showEmptyIconLeadSource}
+                        title="No data found"
+                    />
+                ) : (
                 <div style={{ width: '100%', height: 300 }}>
                   <ResponsiveContainer>
                     <PieChart>
@@ -1091,6 +1098,8 @@ export default function Dashboard() {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
+                )}
+                
 
               </CardContent>
             </Card>
