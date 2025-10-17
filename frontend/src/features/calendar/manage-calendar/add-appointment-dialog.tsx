@@ -482,10 +482,15 @@ export function BookAppointmentDialog({
           },
         })
       } else {
-        await createAppointment(payload).catch(() =>
-          toast.error('Failed to create appointment', { duration: 3000 })
-        )
-        toast.success('Appointment created successfully', { duration: 3000 })
+        await createAppointment(payload)
+          .then(() =>
+            toast.success('Appointment created successfully', {
+              duration: 3000,
+            })
+          )
+          .catch(() =>
+            toast.error('Failed to create appointment', { duration: 3000 })
+          )
       }
 
       clearForm()
