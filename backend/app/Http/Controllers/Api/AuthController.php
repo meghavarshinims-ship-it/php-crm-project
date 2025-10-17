@@ -32,49 +32,47 @@ class AuthController extends Controller
     {
         $credentials = $request->only(['email', 'password']);
         //$identifier = $request->attributes->get('requestIdentifier');
-
+ 
         // if (!$identifier) {
         //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 401);
         // }
-
-        $companyId = MasterEmployee::where('username', $request->email)
-            ->orWhere('work_email', $request->email)
-            ->where("is_active", 1)
-            ->value('company_id');
-
-        if (!$companyId) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
-        }
-        
+ 
+        // $companyId = MasterEmployee::where('username', $request->email)
+        //     ->orWhere('work_email', $request->email)
+        //     ->value('company_id');
+ 
+        // if (!$companyId) {
+        //     return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+        // }
+       
         // 1. Find company in parent (master) database
-        $company = Company::where('id', $companyId)->first();
+        $company = Company::where('id', 21)->first();
         if (!$company) {
             return response()->json(['success' => false, 'message' => 'Company not found'], 401);
         }
-
+ 
         // 2. Find user in parent DB by email and company
-        $user = User::where('company_id', $company->id)
-            ->where(function ($q) use ($request) {
+        $user = User::where(function ($q) use ($request) {
                 $q->where('email', $request->email);
             })
             ->first();
-
+       
         // 3. Switch to tenant database
         $this->tenantService->switchToTenantDatabase($company);
-
+ 
         // 4. Find tenant user by email or username
         // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->where("is_active", 1)->first();
-
+        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
+ 
         if (!$tenantUser) {
-            $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->where("is_active", 1)->first();
+            $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->first();
         }
-
+ 
         if ($tenantUser && (class_basename($tenantUser) == class_basename(Employee::class))) {
             $tenantUser->name = $tenantUser->first_name . ' ' . $tenantUser->last_name;
             $tenantUser->email = $tenantUser->work_email;
         }
-
+ 
         if (!$tenantUser) {
             // $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->first();
             // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
@@ -83,31 +81,31 @@ class AuthController extends Controller
             //     $tenantUser->email = $tenantUser->work_email;
             // }
         }
-
+ 
         if (!$user && !$tenantUser) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
         }
-
+ 
         if (!$user?->is_active && !$tenantUser) {
             return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
         }
-
+ 
         // 5. Check password
         if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
         }
-
+ 
         // 6. Generate token for tenant user
         $token = $tenantUser->createToken('auth-token')->plainTextToken;
-
+ 
         // Load role with permissions
         $tenantUser->load(['role.permissions']);
-
+ 
         // 7. Set the tenant database connection dynamically
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
-
+ 
         return response()->json([
             'success' => true,
             'message' => 'Login successful',
@@ -135,7 +133,7 @@ class AuthController extends Controller
                 ],
                 'token' => $token
             ]
-        ]); 
+        ]);
        
     }
 
