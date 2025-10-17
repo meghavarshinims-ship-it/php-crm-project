@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Storage;
+
 class WhatsAppIntegrationController extends Controller
 {
     /**
@@ -1819,6 +1820,20 @@ private function generateAppAccessToken(string $appId): array
             // ✅ 4. Determine overall account health
            // $accountHealth = $this->determineAccountHealth($whatsappAccountStatus, $businessVerificationStatus, $phoneNumbersStatus);
 
+           // === NEW: Last 7 days WABA stats (template messages only) ===
+            $last7Start = Carbon::now('UTC')->subDays(6)->toDateString(); // inclusive
+            $last7End   = Carbon::now('UTC')->toDateString();
+            $last7Totals = ['sent' => 0, 'delivered' => 0];
+
+            try {
+                $last7Totals = $this->getLast7DaysWabaTemplateTotals($accessToken, $wabaId, $last7Start, $last7End);
+            } catch (\Throwable $t) {
+                Log::warning('Failed to compute last 7 days WABA totals', [
+                    'waba_id' => $wabaId,
+                    'error' => $t->getMessage()
+                ]);
+            }
+
             Log::info('Meta Business Status check completed', [
                 'waba_id' => $wabaId,
                 'business_name' => $selectedWaba->business_name,
@@ -1843,8 +1858,8 @@ private function generateAppAccessToken(string $appId): array
                 'whatsapp_account_data' => $whatsappAccountData,
                 'business_manager_data' => $businessManagerData,
                // 'phone_numbers_status' => $phoneNumbersStatus,
-                'messages_sent_last_7_days' => 0,
-                'messages_delivered_last_7_days' => 0,
+                'messages_sent_last_7_days' => $last7Totals['sent'],
+                'messages_delivered_last_7_days' => $last7Totals['delivered'],
                 'last_checked' => now()->toISOString()
             ]);
 
@@ -1860,6 +1875,232 @@ private function generateAppAccessToken(string $appId): array
                 'error' => $e->getMessage()
             ]);
         }
+    }
+    // Get all template IDs for a WABA (paginated)
+    private function getAllTemplateIdsForWaba(string $accessToken, string $wabaId): array
+    {
+        $ids = [];
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/message_templates";
+        $params = ['limit' => 200, 'fields' => 'id'];
+
+        $resp = Http::withToken($accessToken)->get($url, $params);
+        while ($resp->successful()) {
+            $json = $resp->json();
+            foreach (($json['data'] ?? []) as $t) {
+                if (!empty($t['id'])) $ids[] = $t['id'];
+            }
+            $next = $json['paging']['next'] ?? null;
+            if (!$next) break;
+            $resp = Http::withToken($accessToken)->get($next);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    // Fetch DAILY template analytics for a chunk of template IDs and sum SENT/DELIVERED within date range
+    private function fetchAndSumTemplateAnalytics(string $accessToken, string $wabaId, array $templateIds, string $startDate, string $endDate): array
+    {
+        $totals = ['sent' => 0, 'delivered' => 0];
+
+        if (empty($templateIds)) return $totals;
+
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/template_analytics";
+        $query = [
+            'start' => $startDate,
+            'end' => $endDate,
+            'granularity' => 'DAILY',
+            'template_ids' => implode(',', $templateIds),
+            'metric_types' => 'SENT,DELIVERED',
+            'limit' => 200
+        ];
+
+        $resp = Http::withToken($accessToken)->get($url, $query);
+        if (!$resp->successful()) {
+            throw new \RuntimeException('template_analytics fetch failed: ' . $resp->body());
+        }
+
+        $json = $resp->json();
+        $totals = $this->sumPointsFromAnalyticsJson($json, $totals);
+
+        // paginate analytics if needed
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $r = Http::withToken($accessToken)->get($next);
+            if (!$r->successful()) break;
+            $j = $r->json();
+            $totals = $this->sumPointsFromAnalyticsJson($j, $totals);
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return $totals;
+    }
+
+    // Sum points helper
+    private function sumPointsFromAnalyticsJson(array $json, array $totals): array
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                $totals['sent'] += (int)($p['sent'] ?? 0);
+                $totals['delivered'] += (int)($p['delivered'] ?? 0);
+            }
+        }
+        return $totals;
+    }
+
+    private function getLast7DaysWabaTemplateTotals(string $accessToken, string $wabaId, string $startDate, string $endDate): array
+    {
+        // Use the same WABA ID source as WhatsAppTemplateController
+        $wabaForAnalytics = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id') ?: $wabaId;
+
+        // 1) Collect template IDs from DB for this WABA
+        $templateIds = WhatsAppTemplate::query()
+            ->where('business_account_id', $wabaForAnalytics)
+            ->whereNotNull('template_id')
+            ->pluck('template_id')
+            ->toArray();
+
+        if (empty($templateIds)) {
+            Log::info('No local template IDs for WABA; totals will be 0', ['waba_id' => $wabaForAnalytics]);
+            return ['sent' => 0, 'delivered' => 0];
+        }
+
+        $totals = ['sent' => 0, 'delivered' => 0];
+
+        foreach ($templateIds as $templateId) {
+            $one = $this->sumSingleTemplateDailyTotals($accessToken, $wabaForAnalytics, $templateId, $startDate, $endDate);
+            $totals['sent']      += $one['sent'];
+            $totals['delivered'] += $one['delivered'];
+        }
+
+        Log::info('Last 7 days WABA totals (per-template sum)', [
+            'waba_id' => $wabaForAnalytics,
+            'start' => $startDate,
+            'end' => $endDate,
+            'template_count' => count($templateIds),
+            'sent' => $totals['sent'],
+            'delivered' => $totals['delivered'],
+        ]);
+
+        return $totals;
+    }
+    /**
+     * Fetch DAILY analytics for a single template_id and sum SENT/DELIVERED within range.
+     * Mirrors the logic used in WhatsAppTemplateController.
+     */
+    private function sumSingleTemplateDailyTotals(string $accessToken, string $wabaId, string $templateId, string $startDate, string $endDate): array
+    {
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/template_analytics";
+        $query = [
+            'start' => $startDate,
+            'end' => $endDate,
+            'granularity' => 'DAILY',
+            'template_ids' => $templateId,
+            'metric_types' => 'SENT,DELIVERED',
+            'limit' => 200,
+        ];
+
+        $sent = 0;
+        $delivered = 0;
+
+        $resp = Http::withToken($accessToken)->get($url, $query);
+        if (!$resp->successful()) {
+            Log::warning('Single-template analytics fetch failed', [
+                'template_id' => $templateId,
+                'status' => $resp->status(),
+                'body' => $resp->body()
+            ]);
+            return ['sent' => 0, 'delivered' => 0];
+        }
+
+        $json = $resp->json();
+        $this->accumulateDailyPoints($json, $sent, $delivered);
+
+        // paginate
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $r = Http::withToken($accessToken)->get($next);
+            if (!$r->successful()) break;
+            $j = $r->json();
+            $this->accumulateDailyPoints($j, $sent, $delivered);
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return ['sent' => $sent, 'delivered' => $delivered];
+    }
+
+    private function accumulateDailyPoints(array $json, int &$sent, int &$delivered): void
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                $sent      += (int)($p['sent'] ?? 0);
+                $delivered += (int)($p['delivered'] ?? 0);
+            }
+        }
+    }
+    private function fetchAllTemplateAnalyticsPointsForWaba(string $url, array $query, string $accessToken): array
+    {
+        $points = [];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+        ])->get($url, $query);
+
+        if (!$response->successful()) {
+            throw new \RuntimeException('Failed to fetch analytics from Facebook API: ' . $response->body());
+        }
+
+        $json = $response->json();
+        $points = array_merge($points, $this->extractDataPointsForWaba($json));
+
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $resp = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get($next);
+
+            if (!$resp->successful()) {
+                throw new \RuntimeException('Failed to fetch analytics (next page): ' . $resp->body());
+            }
+
+            $j = $resp->json();
+            $points = array_merge($points, $this->extractDataPointsForWaba($j));
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return $points;
+    }
+
+    private function extractDataPointsForWaba(array $json): array
+    {
+        $out = [];
+        if (isset($json['data']) && is_array($json['data'])) {
+            foreach ($json['data'] as $item) {
+                if (isset($item['data_points']) && is_array($item['data_points'])) {
+                    foreach ($item['data_points'] as $p) {
+                        $out[] = [
+                            'template_id' => $p['template_id'] ?? ($item['template_id'] ?? null),
+                            'start' => $p['start'] ?? null,
+                            'end' => $p['end'] ?? null,
+                            'sent' => (int)($p['sent'] ?? 0),
+                            'delivered' => (int)($p['delivered'] ?? 0),
+                        ];
+                    }
+                }
+            }
+        }
+        return $out;
+    }
+
+    private function sumWabaDailyPoints(array $json, array $totals): array
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                // Sum across all templates in WABA
+                $totals['sent']      += (int)($p['sent'] ?? 0);
+                $totals['delivered'] += (int)($p['delivered'] ?? 0);
+            }
+        }
+        return $totals;
     }
 
     /**
