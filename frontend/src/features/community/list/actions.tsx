@@ -110,6 +110,6 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div> ) :"" 
+    </div> ) :"-" 
   );
 }

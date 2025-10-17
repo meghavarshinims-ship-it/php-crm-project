@@ -244,7 +244,7 @@ export const getHomeColumns = ({
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>) :''
+        </div>) :'-'
       )
     },
   },
