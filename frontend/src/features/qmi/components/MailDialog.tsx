@@ -116,6 +116,14 @@ interface MailDialogProps {
   trigger?: React.ReactNode
 }
 
+// Define the API response type
+interface ApiResponse {
+  code: number
+  message: string
+  data: any[]
+  success?: boolean // Optional for backward compatibility
+}
+
 export function MailDialog({
   qmiLot,
   selectedQmiLots = [],
@@ -148,6 +156,8 @@ export function MailDialog({
     },
   })
 
+  // Auto open and close functionality
+
   // Helper functions for default values
   function getDefaultSubject() {
     return ''
@@ -161,6 +171,7 @@ export function MailDialog({
   const emailValue = watch('email')
 
   const onSubmit = async (data: FormValues) => {
+    console.log('submit success')
     const loadingToast = toast.loading('Sending email...')
 
     try {
@@ -168,11 +179,12 @@ export function MailDialog({
 
       // Both scenarios now use the same API - backend handles PDF generation
       const response = await sendQmiEmailWithBackend(data)
+      console.log('API Response:', response)
 
       toast.dismiss(loadingToast)
 
-      // Check for success property (since API returns { success: boolean; message: string })
-      if (response.success) {
+      // Check for success based on code (200 means success)
+      if (response.code === 200) {
         toast.success(response.message || 'Email sent successfully!', {
           duration: 3000,
         })
@@ -203,7 +215,9 @@ export function MailDialog({
   }
 
   // Unified email sending - backend handles PDF generation for both cases
-  const sendQmiEmailWithBackend = async (data: FormValues) => {
+  const sendQmiEmailWithBackend = async (
+    data: FormValues
+  ): Promise<ApiResponse> => {
     const emailData: any = {
       to_email: data.email,
       subject: data.subject,
@@ -226,10 +240,11 @@ export function MailDialog({
       emailData.qmi_lot_id = qmiLot.id
     }
 
-    const response = await sendQmiEmail(emailData)
+    const response = (await sendQmiEmail(emailData)) as ApiResponse
+    console.log('Raw API response:', response)
 
-    // Check for success property (since API returns { success: boolean; message: string })
-    if (!response.success) {
+    // Check for success based on code instead of success property
+    if (response.code !== 200) {
       throw new Error(response.message || 'Failed to send email')
     }
 

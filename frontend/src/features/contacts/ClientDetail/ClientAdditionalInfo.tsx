@@ -725,10 +725,16 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             setOpenStartWithTemplate(false);
             setOpenStartWithTemplateModal(false);
 
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error sending template:', error);
             updateMessageStatus(messageId, 'failed');
-            toast.error('Failed to send template message!', { duration: 3000 });
+            let errorMsg = 'Failed to send template message!';
+            if (error?.response?.data?.message) {
+                errorMsg = error.response.data.message;
+            } else if (error?.message) {
+                errorMsg = error.message;
+            }
+            toast.error(errorMsg, { duration: 3000 });
         } finally {
             setIsLoading(false);
         }
@@ -782,10 +788,18 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
                 setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
                 toast.success("Message sent successfully!", { duration: 3000 });
-            } catch (error) {
+            } catch (error: any) {
                 console.error("Error sending message:", error);
                 updateMessageStatus(messageId, "failed");
-                toast.error("Failed to send message!", { duration: 3000 });
+
+                let errorMsg = "Failed to send message!";
+                if (error?.response?.data?.message) {
+                    errorMsg = error.response.data.message;
+                } else if (error?.message) {
+                    errorMsg = error.message;
+                }
+
+                toast.error(errorMsg, { duration: 3000 });
             } finally {
                 setIsLoading(false);
             }
