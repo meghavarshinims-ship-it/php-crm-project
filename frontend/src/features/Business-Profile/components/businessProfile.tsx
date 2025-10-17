@@ -705,25 +705,25 @@ export const BusinessProfile = () => {
 
             {/* Logo Display and Upload Section */}
             <div className='flex flex-col items-center gap-4'>
-              <div className='relative h-40 w-40 sm:h-48 sm:w-70'>
+              <div className='relative h-40 w-40 sm:h-48 sm:w-60'>
                 {selectedImage?.preview ? (
                   <img
                     src={selectedImage.preview}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300'
+                    className='h-full w-[230px] rounded-lg border border-gray-300'
                   />
                 ) : business?.company?.logo ? (
                   <img
                     src={business.company.logo}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300'
+                    className='h-full w-[230px] rounded-lg border border-gray-300'
                   />
                 ) : showFallback ? (
                   fallbackLogo ? (
                     <img
                       src={fallbackLogo}
                       alt='Fallback Logo'
-                      className='h-full w-full rounded-lg border border-gray-300'
+                      className='h-full w-[230px] rounded-lg border border-gray-300'
                     />
                   ) : (
                     <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
@@ -741,12 +741,12 @@ export const BusinessProfile = () => {
                 <Label className='font-funnel mb-2 block text-sm font-bold text-[#111322]'>
                   Company Logo
                 </Label>
-                <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs'>
+                <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs pr-[35px]'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
                 {(permission.includes('settings.business_profile.add') ||
                   permission.includes('settings.business_profile.edit')) && (
-                  <div className='flex flex-col gap-2 sm:flex-row'>
+                  <div className='flex flex-col gap-2 sm:flex-row justify-center'>
                     <input
                       type='file'
                       accept='image/*'
@@ -762,7 +762,7 @@ export const BusinessProfile = () => {
                         !hasAccess ||
                         (!selectedImage?.preview && !business?.company?.logo)
                       }
-                      className='font-funnel gap-2 text-xs sm:w-32'
+                      className='font-funnel gap-2 text-xs sm:w-24'
                     >
                       <Trash2 className='h-4 w-4' />
                       Remove
@@ -770,7 +770,7 @@ export const BusinessProfile = () => {
 
                     <Button
                       onClick={handleButtonClick}
-                      className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
+                      className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
                     >
                       <Upload className='h-4 w-4' />
                       Upload
