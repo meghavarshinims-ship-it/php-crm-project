@@ -259,7 +259,7 @@
         // Helper functions as closures to avoid function redeclaration
         $truncateText = function ($text, $maxLength = 720) {
             if (strlen($text) > $maxLength) {
-                return substr($text, 0, $maxLength) . '...';
+                return $text; //substr($text, 0, $maxLength) . '...';
             }
             return $text;
         };

@@ -524,17 +524,23 @@ class LotController extends Controller
             $pdfContent = file_get_contents($pdfFile->getRealPath());
             $fileName = $pdfFile->getClientOriginalName();
             $sentCount = 0;
+            $fromName = trim(
+                ($this->getBusinessName()['employee']['first_name'] ?? '') . ' ' .
+                ($this->getBusinessName()['employee']['last_name'] ?? '')
+            );
             foreach ($emails as $email) {
                 Mail::send('emails.qmi.qmi-template', [
                     'description' => $request->message,
                     'fileName' => [$fileName],
+                    'fromName' => $fromName,
                     'lotCount' => $request->has('qmi_lot_ids') ? count($request->qmi_lot_ids) : 0,
                     'logo' => $this->getBusinessLogo(),
                     'businessname' => $this->getBusinessName()['company']['name'] ?? '',
-                ], function ($message) use ($request, $pdfContent, $fileName, $email) {
+                ], function ($message) use ($request, $pdfContent, $fileName, $email, $fromName) {
                     $message->to(trim($email))
                         ->subject($request->subject)
                         ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com'])
+                        ->from(env('MAIL_FROM_ADDRESS'), $fromName)
                         ->attachData($pdfContent, $fileName, [
                             'mime' => 'application/pdf',
                         ]);
@@ -700,17 +706,23 @@ class LotController extends Controller
                 $pdf->setOption('defaultFont', 'Arial');
                 $pdfContent = $pdf->output();
                 $fileName = "QMI-Brochure-Lots-" . $lots->count() . "-" . date('Y-m-d') . ".pdf";
+                $fromName = trim(
+                    ($this->getBusinessName()['employee']['first_name'] ?? '') . ' ' .
+                    ($this->getBusinessName()['employee']['last_name'] ?? '')
+                );
                 foreach ($emails as $email) {
                     Mail::send('emails.qmi.qmi-template', [
                         'description' => $request->message,
                         'fileName' => [$fileName],
                         'lotCount' => $lots->count(),
                         'emailType' => 'combined_pdf',
+                        'fromName' => $fromName,
                         'logo' => $this->getBusinessLogo(),
                         'businessname' => $this->getBusinessName()['company']['name'] ?? '',
-                    ], function ($message) use ($request, $pdfContent, $fileName, $email) {
+                    ], function ($message) use ($request, $pdfContent, $fileName, $email, $fromName) {
                         $message->to(trim($email))
                             ->subject($request->subject)
+                            ->from(env('MAIL_FROM_ADDRESS'), $fromName)
                             ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com'])
                             ->attachData($pdfContent, $fileName, [
                                 'mime' => 'application/pdf',
@@ -753,17 +765,23 @@ class LotController extends Controller
                         $fileNames[] = "QMI-" . ($lot->community->name ?? 'Community') . "-{$lot->lot_number}.pdf";
                     }
                 }
+                $fromName = trim(
+                    ($this->getBusinessName()['employee']['first_name'] ?? '') . ' ' .
+                    ($this->getBusinessName()['employee']['last_name'] ?? '')
+                );
                 foreach ($emails as $email) {
                     Mail::send('emails.qmi.qmi-template', [
                         'description' => $request->message,
                         'fileName' => $fileNames,
                         'lotCount' => $lots->count(),
                         'emailType' => 'individual_lots',
+                        'fromName' => $fromName,
                         'logo' => $this->getBusinessLogo(),
                         'businessname' => $this->getBusinessName()['company']['name'] ?? '',
-                    ], function ($message) use ($request, $pdfAttachments, $email) {
+                    ], function ($message) use ($request, $pdfAttachments, $email, $fromName) {
                         $message->to(trim($email))
                             ->subject($request->subject)
+                            ->from(env('MAIL_FROM_ADDRESS'), $fromName)
                             ->bcc(['ramesh@skadits.com', 'vasanth@skadits.com']);
                         // Attach all PDFs
                         foreach ($pdfAttachments as $attachment) {
