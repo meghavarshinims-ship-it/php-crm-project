@@ -9,6 +9,8 @@ import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { deleteHomeDesign } from '@/api/HomeDesign'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Button } from '@/components/ui/button'
+import { useAuth } from '@/context/AuthContext'
+
 import {
   Dialog,
   DialogContent,
@@ -138,6 +140,14 @@ export const getHomeColumns = ({
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
     cell: ({ row }) => {
+
+
+      const { user, company } = useAuth();
+      const isHomeBuilder = company?.crm_type == "homeBuilder";
+      const isPermissionEdit =  user?.permissions?.includes('home_builders.home_designs.edit');
+      const isPermissionDelete =  user?.permissions?.includes('home_builders.home_designs.delete');
+    
+
       const homedesign = row.original
       const { identifier } = useParams({ strict: false })
       const navigate = useNavigate()
@@ -156,7 +166,7 @@ export const getHomeColumns = ({
             throw new Error('No query results')
           }
           onDeleteSuccess?.(homedesign.id)
-          toast.success('Home design deleted successfully!', { duration: 3000 })
+          toast.success('Home design deleted successfully', { duration: 3000 })
         } catch (error: any) {
           toast.error('Failed to delete!', { duration: 3000 })
           console.error('Delete failed', error)
@@ -172,6 +182,7 @@ export const getHomeColumns = ({
         // Don't close popover immediately - let the dialog handle the flow
       }
       return (
+        isHomeBuilder && (isPermissionEdit || isPermissionDelete) ?  (
         <div className='relative flex w-full items-center'>
           <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
             <PopoverTrigger asChild>
@@ -184,20 +195,20 @@ export const getHomeColumns = ({
               align='end'
             >
               <div className='flex w-full flex-col gap-2'>
-                <button
+               { isHomeBuilder && isPermissionEdit && ( <button
                   className='flex h-full cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
                   onClick={onEdit}
                 >
                   <img src={EditIcon} alt='editIcon' />
                   Edit
-                </button>
-                <button
+                </button> )}
+                { isHomeBuilder && isPermissionDelete && (<button
                   className='flex cursor-pointer items-center gap-2 px-4 py-2 text-sm font-semibold text-[#64748B] hover:bg-[#F3F4F8]'
                   onClick={onDeleteClick}
                 >
                   <Trash2 className='h-5 w-5' />
                   Delete
-                </button>
+                </button>)}
               </div>
             </PopoverContent>
           </Popover>
@@ -205,9 +216,9 @@ export const getHomeColumns = ({
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogContent className='sm:max-w-[425px]'>
               <DialogHeader>
-                <DialogTitle>Are you absolutely sure?</DialogTitle>
+                <DialogTitle>Are you sure ?</DialogTitle>
                 <DialogDescription>
-                 This action cannot be undone. It permanently deletes this home design.
+                 You want to delete this home design. This action cannot be undone.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -233,7 +244,7 @@ export const getHomeColumns = ({
               </DialogFooter>
             </DialogContent>
           </Dialog>
-        </div>
+        </div>) :''
       )
     },
   },

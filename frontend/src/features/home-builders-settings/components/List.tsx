@@ -21,6 +21,8 @@ import Pagination from "@/components/pagination/pagination";
 import { Trash2 } from "lucide-react";
 import { toast } from '@/lib/toast-utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAuth } from "@/context/AuthContext";
+
 interface ListProps {
   tab: string;
   label: string;
@@ -44,6 +46,15 @@ interface CreatePayload {
 }
 
 export default function List({ tab, label }: ListProps) {
+
+
+    const { user, company } = useAuth();
+ 
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermissionAdd =  user?.permissions?.includes('home_builders.settings.add');
+    const isPermissionEdit =  user?.permissions?.includes('home_builders.settings.edit');
+    const isPermissionDelete =  user?.permissions?.includes('home_builders.settings.delete');
+
   const createMutation = useCreateInfo(tab, label);
   const updateMutation = useUpdateInfo(tab, label);
   const deleteMutation = useDeleteInfo(tab, label);
@@ -161,7 +172,8 @@ export default function List({ tab, label }: ListProps) {
   return (
     <div className=" bg-white">
       <div className="rounded-lg border border-gray-200 bg-white shadow-sm mt-3">
-      <div className="flex justify-between items-center p-4">
+     
+     {isHomeBuilder && isPermissionAdd && ( <div className="flex justify-between items-center p-4">
         <h2 className="font-semibold">{label} List</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
@@ -208,7 +220,7 @@ export default function List({ tab, label }: ListProps) {
             </form>
           </DialogContent>
         </Dialog>
-      </div>
+      </div> )}
 
       {/* --- TABLE --- */}
       <div className='rounded-lg border border-gray-200 bg-white shadow-sm overflow-auto'>
@@ -246,18 +258,18 @@ export default function List({ tab, label }: ListProps) {
                         </td>
                       )}
                       <td className="flex items-center gap-3 px-6 py-4">
-                      { isDefault && (
-                        <>
+                      { isDefault && isHomeBuilder && (isPermissionEdit || isPermissionDelete) ? (
+                        <> 
                         <TooltipProvider>
                               {/* Edit Icon */}
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <img
+                                  {isHomeBuilder && isPermissionEdit && ( <img
                                     src={EditIcon}
                                     alt="edit"
                                     className="h-5 w-5 cursor-pointer"
                                     onClick={() => handleEdit(c)}
-                                  />
+                                  />)}
                                 </TooltipTrigger>
                                 <TooltipContent>Edit</TooltipContent>
                               </Tooltip>
@@ -265,14 +277,14 @@ export default function List({ tab, label }: ListProps) {
                               {/* Delete Icon */}
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <button onClick={() => handleDelete(c)}>
+                                   {isHomeBuilder && isPermissionDelete && ( <button onClick={() => handleDelete(c)}>
                                     <Trash2 className="h-5 w-5 text-red-500" />
-                                  </button>
+                                  </button> )}
                                 </TooltipTrigger>
                                 <TooltipContent>Delete</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                        </>)}
+                        </>) :''}
                       </td> 
                     </tr>
                   );

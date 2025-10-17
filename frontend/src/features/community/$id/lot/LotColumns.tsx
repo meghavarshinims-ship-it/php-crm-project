@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import EditIcon from '@/assets/Employee/EditIcon.svg';
-import { Trash2 } from 'lucide-react';
+import { Trash2,Loader2 } from 'lucide-react';
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { deleteLot } from '@/api/lot';
 import {
@@ -22,6 +22,7 @@ import {
 import { toast } from '@/lib/toast-utils'
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/context/AuthContext';
 
 interface LotRecord {
   id: number;
@@ -64,7 +65,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       await deleteLot(id);
       setAddOption(id)
      
-      toast.success("Lot deleted successfully!", {duration:3000});
+      toast.success("Lot deleted successfully", {duration:3000});
       setOpen(false);
     } catch (error) {
                                     
@@ -82,9 +83,9 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogTitle>Are you sure ?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. It permanently deletes this lot.
+            You want to delete this lot. This action cannot be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -98,7 +99,11 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
     {loading ? (
       <>
 
-        Deleting...
+      <>
+                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                  Deleting...
+                </>
+       
       </>
     ) : (
       "Delete"
@@ -119,6 +124,12 @@ export const getLotColumns = ({
         const { id:communityId } = useParams({
         from: '/$identifier/_authenticated/community/$id/',
       })
+
+
+      const { user, company } = useAuth();
+      const isHomeBuilder = company?.crm_type == "homeBuilder";
+      const isPermissionEdit =  user?.permissions?.includes('home_builders.community.edit');
+      const isPermissionDelete =  user?.permissions?.includes('home_builders.community.delete');
 
 
   return [
@@ -144,7 +155,7 @@ export const getLotColumns = ({
     {
       accessorKey: 'price',
       header: () => <div className="w-[100px] font-semibold">Price</div>,
-      cell: ({ row }) => <div>{row.original.price}</div>,
+      cell: ({ row }) => <div>{row.original.price}</div>
     },
     {
       accessorKey: "lotStatus",
@@ -183,12 +194,13 @@ export const getLotColumns = ({
       id: 'actions',
       header: () => <div className="font-semibold">Actions</div>,
       cell: ({row}) => (
-        <TooltipProvider>
+       
+       <TooltipProvider>
             <div className="flex items-center gap-2">
               {/* Edit Button */}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                 { isHomeBuilder && isPermissionEdit && ( <button
                     className=""
                     onClick={() =>
                       navigate({
@@ -197,7 +209,7 @@ export const getLotColumns = ({
                     }
                   >
                     <img src={EditIcon} alt="edit" className="h-5 w-5" />
-                  </button>
+                  </button> )}
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>Edit</p>
@@ -205,7 +217,7 @@ export const getLotColumns = ({
               </Tooltip>
 
   
-
+              { isHomeBuilder && isPermissionDelete && (
                <DeleteDialog
                 id={row.original.id}
                 setAddOption={setAddOption}
@@ -215,6 +227,7 @@ export const getLotColumns = ({
                       <Trash2 className="h-5 w-5 text-red-500" />
                     </button>
                     </DeleteDialog>
+              )}
         
             </div>
           </TooltipProvider> 

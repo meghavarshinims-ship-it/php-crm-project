@@ -1,11 +1,18 @@
+import { useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { Eye, Mail } from 'lucide-react'
+import { Eye, Mail, Loader2 } from 'lucide-react'
 // Added Mail import
 import { downloadQmiPdf } from '@/api/QMI'
 import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
 
 export interface Employee {
@@ -98,7 +105,7 @@ export const getQmiColumns = ({
   },
   {
     accessorKey: 'total_price',
-    header: () => <div className='w-[130px] font-semibold'>Price</div>,
+    header: () => <div className='w-[80px] font-semibold'>Price</div>,
     cell: ({ row }) => {
       const price = row.original.base_price
       return (
@@ -140,10 +147,14 @@ export const getQmiColumns = ({
     header: () => <div className='font-semibold'>Action</div>,
     cell: ({ row }: { row: { original: QmiLot } }) => {
       const qmi = row.original
+      const [isLoading, setIsLoading] = useState(false)
 
       const openPdf = async (e: React.MouseEvent) => {
         e.stopPropagation()
+        if (isLoading) return // Prevent multiple clicks
+
         try {
+          setIsLoading(true)
           console.log('Downloading PDF for lot:', qmi.id)
           const pdfBlob = await downloadQmiPdf(qmi.id)
           const blobUrl = URL.createObjectURL(pdfBlob)
@@ -168,24 +179,44 @@ export const getQmiColumns = ({
           toast.error('Failed to generate PDF. Please try again.', {
             duration: 3000,
           })
+        } finally {
+          setIsLoading(false)
         }
       }
 
       return (
-        <div className='flex items-center gap-3'>
-          <button onClick={openPdf} className='' title='View PDF'>
-            <Eye className='h-5 w-5' />
-          </button>
-          {/* Email icon - uses individual lot PDFs (generatePdfForEmail) */}
-          <MailDialog
-            qmiLot={qmi}
-            trigger={
-              <button className='flex items-center' title='Send Email'>
-                <Mail className='h-5 w-5' />
-              </button>
-            }
-          />
-        </div>
+        <TooltipProvider>
+          <div className='flex items-center gap-3'>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={openPdf} className='' disabled={isLoading}>
+                  {isLoading ? (
+                    <Loader2 className='h-5 w-5 animate-spin' />
+                  ) : (
+                    <Eye className='h-5 w-5' />
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>View PDF</TooltipContent>
+            </Tooltip>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div>
+                  <MailDialog
+                    qmiLot={qmi}
+                    trigger={
+                      <button className='flex items-center'>
+                        <Mail className='h-5 w-5' />
+                      </button>
+                    }
+                  />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent>Send Mail</TooltipContent>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
       )
     },
   },

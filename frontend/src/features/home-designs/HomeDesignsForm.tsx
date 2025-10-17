@@ -44,15 +44,21 @@ const schema = z
   .object({
     name: z
       .string()
-      .min(1, 'Home Design Name is required')
+      .min(1, 'Home design name is required')
       .refine(
         (val) => val.trim().length > 0,
-        'Home Design Name cannot be empty or just spaces'
+        'Home design name cannot be empty or just spaces'
       )
       .refine(
-        (val) => val.trim().length >= 2,
-        'Home Design Name must be at least 2 characters'
+        (val) => val.trim().length >= 3,
+        'Home design name must be at least 3 characters'
+      )
+       .refine(
+        (val) => val.trim().length < 50,
+        'Home design name must be min 50 characters'
       ),
+
+
     design_code: z
       .string()
      // .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
@@ -106,7 +112,7 @@ const schema = z
       .or(z.literal(''))
       .refine(
         (val) => !val || val.trim().length > 0,
-        'Plan description cannot be just spaces'
+        'Description cannot be just spaces'
       ),
     virtual_walkthrough: z
       .string()
@@ -699,7 +705,7 @@ useEffect(() => {
       }
 
       toast.success(
-        `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`,
+        `Home design ${isEditMode ? 'updated' : 'created'} successfully`,
         { duration: 3000 }
       )
       setTimeout(() => resetForm(), 1500)
@@ -786,7 +792,7 @@ useEffect(() => {
       </div>
 
          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-           Home Design Attribute
+           Home Design Attributes
           </h3>
           <Separator className='mb-5' />
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>

@@ -106,6 +106,7 @@ import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 
 type Pipeline = {
   id: number
@@ -173,7 +174,7 @@ type TaskCardProps = {
   avatar: string
   title: string
   user: string
-  date: string
+  date: { startDate: string; dueDate: string }
   status: 'Overdue' | 'Completed' | 'Upcoming'
   onDelete?: () => void
   description: string
@@ -184,13 +185,13 @@ function transformTasks(rawTasks: any[]) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
-      new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+      new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
   )
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date)
+      const dateObj = new Date(task.start_date ?? task.created_at)
 
       // Month-Year header (e.g. "Aug, 2025")
       const monthYear = dateObj.toLocaleString('en-US', {
@@ -203,7 +204,8 @@ function transformTasks(rawTasks: any[]) {
         id: task.id,
         title: task.title,
         user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
-        date: task.formatted_start_date, // already "dd/mm/yyyy"
+        startDate: task.formatted_start_date,
+        dueDate: task.formatted_due_date,
         status: task.status || 'Upcoming', // fallback if null
         description: task.description,
         attachments: task.attachments,
@@ -280,7 +282,7 @@ function transformTasks(rawTasks: any[]) {
 
 //                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
 //                                 <img
-//                                     src="/images/ClientInfoIcons/duedate.svg"
+//                                     src="/images/ClientInfoIcons/calender.svg"
 //                                     alt="due date"
 //                                     className="w-4 h-4"
 //                                 />
@@ -335,19 +337,18 @@ function TaskCard({
                 <p className='text-sm text-[#535862]'>{user}</p>
               </div>
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
-                <img
-                  src='/images/ClientInfoIcons/calender.svg'
-                  alt='calendar'
-                  className='h-4 w-4'
-                />
-                <div className='flex flex-col justify-center'>
-                  <span className='mt-[2px]'>Start Date:</span>
-                  <span className='mt-[2px] font-medium text-black'>
-                    {date}
-                  </span>
-                </div>
-              </div>
+              {date?.startDate?.length > 0 &&
+                <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+                  <img
+                    src='/images/ClientInfoIcons/calender.svg'
+                    alt='calendar'
+                    className='h-4 w-4'
+                  />
+                    <span className='mt-[2px]'>Start Date:</span>
+                    <span className='mt-[2px] font-medium text-black'>
+                      {date.startDate}
+                    </span>
+                </div>}
             </div>
 
             <div className='flex flex-col items-start gap-2 sm:items-end'>
@@ -369,15 +370,15 @@ function TaskCard({
                 </div>
               )}
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+              {date?.dueDate?.length > 0 && <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                 <img
-                  src='/images/ClientInfoIcons/duedate.svg'
+                  src='/images/ClientInfoIcons/calender.svg'
                   alt='due date'
                   className='h-4 w-4'
                 />
                 <span>Due Date:</span>
-                <span className='font-medium text-black'>{date}</span>
-              </div>
+                <span className='font-medium text-black'>{date.dueDate}</span>
+              </div>}
             </div>
           </div>
         </div>
@@ -2221,6 +2222,7 @@ type FormValues = {
   notesModifiedDate: string | null
   attachment?: File | null
   source_id: number | null
+  followers: number[]
 }
 
 type OpportunityDetailProps = {
@@ -2255,6 +2257,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       notesModifiedDate: null,
       attachment: null,
       source_id: null,
+      followers: [],
     }
   }
 
@@ -2291,6 +2294,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       (Array.isArray(apiData.followers) && apiData.followers.length > 0
         ? apiData.followers[0].id
         : null),
+    followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
     opportunitySource: apiData?.opportunity_source ?? '',
 
@@ -2309,75 +2313,6 @@ function normalizeOpportunityData(apiData: any): FormValues {
     attachment: null,
     source_id: apiData.source_id,
   }
-}
-
-function EmployeeSelectPopover({
-  employees,
-  field,
-}: {
-  employees: any[]
-  field: any
-}) {
-  const [selectedEmployee, setSelectedEmployee] = useState<number | null>(
-    field.value ?? null
-  )
-
-  const toggleEmployee = (empId: number) => {
-    if (selectedEmployee === empId) {
-      setSelectedEmployee(null)
-      field.onChange(null)
-    } else {
-      setSelectedEmployee(empId)
-      field.onChange(empId)
-    }
-  }
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type='button'
-          variant='outline'
-          className='w-full justify-between'
-        >
-          {selectedEmployee ? (
-            `${employees.find((emp) => emp.id === selectedEmployee)?.first_name ?? ''} ${employees.find((emp) => emp.id === selectedEmployee)?.last_name ?? ''}`
-          ) : (
-            <span className='text-slate-500'>Select Follower</span>
-          )}
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent
-        align='start'
-        sideOffset={4}
-        style={{ width: 'var(--radix-popover-trigger-width)' }}
-        className='max-h-[200px] overflow-y-auto p-2'
-      >
-        <div className='flex flex-col gap-2'>
-          {employees.length > 0 ? (
-            employees.map((emp) => (
-              <label
-                key={emp.id}
-                className='flex cursor-pointer items-center space-x-2'
-              >
-                <Checkbox
-                  checked={selectedEmployee === emp.id}
-                  onCheckedChange={() => toggleEmployee(emp.id)}
-                  className='h-5 w-5 border border-gray-300'
-                />
-                <span className='text-sm'>
-                  {emp.first_name} {emp.last_name}
-                </span>
-              </label>
-            ))
-          ) : (
-            <p className='text-sm text-gray-500'>No Data Found</p>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
 }
 
 const DocumentModel = ({ field }: { field: any }) => {
@@ -2595,6 +2530,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [sources, setSources] = useState<any[]>([])
   const [selectDataLoading, setSelectDataLoading] = useState(true)
   const industryType = usePermissionStore((state) => state.industryType)
+  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+
+  const employeeOptions: { label: string; value: string }[] = employees.map(
+    (emp) => ({
+      label: `${emp.username}`,
+      value: emp.id.toString(),
+    })
+  )
 
   const fetchSelectData = async () => {
     try {
@@ -3198,30 +3141,20 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Followers</Label>
+            {/* <Label className='mb-2 text-sm translate-y-2'>Followers</Label> */}
             <Controller
               control={control}
               name='followerId'
-              render={({ field }) => (
-                // <Select onValueChange={(val) => field.onChange(Number(val))} value={String(field.value ?? "")}>
-                //     <SelectTrigger className="w-full border-1">
-                //         <SelectValue placeholder="Select Follower" />
-                //     </SelectTrigger>
-                //     <SelectContent>
-                //         {employees.length > 0 ? (
-                //             employees.map((emp) => (
-                //                 <SelectItem key={emp.id} value={String(emp.id)}>
-                //                     {emp.first_name} {emp.last_name}
-                //                 </SelectItem>
-                //             ))
-                //         ) : (
-                //             <SelectItem value="no-data" disabled>
-                //                 No Data Found
-                //             </SelectItem>
-                //         )}
-                //     </SelectContent>
-                // </Select>
-                <EmployeeSelectPopover employees={employees} field={field} />
+              render={() => (
+                <MultiSelectField
+                  name='followers'
+                  label='Followers'
+                  placeholder='Select Followers'
+                  options={employeeOptions}
+                  form={form as any}
+                  openDropdown={openDropdown as any}
+                  setOpenDropdown={setOpenDropdown as any}
+                />
               )}
             />
           </div>
@@ -3976,7 +3909,7 @@ const EditOpportunities = ({ }) => {
                               avatar={opportunityData?.contact?.profile || ''}
                               title={task.title}
                               user={task.user}
-                              date={task.date}
+                              date={{ startDate: task.startDate, dueDate: task.dueDate }}
                               status={task.status}
                               onDelete={() => {
                                 setDeleteTaskId(task.id)

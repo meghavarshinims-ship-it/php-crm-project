@@ -92,7 +92,7 @@ export function RecentActivity() {
 
 
   return (
-<div className='flex items-center gap-4'>
+<div className='flex items-center gap-4 mb-4'>
 
  <div className="col-span-2">
   {getIcon(activity?.model)}

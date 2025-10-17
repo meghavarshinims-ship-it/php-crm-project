@@ -138,7 +138,7 @@ const schema = z.object({
     .refine((val) => !val || /^[0-9]*\.?[0-9]+$/.test(val), {
       message: 'Base price must be a valid number',
     }),
-  sales_agent_id: z.string().optional(),
+  sales_agent_id: z.string().nullable().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
   is_qmi: z.coerce.number().optional(),
@@ -271,7 +271,7 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Lot information updated successfully!', { duration: 3000 })
+      toast.success('Lot updated successfully', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
     } catch (err:any) {
       
@@ -310,7 +310,7 @@ useEffect(() => {
 
       // Format and set Home Designs
       const formattedHomeDesigns = [
-        { label: 'Choose Home Design', value: null },
+        { label: 'Select Home Design', value: null },
         ...homeDesignData.map((item: any) => ({
           label: item.name,
           value: String(item.id),
@@ -330,17 +330,14 @@ useEffect(() => {
       setHomeDesignOptionsStories(formattedStories)
 
       // Format and set Lot Status
-      const formattedLotStatus = [
-        { label: 'Choose Status', value: null },
-        ...lotStatusData.map((item: any) => ({
-          label: item.name,
-          value: String(item.id),
-        })),
-      ]
+      const formattedLotStatus = lotStatusData.map((item: any) => ({
+  label: item.name,
+  value: String(item.id),
+}));
       setLotStatusOptions(formattedLotStatus)
 
         setAgents([
-        { label: 'Choose Sales Agent', value: null },
+        { label: 'Select Sales Agent', value: null },
         ...agentsData.map((item: any) => ({
           label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
           value: String(item.id),
@@ -471,7 +468,7 @@ const fetchAgents = async (search = '') => {
   try {
     const data = await getSalesAgent(search)
     setAgents([
-      { label: 'Choose Sales Agent', value: null },
+      { label: 'Select Sales Agent', value: null },
       ...data.map((item: any) => ({
         label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
         value: String(item.id),
@@ -579,7 +576,7 @@ const fetchAgents = async (search = '') => {
                   }}
                   >
                     <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Home Design' />
+                      <SelectValue placeholder='Select Home Design' />
                     </SelectTrigger>
                     <SelectContent>
                       {homeDesignOptions?.map((option) => (
@@ -682,7 +679,7 @@ const fetchAgents = async (search = '') => {
                     value={field.value || ''}
                   >
                     <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Choose Sales Agent' />
+                      <SelectValue placeholder='Select Sales Agent' />
                     </SelectTrigger>
 
                     <SelectContent>
@@ -764,7 +761,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
           <Separator />
         </div>
 

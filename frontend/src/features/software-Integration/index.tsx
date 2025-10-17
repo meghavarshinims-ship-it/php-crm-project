@@ -6,11 +6,13 @@ import EmailIntegration from './components/gmailoutlook'
 import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
+import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function softwareIntegrationPage() {
+    const role = usePermissionStore((state) => state.role);
     return (
         <EmployeesProvider>
-            <IntegrationProvider>  
+            <IntegrationProvider>
                 <PageHeader>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
@@ -21,19 +23,23 @@ export default function softwareIntegrationPage() {
                     </div>
                 </PageHeader>
                 <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                    <SoftwareIntegration />
-                    <TwilioConnect />
+                    {["super_admin", "administrator"].includes(role.slug) && (
+                        <>
+                            <TwilioConnect />
+                            <SoftwareIntegration />
+                            <OpenAIConnect />
+                            <GeminiConnect />
+                        </>
+                    )}
                     <EmailIntegration />
-                    <OpenAIConnect />   
-                    <GeminiConnect /> 
-                    <OutlookIntegration /> 
-                
+                    <OutlookIntegration />
+
                 </Main>
                 <div className="pt-1 pb-8 px-4 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                    <LinqhiveCard/>
+                    <LinqhiveCard />
                 </div>
-               
-                
+
+
             </IntegrationProvider>
         </EmployeesProvider>
     )

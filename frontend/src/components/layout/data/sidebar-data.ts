@@ -132,8 +132,10 @@ export function getSidebarData(identifier: any): SidebarData {
               },
               {
                 title: 'User Role',
-                url: `/${identifier}/User-Role`,
+                // url: `/${identifier}/User-Role`,
+                url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
+                permission:'settings.user_role.view',
               },
               {
                 title: 'Integrations',
