@@ -17,7 +17,16 @@ class TasksController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
+        $user = auth()->user();
+        $roleSlug = $user?->role?->slug;
+
         $query = Task::applyFilters($request->all());
+        if (!in_array($roleSlug, ['super_admin', 'administrator'])) {
+            $query->where(function ($q) use ($user) {
+                $q->where('created_by', $user->id);
+            });
+        }
+
 
         if ($request->filled('contact_id')) {
             $query->where('contact_id', $request->contact_id);
