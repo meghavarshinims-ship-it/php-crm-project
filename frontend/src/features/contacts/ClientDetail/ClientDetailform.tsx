@@ -1003,7 +1003,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             if (contact.city) {
                 const cityOption = { value: String(contact.city.id), label: contact.city.name };
                 setCityOptions([cityOption]);  //Shaheer: Razak i commented because creating build issues
-                form.setValue('city', contact.city?.name || '');
+                form.setValue('city', String(contact.city?.id) || '');
             }
 
             if (contact.priceRange) {
@@ -1174,22 +1174,22 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             };
 
             // Remove keys with empty values ("" | null | undefined)
-            const cleanedPayload = Object.fromEntries(
-                Object.entries(payload).filter(
-                    ([_, value]) =>
-                        value !== "" &&
-                        value !== null &&
-                        value !== undefined
-                )
-            );
+            // const cleanedPayload = Object.fromEntries(
+            //     Object.entries(payload).filter(
+            //         ([_, value]) =>
+            //             value !== "" &&
+            //             value !== null &&
+            //             value !== undefined
+            //     )
+            // );
 
             // Replace all empty strings ("") with null
-            // const cleanedPayload = Object.fromEntries(
-            //     Object.entries(payload).map(([key, value]) => [
-            //         key,
-            //         value === "" ? null : value,
-            //     ])
-            // );
+            const cleanedPayload = Object.fromEntries(
+                Object.entries(payload).map(([key, value]) => [
+                    key,
+                    value === "" ? null : value,
+                ])
+            );
 
             await updateContactsBId(cleanedPayload, contactId);
 
@@ -1626,7 +1626,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
                             <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
                             <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
-                            <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" />
+                            {/* <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" /> */}
                             {/* <Controller
                                 control={form.control}
                                 name="dnd_all" // helper, not submitted

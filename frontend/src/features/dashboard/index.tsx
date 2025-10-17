@@ -35,6 +35,8 @@ import {
 import { Calendar } from '@/components/ui/calendar';
 import { Button } from '@/components/ui/button';
 import { useForm, FormProvider } from 'react-hook-form';
+import {TooltipProvider, Tooltip as ShadTooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+
 
 import {
   // Form,
@@ -591,7 +593,7 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className='pb-1 text-[30px]'>${metrics?.revenue_closed?.this_month_revenue}</div>
+                <div className='pb-1 text-[24px] truncate'>${metrics?.revenue_closed?.this_month_revenue}</div>
                 <p className={`text-xs ${metrics?.revenue_closed?.trend === 'increase' ? 'text-green-500' :
                   metrics?.revenue_closed?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -629,7 +631,7 @@ export default function Dashboard() {
 
               </CardHeader>
               <CardContent>
-                <div className='pb-1 text-[30px]'>{metrics?.new_leads?.this_month_count}</div>
+                <div className='pb-1 text-[24px] truncate'>{metrics?.new_leads?.this_month_count}</div>
                 <p className={`text-xs ${metrics?.new_leads?.status === 'increase' ? 'text-green-500' :
                   metrics?.new_leads?.status === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -663,7 +665,7 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className='pb-1 text-[30px]'>${metrics?.pipeline_status?.this_month_revenue}</div>
+                <div className='pb-1 text-[24px] truncate'>${metrics?.pipeline_status?.this_month_revenue}</div>
                 <p className={`text-xs ${metrics?.pipeline_status?.trend === 'increase' ? 'text-green-500' :
                   metrics?.pipeline_status?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -689,7 +691,7 @@ export default function Dashboard() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className='pb-1 text-[30px]'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
+                <div className='pb-1 text-[24px] truncate'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
                 <p className={`text-xs ${metrics?.conversion_rate?.trend === 'increase' ? 'text-green-500' :
                   metrics?.conversion_rate?.trend === 'decrease' ? 'text-red-500' :
                     'text-gray-500'
@@ -709,8 +711,20 @@ export default function Dashboard() {
 
                   <div className="col-span-5">
                     <CardTitle>Total Revenue</CardTitle>
-                    <CardDescription className="text-[30px] text-gray-800">
-                      ${revenueChart.total_revenue}
+                    <CardDescription className="text-[18px] truncate text-gray-800">
+                     
+
+                       <TooltipProvider>
+                <ShadTooltip>
+                  <TooltipTrigger asChild>
+                    <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
+                       ${revenueChart.total_revenue}
+                    </CardDescription>
+                  </TooltipTrigger>
+                  <TooltipContent> ${revenueChart.total_revenue}</TooltipContent>
+                </ShadTooltip>
+              </TooltipProvider>
+
                     </CardDescription>
                   </div>
                   <div className="col-span-7">
@@ -824,9 +838,19 @@ export default function Dashboard() {
 
                   <div className="col-span-3">
                     <CardTitle>Sales Pipeline</CardTitle>
-                    <CardDescription className="text-[30px] text-gray-800">
+                   
+
+                    <TooltipProvider>
+                <ShadTooltip>
+                  <TooltipTrigger asChild>
+                    <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
                       ${salesPipeline.total.total_revenue}
                     </CardDescription>
+                  </TooltipTrigger>
+                  <TooltipContent>${salesPipeline.total.total_revenue}</TooltipContent>
+                </ShadTooltip>
+              </TooltipProvider>
+
                   </div>
 
 

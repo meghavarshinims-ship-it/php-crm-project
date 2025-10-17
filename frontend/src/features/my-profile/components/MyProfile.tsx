@@ -66,6 +66,8 @@ const MyProfile = () => {
     const calendarDropdownRef = useRef<HTMLDivElement>(null);
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
+    const [attachedFileData, setAttachedFileData] = useState<any[]>([])
+    
 
 
 
@@ -1205,6 +1207,7 @@ const MyProfile = () => {
 
                         <TextEditorToolbar targetRef={textRef} /> */}
 
+                         {/* Attachments Preview */}
                         <div
                             ref={textRef}
                             contentEditable
@@ -1221,8 +1224,31 @@ const MyProfile = () => {
                                 document.execCommand("insertText", false, text);
                             }}
                         ></div>
+                         <div className="mt-2 flex flex-wrap gap-2">
+                            {attachedFileData.map((file, index) => (
+                            <div
+                                key={index}
+                                className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                            >
+                                <span className="truncate max-w-[150px]">{file.name}</span>
+                                <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                                </span>
+                                <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) =>
+                                    prev.filter((_, i) => i !== index)
+                                    )
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                                >
+                                ✕
+                                </button>
+                            </div>
+                            ))}
+                        </div>
                         {/* <TextEditorToolbar targetRef={textRef} /> */}
-                        <TextEditorToolbar targetRef={textRef} />
+                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData}/>
                     </div>
 
 

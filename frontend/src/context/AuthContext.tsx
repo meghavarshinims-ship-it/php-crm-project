@@ -13,6 +13,7 @@ interface AuthContextType {
   logout: () => Promise<void>
   register: (data: RegisterData) => Promise<void>
   checkAuth: () => Promise<void>
+  updateUserPermissions: (newPermissions: any, newRole?: any) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -155,6 +156,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
+  const updateUserPermissions = (newPermissions: any, newRole?: any) => {
+    setUser((prevUser) => {
+      if (!prevUser) return prevUser
+      const updatedUser = { ...prevUser, permissions: newPermissions, role: newRole ?? prevUser.role }
+      localStorage.setItem('user_data', JSON.stringify(updatedUser))
+      setPermissions(newPermissions)
+      if (newRole) setRole(newRole)
+      return updatedUser
+    })
+  }
+
   useEffect(() => {
     if (!hasInitialized) {
       checkAuth()
@@ -171,6 +183,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     logout,
     register,
     checkAuth,
+    updateUserPermissions
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

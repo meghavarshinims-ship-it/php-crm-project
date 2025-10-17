@@ -555,18 +555,15 @@ class WhatsAppTemplateController extends Controller
                     'start_date' => $startDate,
                     'end_date' => $endDate
                 ],
-                'analytics' => $analyticsResult['data'],
+                'analytics' => $analyticsResult['data']['analytics'],
                 'metrics' => $metricsResult['success'] ? $metricsResult['data'] : [],
-                'chart_data' => $this->processChartData($analyticsResult['data'], $startDate, $endDate)
+                'chart_data' => $analyticsResult['data']['chart_data']
             ]);
         } catch (\Exception $e) {
             return apiResponse(500, 'Error retrieving template report', ['error' => $e->getMessage()]);
         }
     }
 
-    /**
-     * Get template analytics from Facebook API
-     */
     private function getTemplateAnalyticsFromFacebook(string $templateId, string $startDate, string $endDate): array
     {
         try {
@@ -574,64 +571,158 @@ class WhatsAppTemplateController extends Controller
             $whatsappBusinessId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
 
             if (!$accessToken || !$whatsappBusinessId) {
-                return [
-                    'success' => false,
-                    'error' => 'WhatsApp Business configuration not found'
-                ];
+                return ['success' => false, 'error' => 'WhatsApp Business configuration not found'];
             }
-
-            // Log the request details
-            Log::info('Fetching template analytics from Facebook', [
-                'template_id' => $templateId,
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                'business_id' => $whatsappBusinessId
-            ]);
 
             $url = "https://graph.facebook.com/v23.0/{$whatsappBusinessId}/template_analytics";
 
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $accessToken,
-            ])->get($url, [
+            $query = [
                 'start' => $startDate,
                 'end' => $endDate,
                 'granularity' => 'DAILY',
                 'template_ids' => $templateId,
-                'metric_types' => 'sent,delivered,read,clicked'
-            ]);
-
-            // Log the raw response
-            Log::info('Facebook API Response', [
-                'status' => $response->status(),
-                'response' => $response->json(),
-                'url' => $url
-            ]);
-
-            if (!$response->successful()) {
-                return [
-                    'success' => false,
-                    'error' => 'Failed to fetch analytics from Facebook API: ' . $response->body()
-                ];
-            }
-
-            $responseData = $response->json();
-            $analytics = $this->processTemplateAnalyticsData($responseData, $templateId);
-
-            return [
-                'success' => true,
-                'data' => $analytics
+                'metric_types' => 'SENT,DELIVERED,READ,CLICKED',
+                'limit' => 200,
             ];
+
+            $allPoints = $this->fetchAllTemplateAnalyticsPoints($url, $query, $accessToken);
+
+            $startTs = strtotime($startDate . ' 00:00:00 UTC');
+            $endTs   = strtotime($endDate . ' 23:59:59 UTC');
+
+            // Keep only the requested template and window
+            $filtered = array_values(array_filter($allPoints, function ($p) use ($templateId, $startTs, $endTs) {
+                if (($p['template_id'] ?? null) !== $templateId) return false;
+                $s = (int)($p['start'] ?? 0);
+                $e = (int)($p['end'] ?? 0);
+                return ($s <= $endTs) && ($e >= $startTs);
+            }));
+
+            // Wrap for existing total analytics processor
+            $normalized = ['data' => [['data_points' => $filtered]]];
+            $analytics = $this->processTemplateAnalyticsData($normalized, $templateId);
+
+            // Build chart_data (per-day)
+            $chartData = $this->buildDailyChartData($filtered, $startDate, $endDate);
+
+            return ['success' => true, 'data' => ['analytics' => $analytics, 'chart_data' => $chartData]];
         } catch (\Exception $e) {
-            Log::error('Error fetching template analytics', [
-                'error' => $e->getMessage(),
-                'template_id' => $templateId
-            ]);
-            
-            return [
-                'success' => false,
-                'error' => $e->getMessage()
+            Log::error('Error fetching template analytics', ['error' => $e->getMessage(), 'template_id' => $templateId]);
+            return ['success' => false, 'error' => $e->getMessage()];
+        }
+    }
+    /**
+     * Create a dense per-day series for chart_data from DAILY data_points.
+     * Ensures missing days are present with zeros. Uses UTC dates.
+     */
+    private function buildDailyChartData(array $points, string $startDate, string $endDate): array
+    {
+        // Seed map with all dates in range
+        $series = [];
+        $cursor = new \DateTimeImmutable($startDate, new \DateTimeZone('UTC'));
+        $end    = new \DateTimeImmutable($endDate, new \DateTimeZone('UTC'));
+        for ($d = $cursor; $d <= $end; $d = $d->modify('+1 day')) {
+            $key = $d->format('Y-m-d');
+            $series[$key] = [
+                'date' => $key,
+                'month' => $d->format('M'),
+                'day' => $d->format('d'),
+                'messages_sent' => 0,
+                'messages_delivered' => 0,
+                'messages_read' => 0,
+                'delivery_rate' => 0,
+                'read_rate' => 0,
             ];
         }
+
+        // Aggregate incoming points by their start date
+        foreach ($points as $p) {
+            $ts = (int)($p['start'] ?? 0);
+            if ($ts <= 0) continue;
+            $date = gmdate('Y-m-d', $ts);
+            if (!isset($series[$date])) continue;
+
+            $series[$date]['messages_sent']      += (int)($p['sent'] ?? 0);
+            $series[$date]['messages_delivered'] += (int)($p['delivered'] ?? 0);
+            $series[$date]['messages_read']      += (int)($p['read'] ?? 0);
+        }
+
+        // Compute per-day rates
+        foreach ($series as &$row) {
+            if ($row['messages_sent'] > 0) {
+                $row['delivery_rate'] = round(($row['messages_delivered'] / $row['messages_sent']) * 100, 2);
+            }
+            if ($row['messages_delivered'] > 0) {
+                $row['read_rate'] = round(($row['messages_read'] / $row['messages_delivered']) * 100, 2);
+            }
+        }
+        unset($row);
+
+        // Return in chronological order
+        return array_values($series);
+    }
+    /**
+     * Fetch all pages from template_analytics and merge data_points
+     */
+    private function fetchAllTemplateAnalyticsPoints(string $url, array $query, string $accessToken): array
+    {
+        $points = [];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+        ])->get($url, $query);
+
+        if (!$response->successful()) {
+            throw new \RuntimeException('Failed to fetch analytics from Facebook API: ' . $response->body());
+        }
+
+        $json = $response->json();
+        $points = array_merge($points, $this->extractDataPoints($json));
+
+        // Follow paging.next links
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $resp = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get($next);
+
+            if (!$resp->successful()) {
+                throw new \RuntimeException('Failed to fetch analytics (next page): ' . $resp->body());
+            }
+
+            $j = $resp->json();
+            $points = array_merge($points, $this->extractDataPoints($j));
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return $points;
+    }
+
+    /**
+     * Extract data_points from Facebook response across shapes
+     */
+    private function extractDataPoints(array $json): array
+    {
+        $out = [];
+        if (isset($json['data']) && is_array($json['data'])) {
+            foreach ($json['data'] as $item) {
+                if (isset($item['data_points']) && is_array($item['data_points'])) {
+                    foreach ($item['data_points'] as $p) {
+                        // Ensure keys exist
+                        $out[] = [
+                            'template_id' => $p['template_id'] ?? ($item['template_id'] ?? null),
+                            'start' => $p['start'] ?? null,
+                            'end' => $p['end'] ?? null,
+                            'sent' => (int)($p['sent'] ?? 0),
+                            'delivered' => (int)($p['delivered'] ?? 0),
+                            'read' => (int)($p['read'] ?? 0),
+                            'clicked' => (int)($p['clicked'] ?? 0),
+                        ];
+                    }
+                }
+            }
+        }
+        return $out;
     }
 
     /**
@@ -674,6 +765,46 @@ class WhatsAppTemplateController extends Controller
             ];
         }
     }
+    /**
+     * Normalize different FB response shapes into uniform data_points
+     */
+    private function normalizeTemplateAnalyticsResponse(array $responseData): array
+    {
+        // Target: array of points with keys: template_id, sent, delivered, read, clicked
+        $points = [];
+
+        // Case 1: { data: { data_points: [...] } }
+        if (isset($responseData['data']['data_points']) && is_array($responseData['data']['data_points'])) {
+            $points = $responseData['data']['data_points'];
+        }
+        // Case 2: { data: [ { data_points: [...] }, ... ] } or { data: [ { template_id, ... }, ... ] }
+        elseif (isset($responseData['data']) && is_array($responseData['data'])) {
+            foreach ($responseData['data'] as $item) {
+                if (isset($item['data_points']) && is_array($item['data_points'])) {
+                    foreach ($item['data_points'] as $p) {
+                        $points[] = $p;
+                    }
+                } elseif (isset($item['template_id'])) {
+                    $points[] = $item;
+                }
+            }
+        }
+
+        // Map possible nested "metrics" into flat numbers
+        $normalized = [];
+        foreach ($points as $p) {
+            $metrics = $p['metrics'] ?? [];
+            $normalized[] = [
+                'template_id' => $p['template_id'] ?? $p['id'] ?? null,
+                'sent'       => (int)($p['sent']       ?? $metrics['sent']       ?? 0),
+                'delivered'  => (int)($p['delivered']  ?? $metrics['delivered']  ?? 0),
+                'read'       => (int)($p['read']       ?? $metrics['read']       ?? 0),
+                'clicked'    => (int)($p['clicked']    ?? $metrics['clicked']    ?? 0),
+            ];
+        }
+
+        return $normalized;
+    }
 
     /**
      * Process template analytics data from Facebook response
@@ -692,25 +823,21 @@ class WhatsAppTemplateController extends Controller
             'spam_rate' => 0
         ];
 
-        // Process Facebook's template analytics response
-        if (isset($responseData['data'])) {
-            foreach ($responseData['data'] as $dataPoint) {
-                if (isset($dataPoint['template_id']) && $dataPoint['template_id'] === $templateId) {
-                    // Aggregate the metrics
-                    $analytics['messages_sent'] += $dataPoint['sent'] ?? 0;
-                    $analytics['messages_delivered'] += $dataPoint['delivered'] ?? 0;
-                    $analytics['messages_read'] += $dataPoint['read'] ?? 0;
-                    $analytics['messages_clicked'] += $dataPoint['clicked'] ?? 0;
-                }
+        $points = $this->normalizeTemplateAnalyticsResponse($responseData);
+
+        foreach ($points as $point) {
+            if (($point['template_id'] ?? null) !== $templateId) {
+                continue;
             }
+            $analytics['messages_sent']      += $point['sent'] ?? 0;
+            $analytics['messages_delivered'] += $point['delivered'] ?? 0;
+            $analytics['messages_read']      += $point['read'] ?? 0;
+            $analytics['messages_clicked']   += $point['clicked'] ?? 0;
         }
 
-        // Calculate rates
         if ($analytics['messages_sent'] > 0) {
             $analytics['delivery_rate'] = round(($analytics['messages_delivered'] / $analytics['messages_sent']) * 100, 2);
-            $analytics['spam_rate'] = round(($analytics['spam_complaints'] / $analytics['messages_sent']) * 100, 2);
         }
-
         if ($analytics['messages_delivered'] > 0) {
             $analytics['read_rate'] = round(($analytics['messages_read'] / $analytics['messages_delivered']) * 100, 2);
             $analytics['click_rate'] = round(($analytics['messages_clicked'] / $analytics['messages_delivered']) * 100, 2);
@@ -729,40 +856,27 @@ class WhatsAppTemplateController extends Controller
             $whatsappBusinessId = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
 
             if (!$accessToken || !$whatsappBusinessId) {
-                return [
-                    'success' => false,
-                    'error' => 'WhatsApp Business configuration not found'
-                ];
+                return ['success' => false, 'error' => 'WhatsApp Business configuration not found'];
             }
 
             $url = "https://graph.facebook.com/v23.0/{$whatsappBusinessId}/template_analytics";
-
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $accessToken,
-            ])->get($url, [
+            $query = [
                 'start' => $startDate,
                 'end' => $endDate,
-                'granularity' => 'DAILY', // Get totals for the period
+                'granularity' => 'DAILY',
                 'template_ids' => implode(',', $templateIds),
-                'metric_types' => 'sent,delivered,read,clicked'
-            ]);
-
-            if (!$response->successful()) {
-                return [
-                    'success' => false,
-                    'error' => 'Failed to fetch analytics from Facebook API: ' . $response->body()
-                ];
-            }
-
-            return [
-                'success' => true,
-                'data' => $response->json()
+                'metric_types' => 'SENT,DELIVERED,READ,CLICKED',
+                'limit' => 200
             ];
+
+            $allPoints = $this->fetchAllTemplateAnalyticsPoints($url, $query, $accessToken);
+
+            // Rewrap to compatible shape
+            $normalized = ['data' => [['data_points' => $allPoints]]];
+
+            return ['success' => true, 'data' => $normalized];
         } catch (\Exception $e) {
-            return [
-                'success' => false,
-                'error' => $e->getMessage()
-            ];
+            return ['success' => false, 'error' => $e->getMessage()];
         }
     }
 
@@ -950,7 +1064,7 @@ class WhatsAppTemplateController extends Controller
                 'total_analytics' => $totalAnalytics,
                 'templates' => $summaryData,
                 'templates_count' => $templates->count(),
-                'chart_data' => $this->processChartData($totalAnalytics, $startDate, $endDate)
+                'chart_data' => $this->processChartData($analyticsResult['data']['analytics'], $startDate, $endDate)
             ]);
         } catch (\Exception $e) {
             dd($e);
@@ -965,23 +1079,20 @@ class WhatsAppTemplateController extends Controller
     {
         $analytics = $this->getEmptyAnalytics();
 
-        if (isset($responseData['data']) && isset($responseData['data']['data_points'])) {
-            foreach ($responseData['data']['data_points'] as $templateData) {
-                if ($templateData['template_id'] === $templateId) {
-                    $analytics['messages_sent'] = $templateData['sent'] ?? 0;
-                    $analytics['messages_delivered'] = $templateData['delivered'] ?? 0;
-                    $analytics['messages_read'] = $templateData['read'] ?? 0;
-                    $analytics['messages_clicked'] = $templateData['clicked'] ?? 0;
-                    break;
-                }
+        $points = $this->normalizeTemplateAnalyticsResponse($responseData);
+
+        foreach ($points as $p) {
+            if (($p['template_id'] ?? null) === $templateId) {
+                $analytics['messages_sent']      += $p['sent'] ?? 0;
+                $analytics['messages_delivered'] += $p['delivered'] ?? 0;
+                $analytics['messages_read']      += $p['read'] ?? 0;
+                $analytics['messages_clicked']   += $p['clicked'] ?? 0;
             }
         }
 
-        // Calculate rates
         if ($analytics['messages_sent'] > 0) {
             $analytics['delivery_rate'] = round(($analytics['messages_delivered'] / $analytics['messages_sent']) * 100, 2);
         }
-
         if ($analytics['messages_delivered'] > 0) {
             $analytics['read_rate'] = round(($analytics['messages_read'] / $analytics['messages_delivered']) * 100, 2);
             $analytics['click_rate'] = round(($analytics['messages_clicked'] / $analytics['messages_delivered']) * 100, 2);
