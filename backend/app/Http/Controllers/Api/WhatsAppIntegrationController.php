@@ -1395,7 +1395,6 @@ private function generateAppAccessToken(string $appId): array
 
             $wabaId = $selectedWaba->waba_id;
 
-            // Fetch templates from Facebook API
             $response = Http::withToken($accessToken)
                 ->get("https://graph.facebook.com/v23.0/{$wabaId}/message_templates");
 
@@ -1410,30 +1409,27 @@ private function generateAppAccessToken(string $appId): array
             $updatedCount = 0;
 
             foreach ($facebookTemplates as $fbTemplate) {
-                // ✅ Always extract and download media URLs for ALL templates
-                $mediaUrls = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
-                
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
+                // Extract/normalize media references without erasing existing on failure
+                $extractedMedia = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
+
                 if ($existingTemplate) {
-                    // ✅ ALWAYS update media URLs, even for existing templates
+                    // Merge media, prefer newly downloaded URLs, otherwise keep existing
+                    $mergedMedia = $this->mergeMediaUrls(
+                        is_array($existingTemplate->media_urls) ? $existingTemplate->media_urls : [],
+                        $extractedMedia
+                    );
+
                     $existingTemplate->update([
                         'status' => $fbTemplate['status'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls, // ✅ Force update media URLs
+                        'media_urls' => $mergedMedia, // do not wipe with []
                         'components' => $fbTemplate['components'] ?? []
                     ]);
                     $updatedCount++;
-                    
-                    Log::info('Updated existing template with fresh media URLs', [
-                        'template_name' => $fbTemplate['name'],
-                        'template_id' => $fbTemplate['id'],
-                        'old_media_urls' => $existingTemplate->media_urls ?? 'none',
-                        'new_media_urls' => $mediaUrls
-                    ]);
                 } else {
-                    // Create new template
                     WhatsAppTemplate::create([
                         'name' => $fbTemplate['name'],
                         'language' => $fbTemplate['language'],
@@ -1443,15 +1439,9 @@ private function generateAppAccessToken(string $appId): array
                         'template_id' => $fbTemplate['id'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls
+                        'media_urls' => $extractedMedia
                     ]);
                     $syncedCount++;
-                    
-                    Log::info('Created new template with media URLs', [
-                        'template_name' => $fbTemplate['name'],
-                        'template_id' => $fbTemplate['id'],
-                        'media_urls' => $mediaUrls
-                    ]);
                 }
             }
 
@@ -1467,7 +1457,7 @@ private function generateAppAccessToken(string $appId): array
                 'updated_count' => $updatedCount,
                 'total_facebook_templates' => count($facebookTemplates),
                 'selected_waba' => $selectedWaba,
-                'message' => 'All template media has been re-downloaded and updated'
+                'message' => 'Template media kept/merged safely. Remote URLs normalized.'
             ]);
 
         } catch (\Exception $e) {
@@ -1480,117 +1470,165 @@ private function generateAppAccessToken(string $appId): array
             ]);
         }
     }
+    /**
+     * Merge newly extracted media with existing ones.
+     * - Prefer new downloaded local url if present.
+     * - Preserve existing when new is empty or download failed.
+     */
+    private function mergeMediaUrls(array $existing, array $new): array
+    {
+        // Formats we care about
+        $formats = ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'];
+
+        $merged = $existing;
+
+        foreach ($formats as $fmt) {
+            if (!empty($new[$fmt])) {
+                // If new has a local url or a facebook_url/handle, take it and overlay fields
+                $merged[$fmt] = array_filter(array_merge(
+                    $existing[$fmt] ?? [],
+                    $new[$fmt]
+                ));
+            }
+            // else keep existing (do not erase)
+        }
+
+        return $merged;
+    }
+
+
 
     /**
-     * Extract media URLs from template components and download them locally
+     * Normalize header_handle to a flat list of strings.
+     * - Accepts array of strings or a single string that may contain newlines.
+     */
+    private function normalizeHeaderHandles($raw): array
+    {
+        $out = [];
+
+        $list = is_array($raw) ? $raw : [$raw];
+
+        foreach ($list as $item) {
+            if (!is_string($item)) continue;
+
+            // Split by newlines if a single string contains multiple handles
+            $parts = preg_split("/\\r\\n|\\r|\\n/", $item) ?: [];
+            foreach ($parts as $p) {
+                $p = trim($p);
+                if ($p !== '') $out[] = $p;
+            }
+        }
+
+        return $out;
+    }
+
+    private function isLikelyUrl(string $s): bool
+    {
+        return str_starts_with($s, 'http://') || str_starts_with($s, 'https://');
+    }
+
+
+
+    /**
+     * Extract media URLs/handles from template components.
+     * - header_handle may be a URL or an upload handle. It may also contain multiple handles separated by newlines.
+     * - Download when it's a URL; if download fails, keep facebook_url only.
+     * - If it is a handle, store it as upload_handle (no download).
      */
     private function extractMediaUrlsFromComponents(array $components): array
     {
         $mediaUrls = [];
-        
+
         foreach ($components as $component) {
-            if ($component['type'] === 'HEADER' && isset($component['format'])) {
-                $format = $component['format'];
-                
-                if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
-                    // Check if Facebook provided example media URL
-                    if (isset($component['example']['header_handle'][0])) {
-                        $facebookMediaUrl = $component['example']['header_handle'][0];
-                        
-                        // Download and store locally
-                        $localUrl = $this->downloadAndStoreMediaLocally($facebookMediaUrl, $format);
-                        
-                        if ($localUrl) {
-                            $mediaUrls[$format] = [
-                                'url' => $localUrl, // Use local URL instead of Facebook URL
-                                'facebook_url' => $facebookMediaUrl, // Keep original for reference
-                                'type' => strtolower($format),
-                                'source' => 'facebook_downloaded'
-                            ];
-                            
-                            // For documents, try to extract filename
-                            if ($format === 'DOCUMENT') {
-                                $mediaUrls[$format]['filename'] = $this->extractFilenameFromUrl($facebookMediaUrl);
-                            }
-                            
-                            Log::info('Downloaded and stored Facebook media locally', [
-                                'format' => $format,
-                                'facebook_url' => $facebookMediaUrl,
-                                'local_url' => $localUrl
-                            ]);
-                        } else {
-                            Log::warning('Failed to download Facebook media', [
-                                'format' => $format,
-                                'facebook_url' => $facebookMediaUrl
-                            ]);
-                        }
+            if (($component['type'] ?? null) !== 'HEADER' || !isset($component['format'])) {
+                continue;
+            }
+
+            $format = strtoupper($component['format']);
+
+            if (!in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION', 'TEXT'])) {
+                continue;
+            }
+
+            // LOCATION special handling (no download)
+            if ($format === 'LOCATION') {
+                $loc = $component['example']['header_handle'][0] ?? null;
+                if ($loc) {
+                    $arr = is_object($loc) ? (array) $loc : (array) $loc;
+                    $lat = $arr['latitude'] ?? $arr['lat'] ?? null;
+                    $lng = $arr['longitude'] ?? $arr['lng'] ?? $arr['lon'] ?? null;
+                    if ($lat !== null && $lng !== null) {
+                        $mediaUrls['LOCATION'] = [
+                            'latitude' => (float)$lat,
+                            'longitude' => (float)$lng,
+                            'name' => $arr['name'] ?? 'Location',
+                            'address' => $arr['address'] ?? '',
+                            'type' => 'location',
+                            'source' => 'facebook_template'
+                        ];
                     }
-                } elseif ($format === 'LOCATION') {
-                    // ✅ Handle LOCATION format templates
-                    if (isset($component['example']['header_handle'][0])) {
-                        $locationData = $component['example']['header_handle'][0];
-                        
-                        // Location data can be either an array or object with latitude/longitude
-                        $latitude = null;
-                        $longitude = null;
-                        $name = null;
-                        $address = null;
-                        
-                        // Handle different possible formats from Facebook
-                        if (is_array($locationData) || is_object($locationData)) {
-                            $locationArray = is_object($locationData) ? (array) $locationData : $locationData;
-                            
-                            $latitude = $locationArray['latitude'] ?? $locationArray['lat'] ?? null;
-                            $longitude = $locationArray['longitude'] ?? $locationArray['lng'] ?? $locationArray['lon'] ?? null;
-                            $name = $locationArray['name'] ?? null;
-                            $address = $locationArray['address'] ?? null;
-                        }
-                        
-                        // If we have valid coordinates, store them
-                        if ($latitude !== null && $longitude !== null) {
-                            $mediaUrls['LOCATION'] = [
-                                'latitude' => (float) $latitude,
-                                'longitude' => (float) $longitude,
-                                'name' => $name ?? 'Location',
-                                'address' => $address ?? '',
-                                'type' => 'location',
-                                'source' => 'facebook_template'
-                            ];
-                            
-                            Log::info('Extracted location data from Facebook template', [
-                                'latitude' => $latitude,
-                                'longitude' => $longitude,
-                                'name' => $name,
-                                'address' => $address
-                            ]);
-                        } else {
-                            Log::warning('Location template found but no valid coordinates', [
-                                'location_data' => $locationData,
-                                'component' => $component
-                            ]);
-                        }
+                }
+                continue;
+            }
+
+            // Non-location: parse header_handle variants
+            $raw = $component['example']['header_handle'] ?? [];
+            $candidates = $this->normalizeHeaderHandles($raw);
+
+            // Pick the first usable candidate
+            foreach ($candidates as $val) {
+                if ($this->isLikelyUrl($val)) {
+                    // Try to download
+                    $localUrl = $this->downloadAndStoreMediaLocally($val, $format);
+                    if ($localUrl) {
+                        $mediaUrls[$format] = [
+                            'url' => $localUrl,
+                            'facebook_url' => $val,
+                            'type' => strtolower($format),
+                            'source' => 'facebook_downloaded'
+                        ];
+                        break;
+                    } else {
+                        // Keep facebook_url only; do not erase existing later
+                        $mediaUrls[$format] = [
+                            'facebook_url' => $val,
+                            'type' => strtolower($format),
+                            'source' => 'facebook_url_only'
+                        ];
+                        // do not break; continue to see if next candidate can be downloaded
                     }
-                } elseif ($format === 'TEXT') {
-                    // Handle TEXT headers with variables - these don't need media URLs
-                    Log::info('Found TEXT header template (no media required)', [
-                        'text' => $component['text'] ?? 'No text content'
-                    ]);
+                } else {
+                    // This is an upload handle, keep it
+                    $mediaUrls[$format] = [
+                        'upload_handle' => $val,
+                        'type' => strtolower($format),
+                        'source' => 'facebook_handle'
+                    ];
+                    break;
                 }
             }
         }
-        
+
         return $mediaUrls;
     }
 
     /**
-     * Download media from Facebook URL and store locally
+     * Download media from Facebook URL and store locally (robust).
+     * Never throws; returns null on failure.
      */
     private function downloadAndStoreMediaLocally(string $facebookUrl, string $type): ?string
     {
         try {
-            // Download the file from Facebook
-            $response = Http::timeout(30)->get($facebookUrl);
-            
+            // Some CDN endpoints require a UA; follow redirects and use bigger timeout
+            $response = Http::withHeaders([
+                    'User-Agent' => 'MetaMediaFetcher/1.0',
+                ])
+                ->timeout(60)
+                ->connectTimeout(20)
+                ->retry(2, 1000)
+                ->withOptions(['stream' => false, 'verify' => true])
+                ->get($facebookUrl);
+
             if (!$response->successful()) {
                 Log::warning('Failed to download media from Facebook', [
                     'url' => $facebookUrl,
@@ -1598,19 +1636,15 @@ private function generateAppAccessToken(string $appId): array
                 ]);
                 return null;
             }
-            
-            // Generate filename
-            $extension = $this->getExtensionFromMimeType($response->header('Content-Type'), $type);
+
+            $extension = $this->getExtensionFromMimeType($response->header('Content-Type'), strtoupper($type));
             $fileName = time() . '_' . uniqid() . '_facebook_media.' . $extension;
             $filePath = "whatsapp/templates/" . strtolower($type) . "/" . $fileName;
-            
-            // Store file
+
             Storage::disk('public')->put($filePath, $response->body());
-            
-            // Return public URL
+
             return Storage::disk('public')->url($filePath);
-            
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Error downloading media from Facebook', [
                 'url' => $facebookUrl,
                 'error' => $e->getMessage()
