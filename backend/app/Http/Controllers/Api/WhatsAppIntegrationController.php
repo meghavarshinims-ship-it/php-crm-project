@@ -1411,21 +1411,26 @@ private function generateAppAccessToken(string $appId): array
             foreach ($facebookTemplates as $fbTemplate) {
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
-                // Extract/normalize media references without erasing existing on failure
-                $extractedMedia = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
+                // Decode existing media (it’s stored as JSON string in DB)
+                $existingMedia = $existingTemplate
+                    ? $this->ensureArray($existingTemplate->media_urls)
+                    : [];
+
+                // Extract without re-downloading if we already have local media/handle
+                $extractedMedia = $this->extractMediaUrlsFromComponents(
+                    $fbTemplate['components'] ?? [],
+                    $existingMedia
+                );
+
+                // Prefer already cached local media/handle; only use new when we have nothing
+                $mergedMedia = $this->mergeMediaUrlsPreferExisting($existingMedia, $extractedMedia);
 
                 if ($existingTemplate) {
-                    // Merge media, prefer newly downloaded URLs, otherwise keep existing
-                    $mergedMedia = $this->mergeMediaUrls(
-                        is_array($existingTemplate->media_urls) ? $existingTemplate->media_urls : [],
-                        $extractedMedia
-                    );
-
                     $existingTemplate->update([
                         'status' => $fbTemplate['status'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mergedMedia, // do not wipe with []
+                        'media_urls' => $mergedMedia,
                         'components' => $fbTemplate['components'] ?? []
                     ]);
                     $updatedCount++;
@@ -1439,7 +1444,7 @@ private function generateAppAccessToken(string $appId): array
                         'template_id' => $fbTemplate['id'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $extractedMedia
+                        'media_urls' => $mergedMedia
                     ]);
                     $syncedCount++;
                 }
@@ -1457,7 +1462,7 @@ private function generateAppAccessToken(string $appId): array
                 'updated_count' => $updatedCount,
                 'total_facebook_templates' => count($facebookTemplates),
                 'selected_waba' => $selectedWaba,
-                'message' => 'Template media kept/merged safely. Remote URLs normalized.'
+                'message' => 'Existing local media preserved; no unnecessary downloads.'
             ]);
 
         } catch (\Exception $e) {
@@ -1469,6 +1474,42 @@ private function generateAppAccessToken(string $appId): array
                 'error' => $e->getMessage()
             ]);
         }
+    }
+    /**
+     * Safe decoder for DB JSON field that may be a string.
+     */
+    private function ensureArray($value): array
+    {
+        if (is_array($value)) return $value;
+        if (is_string($value) && $value !== '') {
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $decoded : [];
+        }
+        return [];
+    }
+    /**
+     * Prefer existing local media/handle when merging.
+     * Only adopt new if we had nothing stored for that format.
+     */
+    private function mergeMediaUrlsPreferExisting(array $existing, array $new): array
+    {
+        $formats = ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'];
+        $merged = $existing;
+
+        foreach ($formats as $fmt) {
+            $haveLocal = !empty($existing[$fmt]['url']) || !empty($existing[$fmt]['upload_handle']);
+
+            if ($haveLocal) {
+                // Keep existing local media/handle; optionally augment with facebook_url/filename
+                if (!empty($new[$fmt])) {
+                    $merged[$fmt] = array_filter(array_merge($new[$fmt], $existing[$fmt]));
+                }
+            } elseif (!empty($new[$fmt])) {
+                $merged[$fmt] = $new[$fmt];
+            }
+        }
+
+        return $merged;
     }
     /**
      * Merge newly extracted media with existing ones.
@@ -1530,12 +1571,9 @@ private function generateAppAccessToken(string $appId): array
 
 
     /**
-     * Extract media URLs/handles from template components.
-     * - header_handle may be a URL or an upload handle. It may also contain multiple handles separated by newlines.
-     * - Download when it's a URL; if download fails, keep facebook_url only.
-     * - If it is a handle, store it as upload_handle (no download).
+     * Extract media with short-circuit: if existing has local url/handle, keep it and skip downloading.
      */
-    private function extractMediaUrlsFromComponents(array $components): array
+    private function extractMediaUrlsFromComponents(array $components, array $existingMedia = []): array
     {
         $mediaUrls = [];
 
@@ -1545,12 +1583,16 @@ private function generateAppAccessToken(string $appId): array
             }
 
             $format = strtoupper($component['format']);
-
             if (!in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION', 'TEXT'])) {
                 continue;
             }
 
-            // LOCATION special handling (no download)
+            // If we already have local media or handle, keep it; no re-download
+            if (!empty($existingMedia[$format]['url']) || !empty($existingMedia[$format]['upload_handle'])) {
+                $mediaUrls[$format] = $existingMedia[$format];
+                continue;
+            }
+
             if ($format === 'LOCATION') {
                 $loc = $component['example']['header_handle'][0] ?? null;
                 if ($loc) {
@@ -1571,14 +1613,13 @@ private function generateAppAccessToken(string $appId): array
                 continue;
             }
 
-            // Non-location: parse header_handle variants
+            // Parse header_handle variants
             $raw = $component['example']['header_handle'] ?? [];
             $candidates = $this->normalizeHeaderHandles($raw);
 
-            // Pick the first usable candidate
             foreach ($candidates as $val) {
                 if ($this->isLikelyUrl($val)) {
-                    // Try to download
+                    // Try to download once (only because we had none locally)
                     $localUrl = $this->downloadAndStoreMediaLocally($val, $format);
                     if ($localUrl) {
                         $mediaUrls[$format] = [
@@ -1589,16 +1630,16 @@ private function generateAppAccessToken(string $appId): array
                         ];
                         break;
                     } else {
-                        // Keep facebook_url only; do not erase existing later
+                        // fallback to keep only the remote reference
                         $mediaUrls[$format] = [
                             'facebook_url' => $val,
                             'type' => strtolower($format),
                             'source' => 'facebook_url_only'
                         ];
-                        // do not break; continue to see if next candidate can be downloaded
+                        // continue to next candidate to see if any other works
                     }
                 } else {
-                    // This is an upload handle, keep it
+                    // upload handle
                     $mediaUrls[$format] = [
                         'upload_handle' => $val,
                         'type' => strtolower($format),
