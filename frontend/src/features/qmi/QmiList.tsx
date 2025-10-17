@@ -7,7 +7,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot, QmiFilters, QmiResponse } from '@/types/qmi'
-import { getQmiLots } from '@/api/QMI'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -123,6 +122,8 @@ const QmiListView: React.FC = () => {
       // Clear loading states when fetching new data
       setLoadingStates({})
 
+      // Use dynamic import instead of static import
+      const { getQmiLots } = await import('@/api/QMI')
       const response: QmiResponse = await getQmiLots(currentFilters)
 
       const transformedData: QmiLotForTable[] = response.data.map(
