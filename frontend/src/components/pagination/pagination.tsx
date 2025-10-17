@@ -48,7 +48,7 @@ export default function Pagination({
   };
 
   return (
-    <div className="mt-3 flex items-center justify-between">
+    <div className="mt-3 flex items-center  justify-center sm:justify-between flex-wrap gap-4">
       <div className="flex items-center gap-2">
         {/* Previous Button */}
         <button
