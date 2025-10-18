@@ -813,7 +813,8 @@ class MessageService
             $messageLog = $contact->messageLogs()->create([
                 'type' => MessageLog::TYPE_WHATSAPP,
                 'to' => $phoneNo,
-                'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                //'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                'message' => "Template: {$template->name}",
                 'status' => $response->successful(),
                 'response' => json_encode($response->json()),
                 'direction' => 'outgoing',
