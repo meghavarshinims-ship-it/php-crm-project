@@ -1,3 +1,4 @@
+// ...existing code...
 import { SetStateAction, useEffect, useRef, useState } from 'react'
 import { AxiosError } from 'axios'
 import { format } from 'date-fns'
@@ -224,6 +225,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [loadingStatic, setLoadingStatic] = useState(true)
   const companyData = JSON.parse(localStorage.getItem('company_data') || '{}')
 
+  // New: detect user country and phone dial code (same approach as sign-up)
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+  const [phoneCountryCodeMobile, setPhoneCountryCodeMobile] = useState<string>('91')
+  const [phoneCountryCodeWork, setPhoneCountryCodeWork] = useState<string>('91')
+  const [phoneCountryCodeEmergency, setPhoneCountryCodeEmergency] = useState<string>('91')
+
   // Options for selects
   const [countries, setCountries] = useState<
     { label: string; value: string }[]
@@ -258,18 +265,32 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   console.log("userCountryyy=====>", userCountry);
 
+  
 
-  // Filtered arrays for options
-  const filteredStates = states.filter((s) =>
-    s.label.toLowerCase().includes(stateSearchTerm.toLowerCase())
-  )
-  const filteredCities = cities.filter((c) =>
-    c.label.toLowerCase().includes(citySearchTerm.toLowerCase())
-  )
 
-  const filteredCountries = countries.filter((c) =>
-    c.label.toLowerCase().includes(countrySearchTerm.toLowerCase())
-  )
+  // Detect user's country & dial code on mount (same logic as signup)
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipapi.co/json/')
+        const data = await resp.json()
+        if (data?.country_code) {
+          const detected = String(data.country_code).toLowerCase()
+          setDefaultCountry(detected || 'in')
+          if (data?.country_calling_code) {
+            const dial = String(data.country_calling_code).replace('+', '')
+            setPhoneCountryCodeMobile(dial || '91')
+            setPhoneCountryCodeWork(dial || '91')
+            setPhoneCountryCodeEmergency(dial || '91')
+          }
+        }
+      } catch (e) {
+        // fallback to getUserLocation (server) which you already call below
+        console.warn('Could not auto-detect country, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [])
 
   useEffect(() => {
     getAllTime().then((timeZones: SetStateAction<any[]>) => {
@@ -290,6 +311,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '')
       setUserCountry(res?.country?.name)
       setUserTimezone(res?.timezone?.name)
+      // if server returns calling code, use it as fallback
+      if (res?.country?.phone_code) {
+        setPhoneCountryCodeMobile(String(res.country.phone_code))
+        setPhoneCountryCodeWork(String(res.country.phone_code))
+        setPhoneCountryCodeEmergency(String(res.country.phone_code))
+      }
     })
   }, [])
 
@@ -313,63 +340,70 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     fetchStaticOptions()
   }, [])
 
-  // Load states dynamically when country changes
-  // useEffect(() => {
-  //     if (!selectedCountryId) {
-  //         setStates([]);
-  //         setCities([]);
-  //         // setFormData((prev) => ({ ...prev, state: "", city: "" }));
-  //         return;
-  //     }
-  //     const fetchStates = async () => {
-  //         try {
-  //             const res = await getStatesByCountry(Number(selectedCountryId));
-  //             setStates(
-  //                 res.map((s: { id: number; name: string }) => ({
-  //                     label: s.name,
-  //                     value: String(s.id),
-  //                 }))
-  //             );
-  //             setCities([]);
-  //             // setFormData((prev) => ({ ...prev, state: "", city: "" }));
-  //         } catch {
-  //             toast.error("Failed to load states.", { duration: 3000 });
-  //         }
-  //     };
-  //     fetchStates();
-  // }, [selectedCountryId]);
+  // ...rest of original code unchanged until PhoneInput instances...
 
-  // // Load cities dynamically when state changes
-  // useEffect(() => {
-  //     if (!selectedStateId) {
-  //         setCities([]);
-  //         // setFormData((prev) => ({ ...prev, city: "" }));
-  //         return;
-  //     }
-  //     const fetchCities = async () => {
-  //         try {
-  //             const res = await getCitiesByState(Number(selectedStateId));
-  //             setCities(
-  //                 res.map((c: { id: number; name: string }) => ({
-  //                     label: c.name,
-  //                     value: String(c.id),
-  //                 }))
-  //             );
-  //             // setFormData((prev) => ({ ...prev, city: "" }));
-  //         } catch {
-  //             toast.error("Failed to load cities.", { duration: 3000 });
-  //         }
-  //     };
-  //     fetchCities();
-  // }, [selectedStateId]);
+  // Filtered arrays for options
+  const filteredStates = states.filter((s) =>
+    s.label.toLowerCase().includes(stateSearchTerm.toLowerCase())
+  )
+  const filteredCities = cities.filter((c) =>
+    c.label.toLowerCase().includes(citySearchTerm.toLowerCase())
+  )
 
-  useEffect(() => {
+  const filteredCountries = countries.filter((c) =>
+    c.label.toLowerCase().includes(countrySearchTerm.toLowerCase())
+  )
+
+      useEffect(() => {
     if (!currentEmployeeId) return
 
     const loadEmployeeAndCascadeData = async () => {
       setLoading(true)
       try {
         const emp = await getEmployeeById(currentEmployeeId)
+
+        // Normalize phone values to digits only (no '+' or '-') and ensure they
+        // are prefixed with a dial code fallback when missing.
+        const ensureDialPrefixed = (raw: any, dialFallback: string) => {
+          if (!raw) return ''
+          const digits = String(raw).replace(/\D/g, '')
+          if (!digits) return ''
+          const dial = String(dialFallback || '').replace(/\D/g, '')
+          if (!dial) return digits
+          if (digits.startsWith(dial)) return digits
+          return dial + digits
+        }
+
+        // Detect dial from normalized digits (assumes last 10 digits are national number)
+        const detectAndSetDial = (
+          normalizedDigits: string,
+          setDial: (d: string) => void,
+          fallback: string
+        ) => {
+          if (!normalizedDigits) return
+          const digits = normalizedDigits.replace(/\D/g, '')
+          if (!digits) return
+          if (digits.length <= 10) {
+            setDial(fallback || '91')
+            return
+          }
+          const dialLen = digits.length - 10
+          const dial = digits.slice(0, dialLen)
+          setDial(dial || fallback || '91')
+        }
+
+        const mobileWithDial = ensureDialPrefixed(
+          emp.mobile_no || '',
+          phoneCountryCodeMobile
+        )
+        const workWithDial = ensureDialPrefixed(
+          emp.work_phone_no || '',
+          phoneCountryCodeWork
+        )
+        const emergencyWithDial = ensureDialPrefixed(
+          emp.emergency_mobile_no || '',
+          phoneCountryCodeEmergency
+        )
 
         const empData = {
           username: emp.username || '',
@@ -378,8 +412,15 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           last_name: emp.last_name || '',
           work_email: emp.work_email || '',
           personal_email: emp.personal_email || '',
-          mobile_no: emp.mobile_no || '',
-          work_phone_no: emp.work_phone_no || '',
+          // use digits-only phone values (no '+' or '-') so PhoneInput receives stable numeric values
+          mobile_no:
+            mobileWithDial ||
+            (emp.mobile_no ? String(emp.mobile_no).replace(/\D/g, '') : '') ||
+            '',
+          work_phone_no:
+            workWithDial ||
+            (emp.work_phone_no ? String(emp.work_phone_no).replace(/\D/g, '') : '') ||
+            '',
           employee_id: emp.employee_id || '',
           country: emp.country_id ? String(emp.country_id) : '',
           state: emp.state_id ? String(emp.state_id) : '',
@@ -398,7 +439,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           emergency_first_name: emp.emergency_first_name || '',
           emergency_last_name: emp.emergency_last_name || '',
           emergency_email: emp.emergency_email || '',
-          emergency_mobile_no: emp.emergency_mobile_no || '',
+          emergency_mobile_no:
+            emergencyWithDial ||
+            (emp.emergency_mobile_no ? String(emp.emergency_mobile_no).replace(/\D/g, '') : '') ||
+            '',
           emergency_relationship: emp.emergency_relationship || '',
           profile_picture: emp.profile_picture || '',
           calendar_id: emp.calendar_id || '',
@@ -406,35 +450,39 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           signature_description: emp.signature_description || '',
           is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
           is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
-          is_sales_agent: emp.is_sales_agent === 1 ? "1" : "0",
+          is_sales_agent: emp.is_sales_agent === 1 ? '1' : '0',
         }
+
+        // Update dial state from normalized digits so phone selector stays consistent
+        if (mobileWithDial)
+          detectAndSetDial(mobileWithDial, setPhoneCountryCodeMobile, phoneCountryCodeMobile)
+        if (workWithDial)
+          detectAndSetDial(workWithDial, setPhoneCountryCodeWork, phoneCountryCodeWork)
+        if (emergencyWithDial)
+          detectAndSetDial(
+            emergencyWithDial,
+            setPhoneCountryCodeEmergency,
+            phoneCountryCodeEmergency
+          )
 
         // Load cascade data sequentially and set form data at the end
         if (empData.country) {
-          console.log('Loading states for country:', empData.country)
           try {
             const statesRes = await getStatesByCountry(Number(empData.country))
-            const statesData = statesRes.map(
-              (s: { id: number; name: string }) => ({
-                label: s.name,
-                value: String(s.id),
-              })
-            )
+            const statesData = statesRes.map((s: { id: number; name: string }) => ({
+              label: s.name,
+              value: String(s.id),
+            }))
             setStates(statesData)
-            console.log('States loaded:', statesData)
 
             if (empData.state) {
-              console.log('Loading cities for state:', empData.state)
               try {
                 const citiesRes = await getCitiesByState(Number(empData.state))
-                const citiesData = citiesRes.map(
-                  (c: { id: number; name: string }) => ({
-                    label: c.name,
-                    value: String(c.id),
-                  })
-                )
+                const citiesData = citiesRes.map((c: { id: number; name: string }) => ({
+                  label: c.name,
+                  value: String(c.id),
+                }))
                 setCities(citiesData)
-                console.log('Cities loaded:', citiesData)
               } catch (error) {
                 console.error('Error loading cities:', error)
                 toast.error('Failed to load cities.', { duration: 3000 })
@@ -1327,43 +1375,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </p>
             )}
           </div>
-          {/* <div className="space-y-2">
-                        <div className="flex items-center gap-1">
-                            <Label>Password<span className="text-destructive">*</span></Label>
-                        </div>
-                        <div className="relative">
-                            <Input
-                                type={showPassword ? "text" : "password"}
-                                placeholder="Enter Password"
-                                value={formData.password}
-                                // onChange={e => handleChange("password", e.target.value)}
-                                onChange={(e) => {
-                                    const val = e.target.value;
-                                    handleChange("password", val);
-                                    validateField("password", val);
-                                }}
-                                aria-invalid={!!errors.password}
-                                aria-describedby="password-error"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword(prev => !prev)}
-                                className="absolute right-3 top-1/2 transform -translate-y-1/2"
-                                aria-label={showPassword ? "Hide password" : "Show password"}
-                            >
-                                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                            </button>
-                        </div>
-                        {errors.password && (
-                            <p id="password-error" className="flex items-center gap-1 text-xs text-destructive mt-1">
-                                <AlertCircle className="w-4 h-4" />
-                                {errors.password}
-                            </p>
-                        )}
-                    </div> */}
 
           <div className='space-y-2'>
-
             <div className='flex items-center gap-1'>
               <Label>Password
               {type != 'edit' && <span className='text-destructive'>*</span>}</Label>
@@ -1476,9 +1489,18 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </Label>
               {field === 'mobile_no' || field === 'work_phone_no' ? (
                 <PhoneInput
-                  country={'in'}
+                  // Do not force the country when an existing number is present (prevents clearing in edit)
+                  country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
+                  // Force country even when a phone exists
+                  //country={defaultCountry}
                   value={formData[field] || ''}
-                  onChange={(phone: string) => handleChange(field, phone)}
+                  onChange={(phone: string, data: any) => {
+                    handleChange(field, phone)
+                    if (data && typeof data === 'object' && 'dialCode' in data) {
+                      if (field === 'mobile_no') setPhoneCountryCodeMobile(data.dialCode)
+                      else setPhoneCountryCodeWork(data.dialCode)
+                    }
+                  }}
                   inputProps={{
                     name: field,
                     required,
@@ -1901,6 +1923,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             onChange={(val) => handleChange('salary_effective_date', val)}
           />
         </div>
+
       </section>
 
       <section className='hidden px-2'>
@@ -1920,16 +1943,23 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
               {field === 'emergency_mobile_no' ? (
                 <PhoneInput
-                  country={'in'}
+                  // preserve existing emergency number in edit mode by not forcing country when a value exists
+                  country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
+                   // Force country even when an emergency number exists
+                  //country={defaultCountry}
                   value={formData[field as keyof typeof formData] || ''}
-                  onChange={(phone: string) => handleChange(field, phone)}
+                  onChange={(phone: string, data: any) => {
+                    handleChange(field, phone)
+                    if (data && typeof data === 'object' && 'dialCode' in data) {
+                      setPhoneCountryCodeEmergency(data.dialCode)
+                    }
+                  }}
                   inputProps={{
                     name: field,
                     required: true,
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  // inputClass="w-full px-3 py-2 border border-gray-300 rounded text-sm"
                   inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
@@ -1944,21 +1974,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   aria-describedby={`${field}-error`}
                 />
               )}
-
-              {/* {errors[field] && (
-                                <p
-                                    id={`${field}-error`}
-                                    className="flex items-center gap-1 text-xs text-destructive mt-1"
-                                >
-                                    <AlertCircle className="w-4 h-4" />
-                                    {errors[field]}
-                                </p>
-                            )} */}
             </div>
           ))}
         </div>
       </section>
-
       <div className='flex justify-end gap-4'>
         <Button
           type='button'
