@@ -7,6 +7,7 @@ use App\Http\Requests\EmployeeRequest;
 use App\Services\EmployeeService;
 use App\Services\MasterEmployeeSyncService;
 use Illuminate\Http\Request;
+use App\Models\Tenant\Calendar;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,7 @@ class EmployeeController extends Controller
 
     public function index(Request $request)
     {
+        
         return ApiResponse::send(function () use ($request) {
             return $this->employeeService->listEmployees($request);
         });
@@ -47,10 +49,15 @@ class EmployeeController extends Controller
 
     public function store(EmployeeRequest $request)
     {
-        return ApiResponse::send(function () use ($request) {
+        $identifier = $request->attributes->get('requestIdentifier');
+
+        return ApiResponse::send(function () use ($request, $identifier) {
+        
             // Create employee in tenant database
             $employee = $this->employeeService->createEmployee($request);
-            
+             
+            // Create Default Calendar for this Employee
+            $this->createDefaultCalendar($employee,$identifier);
             // Sync to master database
             try {
                 $this->masterSyncService->syncEmployeeToMaster($employee, 'create');
@@ -64,6 +71,43 @@ class EmployeeController extends Controller
             
             return $employee;
         }, ApiResponseMessage::EMPLOYEE_CREATED, 201);
+    }
+
+    public function createDefaultCalendar($employee,$identifier)
+    {
+        $firstName = strtolower(trim($employee->first_name ?? ''));
+        $lastName  = strtolower(trim($employee->last_name ?? ''));
+
+        $fullNameSlug = $lastName 
+            ? "{$firstName}-{$lastName}" 
+            : $firstName;
+        $calendarData = [
+            'name' => $employee->first_name . ' ' . $employee->last_name ?? '' . ' Default Calendar',
+            'description' => "This is {$employee->first_name} {$employee->last_name}'s default calendar",
+            'team_member_id' => $employee->id,
+            'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
+            'timezone_id' => $employee->timezone_id ?? 5,
+            'meeting_duration' => '00:30:00',
+            'slot_interval' => '00:30:00',
+            'is_employee_default_calendar' => true,
+            'weekly_availability' => [
+                'Mon' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Tue' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Wed' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Thu' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Fri' => [['start_time' => '10:00', 'end_time' => '20:00']],
+            ],
+            'type' => 'personal'
+        ];
+
+        try {
+            Calendar::create($calendarData);
+        } catch (\Exception $e) {
+            \Log::error('Failed to create default calendar', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 
     public function show(Request $request, $id)

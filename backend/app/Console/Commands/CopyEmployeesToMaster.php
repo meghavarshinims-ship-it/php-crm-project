@@ -383,7 +383,7 @@ private function getDefaultRoleId(): int
 {
     $defaultRole = DB::connection('mysql')
         ->table('roles')
-        ->where('slug', 'general-user')
+        ->where('slug', 'general_user')
         ->orWhere('name', 'General User')
         ->first();
 
