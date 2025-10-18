@@ -22,7 +22,7 @@ class OpportunititesExportController extends Controller
 
         $fileName = 'opportunity-' . now()->format('d-m-y-h_i_s');
         $opportunities = Opportunity::applyFilters($request->all())
-            ->when($roleSlug == "general-user", function ($query) use ($user) {
+            ->when($roleSlug == "general_user", function ($query) use ($user) {
                 $query->where(function ($q) use ($user) {
                     // 1️⃣ Check if user is the owner
                     $q->where('owner_id', $user->id)

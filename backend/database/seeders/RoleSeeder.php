@@ -30,7 +30,7 @@ class RoleSeeder extends Seeder
             [
                 'id' => 8,
                 'name' => 'General User',
-                'slug' => 'general-user',
+                'slug' => 'general_user',
                 'status' => 'active',
                 'description' => null,
                 'is_protected' => true,

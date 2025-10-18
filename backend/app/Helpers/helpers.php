@@ -453,18 +453,61 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'MessageLog':
+            case 'MessageLog':
             if ($audit->event === "created") {
                 $msg = $newValues['message'] ?? null;
-                return "Message was sent" 
-                    . ($contact ? " to {$contact->first_name}" : '') 
-                    . ($msg ? ": {$msg}" : '');
+                $direction = $newValues['direction'] ?? 'outgoing';
+                
+                // ✅ Check if this is an attachment/media message
+                $isMediaMessage = isMediaMessage($msg, $audit);
+                
+                if ($direction === 'incoming') {
+                    if ($isMediaMessage) {
+                        return "Attachment was received" 
+                            . ($contact ? " from {$contact->first_name}" : '');
+                    } else {
+                        return "Message was received" 
+                            . ($contact ? " from {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                } else {
+                    if ($isMediaMessage) {
+                        return "Attachment was sent" 
+                            . ($contact ? " to {$contact->first_name}" : '');
+                    } else {
+                        return "Message was sent" 
+                            . ($contact ? " to {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                }
             }
 
             if ($audit->event === "updated") {
-                $msg = $newValues['message'] ?? null;
-                return "Message was receieved" 
-                    . ($contact ? " from {$contact->first_name}" : '') 
-                    . ($msg ? ": {$msg}" : '');
+                $msg = $newValues['message'] ?? $oldValues['message'] ?? null;
+                $direction = $newValues['direction'] ?? $oldValues['direction'] ?? 'outgoing';
+                
+                // ✅ Check if this is an attachment/media message
+                $isMediaMessage = isMediaMessage($msg, $audit);
+                
+                if ($direction === 'incoming') {
+                    if ($isMediaMessage) {
+                        return "Attachment was received" 
+                            . ($contact ? " from {$contact->first_name}" : '');
+                    } else {
+                        return "Message was received" 
+                            . ($contact ? " from {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                } else {
+                    if ($isMediaMessage) {
+                        return "Attachment was updated" 
+                            . ($contact ? " for {$contact->first_name}" : '');
+                    } else {
+                        return "Message was updated" 
+                            . ($contact ? " for {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                }
             }
             break;
 
@@ -522,6 +565,58 @@ function mapFieldValue($field, $value, $lookups)
         default:
             return implode(', ', $value);
     }
+}
+function isMediaMessage($message, $audit)
+{
+    // Check common media message indicators
+    $mediaIndicators = [
+        '[Media message]',
+        '[Image]',
+        '[Video]',
+        '[Document]',
+        '[Audio]',
+        '[Voice message]'
+    ];
+    
+    // Check if message contains media indicators
+    if (!empty($message)) {
+        foreach ($mediaIndicators as $indicator) {
+            if (stripos($message, $indicator) !== false) {
+                return true;
+            }
+        }
+    }
+    
+    // Check if message is empty but audit has media-related data
+    if (empty($message) || trim($message) === '') {
+        // Try to get the actual MessageLog to check for attachments
+        if ($audit->auditable_id) {
+            try {
+                $messageLog = \App\Models\Tenant\MessageLog::find($audit->auditable_id);
+                if ($messageLog && $messageLog->hasMedia('attachments')) {
+                    return true;
+                }
+            } catch (\Exception $e) {
+                // Ignore database errors when checking for media
+            }
+        }
+        
+        // Check response data for media indicators
+        $response = $audit->auditable->response ?? null;
+        if ($response) {
+            $responseData = is_string($response) ? json_decode($response, true) : $response;
+            if (is_array($responseData)) {
+                // Check for WhatsApp media URLs or type indicators
+                if (isset($responseData['media_url']) || 
+                    isset($responseData['media_id']) ||
+                    (isset($responseData['type']) && in_array($responseData['type'], ['image', 'video', 'document', 'audio']))) {
+                    return true;
+                }
+            }
+        }
+    }
+    
+    return false;
 }
 
 function refactorDateTimezone($date, $format)

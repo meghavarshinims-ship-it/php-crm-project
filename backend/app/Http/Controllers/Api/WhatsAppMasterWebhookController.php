@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Tenant\MessageLog;
+use OwenIt\Auditing\Models\Audit;
 
 class WhatsAppMasterWebhookController extends Controller
 {
@@ -566,6 +568,7 @@ class WhatsAppMasterWebhookController extends Controller
                     $errorMessage = $mainError['message'] ?? 'Message delivery failed';
                     $userFriendlyMessage = $this->getUserFriendlyErrorMessage($errorCode, $errorMessage);
                     
+                    MessageLog::disableAuditing();
                     $messageLog = $contact->messageLogs()->create([
                         'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
                         'to' => $recipientId,
@@ -582,6 +585,28 @@ class WhatsAppMasterWebhookController extends Controller
                         ]),
                         'direction' => 'incoming',
                         'is_read' => true,
+                    ]);
+                    MessageLog::enableAuditing();
+
+                    $user = $contact->agent;
+                    Audit::create([
+                        'user_id' => $user->id,
+                        'user_type' => get_class($user),
+                        'auditable_id' => $messageLog->id,
+                        'auditable_type' => get_class($messageLog),
+                        'event' => "updated",
+                        'old_values' => null,
+                        'new_values'    => [
+                            'type'      => $messageLog->type,
+                            'to'        => $messageLog->to,
+                            'message'   => $messageLog->message,
+                            'direction' => $messageLog->direction,
+                        ],
+                        'url' => request()->fullUrl(),
+                        'ip_address' => request()->ip(),
+                        'user_agent' => request()->userAgent(),
+                        'tags' => null,
+                        "contact_id" => $contact->id
                     ]);
                     
                     Log::info('Created placeholder message log for failed delivery', [
@@ -821,6 +846,7 @@ class WhatsAppMasterWebhookController extends Controller
                 'message_index' => $messageIndex
             ]);
         } else {
+            MessageLog::disableAuditing();
             // Create message log entry with safe attachment mapping
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
@@ -850,6 +876,28 @@ class WhatsAppMasterWebhookController extends Controller
                 ]),
                 'direction' => 'incoming',
                 'is_read' => false,
+            ]);
+            MessageLog::enableAuditing();
+
+            $user = $contact->agent;
+            Audit::create([
+                'user_id' => $user->id,
+                'user_type' => get_class($user),
+                'auditable_id' => $messageLog->id,
+                'auditable_type' => get_class($messageLog),
+                'event' => "created",
+                'old_values' => null,
+                'new_values'    => [
+                    'type'      => $messageLog->type,
+                    'to'        => $messageLog->to,
+                    'message'   => $messageLog->message,
+                    'direction' => $messageLog->direction,
+                ],
+                'url' => request()->fullUrl(),
+                'ip_address' => request()->ip(),
+                'user_agent' => request()->userAgent(),
+                'tags' => null,
+                "contact_id" => $contact->id
             ]);
 
             // ✅ Store attachments ONLY if download was successful

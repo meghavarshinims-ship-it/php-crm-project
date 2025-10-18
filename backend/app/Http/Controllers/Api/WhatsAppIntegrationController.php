@@ -516,6 +516,13 @@ private function generateAppAccessToken(string $appId): array
                 }
             }
 
+            //make inactive all
+            $isPhoneExists = WhatsAppPhoneNumber::exists();
+            if ($isPhoneExists) {
+                WhatsAppPhoneNumber::query()->update(['is_active' => false]);
+            }
+
+
             // If this is the first phone number, make it active
             if (count($savedPhoneNumbers) > 0) {
                 $activeCount = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $businessAccountId)->count();
@@ -1188,8 +1195,9 @@ private function generateAppAccessToken(string $appId): array
     private function storeWabaAccounts(array $wabaAccounts): void
     {
         try {
+            $lastWabaId = null;
             foreach ($wabaAccounts as $wabaData) {
-                WhatsAppWabaAccount::updateOrCreate(
+                 $waba = WhatsAppWabaAccount::updateOrCreate(
                     ['waba_id' => $wabaData['waba_id']],
                     [
                         'business_id' => $wabaData['business_id'],
@@ -1204,11 +1212,49 @@ private function generateAppAccessToken(string $appId): array
                         'facebook_data' => $wabaData['facebook_data']
                     ]
                 );
+
+                // remember last processed WABA id
+                $lastWabaId = $waba->waba_id;
             }
 
             Log::info('WABA accounts stored successfully', [
                 'count' => count($wabaAccounts)
             ]);
+
+
+            // If no WABA is currently selected, set the last processed one as selected
+            try {
+                $anySelected = WhatsAppWabaAccount::where('is_selected', true)->exists();
+
+                if (!$anySelected && $lastWabaId) {
+                    // Ensure single selection: clear any selected flags (precaution)
+                    WhatsAppWabaAccount::query()->where('is_selected', true)->update(['is_selected' => false]);
+
+                    $toSelect = WhatsAppWabaAccount::where('waba_id', $lastWabaId)->first();
+                    if ($toSelect) {
+                        $toSelect->update(['is_selected' => true]);
+
+                        // Persist selected WABA in Integration table so downstream flows have business_account_id
+                        Integration::setValue(Integration::PROVIDER_WHATSAPP, 'business_account_id', $lastWabaId);
+
+                        Log::info('Auto-selected last WABA because none was selected', [
+                            'waba_id' => $lastWabaId,
+                            'waba_name' => $toSelect->waba_name ?? null
+                        ]);
+                    } else {
+                        Log::warning('Could not find last processed WABA to select', [
+                            'last_waba_id' => $lastWabaId
+                        ]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Error auto-selecting last WABA', [
+                    'error' => $e->getMessage(),
+                    'last_waba_id' => $lastWabaId
+                ]);
+            }
+
+            
 
         } catch (\Exception $e) {
             Log::error('Error storing WABA accounts', [

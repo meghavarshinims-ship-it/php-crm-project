@@ -34,7 +34,7 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
     {
         foreach ($rows as $row) {
             // Assign General User role by default
-            $role = Role::on("tenant")->where('slug', 'general-user')->first();
+            $role = Role::on("tenant")->where('slug', 'general_user')->first();
 
             $token = Str::random(64);
 

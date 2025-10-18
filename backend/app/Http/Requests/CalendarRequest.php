@@ -74,6 +74,7 @@ class CalendarRequest extends FormRequest
             'type'            => 'nullable|string|max:50',
             'logo'            => 'nullable|string|max:255',
             'slot_interval'            => 'nullable|string|max:255',
+            'is_employee_default_calendar'            => 'nullable|boolean',
         ];
 
         if ($this->isMethod('PUT')) {
