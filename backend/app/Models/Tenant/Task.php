@@ -27,6 +27,7 @@ class Task extends Model implements AuditableContract, HasMedia
     protected $casts = [
         'start_date' => 'date',
         'due_date' => 'date',
+        'due_time' => 'datetime:H:i:s',
     ];
 
     public function registerMediaCollections(): void
@@ -82,6 +83,11 @@ class Task extends Model implements AuditableContract, HasMedia
         return $this->belongsTo(Employee::class, "agent_id");
     }
 
+    public function assignedTo()
+    {
+        return $this->belongsTo(Employee::class, 'assigned_to');
+    }
+
     public static function createFromRequest(TaskRequest $request)
     {
         $task = self::create($request->getTaskPayload());
@@ -101,6 +107,10 @@ class Task extends Model implements AuditableContract, HasMedia
         if ($request->opportunity_id) {
             $opportunity = Opportunity::find($request->opportunity_id);
             auditRelationChange($opportunity, 'updated', 'tasks', null, 'Task Added', false);
+        }
+
+        if ($request->assigned_to) {
+            createCalendarAppointmentFromTask($task);
         }
 
         return $task;

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Models\Tenant\Calendar;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
@@ -69,6 +70,59 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             // Sync with master DB
             app(MasterEmployeeSyncService::class)
                 ->syncEmployeeToMaster($employee, 'create');
+
+            // Create Default Calendar for this Employee
+            $this->createDefaultCalendar($employee, $this->company->identifier);
+
+        }
+    }
+
+    public function createDefaultCalendar($employee, $identifier)
+    {
+            $timezone = $employee->timezone_id;
+
+        if(!$timezone){
+            $companyTimezone = getUserOrCompanyTimezone();
+            $timezone = $companyTimezone->id;
+
+        }
+
+    
+        $firstName = strtolower(trim($employee->first_name ?? ''));
+        $lastName  = strtolower(trim($employee->last_name ?? ''));
+
+        $fullNameSlug = $lastName 
+            ? "{$firstName}-{$lastName}" 
+            : $firstName;
+
+        $calendarData = [
+            'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
+            'description' => "This is {$employee->first_name}" . 
+                            (!empty($employee->last_name) ? " {$employee->last_name}" : '') . 
+                            "'s default calendar",
+            'team_member_id' => $employee->id,
+            'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
+            'timezone_id' => $timezone,
+            'meeting_duration' => '00:30:00',
+            'slot_interval' => '00:30:00',
+            'is_employee_default_calendar' => true,
+            'weekly_availability' => [
+                'Mon' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Tue' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Wed' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Thu' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Fri' => [['start_time' => '10:00', 'end_time' => '20:00']],
+            ],
+            'type' => 'personal'
+        ];
+
+        try {
+            Calendar::create($calendarData);
+        } catch (\Exception $e) {
+            \Log::error('Failed to create default calendar in employee bulk import', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage()
+            ]);
         }
     }
 
