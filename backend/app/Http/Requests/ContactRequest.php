@@ -72,7 +72,23 @@ class ContactRequest extends FormRequest
                 ContactHomeTypeEnum::HOME_TYPE_SINGLE_HOME,
                 ContactHomeTypeEnum::HOME_TYPE_COTTAGE_HOME,
             ])],
-            "social_reference_id" => ["nullable", Rule::exists("tenant.social_references", "id")->whereNull("deleted_at")],
+            // "social_reference_id" => ["nullable", Rule::exists("tenant.social_references", "id")->whereNull("deleted_at")],
+            "social_reference" => [
+                "nullable",
+                "max:180"
+            ],
+            "business_name" => [
+                "nullable",
+                "max:180"
+            ],
+            "industry" => [
+                "nullable",
+                "max:180"
+            ],
+            "company_size" => [
+                "nullable",
+                "max:180"
+            ],
             'project_deadline' => ['nullable', 'date'],
             "bedrooms" => ["nullable"],
             "job_title" => ["nullable"],
@@ -245,7 +261,11 @@ class ContactRequest extends FormRequest
                 "lease_through",
                 "description",
                 "home_type",
-                "social_reference_id",
+                // "social_reference_id",
+                "social_reference",
+                "business_name",
+                "industry",
+                "company_size",
                 "project_deadline",
                 "bedrooms",
                 "job_title",
