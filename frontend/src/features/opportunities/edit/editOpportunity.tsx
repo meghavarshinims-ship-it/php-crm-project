@@ -352,10 +352,10 @@ function TaskCard({
                     alt='calendar'
                     className='h-4 w-4'
                   />
-                    <span className='mt-[2px]'>Start Date:</span>
-                    <span className='mt-[2px] font-medium text-black'>
-                      {date.startDate}
-                    </span>
+                  <span className='mt-[2px]'>Start Date:</span>
+                  <span className='mt-[2px] font-medium text-black'>
+                    {date.startDate}
+                  </span>
                 </div>}
             </div>
 
@@ -814,7 +814,7 @@ const formateMessageLog = (messages: any[]) => {
         formattedMessage.templateData.button_text = btnText?.buttons[0].text,
         formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
         formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
-          message.template_data?.media_urls?.IMAGE?.url
+          message.template_data?.media_urls
     }
     if (message.attachments.length > 0) {
       formattedMessage.attachments = message.attachments
@@ -917,11 +917,55 @@ function MessagesList({
                       {/* Template Message with Header Image */}
                       {msg.isTemplate && msg.headerImage && (
                         <div className='mt-6 mb-2 flex w-full items-center justify-center'>
-                          <img
-                            src={msg.headerImage}
-                            alt='Template Header'
-                            className='h-40 w-full max-w-[300px] rounded-lg object-cover'
-                          />
+                          {(() => {
+                            const data = msg.headerImage;
+
+                            if (data?.IMAGE) {
+                              return (
+                                <img
+                                  src={data.IMAGE.url}
+                                  alt="Template Header"
+                                  className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                />
+                              );
+                            } else if (data?.VIDEO) {
+                              return (
+                                <video
+                                  controls
+                                  className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                >
+                                  <source src={data.VIDEO.url} type="video/mp4" />
+                                  Your browser does not support the video tag.
+                                </video>
+                              );
+                            } else if (data?.PDF) {
+                              return (
+                                <a
+                                  href={data.PDF.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="w-full max-w-[300px] h-40 flex items-center justify-center bg-gray-100 border rounded-lg text-blue-600 font-medium hover:underline"
+                                >
+                                  📄 View PDF
+                                </a>
+                              );
+                            } else if (data?.LOCATION) {
+                              const { latitude, longitude, name } = data.LOCATION;
+                              return (
+                                <iframe
+                                  src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                                  className="w-full max-w-[300px] h-40 rounded-lg"
+                                  title={name || "Location Preview"}
+                                ></iframe>
+                              );
+                            } else {
+                              return (
+                                <div className="w-full max-w-[300px] h-40 bg-gray-200 rounded-lg flex items-center justify-center text-sm text-gray-500">
+                                  No Preview Available
+                                </div>
+                              );
+                            }
+                          })()}
                         </div>
                       )}
                       {/* Template Badge */}
@@ -1506,10 +1550,10 @@ function ChatSection({
           {messages.length === 0 ? (
             // <img src={EmptyMsgState} alt='' className='mx-auto' />
             <EmptyCardState
-                imageSrc={EmptyNoText}
-                title="No messages yet."
-                description="Start a new chat to stay connected."
-                secondaryButton={{ label: "Refresh", onClick: () => {} }}
+              imageSrc={EmptyNoText}
+              title="No messages yet."
+              description="Start a new chat to stay connected."
+              secondaryButton={{ label: "Refresh", onClick: () => { } }}
             />
           ) : (
             <MessagesList
@@ -1716,6 +1760,8 @@ function ChatSection({
         open={openStartWithTemplate}
         setOpen={setOpenStartWithTemplate}
         setTemplateSend={setTemplateSend}
+        setTemplateList={setTemplateList}
+        templateList={templateList}
       />
     </>
   )
@@ -1742,7 +1788,7 @@ type EmailHistoryProps = {
   refreshData: any
   searchEmailLogs: any
   toEmail: any
-   setShowCreationModel: any
+  setShowCreationModel: any
 }
 
 function formatEmail(email: any) {
@@ -2080,11 +2126,11 @@ function EmailHistory({
         <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
           {/* No email history available. */}
           {!showCreationModel && <EmptyCardState
-              imageSrc={EmptyNoEmail}
-              title="Inbox is clear"
-              description="No new mail right now—check back later."
-              primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-              secondaryButton={{ label: "Refresh", onClick: () => {} }}
+            imageSrc={EmptyNoEmail}
+            title="Inbox is clear"
+            description="No new mail right now—check back later."
+            primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+            secondaryButton={{ label: "Refresh", onClick: () => { } }}
           />}
         </div>
       </div>
@@ -2104,12 +2150,12 @@ function EmailHistory({
         <div className='py-6 text-center text-sm text-gray-500'>
           {/* No emails found */}
           {!showCreationModel && <EmptyCardState
-                imageSrc={EmptyNoEmail}
-                title="Inbox is clear"
-                description="No new mail right now—check back later."
-                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                secondaryButton={{ label: "Refresh", onClick: () => {} }}
-            />}
+            imageSrc={EmptyNoEmail}
+            title="Inbox is clear"
+            description="No new mail right now—check back later."
+            primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+            secondaryButton={{ label: "Refresh", onClick: () => { } }}
+          />}
         </div>
       ) : (
         Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
@@ -3578,7 +3624,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNoteLogs(contact_id)      
+      const response = await getNoteLogs(contact_id)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
     } catch (error) { }
@@ -3903,11 +3949,11 @@ const EditOpportunities = ({ }) => {
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No tasks available */}
                       {!showCreationModel && <EmptyCardState
-                          imageSrc={EmptyNoTask}
-                          title="You’re all caught up. No tasks waiting for action."
-                          description="Stay on top add your next task to keep the flow going."
-                          primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                        imageSrc={EmptyNoTask}
+                        title="You’re all caught up. No tasks waiting for action."
+                        description="Stay on top add your next task to keep the flow going."
+                        primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
+                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
                       />}
                     </div>
                   ) : (
@@ -4013,11 +4059,11 @@ const EditOpportunities = ({ }) => {
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No notes available */}
                       {!showCreationModel && <EmptyCardState
-                          imageSrc={EmptyNoNote}
-                          title="No notes yet"
-                          description="Add a note to capture your thoughts or updates."
-                          primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
-                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                        imageSrc={EmptyNoNote}
+                        title="No notes yet"
+                        description="Add a note to capture your thoughts or updates."
+                        primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
+                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
                       />}
                     </div>
                   ) : (
@@ -4170,11 +4216,11 @@ const EditOpportunities = ({ }) => {
                   {Object.keys(callLogsData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No call history found */}
-                      {!showCreationModel &&<EmptyCardState
-                          imageSrc={EmptyNoCall}
-                          title="No calls found."
-                          description="Log or schedule a call to track your interactions."
-                          secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                      {!showCreationModel && <EmptyCardState
+                        imageSrc={EmptyNoCall}
+                        title="No calls found."
+                        description="Log or schedule a call to track your interactions."
+                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
                       />}
                     </div>
                   ) : (
@@ -4348,7 +4394,7 @@ const EditOpportunities = ({ }) => {
                     refreshData={refreshData}
                     searchEmailLogs={searchEmailLogs}
                     toEmail={emails}
-                     setShowCreationModel={setShowCreationModel}
+                    setShowCreationModel={setShowCreationModel}
                   />
                   <ConfirmDeleteMailLog
                     open={openConfirmDelete}
