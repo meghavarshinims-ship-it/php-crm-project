@@ -237,7 +237,7 @@ const formateMessageLog = (messages: any[]) => {
                 formattedMessage.templateData.button_text = btnText?.buttons[0].text,
                 formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
                 formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
-                    message.template_data?.media_urls?.IMAGE?.url
+                    message.template_data?.media_urls
         }
         if (message.attachments.length > 0) {
             formattedMessage.attachments = message.attachments
@@ -426,13 +426,58 @@ function MessagesList({ messages, isWhatsApp, MessageStatusIcon }: any) {
                                             {/* Template Message with Header Image */}
                                             {msg.isTemplate && msg.headerImage && (
                                                 <div className="mb-2 w-full flex items-center justify-center mt-6">
-                                                    <img
-                                                        src={msg.headerImage}
-                                                        alt="Template Header"
-                                                        className="w-full max-w-[300px] h-40 object-cover rounded-lg"
-                                                    />
+                                                    {(() => {
+                                                        const data = msg.headerImage;
+
+                                                        if (data?.IMAGE) {
+                                                            return (
+                                                                <img
+                                                                    src={data.IMAGE.url}
+                                                                    alt="Template Header"
+                                                                    className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                                                />
+                                                            );
+                                                        } else if (data?.VIDEO) {
+                                                            return (
+                                                                <video
+                                                                    controls
+                                                                    className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                                                >
+                                                                    <source src={data.VIDEO.url} type="video/mp4" />
+                                                                    Your browser does not support the video tag.
+                                                                </video>
+                                                            );
+                                                        } else if (data?.PDF) {
+                                                            return (
+                                                                <a
+                                                                    href={data.PDF.url}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="w-full max-w-[300px] h-40 flex items-center justify-center bg-gray-100 border rounded-lg text-blue-600 font-medium hover:underline"
+                                                                >
+                                                                    📄 View PDF
+                                                                </a>
+                                                            );
+                                                        } else if (data?.LOCATION) {
+                                                            const { latitude, longitude, name } = data.LOCATION;
+                                                            return (
+                                                                <iframe
+                                                                    src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                                                                    className="w-full max-w-[300px] h-40 rounded-lg"
+                                                                    title={name || "Location Preview"}
+                                                                ></iframe>
+                                                            );
+                                                        } else {
+                                                            return (
+                                                                <div className="w-full max-w-[300px] h-40 bg-gray-200 rounded-lg flex items-center justify-center text-sm text-gray-500">
+                                                                    No Preview Available
+                                                                </div>
+                                                            );
+                                                        }
+                                                    })()}
                                                 </div>
-                                            )}
+                                            )
+                                            }
                                             {/* Template Badge */}
                                             {msg.isTemplate && (
                                                 <div className="text-[10px] opacity-60 mb-1 flex items-center gap-1">
@@ -939,12 +984,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                     (
                         // <img src={EmptyMsgState} alt="" className="mx-auto" />
                         <EmptyCardState
-                                    imageSrc={EmptyNoText}
-                                    title="No messages yet."
-                                    description="Start a new chat to stay connected."
-                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
-                                />
-                                
+                            imageSrc={EmptyNoText}
+                            title="No messages yet."
+                            description="Start a new chat to stay connected."
+                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                        />
+
                     ) :
                     (
                         <MessagesList
@@ -1066,7 +1111,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
                             : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplateModal(true)}>
+                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
                                         <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
                                         <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
                                     </div>
@@ -1094,6 +1139,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             <WhatsAppTemplatePopup
                 open={openStartWithTemplate}
                 setOpen={setOpenStartWithTemplate}
+                setTemplateList={setTemplateList}
+                templateList={templateList}
                 setTemplateSend={setTemplateSend}
             />
         </>
@@ -1446,7 +1493,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                         title="Inbox is clear"
                         description="No new mail right now—check back later."
                         primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                        secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
                     />}
                 </div>
             </div>
@@ -2484,19 +2531,19 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 }}>
                     <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
                         {/* <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4> */}
- 
+
 
                         {/* {callLogsData.length === 0 ? ( */}
-                        
+
                         {Object.keys(callLogsData).length === 0 ? (
                             <div className="text-center text-sm text-gray-500 py-6">
                                 {/* No call history found. */}
-                                {!showCreationModel &&<EmptyCardState
-                                            imageSrc={EmptyNoCall}
-                                            title="No calls found."
-                                            description="Log or schedule a call to track your interactions."
-                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
-                                        />}
+                                {!showCreationModel && <EmptyCardState
+                                    imageSrc={EmptyNoCall}
+                                    title="No calls found."
+                                    description="Log or schedule a call to track your interactions."
+                                    secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                />}
                             </div>
                         ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
                             // Filter call logs for this month
@@ -2567,7 +2614,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel}/>
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 
@@ -2581,8 +2628,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     imageSrc={EmptyNoNote}
                                     title="No notes yet"
                                     description="Add a note to capture your thoughts or updates."
-                                    primaryButton={{ label: "Add Note", onClick: () => {setShowCreationModel(!showCreationModel)} }}
-                                    secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                    primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
+                                    secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                 />}
                             </div>
                         ) : (
@@ -2653,11 +2700,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No tasks available */}
                                         {!showCreationModel && <EmptyCardState
-                                           imageSrc={EmptyNoTask}
+                                            imageSrc={EmptyNoTask}
                                             title="You’re all caught up. No tasks waiting for action."
                                             description="Stay on top add your next task to keep the flow going."
                                             primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) :
@@ -2736,12 +2783,12 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                 {Object.keys(documentsData).length === 0 ? (
                                     <div className="text-center text-sm text-gray-500 py-6">
                                         {/* No documents available */}
-                                        {!showCreationModel &&<EmptyCardState
+                                        {!showCreationModel && <EmptyCardState
                                             imageSrc={EmptyNoFile}
                                             title="No files found"
                                             description="Upload a file to get started"
                                             primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            secondaryButton={{ label: "Refresh", onClick: () => {} }}
+                                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) : (

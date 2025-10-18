@@ -56,3 +56,8 @@ export const getUserLocation = async () => {
   return data.data;
 };
 
+export const uploadEmployees = async (payload: any) => {
+  const { data } = await axios.post(`/upload-employees`, payload);
+  return data;
+};
+

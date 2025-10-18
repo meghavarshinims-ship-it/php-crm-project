@@ -51,7 +51,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-    // const permission = usePermissionStore((state) => state.permissions);
+    const permission = usePermissionStore((state) => state.permissions);
 
     if (isLoading) {
         return (
@@ -100,9 +100,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     console.log(selectedRowsData)
-    const handleImportExport = () => {
-        setOpenImportExport(!openImportExport)
-    }
+    // const handleImportExport = () => {
+    //     setOpenImportExport(!openImportExport)
+    // }
     const handleDirectExport = async () => {
   try {
     const data = opportunitiesData // this has your filtered results
@@ -153,7 +153,6 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
 }
 
     if (type === 'pipeline') {
-        const permission = usePermissionStore((state) => state.permissions);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
@@ -307,7 +306,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         >
                             <CirclePlus className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleImportExport() }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleDirectExport() }}>
                             <Upload className="w-[24px] h-[24px] text-black" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />

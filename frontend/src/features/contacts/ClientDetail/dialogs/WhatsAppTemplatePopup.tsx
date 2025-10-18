@@ -13,13 +13,16 @@ import { useEffect, useState } from "react"
 import SendIcon from '@/assets/Contact/SendIcon.svg'
 import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from "@/stores/contactStore"
-import { getApprovedWhatsAppTemplatesById } from "@/api/contact"
+import { getApprovedWhatsAppTemplates, getApprovedWhatsAppTemplatesById } from "@/api/contact"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
 
 const handleSetTemplateData = async (template: any, setTemplateData: any, setHeaderImage: any, setFileName: any) => {
     try {
         const response = await getApprovedWhatsAppTemplatesById(template)
         setTemplateData(response)
-        setHeaderImage(response?.media_urls?.IMAGE?.url || '')
+        const urlObj = response?.media_urls
+        setHeaderImage(urlObj || '')
         setFileName(response?.name || '')
     } catch (error) {
         console.log(error)
@@ -29,14 +32,19 @@ const handleSetTemplateData = async (template: any, setTemplateData: any, setHea
 export function WhatsAppTemplatePopup({
     open,
     setOpen,
+    setTemplateList,
+    templateList,
     setTemplateSend
 }: {
     open: boolean
     setOpen: (v: boolean) => void
+    setTemplateList: (v: any) => void
+    templateList: any
     setTemplateSend: (v: boolean) => void
 }) {
+    const [template, setTemplate] = useState('')
     const [body, setBody] = useState("")
-    const [headerImage, setHeaderImage] = useState("")
+    const [headerImage, setHeaderImage] = useState<any>("")
     const [fileName, setFileName] = useState("")
     const [buttonText, setButtonText] = useState("Get In Touch")
     const [headerFile, setHeaderFile] = useState<File | null>(null)
@@ -46,14 +54,17 @@ export function WhatsAppTemplatePopup({
     const selectedWhatsAppTemplate = useContactStore((state) => state.selectedWhatsAppTemplate)
     const setSelectedWhatsAppTemplate = useContactStore((state) => state.setSelectedWhatsAppTemplate)
 
-    // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //     const file = e.target.files?.[0]
-    //     if (file) {
-    //         setHeaderImage(URL.createObjectURL(file))
-    //         setFileName(file.name)
-    //         setHeaderFile(file) // Store the actual file for later use
-    //     }
-    // }
+    useEffect(() => {
+        const fetchAllWhatsAppTemplates = async () => {
+            try {
+                const response = await getApprovedWhatsAppTemplates();
+                setTemplateList(response.templates)
+            } catch (error) {
+                console.log(error)
+            }
+        }
+        fetchAllWhatsAppTemplates()
+    }, [])
 
     useEffect(() => {
         if (selectedWhatsAppTemplate) {
@@ -62,55 +73,10 @@ export function WhatsAppTemplatePopup({
             if (selectedWhatsAppTemplate.id !== 0) {
                 handleSetTemplateData(selectedWhatsAppTemplate.id, setTemplateData, setHeaderImage, setFileName)
             }
-            // Reset header image when template changes
-            // setHeaderImage(templateData?.media_urls?.IMAGE?.url || '')
-            // setFileName(templateData?.name || '')
             setHeaderFile(null)
         }
     }, [selectedWhatsAppTemplate])
 
-    // const prepareFinalData = async () => {
-    //     if (!selectedWhatsAppTemplate) {
-    //         console.error("No template selected")
-    //         return null
-    //     }
-
-    //     // Convert file to base64 if header image exists
-    //     let headerImageBase64 = null
-    //     if (headerFile) {
-    //         try {
-    //             headerImageBase64 = await fileToBase64(headerFile)
-    //         } catch (error) {
-    //             console.error("Error converting image to base64:", error)
-    //         }
-    //     }
-
-    //     // Prepare the final template data
-    //     const finalTemplateData = {
-    //         ...selectedWhatsAppTemplate, // Keep original template properties
-    //         preview_text: body.trim(),
-    //         button_text: buttonText.trim(),
-    //         header: {
-    //             type: headerFile ? "image" : "text",
-    //             image: headerImageBase64 ? {
-    //                 data: headerImageBase64,
-    //                 filename: fileName,
-    //                 mimeType: headerFile?.type || "image/jpeg"
-    //             } : null,
-    //             text: headerFile ? null : selectedWhatsAppTemplate?.header?.text || null
-    //         },
-    //         // Add metadata for tracking modifications
-    //         modified_at: new Date().toISOString(),
-    //         is_customized: true,
-    //         customizations: {
-    //             body_modified: body.trim() !== (selectedWhatsAppTemplate.preview_text || ""),
-    //             button_modified: buttonText.trim() !== (selectedWhatsAppTemplate.button_text || "Get In Touch"),
-    //             header_image_added: !!headerFile
-    //         }
-    //     }
-
-    //     return finalTemplateData
-    // }
     const prepareFinalData = async () => {
         if (!selectedWhatsAppTemplate) {
             console.error("No template selected");
@@ -250,13 +216,20 @@ export function WhatsAppTemplatePopup({
                     {/* Left Editor */}
                     <div className="flex flex-col gap-4">
                         {/* Template Name */}
-                        <div>
-                            <label className="block text-sm font-medium mb-1 text-gray-500">
-                                Selected Template
-                            </label>
-                            <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4">
-                                {selectedWhatsAppTemplate?.name || "Unnamed Template"}
-                            </p>
+                        <div className="flex flex-col gap-2 items-center w-full justify-center">
+                            <Select onValueChange={(value) => {
+                                setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === value));
+                                setTemplate(value)
+                            }}>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder="Select a template" />
+                                </SelectTrigger>
+                                <SelectContent className="w-full">
+                                    {templateList?.length > 0 && templateList.map((item: any) => (
+                                        <SelectItem value={item.id}>{item.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         {/* Header */}
@@ -266,17 +239,62 @@ export function WhatsAppTemplatePopup({
                             </label>
                             <div className="flex items-center gap-3 rounded-md p-2 justify-between">
                                 <div className="flex items-center gap-3">
-                                    {headerImage ? (
-                                        <img
-                                            src={headerImage}
-                                            alt="Header"
-                                            className="w-16 h-16 object-cover rounded"
-                                        />
-                                    ) : (
-                                        <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">
-                                            No Image
-                                        </div>
-                                    )}
+                                    {(() => {
+                                        if (headerImage?.IMAGE) {
+                                            return (
+                                                <img
+                                                    src={headerImage.IMAGE.url}
+                                                    alt="Header"
+                                                    className="w-16 h-16 object-cover rounded"
+                                                />
+                                            );
+                                        } else if (headerImage?.VIDEO) {
+                                            return (
+                                                <video
+                                                    controls
+                                                    className="w-16 h-16 object-cover rounded"
+                                                >
+                                                    <source src={headerImage.VIDEO.url} type="video/mp4" />
+                                                    Your browser does not support the video tag.
+                                                </video>
+                                            );
+                                        } else if (headerImage?.PDF) {
+                                            return (
+                                                <a
+                                                    href={headerImage.PDF.url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="w-16 h-16 flex items-center justify-center bg-gray-100 border rounded text-xs text-blue-600 hover:underline"
+                                                >
+                                                    📄 View PDF
+                                                </a>
+                                            );
+                                        } else if (headerImage?.LOCATION) {
+                                            const { latitude, longitude, name, address } = headerImage.LOCATION;
+                                            const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                                            return (
+                                                <a
+                                                    href={mapUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="w-16 h-16 flex flex-col items-center justify-center bg-gray-100 border rounded text-xs text-center"
+                                                >
+                                                    📍 {name || 'Location'}
+                                                    <span className="text-[10px] text-gray-500">
+                                                        {address || `${latitude}, ${longitude}`}
+                                                    </span>
+                                                </a>
+                                            );
+                                        } else {
+                                            return (
+                                                <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">
+                                                    No Preview
+                                                </div>
+                                            );
+                                        }
+                                    })()}
+
+
                                     {fileName && (
                                         <p className="text-xs text-black mt-2 truncate">
                                             {fileName}
@@ -332,12 +350,48 @@ export function WhatsAppTemplatePopup({
                     <div className="flex flex-col gap-4 justify-center items-center bg-[#F9F9FF] p-4">
                         <div className="border rounded-lg p-4 bg-white shadow-sm">
                             {headerImage && (
-                                <img
-                                    src={headerImage}
-                                    alt="Preview Header"
-                                    className="w-full h-40 object-cover rounded-lg mb-4"
-                                />
+                                (() => {
+                                    if (headerImage?.IMAGE) {
+                                        return (
+                                            <img
+                                                src={headerImage.IMAGE.url}
+                                                alt="Preview Header"
+                                                className="w-full h-40 object-cover rounded-lg mb-4"
+                                            />
+                                        );
+                                    } else if (headerImage?.VIDEO) {
+                                        return (
+                                            <video
+                                                controls
+                                                className="w-full h-40 object-cover rounded-lg mb-4"
+                                            >
+                                                <source src={headerImage.VIDEO.url} type="video/mp4" />
+                                            </video>
+                                        );
+                                    } else if (headerImage?.PDF) {
+                                        return (
+                                            <a
+                                                href={headerImage.PDF.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="w-full h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center text-blue-600 font-medium hover:underline"
+                                            >
+                                                📄 Open PDF
+                                            </a>
+                                        );
+                                    } else if (headerImage?.LOCATION) {
+                                        const { latitude, longitude, name } = headerImage.LOCATION;
+                                        return (
+                                            <iframe
+                                                src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                                                className="w-full h-40 rounded-lg mb-4"
+                                                title={name || "Map Preview"}
+                                            ></iframe>
+                                        );
+                                    }
+                                })()
                             )}
+
                             <div className="text-sm whitespace-pre-line">{body}</div>
                             <Button className="mt-4 w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
                                 {buttonText}
@@ -353,6 +407,7 @@ export function WhatsAppTemplatePopup({
                     <Button
                         onClick={handleSend}
                         className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] flex items-center gap-2"
+                        disabled={template === '' ? true : false}
                     >
                         <img src={SendIcon} alt="" className="w-4 h-4" />
                         <span>Send</span>
