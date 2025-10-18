@@ -41,6 +41,7 @@ import { InputField } from '../form/InputField'
 import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { getUserLocation } from '@/api/Employee'
 
 interface PhoneInputFieldProps {
   name: string
@@ -169,6 +170,8 @@ function AddContact(): React.ReactElement {
   const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
+  const [country, setCountry] = useState<string | null>(null)
+  
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -680,6 +683,13 @@ function AddContact(): React.ReactElement {
   console.log('@contactSource', contactSource)
   console.log(sources)
 
+  useEffect(() => {
+      getUserLocation().then((res) => {
+        setCountry(res.country.name);
+        setSelectedCountryId(res?.country?.id)
+      })
+    }, [])
+
   return (
     <>
       {isSubmitting && (
@@ -956,7 +966,14 @@ function AddContact(): React.ReactElement {
                 <SelectField
                   name='country'
                   label='Country'
-                  placeholder='Select Country'
+                  // placeholder={country ? country : 'Select Country'}
+                  placeholder={
+                  country ? (
+                    <span className="text-black">{country}</span>
+                  ) : (
+                    'Select Country'
+                  )
+                }
                   options={countries}
                   form={form}
                   onValueChange={(val) => {
@@ -1163,15 +1180,10 @@ function AddContact(): React.ReactElement {
 
                 <SourceSelect
                   onChange={(value) => {
-                    console.log('selected', value)
                     form.setValue('contactSource', value)
                   }}
                   sources={sources}
                   value={contactSource}
-                  // setValue={(val: any) => {
-                  //   console.log('val', val)
-                  //   form.setValue('contactSource', val)
-                  // }}
                   onSourceAdd={async () => {
                     await fetchSources()
                   }}

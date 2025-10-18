@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Mail } from 'lucide-react'
-import { sendQmiEmail } from '@/api/QMI'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -110,7 +109,7 @@ interface MailDialogProps {
   }
   selectedQmiLots?: number[]
   isMultiple?: boolean
-  isCombinedPdf?: boolean // Combined PDF mode from ExportDialog
+  isCombinedPdf?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
   trigger?: React.ReactNode
@@ -121,14 +120,14 @@ interface ApiResponse {
   code: number
   message: string
   data: any[]
-  success?: boolean // Optional for backward compatibility
+  success?: boolean
 }
 
 export function MailDialog({
   qmiLot,
   selectedQmiLots = [],
   isMultiple = false,
-  isCombinedPdf = false, // Combined PDF mode from ExportDialog
+  isCombinedPdf = false,
   open: controlledOpen,
   onOpenChange,
   trigger,
@@ -155,8 +154,6 @@ export function MailDialog({
       message: getDefaultMessage(),
     },
   })
-
-  // Auto open and close functionality
 
   // Helper functions for default values
   function getDefaultSubject() {
@@ -240,6 +237,8 @@ export function MailDialog({
       emailData.qmi_lot_id = qmiLot.id
     }
 
+    // Use dynamic import
+    const { sendQmiEmail } = await import('@/api/QMI')
     const response = (await sendQmiEmail(emailData)) as ApiResponse
     console.log('Raw API response:', response)
 

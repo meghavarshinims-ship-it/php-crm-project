@@ -1,8 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
 import { Eye, Mail, Loader2 } from 'lucide-react'
-// Added Mail import
-import { downloadQmiPdf } from '@/api/QMI'
 import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -144,22 +142,22 @@ export const getQmiColumns = ({
     },
     size: 100,
   },
-  // In qmicolumns.tsx - Fix the action cell
-  // In qmicolumns.tsx - Fix the action cell
   {
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
     cell: ({ row }: { row: { original: QmiLot } }) => {
       const qmi = row.original
-      const isLoading = loadingStates?.[qmi.id] || false // Added optional chaining
+      const isLoading = loadingStates?.[qmi.id] || false
 
       const openPdf = async (e: React.MouseEvent) => {
         e.stopPropagation()
-        if (isLoading) return // Prevent multiple clicks
+        if (isLoading) return
 
         try {
           setLoadingState(qmi.id, true)
 
+          // Use dynamic import
+          const { downloadQmiPdf } = await import('@/api/QMI')
           const pdfBlob = await downloadQmiPdf(qmi.id)
           const blobUrl = URL.createObjectURL(pdfBlob)
 
