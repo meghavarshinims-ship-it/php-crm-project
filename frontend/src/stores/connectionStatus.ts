@@ -10,6 +10,9 @@ interface ConnectionStatusStore {
     setTwilioConfig: (config: any) => void
     setTwilioConnectionStatus: (status: boolean) => void
     setWhatsAppConnectionStatus: (status: boolean) => void
+    
+    sendGridConnectionStatus: boolean
+    setSendGridConnectionStatus: (status: boolean) => void
 }
 
 export const useConnectionStatusStore = create<ConnectionStatusStore>()(
@@ -25,6 +28,11 @@ export const useConnectionStatusStore = create<ConnectionStatusStore>()(
                 set({ twilioConnectionStatus: status }),
             setWhatsAppConnectionStatus: (status: boolean) =>
                 set({ whatsAppConnectionStatus: status }),
+
+            sendGridConnectionStatus: false,
+            setSendGridConnectionStatus: (status: boolean) =>
+            set({ sendGridConnectionStatus: status }),
+
         }),
         {
             name: 'connectionStatus',

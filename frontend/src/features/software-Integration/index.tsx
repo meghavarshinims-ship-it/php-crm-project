@@ -1,7 +1,7 @@
 import { Main } from '@/components/layout/main'
 import { PageHeader } from '@/components/ui/page-header'
 import EmployeesProvider from '@/features/employees/context/employees-context'
-import SoftwareIntegration, { TwilioConnect, OpenAIConnect, GeminiConnect } from './components/softwareIntegration'
+import SoftwareIntegration, { TwilioConnect, OpenAIConnect, GeminiConnect, SendGridConnect } from './components/softwareIntegration'
 import EmailIntegration from './components/gmailoutlook'
 import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
@@ -26,6 +26,7 @@ export default function softwareIntegrationPage() {
                     {["super_admin", "administrator"].includes(role.slug) && (
                         <>
                             <TwilioConnect />
+                            <SendGridConnect />
                             <SoftwareIntegration />
                             <OpenAIConnect />
                             <GeminiConnect />
