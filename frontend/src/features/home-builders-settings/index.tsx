@@ -21,7 +21,7 @@ export default function HomeBuildersSettings() {
 
   return (
     <>
-      <PageHeader>Home Builders Settings</PageHeader>
+      <PageHeader>Builder Options</PageHeader>
       <Main className="py-6 px-4 h-screen bg-white">
         <div className="bg-white rounded-md">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

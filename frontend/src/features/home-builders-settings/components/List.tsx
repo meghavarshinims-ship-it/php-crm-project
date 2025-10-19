@@ -284,7 +284,7 @@ export default function List({ tab, label }: ListProps) {
                                 <TooltipContent>Delete</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                        </>) :''}
+                        </>) :'-'}
                       </td> 
                     </tr>
                   );
