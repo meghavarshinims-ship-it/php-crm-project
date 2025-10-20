@@ -7,8 +7,6 @@ import { CalendarIcon, Loader2, LoaderCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { getUserLocation } from '@/api/Employee'
 import { useContactStore } from '@/stores/contactStore'
-import { cn } from '@/lib/utils'
-import { useContacts } from '@/hooks/useContact'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import {
@@ -24,7 +22,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
-import { SearchableSelect as CustomSearchableSelect } from '@/components/ui/searchable-dropdown'
 import {
   Select,
   SelectContent,
@@ -33,13 +30,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor'
+import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
 import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
-import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { createAppointment } from '../api/create-appointment'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
-import { useListTeamMembers } from '../hooks/useListTeamMember'
-import { useListTimezones } from '../hooks/useListTimezones'
 
 // interface TeamMember {
 //   id: string
@@ -230,34 +227,6 @@ export function BookAppointmentDialog({
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<any>({})
   const queryClient = useQueryClient()
-
-  // Team member search
-  const [teamMemberSearch, setTeamMemberSearch] = useState('')
-  const [contactSearch, setContactSearch] = useState('')
-  const [timezoneSearch, setTimezoneSearch] = useState('')
-
-  const debouncedSearchValue = useDebounce(teamMemberSearch, 500) // 300ms delay
-  const debouncedContactSearchValue = useDebounce(contactSearch, 500) // 300ms delay
-  const debouncedTimezoneSearch = useDebounce(timezoneSearch, 500) // 300ms delay
-
-  // Fetch team members using the debounced search value
-  const { data: teamMembersResponse, isLoading: teamMemberLoading } =
-    useListTeamMembers({
-      q: debouncedSearchValue,
-      limit: 10,
-    })
-  // Fetch contacts using the debounced search value
-  const { data: contactsResponse, isLoading: contactsLoading } = useContacts({
-    name: debouncedContactSearchValue,
-    limit: 10,
-  })
-
-  // Fetch timezones using the debounced search value
-  const { data: timezonesResponse, isLoading: timezoneLoading } =
-    useListTimezones({
-      name: debouncedTimezoneSearch,
-      limit: 10,
-    })
 
   const [date, setDate] = useState<Date | undefined>()
   const { mutateAsync: updateAppointment } = useUpdateAppointment()
@@ -545,6 +514,7 @@ export function BookAppointmentDialog({
       textRef.current.innerHTML = formData.description || ''
     }
   }, [formData.description])
+
   return (
     <Dialog
       open={open}
@@ -639,87 +609,21 @@ export function BookAppointmentDialog({
         <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-2'>
           {/* Team Member */}
           <div>
-            <Label>Team Member</Label>
-            {/* <Select
-              disabled={!isCalendarSelected}
-              value={formData.teamMember}
-              onValueChange={(v) => setFormData((p) => ({ ...p, teamMember: v }))}
-            >
-              <SelectTrigger className={inputClass}>
-                <SelectValue placeholder="Select Team Member" />
-              </SelectTrigger>
-              <SelectContent>
-                {teamMembers.length > 0 ? (
-                  teamMembers.map((tm) => (
-                    <SelectItem key={tm.id} value={tm.id}>
-                      {tm.first_name || ''} {tm.last_name || ''}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <p className="p-2 text-sm text-muted-foreground">No data found</p>
-                )}
-              </SelectContent>
-            </Select> */}
-            <CustomSearchableSelect
+            <TeamMemberSearch
               value={formData.teamMember}
               onValueChange={(value) =>
                 setFormData((prev) => ({ ...prev, teamMember: value }))
               }
-              placeholder='Select Team Member'
-              searchPlaceholder='Search team members...'
-              emptyMessage='No team member found.'
-              className={cn(
-                'w-full',
-                errors.teamMember && 'border-destructive'
-              )}
-              onSearch={async (value) => {
-                setTeamMemberSearch(value)
-                return []
-              }}
-              searchResults={
-                teamMembersResponse?.data?.map((el) => ({
-                  label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
-                  value: el.id?.toString(),
-                })) ?? []
-              }
-              isLoading={teamMemberLoading}
-              debounceMs={300}
+              errorMessage={errors.teamMember}
             />
-            {errors.teamMember && (
-              <p className='mt-1 text-sm text-red-500'>{errors.teamMember}</p>
-            )}
           </div>
 
           {/* Contact */}
           {!contactId ? (
             <div>
-              <Label>Select Contact</Label>
-              {/* <Select
-                disabled={!isCalendarSelected}
-                value={formData.contact}
-                onValueChange={(v) =>
-                  setFormData((p) => ({ ...p, contact: v }))
-                }
-              >
-                <SelectTrigger className={inputClass}>
-                  <SelectValue placeholder='Select Contact' />
-                </SelectTrigger>
-                <SelectContent>
-                  {contacts.length > 0 ? (
-                    contacts.map((c: any) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <p className='text-muted-foreground p-2 text-sm'>
-                      No data found
-                    </p>
-                  )}
-                </SelectContent>
-              </Select> */}
+              {/* <Label>Select Contact</Label> */}
 
-              <CustomSearchableSelect
+              {/* <CustomSearchableSelect
                 value={formData.contact}
                 onValueChange={(value) =>
                   setFormData((prev) => ({ ...prev, contact: value }))
@@ -740,10 +644,17 @@ export function BookAppointmentDialog({
                 }
                 isLoading={contactsLoading}
                 debounceMs={300}
-              />
-              {errors.contact && (
+              /> */}
+              {/* {errors.contact && (
                 <p className='mt-1 text-sm text-red-500'>{errors.contact}</p>
-              )}
+              )} */}
+              <ContactSearch
+                value={formData.contact}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, contact: value }))
+                }
+                errorMessage={errors.contact}
+              />
             </div>
           ) : (
             <input type='hidden' name='contact' value={contactId} readOnly />
@@ -757,52 +668,13 @@ export function BookAppointmentDialog({
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {/* Timezone */}
             <div>
-              <Label>Timezone</Label>
-              {/* <CustomSearchableSelect
-                value={formData.timezone}
-                onChange={(v) =>
-                  setFormData((p) => ({
-                    ...p,
-                    timezone: v,
-                    slot: {
-                      start_time: '',
-                      end_time: '',
-                      calendar_timezone_time: { start: '', end: '' },
-                    },
-                  }))
-                }
-                options={timezone}
-                placeholder='Select Timezone'
-                inputClass='mt-1 w-full rounded-md'
-              /> */}
-              <CustomSearchableSelect
+              <TimezoneSearch
                 value={formData.timezone}
                 onValueChange={(value) =>
                   setFormData((prev) => ({ ...prev, timezone: value }))
                 }
-                placeholder='Select Timezone'
-                searchPlaceholder='Search timezones ...'
-                emptyMessage='No timezones found.'
-                className={cn(
-                  'w-full',
-                  errors.timezone && 'border-destructive'
-                )}
-                onSearch={async (value) => {
-                  setTimezoneSearch(value)
-                  return []
-                }}
-                searchResults={
-                  timezonesResponse?.map((el) => ({
-                    label: `${el.name ?? 'Unknown'}`,
-                    value: el.name,
-                  })) ?? []
-                }
-                isLoading={timezoneLoading}
-                debounceMs={300}
+                errorMessage={errors.timezone}
               />
-              {errors.timezone && (
-                <p className='mt-1 text-sm text-red-500'>{errors.timezone}</p>
-              )}
             </div>
 
             {/* Date */}

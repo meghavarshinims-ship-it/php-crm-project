@@ -13,3 +13,8 @@ export const listTeamMembers = async (params: Params) => {
   })
   return data
 }
+
+export const getTeamMemberById = async (id: string) => {
+  const { data } = await axios.get(`/employees/${id}`)
+  return data
+}
