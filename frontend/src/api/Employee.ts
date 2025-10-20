@@ -61,3 +61,7 @@ export const uploadEmployees = async (payload: any) => {
   return data;
 };
 
+export const getEmployeesDefaultCalendar = async (id: any) => {
+  const { data } = await axios.get(`/employees/${id}/default-calendar`);
+  return data.data;
+};

@@ -8,6 +8,7 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 
 type Props = {
+  label?: string
   value: string
   onValueChange: (value: string) => void
   errorMessage?: string
@@ -26,6 +27,7 @@ const getContactById = async (id: string) => {
 }
 
 export const ContactSearch = ({
+  label = 'Contact',
   value,
   onValueChange,
   errorMessage,
@@ -99,8 +101,8 @@ export const ContactSearch = ({
   }
 
   return (
-    <div>
-      <Label>Contact</Label>
+    <div className='space-y-2'>
+      <Label>{label}</Label>
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
