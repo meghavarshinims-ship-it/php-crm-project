@@ -172,10 +172,7 @@ export function DailyCalendarView({
           description: selectedEvent?.meta?.additional_info,
           slot: {
             start_time: isValid(new Date(selectedEvent?.meta?.start_time))
-              ? format(
-                  new Date(selectedEvent?.meta?.start_time as string),
-                  'hh-mm a'
-                )
+              ? format(new Date(selectedEvent?.meta?.start_time), 'hh-mm a')
               : '',
             end_time: isValid(new Date(selectedEvent?.meta?.end_time))
               ? format(new Date(selectedEvent?.meta?.end_time), 'hh-mm a')
@@ -191,7 +188,9 @@ export function DailyCalendarView({
           timezoneSearch: selectedEvent?.meta?.calendar?.timezone_details?.name,
           location: selectedEvent?.meta?.meeting_location,
           meetingUrl: selectedEvent?.meta?.meeting_url,
-          date: selectedEvent?.meta?.start_time?.split(' ')[0],
+          date: isValid(new Date(selectedEvent?.meta?.start_time))
+            ? format(new Date(selectedEvent?.meta?.start_time), 'yyyy-MM-dd')
+            : '',
           person_address: selectedEvent?.meta?.person_address,
           reminderTime: selectedEvent?.meta?.reminder_before_minutes,
         }}

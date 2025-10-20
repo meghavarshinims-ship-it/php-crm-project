@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { endOfMonth, format, startOfMonth } from 'date-fns'
 import { PageHeader } from '@/components/ui/page-header'
 import { Main } from '@/components/layout/main'
@@ -15,10 +15,12 @@ export default function CalendarView() {
   const [currentDate, setCurrentDate] = useState(new Date())
   const [viewType, setViewType] = useState<'daily' | 'monthly'>('monthly')
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
+  const [selectedCalendar, setSelectedCalendar] = useState<string[]>([])
   const [searchQuery, setSearchQuery] = useState('')
 
-  const { data: calendarEvents = {} } = useListAppointments({
-    calendar_id: '',
+  console.log('Selected Users:', selectedUsers)
+  const { data: calendarEvents = {}, refetch } = useListAppointments({
+    calendar_id: selectedCalendar?.length ? selectedCalendar.join(',') : '',
     team_member: selectedUsers?.length ? selectedUsers.join(',') : '',
     start_date:
       viewType === 'monthly'
@@ -29,6 +31,10 @@ export default function CalendarView() {
         ? format(endOfMonth(currentDate), 'MM-dd-yyyy')
         : format(currentDate, 'MM-dd-yyyy'),
   })
+
+  useEffect(() => {
+    refetch()
+  }, [selectedCalendar, selectedUsers, currentDate])
 
   const currentDay = format(currentDate, 'yyyy-MM-dd')
   const currentDayEvents = calendarEvents[currentDay] || []
@@ -97,6 +103,8 @@ export default function CalendarView() {
               <CalendarSidebar
                 selectedUsers={selectedUsers}
                 onUsersChange={setSelectedUsers}
+                selectedCalendar={selectedCalendar}
+                onCalendarChange={setSelectedCalendar}
               />
             </div>
           )}

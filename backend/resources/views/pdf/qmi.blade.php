@@ -331,27 +331,27 @@
             <table style="width:100%; border-collapse: collapse; margin-bottom: 10px; border-bottom: 1px solid #ccc;">
                 <tr>
                     <!-- Left: Logo -->
-                    <td style="width: 80%; vertical-align: middle;">
+                    <td style="width: 75%; vertical-align: middle;">
                         @if (!empty($businessLogo))
                             <img class="logo-img" src="{{ $businessLogo }}" alt="Logo">
                         @endif
                     </td>
 
                     <!-- Right: Agent Name, Email, Phone -->
-                    <td style="width: 20%; text-align: left; vertical-align: middle;">
+                    <td style="width: 25%; text-align: left; vertical-align: middle;">
                         <div style="font-weight:bold; color:#000;">{{ $agentName ?? '' }}</div>
                         <div
                             style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;">
                             <img src="{{ asset('images/email.png') }}" alt="Phone"
-                                style="width:15px; height:12px; margin-right:4px;">
-                            &nbsp;{{ $agentEmail ?? '' }}
+                                style="width:15px; height:12px; margin-right:4px; vertical-align:top;">
+                            <span style="display:inline-block; max-width:160px; word-wrap:break-word; overflow-wrap:break-word; vertical-align:top;">{{ $agentEmail ?? '' }}</span>
                         </div>
                         <div
                             style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;  margin-bottom: 10px;">
                             <!-- Inline phone SVG icon -->
                             <img src="{{ asset('images/phone.png') }}" alt="Phone"
-                                style="width:12px; height:12px; margin-right:4px;">
-                            &nbsp;{{ $agentPhone ?? '' }}
+                                style="width:12px; height:12px; margin-right:4px; vertical-align:top;">
+                            <span style="display:inline-block; max-width:160px; word-wrap:break-word; overflow-wrap:break-word; vertical-align:top;">{{ $agentPhone ?? '' }}</span>
                         </div>
                     </td>
                 </tr>
@@ -378,7 +378,7 @@
                     <tr>
                         <td style="width:12%; font-weight:bold; padding: 7px 0px;">Amenities :</td>
                         <td style="width:29%; padding: 7px 0px;">{{ $community_amenities }}</td>
-                        <td style="width:12%; font-weight:bold; padding: 7px 0px;">Education Zone :</td>
+                        <td style="width:13%; font-weight:bold; padding: 7px 0px;">Education Zone :</td>
                         <td style="width:29%; padding: 7px 0px;">{{ $nearest_school }}</td>
                     </tr>
                     <tr>

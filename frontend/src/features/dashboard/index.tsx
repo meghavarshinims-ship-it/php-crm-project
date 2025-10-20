@@ -973,7 +973,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
                 {salesPipeline.data.length > 0 ? 
-                <div style={{ width: "100%", height: 400, marginTop: 5 }}>
+                <div style={{ width: "100%", height: 400, marginTop: 5, overflow: "auto" }}>
                   <div
                     style={{
                       display: "grid",
@@ -982,6 +982,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                       marginBottom: "10px",
                       alignItems: "center",
                       justifyItems: "center",
+                      gap: '15px',
                     }}
                   >
                     {salesPipeline.data.map((item, i) => (
@@ -997,7 +998,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B" }}>
                           {item?.stage}
                         </div>
-                        <div style={{ fontSize: "20px", fontWeight: "600", color: "#111322" }}>
+                        <div style={{ fontSize: "15px", fontWeight: "600", color: "#111322" }}>
                           ${item?.value.toLocaleString()}
                         </div>
                       </div>

@@ -109,9 +109,7 @@ class Task extends Model implements AuditableContract, HasMedia
             auditRelationChange($opportunity, 'updated', 'tasks', null, 'Task Added', false);
         }
 
-        if ($request->assigned_to) {
-            createCalendarAppointmentFromTask($task);
-        }
+        
 
         return $task;
     }
