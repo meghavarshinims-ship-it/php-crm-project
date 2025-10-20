@@ -788,10 +788,16 @@ function createCalendarAppointmentFromTask(Task $task)
         $timezone = $employee->timezone->name ?? Company::first()->timezone->name ?? 'Asia/Kolkata';
 
         // Start and End times in user's timezone
-        $startTimeUser = Carbon::parse($task->start_date, $timezone);
-        $endTimeUser = Carbon::parse($task->due_date, $timezone);
-        if ($task->due_time) {
-            $endTimeUser->setTimeFromTimeString($task->due_time);
+        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+        } else {
+            $startTimeUser = Carbon::parse($task->start_date, $timezone);
+            $endTimeUser   = Carbon::parse($task->due_date, $timezone);
+
+            if ($task->due_time) {
+                $endTimeUser->setTimeFromTimeString($task->due_time);
+            }
         }
 
         // Calendar timezone

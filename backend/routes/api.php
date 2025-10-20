@@ -175,6 +175,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
         Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
+        Route::get('/employees/{id}/default-calendar', [\App\Http\Controllers\Api\EmployeeController::class, 'getEmployeeDefaultCalendar']);
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
