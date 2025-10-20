@@ -336,25 +336,29 @@ export default function Dashboard() {
   });
 
 
-  const handleSelectFromTR = (date: Date | undefined) => {
-    setTRFromDate(date);
-    setfromDateTROpen(false);
-  };
+const handleSelectToTR = (date: Date | undefined) => {
+  if (!date) return; // ignore empty clicks
+  setTRToDate(date);
+  setToDateTROpen(false);
+};
 
-  const handleSelectToTR = (date: Date | undefined) => {
-    setTRToDate(date);
-    setToDateTROpen(false);
-  };
+const handleSelectFromTR = (date: Date | undefined) => {
+  if (!date) return;
+  setTRFromDate(date);
+  setfromDateTROpen(false);
+};
 
-  const handleSelectFromSales = (date: Date | undefined) => {
-    setSalesFromDate(date);
-    setfromDateSalesOpen(false);
-  };
+const handleSelectFromSales = (date: Date | undefined) => {
+  if (!date) return;
+  setSalesFromDate(date);
+  setfromDateSalesOpen(false);
+};
 
-  const handleSelectToSales = (date: Date | undefined) => {
-    setSalesToDate(date);
-    setToDateSalesOpen(false);
-  };
+const handleSelectToSales = (date: Date | undefined) => {
+  if (!date) return;
+  setSalesToDate(date);
+  setToDateSalesOpen(false);
+};
 
 
 
@@ -605,7 +609,7 @@ export default function Dashboard() {
 
 
                   {metrics?.revenue_closed?.trend === 'increase' && `+${metrics?.revenue_closed?.percentage_change}% vs previous month`}
-                  {metrics?.revenue_closed?.trend === 'decrease' && `-${metrics?.revenue_closed?.percentage_change}% vs previous month`}
+                  {metrics?.revenue_closed?.trend === 'decrease' && `${metrics?.revenue_closed?.percentage_change}% vs previous month`}
                   {metrics?.revenue_closed?.trend === 'no change' && `0% no change vs previous month`}
 
 
@@ -642,7 +646,7 @@ export default function Dashboard() {
                   }`}>
 
                   {metrics?.new_leads?.status === 'increase' && `+${metrics?.new_leads?.percentage_change}% vs previous month`}
-                  {metrics?.new_leads?.status === 'decrease' && `-${metrics?.new_leads?.percentage_change}% vs previous month`}
+                  {metrics?.new_leads?.status === 'decrease' && `${metrics?.new_leads?.percentage_change}% vs previous month`}
                   {metrics?.new_leads?.status === 'no change' && `0% no change vs previous month`}
 
                 </p>
@@ -676,7 +680,7 @@ export default function Dashboard() {
                   }`}>
 
                   {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% vs previous month`}
-                  {metrics?.pipeline_status?.trend === 'decrease' && `-${metrics?.pipeline_status?.percentage_change}% vs previous month`}
+                  {metrics?.pipeline_status?.trend === 'decrease' && `${metrics?.pipeline_status?.percentage_change}% vs previous month`}
                   {metrics?.pipeline_status?.trend === 'no change' && `0% no change vs previous month`}
                 </p>
               </CardContent>
@@ -701,7 +705,7 @@ export default function Dashboard() {
                     'text-gray-500'
                   }`}>
                   {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% vs previous month`}
-                  {metrics?.conversion_rate?.trend === 'decrease' && `-${metrics?.conversion_rate?.percentage_change}% vs previous month`}
+                  {metrics?.conversion_rate?.trend === 'decrease' && `${metrics?.conversion_rate?.percentage_change}% vs previous month`}
                   {metrics?.conversion_rate?.trend === 'no change' && `0% no change vs previous month`}
                 </p>
               </CardContent>
@@ -969,7 +973,7 @@ export default function Dashboard() {
 
 
                 {salesPipeline.data.length > 0 ? 
-                <div style={{ width: "100%", height: 400, marginTop: 5 }}>
+                <div style={{ width: "100%", height: 400, marginTop: 5, overflow: "auto" }}>
                   <div
                     style={{
                       display: "grid",
@@ -978,6 +982,7 @@ export default function Dashboard() {
                       marginBottom: "10px",
                       alignItems: "center",
                       justifyItems: "center",
+                      gap: '15px',
                     }}
                   >
                     {salesPipeline.data.map((item, i) => (
@@ -993,7 +998,7 @@ export default function Dashboard() {
                         <div style={{ fontSize: "11px", fontWeight: "400", color: "#64748B" }}>
                           {item?.stage}
                         </div>
-                        <div style={{ fontSize: "20px", fontWeight: "600", color: "#111322" }}>
+                        <div style={{ fontSize: "15px", fontWeight: "600", color: "#111322" }}>
                           ${item?.value.toLocaleString()}
                         </div>
                       </div>

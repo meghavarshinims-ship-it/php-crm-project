@@ -1,22 +1,39 @@
-
+import { useRouter } from '@tanstack/react-router';
 interface Props {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export default function AuthLayout({ children }: Props) {
-  return (
-      <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full">
-        {/* Left side: form section */}
-        <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%]">
-          <img src="/images/logo-img.png" alt="Logo" className="w-[150px] sm:w-[200px]" />
-          {children}
-        </div>
+  const router = useRouter();
 
-        {/* Right side banner image */}
-        <div
-          className="w-full h-[40vh] sm:h-[60vh] md:h-[60vh] [@media(min-width:1250px)]:h-[100vh] [@media(min-width:1250px)]:w-[60%] bg-no-repeat bg-cover"
-          style={{ backgroundImage: "url('/images/login-img.png')" }}
-        ></div>
+  // Get current pathname from router.state.location
+  const pathname = router.state.location.pathname;
+  const isSignup = pathname === '/sign-up';
+
+  return (
+    <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">
+      <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen">
+        <img src="/images/logo-img.png" alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />
+        {children}
       </div>
-  )
+      <div
+        className={`hidden 
+          [@media(min-width:1250px)]:block 
+          [@media(min-width:1250px)]:w-[60%] 
+          bg-no-repeat bg-cover
+          ${isSignup 
+            ? '[@media(min-width:1250px)]:h-[117vh] [@media(min-width:1400px)]:h-screen' 
+            : '[@media(min-width:1250px)]:h-screen'
+          }`}
+        style={{ backgroundImage: "url('/images/login-img.png')" }}
+      ></div>
+      <div className="block [@media(min-width:1250px)]:hidden w-full h-full flex-shrink-0">
+        <img
+          src="/images/login-img.png"
+          alt="Banner"
+          className="w-full h-full object-cover"
+        />
+      </div>
+    </div>
+  );
 }

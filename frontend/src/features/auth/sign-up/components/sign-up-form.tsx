@@ -16,7 +16,11 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
-import { CheckCircle, XCircle, Loader2, Globe, Building2, RefreshCw } from 'lucide-react'
+import {
+  //  CheckCircle, XCircle,
+   Loader2,
+    // Globe, Building2, RefreshCw
+} from 'lucide-react'
 import { api, handleApiError } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -247,30 +251,30 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }
 
-  const handleSubdomainChange = (value: string) => {
-    setIsSubdomainManuallyEdited(true)
-    const formattedValue = generateSubdomain(value)
-    return formattedValue
-  }
+  // const handleSubdomainChange = (value: string) => {
+  //   setIsSubdomainManuallyEdited(true)
+  //   const formattedValue = generateSubdomain(value)
+  //   return formattedValue
+  // }
 
   const handleCompanyNameFocus = () => {
     setIsSubdomainManuallyEdited(false)
   }
 
-  const regenerateSubdomain = () => {
-    const companyName = form.getValues('name')
-    if (companyName) {
-      const newSubdomain = generateSubdomain(companyName)
-      form.setValue('identifier', newSubdomain, {
-        shouldValidate: true,
-        shouldDirty: true
-      })
-      setIsSubdomainManuallyEdited(false)
-      if (newSubdomain.length >= 3) {
-        checkSubdomainAvailability(newSubdomain)
-      }
-    }
-  }
+  // const regenerateSubdomain = () => {
+  //   const companyName = form.getValues('name')
+  //   if (companyName) {
+  //     const newSubdomain = generateSubdomain(companyName)
+  //     form.setValue('identifier', newSubdomain, {
+  //       shouldValidate: true,
+  //       shouldDirty: true
+  //     })
+  //     setIsSubdomainManuallyEdited(false)
+  //     if (newSubdomain.length >= 3) {
+  //       checkSubdomainAvailability(newSubdomain)
+  //     }
+  //   }
+  // }
 
   useEffect(() => {
     if (watchSubdomain && watchSubdomain.length >= 3) {
@@ -448,14 +452,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           </div>
         )}
 
-        <div className='max-h-[45vh]  2xl:max-h-[50vh] overflow-x-auto'>
-        <div className="bg-card border rounded-lg p-6 mb-3">
-          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+        <div className=''>
+        <div className="bg-card mb-4">
+          {/* <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Building2 className="w-5 h-5" />
             Company Information
-          </h3>
+          </h3> */}
           
-          <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name='name'
@@ -465,7 +469,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormControl>
                     <Input
                       placeholder='Arches Construction'
-                      className="h-11"
+                      className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
                       {...field}
                       onFocus={handleCompanyNameFocus}
                     />
@@ -482,7 +486,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <FormItem>
                   <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
                   <FormControl>
-                    <Input placeholder='admin@company.com' type='email' className="h-11" {...field} />
+                    <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -513,11 +517,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         name: "phone",
                         required: true,
                         autoFocus: false,
-                        className: "w-full h-11 px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                       }}
                       containerClass="w-full"
-                      inputClass="w-full h-11 px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:ring-2 focus:ring-ring focus:ring-offset-2 placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                      buttonClass="border-input bg-background border-r h-11 px-3"
+                      inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      buttonClass="border-input bg-background border-r h-[40px] px-3"
                       dropdownClass="border border-input bg-background text-foreground z-50"
                       enableSearch
                       searchPlaceholder="Search countries..."
@@ -538,7 +542,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <Select
                       onValueChange={field.onChange}
                     >
-                      <SelectTrigger className="h-11 w-full">
+                      <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
                         <SelectValue placeholder="Select an industry" />
                       </SelectTrigger>
                       <SelectContent className='w-full'>
@@ -551,24 +555,23 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 </FormItem>
               )}
             />
-
-            <FormField
-              control={form.control}
-              name='address'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder='123 Business Street, City, State' className="h-11" maxLength={300} {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
         </div>
+        <FormField
+            control={form.control}
+            name='address'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
+                <FormControl>
+                  <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md mb-4" maxLength={300} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        <div className="bg-card border rounded-lg p-6 mb-3">
+        {/* <div className="bg-card border rounded-lg p-6 mb-3">
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Globe className="w-5 h-5" />
             Your Company URL
@@ -646,11 +649,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
               </FormItem>
             )}
           />
-        </div>
+        </div> */}
 
-        <div className="bg-card border rounded-lg p-6 mb-3">
-          <h3 className="text-xl font-semibold mb-4">Security Settings</h3>
-          <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
+        <div className="bg-card mb-3">
+          {/* <h3 className="text-xl font-semibold mb-4">Security Settings</h3> */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name='password'
@@ -660,9 +663,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormControl>
                     <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
                   </FormControl>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Must be at least 8 characters long and contain at least one uppercase letter
-                  </p>
                   <FormMessage />
                 </FormItem>
               )}
@@ -677,12 +677,15 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormControl>
                     <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
                   </FormControl>
-                  <div className="h-5"></div>
+                  {/* <div className="h-5"></div> */}
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
+          <p className="text-xs text-muted-foreground mt-2">
+            Must be at least 8 characters long and contain at least one uppercase letter
+          </p>
         </div>
       </div>
         <div className="flex justify-center pt-0">

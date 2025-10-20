@@ -18,7 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox"; // ✅ for gallery types
 import EditIcon from "@/assets/Employee/EditIcon.svg";
 import Pagination from "@/components/pagination/pagination";
-import { Trash2 } from "lucide-react";
+import { CirclePlus, Trash2 } from "lucide-react";
 import { toast } from '@/lib/toast-utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/context/AuthContext";
@@ -177,7 +177,7 @@ export default function List({ tab, label }: ListProps) {
         <h2 className="font-semibold">{label} List</h2>
         <Dialog open={openCreate} onOpenChange={setOpenCreate}>
           <DialogTrigger asChild>
-            <Button>Create {label}</Button>
+            <Button><CirclePlus className='h-4 w-4' />{label}</Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
@@ -284,7 +284,7 @@ export default function List({ tab, label }: ListProps) {
                                 <TooltipContent>Delete</TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
-                        </>) :''}
+                        </>) :'-'}
                       </td> 
                     </tr>
                   );

@@ -3,7 +3,7 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
+  // CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -16,8 +16,8 @@ export default function SignUp() {
   
   return (
     <AuthLayout>
-      <div className="w-full max-w-6xl mx-auto px-0">
-        <Card className='gap-4 shadow-none border-0'>
+      <div className="w-full max-w-[700px] mx-auto my-auto pt-5">
+        <Card className='gap-4 shadow-none border-0 py-0'>
           <CardHeader className="pb-2 px-0">
             <CardTitle className='text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px]'>
               Create Your Company Account
@@ -38,10 +38,10 @@ export default function SignUp() {
               
             </CardDescription>
           </CardHeader>
-          <CardContent className="px-0 pb-6 ">
+          <CardContent className="px-0 ">
             <SignUpForm className="space-y-6" />
           </CardContent>
-          <CardFooter className="pt-0 pb-2">
+          {/* <CardFooter className="pt-0 pb-2">
             <p className='text-muted-foreground text-center text-sm w-full'>
               By creating an account, you agree to our{' '}
               <a
@@ -59,7 +59,7 @@ export default function SignUp() {
               </a>
               .
             </p>
-          </CardFooter>
+          </CardFooter> */}
         </Card>
       </div>
     </AuthLayout>
