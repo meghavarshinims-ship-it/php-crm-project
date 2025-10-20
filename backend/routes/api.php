@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\InterestedController;
 use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\OpportunititesExportController;
@@ -252,6 +253,31 @@ Route::prefix('v1')->group(function () {
 
             // Get Community
             Route::get('/get-communities', 'getCommunity');
+        });
+
+        //Notifications Routes
+        Route::prefix('notifications')->group(function () {
+            // List all notifications with filters + pagination
+            Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
+
+            // Create a new notification
+            Route::post('/', [NotificationController::class, 'store'])->name('notifications.store');
+
+            // Show specific notification details
+            Route::get('/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
+
+            // Update notification details
+            Route::put('/{notification}', [NotificationController::class, 'update'])->name('notifications.update');
+            Route::patch('/{notification}', [NotificationController::class, 'update']);
+
+            // Mark notifications with custom actions
+            Route::patch('/{notification}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
+            Route::patch('/{notification}/mark-as-updated', [NotificationController::class, 'markAsUpdated'])->name('notifications.markAsUpdated');
+            Route::patch('/{notification}/mark-as-deleted', [NotificationController::class, 'markAsDeleted'])->name('notifications.markAsDeleted');
+            Route::patch('/{notification}/mark-email-sent', [NotificationController::class, 'markEmailSent'])->name('notifications.markEmailSent');
+
+            // Delete notification (hard delete)
+            Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         });
 
         // Audit Logs
