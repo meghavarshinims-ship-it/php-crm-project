@@ -86,7 +86,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                     rel='noopener noreferrer'
                     className='text-[#5f3cff] underline'
                   >
-                   <img src={row.file_url} className="w-20 h-20 object-cover" />
+                   <img src={row.file_url} className="w-20 h-20 object-cover max-w-fit" />
                   </a>
                 </TableCell>
                 <TableCell className='px-4 py-3'>{row.category}</TableCell>
