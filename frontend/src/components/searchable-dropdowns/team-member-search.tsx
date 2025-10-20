@@ -7,12 +7,14 @@ import {
 } from '@/features/calendar/api/list-team-members'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
-import { SearchableSelect } from '../ui/searchable-dropdown'
+import { SearchableMultiSelect, SearchableSelect } from '../ui/searchable-dropdown'
 
 type Props = {
+  label?: string
   value: string
   onValueChange: (value: string) => void
   errorMessage?: string
+  isMultiSelect?: boolean
 }
 
 const useListTeamMembers = (params: any) => {
@@ -23,15 +25,18 @@ const useListTeamMembers = (params: any) => {
 }
 
 export const TeamMemberSearch = ({
+  label = 'Team Member',
   value,
   onValueChange,
   errorMessage,
+  isMultiSelect = false,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
     label: string
     value: string
   } | null>(null)
+  const [selectedMembers, setSelectedMembers] = useState<string[]>([])
 
   const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
 
@@ -98,22 +103,42 @@ export const TeamMemberSearch = ({
 
   return (
     <>
-      <Label>Team Member</Label>
-      <SearchableSelect
-        value={value}
-        onValueChange={onValueChange}
-        placeholder={'Select Team Member'}
-        searchPlaceholder='Search team members...'
-        emptyMessage='No team member found.'
-        className={cn('w-full', errorMessage && 'border-destructive')}
-        onSearch={async (searchValue) => {
-          setTeamMemberSearch(searchValue)
-          return []
-        }}
-        searchResults={mergedOptions()}
-        isLoading={teamMemberLoading}
-        debounceMs={300}
-      />
+      <Label>{label}</Label>
+      {isMultiSelect ?
+        (
+          <SearchableMultiSelect
+            value={selectedMembers}
+            onValueChange={setSelectedMembers}
+            placeholder={`Select ${label}`}
+            searchPlaceholder={`Search ${label}...`}
+            emptyMessage={`No ${label} found.`}
+            className={cn('w-full', errorMessage && 'border-destructive')}
+            onSearch={async (searchValue) => {
+              setTeamMemberSearch(searchValue)
+              return []
+            }}
+            searchResults={mergedOptions()}
+            isLoading={teamMemberLoading}
+            debounceMs={300}
+          />
+        ) : (
+          <SearchableSelect
+            value={value}
+            onValueChange={onValueChange}
+            placeholder={`Select ${label}`}
+            searchPlaceholder={`Search ${label}...`}
+            emptyMessage={`No ${label} found.`}
+            className={cn('w-full', errorMessage && 'border-destructive')}
+            onSearch={async (searchValue) => {
+              setTeamMemberSearch(searchValue)
+              return []
+            }}
+            searchResults={mergedOptions()}
+            isLoading={teamMemberLoading}
+            debounceMs={300}
+          />
+        )
+    }
       {errorMessage && (
         <p className='text-destructive mt-1 text-sm'>{errorMessage}</p>
       )}

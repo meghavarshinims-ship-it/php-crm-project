@@ -1,19 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AxiosError } from 'axios'
-import { AlertCircle, ChevronDown, CirclePlus, Loader, X } from 'lucide-react'
-// import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+import { AlertCircle, ChevronDown, CirclePlus } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
 import {
   createOpportunity,
   getContact,
-  getEmployees,
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
   getStatuses,
-  getContactById,
   getSources,
 } from '@/api/Opportunity'
 import { getTags } from '@/api/contact'
@@ -45,8 +42,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { SourceSelect } from './SourceSelect'
-import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
+import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 
 type Pipeline = {
   id: number
@@ -67,12 +64,6 @@ type Status = {
 type Tag = {
   id: number
   name: string
-}
-
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
 }
 
 type IndustryType = {
@@ -106,7 +97,6 @@ export function CustomPhoneInput({
   error,
   readOnly = false,
 }: CustomPhoneInputProps) {
-  // const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
     <div className='space-y-2'>
@@ -128,12 +118,10 @@ export function CustomPhoneInput({
               onCountryCodeChange(data.dialCode || '')
             }
           }}
-          // inputClass="w-full text-sm px-3 py-2 border-none outline-none"
           inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
           buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
           dropdownClass='overflow-auto top-8'
           containerClass='flex-1'
-          // dropdownClass="z-50"
           buttonStyle={{ border: 'none', background: 'transparent' }}
           disabled={readOnly}
         />
@@ -204,7 +192,6 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
   const [sources, setSources] = useState<any[]>([])
 
   const [contact, setContact] = useState<Contact[]>([])
@@ -216,143 +203,12 @@ export function AddOpportunityDialog({
   const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
     (state) => state.setIsAnyThingChangedInOpportunities
   )
-  const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([])
-  const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false)
-  const [isContactLoading, setIsContactLoading] = useState(false)
   const [isStagesLoading, setIsStagesLoading] = useState(false)
-  const contactInputRef = useRef<HTMLInputElement>(null)
-  const contactDropdownRef = useRef<HTMLDivElement>(null)
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
   const industryType = usePermissionStore((state) => state.industryType)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        contactDropdownRef.current &&
-        !contactDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsContactDropdownOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const handleContactNameChange = (value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: value,
-      contact_id: '',
-    }))
-
-    if (contact && contact.length > 0) {
-      const filtered = contact.filter((c) => {
-        if (!c.first_name && !c.last_name) return false
-        const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim()
-        return fullName.toLowerCase().includes(value.toLowerCase().trim())
-      })
-      setContactSuggestions(filtered)
-    } else {
-      setContactSuggestions([])
-    }
-
-    setIsContactDropdownOpen(true)
-    validateField('contact_name', value)
-  }
-
-  const handleSelectContact = async (contact: Contact) => {
-    const fullName = `${contact.first_name} ${contact.last_name}`
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: fullName,
-      contact_id: contact.id.toString(),
-    }))
-    setContactSuggestions([])
-    setIsContactDropdownOpen(false)
-
-    try {
-      setIsContactLoading(true)
-      const contactDetails = await getContactById(contact.id)
-      if (contactDetails) {
-        setFormData((prev) => ({
-          ...prev,
-          email: contactDetails.email,
-          phone_no: contactDetails.phone_no
-            ? formatPhoneNumber(contactDetails.phone_no)
-            : '',
-          tags: contact.tags.map((t) => t.id),
-        }))
-
-        validateField('email', contactDetails.email)
-        validateField('phone_no', contactDetails.phone_no)
-
-        setErrors((prevErrors) => ({
-          ...prevErrors,
-          contact_name: '',
-          email: '',
-          phone_no: '',
-        }))
-      }
-    } catch (error) {
-      console.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, error)
-      toast.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, { duration: 3000 })
-    } finally {
-      setIsContactLoading(false)
-    }
-  }
-
-  const handleContactInputFocus = () => {
-    // setIsContactDropdownOpen(true);
-
-    if (!contact || contact.length === 0) {
-      setContactSuggestions([])
-      return
-    }
-
-    if (formData.contact_name.trim() !== '') {
-      const filtered = contact.filter((c) => {
-        if (!c.first_name && !c.last_name) return false
-        const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim()
-        return fullName
-          .toLowerCase()
-          .includes(formData.contact_name.toLowerCase().trim())
-      })
-      setContactSuggestions(filtered)
-    } else {
-      setContactSuggestions(contact)
-    }
-  }
-
-  const handleContactInputBlur = () => {
-    setTimeout(() => {
-      if (!contactDropdownRef.current?.contains(document.activeElement)) {
-        setIsContactDropdownOpen(false)
-      }
-    }, 150)
-  }
-
-  const clearContactSelection = () => {
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: '',
-      contact_id: '',
-      email: '',
-      phone_no: '',
-    }))
-    setContactSuggestions([])
-    setIsContactDropdownOpen(false)
-    contactInputRef.current?.focus()
-  }
-
-  const toggleContactDropdown = () => {
-    if (!isContactDropdownOpen) {
-      setContactSuggestions(contact)
-    }
-    setIsContactDropdownOpen(!isContactDropdownOpen)
-  }
+  const permission = usePermissionStore((state) => state.permissions)
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -443,44 +299,6 @@ export function AddOpportunityDialog({
     validateField(field, cleanValue)
   }
 
-  // const handleContactNameChange = (value: string) => {
-  //     setFormData(prev => ({
-  //         ...prev,
-  //         contact_name: value,
-  //         contact_id: ""
-  //     }));
-
-  //     const filtered = contact.filter(c =>
-  //         `${c.first_name} ${c.last_name}`.toLowerCase().includes(value.toLowerCase())
-  //     );
-  //     setContactSuggestions(filtered);
-  //     validateField("contact_name", value);
-  // };
-  // const handleSelectContact = async (contact: Contact) => {
-  //     setFormData((prev) => ({
-  //         ...prev,
-  //         contact_name: `${contact.first_name} ${contact.last_name}`,
-  //         contact_id: contact.id.toString(),
-  //     }));
-  //     setContactSuggestions([]);
-
-  //     try {
-  //         const contactDetails = await getContactById(contact.id);
-  //         if (contactDetails) {
-  //             setFormData((prev) => ({
-  //                 ...prev,
-  //                 email: contactDetails.email || "",
-  //                 phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
-  //             }));
-  //             validateField("email", contactDetails.email || "");
-  //             validateField("phone_no", contactDetails.phone_no || "");
-  //         }
-  //     } catch (error) {
-  //         console.error("Failed to fetch contact details:", error);
-  //         toast.error("Failed to fetch contact details.");
-  //     }
-  // };
-
   const handleSubmit = async () => {
     let isValid = true
     Object.entries(formData).forEach(([field, value]) => {
@@ -551,15 +369,6 @@ export function AddOpportunityDialog({
     }
   }
 
-  // const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
-  //     try {
-  //         const res = await fn();
-  //         setter(res);
-  //         // console.log(fn.name, res);
-  //     } catch (error) {
-  //         console.error(`Failed to fetch ${fn.name}:`, error);
-  //     }
-  // };
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
     setter: React.Dispatch<React.SetStateAction<T>>
@@ -586,18 +395,6 @@ export function AddOpportunityDialog({
     }
   }
 
-  // useEffect(() => {
-  //     Promise.all([
-  //         safeFetch(getPipelines, setPipelines),
-  //         safeFetch(getStatuses, setStatuses),
-  //         safeFetch(getTags, setTags),
-  //         safeFetch(getIndustryTypes, setIndustryTypes),
-  //         safeFetch(getEmployees, setEmployees),
-  //         safeFetch(getContact, setContact),
-  //     ]);
-
-  // }, []);
-
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
@@ -605,7 +402,6 @@ export function AddOpportunityDialog({
         safeFetch(getStatuses, setStatuses),
         safeFetch(getTags, setTags),
         safeFetch(getIndustryTypes, setIndustryTypes),
-        safeFetch(getEmployees, setEmployees),
         safeFetch(getContact, setContact),
         safeFetch(getSources, setSources),
       ])
@@ -616,7 +412,6 @@ export function AddOpportunityDialog({
 
   useEffect(() => {
     if (statuses.length > 0) {
-      // Find "Open" status
       const openStatus = statuses.find(
         (s) => s.status.toLowerCase() === "open"
       )
@@ -625,8 +420,6 @@ export function AddOpportunityDialog({
       )
     }
   }, [statuses])
-
-  // const memoArr = useMemo(() => [1, 2, 3], []);
 
   useEffect(() => {
     if (stageId) {
@@ -645,7 +438,7 @@ export function AddOpportunityDialog({
       }
     })()
   }, [stageId, pipeline, open])
-  const permission = usePermissionStore((state) => state.permissions)
+
   return (
     <Dialog
       open={open}
@@ -697,97 +490,38 @@ export function AddOpportunityDialog({
                 {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <div className='relative space-y-2' ref={contactDropdownRef}>
-                  <Label>
-                    Primary Contact Name
-                    <span className='text-red-500'>*</span>
-                  </Label>
-
-                  <div className='relative'>
-                    <Input
-                      ref={contactInputRef}
-                      placeholder='Search contact'
-                      value={formData.contact_name}
-                      onChange={(e) => handleContactNameChange(e.target.value)}
-                      onFocus={handleContactInputFocus}
-                      onBlur={handleContactInputBlur}
-                      autoComplete='off'
-                      className='w-full pr-20'
-                    />
-
-                    <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
-                      {(formData.contact_name || formData.contact_id) && (
-                        <button
-                          type='button'
-                          onClick={clearContactSelection}
-                          className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                        >
-                          <X className='h-4 w-4' />
-                        </button>
-                      )}
-                      <button
-                        type='button'
-                        onClick={toggleContactDropdown}
-                        className='rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600'
-                      >
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform ${isContactDropdownOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                    </div>
-                  </div>
-
-                  {isContactDropdownOpen && (
-                    <div className='absolute z-50 max-h-40 w-full overflow-y-auto rounded border border-gray-300 bg-white shadow-lg'>
-                      {contactSuggestions.length > 0 ? (
-                        <>
-                          {contactSuggestions.map((contactItem) => {
-                            const fullName = `${contactItem.first_name} ${contactItem.last_name}`
-                            const isSelected =
-                              formData.contact_id === contactItem.id.toString()
-
-                            return (
-                              <div
-                                key={contactItem.id}
-                                onClick={() => handleSelectContact(contactItem)}
-                                className={`cursor-pointer border-l-2 px-3 py-2 text-sm hover:bg-gray-100 ${isSelected
-                                  ? 'border-blue-500 bg-blue-50 text-blue-700'
-                                  : 'border-transparent'
-                                  }`}
-                              >
-                                {fullName}
-                              </div>
-                            )
-                          })}
-
-                          {formData.contact_name.trim() &&
-                            !contactSuggestions.some(
-                              (c) =>
-                                `${c.first_name} ${c.last_name}`.toLowerCase() ===
-                                formData.contact_name.toLowerCase()
-                            ) && (
-                              <></>
-                              // <div className="px-3 py-2 text-sm text-gray-500 border-t border-gray-100 bg-gray-50">
-                              //     Add new contact: "<span className="font-semibold text-gray-700">{formData.contact_name}</span>"
-                              // </div>
-                            )}
-                        </>
-                      ) : (
-                        <div className='px-3 py-2 text-sm text-gray-500'>
-                          {formData.contact_name.trim()
-                            ? 'No contacts found'
-                            : 'No contacts available'}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {errors.contact_name && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.contact_name}
-                    </p>
-                  )}
+                <div className='space-y-2'>
+                  <ContactSearch
+                    label={`Primary ${industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name`}
+                    value={formData.contact_id}
+                    onValueChange={(value) => {
+                      if (value !== '') {
+                        const selectedContact: any = contact.find((c: any) => c.id === Number(value))
+                        if (selectedContact) {
+                          setFormData((prev) => ({
+                            ...prev,
+                            contact_id: selectedContact.id.toString(),
+                            contact_name: `${selectedContact.first_name} ${selectedContact.last_name}`,
+                            phone_no: selectedContact.phone_no
+                              ? formatPhoneNumber(selectedContact.phone_no)
+                              : '',
+                            email: selectedContact.email,
+                            tags: selectedContact.tags.map((t: any) => t.id),
+                          }))
+                        }
+                      } else {
+                        setFormData((prev) => ({
+                          ...prev,
+                          contact_id: '',
+                          contact_name: '',
+                          phone_no: '',
+                          email: '',
+                          tags: [],
+                        }))
+                      }
+                    }}
+                    errorMessage={errors.contact_id}
+                  />
                 </div>
 
                 <div className='space-y-2'>
@@ -804,42 +538,7 @@ export function AddOpportunityDialog({
                       {errors.email}
                     </p>
                   )}
-                  {isContactLoading && <Loader size={20} />}
                 </div>
-                {/* <div className="space-y-2">
-                                    <Label>Primary Phone No</Label>
-                                    <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
-                                        <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
-                                            <img
-                                                src="/images/clientdetail/flagIcon.svg"
-                                                alt="US Flag"
-                                                className="w-5 h-5 object-contain"
-                                            />
-                                            <ChevronDown className="w-3 h-3 text-gray-500" />
-                                        </div>
-
-                                        <input
-                                            type="tel"
-                                            inputMode="numeric"
-                                            placeholder="Enter Primary Phone No"
-                                            className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                            value={formData.phone_no}
-                                            // onChange={(e) => handleChange("phone", e.target.value)}
-                                            // onChange={(e) => {
-                                            //     let digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10)
-                                            //     digitsOnly = handleInputTrim(digitsOnly)
-                                            //     handleChange("phone_no", digitsOnly)
-                                            // }}
-                                            onChange={(e) => handlePhoneChange(e.target.value)}
-                                        />
-                                    </div>
-                                    {errors.phone_no && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.phone_no}
-                                        </p>
-                                    )}
-                                </div> */}
                 <CustomPhoneInput
                   label='Primary Phone No'
                   placeholder='Enter Primary Phone No'
@@ -926,35 +625,6 @@ export function AddOpportunityDialog({
                     </p>
                   )}
                 </div>
-                {/* <div className="space-y-2">
-                                    <Label>contact <span className="text-red-500">*</span></Label>
-                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select contact" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                {contact.length > 0 ? (
-                                                    contact.map((contact) => (
-                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
-                                                            {contact.first_name} {contact.last_name}
-                                                        </SelectItem>
-                                                    ))
-                                                ) : (
-                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                        No data found
-                                                    </div>
-                                                )}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                    {errors.contact_id && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.contact_id}
-                                        </p>
-                                    )}
-                                </div> */}
 
                 <div className='space-y-2'>
                   <>
@@ -1000,35 +670,6 @@ export function AddOpportunityDialog({
                     )}
                   </>
                 </div>
-
-                {/* <div className='space-y-2'>
-                  <Label>Status</Label>
-                  <Select
-                    onValueChange={(val) =>
-                      handleChange('opportunity_status_id', val)
-                    }
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Status' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statuses.length > 0 ? (
-                        statuses.map((status) => (
-                          <SelectItem
-                            key={status.id}
-                            value={status.id.toString()}
-                          >
-                            {status.status}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div> */}
 
                 <div className='space-y-2'>
                   <Label>Status</Label>
@@ -1077,29 +718,11 @@ export function AddOpportunityDialog({
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>
-                    Owner<span className='text-red-500'>*</span>
-                  </Label>
-                  <Select
+                  <TeamMemberSearch
+                    label='Owner'
+                    value={formData.owner_id}
                     onValueChange={(val) => handleChange('owner_id', val)}
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Owner' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {employees.length > 0 ? (
-                        employees.map((emp) => (
-                          <SelectItem key={emp.id} value={emp.id.toString()}>
-                            {emp.username}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
+                  />
                   {errors.owner_id && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
@@ -1108,103 +731,13 @@ export function AddOpportunityDialog({
                   )}
                 </div>
 
-                {/* <div className="space-y-2">
-                                    <Label>Followers</Label>
-                                    <Select
-                                        onValueChange={(val) => handleChange("follower_id", val)}
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select Followers" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {employees.length > 0 ? (
-                                                employees.map((emp) => (
-                                                    <SelectItem key={emp.id} value={emp.id.toString()}>
-                                                        {emp.username}
-                                                    </SelectItem>
-                                                ))
-                                            ) : (
-                                                <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                    No data found
-                                                </div>
-                                            )
-                                            }
-                                        </SelectContent>
-                                    </Select>
-                                </div> */}
                 <div className='space-y-2'>
-                  <Label>Followers</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        type='button'
-                        variant='outline'
-                        className='w-full justify-between overflow-x-auto overflow-y-hidden'
-                      >
-                        {!formData.followers ||
-                          formData.followers.length === 0 ? (
-                          <span className='text-slate-500'>
-                            Select Followers
-                          </span>
-                        ) : formData.followers.length === 1 ? (
-                          employees.find(
-                            (emp) => emp.id === formData.followers[0]
-                          )?.username || ''
-                        ) : (
-                          `${formData.followers.length} selected`
-                        )}
-                        <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
-                      </Button>
-                    </PopoverTrigger>
-
-                    <PopoverContent
-                      align='start'
-                      sideOffset={4}
-                      style={{ width: 'var(--radix-popover-trigger-width)' }}
-                      className='max-h-[200px] overflow-y-auto p-2'
-                    >
-                      {employees.length === 0 ? (
-                        <div className='p-2 text-center text-sm text-gray-500'>
-                          {/* No employees found */}
-
-                          <EmptyCardState
-                              imageSrc={showEmptyIconEmployees}
-                              title="No employees found "
-                          />
-                        </div>
-                      ) : (
-                        <div className='flex flex-col gap-2'>
-                          {employees.map((emp) => {
-                            const isSelected = formData?.followers?.includes(
-                              emp?.id
-                            )
-                            const toggleFollower = () => {
-                              setFormData((prev) => ({
-                                ...prev,
-                                followers: isSelected
-                                  ? prev.followers.filter((id) => id !== emp.id)
-                                  : [...prev.followers, emp.id],
-                              }))
-                            }
-
-                            return (
-                              <label
-                                key={emp.id}
-                                className='flex cursor-pointer items-center space-x-2'
-                              >
-                                <Checkbox
-                                  checked={isSelected}
-                                  onCheckedChange={toggleFollower}
-                                  className='h-5 w-5 border border-gray-300'
-                                />
-                                <span className='text-sm'>{emp.username}</span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </PopoverContent>
-                  </Popover>
+                  <TeamMemberSearch
+                    label='Followers'
+                    value={formData.follower_id}
+                    onValueChange={(val) => handleChange('follower_id', val)}
+                    isMultiSelect={true}
+                  />
                 </div>
 
                 <div className='space-y-2'>

@@ -16,6 +16,7 @@ import { FormattedContact, RawContact } from "@/types/contact"
 import { transformContactData } from "../table"
 import { useContactStore } from "@/stores/contactStore"
 import { toast } from "sonner"
+import { useImportEmployees } from "@/hooks/useEmployees"
 
 type Props = {
   open: boolean
@@ -24,32 +25,32 @@ type Props = {
   moduleName?: string
 }
 
- export const handleExport = async (format: 'csv' | 'pdf') => {
-    // setLoading(true)
-    try {
-      const blob = await downloadContacts({ type: format.toUpperCase() },
-        { responseType: 'blob', });
-      const mimeType =
-        format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
-      const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
+export const handleExport = async (format: 'csv' | 'pdf') => {
+  // setLoading(true)
+  try {
+    const blob = await downloadContacts({ type: format.toUpperCase() },
+      { responseType: 'blob', });
+    const mimeType =
+      format === 'csv' ? 'text/csv;charset=utf-8;' : 'application/pdf';
+    const filename = format === 'csv' ? 'contacts-sample.csv' : 'contacts-sample.pdf';
 
-      const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+    const url = URL.createObjectURL(new Blob([blob], { type: mimeType }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
 
-      toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
-      // setOpen(false);
-    } catch (error) {
-      toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
-    } finally {
-      // setLoading(false)
-    }
+    toast.success(`Contacts exported as ${format.toUpperCase()}`, { duration: 3000 })
+    // setOpen(false);
+  } catch (error) {
+    toast.error(`Failed to export contacts as ${format.toUpperCase()}`, { duration: 3000 })
+  } finally {
+    // setLoading(false)
   }
+}
 
 const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
@@ -58,6 +59,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
   const [loading, setLoading] = useState(false)
   const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
   const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+  const { mutate: uploadEmployees, isPending } = useImportEmployees();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files?.[0]
@@ -137,34 +139,25 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
     if (file.size > 25 * 1024 * 1024) {
       return toast.error("File size should be less than 25 MB", { duration: 3000 });
     }
-    setLoading(true)
+    // setLoading(true)
 
     const formData = new FormData()
     formData.append('file', file as File)
-    try {
-      await uploadContacts(formData)
-      const response = await getContacts()
-      const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-      useContactStore.setState({ contacts: data })
-      toast.success(`${moduleName === 'employees' ? 'employees' : 'contacts'} imported successfully`, { duration: 3000 })
-      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      setOpen(false)
-      setFile(null)
-    } catch (error: any) {
-      const resData = error.response.data;
-      if (resData && resData.message) {
-        toast.error(resData.failures_count ? `${resData.failures_count} ${moduleName === 'employees' ? 'employees' : 'contacts'} failed to import` : resData.message, { duration: 3000 })
-      } else {
-        toast.error(`Failed to import ${moduleName === 'employees' ? 'employees' : 'contacts'}`, { duration: 3000 })
-      }
-    } finally {
-      setLoading(false)
-    }
+    uploadEmployees(formData, {
+      onSuccess: () => {
+        setFile(null);
+        setOpen(false);
+      },
+    });
   }
-   
-  const downloadSampleCSV = () => {
+
+  const downloadSampleCSV = (moduleName: any) => {
     const link = document.createElement("a");
-    link.href = "/sample-contact-import.csv";
+    if (moduleName === 'employees') {
+      link.href = "/sample-employees-import.csv";
+    } else {
+      link.href = "/sample-contact-import.csv";
+    }
     link.download = "sample.csv";
     link.click();
   }
@@ -194,7 +187,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
           </DialogDescription>
         </DialogHeader>
 
-        {loading ? (
+        {(isPending || loading) ? (
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
             <p className="mt-2 text-gray-600 text-sm">
@@ -257,7 +250,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
                     </button>
                   </div>
                 )}
-                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
+                <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={() => downloadSampleCSV(moduleName)}>Sample CSV format</span>
               </>
             )}
 
@@ -298,13 +291,13 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
               setFile(null)
             }}>Cancel</Button>
           </DialogClose>
-          {mode === 'import' && <Button disabled={!file} onClick={()=>{
-            if(moduleName === 'employees'){
+          {mode === 'import' && <Button disabled={!file} onClick={() => {
+            if (moduleName === 'employees') {
               importEmployees()
             } else {
               importContacts()
             }
-            }} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Upload</Button>}
+          }} className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">Upload</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
