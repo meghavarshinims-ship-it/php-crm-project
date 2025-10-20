@@ -76,7 +76,7 @@ export function SearchableSelect({
   const displayOptions = onSearch ? searchResults : options
   const showLoading = isLoading || internalLoading
 
-  const selectedOption = displayOptions.find((option) => option.value === value)
+  const selectedOption = displayOptions.find((option) => option.value == value)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
