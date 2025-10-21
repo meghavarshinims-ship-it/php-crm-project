@@ -1579,7 +1579,7 @@ function ChatSection({
               imageSrc={EmptyNoText}
               title='No messages yet.'
               description='Start a new chat to stay connected.'
-              secondaryButton={{ label: 'Refresh', onClick: () => { } }}
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           ) : (
             <MessagesList
@@ -2160,7 +2160,7 @@ function EmailHistory({
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-              secondaryButton={{ label: 'Refresh', onClick: () => { } }}
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
@@ -2189,7 +2189,7 @@ function EmailHistory({
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-              secondaryButton={{ label: 'Refresh', onClick: () => { } }}
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
@@ -3912,10 +3912,10 @@ const EditOpportunities = ({ }) => {
                             onClick: () =>
                               setShowCreationModel(!showCreationModel),
                           }}
-                          secondaryButton={{
-                            label: 'Refresh',
-                            onClick: () => { },
-                          }}
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
                         />
                       )}
                     </div>
@@ -4035,10 +4035,10 @@ const EditOpportunities = ({ }) => {
                               setShowCreationModel(!showCreationModel)
                             },
                           }}
-                          secondaryButton={{
-                            label: 'Refresh',
-                            onClick: () => { },
-                          }}
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
                         />
                       )}
                     </div>
@@ -4103,8 +4103,17 @@ const EditOpportunities = ({ }) => {
                 open={openNumberListPopover}
                 onOpenChange={setOpenNumberListPopover}
               >
-                <PopoverTrigger asChild disabled={!twilioStatus}>
-                  <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'>
+                {/* <PopoverTrigger asChild disabled={!twilioStatus}> */}
+
+                <PopoverTrigger asChild>
+                  <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                  onClick={() => {
+                        if (!twilioStatus) {
+                        window.location.href = `/${identifier}/integrations`; // redirect
+                        return;
+                        }
+                        setOpenNumberListPopover(true);
+                    }}>
                     <PhoneIcon className='h-5 w-5' />
                     {twilioStatus ? 'Dial Now' : 'Connect Twilio'}
                   </Button>
@@ -4197,10 +4206,10 @@ const EditOpportunities = ({ }) => {
                           imageSrc={EmptyNoCall}
                           title='No calls found.'
                           description='Log or schedule a call to track your interactions.'
-                          secondaryButton={{
-                            label: 'Refresh',
-                            onClick: () => { },
-                          }}
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
                         />
                       )}
                     </div>

@@ -4,7 +4,6 @@ import { useState, useRef } from 'react'
 import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -298,13 +297,7 @@ export function MailDialog({
         }
       }}
     >
-      <DialogTrigger asChild>
-        {trigger || (
-          <button className='flex items-center' title='Send Email'>
-            <Mail className='h-5 w-5' />
-          </button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px]'>
         {/* Hidden close button ref for programmatic closing */}

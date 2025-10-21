@@ -25,7 +25,7 @@ export default function SignIn() {
             Sign In & Get Started
           </p>
           {!isSubdomain() && (
-            <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
+            <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px] hidden">
               Don't have an account?{' '}
               <Link
                 to={signUpLink as any}

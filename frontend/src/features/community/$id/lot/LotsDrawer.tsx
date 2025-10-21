@@ -117,7 +117,7 @@ export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
       setAddOption(data[0]?.id)
     setOpen(false)
     setLots([emptyInfo])
-    toast.success("Lot created successfully!", { duration: 3000 });
+    toast.success("Lot created successfully", { duration: 3000 });
 
     } catch (error) {
        handleApiError(error, "Failed to update lot");

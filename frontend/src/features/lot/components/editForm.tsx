@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef,useMemo } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
@@ -229,6 +229,9 @@ const EditForm: React.FC = () => {
   const [agents, setAgents] = useState<Option[]>([])
   const [searchAgent, setAgentSearch] = useState('')
    const [searchAgentChanged, setSearchAgentChanged] = useState(false)
+  const [searchHomeDesign, setSearchHomeDesign] = useState('')
+
+
 
    const userInteractedRef = useRef(false);
 
@@ -479,7 +482,11 @@ const fetchAgents = async (search = '') => {
   }
 }
 
-
+  const filteredHomeOptions = useMemo(() => {
+    return homeDesignOptions.filter(option =>
+      option.label.toLowerCase().includes(searchHomeDesign.trim().toLowerCase())
+    )
+  }, [homeDesignOptions, searchHomeDesign])
 
   //  if (loadingStatic) return <FormSkeleton />
   
@@ -583,11 +590,28 @@ const fetchAgents = async (search = '') => {
                       <SelectValue placeholder='Select Home Design' />
                     </SelectTrigger>
                     <SelectContent>
-                      {homeDesignOptions?.map((option) => (
+                          <div className='p-2'>
+                        <input
+                          placeholder='Search Home Designs...'
+                          value={searchHomeDesign}
+                          onChange={(e) =>  setSearchHomeDesign(e.target.value) }
+                           className='w-full rounded border p-1 text-sm'
+                        />
+                      </div>
+
+
+                      {  filteredHomeOptions.length > 0 ? (
+                      filteredHomeOptions?.map((option:any) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
-                      ))}
+                      ))
+                            ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
+
                     </SelectContent>
                   </Select>
                 )}
@@ -691,16 +715,15 @@ const fetchAgents = async (search = '') => {
                     </SelectTrigger>
 
                     <SelectContent>
-                      {/* Search input inside dropdown */}
                       <div className='p-2'>
-                        <Input
+                        <input
                           placeholder='Search Agents...'
                           value={searchAgent}
                           onChange={(e) => {
                             setAgentSearch(e.target.value)
                             setSearchAgentChanged(true)}
                           }
-                          className='mb-2 w-full'
+                           className='w-full rounded border p-1 text-sm'
                         />
                       </div>
 
