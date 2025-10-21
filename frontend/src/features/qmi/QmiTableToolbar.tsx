@@ -62,7 +62,7 @@ const QmiTableToolbar = React.memo(
       homeDesign: currentFilters?.homeDesign || '',
       status: currentFilters?.status || '',
     })
-
+    const [mailOpen, setMailOpen] = useState(false)
     const [options, setOptions] = useState<Record<string, DropdownOption[]>>({
       community: [],
       homeDesign: [],
@@ -282,21 +282,15 @@ const QmiTableToolbar = React.memo(
             <div className='flex w-full items-end justify-end gap-2 sm:w-auto'>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div>
-                    <MailDialog
-                      selectedQmiLots={selectedRowIds}
-                      isMultiple={true}
-                      trigger={
-                        <Button className='w-full sm:w-fit'>
-                          <Mail className='h-5 w-5' />
-                        </Button>
-                      }
-                    />
-                  </div>
+                  <Button
+                    className='w-full sm:w-fit'
+                    onClick={() => setMailOpen(true)}
+                  >
+                    <Mail className='h-5 w-5' />
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent>Send Mail</TooltipContent>
               </Tooltip>
-
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -308,6 +302,12 @@ const QmiTableToolbar = React.memo(
                 </TooltipTrigger>
                 <TooltipContent>QMI Lists</TooltipContent>
               </Tooltip>
+              <MailDialog
+                selectedQmiLots={selectedRowIds}
+                isMultiple={true}
+                open={mailOpen}
+                onOpenChange={setMailOpen}
+              />
             </div>
           )}
         </div>

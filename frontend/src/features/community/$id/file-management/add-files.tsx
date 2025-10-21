@@ -99,6 +99,8 @@ export function AddFileForm({
       newErrors.title = 'Title is required'
     } else if (trimmedTitle.length < 2) {
       newErrors.title = 'Title must be at least 2 characters long'
+    } else if (trimmedTitle.length > 50) {
+      newErrors.title = 'Maximum 50 characters allowed for title'
     }
 
     // Category validation

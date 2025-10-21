@@ -1226,7 +1226,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
     return (
       <div>
-        <Input type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
+        <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
         {displayFile && (
           <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
