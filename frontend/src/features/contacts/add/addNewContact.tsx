@@ -1277,8 +1277,8 @@ function AddContact(): React.ReactElement {
 
                   <PhoneInputField
                     name='secondaryPhone'
-                    label='Primary Number'
-                    placeholder='Enter Primary Number'
+                    label='Contact Number'
+                    placeholder='Enter Contact Number'
                   // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField
