@@ -22,6 +22,7 @@ interface FileUploadProps {
   maxFiles?: number
   accept?: string // New prop to control accepted file types
   allowNonImages?: boolean // New prop to allow non-image files
+    onError?: (message: string) => void
 }
 
 export const FileUpload: React.FC<FileUploadProps> = ({
@@ -32,10 +33,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   maxFiles = 10,
   accept = 'image/*', // Default to images only
   allowNonImages = false, // Default to false for backward compatibility
+  onError
 }) => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(files)
   const [isDragOver, setIsDragOver] = useState(false)
-  const [error, setError] = useState<string>('')
+  //const [error, setError] = useState<string>('')
 
   // Determine the actual accept value based on allowNonImages
   const actualAccept = allowNonImages ? '*' : accept
@@ -46,12 +48,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
   const validateFiles = (filesList: FileList): boolean => {
     if (!multiple && filesList.length > 1) {
-      setError('Only one file is allowed in edit mode')
+        onError?.('Only one file is allowed in edit mode')
       return false
     }
 
     if (uploadedFiles.length + filesList.length > maxFiles) {
-      setError(`Maximum ${maxFiles} files allowed`)
+        onError?.(`Maximum ${maxFiles} files allowed`)
       return false
     }
 
@@ -60,13 +62,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       for (let i = 0; i < filesList.length; i++) {
         const file = filesList[i]
         if (!file.type.startsWith('image/')) {
-          setError('Only image files are allowed')
+            onError?.('Only image files are allowed')
           return false
         }
       }
     }
 
-    setError('')
+      onError?.('')
     return true
   }
 
@@ -173,7 +175,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       })
       setUploadedFiles(filteredFiles)
       onChange?.(filteredFiles)
-      setError('')
+        onError?.('')
     },
     [uploadedFiles, onChange]
   )
@@ -288,7 +290,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       </div>
 
       {/* Error message */}
-      {error && <p className='mt-2 text-sm text-red-500'>{error}</p>}
+      {/* error && <p className='mt-2 text-sm text-red-500'>{error}</p> */}
 
       {/* Uploaded files */}
       {uploadedFiles.length > 0 && !hideUploadedHeader && (
