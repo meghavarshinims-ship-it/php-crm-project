@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -28,6 +29,14 @@ interface LotItemProps {
 
 export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: LotItemProps) {
   
+  const [search, setSearch] = useState('')
+
+  // Filter home designs based on search
+  const filteredDesigns = useMemo(() => {
+    return homeDesigns.filter(d =>
+      d.name.toLowerCase().includes(search.toLowerCase())
+    )
+  }, [homeDesigns, search])
 
   return (
     <div className='rounded-lg border p-4 shadow-sm'>
@@ -54,7 +63,18 @@ export default function LotItem({ lot, updateLot, removeLot,id,homeDesigns }: Lo
             <SelectValue placeholder="Select Home Design" />
           </SelectTrigger>
           <SelectContent className="z-[9999]">
-            {homeDesigns.map((design:any) => (
+             <div className='p-2'>
+            <Input
+                    placeholder='Search Home Designs...'
+                      value={search}
+                      onChange={(e) => {
+                        setSearch(e.target.value)
+                      }}
+                    className='w-full rounded border p-1 text-sm'
+              />
+              </div>
+
+            {filteredDesigns.map((design:any) => (
               <SelectItem key={design.id} value={String(design.id)}>
                 {design.name}
               </SelectItem>
