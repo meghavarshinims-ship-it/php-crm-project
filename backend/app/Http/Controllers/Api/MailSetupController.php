@@ -31,25 +31,24 @@ class MailSetupController extends Controller
 
     public function updateMailDetails(Request $request)
     {
-        $request->validate([
-            'MAIL_MAILER'          => 'required|string',
-            'MAIL_HOST'            => 'required|string',
-            'MAIL_PORT'            => 'required|numeric',
-            'MAIL_USERNAME'        => 'required|string',
-            'MAIL_PASSWORD'        => 'required|string',
-            'MAIL_FROM_ADDRESS'    => 'required|email'
+        // Step 1: Validate user input
+        $validated = $request->validate([
+            'MAIL_USERNAME'      => 'required|string',
+            'MAIL_PASSWORD'      => 'required|string',
+            'MAIL_FROM_ADDRESS'  => 'required|email',
         ]);
-
-        $data = $request->only([
-            'MAIL_MAILER',
-            'MAIL_SCHEME',
-            'MAIL_HOST',
-            'MAIL_PORT',
-            'MAIL_USERNAME',
-            'MAIL_PASSWORD',
-            'MAIL_FROM_ADDRESS'
-        ]);
-
+    
+        // Step 2: Force SendGrid configuration manually
+        $data = [
+            'MAIL_MAILER'       => 'smtp',
+            'MAIL_HOST'         => 'smtp.sendgrid.net',
+            'MAIL_PORT'         => 587,
+            'MAIL_USERNAME'     => $validated['MAIL_USERNAME'],
+            'MAIL_PASSWORD'     => $validated['MAIL_PASSWORD'],
+            'MAIL_FROM_ADDRESS' => $validated['MAIL_FROM_ADDRESS'],
+        ];
+    
+        // Step 3: Save to DB
         Integration::updateOrCreate(
             [
                 'provider' => Integration::PROVIDER_SENDGRID,
@@ -60,12 +59,16 @@ class MailSetupController extends Controller
                 'connected_at' => now(),
             ]
         );
-
+    
+        // Step 4: Respond with clean, confirmed data
         return response()->json([
-            'code' => 200,
+            'code'    => 200,
             'message' => 'Mail configuration updated successfully',
+            'data'    => $data,
         ]);
     }
+
+
 
     public function removeMailDetails()
     {

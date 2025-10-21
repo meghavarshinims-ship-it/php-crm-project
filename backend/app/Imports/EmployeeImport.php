@@ -19,7 +19,7 @@ use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Facades\DB;
-
+use App\Models\Tenant\Company;
 class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
     use Importable, SkipsFailures;
@@ -47,17 +47,23 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             // Generate unique employee_id (e.g., EMP0001)
             $lastEmployee = Employee::orderBy('id', 'desc')->first();
             $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
-
-            $employee = Employee::create([
+            $role_id = empty($role->id)?null:$role->id;
+            if(empty($role->id)){
+               $tenantRole = DB::connection('tenant')->table('roles')->where('name', 'General User')->first(); 
+               $role_id = empty($tenantRole->id)?null:$tenantRole->id;
+            }
+            $emp_arr = [
                 "employee_id" => 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT),
-                'username' => $row['username'],
+                'username' => !empty($row['username'])?$row['username']:$row['email'],
                 'first_name' => $first_name,
                 'last_name' => $last_name,
                 'work_email' => $row['email'],
                 'mobile_no' => $row['mobile_no'],
-                'role_id' => $role?->id,
+                'role_id' => $role_id,
                 'password_setup_token' => $token,
-            ]);
+            ];
+            
+            $employee = Employee::create($emp_arr);
 
             $frontendUrl = config('app.frontend_url');
             $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
@@ -72,29 +78,26 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                 ->syncEmployeeToMaster($employee, 'create');
 
             // Create Default Calendar for this Employee
-            $this->createDefaultCalendar($employee, $this->company->identifier);
+            $this->createDefaultCalendar($employee, $this->company->identifier,$this->company->timezone_id);
 
         }
     }
 
-    public function createDefaultCalendar($employee, $identifier)
+    public function createDefaultCalendar($employee, $identifier, $timezone_id)
     {
-            $timezone = $employee->timezone_id;
-
+        $timezone = $employee->timezone_id;
         if(!$timezone){
+            
             $companyTimezone = getUserOrCompanyTimezone();
-            $timezone = $companyTimezone->id;
-
+            $timezone = $timezone_id;
         }
-
-    
         $firstName = strtolower(trim($employee->first_name ?? ''));
         $lastName  = strtolower(trim($employee->last_name ?? ''));
 
         $fullNameSlug = $lastName 
             ? "{$firstName}-{$lastName}" 
             : $firstName;
-
+        
         $calendarData = [
             'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
             'description' => "This is {$employee->first_name}" . 
@@ -115,7 +118,7 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             ],
             'type' => 'personal'
         ];
-
+        
         try {
             Calendar::create($calendarData);
         } catch (\Exception $e) {
@@ -129,11 +132,11 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
     public function rules(): array
     {
         return [
-            '*.username' => [
-                'required',
-                'string',
-                Rule::unique('tenant.employees', 'username')->whereNull('deleted_at'),
-            ],
+            // '*.username' => [
+            //     'required',
+            //     'string',
+            //     Rule::unique('tenant.employees', 'username')->whereNull('deleted_at'),
+            // ],
             '*.name' => ['required', 'string', 'max:255'],
             '*.email' => [
                 'required',
