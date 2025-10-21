@@ -1,20 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AxiosError } from 'axios'
-import { AlertCircle, ChevronDown, CirclePlus, Loader, X } from 'lucide-react'
-// import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
+import { AlertCircle, ChevronDown, CirclePlus } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
+import showEmptyIconEmployees from '@/assets/Employee/tableListEmployees.svg'
+// import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 import {
   createOpportunity,
-  getContact,
+  getContactById,
   getEmployees,
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
-  getStatuses,
-  getContactById,
   getSources,
+  getStatuses,
 } from '@/api/Opportunity'
 import { getTags } from '@/api/contact'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
@@ -23,11 +23,11 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -44,9 +44,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { SourceSelect } from './SourceSelect'
+import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
+import { SourceSelect } from './SourceSelect'
 
 type Pipeline = {
   id: number
@@ -78,14 +79,6 @@ type Employee = {
 type IndustryType = {
   id: number
   name: string
-}
-
-interface Contact {
-  id: number
-  first_name: string
-  last_name: string
-  tags: Tag[]
-  // Add more fields as needed
 }
 
 interface CustomPhoneInputProps {
@@ -199,7 +192,7 @@ export function AddOpportunityDialog({
   }
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
+  const [selectedStatus, setSelectedStatus] = useState<string>('')
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
@@ -207,7 +200,6 @@ export function AddOpportunityDialog({
   const [employees, setEmployees] = useState<Employee[]>([])
   const [sources, setSources] = useState<any[]>([])
 
-  const [contact, setContact] = useState<Contact[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
   const isAnyThingChangedInOpportunities = useOpportunitiesStore(
@@ -216,143 +208,11 @@ export function AddOpportunityDialog({
   const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
     (state) => state.setIsAnyThingChangedInOpportunities
   )
-  const [contactSuggestions, setContactSuggestions] = useState<Contact[]>([])
-  const [isContactDropdownOpen, setIsContactDropdownOpen] = useState(false)
-  const [isContactLoading, setIsContactLoading] = useState(false)
   const [isStagesLoading, setIsStagesLoading] = useState(false)
-  const contactInputRef = useRef<HTMLInputElement>(null)
-  const contactDropdownRef = useRef<HTMLDivElement>(null)
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
   const industryType = usePermissionStore((state) => state.industryType)
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        contactDropdownRef.current &&
-        !contactDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsContactDropdownOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const handleContactNameChange = (value: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: value,
-      contact_id: '',
-    }))
-
-    if (contact && contact.length > 0) {
-      const filtered = contact.filter((c) => {
-        if (!c.first_name && !c.last_name) return false
-        const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim()
-        return fullName.toLowerCase().includes(value.toLowerCase().trim())
-      })
-      setContactSuggestions(filtered)
-    } else {
-      setContactSuggestions([])
-    }
-
-    setIsContactDropdownOpen(true)
-    validateField('contact_name', value)
-  }
-
-  const handleSelectContact = async (contact: Contact) => {
-    const fullName = `${contact.first_name} ${contact.last_name}`
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: fullName,
-      contact_id: contact.id.toString(),
-    }))
-    setContactSuggestions([])
-    setIsContactDropdownOpen(false)
-
-    try {
-      setIsContactLoading(true)
-      const contactDetails = await getContactById(contact.id)
-      if (contactDetails) {
-        setFormData((prev) => ({
-          ...prev,
-          email: contactDetails.email,
-          phone_no: contactDetails.phone_no
-            ? formatPhoneNumber(contactDetails.phone_no)
-            : '',
-          tags: contact.tags.map((t) => t.id),
-        }))
-
-        validateField('email', contactDetails.email)
-        validateField('phone_no', contactDetails.phone_no)
-
-        setErrors((prevErrors) => ({
-          ...prevErrors,
-          contact_name: '',
-          email: '',
-          phone_no: '',
-        }))
-      }
-    } catch (error) {
-      console.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, error)
-      toast.error(`Failed to fetch ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`, { duration: 3000 })
-    } finally {
-      setIsContactLoading(false)
-    }
-  }
-
-  const handleContactInputFocus = () => {
-    // setIsContactDropdownOpen(true);
-
-    if (!contact || contact.length === 0) {
-      setContactSuggestions([])
-      return
-    }
-
-    if (formData.contact_name.trim() !== '') {
-      const filtered = contact.filter((c) => {
-        if (!c.first_name && !c.last_name) return false
-        const fullName = `${c.first_name || ''} ${c.last_name || ''}`.trim()
-        return fullName
-          .toLowerCase()
-          .includes(formData.contact_name.toLowerCase().trim())
-      })
-      setContactSuggestions(filtered)
-    } else {
-      setContactSuggestions(contact)
-    }
-  }
-
-  const handleContactInputBlur = () => {
-    setTimeout(() => {
-      if (!contactDropdownRef.current?.contains(document.activeElement)) {
-        setIsContactDropdownOpen(false)
-      }
-    }, 150)
-  }
-
-  const clearContactSelection = () => {
-    setFormData((prev) => ({
-      ...prev,
-      contact_name: '',
-      contact_id: '',
-      email: '',
-      phone_no: '',
-    }))
-    setContactSuggestions([])
-    setIsContactDropdownOpen(false)
-    contactInputRef.current?.focus()
-  }
-
-  const toggleContactDropdown = () => {
-    if (!isContactDropdownOpen) {
-      setContactSuggestions(contact)
-    }
-    setIsContactDropdownOpen(!isContactDropdownOpen)
-  }
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -390,7 +250,7 @@ export function AddOpportunityDialog({
   const validateField = (field: string, value: string) => {
     let error = ''
 
-    if (field === 'contact_name') {
+    if (field === 'contact_id') {
       if (!value.trim()) error = 'Primary contact name is required.'
     }
 
@@ -406,7 +266,7 @@ export function AddOpportunityDialog({
       if (!value.trim()) error = 'Stage name is required.'
     }
     if (field === 'pipline_id') {
-      if (!String(value).trim()) error = 'Pipeline name is required.';
+      if (!String(value).trim()) error = 'Pipeline name is required.'
     }
     if (field === 'owner_id') {
       if (!value.trim()) error = 'Owner name is required.'
@@ -442,44 +302,6 @@ export function AddOpportunityDialog({
     setFormData((prev) => ({ ...prev, [field]: value }))
     validateField(field, cleanValue)
   }
-
-  // const handleContactNameChange = (value: string) => {
-  //     setFormData(prev => ({
-  //         ...prev,
-  //         contact_name: value,
-  //         contact_id: ""
-  //     }));
-
-  //     const filtered = contact.filter(c =>
-  //         `${c.first_name} ${c.last_name}`.toLowerCase().includes(value.toLowerCase())
-  //     );
-  //     setContactSuggestions(filtered);
-  //     validateField("contact_name", value);
-  // };
-  // const handleSelectContact = async (contact: Contact) => {
-  //     setFormData((prev) => ({
-  //         ...prev,
-  //         contact_name: `${contact.first_name} ${contact.last_name}`,
-  //         contact_id: contact.id.toString(),
-  //     }));
-  //     setContactSuggestions([]);
-
-  //     try {
-  //         const contactDetails = await getContactById(contact.id);
-  //         if (contactDetails) {
-  //             setFormData((prev) => ({
-  //                 ...prev,
-  //                 email: contactDetails.email || "",
-  //                 phone_no: contactDetails.phone_no ? formatPhoneNumber(contactDetails.phone_no) : "",
-  //             }));
-  //             validateField("email", contactDetails.email || "");
-  //             validateField("phone_no", contactDetails.phone_no || "");
-  //         }
-  //     } catch (error) {
-  //         console.error("Failed to fetch contact details:", error);
-  //         toast.error("Failed to fetch contact details.");
-  //     }
-  // };
 
   const handleSubmit = async () => {
     let isValid = true
@@ -551,6 +373,8 @@ export function AddOpportunityDialog({
     }
   }
 
+  console.log(errors)
+
   // const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
   //     try {
   //         const res = await fn();
@@ -606,7 +430,6 @@ export function AddOpportunityDialog({
         safeFetch(getTags, setTags),
         safeFetch(getIndustryTypes, setIndustryTypes),
         safeFetch(getEmployees, setEmployees),
-        safeFetch(getContact, setContact),
         safeFetch(getSources, setSources),
       ])
     }
@@ -617,9 +440,7 @@ export function AddOpportunityDialog({
   useEffect(() => {
     if (statuses.length > 0) {
       // Find "Open" status
-      const openStatus = statuses.find(
-        (s) => s.status.toLowerCase() === "open"
-      )
+      const openStatus = statuses.find((s) => s.status.toLowerCase() === 'open')
       setSelectedStatus(
         openStatus ? openStatus.id.toString() : statuses[0].id.toString()
       )
@@ -632,7 +453,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
     }
-    ; (async function () {
+    ;(async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
@@ -694,16 +515,47 @@ export function AddOpportunityDialog({
           <div className='overflow-y-auto px-6'>
             <section className='py-2'>
               <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-                {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
+                {industryType === 'homeBuilder'
+                  ? 'Buyer Details'
+                  : 'Contact Details'}
               </h3>
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <div className='relative space-y-2' ref={contactDropdownRef}>
-                  <Label>
-                    Primary Contact Name
-                    <span className='text-red-500'>*</span>
-                  </Label>
+                <div className='space-y-2'>
+                  <ContactSearch
+                    label={
+                      <Label className='mb-2'>
+                        Primary Contact Name
+                        <span className='text-red-500'>*</span>
+                      </Label>
+                    }
+                    value={formData.contact_id}
+                    onValueChange={async (value) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        contact_id: value,
+                      }))
 
-                  <div className='relative'>
+                      try {
+                        const contact = await getContactById(
+                          parseInt(value, 10)
+                        )
+                        setFormData((prev) => ({
+                          ...prev,
+                          email: contact.email || '',
+                          phone_no: contact.phone_no || '',
+                        }))
+                      } catch (error) {
+                        setFormData((prev) => ({
+                          ...prev,
+                          email: '',
+                          phone_no: '',
+                        }))
+                      }
+                    }}
+                    errorMessage={errors?.contact_id}
+                  />
+
+                  {/* <div className='relative'>
                     <Input
                       ref={contactInputRef}
                       placeholder='Search contact'
@@ -735,9 +587,9 @@ export function AddOpportunityDialog({
                         />
                       </button>
                     </div>
-                  </div>
+                  </div> */}
 
-                  {isContactDropdownOpen && (
+                  {/* {isContactDropdownOpen && (
                     <div className='absolute z-50 max-h-40 w-full overflow-y-auto rounded border border-gray-300 bg-white shadow-lg'>
                       {contactSuggestions.length > 0 ? (
                         <>
@@ -780,7 +632,7 @@ export function AddOpportunityDialog({
                         </div>
                       )}
                     </div>
-                  )}
+                  )} */}
 
                   {errors.contact_name && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -804,7 +656,6 @@ export function AddOpportunityDialog({
                       {errors.email}
                     </p>
                   )}
-                  {isContactLoading && <Loader size={20} />}
                 </div>
                 {/* <div className="space-y-2">
                                     <Label>Primary Phone No</Label>
@@ -1045,7 +896,10 @@ export function AddOpportunityDialog({
                     <SelectContent>
                       {statuses.length > 0 ? (
                         statuses.map((status) => (
-                          <SelectItem key={status.id} value={status.id.toString()}>
+                          <SelectItem
+                            key={status.id}
+                            value={status.id.toString()}
+                          >
                             {status.status}
                           </SelectItem>
                         ))
@@ -1077,35 +931,21 @@ export function AddOpportunityDialog({
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>
-                    Owner<span className='text-red-500'>*</span>
-                  </Label>
-                  <Select
-                    onValueChange={(val) => handleChange('owner_id', val)}
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Owner' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {employees.length > 0 ? (
-                        employees.map((emp) => (
-                          <SelectItem key={emp.id} value={emp.id.toString()}>
-                            {emp.username}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  {errors.owner_id && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.owner_id}
-                    </p>
-                  )}
+                  <TeamMemberSearch
+                    label={
+                      <Label>
+                        Owner<span className='text-red-500'>*</span>
+                      </Label>
+                    }
+                    value={formData.owner_id}
+                    onValueChange={(value) => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        owner_id: value,
+                      }))
+                    }}
+                    errorMessage={errors.owner_id}
+                  />
                 </div>
 
                 {/* <div className="space-y-2">
@@ -1142,7 +982,7 @@ export function AddOpportunityDialog({
                         className='w-full justify-between overflow-x-auto overflow-y-hidden'
                       >
                         {!formData.followers ||
-                          formData.followers.length === 0 ? (
+                        formData.followers.length === 0 ? (
                           <span className='text-slate-500'>
                             Select Followers
                           </span>
@@ -1168,8 +1008,8 @@ export function AddOpportunityDialog({
                           {/* No employees found */}
 
                           <EmptyCardState
-                              imageSrc={showEmptyIconEmployees}
-                              title="No employees found "
+                            imageSrc={showEmptyIconEmployees}
+                            title='No employees found '
                           />
                         </div>
                       ) : (

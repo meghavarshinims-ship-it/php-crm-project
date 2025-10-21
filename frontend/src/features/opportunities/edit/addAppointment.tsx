@@ -5,9 +5,7 @@ import { format } from 'date-fns'
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarIcon, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { getEmployees } from '@/api/Employee'
 import { getContact } from '@/api/Opportunity'
-import { getAllTime } from '@/api/businessProfile'
 import { Button } from '@/components/ui/button'
 import { Calendar } from '@/components/ui/calendar'
 import { Input } from '@/components/ui/input'
@@ -25,17 +23,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
 import { useUpdateAppointment } from '@/features/calendar-event/hooks/useUpdateAppointment'
 import { createAppointment } from '@/features/calendar/api/create-appointment'
 import { getAllCalendarsList } from '@/features/calendar/api/get-calendar'
 import { getAppointmentAvailability } from '@/features/calendar/api/get-calendar-availability'
 import { transformContactData } from '@/features/contacts/components/ContactTable/table'
-
-interface TeamMember {
-  id: string
-  first_name: string
-  last_name: string
-}
 
 interface Slot {
   id: string
@@ -59,9 +53,7 @@ export default function BookAppointmentForm({
 }) {
   const [contacts, setContacts] = useState<any[]>([])
   const [calendars, setCalendars] = useState<any[]>([])
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([])
   const [slots, setSlots] = useState<Slot[]>([])
-  const [timezone, setTimezone] = useState<any[]>([])
   const [date, setDate] = useState<Date | undefined>()
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<any>({})
@@ -82,6 +74,8 @@ export default function BookAppointmentForm({
     },
     location: '',
     meetingUrl: '',
+    person_address: '',
+    reminderTime: 5,
   })
 
   useEffect(() => {
@@ -101,13 +95,10 @@ export default function BookAppointmentForm({
   useEffect(() => {
     async function load() {
       try {
-        const [contactsRes, calendarsRes, teamMembersRes, timezoneRes] =
-          await Promise.allSettled([
-            getContact(),
-            getAllCalendarsList(),
-            getEmployees(),
-            getAllTime(),
-          ])
+        const [contactsRes, calendarsRes] = await Promise.allSettled([
+          getContact(),
+          getAllCalendarsList(),
+        ])
 
         if (contactsRes.status === 'fulfilled') {
           setContacts(transformContactData(contactsRes.value))
@@ -116,12 +107,6 @@ export default function BookAppointmentForm({
           // @ts-ignore
           setCalendars(calendarsRes.value?.data || [])
         }
-        if (teamMembersRes.status === 'fulfilled') {
-          setTeamMembers(teamMembersRes.value)
-        }
-        if (timezoneRes.status === 'fulfilled') {
-          setTimezone(timezoneRes.value)
-        }
       } catch (e) {
         console.error(e)
       }
@@ -129,11 +114,12 @@ export default function BookAppointmentForm({
     load()
   }, [])
 
-  const fetchSlots = async (formattedDate: string) => {
+  const fetchSlots = async (formattedDate: string, timezone: string) => {
     try {
       const res = await getAppointmentAvailability(
         formData.calendarId,
-        formattedDate
+        formattedDate,
+        timezone
       )
       const slotsData = res?.slots?.map((s: any) => ({
         ...s,
@@ -149,9 +135,9 @@ export default function BookAppointmentForm({
   useEffect(() => {
     if (date) {
       const formatted = format(date, 'yyyy-MM-dd')
-      fetchSlots(formatted)
+      fetchSlots(formatted, formData.timezone)
     }
-  }, [date])
+  }, [date, formData.timezone])
 
   const handleSubmit = async () => {
     const newErrors: any = {}
@@ -196,6 +182,8 @@ export default function BookAppointmentForm({
         meeting_url: formData.meetingUrl,
         appointment_source: 'oppurtunity Source',
         opportunity_id: opportunityId,
+        person_address: formData.person_address,
+        reminder_time: formData.reminderTime,
       }
 
       if (data) {
@@ -218,6 +206,8 @@ export default function BookAppointmentForm({
         },
         location: '',
         meetingUrl: '',
+        person_address: '',
+        reminderTime: 5,
       })
 
       toast.success('Appointment saved successfully')
@@ -298,7 +288,7 @@ export default function BookAppointmentForm({
       {/* Team member + Contact */}
       <div className='mt-6 grid grid-cols-1 gap-6 md:grid-cols-2'>
         <div>
-          <Label>Team Member</Label>
+          {/* <Label>Team Member</Label>
           <Select
             value={formData.teamMember}
             onValueChange={(v) => setFormData((p) => ({ ...p, teamMember: v }))}
@@ -313,10 +303,18 @@ export default function BookAppointmentForm({
                 </SelectItem>
               ))}
             </SelectContent>
-          </Select>
-          {errors.teamMember && (
+          </Select> */}
+          {/* {errors.teamMember && (
             <p className='text-sm text-red-500'>{errors.teamMember}</p>
-          )}
+          )} */}
+
+          <TeamMemberSearch
+            value={formData.teamMember}
+            onValueChange={(value) =>
+              setFormData((prev) => ({ ...prev, teamMember: value }))
+            }
+            errorMessage={errors.teamMember}
+          />
         </div>
 
         <div>
@@ -347,7 +345,7 @@ export default function BookAppointmentForm({
         <h3 className='mb-4 text-lg font-bold'>Date & Time</h3>
         <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
           <div>
-            <Label>Timezone</Label>
+            {/* <Label>Timezone</Label>
             <Select
               value={formData.timezone}
               onValueChange={(v) => setFormData((p) => ({ ...p, timezone: v }))}
@@ -362,10 +360,17 @@ export default function BookAppointmentForm({
                   </SelectItem>
                 ))}
               </SelectContent>
-            </Select>
-            {errors.timezone && (
+            </Select> */}
+            {/* {errors.timezone && (
               <p className='text-sm text-red-500'>{errors.timezone}</p>
-            )}
+            )} */}
+            <TimezoneSearch
+              value={formData.timezone}
+              onValueChange={(value) =>
+                setFormData((prev) => ({ ...prev, timezone: value }))
+              }
+              errorMessage={errors.timezone}
+            />
           </div>
 
           <div>
@@ -462,6 +467,38 @@ export default function BookAppointmentForm({
             )}
           </div>
 
+          {/* Reminder */}
+          <div className='col-span-full sm:col-span-1 lg:col-span-1'>
+            <Label>Reminder (Before)</Label>
+            <Select
+              value={formData.reminderTime?.toString()}
+              onValueChange={(v) =>
+                setFormData((p) => ({
+                  ...p,
+                  reminderTime: parseInt(v, 10),
+                }))
+              }
+            >
+              <SelectTrigger
+                className={inputClass}
+                disabled={!formData?.contact}
+              >
+                <SelectValue placeholder='Select Reminder Time' />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='0'>At time of event</SelectItem>
+                <SelectItem value='5'>5 minutes before</SelectItem>
+                <SelectItem value='10'>10 minutes before</SelectItem>
+                <SelectItem value='15'>15 minutes before</SelectItem>
+                <SelectItem value='30'>30 minutes before</SelectItem>
+                <SelectItem value='60'>1 hour before</SelectItem>
+                <SelectItem value='120'>2 hours before</SelectItem>
+                <SelectItem value='1440'>1 day before</SelectItem>
+                <SelectItem value='2880'>2 days before</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           {formData.location === 'Online' && (
             <div>
               <Label>Meeting Link</Label>
@@ -476,6 +513,24 @@ export default function BookAppointmentForm({
               {errors.meetingUrl && (
                 <p className='text-sm text-red-500'>{errors.meetingUrl}</p>
               )}
+            </div>
+          )}
+
+          {formData.location === 'In Person' && (
+            <div className='col-span-full'>
+              <Label>Address</Label>
+              <Input
+                placeholder='Enter Address'
+                value={formData.person_address}
+                onChange={(e) =>
+                  setFormData((p) => ({
+                    ...p,
+                    person_address: e.target.value,
+                  }))
+                }
+                className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
+                disabled={!formData?.contact}
+              />
             </div>
           )}
         </div>

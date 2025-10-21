@@ -13,6 +13,7 @@ type Props = {
   value: string
   onValueChange: (value: string) => void
   errorMessage?: string
+  label?: string | React.ReactNode
 }
 
 const useListTeamMembers = (params: any) => {
@@ -26,6 +27,7 @@ export const TeamMemberSearch = ({
   value,
   onValueChange,
   errorMessage,
+  label,
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
@@ -98,7 +100,7 @@ export const TeamMemberSearch = ({
 
   return (
     <>
-      <Label>Team Member</Label>
+      {label ? label : <Label>Team Member</Label>}
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}

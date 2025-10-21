@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import axios from 'axios'
 import { useQuery } from '@tanstack/react-query'
 import { getContactsForAppointment } from '@/api/contact'
@@ -11,6 +11,7 @@ type Props = {
   value: string
   onValueChange: (value: string) => void
   errorMessage?: string
+  label?: string | ReactNode
 }
 
 const useListContacts = (params: any) => {
@@ -29,6 +30,7 @@ export const ContactSearch = ({
   value,
   onValueChange,
   errorMessage,
+  label,
 }: Props) => {
   const [contactSearch, setContactSearch] = useState('')
   const [selectedContact, setSelectedContact] = useState<{
@@ -100,7 +102,7 @@ export const ContactSearch = ({
 
   return (
     <div>
-      <Label>Contact</Label>
+      {label ? label : <Label>Contact</Label>}
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
@@ -116,6 +118,9 @@ export const ContactSearch = ({
         isLoading={contactsLoading}
         debounceMs={300}
       />
+      {errorMessage && (
+        <p className='text-destructive mt-1 text-sm'>{errorMessage}</p>
+      )}
     </div>
   )
 }

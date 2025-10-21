@@ -20,6 +20,11 @@ import {
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
+import EmptyNoEmail from '@/assets/Contact/1email.png'
+import EmptyNoTask from '@/assets/Contact/3notask.svg'
+import EmptyNoCall from '@/assets/Contact/4nocall.svg'
+import EmptyNoText from '@/assets/Contact/6notext.svg'
+import EmptyNoNote from '@/assets/Contact/9nonotes.svg'
 import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
 //import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
@@ -55,6 +60,7 @@ import {
 } from '@/api/contact'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { cn } from '@/lib/utils'
 import { useTwilioClient } from '@/hooks/useTwilioClient'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -83,10 +89,15 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
-import { downloadFile, MessageAttachments } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import {
+  downloadFile,
+  MessageAttachments,
+} from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
 import { ReplyEditor } from '@/features/contacts/ClientDetail/common/ReplyEditor'
 // import { getTwilioDetails } from "@/api/twilio";
@@ -99,21 +110,14 @@ import MediaPreview from '@/features/contacts/ClientDetail/dialogs/MediaPreview'
 import { PhoneCallPopup } from '@/features/contacts/ClientDetail/dialogs/PhoneCallPopup'
 import StartWithTemplateModal from '@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal'
 import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
 import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
-import { usePermissionStore } from '@/stores/permissionStore'
-import { MultiSelectField } from '@/features/contacts/form/Multiselect'
-import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 
-import EmptyNoCall from "@/assets/Contact/4nocall.svg"
-import EmptyNoText from "@/assets/Contact/6notext.svg"
-import EmptyNoEmail from "@/assets/Contact/1email.png"
-import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
-import EmptyNoTask from "@/assets/Contact/3notask.svg"
 //import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 type Pipeline = {
@@ -193,7 +197,8 @@ function transformTasks(rawTasks: any[]) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
-      new Date(a.start_date ?? a.created_at).getTime() - new Date(b.start_date ?? b.created_at).getTime()
+      new Date(a.start_date ?? a.created_at).getTime() -
+      new Date(b.start_date ?? b.created_at).getTime()
   )
 
   // Step 2: reduce into grouped structure
@@ -345,7 +350,7 @@ function TaskCard({
                 <p className='text-sm text-[#535862]'>{user}</p>
               </div>
 
-              {date?.startDate?.length > 0 &&
+              {date?.startDate?.length > 0 && (
                 <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                   <img
                     src='/images/ClientInfoIcons/calender.svg'
@@ -356,7 +361,8 @@ function TaskCard({
                   <span className='mt-[2px] font-medium text-black'>
                     {date.startDate}
                   </span>
-                </div>}
+                </div>
+              )}
             </div>
 
             <div className='flex flex-col items-start gap-2 sm:items-end'>
@@ -378,15 +384,17 @@ function TaskCard({
                 </div>
               )}
 
-              {date?.dueDate?.length > 0 && <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
-                <img
-                  src='/images/ClientInfoIcons/calender.svg'
-                  alt='due date'
-                  className='h-4 w-4'
-                />
-                <span>Due Date:</span>
-                <span className='font-medium text-black'>{date.dueDate}</span>
-              </div>}
+              {date?.dueDate?.length > 0 && (
+                <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+                  <img
+                    src='/images/ClientInfoIcons/calender.svg'
+                    alt='due date'
+                    className='h-4 w-4'
+                  />
+                  <span>Due Date:</span>
+                  <span className='font-medium text-black'>{date.dueDate}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -406,10 +414,11 @@ function TaskCard({
           onClick={() => setExpanded(!expanded)}
         >
           <p
-            className={`transition-all duration-300 ${expanded
-              ? 'line-clamp-none'
-              : 'overflow-hidden text-ellipsis whitespace-nowrap'
-              }`}
+            className={`transition-all duration-300 ${
+              expanded
+                ? 'line-clamp-none'
+                : 'overflow-hidden text-ellipsis whitespace-nowrap'
+            }`}
             title={!expanded ? description : ''}
           >
             <span className='font-semibold text-black'>Description: </span>
@@ -690,7 +699,7 @@ function transformCalls(
         number: item.contact?.phone_no || '',
         type:
           item.contact?.phone_no &&
-            contactDataById?.phone_no === item.contact?.phone_no
+          contactDataById?.phone_no === item.contact?.phone_no
             ? 'Personal No'
             : 'Work No',
         date: formattedDate,
@@ -801,20 +810,34 @@ const formateMessageLog = (messages: any[]) => {
       text: message.message,
       time,
       avatar: message.loggable.profile,
-      status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? 'failed' : 'sent',
+      status:
+        msgResponse.hasOwnProperty('error') || message.status === 0
+          ? 'failed'
+          : 'sent',
     }
 
     if (!grouped[dateKey]) {
       grouped[dateKey] = []
     }
-    if (message.hasOwnProperty("template_data") && message.is_template_message) {
-      const btnText = message.template_data.components.find((item: any) => item.type === "BUTTONS")
-      formattedMessage.isTemplate = true,
-        formattedMessage.templateData = message.template_data,
-        formattedMessage.templateData.button_text = btnText?.buttons[0].text,
-        formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
-        formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
-          message.template_data?.media_urls
+    if (
+      message.hasOwnProperty('template_data') &&
+      message.is_template_message
+    ) {
+      const btnText = message.template_data.components.find(
+        (item: any) => item.type === 'BUTTONS'
+      )
+      ;(formattedMessage.isTemplate = true),
+        (formattedMessage.templateData = message.template_data),
+        (formattedMessage.templateData.button_text = btnText?.buttons[0].text),
+        (formattedMessage.text =
+          (message.status === 0 &&
+            message.template_data?.preview_text + '\n\n' + message.message) ||
+          message.template_data?.preview_text ||
+          message.template_data.body ||
+          'Template message'),
+        (formattedMessage.headerImage = message.template_data?.header?.image
+          ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}`
+          : message.template_data?.media_urls)
     }
     if (message.attachments.length > 0) {
       formattedMessage.attachments = message.attachments
@@ -882,8 +905,9 @@ function MessagesList({
                 )}
 
                 <div
-                  className={`flex ${isMe ? 'justify-end' : 'justify-start'
-                    } items-start`}
+                  className={`flex ${
+                    isMe ? 'justify-end' : 'justify-start'
+                  } items-start`}
                 >
                   {!isMe && (
                     <img
@@ -893,8 +917,9 @@ function MessagesList({
                     />
                   )}
                   <div
-                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'
-                      }`}
+                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${
+                      isMe ? 'text-right' : 'text-left'
+                    }`}
                   >
                     {!isMe && (
                       <div className='mb-1 ml-1 text-xs break-words text-gray-500'>
@@ -903,67 +928,72 @@ function MessagesList({
                     )}
 
                     <div
-                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${isMe
-                        ? isWhatsApp
-                          ? msg.status === 'failed'
-                            ? 'border border-red-300 bg-red-100 text-red-300'
-                            : 'bg-[#25D366] text-white'
-                          : msg.status === 'failed'
-                            ? 'border border-red-300 bg-red-100 text-red-300'
-                            : 'bg-[#007AFF] text-white'
-                        : 'bg-[#F1F1F1] text-gray-900'
-                        } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
+                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${
+                        isMe
+                          ? isWhatsApp
+                            ? msg.status === 'failed'
+                              ? 'border border-red-300 bg-red-100 text-red-300'
+                              : 'bg-[#25D366] text-white'
+                            : msg.status === 'failed'
+                              ? 'border border-red-300 bg-red-100 text-red-300'
+                              : 'bg-[#007AFF] text-white'
+                          : 'bg-[#F1F1F1] text-gray-900'
+                      } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
                     >
                       {/* Template Message with Header Image */}
                       {msg.isTemplate && msg.headerImage && (
                         <div className='mt-6 mb-2 flex w-full items-center justify-center'>
                           {(() => {
-                            const data = msg.headerImage;
+                            const data = msg.headerImage
 
                             if (data?.IMAGE) {
                               return (
                                 <img
                                   src={data.IMAGE.url}
-                                  alt="Template Header"
-                                  className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                  alt='Template Header'
+                                  className='h-40 w-full max-w-[300px] rounded-lg object-cover'
                                 />
-                              );
+                              )
                             } else if (data?.VIDEO) {
                               return (
                                 <video
                                   controls
-                                  className="w-full max-w-[300px] h-40 object-cover rounded-lg"
+                                  className='h-40 w-full max-w-[300px] rounded-lg object-cover'
                                 >
-                                  <source src={data.VIDEO.url} type="video/mp4" />
+                                  <source
+                                    src={data.VIDEO.url}
+                                    type='video/mp4'
+                                  />
                                   Your browser does not support the video tag.
                                 </video>
-                              );
+                              )
                             } else if (data?.PDF) {
                               return (
                                 <a
                                   href={data.PDF.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="w-full max-w-[300px] h-40 flex items-center justify-center bg-gray-100 border rounded-lg text-blue-600 font-medium hover:underline"
+                                  target='_blank'
+                                  rel='noopener noreferrer'
+                                  className='flex h-40 w-full max-w-[300px] items-center justify-center rounded-lg border bg-gray-100 font-medium text-blue-600 hover:underline'
                                 >
                                   📄 View PDF
                                 </a>
-                              );
+                              )
                             } else if (data?.LOCATION) {
-                              const { latitude, longitude, name } = data.LOCATION;
+                              const { latitude, longitude, name } =
+                                data.LOCATION
                               return (
                                 <iframe
                                   src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
-                                  className="w-full max-w-[300px] h-40 rounded-lg"
-                                  title={name || "Location Preview"}
+                                  className='h-40 w-full max-w-[300px] rounded-lg'
+                                  title={name || 'Location Preview'}
                                 ></iframe>
-                              );
+                              )
                             } else {
                               return (
-                                <div className="w-full max-w-[300px] h-40 bg-gray-200 rounded-lg flex items-center justify-center text-sm text-gray-500">
+                                <div className='flex h-40 w-full max-w-[300px] items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500'>
                                   No Preview Available
                                 </div>
-                              );
+                              )
                             }
                           })()}
                         </div>
@@ -1020,7 +1050,12 @@ function MessagesList({
                           )}
                         </div>
                       )} */}
-                      {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
+                      {msg.attachments && msg.attachments.length > 0 && (
+                        <MessageAttachments
+                          msg={msg}
+                          downloadFileFromChat={downloadFileFromChat}
+                        />
+                      )}
                       {/* Template Button Display */}
                       {msg.isTemplate && msg.templateData?.button_text && (
                         <Button className='mt-2 w-full rounded-lg bg-[var(--crm-btn-color)] p-2 hover:bg-[var(--crm-btnHover-color)]'>
@@ -1031,12 +1066,13 @@ function MessagesList({
                       )}
 
                       <div
-                        className={`mt-1 flex items-center gap-1 text-[10px] ${isMe
-                          ? msg.status === 'failed'
-                            ? 'justify-end text-red-600'
-                            : 'justify-end text-white opacity-70'
-                          : 'justify-start text-gray-400'
-                          }`}
+                        className={`mt-1 flex items-center gap-1 text-[10px] ${
+                          isMe
+                            ? msg.status === 'failed'
+                              ? 'justify-end text-red-600'
+                              : 'justify-end text-white opacity-70'
+                            : 'justify-start text-gray-400'
+                        }`}
                       >
                         <span>{msg.time}</span>
                         {isMe && MessageStatusIcon && (
@@ -1130,7 +1166,9 @@ function ChatSection({
   )
   // const [twilioConfig, setTwilioConfig] = useState<any>({});
   const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
-  const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
+  const whatsAppConfig = useConnectionStatusStore(
+    (state) => state.whatsAppConfig
+  )
   // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
   const emojis = [
     '😀',
@@ -1215,7 +1253,9 @@ function ChatSection({
     ? [twilioConfig['TWILIO_FROM']]
     : ['']
   // const SMStoNumbersArray = ["+919019095749"]
-  const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : [""]
+  const WHATSAPPfromNumbersArray = whatsAppConfig
+    ? [whatsAppConfig['whatsapp_from_number']]
+    : ['']
   // const WHATSAPPtoNumbersArray = ["+918105231859"]
 
   const handleEmojiClick = (emoji: string) => {
@@ -1494,7 +1534,7 @@ function ChatSection({
                       {isWhatsApp
                         ? '14155238886'
                         : twilioConfig['TWILIO_FROM'] &&
-                        twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
+                          twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
                     </span>
                   </div>
                 </button>
@@ -1551,9 +1591,9 @@ function ChatSection({
             // <img src={EmptyMsgState} alt='' className='mx-auto' />
             <EmptyCardState
               imageSrc={EmptyNoText}
-              title="No messages yet."
-              description="Start a new chat to stay connected."
-              secondaryButton={{ label: "Refresh", onClick: () => { } }}
+              title='No messages yet.'
+              description='Start a new chat to stay connected.'
+              secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           ) : (
             <MessagesList
@@ -1577,15 +1617,15 @@ function ChatSection({
       ) : (
         <>
           {!isWhatsApp ||
-            (canSendCustomMessage &&
-              isWhatsApp &&
-              contactData.dnd_whatsapp !== 1) ? (
+          (canSendCustomMessage &&
+            isWhatsApp &&
+            contactData.dnd_whatsapp !== 1) ? (
             contactData.dnd_sms === 1 ? (
               <div className='text-center text-sm text-gray-500'>
                 You are on Do Not Disturb mode. You can't send messages.
               </div>
             ) : twilioStatus ? (
-              <div className='fixed w-3/4 bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+              <div className='fixed bottom-0 flex w-3/4 flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
                 <Popover
                   open={showEmojiPicker}
                   onOpenChange={setShowEmojiPicker}
@@ -1623,7 +1663,7 @@ function ChatSection({
                     e.key === 'Enter' &&
                     handleSend(contactData?.phone_no.replace(/\D/g, ''))
                   }
-                  className='w-auto  flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
+                  className='w-auto flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
                   placeholder='Start typing...'
                 />
 
@@ -1927,28 +1967,28 @@ function EmailCard({
 
   const downloadFile = (fileUrl: string, fileName?: string) => {
     try {
-      const finalUrl = normalizeFileUrl(fileUrl);
+      const finalUrl = normalizeFileUrl(fileUrl)
 
-      const link = document.createElement('a');
-      link.href = finalUrl;
+      const link = document.createElement('a')
+      link.href = finalUrl
 
       // If filename is provided, set download attribute
       if (fileName) {
-        link.setAttribute('download', fileName);
+        link.setAttribute('download', fileName)
       } else {
         // fallback to original filename
-        const name = finalUrl.split('/').pop() || 'download';
-        link.setAttribute('download', name);
+        const name = finalUrl.split('/').pop() || 'download'
+        link.setAttribute('download', name)
       }
 
       // link.setAttribute('target', '_blank');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
     } catch (error) {
-      console.error('Download failed:', error);
+      console.error('Download failed:', error)
     }
-  };
+  }
 
   return (
     <div
@@ -2059,7 +2099,7 @@ function EmailCard({
                     downloadFile={downloadFile}
                     open={openReply}
                     setOpen={setOpenReply}
-                  // optional, or create separate refs for replies
+                    // optional, or create separate refs for replies
                   />
                   {!openReply && (
                     <Button
@@ -2125,13 +2165,18 @@ function EmailHistory({
         )}
         <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
           {/* No email history available. */}
-          {!showCreationModel && <EmptyCardState
-            imageSrc={EmptyNoEmail}
-            title="Inbox is clear"
-            description="No new mail right now—check back later."
-            primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-            secondaryButton={{ label: "Refresh", onClick: () => { } }}
-          />}
+          {!showCreationModel && (
+            <EmptyCardState
+              imageSrc={EmptyNoEmail}
+              title='Inbox is clear'
+              description='No new mail right now—check back later.'
+              primaryButton={{
+                label: 'Compose',
+                onClick: () => setShowCreationModel(!showCreationModel),
+              }}
+              secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            />
+          )}
         </div>
       </div>
     )
@@ -2149,13 +2194,18 @@ function EmailHistory({
       {Object.keys(groupedEmails).length === 0 ? (
         <div className='py-6 text-center text-sm text-gray-500'>
           {/* No emails found */}
-          {!showCreationModel && <EmptyCardState
-            imageSrc={EmptyNoEmail}
-            title="Inbox is clear"
-            description="No new mail right now—check back later."
-            primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-            secondaryButton={{ label: "Refresh", onClick: () => { } }}
-          />}
+          {!showCreationModel && (
+            <EmptyCardState
+              imageSrc={EmptyNoEmail}
+              title='Inbox is clear'
+              description='No new mail right now—check back later.'
+              primaryButton={{
+                label: 'Compose',
+                onClick: () => setShowCreationModel(!showCreationModel),
+              }}
+              secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            />
+          )}
         </div>
       ) : (
         Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
@@ -2456,10 +2506,11 @@ const DocumentModel = ({ field }: { field: any }) => {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${isDragging
-            ? 'border-indigo-500 bg-blue-100'
-            : 'border-[var(--crm-btn-color)] bg-white'
-            }`}
+          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${
+            isDragging
+              ? 'border-indigo-500 bg-blue-100'
+              : 'border-[var(--crm-btn-color)] bg-white'
+          }`}
         >
           <div className='mb-2 rounded-lg bg-white p-2'>
             <img src={uploadIcon} alt='upload' className='h-16 w-16' />
@@ -2589,7 +2640,7 @@ export const processTags = (tags: Tag[]) =>
   tags.map((tag) => ({
     label: tag.name,
     value: tag.id,
-  }));
+  }))
 
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [loading, setLoading] = useState(false)
@@ -2659,14 +2710,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-
-
   const fetchTags = async () => {
     const data = await getTags()
     const formattedData = processTags(data)
     setTags(formattedData)
   }
-
 
   useEffect(() => {
     fetchSelectData()
@@ -2837,7 +2885,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`
+          $
+          {industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}
+          `
         </h3>
         {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
@@ -2845,7 +2895,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                         <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
                 )} */}
-        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-10px]'>
+        <div className='grid translate-y-[-10px] grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -2859,7 +2909,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>
+                  <Label className='mb-2 translate-y-2 text-sm'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2883,7 +2933,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Primary Email</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Primary Email
+                  </Label>
                   <Input
                     {...field}
                     placeholder='Enter Primary Email'
@@ -2928,7 +2980,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryPhoneNo'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 text-sm translate-y-2'>Primary Phone No</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Primary Phone No
+                  </Label>
                   <PhoneInput
                     {...field}
                     country='us'
@@ -2952,7 +3006,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Additional Contacts (Max:10)</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>
+              Additional Contacts (Max:10)
+            </Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -2961,7 +3017,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   className='w-full justify-between'
                 >
                   {additionalContactsSelected &&
-                    additionalContactsSelected.length > 0
+                  additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
                     : 'Add Additional Contacts'}
                 </Button>
@@ -3007,7 +3063,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             Opportunity Details
           </h3>
         </div>
-        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-25px]'>
+        <div className='grid translate-y-[-25px] grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -3021,7 +3077,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>
+                  <Label className='mb-2 translate-y-2 text-sm'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -3040,7 +3096,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Pipeline</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3071,7 +3127,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>
+            <Label className='mb-2 translate-y-2 text-sm'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3124,7 +3180,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Status</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3160,17 +3216,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Opportunity Value</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Opportunity Value
+                  </Label>
                   <Input {...field} type='number' step='0.01' />
                 </div>
               )}
             />
           </div>
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>
-              Owner<span className='text-red-500'>*</span>
-            </Label>
+          <div className='flex flex-col justify-end'>
             <Controller
               control={control}
               name='ownerId'
@@ -3180,38 +3235,18 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value !== null && value !== undefined && value !== 0,
               }}
               render={({ field, fieldState }) => (
-                <>
-                  <Select
-                    onValueChange={(val) => field.onChange(Number(val))}
-                    value={String(field.value ?? '')}
-                  >
-                    <SelectTrigger
-                      className={`w-full border-1 ${fieldState.error ? 'border-red-500' : ''}`}
-                    >
-                      <SelectValue placeholder='Select Owner' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {employees.length > 0 ? (
-                        employees.map((emp) => (
-                          <SelectItem key={emp.id} value={String(emp.id)}>
-                            {emp.first_name} {emp.last_name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value='no-data' disabled>
-                          No Data Found
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.type === 'required'
-                        ? 'Owner is required'
-                        : 'Please select a valid owner'}
-                    </p>
-                  )}
-                </>
+                <TeamMemberSearch
+                  label={
+                    <Label className='mb-1'>
+                      Owner<span className='text-red-500'>*</span>
+                    </Label>
+                  }
+                  value={field.value?.toString() || ''}
+                  onValueChange={(value) => {
+                    field.onChange(value)
+                  }}
+                  errorMessage={fieldState?.error?.message}
+                />
               )}
             />
           </div>
@@ -3241,7 +3276,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='businessName'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Business Name</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Business Name
+                  </Label>
                   <Input {...field} />
                 </div>
               )}
@@ -3349,76 +3386,78 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div> */}
-          {industryType === 'homeBuilder' && (<><div>
-            <Label className='mb-2 text-sm'>Follow Up</Label>
-            <Controller
-              control={control}
-              name='followUpId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Follow Up' />
-                  </SelectTrigger>
-                  <SelectContent className='max-h-[250px]'>
-                    {followUps.length > 0 ? (
-                      followUps.map((fu) => (
-                        <SelectItem key={fu.id} value={String(fu.id)}>
-                          {fu.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        No Data Found
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-            <div>
-              <Label className='mb-2 text-sm'>Expected Closing Date</Label>
-              <DatePickerInput control={control} name='expectedClosingDate' />
-            </div>
-            <div>
-              <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
-              <DatePickerInput control={control} name='estimatedMoveInDate' />
-            </div>
-            <div>
-              <Label className='mb-2 text-sm'>Industry</Label>
-              <Controller
-                control={control}
-                name='industry'
-                render={({ field }) => (
-                  <Select
-                    onValueChange={(val) => field.onChange(val)}
-                    value={field.value ?? ''}
-                  >
-                    <SelectTrigger className='w-full border-1'>
-                      <SelectValue placeholder='Select Industry' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {industries.length > 0 ? (
-                        industries.map((ind: any) => (
-                          <SelectItem key={ind.id} value={ind.name}>
-                            {ind.name}
+          {industryType === 'homeBuilder' && (
+            <>
+              <div>
+                <Label className='mb-2 text-sm'>Follow Up</Label>
+                <Controller
+                  control={control}
+                  name='followUpId'
+                  render={({ field }) => (
+                    <Select
+                      onValueChange={(val) => field.onChange(Number(val))}
+                      value={String(field.value ?? '')}
+                    >
+                      <SelectTrigger className='w-full border-1'>
+                        <SelectValue placeholder='Select Follow Up' />
+                      </SelectTrigger>
+                      <SelectContent className='max-h-[250px]'>
+                        {followUps.length > 0 ? (
+                          followUps.map((fu) => (
+                            <SelectItem key={fu.id} value={String(fu.id)}>
+                              {fu.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value='no-data' disabled>
+                            No Data Found
                           </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value='no-data' disabled>
-                          No Data Found
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-            {/* <div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              <div>
+                <Label className='mb-2 text-sm'>Expected Closing Date</Label>
+                <DatePickerInput control={control} name='expectedClosingDate' />
+              </div>
+              <div>
+                <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
+                <DatePickerInput control={control} name='estimatedMoveInDate' />
+              </div>
+              <div>
+                <Label className='mb-2 text-sm'>Industry</Label>
+                <Controller
+                  control={control}
+                  name='industry'
+                  render={({ field }) => (
+                    <Select
+                      onValueChange={(val) => field.onChange(val)}
+                      value={field.value ?? ''}
+                    >
+                      <SelectTrigger className='w-full border-1'>
+                        <SelectValue placeholder='Select Industry' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {industries.length > 0 ? (
+                          industries.map((ind: any) => (
+                            <SelectItem key={ind.id} value={ind.name}>
+                              {ind.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value='no-data' disabled>
+                            No Data Found
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Priority</Label>
             <Controller
               control={control}
@@ -3441,7 +3480,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div> */}
 
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Interested</Label>
             <Controller
               control={control}
@@ -3471,22 +3510,23 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div> */}
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Intended Day of Closing</Label>
             <DatePickerInput control={control} name='intendedClosingDay' />
           </div> */}
 
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Notes Modified Date</Label>
             <DatePickerInput control={control} name='notesModifiedDate' />
           </div> */}
-          </>)}
-
-
+            </>
+          )}
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 text-sm translate-y-4'>Add Attachment</Label>
+          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+            Add Attachment
+          </Label>
           <Controller
             control={control}
             name='attachment'
@@ -3561,7 +3601,7 @@ const NoResultFound = () => {
   )
 }
 
-const EditOpportunities = ({ }) => {
+const EditOpportunities = ({}) => {
   const { id, contact_id }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
   })
@@ -3573,7 +3613,7 @@ const EditOpportunities = ({ }) => {
   const [showCreationModel, setShowCreationModel] = useState(false)
   const [notesData, setNotesData] = useState<any[]>([])
   // const [taskData, setTaskData] = useState<any[]>([])
-  const [taskData, setTaskData] = useState<{ [monthYear: string]: any[] }>({});
+  const [taskData, setTaskData] = useState<{ [monthYear: string]: any[] }>({})
   const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false)
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
@@ -3627,17 +3667,17 @@ const EditOpportunities = ({ }) => {
       const response = await getNoteLogs(contact_id)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
-    } catch (error) { }
+    } catch (error) {}
   }
 
   const fetchAllTasks = async () => {
     try {
-      if (!contact_id) return;
-      const res = await getTasksLogs(contact_id);
+      if (!contact_id) return
+      const res = await getTasksLogs(contact_id)
       const formattedData = transformTasks(res)
-      setTaskData(formattedData);
+      setTaskData(formattedData)
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
   }
   const fetchContactById = async () => {
@@ -3689,7 +3729,7 @@ const EditOpportunities = ({ }) => {
       const response = await getMailLogs(contact_id)
       const data = groupEmailsByMonth(response)
       setEmailLogsData(data)
-    } catch (error) { }
+    } catch (error) {}
   }
 
   const fetchMessagesLogs = async (type?: any) => {
@@ -3698,7 +3738,7 @@ const EditOpportunities = ({ }) => {
       const response = await getMessagesLogs(contact_id, type)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
-    } catch (error) { }
+    } catch (error) {}
   }
 
   const verifyCanSendCustomMessage = async (contactId: number) => {
@@ -3819,77 +3859,6 @@ const EditOpportunities = ({ }) => {
             value='manage appointment'
             className='flex w-full flex-col gap-4'
           >
-            {/* <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <Label className="text-sm mb-2">Calendar</Label>
-                                <Select>
-                                    <SelectTrigger className="w-full border-[#64748B] border-1">
-                                        <SelectValue placeholder="Select a calendar" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Select Calendar</SelectLabel>
-                                            <SelectItem value="Madelyn Torff">
-                                                <Avatar className="mr-2">
-                                                    <AvatarImage src="https://github.com/shadcn.png" />
-                                                    <AvatarFallback>M</AvatarFallback>
-                                                </Avatar>
-                                                Madelyn Torff
-                                            </SelectItem>
-                                            <SelectItem value="Shadcn">
-                                                <Avatar className="mr-2">
-                                                    <AvatarImage src={""} />
-                                                    <AvatarFallback>S</AvatarFallback>
-                                                </Avatar>
-                                                Surendra
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Meeting Platform</Label>
-                                <Select>
-                                    <SelectTrigger className="w-full border-[#64748B]  border-1">
-                                        <SelectValue placeholder="Select a platform" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Select Meeting Platform</SelectLabel>
-                                            <SelectItem value="google meet">
-                                                <img src={gMeetIcon} alt="" srcSet="" />
-                                                Google Meet
-                                            </SelectItem>
-                                            <SelectItem value="zoom">
-                                                <img src={zoomIcon} alt="" srcSet="" />
-                                                Zoom
-                                            </SelectItem>
-                                            <SelectItem value="in person">
-                                                <img src={inPersonIcon} alt="" srcSet="" />
-                                                In Person
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Meeting Location</Label>
-                                <Input placeholder="Meeting Location" className="border-[#64748B]  border-1" />
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Title</Label>
-                                <Input placeholder="Enter Title" className="border-[#64748B]  border-1" />
-                            </div>
-                            <div className="flex flex-col justify-start items-start gap-1 mt-4">
-                                <p className="text-muted-foreground text-sm">Created By: <span className="text-[#455DE4]">{opportunityData?.contact?.first_name + ' ' + opportunityData?.contact?.last_name || 'N/A'}</span></p>
-                                <p className="text-muted-foreground text-sm">Created On: <span className="text-black">{opportunityData?.created_at_formatted_date || 'N/A'}</span></p>
-                            </div>
-                            <div className="flex items-center justify-end gap-5 mt-4">
-                                <Button className="w-[155px] h-[48px]" variant={"outline"} disabled={loading} onClick={() => setLoading(true)}>Cancel</Button>
-                                <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white" disabled={loading} onClick={() => setLoading(true)}>Update</Button>
-                            </div>
-                        </div> */}
-
             <AddAppointment contactId={contact_id} opportunityId={id} />
           </TabsContent>
           <TabsContent
@@ -3948,13 +3917,22 @@ const EditOpportunities = ({ }) => {
                   {Object.keys(taskData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No tasks available */}
-                      {!showCreationModel && <EmptyCardState
-                        imageSrc={EmptyNoTask}
-                        title="You’re all caught up. No tasks waiting for action."
-                        description="Stay on top add your next task to keep the flow going."
-                        primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                      />}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoTask}
+                          title='You’re all caught up. No tasks waiting for action.'
+                          description='Stay on top add your next task to keep the flow going.'
+                          primaryButton={{
+                            label: 'Add Task',
+                            onClick: () =>
+                              setShowCreationModel(!showCreationModel),
+                          }}
+                          secondaryButton={{
+                            label: 'Refresh',
+                            onClick: () => {},
+                          }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(taskData).map(([monthYear, tasks]) => {
@@ -3976,7 +3954,10 @@ const EditOpportunities = ({ }) => {
                               avatar={opportunityData?.contact?.profile || ''}
                               title={task.title}
                               user={task.user}
-                              date={{ startDate: task.startDate, dueDate: task.dueDate }}
+                              date={{
+                                startDate: task.startDate,
+                                dueDate: task.dueDate,
+                              }}
                               status={task.status}
                               onDelete={() => {
                                 setDeleteTaskId(task.id)
@@ -4058,13 +4039,23 @@ const EditOpportunities = ({ }) => {
                   {Object.keys(notesData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No notes available */}
-                      {!showCreationModel && <EmptyCardState
-                        imageSrc={EmptyNoNote}
-                        title="No notes yet"
-                        description="Add a note to capture your thoughts or updates."
-                        primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
-                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                      />}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoNote}
+                          title='No notes yet'
+                          description='Add a note to capture your thoughts or updates.'
+                          primaryButton={{
+                            label: 'Add Note',
+                            onClick: () => {
+                              setShowCreationModel(!showCreationModel)
+                            },
+                          }}
+                          secondaryButton={{
+                            label: 'Refresh',
+                            onClick: () => {},
+                          }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(notesData).map(([month, notes]) => {
@@ -4181,7 +4172,7 @@ const EditOpportunities = ({ }) => {
                             // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
                             makeCall(
                               '+' +
-                              contactDataById.office_no?.replace(/\D/g, ''),
+                                contactDataById.office_no?.replace(/\D/g, ''),
                               identifier,
                               refreshData,
                               contactDataById.id,
@@ -4216,12 +4207,17 @@ const EditOpportunities = ({ }) => {
                   {Object.keys(callLogsData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
                       {/* No call history found */}
-                      {!showCreationModel && <EmptyCardState
-                        imageSrc={EmptyNoCall}
-                        title="No calls found."
-                        description="Log or schedule a call to track your interactions."
-                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                      />}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoCall}
+                          title='No calls found.'
+                          description='Log or schedule a call to track your interactions.'
+                          secondaryButton={{
+                            label: 'Refresh',
+                            onClick: () => {},
+                          }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(callLogsData).map(([month, logs]: any) => {
@@ -4289,10 +4285,11 @@ const EditOpportunities = ({ }) => {
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${showTextChat
-                    ? 'bg-[var(--crm-btn-color)] text-white'
-                    : 'bg-[#D3D6FB] text-gray-700'
-                    }`}
+                  className={`flex items-center gap-2 ${
+                    showTextChat
+                      ? 'bg-[var(--crm-btn-color)] text-white'
+                      : 'bg-[#D3D6FB] text-gray-700'
+                  }`}
                   onClick={handleSelectText}
                 >
                   <MessageSquareMore className='h-4 w-4' />
@@ -4300,10 +4297,11 @@ const EditOpportunities = ({ }) => {
 
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${showWhatsAppChat
-                    ? 'bg-[var(--crm-btn-color)] text-white'
-                    : 'bg-[#D3D6FB] text-gray-700'
-                    }`}
+                  className={`flex items-center gap-2 ${
+                    showWhatsAppChat
+                      ? 'bg-[var(--crm-btn-color)] text-white'
+                      : 'bg-[#D3D6FB] text-gray-700'
+                  }`}
                   onClick={handleSelectWhatsApp}
                 >
                   <svg
