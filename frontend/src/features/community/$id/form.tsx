@@ -758,16 +758,16 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 </SelectTrigger>
                 <SelectContent>
                   <div className='p-2'>
-                    <Input
-                      placeholder='Search Agents...'
+                  <input
+                    placeholder='Search Agents...'
                       value={searchAgent}
                       onChange={(e) => {
                         setAgentSearch(e.target.value)
-                         setSearchAgentChanged(true)
-                      }
-                      }
-                      className='mb-2 w-full'
-                    />
+                        setSearchAgentChanged(true)
+                      }}
+                    className='w-full rounded border p-1 text-sm'
+                  />
+                    
                   </div>
                   {agents.length > 1 ? (
                     agents.map((option) => (
