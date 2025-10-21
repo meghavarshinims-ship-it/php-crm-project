@@ -247,6 +247,7 @@ const SidebarMenuCollapsedDropdown = ({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  href.split('/')[2] === item.url?.split('/')[2] ? mainNav = true : mainNav = false
   return (
     href === item.url || // /endpint?search=param
     href.split('?')[0] === item.url || // endpoint
