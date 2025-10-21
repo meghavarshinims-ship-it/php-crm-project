@@ -9,9 +9,10 @@ import ExportEmployeeDialog from "./dialog/ExportDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
-import { searchEmployees } from "@/api/Employee";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
+import { useEmployee } from "@/hooks/useEmployees";
+import { useDebounce } from "../media-storage/hooks/useDebounce";
 
 type EmployeeApiResponse = {
     id: number;
@@ -107,17 +108,28 @@ const EmployeeListView = () => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({});
     const [employeeData, setEmployeeData] = useState<Employee[]>([]);
     const { searchedValue, statusFilter } = useEmployeeStore();
-    const [loading, setLoading] = useState(true); // Initial loading
-    const [searchLoading, setSearchLoading] = useState(false); // Search-only loading
+    // const [loading, setLoading] = useState(true); // Initial loading
+    // const [searchLoading, setSearchLoading] = useState(false); // Search-only loading
     const [selectedEmployees, setSelectedEmployees] = useState<Employee[]>([]);
     const [exportDialogOpen, setExportDialogOpen] = useState(false);
-    const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const debouncedSearch = useDebounce(searchedValue, 500);
+    const { data, loading } = useEmployee({
+        searchedValue: debouncedSearch,
+        statusFilter,
+    });
+
 
     useEffect(() => {
         // Update selected list when selectedRows or employeeData change
         const selected = employeeData.filter(emp => selectedRows[emp.id]);
         setSelectedEmployees(selected);
     }, [selectedRows, employeeData]);
+
+    useEffect(() => {
+        if (data) {
+            setEmployeeData(data.map(mapEmployeeStatus));
+        }
+    }, [data]);
 
     const toggleRow = (e: React.MouseEvent, row: Employee) => {
         e.stopPropagation();
@@ -129,46 +141,46 @@ const EmployeeListView = () => {
         });
     };
 
-    useEffect(() => {
-        const fetchEmployees = async () => {
-            // Only show full skeleton on initial load
-            if (isInitialLoad) {
-                setLoading(true);
-            } else {
-                // Show search loading for subsequent searches
-                setSearchLoading(true);
-            }
+    // useEffect(() => {
+    //     const fetchEmployees = async () => {
+    //         // Only show full skeleton on initial load
+    //         if (isInitialLoad) {
+    //             setLoading(true);
+    //         } else {
+    //             // Show search loading for subsequent searches
+    //             setSearchLoading(true);
+    //         }
 
-            try {
-                // Map status text to is_active param: Active -> 1, Inactive -> 0, All -> undefined
-                let isActiveParam: number | undefined;
-                if (statusFilter === "Active") isActiveParam = 1;
-                else if (statusFilter === "Inactive") isActiveParam = 0;
-                else isActiveParam = undefined;
+    //         try {
+    //             // Map status text to is_active param: Active -> 1, Inactive -> 0, All -> undefined
+    //             let isActiveParam: number | undefined;
+    //             if (statusFilter === "Active") isActiveParam = 1;
+    //             else if (statusFilter === "Inactive") isActiveParam = 0;
+    //             else isActiveParam = undefined;
 
-                // Call API with q and/or is_active as params
-                const allEmployeesRaw: EmployeeApiResponse[] = await searchEmployees({
-                    q: searchedValue.trim() || undefined,
-                    is_active: isActiveParam,
-                });
+    //             // Call API with q and/or is_active as params
+    //             const allEmployeesRaw: EmployeeApiResponse[] = await searchEmployees({
+    //                 q: searchedValue.trim() || undefined,
+    //                 is_active: isActiveParam,
+    //             });
 
-                const mappedEmployees = allEmployeesRaw.map(mapEmployeeStatus);
-                setEmployeeData(mappedEmployees);
-            } catch (error) {
-                console.error("Failed to fetch employees", error);
-                setEmployeeData([]);
-            } finally {
-                if (isInitialLoad) {
-                    setLoading(false);
-                    setIsInitialLoad(false);
-                } else {
-                    setSearchLoading(false);
-                }
-            }
-        };
+    //             const mappedEmployees = allEmployeesRaw.map(mapEmployeeStatus);
+    //             setEmployeeData(mappedEmployees);
+    //         } catch (error) {
+    //             console.error("Failed to fetch employees", error);
+    //             setEmployeeData([]);
+    //         } finally {
+    //             if (isInitialLoad) {
+    //                 setLoading(false);
+    //                 setIsInitialLoad(false);
+    //             } else {
+    //                 setSearchLoading(false);
+    //             }
+    //         }
+    //     };
 
-        fetchEmployees();
-    }, [searchedValue, statusFilter, isInitialLoad]);
+    //     fetchEmployees();
+    // }, [searchedValue, statusFilter, isInitialLoad]);
 
     const onStatusChangeSuccess = (employeeId: number, newStatus: "Active" | "Inactive") => {
         setEmployeeData(prev =>
@@ -178,20 +190,7 @@ const EmployeeListView = () => {
         );
     };
 
-    // useEffect(() => {
-    //     const allEmployees = useEmployeeStore.getState().employees;
-
-    //     const filtered = allEmployees.filter(emp =>
-    //         (statusFilter === "All" || emp.status === statusFilter) &&
-    //         (searchedValue === "" ||
-    //             emp.first_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
-    //             emp.last_name.toLowerCase().includes(searchedValue.toLowerCase()) ||
-    //             emp.employeeId.toLowerCase().includes(searchedValue.toLowerCase()))
-    //     );
-    //     setEmployeeData(filtered);
-    // }, [searchedValue, statusFilter]);
-    // const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, })
-    const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1] 
+    const firstRecord = data.length > 0 && data[data.length - 1]
     const employeeColumns = getEmployeeColumns({ selectedRows, toggleRow, onStatusChangeSuccess, firstRecord }) as ColumnDef<Employee, any>[];
 
 
@@ -226,7 +225,7 @@ const EmployeeListView = () => {
                                 title="No data found"
                             />
                         </Card>
-                    ) : searchLoading ? (
+                    ) : loading ? (
                         // Show only table content skeleton during search
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">
@@ -244,7 +243,7 @@ const EmployeeListView = () => {
                 </CardContent>
             </Card>
 
-            {employeeData.length > 0 && !searchLoading && (
+            {employeeData.length > 0 && !loading && (
                 <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="employees" />
             )}
 

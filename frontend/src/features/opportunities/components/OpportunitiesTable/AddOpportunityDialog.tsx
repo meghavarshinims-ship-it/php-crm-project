@@ -70,12 +70,6 @@ type Tag = {
   name: string
 }
 
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-}
-
 type IndustryType = {
   id: number
   name: string
@@ -99,8 +93,6 @@ export function CustomPhoneInput({
   error,
   readOnly = false,
 }: CustomPhoneInputProps) {
-  // const [dropdownOpen, setDropdownOpen] = useState(false);
-
   return (
     <div className='space-y-2'>
       <Label>{label}</Label>
@@ -121,12 +113,10 @@ export function CustomPhoneInput({
               onCountryCodeChange(data.dialCode || '')
             }
           }}
-          // inputClass="w-full text-sm px-3 py-2 border-none outline-none"
           inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
           buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
           dropdownClass='overflow-auto top-8'
           containerClass='flex-1'
-          // dropdownClass="z-50"
           buttonStyle={{ border: 'none', background: 'transparent' }}
           disabled={readOnly}
         />
@@ -197,8 +187,8 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
   const [sources, setSources] = useState<any[]>([])
+  const [employees, setEmployees] = useState<any[]>([])
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
@@ -213,6 +203,7 @@ export function AddOpportunityDialog({
     (state) => state.selectedPipeline
   )
   const industryType = usePermissionStore((state) => state.industryType)
+  const permission = usePermissionStore((state) => state.permissions)
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -410,18 +401,6 @@ export function AddOpportunityDialog({
     }
   }
 
-  // useEffect(() => {
-  //     Promise.all([
-  //         safeFetch(getPipelines, setPipelines),
-  //         safeFetch(getStatuses, setStatuses),
-  //         safeFetch(getTags, setTags),
-  //         safeFetch(getIndustryTypes, setIndustryTypes),
-  //         safeFetch(getEmployees, setEmployees),
-  //         safeFetch(getContact, setContact),
-  //     ]);
-
-  // }, []);
-
   useEffect(() => {
     const loadData = async () => {
       await Promise.allSettled([
@@ -439,15 +418,12 @@ export function AddOpportunityDialog({
 
   useEffect(() => {
     if (statuses.length > 0) {
-      // Find "Open" status
       const openStatus = statuses.find((s) => s.status.toLowerCase() === 'open')
       setSelectedStatus(
         openStatus ? openStatus.id.toString() : statuses[0].id.toString()
       )
     }
   }, [statuses])
-
-  // const memoArr = useMemo(() => [1, 2, 3], []);
 
   useEffect(() => {
     if (stageId) {
@@ -466,7 +442,7 @@ export function AddOpportunityDialog({
       }
     })()
   }, [stageId, pipeline, open])
-  const permission = usePermissionStore((state) => state.permissions)
+
   return (
     <Dialog
       open={open}
@@ -657,40 +633,6 @@ export function AddOpportunityDialog({
                     </p>
                   )}
                 </div>
-                {/* <div className="space-y-2">
-                                    <Label>Primary Phone No</Label>
-                                    <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
-                                        <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
-                                            <img
-                                                src="/images/clientdetail/flagIcon.svg"
-                                                alt="US Flag"
-                                                className="w-5 h-5 object-contain"
-                                            />
-                                            <ChevronDown className="w-3 h-3 text-gray-500" />
-                                        </div>
-
-                                        <input
-                                            type="tel"
-                                            inputMode="numeric"
-                                            placeholder="Enter Primary Phone No"
-                                            className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-                                            value={formData.phone_no}
-                                            // onChange={(e) => handleChange("phone", e.target.value)}
-                                            // onChange={(e) => {
-                                            //     let digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10)
-                                            //     digitsOnly = handleInputTrim(digitsOnly)
-                                            //     handleChange("phone_no", digitsOnly)
-                                            // }}
-                                            onChange={(e) => handlePhoneChange(e.target.value)}
-                                        />
-                                    </div>
-                                    {errors.phone_no && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.phone_no}
-                                        </p>
-                                    )}
-                                </div> */}
                 <CustomPhoneInput
                   label='Primary Phone No'
                   placeholder='Enter Primary Phone No'
@@ -777,35 +719,6 @@ export function AddOpportunityDialog({
                     </p>
                   )}
                 </div>
-                {/* <div className="space-y-2">
-                                    <Label>contact <span className="text-red-500">*</span></Label>
-                                    <Select onValueChange={(val) => handleChange("contact_id", val)}>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select contact" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectGroup>
-                                                {contact.length > 0 ? (
-                                                    contact.map((contact) => (
-                                                        <SelectItem key={contact.id} value={contact.id.toString()}>
-                                                            {contact.first_name} {contact.last_name}
-                                                        </SelectItem>
-                                                    ))
-                                                ) : (
-                                                    <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                        No data found
-                                                    </div>
-                                                )}
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                    {errors.contact_id && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
-                                            <AlertCircle className="w-4 h-4" />
-                                            {errors.contact_id}
-                                        </p>
-                                    )}
-                                </div> */}
 
                 <div className='space-y-2'>
                   <>
@@ -851,35 +764,6 @@ export function AddOpportunityDialog({
                     )}
                   </>
                 </div>
-
-                {/* <div className='space-y-2'>
-                  <Label>Status</Label>
-                  <Select
-                    onValueChange={(val) =>
-                      handleChange('opportunity_status_id', val)
-                    }
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Status' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statuses.length > 0 ? (
-                        statuses.map((status) => (
-                          <SelectItem
-                            key={status.id}
-                            value={status.id.toString()}
-                          >
-                            {status.status}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div> */}
 
                 <div className='space-y-2'>
                   <Label>Status</Label>
@@ -948,30 +832,6 @@ export function AddOpportunityDialog({
                   />
                 </div>
 
-                {/* <div className="space-y-2">
-                                    <Label>Followers</Label>
-                                    <Select
-                                        onValueChange={(val) => handleChange("follower_id", val)}
-                                    >
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Select Followers" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {employees.length > 0 ? (
-                                                employees.map((emp) => (
-                                                    <SelectItem key={emp.id} value={emp.id.toString()}>
-                                                        {emp.username}
-                                                    </SelectItem>
-                                                ))
-                                            ) : (
-                                                <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                    No data found
-                                                </div>
-                                            )
-                                            }
-                                        </SelectContent>
-                                    </Select>
-                                </div> */}
                 <div className='space-y-2'>
                   <Label>Followers</Label>
                   <Popover>
