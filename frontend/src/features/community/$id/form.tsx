@@ -187,22 +187,23 @@ const schema = z.object({
     
     video_url: z.string().optional(),
 
-  startPrice: z
-    .string()
-    .trim()
-    .min(1, 'Price is required')
-    .refine((val) => /^[0-9]+$/.test(val), {
-      message: 'Price must contain a valid number',
-    })
-    .refine((val) => {
-      const num = Number(val);
-      return !isNaN(num) && num > 0;
-    }, {
-      message: 'Price must be greater than zero',
-    })
-    .refine((val) => val.length <= 20, {
-      message: 'Price cannot exceed 20 digits',
-    }),
+startPrice: z
+  .string()
+  .trim()
+  .min(1, 'Price is required')
+  .regex(
+    /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
+    'Price must be a positive number with up to 2 decimal places'
+  )
+  .refine((val) => {
+    const num = Number(val);
+    return !isNaN(num) && num > 0;
+  }, {
+    message: 'Price must be greater than zero',
+  })
+  .refine((val) => val.length <= 20, {
+    message: 'Price cannot exceed 20 digits',
+  }),
 
   status_c: z.number().optional(),
   address: z.string().optional(),
@@ -474,9 +475,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
   useEffect(() => {
-    if (isPopulating || !searchAgentChanged) return
+    if (!searchAgentChanged) return
     fetchAgents(searchAgent)
-  }, [searchAgent, isPopulating])
+  }, [searchAgent])
 
   useEffect(() => {
     if (states.length && initialStateId) {
@@ -749,7 +750,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 value={watch('sales_agent_id')}
                 onValueChange={(val) => {
                   setValue('sales_agent_id', val === '0' ? '' : val)
-                  setSearchAgentChanged(true)
+                 
                 }}
               >
                 <SelectTrigger className='font-funnel mb-0 w-full'>
@@ -760,7 +761,11 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     <Input
                       placeholder='Search Agents...'
                       value={searchAgent}
-                      onChange={(e) => setAgentSearch(e.target.value)}
+                      onChange={(e) => {
+                        setAgentSearch(e.target.value)
+                         setSearchAgentChanged(true)
+                      }
+                      }
                       className='mb-2 w-full'
                     />
                   </div>
