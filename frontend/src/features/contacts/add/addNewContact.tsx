@@ -61,10 +61,10 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   const { control } = useFormContext()
 
   return (
-    <div className='relative mb-4 w-full'>
+    <div className='relative mb-4 w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-1 block font-medium'>{label}</label>
-        {required && <span className='text-red-500'> *</span>}
+        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
+        {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
         control={control}

@@ -8,6 +8,7 @@ use App\Services\EmployeeService;
 use App\Services\MasterEmployeeSyncService;
 use Illuminate\Http\Request;
 use App\Models\Tenant\Calendar;
+use App\Models\Tenant\Employee;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
 use Illuminate\Support\Facades\Log;
@@ -107,6 +108,33 @@ class EmployeeController extends Controller
                 'employee_id' => $employee->id,
                 'error' => $e->getMessage()
             ]);
+        }
+    }
+
+    public function getEmployeeDefaultCalendar($employeeId)
+    {
+        try {
+            // Fetch the employee
+            $employee = Employee::findOrFail($employeeId);
+
+            // Get the default calendar for this employee
+            $calendar = Calendar::where('team_member_id', $employee->id)
+                ->where('is_employee_default_calendar', true)
+                ->first();
+
+            if (!$calendar) {
+                return apiResponse(404, "Default calendar not found for this employee");
+            }
+
+            return apiResponse(200, "Employee default calendar fetched successfully", $calendar);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to fetch employee default calendar', [
+                'employee_id' => $employeeId,
+                'error' => $e->getMessage()
+            ]);
+
+            return apiResponse(500, "Something went wrong while fetching default calendar");
         }
     }
 

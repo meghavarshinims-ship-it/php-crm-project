@@ -57,7 +57,11 @@ export const getUserLocation = async () => {
 };
 
 export const uploadEmployees = async (payload: any) => {
-  const { data } = await axios.post(`/upload-employees`, payload);
+  const { data } = await axios.post(`/import-employees`, payload);
   return data;
 };
 
+export const getEmployeesDefaultCalendar = async (id: any) => {
+  const { data } = await axios.get(`/employees/${id}/default-calendar`);
+  return data.data;
+};

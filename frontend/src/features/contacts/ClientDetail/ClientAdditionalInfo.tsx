@@ -987,7 +987,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             imageSrc={EmptyNoText}
                             title="No messages yet."
                             description="Start a new chat to stay connected."
-                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                         />
 
                     ) :
@@ -1493,7 +1493,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                         title="Inbox is clear"
                         description="No new mail right now—check back later."
                         primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                        secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                     />}
                 </div>
             </div>
@@ -2472,8 +2472,18 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         ) : (
                             <>
                                 <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
-                                    <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || !twilioStatus}>
-                                        <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]">
+                                    
+                                    {/* <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || !twilioStatus}> */}
+                                    
+                                    <PopoverTrigger asChild>
+                                        <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
+                                            onClick={() => {
+                                                if (!twilioStatus) {
+                                                window.location.href = `/${identifier}/integrations`; // redirect
+                                                return;
+                                                }
+                                                setOpenNumberListPopover(true);
+                                            }}>
                                             {rightButton.type === "image" ? (
                                                 <img
                                                     src={rightButton.icon as string}
@@ -2483,7 +2493,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             ) : (
                                                 rightButton.icon
                                             )}
-                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : !twilioStatus ? 'Connect Twilio' : rightButton.text}
+                                            {contactDataById.dnd_call || contactDataById.dnd_all ? 'DND' : !twilioStatus ? 'Connect Twillio' : rightButton.text}
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0" side="bottom" align="end">
@@ -2542,7 +2552,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     imageSrc={EmptyNoCall}
                                     title="No calls found."
                                     description="Log or schedule a call to track your interactions."
-                                    secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                 />}
                             </div>
                         ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
@@ -2629,7 +2639,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     title="No notes yet"
                                     description="Add a note to capture your thoughts or updates."
                                     primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
-                                    secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                 />}
                             </div>
                         ) : (
@@ -2704,7 +2714,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             title="You’re all caught up. No tasks waiting for action."
                                             description="Stay on top add your next task to keep the flow going."
                                             primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) :
@@ -2788,7 +2798,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             title="No files found"
                                             description="Upload a file to get started"
                                             primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) : (

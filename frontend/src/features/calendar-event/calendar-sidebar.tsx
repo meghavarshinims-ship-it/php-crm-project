@@ -9,11 +9,15 @@ import { useListAppointments } from './hooks/useListAppointments'
 
 interface CalendarSidebarProps {
   selectedUsers: string[]
+  selectedCalendar: string[]
+  onCalendarChange: (calendars: string[]) => void
   onUsersChange: (users: string[]) => void
 }
 
 export function CalendarSidebar({
   selectedUsers,
+  selectedCalendar,
+  onCalendarChange,
   onUsersChange,
 }: CalendarSidebarProps) {
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
@@ -34,6 +38,13 @@ export function CalendarSidebar({
       ? selectedUsers.filter((u) => u !== user)
       : [...selectedUsers, user]
     onUsersChange(newSelection)
+  }
+
+  const handleCalendarToggle = (calendar: string) => {
+    const newSelection = selectedCalendar.includes(calendar)
+      ? selectedCalendar.filter((c) => c !== calendar)
+      : [...selectedCalendar, calendar]
+    onCalendarChange(newSelection)
   }
 
   return (
@@ -100,6 +111,16 @@ export function CalendarSidebar({
             {Object.values(appointments || {})
               ?.flat()
               ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
+              ?.length === 0 &&
+              !isLoadingAppointments && (
+                <div className='text-muted-foreground py-12 text-center'>
+                  No calendar appointments found.
+                </div>
+              )}
+
+            {Object.values(appointments || {})
+              ?.flat()
+              ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
               .map((appointment: any) => (
                 <div
                   key={appointment.id}
@@ -107,9 +128,13 @@ export function CalendarSidebar({
                 >
                   <Checkbox
                     id={appointment.id?.toString()}
-                    checked={selectedUsers.includes(appointment.id?.toString())}
+                    checked={selectedCalendar.includes(
+                      appointment.meta?.calendar?.id?.toString()
+                    )}
                     onCheckedChange={() =>
-                      handleUserToggle(appointment.id?.toString())
+                      handleCalendarToggle(
+                        appointment.meta?.calendar?.id?.toString()
+                      )
                     }
                   />
                   <label

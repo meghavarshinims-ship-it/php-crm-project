@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Notification;
 use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
@@ -778,123 +779,166 @@ function createCalendarAppointmentFromTask(Task $task)
 {
     try {
         $employee = Employee::find($task->assigned_to);
-        if (!$employee) return;
+        if (!$employee) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Assigned employee not found for Task ID {$task->id}"
+            ];
+        }
 
         $calendar = Calendar::where('team_member_id', $employee->id)
             ->where('is_employee_default_calendar', true)
             ->first();
-        if (!$calendar) return;
+
+        if (!$calendar) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Default calendar not found for Employee ID {$employee->id}"
+            ];
+        }
 
         $timezone = $employee->timezone->name ?? Company::first()->timezone->name ?? 'Asia/Kolkata';
 
         // Start and End times in user's timezone
-        $startTimeUser = Carbon::parse($task->start_date, $timezone);
-        $endTimeUser = Carbon::parse($task->due_date, $timezone);
-        if ($task->due_time) {
-            $endTimeUser->setTimeFromTimeString($task->due_time);
+        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+        } else {
+            $startTimeUser = Carbon::parse($task->start_date, $timezone);
+            $endTimeUser   = Carbon::parse($task->due_date, $timezone);
+            if ($task->due_time) {
+                $endTimeUser->setTimeFromTimeString($task->due_time);
+            }
         }
 
-        // Calendar timezone
         $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
-        $startTimeCal = $startTimeUser->copy()->setTimezone($calendarTimezone);
-        $endTimeCal = $endTimeUser->copy()->setTimezone($calendarTimezone);
+        $startTimeUTC = $startTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
+        $endTimeUTC   = $endTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
 
-        // Convert to UTC for DB storage
-        $startTimeUTC = $startTimeCal->copy()->setTimezone('UTC');
-        $endTimeUTC = $endTimeCal->copy()->setTimezone('UTC');
-
-        // --- Handle Contact ---
+        // Contact handling
         $contactId = $task->contact_id ?? null;
-
-        $profileResponse = (new BusinessProfileController())->getBusinessProfile(new \Illuminate\Http\Request());
-        $company = $profileResponse->getData(true)['data']['company'] ?? null;
-
         $contactEmail = $task->contact->email ?? null;
+        $company = (new BusinessProfileController())->getBusinessProfile(new \Illuminate\Http\Request())
+                    ->getData(true)['data']['company'] ?? null;
 
         if ($contactEmail && is_null($contactId)) {
             $contactId = Contact::where('email', $contactEmail)->value('id');
-
             if (!$contactId) {
                 $contact = Contact::create([
-                    'first_name'    => $task->contact->first_name ?? null,
-                    'last_name'     => $task->contact->last_name ?? null,
-                    'email'         => $contactEmail,
-                    'phone'         => $task->contact->phone ?? null,
-                    'status'        => 'PROTECT',
-                    'office_no'     => $company->id ?? null,
+                    'first_name' => $task->contact->first_name ?? null,
+                    'last_name'  => $task->contact->last_name ?? null,
+                    'email'      => $contactEmail,
+                    'phone'      => $task->contact->phone ?? null,
+                    'status'     => 'PROTECT',
+                    'office_no'  => $company->id ?? null,
                 ]);
-
                 $contactId = $contact->id;
             }
         }
 
-        // Get final contact details
         $first_name = $task->contact->first_name ?? null;
-        $last_name = $task->contact->last_name ?? null;
-        $email = $contactEmail ?? null;
-        $phone_no = $task->contact->phone ?? null;
+        $last_name  = $task->contact->last_name ?? null;
+        $email      = $contactEmail ?? null;
+        $phone_no   = $task->contact->phone ?? null;
 
         if (!is_null($contactId)) {
             $contact = Contact::find($contactId);
             if ($contact) {
                 $first_name = $first_name ?? $contact->first_name;
-                $last_name = $last_name ?? $contact->last_name;
-                $email = $email ?? $contact->email;
-                $phone_no = $phone_no ?? $contact->phone;
+                $last_name  = $last_name ?? $contact->last_name;
+                $email      = $email ?? $contact->email;
+                $phone_no   = $phone_no ?? $contact->phone;
             }
         }
 
-        // --- Conflict check ---
+        // Conflict check
         $exists = CalendarAppointment::where('calendar_id', $calendar->id)
             ->where('record_status', 1)
             ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
                 $q->where('start_time', '<', $endTimeUTC)
                   ->where('end_time', '>', $startTimeUTC);
-            })
-            ->exists();
+            })->exists();
 
         if ($exists) {
-            Log::info("Slot already booked for Task ID {$task->id}");
-            return;
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Slot already booked for Task ID {$task->id}"
+            ];
         }
 
-        // --- Save appointment ---
+        // Create Calendar Appointment
         $appointment = CalendarAppointment::create([
-            'calendar_id'       => $calendar->id,
-            'first_name'        => $first_name,
-            'last_name'         => $last_name,
-            'email'             => $email,
-            'phone'             => $phone_no,
-            'appointment_title' => $task->title,
-            'team_member'       => $employee->id,
-            'contact_id'        => $contactId,
-            'status'            => 'confirmed',
-            'start_time'        => $startTimeUTC,
-            'end_time'          => $endTimeUTC,
-            'additional_info'   => $task->description,
-            'meeting_location'  => 'In Person',
-            'meeting_url'       => '',
-            'appointment_source'=> 'Task Created',
-            'opportunity_id'    => $task->opportunity_id,
-            'reminder_enabled'  => true,
+            'calendar_id'        => $calendar->id,
+            'first_name'         => $first_name,
+            'last_name'          => $last_name,
+            'email'              => $email,
+            'phone'              => $phone_no,
+            'appointment_title'  => $task->title,
+            'team_member'        => $employee->id,
+            'contact_id'         => $contactId,
+            'status'             => 'confirmed',
+            'start_time'         => $startTimeUTC,
+            'end_time'           => $endTimeUTC,
+            'additional_info'    => $task->description,
+            'meeting_location'   => 'In Person',
+            'meeting_url'        => '',
+            'appointment_source' => 'Task Created',
+            'opportunity_id'     => $task->opportunity_id,
+            'reminder_enabled'   => true,
             'reminder_before_minutes' => 30,
-            'user_timezone'     => $timezone,
-            'reminder_type'     => 'email',
-            'person_address'    => $task->contact->address ?? 'Default Address',
+            'user_timezone'      => $timezone,
+            'reminder_type'      => 'email',
+            'person_address'     => $task->contact->address ?? 'Default Address',
         ]);
 
-        // --- Send emails ---
+        // Create Notification
+        try {
+            Notification::create([
+                'title'               => 'New Calendar Appointment Created from task '.$task->title,
+                'description'         => "A calendar appointment has been created from task '{$task->title}'.",
+                'related_model'       => 'CalendarAppointment',
+                'related_model_id'    => $appointment->id,
+                'type'                => 'in_app',
+                'created_by_user_id'  => $task->created_by ?? null,
+                'assigned_to_user_id' => $employee->id,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        } catch (\Exception $notifException) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Failed to create notification: ".$notifException->getMessage()
+            ];
+        }
+
+        // Send emails
         try {
             Mail::to($email)->send(new CalendarAppointmentForContactMail($company, $employee, $appointment, $contact, $timezone));
             Mail::to($employee->work_email)->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
         } catch (\Exception $mailException) {
-            Log::error("Appointment booked but failed to send email: {$mailException->getMessage()}");
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Appointment created but failed to send email: ".$mailException->getMessage()
+            ];
         }
 
-        return new CalendarAppointmentResource($appointment);
+        return [
+            'success' => true,
+            'data'    => new CalendarAppointmentResource($appointment),
+            'message' => "Calendar appointment created successfully"
+        ];
 
     } catch (\Exception $e) {
-        Log::error("Failed to create appointment from Task ID {$task->id}: {$e->getMessage()}");
-        return null;
+        return [
+            'success' => false,
+            'data'    => null,
+            'message' => "Failed to create appointment from Task ID {$task->id}: ".$e->getMessage()
+        ];
     }
 }

@@ -54,12 +54,39 @@ class TasksController extends Controller
      */
     public function store(TaskRequest $request)
     {
-        $task = Task::createFromRequest($request);
+        try {
+            $task = Task::createFromRequest($request);
+            $taskResource = new TaskResource($task);
 
-        $task = new TaskResource($task);
+            if ($request->assigned_to) {
+                $appointmentResult = createCalendarAppointmentFromTask($task);
 
-        return apiResponse(200, "Task saved successfully", $task);
+                if (!$appointmentResult['success']) {
+                    // Return conflict/error if appointment failed
+                    return apiResponse(
+                        409,
+                        "Task created but appointment failed: ".$appointmentResult['message'],
+                        $taskResource
+                    );
+                }
+
+                return apiResponse(
+                    200,
+                    "Task and appointment created successfully",
+                    [
+                        'task' => $taskResource,
+                        'appointment' => $appointmentResult['data']
+                    ]
+                );
+            }
+
+            return apiResponse(200, "Task created successfully", ['task' => $taskResource]);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to create task: ".$e->getMessage());
+        }
     }
+
 
     /**
      * Display the specified resource.
