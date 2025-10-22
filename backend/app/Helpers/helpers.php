@@ -923,16 +923,16 @@ function createCalendarAppointmentFromTask(Task $task)
         }
 
         // Send emails
-        try {
-            Mail::to($email)->send(new CalendarAppointmentForContactMail($company, $employee, $appointment, $contact, $timezone));
-            Mail::to($employee->work_email)->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
-        } catch (\Exception $mailException) {
-            return [
-                'success' => false,
-                'data'    => null,
-                'message' => "Appointment created but failed to send email: ".$mailException->getMessage()
-            ];
-        }
+        // try {
+        //     Mail::to($email)->send(new CalendarAppointmentForContactMail($company, $employee, $appointment, $contact, $timezone));
+        //     Mail::to($employee->work_email)->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
+        // } catch (\Exception $mailException) {
+        //     return [
+        //         'success' => false,
+        //         'data'    => null,
+        //         'message' => "Appointment created but failed to send email: ".$mailException->getMessage()
+        //     ];
+        // }
 
         return [
             'success' => true,

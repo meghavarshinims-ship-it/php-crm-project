@@ -938,7 +938,7 @@ export function AddOpportunityDialog({
                   />
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2 translate-y-[6px]'>
                   <Label>Tags</Label>
                   <Popover>
                     <PopoverTrigger asChild>

@@ -3261,10 +3261,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='businessName'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input {...field} />
+                  <Input className='translate-y-[-6.5px]' {...field} />
                 </div>
               )}
             />
@@ -3933,7 +3933,7 @@ const EditOpportunities = ({ }) => {
                           <h4 className='mb-2 text-sm font-medium text-gray-500'>
                             {monthYear}
                           </h4>
-                          {tasks.map((task: any, idx: number) => (
+                          {filteredTasks.map((task: any, idx: number) => (
                             <TaskCard
                               key={idx}
                               avatar={opportunityData?.contact?.profile || ''}

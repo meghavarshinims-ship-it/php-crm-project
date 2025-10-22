@@ -98,7 +98,7 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-semibold flex items-center justify-between mt-[-3px]">
+          <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
               {["tag", "tags"].includes(name) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}
@@ -109,7 +109,7 @@ export const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
                     }`}
                 >
                   <span
