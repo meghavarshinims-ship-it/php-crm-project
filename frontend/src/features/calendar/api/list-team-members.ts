@@ -4,7 +4,8 @@ import { TeamMemberResponse } from '../types'
 type Params = {
   page: number
   limit: number
-  q: string
+  q?: string
+  name?: string
 }
 
 export const listTeamMembers = async (params: Params) => {

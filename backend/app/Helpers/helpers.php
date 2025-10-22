@@ -778,7 +778,7 @@ function generateICS(array $data)
 function createCalendarAppointmentFromTask(Task $task)
 {
     try {
-        $employee = Employee::find($task->assigned_to);
+        $employee = Employee::find($task->agent_id);
         if (!$employee) {
             return [
                 'success' => false,
@@ -786,34 +786,40 @@ function createCalendarAppointmentFromTask(Task $task)
                 'message' => "Assigned employee not found for Task ID {$task->id}"
             ];
         }
-
+        
         $calendar = Calendar::where('team_member_id', $employee->id)
             ->where('is_employee_default_calendar', true)
             ->first();
 
         if (!$calendar) {
-            return [
-                'success' => false,
-                'data'    => null,
-                'message' => "Default calendar not found for Employee ID {$employee->id}"
-            ];
+            $calendar = Calendar::where('team_member_id', $employee->id)
+            ->where('record_status', 1)
+            ->first();
+            if (!$calendar) {
+                return [
+                    'success' => false,
+                    'data'    => null,
+                    'message' => "Default calendar not found for Employee ID {$employee->id}"
+                ];
+            }
         }
 
         $timezone = $employee->timezone->name ?? Company::first()->timezone->name ?? 'Asia/Kolkata';
 
         // Start and End times in user's timezone
         if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
-            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
-            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+            // $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $startTimeUser = $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
         } else {
-            $startTimeUser = Carbon::parse($task->start_date, $timezone);
-            $endTimeUser   = Carbon::parse($task->due_date, $timezone);
-            if ($task->due_time) {
-                $endTimeUser->setTimeFromTimeString($task->due_time);
-            }
+            // $startTimeUser = Carbon::parse($task->start_date, $timezone);
+            $startTimeUser = $endTimeUser   = Carbon::parse($task->due_date, $timezone);
+            // if ($task->due_time) {
+            //     $endTimeUser->setTimeFromTimeString($task->due_time);
+            // }
         }
 
-        $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
+        // $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
+        $calendarTimezone =  config('app.timezone');
         $startTimeUTC = $startTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
         $endTimeUTC   = $endTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
 
