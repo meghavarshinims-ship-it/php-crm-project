@@ -23,7 +23,7 @@ export default function softwareIntegrationPage() {
                     </div>
                 </PageHeader>
                 <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                    {/* {["super_admin", "administrator"].includes(role.slug) && (
+                    {["super_admin", "administrator"].includes(role.slug) && (
                         <>
                             <TwilioConnect />
                             <SendGridConnect />
@@ -34,29 +34,9 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    {["general_user"].includes(role.slug) && <LinqhiveCard />}
-                     */}
-
-
-                    {/* Admin & Super Admin Section */}
-                    {["super_admin", "administrator"].includes(role.slug) && (
-                        <>
-                        <TwilioConnect />
-                        <SendGridConnect />
-                        <SoftwareIntegration />
-                        <OpenAIConnect />
-                        <GeminiConnect />
-                        <LinqhiveCard /> {/* Added here for admins */}
-                        </>
-                    )}
-
-                    {/* Common Integrations */}
-                    <EmailIntegration />
-                    <OutlookIntegration />
-
-                    {/* General User Section */}
-                    {role.slug === "general_user" && <LinqhiveCard />}
-
+                    <LinqhiveCard /> 
+                    {/* {["general_user"].includes(role.slug) && <LinqhiveCard />} */}
+                    
                 </Main>
                 
                 {/* {["general_user"].includes(role.slug) &&
