@@ -194,7 +194,14 @@ export const ListView = ({ tabsValue }: any) => {
             <ListViewSkeleton />
         )
     }
-
+    const pipFilters = {
+        search: searchedValue,
+        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
+    };
+    const oppFilters = {
+        search: searchedValue,
+        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
+    };
     return (
         <div className='relative'>
             {tabsValue === "opportunities" ?
@@ -209,33 +216,57 @@ export const ListView = ({ tabsValue }: any) => {
                         {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                         {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                     </Card>
+                    // Use the same filters as pipeline
+
                     <DataTableNewPagination
                         table={oppTable}
                         page={page}
                         setPage={(p) => {
                             setPage(p);
-                            // ✅ prefetch only if next page exists
                             const lastPage = metaData?.meta?.last_page ?? 1;
                             if (p < lastPage) {
                                 queryClient.prefetchQuery({
-                                    queryKey: ["opportunities", "page", p + 1],
-                                    queryFn: () => getOpportunityByPage(p + 1),
+                                    queryKey: ["opportunities", "page", p + 1, oppFilters], // ✅ Add oppFilters
+                                    queryFn: () => getOpportunityByPage(p + 1, oppFilters), // ✅ Pass filters
                                 });
                             }
                         }}
-                        fetchMeta={async () => {
-                            const res = await getOpportunityMetaData();
+                        fetchMeta={async (currentFilters) => {
+                            // ✅ Build params from currentFilters
+                            let params: any = {};
+
+                            if (currentFilters?.selectedPipeline) {
+                                params.pipline_id = currentFilters.selectedPipeline;
+                            }
+
+                            if (currentFilters?.search?.opportunity_name) {
+                                params.opportunity_name = currentFilters.search.opportunity_name;
+                            }
+
+                            const res = await getOpportunityMetaData(params);
                             if (res?.meta) {
                                 setMetaData({ meta: res.meta, links: res.links });
                             }
                             return res as MetaShape;
                         }}
-                        fetchPage={async (p: number) => {
-                            const res = await getOpportunityByPage(p);
+                        fetchPage={async (p: number, currentFilters) => {
+                            // ✅ Build params from currentFilters
+                            let params: any = { page: p };
+
+                            if (currentFilters?.selectedPipeline) {
+                                params.pipline_id = currentFilters.selectedPipeline;
+                            }
+
+                            if (currentFilters?.search?.opportunity_name) {
+                                params.opportunity_name = currentFilters.search.opportunity_name;
+                            }
+
+                            const res = await getOpportunityByPage(p, params);
                             setOpportunities(res);
                             return res;
                         }}
                         moduleKey="opportunities"
+                        filters={oppFilters} // ✅ Pass filters prop
                     />
                 </>
                 ) :
@@ -262,28 +293,54 @@ export const ListView = ({ tabsValue }: any) => {
                             page={page}
                             setPage={(p) => {
                                 setPage(p);
-                                // ✅ prefetch only if next page exists
                                 const lastPage = metaData?.meta?.last_page ?? 1;
                                 if (p < lastPage) {
                                     queryClient.prefetchQuery({
-                                        queryKey: ["pipeline", "page", p + 1],
-                                        queryFn: () => getPipelineByPage(p + 1),
+                                        queryKey: ["pipeline", "page", p + 1, pipFilters], // ✅ Add filters
+                                        queryFn: () => getPipelineByPage(p + 1, pipFilters), // ✅ Pass filters
                                     });
                                 }
                             }}
-                            fetchMeta={async () => {
-                                const res = await getPipelineMetaData(); // your API call
+                            fetchMeta={async (currentFilters) => {
+                                // ✅ Build params from currentFilters
+                                let params: any = {};
+
+                                if (currentFilters?.selectedPipeline) {
+                                    params.pipline_id = currentFilters.selectedPipeline;
+                                }
+
+                                if (currentFilters?.search?.name) {
+                                    params.name = currentFilters.search.name;
+                                } else if (currentFilters?.search?.opportunity_name) {
+                                    params.opportunity_name = currentFilters.search.opportunity_name;
+                                }
+
+                                const res = await getPipelineMetaData(params);
                                 if (res?.meta) {
                                     setMetaData({ meta: res.meta, links: res.links });
                                 }
                                 return res as MetaShape;
                             }}
-                            fetchPage={async (p: number) => {
-                                const res = await getPipelineByPage(p); // your API call
+                            fetchPage={async (p: number, currentFilters) => {
+                                // ✅ Build params from currentFilters
+                                let params: any = { page: p };
+
+                                if (currentFilters?.selectedPipeline) {
+                                    params.pipline_id = currentFilters.selectedPipeline;
+                                }
+
+                                if (currentFilters?.search?.name) {
+                                    params.name = currentFilters.search.name;
+                                } else if (currentFilters?.search?.opportunity_name) {
+                                    params.opportunity_name = currentFilters.search.opportunity_name;
+                                }
+
+                                const res = await getPipelineByPage(p, params);
                                 setPipelineData(res);
                                 return res;
                             }}
                             moduleKey="pipeline"
+                            filters={pipFilters} // ✅ Pass filters prop
                         />
                     </>
                 )}

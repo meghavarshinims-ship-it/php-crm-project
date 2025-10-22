@@ -44,7 +44,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
 
     const handleInsert = () => {
         if (imageUrl.trim()) {
-            console.log(imageUrl)
+            // console.log(imageUrl)
             // exec("insertImage", imageUrl.trim())
             exec("insertText", `📎 ${imageUrl.trim()}`);
             setImageUrl("")

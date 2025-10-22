@@ -47,17 +47,37 @@ export const syncTemplateFromFacebook = async (body: any): Promise<any> => {
   return data;
 };
 
-export const getWhatsappPhoneNumbersByPage = async (page: number): Promise<any> => {
-  const { data } = await axios.get<{ data: any[] }>(
-    `/whatsapp-phone-numbers?page=${page}`
-  );
-  return data.data;
-}
+export const getWhatsappPhoneNumbersByPage = async (
+  page: number,
+  params?: { q?: string }
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
 
-export const getWhatsappPhoneNumbersMetaData = async () => {
-    const { data } = await axios.get<{ meta: any; links: any }>(`/whatsapp-phone-numbers`);
-    return {
-        meta: data.meta,
-        links: data.links,
-    };
+  if (params?.q) {
+    queryParams.append('search', params.q);
+  }
+
+  const { data } = await axios.get(`/whatsapp-phone-numbers?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getWhatsappPhoneNumbersMetaData = async (
+  params?: { q?: string }
+) => {
+  const queryParams = new URLSearchParams();
+
+  if (params?.q) {
+    queryParams.append('q', params.q);
+  }
+
+  const url = params?.q
+    ? `/whatsapp-phone-numbers?${queryParams.toString()}`
+    : '/whatsapp-phone-numbers';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
 };
