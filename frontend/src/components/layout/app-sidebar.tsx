@@ -1,8 +1,10 @@
 //import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
-import fallbackLogo from '@/assets/Logo_ACRM.svg'
+import fallbackLogo from '/images/logo-img.png'
 import { getBusinessLogo } from '@/api/businessProfile'
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sidebar,
   SidebarContent,
@@ -33,6 +35,66 @@ export const useGetLogo = () => {
     refetchOnMount: false, // ✅ skip re-fetch if cache exists
   })
 }
+
+export default function BusinessLogo({
+  businessLogo,
+  state,
+}: {
+  businessLogo?: string;
+  state: "collapsed" | "expanded";
+}) {
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const sizeClass =
+    state === "collapsed"
+      ? "max-h-[40px] max-w-[40px]"
+      : "max-h-[60px] max-w-[180px]";
+
+  // 🔄 Reset state when new image URL is received
+  useEffect(() => {
+    if (businessLogo) {
+      setIsImageLoaded(false);
+      setHasError(false);
+    }
+  }, [businessLogo]);
+
+  const showSkeleton = !isImageLoaded && !hasError;
+
+  return (
+    <div className="relative flex justify-center items-center">
+      {/* 🟡 Show Skeleton while image is loading */}
+      {showSkeleton && (
+        <Skeleton
+          className={`${state === "collapsed" ? "h-[40px] w-[40px]" : "h-[60px] w-[180px]"} rounded-md`}
+        />
+      )}
+
+      {/* 🖼️ Show actual logo once loaded */}
+      {!hasError && businessLogo && (
+        <img
+          src={businessLogo}
+          alt="Business Logo"
+          className={`object-contain mx-auto transition-opacity duration-300 ${sizeClass} ${isImageLoaded ? "opacity-100" : "opacity-0 absolute"
+            }`}
+          onLoad={() => setIsImageLoaded(true)}
+          onError={() => setHasError(true)}
+        />
+      )}
+
+      {/* ❌ Show fallback only if failed */}
+      {hasError && (
+        <img
+          src="/images/logo-img.png"
+          alt="Fallback Logo"
+          className={`object-contain mx-auto ${sizeClass}`}
+        />
+      )}
+    </div>
+  );
+}
+
+
 
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier } = useParams({ strict: false })
@@ -88,16 +150,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any}>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
               <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
-                <img
-                  src={
-                    state === "collapsed"
-                      ? businessLogo ?? "/images/logo-img-small.svg"
-                      : businessLogo ?? "/images/logo-img.svg"
-                  }
-                  alt="Business Logo"
-                  className={`h-auto w-auto object-contain mx-auto ${state === "collapsed" ? "max-h-[40px] max-w-[40px]" : "max-h-[60px] max-w-[180px]"
-                    }`}
-                />
+                <BusinessLogo businessLogo={businessLogo} state={state} />
               </div>
             </div>
           </Link>
