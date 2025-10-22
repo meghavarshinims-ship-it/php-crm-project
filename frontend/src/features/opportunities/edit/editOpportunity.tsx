@@ -414,11 +414,10 @@ function TaskCard({
           onClick={() => setExpanded(!expanded)}
         >
           <p
-            className={`transition-all duration-300 ${
-              expanded
-                ? 'line-clamp-none'
-                : 'overflow-hidden text-ellipsis whitespace-nowrap'
-            }`}
+            className={`transition-all duration-300 ${expanded
+              ? 'line-clamp-none'
+              : 'overflow-hidden text-ellipsis whitespace-nowrap'
+              }`}
             title={!expanded ? description : ''}
           >
             <span className='font-semibold text-black'>Description: </span>
@@ -699,7 +698,7 @@ function transformCalls(
         number: item.contact?.phone_no || '',
         type:
           item.contact?.phone_no &&
-          contactDataById?.phone_no === item.contact?.phone_no
+            contactDataById?.phone_no === item.contact?.phone_no
             ? 'Personal No'
             : 'Work No',
         date: formattedDate,
@@ -826,18 +825,18 @@ const formateMessageLog = (messages: any[]) => {
       const btnText = message.template_data.components.find(
         (item: any) => item.type === 'BUTTONS'
       )
-      ;(formattedMessage.isTemplate = true),
-        (formattedMessage.templateData = message.template_data),
-        (formattedMessage.templateData.button_text = btnText?.buttons[0].text),
-        (formattedMessage.text =
-          (message.status === 0 &&
-            message.template_data?.preview_text + '\n\n' + message.message) ||
-          message.template_data?.preview_text ||
-          message.template_data.body ||
-          'Template message'),
-        (formattedMessage.headerImage = message.template_data?.header?.image
-          ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}`
-          : message.template_data?.media_urls)
+        ; (formattedMessage.isTemplate = true),
+          (formattedMessage.templateData = message.template_data),
+          (formattedMessage.templateData.button_text = btnText?.buttons[0].text),
+          (formattedMessage.text =
+            (message.status === 0 &&
+              message.template_data?.preview_text + '\n\n' + message.message) ||
+            message.template_data?.preview_text ||
+            message.template_data.body ||
+            'Template message'),
+          (formattedMessage.headerImage = message.template_data?.header?.image
+            ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}`
+            : message.template_data?.media_urls)
     }
     if (message.attachments.length > 0) {
       formattedMessage.attachments = message.attachments
@@ -905,21 +904,18 @@ function MessagesList({
                 )}
 
                 <div
-                  className={`flex ${
-                    isMe ? 'justify-end' : 'justify-start'
-                  } items-start`}
+                  className={`flex ${isMe ? 'justify-end' : 'justify-start'
+                    } items-start`}
                 >
                   {!isMe && (
-                    <img
-                      src={msg.avatar}
-                      className='mr-2 h-8 w-8 flex-shrink-0 rounded-full'
-                      alt={msg.name}
-                    />
+                    <Avatar className='w-8 h-8 rounded-full mr-2 flex-shrink-0'>
+                      <AvatarImage src={msg.avatar} alt={msg.name} />
+                      <AvatarFallback className={`font-bold text-xs`}>{msg.name[0]}</AvatarFallback>
+                    </Avatar>
                   )}
                   <div
-                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${
-                      isMe ? 'text-right' : 'text-left'
-                    }`}
+                    className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'
+                      }`}
                   >
                     {!isMe && (
                       <div className='mb-1 ml-1 text-xs break-words text-gray-500'>
@@ -928,17 +924,16 @@ function MessagesList({
                     )}
 
                     <div
-                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${
-                        isMe
-                          ? isWhatsApp
-                            ? msg.status === 'failed'
-                              ? 'border border-red-300 bg-red-100 text-red-300'
-                              : 'bg-[#25D366] text-white'
-                            : msg.status === 'failed'
-                              ? 'border border-red-300 bg-red-100 text-red-300'
-                              : 'bg-[#007AFF] text-white'
-                          : 'bg-[#F1F1F1] text-gray-900'
-                      } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
+                      className={`inline-block rounded-2xl px-4 py-2 text-sm break-words ${isMe
+                        ? isWhatsApp
+                          ? msg.status === 'failed'
+                            ? 'border border-red-300 bg-red-100 text-red-300'
+                            : 'bg-[#25D366] text-white'
+                          : msg.status === 'failed'
+                            ? 'border border-red-300 bg-red-100 text-red-300'
+                            : 'bg-[#007AFF] text-white'
+                        : 'bg-[#F1F1F1] text-gray-900'
+                        } ${msg.isTemplate ? 'border-l-2 border-l-[var(--crm-btn-color)]' : ''}`}
                     >
                       {/* Template Message with Header Image */}
                       {msg.isTemplate && msg.headerImage && (
@@ -1066,13 +1061,12 @@ function MessagesList({
                       )}
 
                       <div
-                        className={`mt-1 flex items-center gap-1 text-[10px] ${
-                          isMe
-                            ? msg.status === 'failed'
-                              ? 'justify-end text-red-600'
-                              : 'justify-end text-white opacity-70'
-                            : 'justify-start text-gray-400'
-                        }`}
+                        className={`mt-1 flex items-center gap-1 text-[10px] ${isMe
+                          ? msg.status === 'failed'
+                            ? 'justify-end text-red-600'
+                            : 'justify-end text-white opacity-70'
+                          : 'justify-start text-gray-400'
+                          }`}
                       >
                         <span>{msg.time}</span>
                         {isMe && MessageStatusIcon && (
@@ -1514,28 +1508,22 @@ function ChatSection({
     <>
       <div className='flex h-full flex-col justify-between'>
         <div className='sticky top-0 flex flex-col items-start justify-between gap-2 border-b bg-white p-3 sm:flex-row sm:items-center'>
-          <div className='flex items-center gap-2'>
-            <div className='flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-white'>
-              U
-            </div>
-            <span className='text-sm font-medium'>
-              {contactData?.phone_no.replace(/\D/g, '')}
-            </span>
+          <div className="flex items-center gap-2">
+            <Avatar className="w-8 h-8">
+              <AvatarImage src={contactData?.profile} />
+              <AvatarFallback>{contactData?.first_name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <span className="text-sm font-medium">{contactData?.first_name}</span>
           </div>
 
           <div className='flex flex-wrap items-center gap-6 text-sm text-gray-500 lg:justify-end'>
             {/* From */}
             <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
               <PopoverTrigger asChild>
-                <button className='flex w-30 items-center justify-between gap-2 hover:text-gray-700'>
+                <button className='flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between'>
                   <div className='flex items-center gap-1'>
                     <span>From: </span>
-                    <span className='font-medium text-gray-800'>
-                      {isWhatsApp
-                        ? '14155238886'
-                        : twilioConfig['TWILIO_FROM'] &&
-                          twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
-                    </span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1551,7 +1539,7 @@ function ChatSection({
                     }}
                     className='hover:text-muted-foreground cursor-pointer border-b p-2 text-sm'
                   >
-                    {num}
+                    {num?.replace(/\D/g, "")}
                   </span>
                 ))}
               </PopoverContent>
@@ -1563,9 +1551,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className='font-medium text-gray-800'>
-                      {contactData?.phone_no?.replace?.(/\D/g, '')}
-                    </span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1586,7 +1572,7 @@ function ChatSection({
           </div>
         </div>
 
-        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3'>
+        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 min-h-[calc(55vh-100px)]'>
           {messages.length === 0 ? (
             // <img src={EmptyMsgState} alt='' className='mx-auto' />
             <EmptyCardState
@@ -1617,15 +1603,15 @@ function ChatSection({
       ) : (
         <>
           {!isWhatsApp ||
-          (canSendCustomMessage &&
-            isWhatsApp &&
-            contactData.dnd_whatsapp !== 1) ? (
+            (canSendCustomMessage &&
+              isWhatsApp &&
+              contactData.dnd_whatsapp !== 1) ? (
             contactData.dnd_sms === 1 ? (
               <div className='text-center text-sm text-gray-500'>
                 You are on Do Not Disturb mode. You can't send messages.
               </div>
             ) : twilioStatus ? (
-              <div className='fixed bottom-0 flex w-3/4 flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+              <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
                 <Popover
                   open={showEmojiPicker}
                   onOpenChange={setShowEmojiPicker}
@@ -1663,7 +1649,7 @@ function ChatSection({
                     e.key === 'Enter' &&
                     handleSend(contactData?.phone_no.replace(/\D/g, ''))
                   }
-                  className='w-auto flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
+                  className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
                   placeholder='Start typing...'
                 />
 
@@ -1765,7 +1751,7 @@ function ChatSection({
             <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
               <div
                 className='flex w-full items-center justify-between'
-                onClick={() => setOpenStartWithTemplateModal(true)}
+                onClick={() => setOpenStartWithTemplate(true)}
               >
                 <p className='text-xs font-semibold'>
                   Please make sure to use the template before starting a chat.
@@ -2099,7 +2085,7 @@ function EmailCard({
                     downloadFile={downloadFile}
                     open={openReply}
                     setOpen={setOpenReply}
-                    // optional, or create separate refs for replies
+                  // optional, or create separate refs for replies
                   />
                   {!openReply && (
                     <Button
@@ -2506,11 +2492,10 @@ const DocumentModel = ({ field }: { field: any }) => {
           }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
-          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${
-            isDragging
-              ? 'border-indigo-500 bg-blue-100'
-              : 'border-[var(--crm-btn-color)] bg-white'
-          }`}
+          className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${isDragging
+            ? 'border-indigo-500 bg-blue-100'
+            : 'border-[var(--crm-btn-color)] bg-white'
+            }`}
         >
           <div className='mb-2 rounded-lg bg-white p-2'>
             <img src={uploadIcon} alt='upload' className='h-16 w-16' />
@@ -3017,7 +3002,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   className='w-full justify-between'
                 >
                   {additionalContactsSelected &&
-                  additionalContactsSelected.length > 0
+                    additionalContactsSelected.length > 0
                     ? `${additionalContactsSelected.length} selected`
                     : 'Add Additional Contacts'}
                 </Button>
@@ -3276,10 +3261,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='businessName'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input {...field} />
+                  <Input className='translate-y-[-6.5px]' {...field} />
                 </div>
               )}
             />
@@ -3601,7 +3586,7 @@ const NoResultFound = () => {
   )
 }
 
-const EditOpportunities = ({}) => {
+const EditOpportunities = ({ }) => {
   const { id, contact_id }: any = useSearch({
     from: '/$identifier/_authenticated/opportunities/edit/opportunity',
   })
@@ -3667,7 +3652,7 @@ const EditOpportunities = ({}) => {
       const response = await getNoteLogs(contact_id)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const fetchAllTasks = async () => {
@@ -3729,7 +3714,7 @@ const EditOpportunities = ({}) => {
       const response = await getMailLogs(contact_id)
       const data = groupEmailsByMonth(response)
       setEmailLogsData(data)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const fetchMessagesLogs = async (type?: any) => {
@@ -3738,7 +3723,7 @@ const EditOpportunities = ({}) => {
       const response = await getMessagesLogs(contact_id, type)
       const data = formateMessageLog(response)
       setMessageLogsData(data)
-    } catch (error) {}
+    } catch (error) { }
   }
 
   const verifyCanSendCustomMessage = async (contactId: number) => {
@@ -3948,7 +3933,7 @@ const EditOpportunities = ({}) => {
                           <h4 className='mb-2 text-sm font-medium text-gray-500'>
                             {monthYear}
                           </h4>
-                          {tasks.map((task: any, idx: number) => (
+                          {filteredTasks.map((task: any, idx: number) => (
                             <TaskCard
                               key={idx}
                               avatar={opportunityData?.contact?.profile || ''}
@@ -4181,7 +4166,7 @@ const EditOpportunities = ({}) => {
                             // handleMakeCall(opportunityData?.contact?.office_no?.replace(/\D/g, ""), refreshData)
                             makeCall(
                               '+' +
-                                contactDataById.office_no?.replace(/\D/g, ''),
+                              contactDataById.office_no?.replace(/\D/g, ''),
                               identifier,
                               refreshData,
                               contactDataById.id,
@@ -4294,11 +4279,10 @@ const EditOpportunities = ({}) => {
               <div className='flex items-center gap-2'>
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${
-                    showTextChat
-                      ? 'bg-[var(--crm-btn-color)] text-white'
-                      : 'bg-[#D3D6FB] text-gray-700'
-                  }`}
+                  className={`flex items-center gap-2 ${showTextChat
+                    ? 'bg-[var(--crm-btn-color)] text-white'
+                    : 'bg-[#D3D6FB] text-gray-700'
+                    }`}
                   onClick={handleSelectText}
                 >
                   <MessageSquareMore className='h-4 w-4' />
@@ -4306,11 +4290,10 @@ const EditOpportunities = ({}) => {
 
                 <Button
                   size='sm'
-                  className={`flex items-center gap-2 ${
-                    showWhatsAppChat
-                      ? 'bg-[var(--crm-btn-color)] text-white'
-                      : 'bg-[#D3D6FB] text-gray-700'
-                  }`}
+                  className={`flex items-center gap-2 ${showWhatsAppChat
+                    ? 'bg-[var(--crm-btn-color)] text-white'
+                    : 'bg-[#D3D6FB] text-gray-700'
+                    }`}
                   onClick={handleSelectWhatsApp}
                 >
                   <svg

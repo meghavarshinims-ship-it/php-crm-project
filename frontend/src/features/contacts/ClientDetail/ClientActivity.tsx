@@ -6,11 +6,11 @@ import addIcon from '@/assets/addAppointmentIcon.svg'
 import calendar from '@/assets/appointmentCalendar.svg'
 import locationIcon from '@/assets/appointmentLocation.svg'
 import selectCalendar from '@/assets/appointmentSelectCalendar.svg'
-import propertyHistoryIcon from '@/assets/propertyHistoryIcon.svg'
+// import propertyHistoryIcon from '@/assets/propertyHistoryIcon.svg'
 import timerIcon from '@/assets/timer.svg'
 import { getAppointments, getRecentActivities } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
-import { usePermissionStore } from '@/stores/permissionStore'
+// import { usePermissionStore } from '@/stores/permissionStore'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardTitle } from '@/components/ui/card'
@@ -62,38 +62,38 @@ export function identifyMeetingPlatform(url: string): any {
   }
 }
 
-const propertyData = [
-  {
-    price: '$350,000',
-    title: 'Sunset Villa',
-    image:
-      'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D',
-  },
-  {
-    price: '$420,000',
-    title: 'Maplewood Cottage',
-    image:
-      'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aG91c2V8ZW58MHx8MHx8fDA%3D',
-  },
-  {
-    price: '$275,000',
-    title: 'Oakridge Apartment',
-    image:
-      'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGhvdXNlfGVufDB8fDB8fHww',
-  },
-  {
-    price: '$600,000',
-    title: 'Hilltop Mansion',
-    image:
-      'https://plus.unsplash.com/premium_photo-1661915661139-5b6a4e4a6fcc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aG91c2V8ZW58MHx8MHx8fDA%3D',
-  },
-  {
-    price: '$310,000',
-    title: 'Gardenview Townhouse',
-    image:
-      'https://plus.unsplash.com/premium_photo-1661883964999-c1bcb57a7357?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fGhvdXNlfGVufDB8fDB8fHww',
-  },
-]
+// const propertyData = [
+  // {
+  //   price: '$350,000',
+  //   title: 'Sunset Villa',
+  //   image:
+  //     'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8aG91c2V8ZW58MHx8MHx8fDA%3D',
+  // },
+  // {
+  //   price: '$420,000',
+  //   title: 'Maplewood Cottage',
+  //   image:
+  //     'https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8aG91c2V8ZW58MHx8MHx8fDA%3D',
+  // },
+  // {
+  //   price: '$275,000',
+  //   title: 'Oakridge Apartment',
+  //   image:
+  //     'https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fGhvdXNlfGVufDB8fDB8fHww',
+  // },
+  // {
+  //   price: '$600,000',
+  //   title: 'Hilltop Mansion',
+  //   image:
+  //     'https://plus.unsplash.com/premium_photo-1661915661139-5b6a4e4a6fcc?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8NXx8aG91c2V8ZW58MHx8MHx8fDA%3D',
+  // },
+  // {
+  //   price: '$310,000',
+  //   title: 'Gardenview Townhouse',
+  //   image:
+  //     'https://plus.unsplash.com/premium_photo-1661883964999-c1bcb57a7357?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTN8fGhvdXNlfGVufDB8fDB8fHww',
+  // },
+// ]
 
 const groupByDate = (activities: any) => {
   return activities.reduce((acc: any, activity: any) => {
@@ -443,42 +443,42 @@ function RecentActivities({ contactId }: any) {
   )
 }
 
-function PropertyHistory() {
-  return (
-    <Card className='min-h-96 rounded-lg border p-4'>
-      <CardContent className='p-0'>
-        <div className='mb-4 flex items-center gap-2'>
-          <img src={propertyHistoryIcon} alt='' className='h-6 w-6' />
-          <h2 className='text-sm font-medium'>Property History</h2>
-        </div>
+// function PropertyHistory() {
+//   return (
+//     <Card className='min-h-96 rounded-lg border p-4'>
+//       <CardContent className='p-0'>
+//         <div className='mb-4 flex items-center gap-2'>
+//           <img src={propertyHistoryIcon} alt='' className='h-6 w-6' />
+//           <h2 className='text-sm font-medium'>Property History</h2>
+//         </div>
 
-        <div
-          className='max-h-72 space-y-4 overflow-y-auto'
-          style={{
-            scrollbarWidth: 'none',
-            msOverflowStyle: 'none',
-          }}
-        >
-          {propertyData.map((item, idx) => (
-            <div key={idx} className='flex items-center gap-4'>
-              <img
-                src={item.image}
-                alt={item.title}
-                className='h-16 w-24 rounded-md object-cover'
-              />
-              <div className='flex flex-col'>
-                <span className='text-sm font-semibold'>{item.price}</span>
-                <span className='text-muted-foreground text-sm'>
-                  {item.title}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
+//         <div
+//           className='max-h-72 space-y-4 overflow-y-auto'
+//           style={{
+//             scrollbarWidth: 'none',
+//             msOverflowStyle: 'none',
+//           }}
+//         >
+//           {propertyData.map((item, idx) => (
+//             <div key={idx} className='flex items-center gap-4'>
+//               <img
+//                 src={item.image}
+//                 alt={item.title}
+//                 className='h-16 w-24 rounded-md object-cover'
+//               />
+//               <div className='flex flex-col'>
+//                 <span className='text-sm font-semibold'>{item.price}</span>
+//                 <span className='text-muted-foreground text-sm'>
+//                   {item.title}
+//                 </span>
+//               </div>
+//             </div>
+//           ))}
+//         </div>
+//       </CardContent>
+//     </Card>
+//   )
+// }
 
 export function ClientActivitySkeleton() {
   return (
@@ -534,7 +534,7 @@ export function ClientActivitySkeleton() {
 }
 
 function ClientActivity({ contactId }: any) {
-  const permissions = usePermissionStore((state) => state.industryType)
+  // const permissions = usePermissionStore((state) => state.industryType)
   return (
     <div
       className='flex h-[calc(100vh-100px)] flex-col gap-4 overflow-y-auto'
@@ -545,7 +545,7 @@ function ClientActivity({ contactId }: any) {
     >
       <AppointmentsCards contactId={contactId} />
       <RecentActivities contactId={contactId} />
-      {permissions === 'homeBuilder' && <PropertyHistory />}
+      {/* {permissions === 'homeBuilder' && <PropertyHistory />} */}
     </div>
   )
 }

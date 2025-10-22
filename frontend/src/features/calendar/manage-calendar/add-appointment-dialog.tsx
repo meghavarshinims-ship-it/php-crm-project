@@ -12,6 +12,7 @@ import { Calendar } from '@/components/ui/calendar'
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -526,104 +527,105 @@ export function BookAppointmentDialog({
         onOpenChange(isOpen)
       }}
     >
-      <DialogContent className='max-h-[90vh] w-full max-w-[95vw] overflow-y-auto rounded-2xl px-4 py-4 sm:px-6 md:max-w-[720px] lg:max-w-[900px] xl:max-w-[1000px]'>
+      <DialogContent className='flex max-h-[90vh] w-full max-w-[95vw] flex-col rounded-2xl px-4 py-4 sm:px-6 md:max-w-[720px] lg:max-w-[900px] xl:max-w-[1000px]'>
         <DialogHeader>
           <DialogTitle className='text-center text-lg font-semibold md:text-left md:text-xl'>
             {data ? 'Edit Appointment' : 'Book Appointment'}
           </DialogTitle>
         </DialogHeader>
 
-        {/* Calendar + Appointment Title */}
-        <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
-          {/* Calendar */}
-          <div>
-            <Label>Calendar</Label>
-            <Select
-              value={formData.calendarId}
-              onValueChange={(v) =>
-                setFormData((p) => ({ ...p, calendarId: v }))
-              }
-            >
-              <SelectTrigger className={inputClass}>
-                <SelectValue placeholder='Select Calendar' />
-              </SelectTrigger>
-              <SelectContent>
-                {calendars.map((calendar) => (
-                  <SelectItem key={calendar.id} value={calendar.id}>
-                    {calendar.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.calendarId && (
-              <p className='mt-1 text-sm text-red-500'>{errors.calendarId}</p>
-            )}
-          </div>
-
-          {/* Appointment Title */}
-          <div>
-            <Label>Appointment Title</Label>
-            <Input
-              disabled={!isCalendarSelected}
-              placeholder='Enter Appointment Title'
-              className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
-              value={formData.title}
-              onChange={(e) =>
-                setFormData((p) => ({ ...p, title: e.target.value }))
-              }
-            />
-            {errors.title && (
-              <p className='mt-1 text-sm text-red-500'>{errors.title}</p>
-            )}
-          </div>
-        </div>
-
-        {/* Description */}
-        <div className='mt-4 rounded-md border border-gray-300 p-2'>
-          <div
-            ref={textRef}
-            contentEditable
-            onInput={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                description: (e.target as HTMLDivElement).innerHTML,
-              }))
-            }
-            className='empty:before:text-muted-foreground max-h-[300px] min-h-[100px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]'
-            suppressContentEditableWarning
-            aria-disabled={!isCalendarSelected}
-            data-placeholder='Body Text'
-            onPaste={(e) => {
-              e.preventDefault()
-              const text = e.clipboardData.getData('text/plain')
-              document.execCommand('insertText', false, text)
-            }}
-          ></div>
-          <TextEditorToolbar targetRef={textRef} />
-        </div>
-        {errors.description && (
-          <p className='mt-1 text-sm text-red-500'>{errors.description}</p>
-        )}
-
-        {/* Team Member + Contact */}
-        <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-2'>
-          {/* Team Member */}
-          <div>
-            <TeamMemberSearch
-              value={formData.teamMember}
-              onValueChange={(value) =>
-                setFormData((prev) => ({ ...prev, teamMember: value }))
-              }
-              errorMessage={errors.teamMember}
-            />
-          </div>
-
-          {/* Contact */}
-          {!contactId ? (
+        <div className='overflow-y-auto'>
+          {/* Calendar + Appointment Title */}
+          <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
+            {/* Calendar */}
             <div>
-              {/* <Label>Select Contact</Label> */}
+              <Label>Calendar</Label>
+              <Select
+                value={formData.calendarId}
+                onValueChange={(v) =>
+                  setFormData((p) => ({ ...p, calendarId: v }))
+                }
+              >
+                <SelectTrigger className={inputClass}>
+                  <SelectValue placeholder='Select Calendar' />
+                </SelectTrigger>
+                <SelectContent>
+                  {calendars.map((calendar) => (
+                    <SelectItem key={calendar.id} value={calendar.id}>
+                      {calendar.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.calendarId && (
+                <p className='mt-1 text-sm text-red-500'>{errors.calendarId}</p>
+              )}
+            </div>
 
-              {/* <CustomSearchableSelect
+            {/* Appointment Title */}
+            <div>
+              <Label>Appointment Title</Label>
+              <Input
+                disabled={!isCalendarSelected}
+                placeholder='Enter Appointment Title'
+                className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
+                value={formData.title}
+                onChange={(e) =>
+                  setFormData((p) => ({ ...p, title: e.target.value }))
+                }
+              />
+              {errors.title && (
+                <p className='mt-1 text-sm text-red-500'>{errors.title}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Description */}
+          <div className='mt-4 rounded-md border border-gray-300 p-2'>
+            <div
+              ref={textRef}
+              contentEditable
+              onInput={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  description: (e.target as HTMLDivElement).innerHTML,
+                }))
+              }
+              className='empty:before:text-muted-foreground max-h-[300px] min-h-[100px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]'
+              suppressContentEditableWarning
+              aria-disabled={!isCalendarSelected}
+              data-placeholder='Body Text'
+              onPaste={(e) => {
+                e.preventDefault()
+                const text = e.clipboardData.getData('text/plain')
+                document.execCommand('insertText', false, text)
+              }}
+            ></div>
+            <TextEditorToolbar targetRef={textRef} />
+          </div>
+          {errors.description && (
+            <p className='mt-1 text-sm text-red-500'>{errors.description}</p>
+          )}
+
+          {/* Team Member + Contact */}
+          <div className='mt-4 grid grid-cols-1 gap-4 md:grid-cols-2'>
+            {/* Team Member */}
+            <div>
+              <TeamMemberSearch
+                value={formData.teamMember}
+                onValueChange={(value) =>
+                  setFormData((prev) => ({ ...prev, teamMember: value }))
+                }
+                errorMessage={errors.teamMember}
+              />
+            </div>
+
+            {/* Contact */}
+            {!contactId ? (
+              <div>
+                {/* <Label>Select Contact</Label> */}
+
+                {/* <CustomSearchableSelect
                 value={formData.contact}
                 onValueChange={(value) =>
                   setFormData((prev) => ({ ...prev, contact: value }))
@@ -645,232 +647,242 @@ export function BookAppointmentDialog({
                 isLoading={contactsLoading}
                 debounceMs={300}
               /> */}
-              {/* {errors.contact && (
+                {/* {errors.contact && (
                 <p className='mt-1 text-sm text-red-500'>{errors.contact}</p>
               )} */}
-              <ContactSearch
-                value={formData.contact}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, contact: value }))
-                }
-                errorMessage={errors.contact}
-              />
-            </div>
-          ) : (
-            <input type='hidden' name='contact' value={contactId} readOnly />
-          )}
-        </div>
+                <ContactSearch
+                  value={formData.contact}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({ ...prev, contact: value }))
+                  }
+                  errorMessage={errors.contact}
+                />
+              </div>
+            ) : (
+              <input type='hidden' name='contact' value={contactId} readOnly />
+            )}
+          </div>
 
-        {/* Date & Time Section */}
-        <div className='mt-6 border-t pt-4'>
-          <p className='mb-4 text-base font-bold md:text-lg'>Date & Time</p>
+          {/* Date & Time Section */}
+          <div className='mt-6 border-t pt-4'>
+            <p className='mb-4 text-base font-bold md:text-lg'>Date & Time</p>
 
-          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
-            {/* Timezone */}
-            <div>
-              <TimezoneSearch
-                value={formData.timezone}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, timezone: value }))
-                }
-                errorMessage={errors.timezone}
-              />
-            </div>
-
-            {/* Date */}
-            <div>
-              <Label>Date</Label>
-              <DatePicker
-                isCalendarSelected={isCalendarSelected}
-                // @ts-ignore
-                setDate={(date) => {
-                  setDate(date)
-                  setFormData((p) => ({
-                    ...p,
-                    slot: {
-                      start_time: '',
-                      end_time: '',
-                      calendar_timezone_time: { start: '', end: '' },
-                    },
-                  }))
-                }}
-                date={date}
-              />
-              {errors.date && (
-                <p className='mt-1 text-sm text-red-500'>{errors.date}</p>
-              )}
-            </div>
-
-            {/* Slot */}
-            <div>
-              <Label>Slot</Label>
-              <Select
-                disabled={!isCalendarSelected}
-                value={
-                  formData.slot
-                    ? `${formData.slot.start_time}-${formData.slot.end_time}`
-                    : ''
-                }
-                onValueChange={(val) => {
-                  const selected = slots.find(
-                    (s: any) => `${s.start_time}-${s.end_time}` === val
-                  )
-                  if (selected)
-                    setFormData((p: any) => ({ ...p, slot: selected }))
-                }}
-              >
-                <SelectTrigger className={inputClass}>
-                  <SelectValue placeholder='Select Slot'>
-                    {formData.slot
-                      ? `${formData.slot.start_time} - ${formData.slot.end_time}`
-                      : 'Select Slot'}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {slotLoading ? (
-                    <div className='flex w-full justify-center'>
-                      <LoaderCircle className='h-4 w-4 animate-spin' />
-                    </div>
-                  ) : slots.length > 0 ? (
-                    slots.map((s: any) => (
-                      <SelectItem
-                        key={`${s.start_time}-${s.end_time}`}
-                        value={`${s.start_time}-${s.end_time}`}
-                      >
-                        {s.start_time} - {s.end_time}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <p className='text-muted-foreground p-2 text-center text-sm'>
-                      No data found
-                    </p>
-                  )}
-                </SelectContent>
-              </Select>
-              {errors.slot && (
-                <p className='mt-1 text-sm text-red-500'>{errors.slot}</p>
-              )}
-            </div>
-
-            {/* Location */}
-            <div className='col-span-full sm:col-span-1 lg:col-span-1'>
-              <Label>Location</Label>
-              <Select
-                value={formData.location}
-                onValueChange={(v) => {
-                  setFormData((p) => ({ ...p, location: v }))
-                  setErrors((prev: any) => ({
-                    ...prev,
-                    location: null,
-                    meetingUrl: null,
-                  }))
-                }}
-              >
-                <SelectTrigger
-                  className={inputClass}
-                  disabled={!formData?.contact}
-                >
-                  <SelectValue placeholder='Select Location' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='Online'>Online</SelectItem>
-                  <SelectItem value='In Person'>In Person</SelectItem>
-                </SelectContent>
-              </Select>
-              {errors.location && (
-                <p className='mt-1 text-sm text-red-500'>{errors.location}</p>
-              )}
-            </div>
-
-            {/* Address or Meeting Link */}
-            {formData.location === 'In Person' && (
-              <div className='col-span-full'>
-                <Label>Address</Label>
-                <Input
-                  placeholder='Enter Address'
-                  value={formData.person_address}
-                  onChange={(e) =>
-                    setFormData((p) => ({
-                      ...p,
-                      person_address: e.target.value,
+            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+              {/* Timezone */}
+              <div>
+                <TimezoneSearch
+                  value={formData.timezone}
+                  onValueChange={(value) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      timezone: value,
+                      slot: {
+                        start_time: '',
+                        end_time: '',
+                        calendar_timezone_time: { start: '', end: '' },
+                      },
                     }))
                   }
-                  className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
-                  disabled={!formData?.contact}
+                  errorMessage={errors.timezone}
                 />
               </div>
-            )}
 
-            {formData.location === 'Online' && (
-              <div className='col-span-full'>
-                <Label>Meeting Link</Label>
-                <Input
-                  placeholder='Enter Meeting Link'
-                  value={formData.meetingUrl}
-                  onChange={(e) =>
-                    setFormData((p) => ({ ...p, meetingUrl: e.target.value }))
+              {/* Date */}
+              <div>
+                <Label>Date</Label>
+                <DatePicker
+                  isCalendarSelected={isCalendarSelected}
+                  // @ts-ignore
+                  setDate={(date) => {
+                    setDate(date)
+                    setFormData((p) => ({
+                      ...p,
+                      slot: {
+                        start_time: '',
+                        end_time: '',
+                        calendar_timezone_time: { start: '', end: '' },
+                      },
+                    }))
+                  }}
+                  date={date}
+                />
+                {errors.date && (
+                  <p className='mt-1 text-sm text-red-500'>{errors.date}</p>
+                )}
+              </div>
+
+              {/* Slot */}
+              <div>
+                <Label>Slot</Label>
+                <Select
+                  disabled={!isCalendarSelected}
+                  value={
+                    formData.slot
+                      ? `${formData.slot.start_time}-${formData.slot.end_time}`
+                      : ''
                   }
-                  className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
-                  disabled={!formData?.contact}
-                />
-              </div>
-            )}
-
-            {/* Reminder */}
-            <div className='col-span-full sm:col-span-1 lg:col-span-1'>
-              <Label>Reminder (Before)</Label>
-              <Select
-                value={formData.reminderTime?.toString()}
-                onValueChange={(v) =>
-                  setFormData((p) => ({
-                    ...p,
-                    reminderTime: parseInt(v, 10),
-                  }))
-                }
-              >
-                <SelectTrigger
-                  className={inputClass}
-                  disabled={!formData?.contact}
+                  onValueChange={(val) => {
+                    const selected = slots.find(
+                      (s: any) => `${s.start_time}-${s.end_time}` === val
+                    )
+                    if (selected)
+                      setFormData((p: any) => ({ ...p, slot: selected }))
+                  }}
                 >
-                  <SelectValue placeholder='Select Reminder Time' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value='0'>At time of event</SelectItem>
-                  <SelectItem value='5'>5 minutes before</SelectItem>
-                  <SelectItem value='10'>10 minutes before</SelectItem>
-                  <SelectItem value='15'>15 minutes before</SelectItem>
-                  <SelectItem value='30'>30 minutes before</SelectItem>
-                  <SelectItem value='60'>1 hour before</SelectItem>
-                  <SelectItem value='120'>2 hours before</SelectItem>
-                  <SelectItem value='1440'>1 day before</SelectItem>
-                  <SelectItem value='2880'>2 days before</SelectItem>
-                </SelectContent>
-              </Select>
+                  <SelectTrigger className={inputClass}>
+                    <SelectValue placeholder='Select Slot'>
+                      {formData.slot
+                        ? `${formData.slot.start_time} - ${formData.slot.end_time}`
+                        : 'Select Slot'}
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {slotLoading ? (
+                      <div className='flex w-full justify-center'>
+                        <LoaderCircle className='h-4 w-4 animate-spin' />
+                      </div>
+                    ) : slots.length > 0 ? (
+                      slots.map((s: any) => (
+                        <SelectItem
+                          key={`${s.start_time}-${s.end_time}`}
+                          value={`${s.start_time}-${s.end_time}`}
+                        >
+                          {s.start_time} - {s.end_time}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <p className='text-muted-foreground p-2 text-center text-sm'>
+                        No data found
+                      </p>
+                    )}
+                  </SelectContent>
+                </Select>
+                {errors.slot && (
+                  <p className='mt-1 text-sm text-red-500'>{errors.slot}</p>
+                )}
+              </div>
+
+              {/* Location */}
+              <div className='col-span-full sm:col-span-1 lg:col-span-1'>
+                <Label>Location</Label>
+                <Select
+                  value={formData.location}
+                  onValueChange={(v) => {
+                    setFormData((p) => ({ ...p, location: v }))
+                    setErrors((prev: any) => ({
+                      ...prev,
+                      location: null,
+                      meetingUrl: null,
+                    }))
+                  }}
+                >
+                  <SelectTrigger
+                    className={inputClass}
+                    disabled={!formData?.contact}
+                  >
+                    <SelectValue placeholder='Select Location' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='Online'>Online</SelectItem>
+                    <SelectItem value='In Person'>In Person</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && (
+                  <p className='mt-1 text-sm text-red-500'>{errors.location}</p>
+                )}
+              </div>
+
+              {/* Address or Meeting Link */}
+              {formData.location === 'In Person' && (
+                <div className='col-span-full'>
+                  <Label>Address</Label>
+                  <Input
+                    placeholder='Enter Address'
+                    value={formData.person_address}
+                    onChange={(e) =>
+                      setFormData((p) => ({
+                        ...p,
+                        person_address: e.target.value,
+                      }))
+                    }
+                    className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
+                    disabled={!formData?.contact}
+                  />
+                </div>
+              )}
+
+              {formData.location === 'Online' && (
+                <div className='col-span-full'>
+                  <Label>Meeting Link</Label>
+                  <Input
+                    placeholder='Enter Meeting Link'
+                    value={formData.meetingUrl}
+                    onChange={(e) =>
+                      setFormData((p) => ({ ...p, meetingUrl: e.target.value }))
+                    }
+                    className='mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-0'
+                    disabled={!formData?.contact}
+                  />
+                </div>
+              )}
+
+              {/* Reminder */}
+              <div className='col-span-full sm:col-span-1 lg:col-span-1'>
+                <Label>Reminder (Before)</Label>
+                <Select
+                  value={formData.reminderTime?.toString()}
+                  onValueChange={(v) =>
+                    setFormData((p) => ({
+                      ...p,
+                      reminderTime: parseInt(v, 10),
+                    }))
+                  }
+                >
+                  <SelectTrigger
+                    className={inputClass}
+                    disabled={!formData?.contact}
+                  >
+                    <SelectValue placeholder='Select Reminder Time' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='0'>At time of event</SelectItem>
+                    <SelectItem value='5'>5 minutes before</SelectItem>
+                    <SelectItem value='10'>10 minutes before</SelectItem>
+                    <SelectItem value='15'>15 minutes before</SelectItem>
+                    <SelectItem value='30'>30 minutes before</SelectItem>
+                    <SelectItem value='60'>1 hour before</SelectItem>
+                    <SelectItem value='120'>2 hours before</SelectItem>
+                    <SelectItem value='1440'>1 day before</SelectItem>
+                    <SelectItem value='2880'>2 days before</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
         </div>
-
         {/* Actions */}
-        <div className='mt-6 flex flex-col justify-end gap-3 sm:flex-row'>
-          <Button
-            variant='outline'
-            onClick={() => {
-              onOpenChange(false)
-              clearForm()
-            }}
-            className='h-[46px] w-full sm:w-[150px]'
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSubmit}
-            disabled={loading}
-            className='h-[46px] w-full sm:w-[150px]'
-          >
-            {loading && <Loader2 className='h-4 w-4 animate-spin' />}
-            {data ? 'Save Changes' : 'Book Appointment'}
-          </Button>
-        </div>
+        <DialogFooter>
+          <div className='mt-6 flex flex-col justify-end gap-3 sm:flex-row'>
+            <Button
+              variant='outline'
+              onClick={() => {
+                onOpenChange(false)
+                clearForm()
+              }}
+              className='h-[46px] w-full sm:w-[150px]'
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={loading}
+              className='h-[46px] w-full sm:w-[150px]'
+            >
+              {loading && <Loader2 className='h-4 w-4 animate-spin' />}
+              {data ? 'Save Changes' : 'Book Appointment'}
+            </Button>
+          </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

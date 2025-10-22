@@ -65,3 +65,16 @@ export const getEmployeesDefaultCalendar = async (id: any) => {
   const { data } = await axios.get(`/employees/${id}/default-calendar`);
   return data.data;
 };
+
+export const getEmployeesByPage = async (page: number): Promise<any[]> => {
+  const { data } = await axios.get(`/employees?page=${page}`);
+  return data.data;
+};
+
+export const getEmployeesMetaData = async () => {
+  const { data } = await axios.get<{ meta: any; links: any }>(`/employees`);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};

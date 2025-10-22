@@ -1,18 +1,20 @@
 // EmployeeListView.tsx
 import React, { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
+import { CommonTable } from "@/components/common-table/CommonTable";
 import { getEmployeeColumns } from "@/components/common-table/columns/employeecolumns";
 import EmployeeTableToolbar from "./EmployeeTableToolbar";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import ExportEmployeeDialog from "./dialog/ExportDialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { DataTableNewPagination, MetaShape } from "@/components/common-table/pagination/DataTableNewPagination";
 import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 import { useEmployee } from "@/hooks/useEmployees";
 import { useDebounce } from "../media-storage/hooks/useDebounce";
+import { useQueryClient } from "@tanstack/react-query";
+import { getEmployeesByPage, getEmployeesMetaData } from "@/api/Employee";
 
 type EmployeeApiResponse = {
     id: number;
@@ -117,6 +119,12 @@ const EmployeeListView = () => {
         searchedValue: debouncedSearch,
         statusFilter,
     });
+    const [page, setPage] = useState(1);
+    const [metaData, setMetaData] = useState<{
+        meta: any;
+        links: any;
+    } | null>(null);
+    const queryClient = useQueryClient();
 
 
     useEffect(() => {
@@ -244,7 +252,34 @@ const EmployeeListView = () => {
             </Card>
 
             {employeeData.length > 0 && !loading && (
-                <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="employees" />
+                <DataTableNewPagination
+                    table={table}
+                    page={page}
+                    setPage={(p) => {
+                        setPage(p);
+                        // ✅ prefetch only if next page exists
+                        const lastPage = metaData?.meta?.last_page ?? 1;
+                        if (p < lastPage) {
+                            queryClient.prefetchQuery({
+                                queryKey: ["employees", "page", p + 1],
+                                queryFn: () => getEmployeesByPage(p + 1),
+                            });
+                        }
+                    }}
+                    fetchMeta={async () => {
+                        const res = await getEmployeesMetaData(); // your API call
+                        if (res?.meta) {
+                            setMetaData({ meta: res.meta, links: res.links });
+                        }
+                        return res as MetaShape;
+                    }}
+                    fetchPage={async (p: number) => {
+                        const res = await getEmployeesByPage(p); // your API call
+                        setEmployeeData(res.map(mapEmployeeStatus));
+                        return res;
+                    }}
+                    moduleKey="employees"
+                />
             )}
 
             <ExportEmployeeDialog

@@ -48,8 +48,8 @@ export function WhatsAppTemplatePopup({
     const [fileName, setFileName] = useState("")
     const [buttonText, setButtonText] = useState("Get In Touch")
     const [headerFile, setHeaderFile] = useState<File | null>(null)
-    // const fileInputRef = useRef<HTMLInputElement | null>(null)
     const [templateData, setTemplateData] = useState<any>({})
+    const [isMediaLoading, setIsMediaLoading] = useState(false)
 
     const selectedWhatsAppTemplate = useContactStore((state) => state.selectedWhatsAppTemplate)
     const setSelectedWhatsAppTemplate = useContactStore((state) => state.setSelectedWhatsAppTemplate)
@@ -71,7 +71,9 @@ export function WhatsAppTemplatePopup({
             setBody(selectedWhatsAppTemplate.preview_text || "")
             setButtonText(selectedWhatsAppTemplate.button_text || "Get In Touch")
             if (selectedWhatsAppTemplate.id !== 0) {
+                setIsMediaLoading(true)
                 handleSetTemplateData(selectedWhatsAppTemplate.id, setTemplateData, setHeaderImage, setFileName)
+                    .finally(() => setIsMediaLoading(false))
             }
             setHeaderFile(null)
         }
@@ -195,6 +197,58 @@ export function WhatsAppTemplatePopup({
         setSelectedWhatsAppTemplate({ id: 0, name: '', preview_text: '', button_text: '', image: '', header: { type: '', text: '', image: '' } })
     }
 
+    const renderPreviewHeader = () => {
+        if (isMediaLoading) {
+            return (
+                <div className="w-full h-40 bg-gray-200 rounded-lg mb-4 animate-pulse" />
+            )
+        }
+
+        if (headerImage?.IMAGE) {
+            return (
+                <img
+                    src={headerImage.IMAGE.url}
+                    alt="Preview Header"
+                    className="w-full h-40 object-cover rounded-lg mb-4"
+                    onLoad={() => setIsMediaLoading(false)}
+                />
+            );
+        } else if (headerImage?.VIDEO) {
+            return (
+                <video
+                    controls
+                    className="w-full h-40 object-cover rounded-lg mb-4"
+                    onLoadedData={() => setIsMediaLoading(false)}
+                >
+                    <source src={headerImage.VIDEO.url} type="video/mp4" />
+                </video>
+            );
+        } else if (headerImage?.PDF) {
+            return (
+                <a
+                    href={headerImage.PDF.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center text-blue-600 font-medium hover:underline"
+                >
+                    📄 Open PDF
+                </a>
+            );
+        } else if (headerImage?.LOCATION) {
+            const { latitude, longitude, name } = headerImage.LOCATION;
+            return (
+                <iframe
+                    src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                    className="w-full h-40 rounded-lg mb-4"
+                    title={name || "Map Preview"}
+                    onLoad={() => setIsMediaLoading(false)}
+                ></iframe>
+            );
+        }
+
+        return null;
+    }
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="flex flex-col max-w-[90vw] md:max-w-4xl [&>button.absolute.top-4.right-4]:hidden">
@@ -301,32 +355,12 @@ export function WhatsAppTemplatePopup({
                                         </p>
                                     )}
                                 </div>
-                                {/* <input
-                                    type="file"
-                                    accept="image/*"
-                                    ref={fileInputRef}
-                                    className="hidden"
-                                    onChange={handleFileChange}
-                                />
-                                <Button
-                                    variant="secondary"
-                                    className="text-xs bg-white text-black"
-                                    onClick={() => fileInputRef.current?.click()}
-                                >
-                                    {headerImage ? "Replace Image" : "Upload Image"}
-                                </Button> */}
                             </div>
                         </div>
 
                         {/* Body */}
                         <div>
                             <label className="block text-sm font-medium mb-1">Body</label>
-                            {/* <Textarea
-                                rows={6}
-                                value={body}
-                                onChange={(e) => setBody(e.target.value)}
-                                className="resize-none text-[var(--crm-btn-color)] bg-[#EEF0FE] rounded-lg p-2"
-                            /> */}
                             <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4 whitespace-pre-line">
                                 {body}
                             </p>
@@ -335,11 +369,6 @@ export function WhatsAppTemplatePopup({
                         {/* Button */}
                         <div>
                             <label className="block text-sm font-medium mb-1">Button</label>
-                            {/* <Input
-                                value={buttonText}
-                                onChange={(e) => setButtonText(e.target.value)}
-                                className="text-[var(--crm-btn-color)] bg-[#EEF0FE] rounded-lg p-2"
-                            /> */}
                             <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4">
                                 {buttonText}
                             </p>
@@ -349,48 +378,7 @@ export function WhatsAppTemplatePopup({
                     {/* Right Preview */}
                     <div className="flex flex-col gap-4 justify-center items-center bg-[#F9F9FF] p-4">
                         <div className="border rounded-lg p-4 bg-white shadow-sm">
-                            {headerImage && (
-                                (() => {
-                                    if (headerImage?.IMAGE) {
-                                        return (
-                                            <img
-                                                src={headerImage.IMAGE.url}
-                                                alt="Preview Header"
-                                                className="w-full h-40 object-cover rounded-lg mb-4"
-                                            />
-                                        );
-                                    } else if (headerImage?.VIDEO) {
-                                        return (
-                                            <video
-                                                controls
-                                                className="w-full h-40 object-cover rounded-lg mb-4"
-                                            >
-                                                <source src={headerImage.VIDEO.url} type="video/mp4" />
-                                            </video>
-                                        );
-                                    } else if (headerImage?.PDF) {
-                                        return (
-                                            <a
-                                                href={headerImage.PDF.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="w-full h-40 bg-gray-100 rounded-lg mb-4 flex items-center justify-center text-blue-600 font-medium hover:underline"
-                                            >
-                                                📄 Open PDF
-                                            </a>
-                                        );
-                                    } else if (headerImage?.LOCATION) {
-                                        const { latitude, longitude, name } = headerImage.LOCATION;
-                                        return (
-                                            <iframe
-                                                src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
-                                                className="w-full h-40 rounded-lg mb-4"
-                                                title={name || "Map Preview"}
-                                            ></iframe>
-                                        );
-                                    }
-                                })()
-                            )}
+                            {headerImage && renderPreviewHeader()}
 
                             <div className="text-sm whitespace-pre-line">{body}</div>
                             <Button className="mt-4 w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">

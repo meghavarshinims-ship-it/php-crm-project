@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Log;
 class MailSetupController extends Controller
 {
     public function getMailDetails(Request $request)
@@ -37,17 +37,37 @@ class MailSetupController extends Controller
             'MAIL_PASSWORD'      => 'required|string',
             'MAIL_FROM_ADDRESS'  => 'required|email',
         ]);
-    
+        
         // Step 2: Force SendGrid configuration manually
+        // $data = $request->only([
+        //     'MAIL_MAILER',
+        //     'MAIL_SCHEME',
+        //     'MAIL_HOST',
+        //     'MAIL_PORT',
+        //     'MAIL_USERNAME',
+        //     'MAIL_PASSWORD',
+        //     'MAIL_FROM_ADDRESS'
+        // ]);
+        
         $data = [
             'MAIL_MAILER'       => 'smtp',
             'MAIL_HOST'         => 'smtp.sendgrid.net',
             'MAIL_PORT'         => 587,
+            //'MAIL_SCHEME'     => null,
             'MAIL_USERNAME'     => $validated['MAIL_USERNAME'],
             'MAIL_PASSWORD'     => $validated['MAIL_PASSWORD'],
             'MAIL_FROM_ADDRESS' => $validated['MAIL_FROM_ADDRESS'],
         ];
-    
+        // $data = $request->only([
+        //     'MAIL_MAILER',
+        //     'MAIL_SCHEME',
+        //     'MAIL_HOST',
+        //     'MAIL_PORT',
+        //     'MAIL_USERNAME',
+        //     'MAIL_PASSWORD',
+        //     'MAIL_FROM_ADDRESS'
+        // ]);
+         Log::error($request);
         // Step 3: Save to DB
         Integration::updateOrCreate(
             [

@@ -1,17 +1,18 @@
 import { Card, CardContent } from '@/components/ui/card'
-import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
+import { CommonTable } from '@/components/common-table/CommonTable'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import TableToolbar from './TableToolbar'
 import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
 import { useEffect, useState } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
-import { getCurrentEmployee, getOpportunity, getPipelines } from '@/api/Opportunity'
+import { getCurrentEmployee, getOpportunity, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData, getPipelines } from '@/api/Opportunity'
 // import { toast } from '@/lib/toast-utils'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconPipeline from "@/assets/Opportunity/tableListEmptyPipeline.svg"
+import { useQueryClient } from '@tanstack/react-query';
 
 export function ListViewSkeleton() {
     return (
@@ -67,14 +68,14 @@ export function ListViewSkeleton() {
 }
 
 function filterFields(data: any) {
-  const excludeKeys = [
-    "last_stage_change_date",
-    "last_status_change_date",
-    "created_on",
-    "updated_on",
-  ];
+    const excludeKeys = [
+        "last_stage_change_date",
+        "last_status_change_date",
+        "created_on",
+        "updated_on",
+    ];
 
-  return data.filter((item: any) => !excludeKeys.includes(item.field));
+    return data.filter((item: any) => !excludeKeys.includes(item.field));
 }
 
 export const ListView = ({ tabsValue }: any) => {
@@ -90,6 +91,12 @@ export const ListView = ({ tabsValue }: any) => {
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
+    const [page, setPage] = useState(1);
+    const [metaData, setMetaData] = useState<{
+        meta: any;
+        links: any;
+    } | null>(null);
+    const queryClient = useQueryClient();
     const toggleSelectAll = () => {
         const newState = allSelected
             ? {}
@@ -202,7 +209,34 @@ export const ListView = ({ tabsValue }: any) => {
                         {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                         {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                     </Card>
-                    <DataTableNewPagination table={oppTable} children={<CustomFooter />} moduleName="opportunities" />
+                    <DataTableNewPagination
+                        table={oppTable}
+                        page={page}
+                        setPage={(p) => {
+                            setPage(p);
+                            // ✅ prefetch only if next page exists
+                            const lastPage = metaData?.meta?.last_page ?? 1;
+                            if (p < lastPage) {
+                                queryClient.prefetchQuery({
+                                    queryKey: ["opportunities", "page", p + 1],
+                                    queryFn: () => getOpportunityByPage(p + 1),
+                                });
+                            }
+                        }}
+                        fetchMeta={async () => {
+                            const res = await getOpportunityMetaData();
+                            if (res?.meta) {
+                                setMetaData({ meta: res.meta, links: res.links });
+                            }
+                            return res as MetaShape;
+                        }}
+                        fetchPage={async (p: number) => {
+                            const res = await getOpportunityByPage(p);
+                            setOpportunities(res);
+                            return res;
+                        }}
+                        moduleKey="opportunities"
+                    />
                 </>
                 ) :
                 (
@@ -212,7 +246,7 @@ export const ListView = ({ tabsValue }: any) => {
                                 <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
                                 {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     {/* <p className="text-sm mt-2">No pipeline found.</p> */}
-                                    
+
                                     <EmptyCardState
                                         imageSrc={showEmptyIconPipeline}
                                         title="No pipeline found"
@@ -223,7 +257,34 @@ export const ListView = ({ tabsValue }: any) => {
                             {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                             {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                         </Card>
-                        <DataTableNewPagination table={pipTable} children={<CustomFooter />} moduleName="pipeline" />
+                        <DataTableNewPagination
+                            table={pipTable}
+                            page={page}
+                            setPage={(p) => {
+                                setPage(p);
+                                // ✅ prefetch only if next page exists
+                                const lastPage = metaData?.meta?.last_page ?? 1;
+                                if (p < lastPage) {
+                                    queryClient.prefetchQuery({
+                                        queryKey: ["pipeline", "page", p + 1],
+                                        queryFn: () => getPipelineByPage(p + 1),
+                                    });
+                                }
+                            }}
+                            fetchMeta={async () => {
+                                const res = await getPipelineMetaData(); // your API call
+                                if (res?.meta) {
+                                    setMetaData({ meta: res.meta, links: res.links });
+                                }
+                                return res as MetaShape;
+                            }}
+                            fetchPage={async (p: number) => {
+                                const res = await getPipelineByPage(p); // your API call
+                                setPipelineData(res);
+                                return res;
+                            }}
+                            moduleKey="pipeline"
+                        />
                     </>
                 )}
         </div>
