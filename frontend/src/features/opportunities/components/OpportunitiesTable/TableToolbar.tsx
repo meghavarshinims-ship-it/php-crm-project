@@ -12,7 +12,7 @@ import {
 import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
@@ -36,7 +36,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [openImportExport, setOpenImportExport] = useState(false)
-    const [searchOpportunities, setSearchOpportunities] = useState('')
+    // const [searchOpportunities, setSearchOpportunities] = useState('')
     const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
     const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
     console.log("filteredOpportunities==========>", filteredOpportunities);
@@ -47,7 +47,12 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
+    // const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue);
+    const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const [searchOpportunities, setSearchOpportunities] = useState(searchedValue.opportunity_name || '');
+
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
@@ -151,6 +156,16 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     toast.error('Failed to export filtered opportunities', { duration: 3000 })
   }
 }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchOpportunities(value);
+
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      setSearchedValue({ opportunity_name: value });
+    }, 1000); // only call store after user stops typing
+  };
 
     if (type === 'pipeline') {
         return (
@@ -230,7 +245,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            <input
+                            {/* <input
                                 type="text"
                                 placeholder="Search"
                                 value={searchOpportunities}
@@ -244,7 +259,17 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 ${searchOpportunities
                                     ? "border-blue-400 text-blue-700 font-semibold"
                                     : "border-gray-300 text-gray-900 font-normal"}`}
-                            />
+                            /> */}
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                value={searchOpportunities}
+                                onChange={handleChange}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
+                                    ${searchOpportunities
+                                    ? "border-blue-400 text-dark font-normal"
+                                    : "border-gray-300 text-gray-900 font-normal"}`}
+                                />
                         </div>
                     </div>
                     <div className="flex gap-2 items-center">

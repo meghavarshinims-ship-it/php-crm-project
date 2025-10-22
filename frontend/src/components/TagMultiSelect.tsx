@@ -59,6 +59,7 @@ export function TagMultiSelectField({
 
     return (
         <div className="space-y-2">
+            <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
             <MultiSelectField
                 name={mode === "contact" ? "tag" : "tags"}
                 label="Tag"
@@ -69,6 +70,7 @@ export function TagMultiSelectField({
                 setOpenDropdown={setOpenDropdown}
                 setOpenDialog={setOpenDialog}
             />
+            </div>
 
             {/* Dialog for new tag creation */}
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
