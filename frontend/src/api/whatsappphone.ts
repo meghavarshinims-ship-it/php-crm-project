@@ -15,7 +15,7 @@ export const addWhatsappPhoneNumber = async (body: any): Promise<any> => {
   return data.data;
 };
 
-export const deleteWhatsappPhoneNumber = async (id: number): Promise<any> => {  
+export const deleteWhatsappPhoneNumber = async (id: number): Promise<any> => {
   const { data } = await axios.delete<{ code: number; message: string; data: any }>(
     `/whatsapp-phone-numbers/${id}`
   );
@@ -23,7 +23,7 @@ export const deleteWhatsappPhoneNumber = async (id: number): Promise<any> => {
 };
 
 export const searchWhatsappPhoneNumbers = async (searchTerm: string = ""): Promise<any> => {
-  const url = searchTerm 
+  const url = searchTerm
     ? `/whatsapp-phone-numbers?search=${encodeURIComponent(searchTerm)}`
     : `/whatsapp-phone-numbers`;
 
@@ -45,4 +45,19 @@ export const syncTemplateFromFacebook = async (body: any): Promise<any> => {
     body
   );
   return data;
+};
+
+export const getWhatsappPhoneNumbersByPage = async (page: number): Promise<any> => {
+  const { data } = await axios.get<{ data: any[] }>(
+    `/whatsapp-phone-numbers?page=${page}`
+  );
+  return data.data;
+}
+
+export const getWhatsappPhoneNumbersMetaData = async () => {
+    const { data } = await axios.get<{ meta: any; links: any }>(`/whatsapp-phone-numbers`);
+    return {
+        meta: data.meta,
+        links: data.links,
+    };
 };

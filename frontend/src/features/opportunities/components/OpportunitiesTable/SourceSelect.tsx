@@ -116,6 +116,7 @@ import {
   SelectContent,
   SelectItem,
 } from '@/components/ui/select'
+import { PlusCircle } from 'lucide-react'
 
 const formatSourceName = (sourceArray: any) => {
   return sourceArray.map((item: any) => {
@@ -171,7 +172,10 @@ export function SourceSelect({
 
   return (
     <div className='space-y-2'>
-      <Label className='translate-y-2'>Source</Label>
+      <div className='flex items-center justify-between w-full'>
+        <Label className=''>Source</Label>
+        <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpen(true)} />
+      </div>
 
       {/* Dropdown of sources */}
       <Select
@@ -201,7 +205,7 @@ export function SourceSelect({
         </SelectContent>
       </Select>
 
-      <Button
+      {/* <Button
         type='button'
         variant='outline'
         size='sm'
@@ -209,7 +213,7 @@ export function SourceSelect({
         onClick={() => setOpen(true)}
       >
         + Add Source
-      </Button>
+      </Button> */}
 
       {/* Dialog */}
       <Dialog open={open} onOpenChange={(val) => {
