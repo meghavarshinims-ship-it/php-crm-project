@@ -1,8 +1,8 @@
 import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getSearchTemplateValues, getWhatsappOpen } from "@/api/whatsAppBusiness";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus,syncTemplateFromFacebook } from "@/api/whatsappphone";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus,syncTemplateFromFacebook, getWhatsappPhoneNumbersByPage, getWhatsappPhoneNumbersMetaData } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
-import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { CommonTable } from "@/components/common-table/CommonTable";
+import { DataTableNewPagination, MetaShape } from "@/components/common-table/pagination/DataTableNewPagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,7 @@ import AddPhoneNumberDialog from "./Addphonenumber";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -98,6 +99,12 @@ export const PhoneNumberListView = () => {
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [metaData, setMetaData] = useState<{
+        meta: any;
+        links: any;
+    } | null>(null);
+    const queryClient = useQueryClient();
 
     const handleDeletePhone = async (id: number) => {
         setLoading(true);
@@ -242,7 +249,34 @@ export const PhoneNumberListView = () => {
                     <>
                         <CommonTable columns={phoneColumns} data={data} />
                         {data.length > 0 && (
-                            <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="phone" />
+                            <DataTableNewPagination
+                                table={table}
+                                page={page}
+                                setPage={(p) => {
+                                    setPage(p);
+                                    // ✅ prefetch only if next page exists
+                                    const lastPage = metaData?.meta?.last_page ?? 1;
+                                    if (p < lastPage) {
+                                        queryClient.prefetchQuery({
+                                            queryKey: ["phone", "page", p + 1],
+                                            queryFn: () => getWhatsappPhoneNumbersByPage(p + 1),
+                                        });
+                                    }
+                                }}
+                                fetchMeta={async () => {
+                                    const res = await getWhatsappPhoneNumbersMetaData(); // your API call
+                                    if (res?.meta) {
+                                        setMetaData({ meta: res.meta, links: res.links });
+                                    }
+                                    return res as MetaShape;
+                                }}
+                                fetchPage={async (p: number) => {
+                                    const res = await getWhatsappPhoneNumbersByPage(p); // your API call
+                                    setData(mapApiToRows(res));
+                                    return res;
+                                }}
+                                moduleKey="phone"
+                            />
                         )}
                     </>
                 )}

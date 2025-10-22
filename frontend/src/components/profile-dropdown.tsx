@@ -1,6 +1,6 @@
 import { toast } from '@/lib/toast-utils'
 import { useNavigate } from '@tanstack/react-router'
-import fallbackLogo from '@/assets/Logo_ACRM.png'
+import fallbackLogo from '@/assets/Logo_ACRM.svg'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {

@@ -1,23 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
-import { CommonTable, CustomFooter } from '@/components/common-table/CommonTable'
+import { CommonTable } from '@/components/common-table/CommonTable'
 import { Card, CardContent } from '@/components/ui/card'
 import TableToolbar from './ContactTable/TableToolbar'
 import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { getContacts } from '@/api/contact'
+import { getContacts, getContactsByPage, getContactsMetaData } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { getParams } from './ContactTable/TableToolbar/toolBar'
 import { RawContact, FormattedContact } from '@/types/contact'
 import { transformContactData } from './ContactTable/table'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewPagination'
+import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { EmptyCardState } from './EmptyCard/EmptyState'
 import showEmptyIcon from "@/assets/Contact/tableListEmpty.svg"
+import { useQueryClient } from '@tanstack/react-query'
 
 export function ContactTableSkeleton() {
     return (
@@ -110,7 +111,11 @@ export default function ContactTable() {
     });
     const searchedValue = useContactStore(state => state.searchedValue)
     const industryType = usePermissionStore((state) => state.industryType)
-    const [ searchLoading, setSearchLoading ] = useState(false)
+    const [searchLoading, setSearchLoading] = useState(false)
+    const page = useContactStore((s) => s.page);
+    const setMetaData = useContactStore((s) => s.setMetaData);
+
+    const queryClient = useQueryClient();
 
     const toggleSelectAll = () => {
         const newState = allSelected
@@ -268,7 +273,42 @@ export default function ContactTable() {
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
             </Card>
-            {contactData.length > 0 && <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="contacts" />}
+            {contactData.length > 0 && (
+                <DataTableNewPagination
+                    table={table}
+                    page={page}
+                    setPage={(p) => {
+                        setPage(p);
+                        queryClient.invalidateQueries({
+                            queryKey: ["contacts", "page", p],
+                        });
+                        const lastPage = useContactStore.getState().metaData?.meta?.last_page ?? 1;
+                        if (p < lastPage) {
+                            queryClient.prefetchQuery({
+                                queryKey: ["contacts", "page", p + 1],
+                                queryFn: () => getContactsByPage(p + 1),
+                            });
+                        }
+                    }}
+                    fetchMeta={async () => {
+                        const res = await getContactsMetaData();
+                        if (res?.meta) {
+                            setMetaData({ meta: res.meta, links: res.links });
+                        }
+                        return res as MetaShape;
+                    }}
+                    fetchPage={async (p: number) => {
+                        const res = await getContactsByPage(p);
+                        const data: FormattedContact[] = transformContactData(
+                            res as unknown as RawContact[]
+                        );
+                        useContactStore.setState({ contacts: data });
+                        return res as unknown as any[];
+                    }}
+                    moduleKey="contacts"
+                />
+
+            )}
         </>
     )
 }
