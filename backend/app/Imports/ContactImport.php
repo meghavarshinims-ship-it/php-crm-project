@@ -29,17 +29,21 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
     public function collection(Collection $rows)
     {
         $agent = Employee::on("tenant")->where('id', $this->job->user_id)->first();
-
+        
         foreach ($rows as $row) {
+            
             // Create contact
             $contact = Contact::create([
                 'first_name' => $row["first_name"],
                 "email" => $row["email"],
-                'phone_no' => $row['phone'] !== '-' ? $row['phone'] : null,
+                'phone_no' => $row['phone'] !== '-' ? $this->formatPhone($row['phone']) : null,
                 'last_name' => $row['last_name'] !== '-' ? $row['last_name'] : null,
                 'business_name' => $row['business_name'] !== '-' ? $row['business_name'] : null,
                 'business_email' => $row['additional_email'] !== '-' ? $row['additional_email'] : null,
-                'home_phone_no' => $row['additional_phone'] !== '-' ? $row['additional_phone'] : null,
+                'home_phone_no' => $row['additional_phone'] !== '-' ? $this->formatPhone($row['additional_phone']) : null,
+                'home_budget' => $row['project_budget'] !== '' ? $row['project_budget'] : null,
+                'job_title' => $row['job_title'] !== '' ? $row['job_title'] : null,
+                'gender' => $row['gender'] !== '' ? $row['gender'] : null,
                 'agent_id' => $agent->id,
             ]);
 
@@ -55,7 +59,14 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
             }
         }
     }
-
+    private function formatPhone($value)
+    {
+        if (is_numeric($value)) {
+            // Convert scientific or float to plain string
+            return number_format($value, 0, '', '');
+        }
+        return trim((string) $value);
+    }
     public function rules(): array
     {
         return [
