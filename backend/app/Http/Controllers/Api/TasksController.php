@@ -60,7 +60,6 @@ class TasksController extends Controller
 
             if ($request->assigned_to) {
                 $appointmentResult = createCalendarAppointmentFromTask($task);
-
                 if (!$appointmentResult['success']) {
                     // Return conflict/error if appointment failed
                     return apiResponse(
