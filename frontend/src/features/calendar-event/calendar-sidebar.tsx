@@ -5,7 +5,6 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { useListTeamMembers } from '../calendar/hooks/useListTeamMember'
 import { useListAppointments } from './hooks/useListAppointments'
 import { ScrollableUserList } from './users-list'
 
