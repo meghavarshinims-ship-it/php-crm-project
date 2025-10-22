@@ -303,8 +303,8 @@ export const getEmployeeColumns = ({
             const permission = usePermissionStore((state) => state.permissions);
 
             // Check user permissions
-            const canEdit = permission.includes('employees.edit');
-            const canDelete = permission.includes('employees.delete');
+            const canEdit = permission.includes('employees.edit') && emp.id !==1;
+            const canDelete = permission.includes('employees.delete') && emp.id !==1;
             const hasAnyAction = canEdit || canDelete;
 
             const onEdit = () => {

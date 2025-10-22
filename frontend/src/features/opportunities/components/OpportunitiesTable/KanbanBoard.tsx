@@ -243,9 +243,10 @@ function mapApiDataToColumns(
             stageMap[stageName].deals.push(deal);
             stageMap[stageName].pipeline = item?.pipline;
         });
-
     // Step 3: Return all stages in order
-    return Object.values(stageMap);
+    // return Object.values(stageMap);
+    return stages.map(stage => stageMap[stage.name]).filter(Boolean);
+
 }
 
 

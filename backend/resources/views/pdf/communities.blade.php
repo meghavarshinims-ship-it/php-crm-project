@@ -73,10 +73,7 @@
         <h1>Communities Export</h1>
     </div>
 
-    <div class="export-date">
-        Exported on: {{ $exportDate }}
-    </div>
-
+   
     <table>
         <thead>
             <tr>

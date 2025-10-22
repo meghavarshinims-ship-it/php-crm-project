@@ -73,9 +73,6 @@
         <h1>Home Designs Export</h1>
     </div>
 
-    <div class="export-date">
-        Exported on: {{ $exportDate }}
-    </div>
 
     <table>
         <thead>

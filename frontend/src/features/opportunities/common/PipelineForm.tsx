@@ -314,6 +314,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                                     <Input
                                         placeholder="Enter Stage Name"
                                         value={stage.name}
+                                        maxLength={150}
                                         required
                                         onChange={(e) => {
                                             setStages(

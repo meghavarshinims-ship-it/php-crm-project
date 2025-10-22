@@ -1,6 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { Eye, Mail, Loader2 } from 'lucide-react'
+import { Eye, Loader2, Mail } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
+import { useState } from 'react'
 
 export interface Employee {
   id: number
@@ -148,7 +149,7 @@ export const getQmiColumns = ({
     cell: ({ row }: { row: { original: QmiLot } }) => {
       const qmi = row.original
       const isLoading = loadingStates?.[qmi.id] || false
-
+      const [mailOpen, setMailOpen] = useState(false)
       const openPdf = async (e: React.MouseEvent) => {
         e.stopPropagation()
         if (isLoading) return
@@ -174,7 +175,7 @@ export const getQmiColumns = ({
       }
 
       return (
-        <TooltipProvider>
+        <><TooltipProvider>
           <div className='flex items-center gap-3'>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -188,24 +189,21 @@ export const getQmiColumns = ({
               </TooltipTrigger>
               <TooltipContent>View PDF</TooltipContent>
             </Tooltip>
-
             <Tooltip>
               <TooltipTrigger asChild>
-                <div>
-                  <MailDialog
-                    qmiLot={qmi}
-                    trigger={
-                      <button className='flex items-center'>
-                        <Mail className='h-5 w-5' />
-                      </button>
-                    }
-                  />
-                </div>
+                <button
+                  className='flex items-center'
+                  onClick={() => setMailOpen(true)}
+                >
+                  <Mail className='h-5 w-5' />
+                </button>
               </TooltipTrigger>
               <TooltipContent>Send Mail</TooltipContent>
             </Tooltip>
           </div>
         </TooltipProvider>
+          <MailDialog qmiLot={qmi} open={mailOpen} onOpenChange={setMailOpen}/>
+        </>
       )
     },
   },

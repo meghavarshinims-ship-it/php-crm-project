@@ -42,21 +42,23 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
-    name: z
-      .string()
-      .min(1, 'Home design name is required')
-      .refine(
-        (val) => val.trim().length > 0,
-        'Home design name cannot be empty or just spaces'
-      )
-      .refine(
-        (val) => val.trim().length >= 3,
-        'Home design name must be at least 3 characters'
-      )
-       .refine(
-        (val) => val.trim().length < 50,
-        'Home design name must be min 50 characters'
-      ),
+    
+name: z
+  .string()
+  .min(1, 'Home design name is required')
+  .max(50, 'Home design name must be less than 50 characters')
+.regex(
+  /^[A-Za-z0-9\s'-]+$/,
+  'Home design name can only contain letters, numbers, spaces, hyphens, and apostrophes'
+)
+  .refine(
+    (val) => val.trim().length > 0,
+    'Home design name cannot be empty or just spaces'
+  )
+  .refine(
+    (val) => val.trim().length >= 3,
+    'Home design name must be at least 3 characters'
+  ),
 
 
     design_code: z
@@ -70,7 +72,7 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a valid number')
+      .regex(/^(?:(?:0?\.\d{1,2})|(?:[1-9]\d{0,4}(?:\.\d{1,2})?))$/, 'Square footage must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
