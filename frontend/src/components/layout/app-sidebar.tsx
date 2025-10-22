@@ -1,7 +1,7 @@
 //import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
-import fallbackLogo from '@/assets/Logo_ACRM.png'
+import fallbackLogo from '@/assets/Logo_ACRM.svg'
 import { getBusinessLogo } from '@/api/businessProfile'
 import {
   Sidebar,
@@ -9,6 +9,7 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
@@ -37,6 +38,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier } = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
   const { data: businessLogo } = useGetLogo()
+  const { state } = useSidebar()
   // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
   // useEffect(() => {
@@ -87,9 +89,14 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
               <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
                 <img
-                  src={businessLogo ?? '/images/logo-img.png'}
-                  alt=''
-                  className='max-h-[50px] max-w-full object-contain'
+                  src={
+                    state === "collapsed"
+                      ? businessLogo ?? "/images/logo-img-small.svg"
+                      : businessLogo ?? "/images/logo-img.svg"
+                  }
+                  alt="Business Logo"
+                  className={`h-auto w-auto object-contain mx-auto ${state === "collapsed" ? "max-h-[40px] max-w-[40px]" : "max-h-[60px] max-w-[180px]"
+                    }`}
                 />
               </div>
             </div>

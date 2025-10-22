@@ -67,6 +67,7 @@ export function TagMultiSelectField({
                 form={form}
                 openDropdown={openDropdown}
                 setOpenDropdown={setOpenDropdown}
+                setOpenDialog={setOpenDialog}
             />
 
             {/* Dialog for new tag creation */}
@@ -109,7 +110,7 @@ export function TagMultiSelectField({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            <Button
+            {/* <Button
                 type='button'
                 variant='outline'
                 size='sm'
@@ -117,7 +118,7 @@ export function TagMultiSelectField({
                 onClick={() => setOpenDialog(true)}
             >
                 + Add Tags
-            </Button>
+            </Button> */}
         </div>
     )
 }

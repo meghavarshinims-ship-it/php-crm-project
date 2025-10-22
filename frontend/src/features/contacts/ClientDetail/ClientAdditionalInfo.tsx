@@ -948,7 +948,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     onClick={() => { setFromPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
-                                    {num}
+                                    {num?.replace(/\D/g, "")}
                                 </span>
                             ))}
                         </PopoverContent>

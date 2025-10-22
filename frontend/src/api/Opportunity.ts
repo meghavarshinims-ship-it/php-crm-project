@@ -179,3 +179,33 @@ export const getSourcesById = async (id: number) => {
   const { data } = await axios.get(`/lead-sources/${id}`);
   return data.data;
 }
+
+export const getOpportunityMetaData = async () => {
+  const { data } = await axios.get<{ meta: any; links: any }>(`/opportunities`)
+  return {
+    meta: data.meta,
+    links: data.links,
+  }
+}
+
+export const getOpportunityByPage = async (page: number): Promise<any[]> => {
+  const { data } = await axios.get(
+    `/opportunities?page=${page}`
+  )
+  return data.data
+}
+
+export const getPipelineMetaData = async () => {
+  const { data } = await axios.get<{ meta: any; links: any }>(`/piplines`)
+  return {
+    meta: data.meta,
+    links: data.links,
+  }
+}
+
+export const getPipelineByPage = async (page: number): Promise<any[]> => {
+  const { data } = await axios.get(
+    `/piplines?page=${page}`
+  )
+  return data.data
+}
