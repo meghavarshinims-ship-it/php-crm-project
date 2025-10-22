@@ -51,7 +51,7 @@ export const getOpportunitiesColumns = ({
             cell: ({ row }) => {
                 const opportunity = row.original
                 return (
-                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                    <div className="flex items-center gap-3 ml-2 min-w-[250px] w-max pr-2">
                         <Checkbox
                             checked={!!selectedRows[opportunity.id]}
                             // onCheckedChange={(e) => toggleRow(e, opportunity)}

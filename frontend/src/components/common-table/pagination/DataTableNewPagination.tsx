@@ -21,8 +21,8 @@ interface Props<TRow = any> {
     setPage: (p: number) => void;
 
     // functions to fetch meta & page data
-    fetchMeta: () => Promise<MetaShape | null>;
-    fetchPage: (page: number) => Promise<any[]>;
+    fetchMeta: (filters?: any) => Promise<MetaShape | null>;
+    fetchPage: (page: number, filters?: any) => Promise<any[]>;
 
     // optional callback to receive transformed page data
     onPageData?: (rows: any[]) => void;
@@ -31,6 +31,9 @@ interface Props<TRow = any> {
     moduleKey?: string; // used for react-query keys
     // optional renderChildren slot (if you want to add extra controls)
     children?: React.ReactNode;
+
+    // ✅ NEW: Add filters prop to track when filters change
+    filters?: any;
 }
 
 export function DataTableNewPagination<TRow = any>({
@@ -42,23 +45,30 @@ export function DataTableNewPagination<TRow = any>({
     onPageData,
     moduleKey = "datatable",
     children,
+    filters,
 }: Props<TRow>) {
-    // fetch meta
+    // ✅ Reset page to 1 when filters change
+    useEffect(() => {
+        if (filters !== undefined && page !== 1) {
+            setPage(1);
+        }
+    }, [filters]); // Only depend on filters, not page or setPage
+
+    // fetch meta - ✅ Add filters to query key
     const metaQuery = useQuery({
-        queryKey: [moduleKey, "meta"],
-        queryFn: fetchMeta,
+        queryKey: [moduleKey, "meta", filters],
+        queryFn: () => fetchMeta(filters), // ✅ Pass filters
         staleTime: 1000 * 60 * 2,
         refetchOnWindowFocus: false,
     });
 
-    // fetch current page rows
+    // fetch current page rows - ✅ Add filters to query key
     const pageQuery = useQuery({
-        queryKey: [moduleKey, "page", page],
-        queryFn: () => fetchPage(page),
+        queryKey: [moduleKey, "page", page, filters],
+        queryFn: () => fetchPage(page, filters), // ✅ Pass filters
         staleTime: 1000 * 30,
         refetchOnWindowFocus: false,
     });
-
 
     useEffect(() => {
         if (pageQuery.data && onPageData) {

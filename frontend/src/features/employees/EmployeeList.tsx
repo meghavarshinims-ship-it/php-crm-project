@@ -213,7 +213,10 @@ const EmployeeListView = () => {
     if (loading) return <EmployeeTableSkeleton />;
 
     const showNotFound = employeeData.length === 0 && searchedValue.trim() !== "";
-
+    const filters = {
+        search: debouncedSearch,
+        status: statusFilter,
+    };
     return (
         <>
             <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
@@ -246,7 +249,7 @@ const EmployeeListView = () => {
                             <EmployeeTableContentSkeleton />
                         </div>
                     ) : (
-                        <CommonTable columns={employeeColumns} data={employeeData} disableRowClick={true} />
+                        <CommonTable columns={employeeColumns} data={employeeData} disableRowClick={false} />
                     )}
                 </CardContent>
             </Card>
@@ -257,28 +260,38 @@ const EmployeeListView = () => {
                     page={page}
                     setPage={(p) => {
                         setPage(p);
-                        // ✅ prefetch only if next page exists
                         const lastPage = metaData?.meta?.last_page ?? 1;
                         if (p < lastPage) {
                             queryClient.prefetchQuery({
-                                queryKey: ["employees", "page", p + 1],
-                                queryFn: () => getEmployeesByPage(p + 1),
+                                queryKey: ["employees", "page", p + 1, filters],
+                                queryFn: () => getEmployeesByPage(p + 1), // Your API should handle filters internally
                             });
                         }
                     }}
-                    fetchMeta={async () => {
-                        const res = await getEmployeesMetaData(); // your API call
+                    fetchMeta={async (currentFilters) => {
+                        // ✅ Pass filters to meta API call
+                        const res = await getEmployeesMetaData({
+                            q: currentFilters?.search || undefined,
+                            is_active: currentFilters?.status === "Active" ? 1 :
+                                currentFilters?.status === "Inactive" ? 0 : undefined,
+                        });
                         if (res?.meta) {
                             setMetaData({ meta: res.meta, links: res.links });
                         }
                         return res as MetaShape;
                     }}
-                    fetchPage={async (p: number) => {
-                        const res = await getEmployeesByPage(p); // your API call
+                    fetchPage={async (p: number, currentFilters) => {
+                        // ✅ Pass filters to page API call
+                        const res = await getEmployeesByPage(p, {
+                            q: currentFilters?.search || undefined,
+                            is_active: currentFilters?.status === "Active" ? 1 :
+                                currentFilters?.status === "Inactive" ? 0 : undefined,
+                        });
                         setEmployeeData(res.map(mapEmployeeStatus));
                         return res;
                     }}
                     moduleKey="employees"
+                    filters={filters} // ✅ Add this
                 />
             )}
 

@@ -1,2 +1,3 @@
-Name,Phone No,Tags,Agent,Date,Email
-"John Doe","918765432781","Education, Sports","agent@example.com","Sep 09, 2025","john1@gmail.com"
+First Name,Last Name,Additional Email,Additional Phone,Business Name,Phone,Home Phone No,Tags,Agent,Date,Email,Project Budget,Job Title,gender
+John,Doe,thinesh745@gmail.com,929897892000,Texttile,947025721000,923245678910,"Education, Sports",agent@example.com,"Sep 09, 2025",johny640@gmail.com,20000,,MALE
+Catherine,Cat,thinesh746@gmail.com,929781305600,Texttile,947003452000,930400000000,"Education, Sports",agent@example.com,"Sep 09, 2025",johnn842@gmail.com,60000,,FEMALE
