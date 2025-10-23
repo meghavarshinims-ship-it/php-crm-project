@@ -10,7 +10,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function softwareIntegrationPage() {
     const role = usePermissionStore((state) => state.role);
-   
+   console.log(role.slug)
     return (
         <EmployeesProvider>
             <IntegrationProvider>
@@ -36,18 +36,12 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                  
+                    <LinqhiveCard />
+                    
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     
                 </Main>
                 
-                {/* {["general_user"].includes(role.slug) &&
-                    (<div className="pt-1 pb-8 px-4 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
-                        <LinqhiveCard />
-                    </div>)
-                } */}
-
-
             </IntegrationProvider>
         </EmployeesProvider>
     )
