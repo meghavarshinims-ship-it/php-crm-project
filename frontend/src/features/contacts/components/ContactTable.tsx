@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Contact } from '@/components/common-table/types/tableTypes'
 import { getContactColumns } from '@/components/common-table/columns/contactColumns'
 import { CommonTable } from '@/components/common-table/CommonTable'
@@ -88,7 +88,6 @@ function ContactTableContentSkeleton() {
 }
 
 export default function ContactTable() {
-    // const [contactData, setContactData] = useState<FormattedContact[]>([])
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
     const [openShowAllTags, setOpenShowAllTags] = useState(false)
@@ -117,6 +116,20 @@ export default function ContactTable() {
 
     const queryClient = useQueryClient();
 
+    const filters = useMemo(() => ({
+        search: searchedValue,
+        selectedFilters: selectedFilters?.value,
+        selectedStatus: selectedStatus,
+        filterLabel: selectedFilters?.label,
+    }), [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label]);
+
+    useEffect(() => {
+        queryClient.invalidateQueries({
+            queryKey: ["contacts"]
+        });
+    }, [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label])
+
+
     const toggleSelectAll = () => {
         const newState = allSelected
             ? {}
@@ -138,7 +151,7 @@ export default function ContactTable() {
         currentOrder: 'asc' | 'desc',
         setSorting: (value: { sortBy: string; sortOrder: 'asc' | 'desc' }) => void,
     ) => {
-        setIsLoading(true);
+        setSearchLoading(true);
 
         try {
             const newOrder = currentOrder === 'asc' ? 'desc' : 'asc';
@@ -153,20 +166,33 @@ export default function ContactTable() {
                 response as unknown as RawContact[]
             );
 
-            useContactStore.setState({ contacts: data });
+            setContactData(data);
             setPage(1);
         } catch (error) {
             console.error('Error fetching sorted contacts:', error);
         } finally {
-            // Always stop loading, even if API fails
-            setIsLoading(false);
+            setSearchLoading(false);
         }
     };
 
-
     const columns = useMemo(
         () =>
-            getContactColumns({ selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate: (path: string) => navigate({ to: path }), identifier, handleSort, sorting, setSorting }), [sorting, selectedRows, toggleRow, toggleSelectAll, allSelected, setOpenShowAllTags, setTagsData, setOpenDelete, navigate, identifier])
+            getContactColumns({
+                selectedRows,
+                toggleRow,
+                toggleSelectAll,
+                allSelected,
+                setOpenShowAllTags,
+                setTagsData,
+                setOpenDelete,
+                navigate: (path: string) => navigate({ to: path }),
+                identifier,
+                handleSort,
+                sorting,
+                setSorting
+            }),
+        [sorting, selectedRows, allSelected, identifier]
+    )
 
     const table = useReactTable({
         data: contactData,
@@ -175,40 +201,25 @@ export default function ContactTable() {
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     })
-    const fetchContacts = async (obj?: any) => {
-        try {
-            setIsLoading(true);
-            setSearchLoading(true)
-            const response = await getContacts(obj)
-            if (Array.isArray(response)) {
-                const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-                setContactData(data)
-            }
-        } catch (error) {
-            console.log('Error fetching contacts:', error)
-        } finally {
-            setIsLoading(false);
-            setSearchLoading(false)
-        }
-    }
 
-    useEffect(() => {
-        if (selectedFilters?.label === 'Change Status') return
-        if (selectedFilters === null && selectedStatus !== null && searchedValue.length === 0) {
-            fetchContacts()
-        } else if (searchedValue.length > 0 && selectedFilters === null) {
-            const params = new URLSearchParams()
-            params.append("search", searchedValue)
-            fetchContacts(params)
-        } else {
-            const paramsName = getParams(selectedFilters?.label || '', selectedFilters?.value[0] || '');
-            const selectedValue = Array.isArray(selectedFilters?.value)
-                ? selectedFilters.value.join(',')
-                : selectedFilters?.value
+    // ✅ Memoize buildParams to prevent recreation
+    const buildParams = useCallback((currentFilters: any) => {
+        let params: any = {};
 
-            fetchContacts({ [paramsName]: selectedValue });
+        if (currentFilters?.search) {
+            params.search = currentFilters.search;
         }
-    }, [selectedFilters, selectedStatus, searchedValue])
+
+        if (currentFilters?.selectedFilters && currentFilters?.filterLabel) {
+            const paramsName = getParams(currentFilters.filterLabel, currentFilters.selectedFilters[0] || '');
+            const selectedValue = Array.isArray(currentFilters.selectedFilters)
+                ? currentFilters.selectedFilters.join(',')
+                : currentFilters.selectedFilters;
+            params[paramsName] = selectedValue;
+        }
+
+        return params;
+    }, []);
 
     useEffect(() => {
         if (!selectedRows || contactData.length < 0) return
@@ -217,18 +228,15 @@ export default function ContactTable() {
     }, [selectedRows, contactData]);
 
     useEffect(() => {
-        fetchContacts()
+        if (isAnyThingChangedInContactDetails) {
+            queryClient.invalidateQueries({ queryKey: ["contacts"] });
+        }
     }, [isAnyThingChangedInContactDetails])
 
     useEffect(() => {
-        fetchContacts()
+        setIsLoading(false);
+        setHasLoadedOnce(true);
     }, [])
-
-    useEffect(() => {
-        if (!isLoading && contactData.length > 0) {
-            setHasLoadedOnce(true);
-        }
-    }, [isLoading, contactData]);
 
     if (isLoading && !hasLoadedOnce) {
         return <ContactTableSkeleton />;
@@ -239,11 +247,7 @@ export default function ContactTable() {
             <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                 <CardContent className="p-0">
                     <TableToolbar selectedRowsData={selectedRows} />
-                    {contactData.length === 0 ? (
-                        // <div className="flex flex-col items-center justify-center py-4">
-                        //     <p className="text-sm mt-2">{industryType === 'homeBuilder' ? 'No buyer found.' : 'No contacts found.'}</p>
-                        // </div>
-
+                    {contactData.length === 0 && !searchLoading ? (
                         <div className="flex flex-col items-center justify-center py-4">
                             {industryType === 'homeBuilder' ? (
                                 <EmptyCardState
@@ -268,47 +272,58 @@ export default function ContactTable() {
                             </div>
                             <ContactTableContentSkeleton />
                         </div>
-                    ) : <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />}
+                    ) : (
+                        <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />
+                    )}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
             </Card>
-            {contactData.length > 0 && (
-                <DataTableNewPagination
-                    table={table}
-                    page={page}
-                    setPage={(p) => {
-                        setPage(p);
-                        queryClient.invalidateQueries({
-                            queryKey: ["contacts", "page", p],
+
+            <DataTableNewPagination
+                table={table}
+                page={page}
+                setPage={(p) => {
+                    setPage(p);
+                    queryClient.invalidateQueries({
+                        queryKey: ["contacts", "page", p, filters],
+                    });
+                    const lastPage = useContactStore.getState().metaData?.meta?.last_page ?? 1;
+                    if (p < lastPage) {
+                        queryClient.prefetchQuery({
+                            queryKey: ["contacts", "page", p + 1, filters],
+                            queryFn: () => {
+                                const params = buildParams(filters);
+                                return getContactsByPage(p + 1, params);
+                            },
                         });
-                        const lastPage = useContactStore.getState().metaData?.meta?.last_page ?? 1;
-                        if (p < lastPage) {
-                            queryClient.prefetchQuery({
-                                queryKey: ["contacts", "page", p + 1],
-                                queryFn: () => getContactsByPage(p + 1),
-                            });
-                        }
-                    }}
-                    fetchMeta={async () => {
-                        const res = await getContactsMetaData();
-                        if (res?.meta) {
-                            setMetaData({ meta: res.meta, links: res.links });
-                        }
-                        return res as MetaShape;
-                    }}
-                    fetchPage={async (p: number) => {
-                        const res = await getContactsByPage(p);
+                    }
+                }}
+                fetchMeta={async (currentFilters) => {
+                    const params = buildParams(currentFilters);
+                    const res = await getContactsMetaData(params);
+                    if (res?.meta) {
+                        setMetaData({ meta: res.meta, links: res.links });
+                    }
+                    return res as MetaShape;
+                }}
+                fetchPage={async (p: number, currentFilters) => {
+                    setSearchLoading(true);
+                    try {
+                        const params = buildParams(currentFilters);
+                        const res = await getContactsByPage(p, params);
                         const data: FormattedContact[] = transformContactData(
                             res as unknown as RawContact[]
                         );
-                        useContactStore.setState({ contacts: data });
+                        setContactData(data);
                         return res as unknown as any[];
-                    }}
-                    moduleKey="contacts"
-                />
-
-            )}
+                    } finally {
+                        setSearchLoading(false);
+                    }
+                }}
+                moduleKey="contacts"
+                filters={filters}
+            />
         </>
     )
 }

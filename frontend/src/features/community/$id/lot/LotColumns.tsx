@@ -218,15 +218,16 @@ export const getLotColumns = ({
 
   
               { isHomeBuilder && isPermissionDelete && (
-               <DeleteDialog
-                id={row.original.id}
-                setAddOption={setAddOption}
-              >
-
-                    <button title="Delete" className="">
-                      <Trash2 className="h-5 w-5 text-red-500" />
-                    </button>
-                    </DeleteDialog>
+              <Tooltip>
+    <DeleteDialog id={row.original.id} setAddOption={setAddOption}>
+      <TooltipTrigger asChild>
+        <button type="button">
+          <Trash2 className="h-5 w-5 text-red-500" />
+        </button>
+      </TooltipTrigger>
+    </DeleteDialog>
+    <TooltipContent>Delete</TooltipContent>
+  </Tooltip>
               )}
         
             </div>

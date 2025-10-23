@@ -33,13 +33,6 @@ export const getContactsForAppointment = async (
   return data.data
 }
 
-export const getContactsMetaData = async () => {
-  const { data } = await axios.get<{ meta: any; links: any }>(`/contacts`)
-  return {
-    meta: data.meta,
-    links: data.links,
-  }
-}
 
 export const getContactById = async (id: number) => {
   const { data } = await axios.get(`/contacts/${id}`)
@@ -60,12 +53,47 @@ export const getHomeRequirements = async () => {
   return data.data
 }
 
-export const getContactsByPage = async (page: number): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(
-    `/contacts?page=${page}`
-  )
-  return data.data
-}
+export const getContactsByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  // Add any additional params
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const { data } = await axios.get(`/contacts?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getContactsMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/contacts?${queryParams.toString()}`
+    : '/contacts';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};
 
 export const createContact = async (formData: FormData): Promise<Contact> => {
   const { data } = await axios.post<{ data: Contact }>(`/contacts`, formData)

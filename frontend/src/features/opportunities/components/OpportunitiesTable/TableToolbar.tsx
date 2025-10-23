@@ -178,7 +178,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 type="text"
                                 placeholder="Search"
                                 value={searchPipelines}
-                                onChange={(e) => setSearchPipelines(e.target.value)}
+                                onChange={(e) => {
+                                    e.stopPropagation();
+                                    setSearchPipelines(e.target.value)
+                                }}
                                 onKeyDown={e => {
                                     if (e.key === "Enter") {
                                         // if (searchPipelines.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
@@ -250,9 +253,9 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 placeholder="Search"
                                 value={searchOpportunities}
                                 onChange={(e) => {
+                                e.stopPropagation();
                                 const value = e.target.value;
                                 setSearchOpportunities(value);
-                                // 🔍 automatically filter as user types
                                 setSearchedValue({ opportunity_name: value });
                                 }}
                                 className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
