@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
-
+use Illuminate\Support\Facades\Log;
 class ResetPasswordController extends Controller
 {
     public function reset(Request $request)
@@ -37,7 +37,7 @@ class ResetPasswordController extends Controller
             'password_confirmation' => $request->password_confirmation,
             'token' => $request->token
         ];
-
+        \Log::error($credentials);
         $status = Password::broker('employees')->reset(
             $credentials,
             function ($user, $password) {
@@ -56,7 +56,7 @@ class ResetPasswordController extends Controller
                 }
             }
         );
-
+        \Log::error($status);
         return $status === Password::PASSWORD_RESET
             ? response()->json(['message' => __($status)], 200)
             : response()->json(['message' => __($status)], 400);

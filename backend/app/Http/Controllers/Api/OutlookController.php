@@ -22,6 +22,8 @@ class OutlookController extends Controller
         $user = $request->user();
         $company = Company::first();
         $tenantIdentifier = $company->masterCompany->identifier;
+        
+        logger("hi", [$company, $tenantIdentifier]);
 
         $state = base64_encode(json_encode([
             'tenant_id'   => $tenantIdentifier,
@@ -150,6 +152,8 @@ class OutlookController extends Controller
 
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
+            
+            logger("hi from outlook webhook", [$tenantIdentifier, $employeeId]);
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -317,6 +321,23 @@ class OutlookController extends Controller
                 "code"    => 404,
                 "message" => "Outlook integration not found",
             ], 404);
+        }
+        
+         // Decode stored tokens/config
+        $config = json_decode($integration->value, true);
+        $subscriptionId = $config['subscription_id'] ?? null;
+        $accessToken = $config['access_token'] ?? null;
+        $email = $config['email'] ?? null;
+    
+        try {
+            // 1️⃣ Delete Microsoft subscription if exists
+            if ($subscriptionId && $accessToken) {
+                Http::withToken($accessToken)
+                    ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
+            }
+        } catch (\Throwable $e) {
+            \Log::warning("Failed to delete Outlook subscription: " . $e->getMessage());
+            // No need to abort; continue cleaning locally
         }
 
         $integration->delete();

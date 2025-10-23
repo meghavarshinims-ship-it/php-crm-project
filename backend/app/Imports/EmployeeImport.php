@@ -20,6 +20,7 @@ use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\Importable;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Company;
+use Carbon\Carbon;
 class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
     use Importable, SkipsFailures;
@@ -38,11 +39,13 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             $role = Role::on("tenant")->where('slug', 'general_user')->first();
 
             $token = Str::random(64);
-
+            $hashedToken = Hash::make($token);
+            
+            
             // Split name into first and last name
-            $names = explode(' ', $row['name'], 3);
-            $first_name = $names[0];
-            $last_name = $names[1] ?? $names[0];
+            // $names = explode(' ', $row['name'], 3);
+            $first_name = !empty($row['first_name'])?$row['first_name']:null;
+            $last_name  = !empty($row['last_name'])?$row['last_name']:null;
 
             // Generate unique employee_id (e.g., EMP0001)
             $lastEmployee = Employee::orderBy('id', 'desc')->first();
@@ -61,17 +64,27 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
                 'mobile_no' => $row['mobile_no'],
                 'role_id' => $role_id,
                 'password_setup_token' => $token,
+                'job_title' => !empty($row['job_title'])?$row['job_title']:null
             ];
             
             $employee = Employee::create($emp_arr);
 
             $frontendUrl = config('app.frontend_url');
-            $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $row['email']],
+                [
+                    'token' => $hashedToken,
+                    'created_at' => Carbon::now(),
+                ]
+            );
+             $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
 
             Notification::route(
                 'mail', 
                 $employee->work_email
             )->notify(new SendEmployeeSetPasswordNotification($resetUrl, $employee->first_name));
+            
+            
 
             // Sync with master DB
             app(MasterEmployeeSyncService::class)
@@ -137,7 +150,7 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             //     'string',
             //     Rule::unique('tenant.employees', 'username')->whereNull('deleted_at'),
             // ],
-            '*.name' => ['required', 'string', 'max:255'],
+            '*.first_name' => ['required', 'string', 'max:255'],
             '*.email' => [
                 'required',
                 'email',
