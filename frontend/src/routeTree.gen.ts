@@ -64,7 +64,6 @@ import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
-import { Route as IdentifierAuthenticatedBuilderOptionsIndexImport } from './routes/$identifier/_authenticated/builder-options/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
@@ -441,13 +440,6 @@ const IdentifierAuthenticatedCalendarViewIndexRoute =
   IdentifierAuthenticatedCalendarViewIndexImport.update({
     id: '/calendar-view/',
     path: '/calendar-view/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedBuilderOptionsIndexRoute =
-  IdentifierAuthenticatedBuilderOptionsIndexImport.update({
-    id: '/builder-options/',
-    path: '/builder-options/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -929,13 +921,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/builder-options/': {
-      id: '/$identifier/_authenticated/builder-options/'
-      path: '/builder-options'
-      fullPath: '/$identifier/builder-options'
-      preLoaderRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/calendar-view/': {
       id: '/$identifier/_authenticated/calendar-view/'
       path: '/calendar-view'
@@ -1298,7 +1283,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
-  IdentifierAuthenticatedBuilderOptionsIndexRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1359,8 +1343,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedUserRoleIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
-    IdentifierAuthenticatedBuilderOptionsIndexRoute:
-      IdentifierAuthenticatedBuilderOptionsIndexRoute,
     IdentifierAuthenticatedCalendarViewIndexRoute:
       IdentifierAuthenticatedCalendarViewIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
@@ -1574,7 +1556,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1656,7 +1637,6 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1744,7 +1724,6 @@ export interface FileRoutesById {
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
-  '/$identifier/_authenticated/builder-options/': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
@@ -1831,7 +1810,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
-    | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1912,7 +1890,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
-    | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
@@ -1998,7 +1975,6 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
-    | '/$identifier/_authenticated/builder-options/'
     | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
@@ -2126,7 +2102,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/lot/editLot",
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
-        "/$identifier/_authenticated/builder-options/",
         "/$identifier/_authenticated/calendar-view/",
         "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
@@ -2317,10 +2292,6 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/apps/": {
       "filePath": "$identifier/_authenticated/apps/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/builder-options/": {
-      "filePath": "$identifier/_authenticated/builder-options/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/calendar-view/": {

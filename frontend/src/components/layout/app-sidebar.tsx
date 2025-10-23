@@ -11,10 +11,12 @@ import {
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
+import { ProfileDropdown } from '../profile-dropdown';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -146,14 +148,15 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible='icon' variant='floating' {...props}>
       <SidebarHeader>
-        <div className='items-center justify-center'>
+        <div className='flex items-center justify-between'>
           <Link to={`/${identifier}/` as any}>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
-              <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
+              <div className='bg-background flex h-32 w-full items-center justify-between overflow-hidden rounded-md'>
                 <BusinessLogo businessLogo={businessLogo} state={state} />
               </div>
             </div>
           </Link>
+          {state === 'expanded' && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -161,7 +164,9 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <NavGroup {...props} />
         ))}
       </SidebarContent>
-      <SidebarFooter>{/* <NavUser /> */}</SidebarFooter>
+      <SidebarFooter>
+        {state === 'expanded' && <ProfileDropdown />}
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

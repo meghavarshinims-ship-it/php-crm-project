@@ -1,7 +1,7 @@
 import * as React from "react"
 import { Header } from "@/components/layout/header"
 // import { ThemeSwitch } from "@/components/theme-switch"
-import { ProfileDropdown } from "@/components/profile-dropdown"
+// import { ProfileDropdown } from "@/components/profile-dropdown"
 import { ChevronLeft  } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useNavigate } from "@tanstack/react-router"
@@ -24,7 +24,7 @@ export function PageHeader({ children, showBackButton, backTo, hideSidebar }: Pa
     }
   }
   return (
-    <Header fixed hideSidebar={hideSidebar}>
+    <Header fixed hideSidebar={hideSidebar} className="bg-white rounded-none border-b">
       
       <div className="flex items-center space-x-4">
        {showBackButton && (
@@ -41,7 +41,7 @@ export function PageHeader({ children, showBackButton, backTo, hideSidebar }: Pa
       </div>
       <div className='ml-auto flex items-center space-x-4'>
         {/* <ThemeSwitch /> */}
-        <ProfileDropdown />
+        {/* <ProfileDropdown /> */}
       </div>
 
     </Header>

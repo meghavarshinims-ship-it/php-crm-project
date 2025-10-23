@@ -2,17 +2,24 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
-import profileIcon from "@/assets/CreationProfileIcon.svg"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import calendar from "@/assets/appointmentSelectCalendar.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
-import { Loader2 } from "lucide-react";
+import { Loader2, LoaderCircle } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { SingleEmailSelect } from "@/features/contacts/ClientDetail/common/CreationModel";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
+import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
+import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember";
+import { format } from "date-fns";
+import { getEmployeesDefaultCalendar, getUserLocation } from "@/api/Employee";
+import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
+import { SearchableSelect } from "@/components/ui/searchable-dropdown";
+import { cn } from "@/lib/utils";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
@@ -106,19 +113,42 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
 
 type TaskModelProps = {
     contact_id: number;
-    profileData: any;
+    profileData?: any;
     refreshData: () => void;
     opportunityId: any;
 };
 
-const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: TaskModelProps) => {
+const fetchDefaultCalendar = async (taskReq: any) => {
+    try {
+        return await getEmployeesDefaultCalendar(taskReq.assigned_to)
+    }
+    catch (error) {
+        console.log(error)
+    }
+}
+
+const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
+    const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '', assigned_to: '', due_time: '', calendarId: '', slot: { start_time: '', end_time: '' }, timezone: '', status: 'open' })
     const [loading, setLoading] = useState(false)
     const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
     const [startCalendarOpen, startCalendarSetOpen] = useState(false)
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [teamMemberSearch, setTeamMemberSearch] = useState('')
+    const [dueDate, setDueDate] = useState<string | any>('')
+    const [slots, setSlots] = useState([])
+    const [slotLoading, setSlotLoading] = useState(false)
+    const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+    const { data: teamMembersResponse, isLoading: teamMemberLoading } =
+        useListTeamMembers({
+            q: debouncedSearchValue,
+            limit: 10,
+        })
+    const inputClass =
+        'mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]'
+    const isCalendarSelected = !!taskReq.calendarId
+
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
             toast.error('Please enter title', { duration: 3000 })
@@ -153,13 +183,26 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             formData.append('contact_id', contact_id.toString())
             formData.append('opportunity_id', opportunityId.toString())
             formData.append('description', note)
-            if(taskReq.start_date.length > 0) formData.append('start_date', taskReq.start_date)
-            if(taskReq.due_date.length > 0) formData.append('due_date', taskReq.due_date)
+            if (taskReq.start_date.length > 0) formData.append('start_date', taskReq.start_date)
+            if (taskReq.due_date.length > 0) formData.append('due_date', taskReq.due_date)
             if (attachedFileData?.length) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
                 })
             }
+            if (taskReq.due_time.length > 0) formData.append('due_time', taskReq.due_time)
+            if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
+            if (taskReq.slot.start_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.start_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.slot.end_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.end_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
+            if (taskReq.status.length > 0) formData.append('status', taskReq.status)
+
             await addTask(formData)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
@@ -168,6 +211,12 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                 taskReq.description = ''
                 taskReq.start_date = ''
                 taskReq.due_date = ''
+                taskReq.due_time = ''
+                taskReq.assigned_to = ''
+                taskReq.calendarId = ''
+                taskReq.timezone = ''
+                taskReq.status = ''
+                taskReq.slot = { start_time: '', end_time: '' }
                 setAttachedFileData([])
             }
             refreshData();
@@ -178,6 +227,75 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
             setLoading(false)
         }
     }
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    function extractTime(datetime: string): string {
+        // Split by space and take the last 2 parts (hour + AM/PM)
+        const parts = datetime.split(' ')
+        if (parts.length >= 2) {
+            return parts.slice(1).join(' ') // returns "11:00 AM"
+        }
+        return datetime // fallback: return original if format unexpected
+    }
+    const fetchSlots = async (formattedDate: string, timezone: string) => {
+        try {
+            setSlotLoading(true)
+            setTaskReq((prev) => ({ ...prev, due_date: formattedDate }))
+            if (taskReq.calendarId !== '') {
+                const availabilityRes = await getAppointmentAvailability(
+                    taskReq.calendarId,
+                    formattedDate,
+                    timezone
+                )
+                const slots = availabilityRes?.slots
+                const formattedSlots = slots?.map((slot: any) => ({
+                    ...slot,
+                    start_time: extractTime(slot.start_time),
+                    end_time: extractTime(slot.end_time),
+                }))
+                setSlots(formattedSlots)
+
+                if (
+                    taskReq?.slot?.start_time?.trim()?.length === 0 &&
+                    taskReq?.slot?.end_time?.trim()?.length === 0 &&
+                    formattedSlots?.length > 0
+                ) {
+                    setTaskReq((p) => ({ ...p, slot: formattedSlots[0] }))
+                }
+            }
+        } catch (err) {
+            console.error(err)
+        } finally {
+            setSlotLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        if (isCalendarSelected) {
+            getUserLocation().then((res) => {
+                setTaskReq((p) => ({
+                    ...p,
+                    timezone: res?.timezone?.name || '',
+                }))
+            })
+        }
+    }, [isCalendarSelected])
+
+    useEffect(() => {
+        if (dueDate) {
+            const formattedDate = format(dueDate, 'yyyy-MM-dd')
+            fetchSlots(formattedDate, taskReq.timezone)
+        }
+    }, [dueDate])
+
+    useEffect(() => {
+        if (taskReq.assigned_to) {
+            const res = fetchDefaultCalendar(taskReq)
+            res.then((res) => {
+                setTaskReq((p) => ({ ...p, calendarId: res?.id }))
+            }).catch((err) => console.log(err.response))
+        }
+    }, [taskReq.assigned_to])
     return (
         <div className="p-4 flex flex-col gap-4">
             <div className="flex items-center gap-4">
@@ -185,11 +303,11 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                         <img src={profileIcon} alt="" className="h-4 w-4" />
                         <p className="font-semibold">Jerry Helfer</p>
                     </div> */}
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                     <img src={profileData.profileUrl || profileIcon} alt="profile picture" className="h-4 w-4 rounded-full object-cover" />
                     <p className="font-semibold">{profileData.name || ''}</p>
-                </div>
-                <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
+                </div> */}
+                <div className="border-r-2 border-y-0 px-3 h-6 flex items-center">
                     <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
                         <PopoverTrigger asChild>
                             <div className="flex items-center gap-2">
@@ -210,10 +328,10 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                                     startCalendarSetOpen(false)
                                     if (date) {
                                         // format as YYYY-MM-DD using local date
-                                        const year = date.getFullYear()
-                                        const month = String(date.getMonth() + 1).padStart(2, "0")
-                                        const day = String(date.getDate()).padStart(2, "0")
-                                        setTaskReq({ ...taskReq, start_date: `${year}-${month}-${day}` })
+                                        // const year = date.getFullYear()
+                                        // const month = String(date.getMonth() + 1).padStart(2, "0")
+                                        // const day = String(date.getDate()).padStart(2, "0")
+                                        setTaskReq({ ...taskReq, start_date: format(date, 'yyyy-MM-dd') })
                                     }
                                 }}
                             />
@@ -239,17 +357,92 @@ const TaskModel = ({ profileData, contact_id, refreshData, opportunityId }: Task
                             onSelect={(date) => {
                                 dueCalendarSetOpen(false)
                                 if (date) {
-                                    // format as YYYY-MM-DD using local date
+                                    setDueDate(date)
                                     const year = date.getFullYear()
                                     const month = String(date.getMonth() + 1).padStart(2, "0")
                                     const day = String(date.getDate()).padStart(2, "0")
                                     setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
                                 }
                             }}
+                            disabled={(date) => date < today}
                         />
 
                     </PopoverContent>
                 </Popover>
+            </div>
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <SearchableSelect
+                    value={taskReq.assigned_to}
+                    onValueChange={(value) =>
+                        setTaskReq((prev) => ({ ...prev, assigned_to: value }))
+                    }
+                    placeholder='Select Employee...'
+                    searchPlaceholder='Search employee...'
+                    emptyMessage='No employees found.'
+                    className={cn(
+                        'w-full',
+                    )}
+                    onSearch={async (value) => {
+                        setTeamMemberSearch(value)
+                        return []
+                    }}
+                    searchResults={[
+                        { label: "Unassigned", value: "unassigned" },
+                        ...(teamMembersResponse?.data?.map((el) => ({
+                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`,
+                            value: el.id?.toString(),
+                        })) ?? []),
+                    ]}
+                    isLoading={teamMemberLoading}
+                    debounceMs={300}
+                />
+            </div>
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Slots <span className="text-red-500">*</span></p>
+                <Select
+                    disabled={!isCalendarSelected}
+                    value={
+                        taskReq.slot
+                            ? `${taskReq.slot.start_time}-${taskReq.slot.end_time}`
+                            : ''
+                    }
+                    onValueChange={(val) => {
+                        const selected = slots.find(
+                            (s: any) => `${s.start_time}-${s.end_time}` === val
+                        )
+                        if (selected)
+                            setTaskReq((p: any) => ({ ...p, slot: selected }))
+                    }}
+                >
+                    <SelectTrigger className={inputClass}>
+                        <SelectValue placeholder='Select Slot'>
+                            {taskReq.slot
+                                ? `${taskReq.slot.start_time} - ${taskReq.slot.end_time}`
+                                : 'Select Slot'}
+                        </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {slotLoading ? (
+                            <div className='flex w-full justify-center'>
+                                <LoaderCircle className='h-4 w-4 animate-spin' />
+                            </div>
+                        ) : slots.length > 0 ? (
+                            slots.map((s: any) => (
+                                <SelectItem
+                                    key={`${s.start_time}-${s.end_time}`}
+                                    value={`${s.start_time}-${s.end_time}`}
+                                >
+                                    {s.start_time} - {s.end_time}
+                                </SelectItem>
+                            ))
+                        ) : (
+                            <p className='text-muted-foreground p-2 text-center text-sm'>
+                                No data found
+                            </p>
+                        )}
+                    </SelectContent>
+                </Select>
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>

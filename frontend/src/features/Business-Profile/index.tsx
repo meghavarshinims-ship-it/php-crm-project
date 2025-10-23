@@ -20,7 +20,7 @@ export default function BusinessProfilePage() {
 
             </PageHeader>
 
-            <Main className="pt-5">
+            <Main className="pt-5 bg-white">
                 <BusinessProfile />
             </Main>
         </EmployeesProvider>

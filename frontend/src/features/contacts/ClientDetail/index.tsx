@@ -11,8 +11,8 @@ import { checkCanSendCustomMessage, getContactById } from '@/api/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
 import { transformContactData } from '../components/ContactTable/table';
-import { PageHeader } from '@/components/ui/page-header';
-import { usePermissionStore } from '@/stores/permissionStore';
+// import { PageHeader } from '@/components/ui/page-header';
+// import { usePermissionStore } from '@/stores/permissionStore';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
 
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
@@ -20,7 +20,7 @@ type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 function ClientDetail() {
   // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
-  const { identifier } = useParams({ strict: false })
+  // const { identifier } = useParams({ strict: false })
 
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
@@ -31,7 +31,7 @@ function ClientDetail() {
     profileUrl: ''
   });
 
-  const industryType = usePermissionStore((state) => state.industryType)
+  // const industryType = usePermissionStore((state) => state.industryType)
 
 
   const toggleActivity = () => setShowActivity(!showActivity);
@@ -55,9 +55,9 @@ function ClientDetail() {
           <ProfileDropdown />
         </div> */}
       {/* </Header> */}
-      <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
+      {/* <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Details</p>
-      </PageHeader>
+      </PageHeader> */}
       <Main className='pt-0 pb-0'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 p-2 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
@@ -70,15 +70,15 @@ function ClientDetail() {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
+            <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
               <Clientdetailform contactId={id} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
+            <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
               <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
             </div>
 
-            <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">
+            <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4 rounded-xl">
               <ClientActivity contactId={id} />
             </div>
           </div>

@@ -20,7 +20,8 @@ import {
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
-  Helpicon
+  Helpicon,
+  QMIIcon,
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
@@ -208,7 +209,7 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon, 
+          icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',             
         },
          {

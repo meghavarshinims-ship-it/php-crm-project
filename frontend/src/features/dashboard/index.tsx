@@ -10,7 +10,7 @@ import {
 import { toast } from '@/lib/toast-utils'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-import { ProfileDropdown } from '@/components/profile-dropdown'
+// import { ProfileDropdown } from '@/components/profile-dropdown'
 import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
@@ -573,13 +573,13 @@ const handleSelectToSales = (date: Date | undefined) => {
   return (
     <>
       <div>
-        <Header>
+        <Header className="bg-white rounded-none border-b">
           <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
           <div className='ml-auto flex items-center space-x-4'>
-            <ProfileDropdown />
+            {/* <ProfileDropdown /> */}
           </div>
         </Header>
-        <Main className='mx-2'>
+        <Main className='bg-white pl-4'>
           <div className='mb-5 flex items-start justify-between'>
             <div className='flex flex-col'>
               <p className='text-slate-500'>Welcome</p>

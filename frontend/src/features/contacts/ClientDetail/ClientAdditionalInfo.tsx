@@ -2016,7 +2016,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
 
                 {/* Tabs Header Skeleton */}
@@ -2349,7 +2349,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);

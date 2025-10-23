@@ -16,7 +16,7 @@ export default function userRole() {
                 </div>
             </PageHeader>
 
-            <Main className="pt-5">
+            <Main className="pt-5 bg-white">
                 <UserRole />
             </Main>
         </EmployeesProvider>

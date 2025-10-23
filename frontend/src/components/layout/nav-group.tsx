@@ -72,14 +72,15 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
           target={`${item.title === 'Survey' || item.title === 'Tickets' ? '_blank' : '_self'}`}
           to={item.url}
           onClick={() => setOpenMobile(false)}
-          className={`${
-            checkIsActive(href, item)
-              ? 'active-btn-left'
-              : 'm-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-hover)]'
-          }`}
+          // className={`${
+          //   checkIsActive(href, item)
+          //     ? 'active-btn-left'
+          //     : 'm-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-hover)]'
+          // }`}
+          className={`'m-0 rounded-none border-l-4 border-transparent py-5 hover:bg-white'`}
         >
           {item.icon && <item.icon />}
-          <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>
+          <span className='text-black py-4'>
             {item.title}
           </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
@@ -170,7 +171,7 @@ const SidebarMenuCollapsible = ({
         <CollapsibleTrigger asChild>
           <SidebarMenuButton tooltip={item.title}>
             {item.icon && <item.icon />}
-            <span className='text-muted-foreground'>{item.title}</span>
+            <span className='text-black'>{item.title}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
             <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
@@ -185,7 +186,7 @@ const SidebarMenuCollapsible = ({
                 >
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}>
                     {subItem.icon && <subItem.icon />}
-                    <span className='text-muted-foreground'>
+                    <span className='text-black'>
                       {subItem.title}
                     </span>
                     {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
@@ -216,7 +217,7 @@ const SidebarMenuCollapsedDropdown = ({
             isActive={checkIsActive(href, item)}
           >
             {item.icon && <item.icon />}
-            <span className='text-muted-foreground'>{item.title}</span>
+            <span className='text-black'>{item.title}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
             <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
