@@ -21,7 +21,7 @@ type EmployeeApiResponse = {
     employee_id: string;
     first_name: string;
     last_name: string;
-    personal_email: string;
+    work_email: string;
     job_title: string;
     city?: { name?: string };
     state?: { name?: string };
@@ -35,7 +35,7 @@ type Employee = {
     employeeId: string;
     first_name: string;
     last_name: string;
-    personal_email: string;
+    work_email: string;
     job_title: string;
     city: string;
     state: string;
@@ -49,7 +49,7 @@ const mapEmployeeStatus = (emp: EmployeeApiResponse): Employee => ({
     employeeId: emp.employee_id,
     first_name: emp.first_name,
     last_name: emp.last_name,
-    personal_email: emp.personal_email,
+    work_email: emp.work_email,
     job_title: emp.job_title,
     city: emp.city?.name ?? "-",
     state: emp.state?.name ?? "-",
