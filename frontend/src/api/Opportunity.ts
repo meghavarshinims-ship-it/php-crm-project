@@ -180,32 +180,84 @@ export const getSourcesById = async (id: number) => {
   return data.data;
 }
 
-export const getOpportunityMetaData = async () => {
-  const { data } = await axios.get<{ meta: any; links: any }>(`/opportunities`)
+export const getOpportunityByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getOpportunityMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/opportunities?${queryParams.toString()}`
+    : '/opportunities';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
   return {
     meta: data.meta,
     links: data.links,
+  };
+};
+
+export const getPipelineByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
   }
-}
 
-export const getOpportunityByPage = async (page: number): Promise<any[]> => {
-  const { data } = await axios.get(
-    `/opportunities?page=${page}`
-  )
-  return data.data
-}
+  const { data } = await axios.get(`/piplines?${queryParams.toString()}`);
+  return data.data;
+};
 
-export const getPipelineMetaData = async () => {
-  const { data } = await axios.get<{ meta: any; links: any }>(`/piplines`)
+export const getPipelineMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/piplines?${queryParams.toString()}`
+    : '/piplines';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
   return {
     meta: data.meta,
     links: data.links,
-  }
-}
-
-export const getPipelineByPage = async (page: number): Promise<any[]> => {
-  const { data } = await axios.get(
-    `/piplines?page=${page}`
-  )
-  return data.data
-}
+  };
+};

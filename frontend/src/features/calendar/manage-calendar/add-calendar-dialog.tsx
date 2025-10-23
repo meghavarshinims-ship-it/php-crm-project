@@ -14,6 +14,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -267,25 +268,26 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
           </Button>
         )}
       </DialogTrigger>
+
       <DialogContent
         hideClose
-        className='max-h-[90vh] w-4xl !max-w-none overflow-y-auto'
+        className='flex h-[90vh] w-4xl !max-w-none flex-col overflow-hidden p-0'
       >
-        <DialogHeader>
-          <div className='flex items-center justify-between'>
-            <DialogTitle>Create Calendar</DialogTitle>
-            <Button variant={'ghost'} size={'icon'} onClick={handleCancel}>
-              <X className='h-5 w-5' />
-            </Button>
-          </div>
-        </DialogHeader>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(handleSubmit)}
+            className='flex h-full flex-col'
+          >
+            <DialogHeader className='flex-shrink-0 px-6 py-2'>
+              <div className='flex items-center justify-between'>
+                <DialogTitle>Create Calendar</DialogTitle>
+                <Button variant={'ghost'} size={'icon'} onClick={handleCancel}>
+                  <X className='h-5 w-5' />
+                </Button>
+              </div>
+            </DialogHeader>
 
-        <div className='p-4 sm:p-6'>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className='space-y-8'
-            >
+            <div className='flex-1 space-y-8 overflow-y-auto px-6 py-4'>
               {/* Calendar Name and Team Member Row */}
               <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
                 <FormField
@@ -500,9 +502,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                 </div>
 
                 <div className='space-y-4'>
-                  <div className='flex flex-wrap items-center justify-between gap-4'>
+                  <div className='flex flex-wrap items-start justify-between gap-4'>
                     {/* Days of Week */}
-                    <div className='flex flex-1 flex-wrap justify-around gap-4'>
+                    <div className='mt-2 flex flex-1 flex-wrap justify-around gap-4'>
                       {weekDays.map((day: string) => (
                         <div key={day} className='flex items-center space-x-2'>
                           <Checkbox
@@ -523,7 +525,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                     </div>
 
                     {/* Time Range */}
-                    <div className='flex items-center gap-2'>
+                    <div className='flex items-start gap-2'>
                       <FormField
                         control={form.control}
                         name='startTime'
@@ -543,7 +545,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           </FormItem>
                         )}
                       />
-                      <span className='text-sm text-gray-500'>to</span>
+                      <span className='mt-2.5 text-sm text-gray-500'>to</span>
                       <FormField
                         control={form.control}
                         name='endTime'
@@ -580,6 +582,8 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               </div>
 
               {/* Action Buttons */}
+            </div>
+            <DialogFooter className='flex-shrink-0 border-t px-6 py-2'>
               <div className='flex flex-col gap-3 pt-6 sm:flex-row sm:justify-end'>
                 <Button
                   type='button'
@@ -594,9 +598,9 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   Submit
                 </Button>
               </div>
-            </form>
-          </Form>
-        </div>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   )
