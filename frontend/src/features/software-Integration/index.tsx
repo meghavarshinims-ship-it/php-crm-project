@@ -36,7 +36,6 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    <LinqhiveCard />
                     
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     
