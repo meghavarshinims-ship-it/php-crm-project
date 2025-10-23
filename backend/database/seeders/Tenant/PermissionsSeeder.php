@@ -207,6 +207,8 @@ class PermissionsSeeder extends Seeder
             ['name' => 'employees.view', 'display_name' => 'View Employees', 'module' => 'employees', 'action' => 'view'],
             ['name' => 'employees.delete', 'display_name' => 'Delete Employees', 'module' => 'employees', 'action' => 'delete'],
             
+            
+
             //Survey
             ['name' => 'survey.access', 'display_name' => 'Survey', 'module' => 'survey', 'action' => 'access'],
             ['name' => 'survey.add', 'display_name' => 'Create Survey', 'module' => 'survey', 'action' => 'add'],
@@ -220,6 +222,14 @@ class PermissionsSeeder extends Seeder
             ['name' => 'email.edit', 'display_name' => 'Edit Email', 'module' => 'email', 'action' => 'edit'],
             ['name' => 'email.view', 'display_name' => 'View Email', 'module' => 'email', 'action' => 'view'],
             ['name' => 'email.delete', 'display_name' => 'Delete Email', 'module' => 'email', 'action' => 'delete'],
+            
+            //Tickets
+            ['name' => 'help.bug_reporting.access', 'display_name' => 'Bug Reporting', 'module' => 'help.bug_reporting', 'action' => 'access'],
+            ['name' => 'help.bug_reporting.add', 'display_name' => 'Create Bug Reporting', 'module' => 'help.bug_reporting', 'action' => 'add'],
+            ['name' => 'help.bug_reporting.edit', 'display_name' => 'Edit Bug Reporting', 'module' => 'help.bug_reporting', 'action' => 'edit'],
+            ['name' => 'help.bug_reporting.view', 'display_name' => 'View Bug Reporting', 'module' => 'help.bug_reporting', 'action' => 'view'],
+            ['name' => 'help.bug_reporting.delete', 'display_name' => 'Delete Bug Reporting', 'module' => 'help.bug_reporting', 'action' => 'delete'],
+
 
             //Home Builder
 
