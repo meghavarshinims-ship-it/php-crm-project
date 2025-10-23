@@ -54,7 +54,7 @@
                                             {!! $appoinment_description !!}<br>
                                         @endif  
                                         </p>
-                                        <p style=" text-align:center;">
+                                        <p style=" text-align:left;">
                                         @if($meeting_location)
                                             📍 <strong>Location:</strong> {{$meeting_location}}<br>
                                         @endif

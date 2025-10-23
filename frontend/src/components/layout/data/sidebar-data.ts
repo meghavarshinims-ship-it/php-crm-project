@@ -200,7 +200,7 @@ export function getSidebarData(identifier: any): SidebarData {
         },
          {
           title: 'Builder Options',
-          url: `/${identifier}/home-builders-settings`,
+          url: `/${identifier}/builder-options`,
           icon: SettingsIcon, 
           permission: 'home_builders.settings.view',             
         },
@@ -208,7 +208,7 @@ export function getSidebarData(identifier: any): SidebarData {
     })
   }
 
-  type NavItem = {
+type NavItem = {
   title: string
   url?: string
   icon?: any
@@ -218,18 +218,24 @@ export function getSidebarData(identifier: any): SidebarData {
 
 const filterByPermission = (items: NavItem[]): NavItem[] => {
   return items
-    .filter((item) => hasPermission(item.permission))
-    .map((item) => ({
-      ...item,
-      items: item.items ? filterByPermission(item.items) : undefined,
-    }))
+    .map((item) => {
+      const filteredChildren = item.items ? filterByPermission(item.items) : undefined
+      const hasChildVisible = filteredChildren && filteredChildren.length > 0
+      const canShowSelf = hasPermission(item.permission)
+
+      if (canShowSelf && (!item.items || hasChildVisible)) {
+        return { ...item, items: filteredChildren }
+      }
+      return null
+    })
+    .filter((item) => item !== null)
 }
 
 
-  obj.navGroups = obj.navGroups.map((group: any) => ({
-    ...group,
-    items: filterByPermission(group.items),
-  }))
+obj.navGroups = obj.navGroups.map((group: any) => ({
+  ...group,
+  items: filterByPermission(group.items),
+}))
 
-  return obj
+return obj
 }
