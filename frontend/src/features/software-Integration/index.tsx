@@ -10,6 +10,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 export default function softwareIntegrationPage() {
     const role = usePermissionStore((state) => state.role);
+   
     return (
         <EmployeesProvider>
             <IntegrationProvider>
@@ -24,6 +25,7 @@ export default function softwareIntegrationPage() {
                 </PageHeader>
                 <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                     {["super_admin", "administrator"].includes(role.slug) && (
+                        
                         <>
                             <TwilioConnect />
                             <SendGridConnect />
@@ -34,8 +36,8 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    <LinqhiveCard /> 
-                    {/* {["general_user"].includes(role.slug) && <LinqhiveCard />} */}
+                  
+                    {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     
                 </Main>
                 
