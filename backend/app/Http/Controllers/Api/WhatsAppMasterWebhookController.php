@@ -71,7 +71,7 @@ class WhatsAppMasterWebhookController extends Controller
         // Verify the request is from Meta
         if (!$this->verifyWebhookSignature($request)) {
             Log::warning('WhatsApp master webhook signature verification failed');
-            return response()->json(['error' => 'Unauthorized'], 401);
+            return response()->json(['error' => 'Unauthorized'], 403);
         }
 
         try {

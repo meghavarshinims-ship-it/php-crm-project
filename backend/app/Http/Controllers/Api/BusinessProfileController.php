@@ -92,6 +92,8 @@ class BusinessProfileController extends Controller
 
     public function uploadBusinessLogo(BusinessLogoRequest $request)
     {
+        $tenantIdentifier = getCurrentTenant();
+
         $tenantCompany = Company::first();
 
         $masterCompany = MasterCompany::find($tenantCompany->company_id);
@@ -110,7 +112,7 @@ class BusinessProfileController extends Controller
                 Storage::disk('public')->delete($tenantCompany->logo);
             }
 
-            $data['logo'] = $request->logo->store('company_logos', 'public');
+            $data['logo'] = $request->logo->store("{$tenantIdentifier}/company_logos", 'public');
         }
 
         unset($data["remove_logo"]);
