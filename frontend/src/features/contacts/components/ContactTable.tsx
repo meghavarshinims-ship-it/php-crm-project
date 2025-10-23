@@ -113,21 +113,59 @@ export default function ContactTable() {
     const [searchLoading, setSearchLoading] = useState(false)
     const page = useContactStore((s) => s.page);
     const setMetaData = useContactStore((s) => s.setMetaData);
+    const advancedFilter = useContactStore((state) => state.advancedFilters)
 
     const queryClient = useQueryClient();
 
+    // const filters = useMemo(() => ({
+    //     search: searchedValue,
+    //     selectedFilters: selectedFilters?.value,
+    //     selectedStatus: selectedStatus,
+    //     filterLabel: selectedFilters?.label,
+    // }), [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label]);
+
+    // useEffect(() => {
+    //     queryClient.invalidateQueries({
+    //         queryKey: ["contacts"]
+    //     });
+    // }, [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label])
     const filters = useMemo(() => ({
         search: searchedValue,
         selectedFilters: selectedFilters?.value,
         selectedStatus: selectedStatus,
         filterLabel: selectedFilters?.label,
-    }), [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label]);
+        // ✅ Add advanced filters
+        advancedFilters: advancedFilter,
+    }), [
+        searchedValue,
+        selectedFilters?.value,
+        selectedStatus,
+        selectedFilters?.label,
+        advancedFilter?.first_name,
+        advancedFilter?.last_name,
+        advancedFilter?.email,
+        advancedFilter?.phone_no,
+        advancedFilter?.logNotes,
+        advancedFilter?.realtor,
+    ]);
 
+    // ✅ Update invalidate effect to include advanced filters
     useEffect(() => {
         queryClient.invalidateQueries({
             queryKey: ["contacts"]
         });
-    }, [searchedValue, selectedFilters?.value, selectedStatus, selectedFilters?.label])
+    }, [
+        searchedValue,
+        selectedFilters?.value,
+        selectedStatus,
+        selectedFilters?.label,
+        advancedFilter?.first_name,
+        advancedFilter?.last_name,
+        advancedFilter?.email,
+        advancedFilter?.phone_no,
+        advancedFilter?.logNotes,
+        advancedFilter?.realtor,
+    ]);
 
 
     const toggleSelectAll = () => {
@@ -216,6 +254,14 @@ export default function ContactTable() {
                 ? currentFilters.selectedFilters.join(',')
                 : currentFilters.selectedFilters;
             params[paramsName] = selectedValue;
+        }
+
+        if (currentFilters?.advancedFilters) {
+            Object.entries(currentFilters.advancedFilters).forEach(([key, value]) => {
+                if (value && value !== '') {
+                    params[key] = value;
+                }
+            });
         }
 
         return params;
