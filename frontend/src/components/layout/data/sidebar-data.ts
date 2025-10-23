@@ -19,7 +19,8 @@ import {
   BusinessProfileIcon,
   SoftwareIcon,
   WhatsAppBusinessIcon,
-  Emailsidebaricon
+  Emailsidebaricon,
+  Helpicon
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
@@ -95,12 +96,12 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SurveyLinkIcon,
             permission: 'survey.view',            
           },
-          {
-          title: 'Tickets',
-          url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
-          icon: TicketIcon,
-          permission: 'tickets.view',
-          },
+          // {
+          // title: 'Tickets',
+          // url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+          // icon: TicketIcon,
+          // permission: 'tickets.view',
+          // },
           {
             title: 'Email',
             url: `/${identifier}/email`,
@@ -163,6 +164,18 @@ export function getSidebarData(identifier: any): SidebarData {
               },
             ],
           },
+          {
+            title: 'Help',
+            icon: Helpicon,
+            items: [
+              {
+                title: 'Bug Reporting',
+                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+                icon: TicketIcon,
+                permission: 'help.bug_reporting.view',
+              },
+            ]
+          }
         ],
       },
     ],

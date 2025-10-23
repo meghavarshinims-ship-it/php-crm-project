@@ -112,7 +112,7 @@ class TenantService
         try {
             $payload = [
                 'company_name' => $company->name,
-                'domain_name'  => $company->identifier,
+                'domain_name'  => preg_replace('/[^a-zA-Z]/', '', $company->identifier),
                 'email'        => $company->email,
                 'page'         => 'account',
                 'authKey'      => env('GOTINCITE_AUTH_KEY'),
@@ -134,6 +134,7 @@ class TenantService
                 return [
                     'company_id' => $response->json('company.company_id'),
                     'apikey'     => $response->json('company.apikey'),
+                    'identifier' => preg_replace('/[^a-zA-Z]/', '', $company->identifier)
                 ];
             }
 
@@ -205,7 +206,7 @@ class TenantService
                 $company->gotincite_company_id = $gotincite['company_id'];
                 $company->gotincite_apikey     = $gotincite['apikey'];
                 $company->gotincite_email      = $companyData['email'];
-                $company->gotincite_username   = $identifier;
+                $company->gotincite_username   = $gotincite['identifier'];
                 $company->save();
             }
 

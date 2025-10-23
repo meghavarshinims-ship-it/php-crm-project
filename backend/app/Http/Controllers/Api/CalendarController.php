@@ -283,6 +283,8 @@ class CalendarController extends Controller
 
     public function uploadCalendarLogo(Request $request, Calendar $calendar)
     {
+        $tenantIdentifier = getCurrentTenant();
+
         try {
             $data = $request->validate([
                 'logo'        => 'nullable|image|max:2048', // max 2MB, only images
@@ -303,7 +305,7 @@ class CalendarController extends Controller
                 }
 
                 // Store new file in public storage
-                $data['logo'] = $request->file('logo')->store('calendar_logos', 'public');
+                $data['logo'] = $request->file('logo')->store("{$tenantIdentifier}/calendar_logos", 'public');
             }
 
             unset($data['remove_logo']);
