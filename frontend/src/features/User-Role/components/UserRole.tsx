@@ -430,7 +430,7 @@ export default function UserRole() {
   }
 
   return (
-    <div className='space-y-4 p-4'>
+    <div className='space-y-4 pl-2 pr-1 lg:pl-0 lg:pr-1'>
       {/* Search and Add */}
       <div className='flex flex-col items-center justify-between gap-3 sm:flex-row'>
         <div className='relative w-full sm:w-[20rem] lg:w-[31rem]'>

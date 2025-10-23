@@ -23,7 +23,7 @@ export default function Employees() {
           </div>
           {/* <EmployeesPrimaryButtons /> */}
         </div>
-        <div className='flex-1 px-4 lg:flex-row lg:space-y-0 lg:space-x-12'>
+        <div className='flex-1 pl-2 pr-1 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
           {/* <EmployeesTable data={userList} columns={columns} /> */}
           <EmployeeLIst />
         </div>
