@@ -34,9 +34,9 @@ return new class extends Migration
                 // Create missing permission
                 if (!$permission) {
                     $permission = Permission::create($permData);
-                    echo "✅ Created permission: {$permData['name']}\n";
+                    //echo "✅ Created permission: {$permData['name']}\n";
                 } else {
-                    echo "⚙️ Permission already exists: {$permData['name']}\n";
+                   // echo "⚙️ Permission already exists: {$permData['name']}\n";
                 }
 
                 // Assign to each role
