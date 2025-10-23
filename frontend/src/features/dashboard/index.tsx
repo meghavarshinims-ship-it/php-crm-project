@@ -95,7 +95,7 @@ const columns: ColumnDef<HomeModel>[] = [
     accessorKey: "win",
     header: "Win%",
     cell: ({ getValue }) => (
-      <span style={{ color: "#444CE7" }}>{getValue<string>()}</span>
+      <span style={{ color: "#04A804" }}>{getValue<string>()}</span>
     ),
   },
 ];
@@ -132,7 +132,7 @@ const WaveBar = (props: any) => {
       <path
         d={topCurvePath}
         fill="none"
-        stroke="#FEEADC"
+        stroke="#FDF0F1"
         strokeWidth={6}
       />
     </g>
@@ -567,7 +567,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
   const COLORS = ['#4B5AF1', '#53C68C', '#F5A524', '#F36D38']
-  const COLORSV = ["#FEE3D0", "#FDC7A2", "#FBAB73", "#FA8F45", "#F97316"];
+  const COLORSV = ["#FDE9EA", "#FCE2E3", "#FAD3D6", "#F9C5C8", "#F7B6BA"];
 
 
   return (
@@ -1008,7 +1008,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0}>
-                      <CartesianGrid horizontal={false} stroke="#F4F3FF" />
+                      <CartesianGrid horizontal={false} stroke="#FDF0F1" />
                       <XAxis
                         dataKey="stage"
                         type="category"
