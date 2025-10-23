@@ -200,7 +200,7 @@ export function getSidebarData(identifier: any): SidebarData {
         },
          {
           title: 'Builder Options',
-          url: `/${identifier}/home-builders-settings`,
+          url: `/${identifier}/builder-options`,
           icon: SettingsIcon, 
           permission: 'home_builders.settings.view',             
         },
