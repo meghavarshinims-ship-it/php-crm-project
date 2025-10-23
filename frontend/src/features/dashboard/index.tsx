@@ -1007,8 +1007,8 @@ const handleSelectToSales = (date: Date | undefined) => {
                   </div>
 
                   <ResponsiveContainer width="100%" height={300}>
-                    <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0}>
-                      <CartesianGrid horizontal={false} stroke="#FDF0F1" />
+                    <BarChart data={salesPipeline.data} barCategoryGap="0%" barGap={0} >
+                      <CartesianGrid horizontal={false} stroke="#E9EAEB" />
                       <XAxis
                         dataKey="stage"
                         type="category"
