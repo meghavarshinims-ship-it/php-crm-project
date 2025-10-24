@@ -761,7 +761,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={fromDateTR}
                                 onSelect={handleSelectFromTR}
                                 defaultMonth={fromDateTR}
-                                
+                                 disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -785,7 +787,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={toDateTR}
                                 onSelect={handleSelectToTR}
                                 defaultMonth={toDateTR}
-                              
+                                  disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -888,7 +892,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={fromDateSales}
                                 onSelect={handleSelectFromSales}
                                 defaultMonth={fromDateSales}
-
+                                disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -913,7 +919,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={toDateSales}
                                 onSelect={handleSelectToSales}
                                 defaultMonth={toDateSales}
-
+                                  disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
