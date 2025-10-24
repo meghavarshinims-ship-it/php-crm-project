@@ -157,6 +157,20 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
 
+   // Re-validate / clear confirm-password errors when password changes
+  const watchPassword = form.watch('password')
+  useEffect(() => {
+    const confirmValue = form.getValues('password_confirmation')
+    if (!confirmValue) return
+    // if confirm matches new password, clear the error, otherwise re-run validation to update message
+    if (confirmValue === watchPassword) {
+      form.clearErrors('password_confirmation')
+    } else {
+      form.trigger('password_confirmation')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchPassword])
+
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
       const generatedSubdomain = generateSubdomain(watchCompanyName)
@@ -589,7 +603,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormItem className='[grid-template-rows:18px_40px_auto]'>
                     <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                      <div className="relative">
+                        <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                      </div>
                     </FormControl>
                     <div className="min-h-[24px]">
                       <FormMessage />
@@ -605,7 +621,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                   <FormItem className='[grid-template-rows:18px_40px_auto]'>
                     <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
-                      <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                      <div className="relative">
+                        <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                      </div>
                     </FormControl>
                     <div className="min-h-[24px]">
                       <FormMessage />
