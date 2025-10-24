@@ -31,9 +31,9 @@ interface ToolbarProps {
     disabled?: boolean;
     onContentChange?: () => void;
     setFile?: any
+    showAttachmentButton?: boolean;
 }
-
-export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled = false, onContentChange, setFile }) => {
+export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled = false, onContentChange, setFile, showAttachmentButton = true, }) => {
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const [showLinkDialog, setShowLinkDialog] = useState(false);
     const [linkUrl, setLinkUrl] = useState("");
@@ -313,12 +313,14 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                 </Dialog>
 
                 {/* Attach File */}
+                {showAttachmentButton && (
                 <Button variant="ghost" size="icon" disabled={disabled} onClick={(e) => {
                     e.stopPropagation();
                     handleFileAttachment()
                 }}>
                     <img src={AttachIcon} alt="Attach" className="w-4 h-4" />
                 </Button>
+                )}
 
                 {/* Emoji */}
                 <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>

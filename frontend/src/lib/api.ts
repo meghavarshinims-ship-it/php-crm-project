@@ -20,6 +20,7 @@ export interface User {
 }
 
 export interface Company {
+  logo(arg0: string, logo: any): unknown;
   id: number
   name: string
   identifier: string
