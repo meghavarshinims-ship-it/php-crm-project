@@ -36,18 +36,18 @@ interface LotRecord {
 
 interface DeleteDialogProps {
   id: number;
-  setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+  setPage:(p: number) => void;
    children?: React.ReactNode;
 }
 
 interface GetLotColumnsProps {
-  setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
+  setPage: (p: number) => void;
 }
 
 
 export const DeleteDialog: React.FC<DeleteDialogProps> = ({
   id,
-  setAddOption,
+  setPage,
   children
 }) => {
 
@@ -63,7 +63,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
     try {
        setLoading(true)
       await deleteLot(id);
-      setAddOption(id)
+      setPage(1)
      
       toast.success("Lot deleted successfully", {duration:3000});
       setOpen(false);
@@ -116,7 +116,7 @@ export const DeleteDialog: React.FC<DeleteDialogProps> = ({
 };
 
 export const getLotColumns = ({
-  setAddOption,
+  setPage,
 }: GetLotColumnsProps): ColumnDef<LotRecord, any>[] => {
 
   const navigate = useNavigate()
@@ -219,7 +219,7 @@ export const getLotColumns = ({
   
               { isHomeBuilder && isPermissionDelete && (
               <Tooltip>
-    <DeleteDialog id={row.original.id} setAddOption={setAddOption}>
+    <DeleteDialog id={row.original.id} setPage={setPage}>
       <TooltipTrigger asChild>
         <button type="button">
           <Trash2 className="h-5 w-5 text-red-500" />

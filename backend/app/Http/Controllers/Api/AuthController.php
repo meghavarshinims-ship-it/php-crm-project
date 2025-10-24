@@ -7,6 +7,7 @@ use App\Http\Requests\CompanyProfileRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\Company;
 use App\Models\MasterEmployee;
+use App\Models\Tenant\Company as TenantCompany;
 use App\Models\Tenant\Employee;
 use App\Models\User;
 use App\Services\TenantService;
@@ -120,6 +121,8 @@ class AuthController extends Controller
         DB::purge('tenant');
         DB::reconnect('tenant');
 
+        $tenantCompany = TenantCompany::first();
+
         return response()->json([
             'success' => true,
             'message' => 'Login successful',
@@ -143,7 +146,8 @@ class AuthController extends Controller
                     'name' => $company->name,
                     'identifier' => $company->identifier,
                     'company_url' => $company->identifier_url,
-                    "crm_type" => $company->crm_type
+                    "crm_type" => $company->crm_type,
+                    "logo" => $tenantCompany->logo,
                 ],
                 'token' => $token
             ]
