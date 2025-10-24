@@ -37,14 +37,21 @@ interface ImageEditorState {
   scale: number
 }
 
+type CropData = {
+  unit: '%' | 'px';
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+};
 
-const defaultCrop: Crop = {
+const defaultCrop: CropData = {
   unit: '%',
-  x: 5,
-  y: 5,
   width: 90,
-  height: 90
-}
+  height: 90,
+  x: 0,
+  y: 0,
+};
 
 
 export const FileUpload: React.FC<FileUploadProps> = ({
