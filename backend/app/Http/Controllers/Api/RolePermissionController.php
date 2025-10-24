@@ -54,7 +54,7 @@ class RolePermissionController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => 'Unauthorized'
-                ], 401);
+                ], 403);
             }
 
             // ✅ Load role and permissions (already related in your login code)

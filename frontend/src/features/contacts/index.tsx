@@ -9,7 +9,7 @@ export default function Contacts() {
   return (
     <EmployeesProvider>
         <PageHeader>{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'}</PageHeader>
-        <Main className='pt-3 pl-3 h-screen bg-white'>
+        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 h-screen bg-white'>
           <ContactTable/>
         </Main>
     </EmployeesProvider>

@@ -320,7 +320,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                           className={cn(
                             'w-full',
                             form.formState.errors.teamMember &&
-                              'border-destructive'
+                            'border-destructive'
                           )}
                           onSearch={async (value) => {
                             setSearchValue(value)
@@ -393,7 +393,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
               <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
                 <div className='space-y-2'>
                   <Label htmlFor='customUrl'>Custom URL</Label>
-                  <div className='flex'>
+                  {/* <div className='flex'>
                     <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
                       /{identifier}/widget/bookings/
                     </div>
@@ -405,6 +405,18 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       }
                       disabled
                       className='rounded-l-none border-l-0 pl-1 focus:border-l'
+                    />
+                  </div> */}
+                  <div className='flex items-stretch'>
+                    <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
+                      /{identifier}/widget/bookings/
+                    </div>
+                    <Input
+                      id='customUrl'
+                      placeholder='Enter URL'
+                      value={calendarName?.replace(/\s+/g, '-').toLowerCase() || ''}
+                      disabled
+                      className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0'
                     />
                   </div>
                 </div>
@@ -435,7 +447,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                                 'rounded-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0',
                                 (form.formState.errors.meetingDuration ||
                                   form.formState.errors.durationType) &&
-                                  'text-destructive'
+                                'text-destructive'
                               )}
                               {...field}
                               onChange={(e) => {
@@ -484,11 +496,11 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {/* Unified error message */}
                   {(form.formState.errors.meetingDuration ||
                     form.formState.errors.durationType) && (
-                    <p className='text-destructive text-sm font-medium'>
-                      {form.formState.errors.meetingDuration?.message ||
-                        form.formState.errors.durationType?.message}
-                    </p>
-                  )}
+                      <p className='text-destructive text-sm font-medium'>
+                        {form.formState.errors.meetingDuration?.message ||
+                          form.formState.errors.durationType?.message}
+                      </p>
+                    )}
                 </div>
               </div>
 
@@ -570,14 +582,14 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                   {(form.formState.errors.selectedDays ||
                     form.formState.errors.startTime ||
                     form.formState.errors.endTime) && (
-                    <div className='space-y-1'>
-                      {form.formState.errors.selectedDays && (
-                        <p className='text-destructive text-sm font-medium'>
-                          {form.formState.errors.selectedDays.message}
-                        </p>
-                      )}
-                    </div>
-                  )}
+                      <div className='space-y-1'>
+                        {form.formState.errors.selectedDays && (
+                          <p className='text-destructive text-sm font-medium'>
+                            {form.formState.errors.selectedDays.message}
+                          </p>
+                        )}
+                      </div>
+                    )}
                 </div>
               </div>
 

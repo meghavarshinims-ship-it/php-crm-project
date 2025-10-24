@@ -93,7 +93,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'error'   => true,
                 'message' => 'No authentication token found. Please login first.',
-            ], 401);
+            ], 403);
         }
 
         $folderId = $request->input('folder', "root");
@@ -516,7 +516,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'error'   => true,
                 'message' => 'No authentication token found. Please login first.',
-            ], 401);
+            ], 403);
         }
 
         $page    = max(1, (int) $request->input('page', 1));
@@ -587,7 +587,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'error'   => true,
                 'message' => 'No authentication token found. Please login first.',
-            ], 401);
+            ], 403);
         }
 
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/restoreTrashFile";
@@ -619,7 +619,7 @@ class FilesEntryController extends Controller
             return response()->json([
                 'error'   => true,
                 'message' => 'No authentication token found. Please login first.',
-            ], 401);
+            ], 403);
         }
 
         $folderId = $request->input('folder_id', null);

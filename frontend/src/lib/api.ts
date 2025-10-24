@@ -110,9 +110,9 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid - clear auth data
-      // localStorage.removeItem('auth_token')
-      // localStorage.removeItem('user_data')
-      // localStorage.removeItem('company_data')
+      localStorage.removeItem('auth_token')
+      localStorage.removeItem('user_data')
+      localStorage.removeItem('company_data')
     }
 
     return Promise.reject(error)
@@ -185,8 +185,8 @@ export function handleApiError(error: any): string {
     case 401:
       return data?.message || 'Invalid credentials. Please check your email and password.'
 
-    case 403:
-      return 'You do not have permission to perform this action.'
+    // case 403:
+    //   return 'You do not have permission to perform this action.'
 
     case 404:
       return 'The requested resource was not found.'

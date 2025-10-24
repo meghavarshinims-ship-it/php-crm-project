@@ -957,3 +957,10 @@ function createCalendarAppointmentFromTask(Task $task)
         ];
     }
 }
+
+function getCurrentTenant()
+{
+    $company = Company::first();
+    
+    return $company?->masterCompany?->identifier;
+}

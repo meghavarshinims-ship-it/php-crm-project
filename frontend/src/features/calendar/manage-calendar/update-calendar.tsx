@@ -291,7 +291,7 @@ export default function UpdateCalendar() {
                               }
                               isLoading={teamMemberLoading}
                               debounceMs={300}
-                              // reuse your teamMember + search logic
+                            // reuse your teamMember + search logic
                             />
                           </FormControl>
                           <FormMessage />
@@ -307,13 +307,13 @@ export default function UpdateCalendar() {
                         <FormItem>
                           <FormLabel>Custom URL</FormLabel>
                           <FormControl>
-                            <div className='flex'>
-                              <div className='border-muted flex items-center rounded-l-md border border-r-0 pl-2 text-sm text-gray-500'>
+                            <div className='flex items-stretch'>
+                              <div className='flex items-center rounded-l-md border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm text-gray-500'>
                                 /{identifier}/widget/booking/
                               </div>
                               <Input
                                 {...field}
-                                className='rounded-l-none border-l-0 pl-1'
+                                className='rounded-l-none border-l-0 focus-visible:border-l-0 focus-visible:ring-offset-0'
                                 disabled
                               />
                             </div>

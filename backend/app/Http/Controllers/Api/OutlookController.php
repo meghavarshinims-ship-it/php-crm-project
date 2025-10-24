@@ -22,6 +22,8 @@ class OutlookController extends Controller
         $user = $request->user();
         $company = Company::first();
         $tenantIdentifier = $company->masterCompany->identifier;
+        
+        logger("hi", [$company, $tenantIdentifier]);
 
         $state = base64_encode(json_encode([
             'tenant_id'   => $tenantIdentifier,
@@ -53,7 +55,7 @@ class OutlookController extends Controller
         $tenantIdentifier = $state['tenant_id'] ?? null;
         $employeeId       = $state['employee_id'] ?? null;
 
-        // 1️⃣ Switch tenant DB
+        // 1️⃣ Switch to tenant database
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
         if (!$company) {
             return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
@@ -73,49 +75,53 @@ class OutlookController extends Controller
         ]);
 
         $tokenResponse = $response->json();
+
         if (isset($tokenResponse['error'])) {
-            return response()->json(['message' => 'Microsoft OAuth error: ' . ($tokenResponse['error_description'] ?? 'Unknown error')], 422);
+            return response()->json([
+                'message' => 'Microsoft OAuth error: ' . ($tokenResponse['error_description'] ?? 'Unknown error')
+            ], 422);
         }
+
         if (!isset($tokenResponse['refresh_token'])) {
             return response()->json(['message' => 'Could not obtain refresh token. Make sure to approve consent.'], 422);
         }
 
         $accessToken = $tokenResponse['access_token'];
 
-        // 3️⃣ Fetch employee’s Outlook email
+        // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
 
-        // 4️⃣ Ensure only one subscription
+        // 4️⃣ Validate that the employee email matches
+        $employee = Employee::find($employeeId);
+        if ($employee && $employee->work_email !== $outlookEmail) {
+            $frontendUrl = config('app.frontend_url');
+            return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
+                '&gmail_email=' . urlencode($outlookEmail) .
+                '&work_email=' . urlencode($employee->work_email));
+        }
+
+        // 5️⃣ Always create a new subscription (unique per tenant)
         $resource = "/me/mailFolders('inbox')/messages";
-        $existingSubs = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/subscriptions")->json();
 
-        $subscription = collect($existingSubs['value'] ?? [])->firstWhere('resource', $resource);
+        $subscription = Http::withToken($accessToken)
+            ->post("https://graph.microsoft.com/v1.0/subscriptions", [
+                'changeType'        => 'created',
+                'notificationUrl'   => route('outlook.webhook'),
+                'resource'          => $resource,
+                'expirationDateTime' => now()->addDays(3)->toIso8601String(),
+                'clientState'       => $tenantIdentifier . '|' . $employeeId,
+            ])
+            ->json();
 
-        $employee = Employee::where("id", $employeeId)->first();
-
-        if ($employee) {
-            if ($employee->work_email !== $outlookEmail) {
-                // return to frontend
-                $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') . '&gmail_email=' . urlencode($outlookEmail) . '&work_email=' . urlencode($employee->work_email));
-            }
+        // Check for Graph API subscription errors
+        if (isset($subscription['error'])) {
+            return response()->json([
+                'message' => 'Failed to create Outlook subscription: ' . ($subscription['error']['message'] ?? 'Unknown error'),
+            ], 422);
         }
 
-        if (!$subscription) {
-            // create new subscription
-            $subscription = Http::withToken($accessToken)
-                ->post("https://graph.microsoft.com/v1.0/subscriptions", [
-                    'changeType'        => 'created',
-                    'notificationUrl'   => route('outlook.webhook'),
-                    'resource'          => $resource,
-                    'expirationDateTime' => now()->addDays(3)->toIso8601String(),
-                    'clientState'       => $tenantIdentifier . '|' . $employeeId,
-                ])
-                ->json();
-        }
-
-        // 5️⃣ Save integration
+        // 6️⃣ Save tenant-specific integration
         Integration::on('tenant')->updateOrCreate(
             [
                 'provider'  => 'outlook',
@@ -124,19 +130,19 @@ class OutlookController extends Controller
             ],
             [
                 'value' => json_encode([
-                    'email'           => $outlookEmail,
-                    'access_token'    => $tokenResponse['access_token'],
-                    'refresh_token'   => $tokenResponse['refresh_token'],
-                    'expires_at'      => now()->addSeconds($tokenResponse['expires_in']),
-                    'subscription_id' => $subscription['id'] ?? null,
+                    'email'            => $outlookEmail,
+                    'access_token'     => $tokenResponse['access_token'],
+                    'refresh_token'    => $tokenResponse['refresh_token'],
+                    'expires_at'       => now()->addSeconds($tokenResponse['expires_in']),
+                    'subscription_id'  => $subscription['id'] ?? null,
                     'subscription_exp' => $subscription['expirationDateTime'] ?? null,
                 ]),
                 'connected_at' => now(),
             ]
         );
 
-        // return to frontend
-        $url = env("FRONTEND_URL") . "/$tenantIdentifier/integrations";
+        // 7️⃣ Redirect to frontend
+        $url = config('app.frontend_url') . "/$tenantIdentifier/integrations";
         return redirect($url);
     }
 
@@ -150,6 +156,8 @@ class OutlookController extends Controller
 
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
+            
+            logger("hi from outlook webhook", [$tenantIdentifier, $employeeId]);
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -318,6 +326,40 @@ class OutlookController extends Controller
                 "message" => "Outlook integration not found",
             ], 404);
         }
+        
+         // Decode stored tokens/config
+        $config = json_decode($integration->value, true);
+        $subscriptionId = $config['subscription_id'] ?? null;
+        $accessToken = $config['access_token'] ?? null;
+        $email = $config['email'] ?? null;
+    
+        try {
+            // 1️⃣ Delete Microsoft subscription if exists
+            if ($subscriptionId && $accessToken) {
+                Http::withToken($accessToken)
+                    ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
+            }
+        } catch (\Throwable $e) {
+            \Log::warning("Failed to delete Outlook subscription: " . $e->getMessage());
+            // No need to abort; continue cleaning locally
+        }
+
+        // Decode stored tokens/config
+        $config = json_decode($integration->value, true);
+        $subscriptionId = $config['subscription_id'] ?? null;
+        $accessToken = $config['access_token'] ?? null;
+        $email = $config['email'] ?? null;
+    
+        try {
+            // 1️⃣ Delete Microsoft subscription if exists
+            if ($subscriptionId && $accessToken) {
+                Http::withToken($accessToken)
+                    ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
+            }
+        } catch (\Throwable $e) {
+            \Log::warning("Failed to delete Outlook subscription: " . $e->getMessage());
+            // No need to abort; continue cleaning locally
+        }
 
         $integration->delete();
 
@@ -326,31 +368,4 @@ class OutlookController extends Controller
             "message" => "Outlook integration deleted successfully",
         ]);
     }
-
-    // public function addOutlookIntegration(Request $request)
-    // {
-    //     $user = $request->user();
-
-    //     $request->validate([
-    //         "value" => ["required", "array"],
-    //     ]);
-
-    //     $data = Integration::on('tenant')->updateOrCreate(
-    //         [
-    //             'provider'  => 'outlook',
-    //             'key'       => 'config',
-    //             'master_id' => $user->id,
-    //         ],
-    //         [
-    //             'value'        => json_encode($request->value),
-    //             'connected_at' => now(),
-    //         ]
-    //     );
-
-    //     return response()->json([
-    //         "code"    => 200,
-    //         "message" => "Outlook integration saved successfully",
-    //         "data"    => $data,
-    //     ]);
-    // }
 }
