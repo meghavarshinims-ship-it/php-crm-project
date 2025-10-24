@@ -1,10 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import {
   ColumnDef,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
 } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot, QmiFilters, QmiResponse } from '@/types/qmi'
 import { Card, CardContent } from '@/components/ui/card'
