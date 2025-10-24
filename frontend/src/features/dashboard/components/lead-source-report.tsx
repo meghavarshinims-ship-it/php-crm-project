@@ -84,7 +84,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
  const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
- <div className='mb-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
+ <div className='mb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
   <div className='flex flex-col'>
     <div className='flex items-center gap-4 flex-wrap'>
       <p className='text-[#111322]'>Lead Source Report</p>
@@ -104,8 +104,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                     <FormLabel>All Pipelines</FormLabel>
                     <Select
                       onValueChange={(val) => {
-                        field.onChange(val);   // update form state
-                        onFilterChange?.(val); // trigger parent callback immediately
+                        field.onChange(val);   
+                        onFilterChange?.(val); 
                       }}
                       value={field.value}
                     >
