@@ -549,7 +549,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name='password'
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
                     <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
@@ -565,7 +565,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name='password_confirmation'
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
                     <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
