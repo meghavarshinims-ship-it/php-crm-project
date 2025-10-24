@@ -1,6 +1,5 @@
 import { toast } from '@/lib/toast-utils'
 import { useNavigate } from '@tanstack/react-router'
-import fallbackLogo from '/images/logo-img.png'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,8 +18,6 @@ import {
 import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-// import { getEmployeeProfile } from '@/api/profile'
-import { getBusinessLogo } from '@/api/businessProfile'
 import { getEmployeeProfile } from '@/api/profile'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
@@ -63,8 +60,8 @@ export function ProfileDropdown() {
   }
 
   const [profile, setProfile] = useState<any | null>(null);
-  const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
-  console.log("businesslogooo=========>", businessLogo);
+  console.log("profleee============>",profile);
+  
 
   // const fetchFavicon = async () => {
   //   try {
@@ -125,20 +122,9 @@ export function ProfileDropdown() {
   useEffect(() => {
     getEmployeeProfile().then((data) => {
       setProfile(data.profile_picture)
-    })
-    getBusinessLogo().then((res) => {
-      setBusinessLogo(res.logo)
-      if (res.logo) {
-        let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-        if (!link) {
-          link = document.createElement("link");
-          link.rel = "icon";
-          document.head.appendChild(link);
-        }
-        link.href = res.logo;
-      }
-    })
+    })  
   })
+
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>

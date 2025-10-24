@@ -285,6 +285,7 @@ export const BusinessProfile = () => {
       setCropDialogOpen(true)
     }
     reader.readAsDataURL(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const getCroppedImg = (
@@ -456,7 +457,6 @@ export const BusinessProfile = () => {
 
     // ---- Company phone ----
     const phone =selectedPhone.replace(/\s+/g, '')
-    console.log('Validating phone:', phone)
     if (!phone.trim()) {
       setPhoneError('Phone is required')
       if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
@@ -553,13 +553,17 @@ export const BusinessProfile = () => {
       } else {
         logoFormData.append('remove_logo', '0')
       }
-      await updateBusinessLogo(logoFormData)
+      let logoResponse = await updateBusinessLogo(logoFormData)
+        localStorage.removeItem('companyLogo')
+      if(logoResponse){
+        const newLogo = logoResponse?.logo;
+        localStorage.setItem('companyLogo', newLogo);
+      }
 
       queryClient.invalidateQueries({
         queryKey: ['businessLogo'],
       })
 
-      localStorage.removeItem('businessLogo')
       setIsFetching(true)
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
