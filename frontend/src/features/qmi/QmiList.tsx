@@ -11,12 +11,11 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   CommonTable,
-  CustomFooter,
 } from '@/components/common-table/CommonTable'
 import { getQmiColumns } from '@/components/common-table/columns/qmicolumns'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import QmiTableToolbar from './QmiTableToolbar'
 import ExportQmiDialog from './dialog/ExportDialog'
+import Pagination from '@/components/pagination/pagination'
 
 function QmiTableSkeleton() {
   return (
@@ -236,21 +235,11 @@ const QmiListView: React.FC = () => {
     ]
   )
 
-  const table = useReactTable({
-    data: qmiData,
-    columns: qmiColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  })
 
   // Get selected row IDs and count
   const selectedRowIds = Object.keys(selectedRows).map((id) => parseInt(id))
   const selectedRowsCount = selectedRowIds.length
 
-  if (loading) {
-    return <QmiTableSkeleton />
-  }
 
   return (
     <>
@@ -269,7 +258,9 @@ const QmiListView: React.FC = () => {
             onSendEmail={handleSendEmail}
             onExportClick={() => setExportDialogOpen(true)}
           />
-          {qmiData.length === 0 && !loading ? (
+          {loading ? (
+           <QmiTableSkeleton />
+          ) :  qmiData.length === 0 && !loading ? (
             <Card>
               <p className='py-6 text-center text-gray-500'>
                 No QMI lots found
@@ -285,16 +276,17 @@ const QmiListView: React.FC = () => {
         </CardContent>
       </Card>
 
-      {qmiData.length > 0 && metaData && (
-        <DataTableNewPagination
-          table={table}
-          children={<CustomFooter />}
-          moduleName='qmi'
-          externalMetaData={metaData}
-          currentPage={filters.page || 1}
-          onPageChange={handlePageChange}
-        />
-      )}
+     
+
+      {metaData && qmiData.length > 0 && (
+              <Pagination
+              page={filters.page ?? 1}
+              total={metaData?.meta.total ?? 0}     
+              pageSize={metaData?.meta.per_page ?? 10} 
+              lastSize={metaData?.meta.last_page ?? 1}
+              onPageChange={handlePageChange}
+            />
+            )}
 
       {
         <div style={{ display: 'none' }}>
