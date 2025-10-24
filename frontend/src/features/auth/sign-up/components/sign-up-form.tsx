@@ -171,24 +171,60 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         }
       }
     }
-  }, [watchCompanyName, isSubdomainManuallyEdited, form, watchSubdomain])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchCompanyName, isSubdomainManuallyEdited])
+
+  // Try to find an available variation by appending suffixes "-1", "-2"...
+  const findAvailableVariation = async (base: string, maxAttempts = 25) => {
+    const cleanBase = base.replace(/-+$/g, '').substring(0, 12) // leave room for suffix
+    for (let i = 1; i <= maxAttempts; i++) {
+      const candidate = `${cleanBase}-${i}`.substring(0, 15)
+      try {
+        const res = await api.company.checkIdentifier(candidate)
+        if (res.data && res.data.available === true) {
+          return candidate
+        }
+      } catch {
+        // ignore and continue
+      }
+    }
+    return null
+  }
 
   const checkSubdomainAvailability = async (subdomain: string) => {
     if (subdomain.length < 3) {
       setSubdomainAvailable(null)
       return
     }
+
     setSubdomainChecking(true)
     setSubdomainAvailable(null)
+
     try {
       const response = await api.company.checkIdentifier(subdomain)
+
       if (response.data && typeof response.data.available === 'boolean') {
-        setSubdomainAvailable(response.data.available)
-        if (!response.data.available) {
-          toast.warning('Identifier Unavailable', {
-            description: `"${subdomain}" is already taken. Please try a different one.`,
-            duration: 3000,
-          })
+        if (response.data.available) {
+          setSubdomainAvailable(true)
+        } else {
+          // Try to find a nearby available variation automatically
+          const suggestion = await findAvailableVariation(subdomain, 20)
+          if (suggestion) {
+            // set suggested identifier into form and mark as available
+            form.setValue('identifier', suggestion, { shouldValidate: true, shouldDirty: true })
+            setIsSubdomainManuallyEdited(true) // prevent overwrite from company name
+            setSubdomainAvailable(true)
+            // toast.info('Suggested Identifier Applied', {
+            //   description: `"${suggestion}" is available and has been applied.`,
+            //   duration: 3500,
+            // })
+          } else {
+            setSubdomainAvailable(false)
+            toast.warning('Identifier Unavailable', {
+              description: `"${subdomain}" is already taken. Please try a different one.`,
+              duration: 3000,
+            })
+          }
         }
       } else {
         setSubdomainAvailable(null)
@@ -253,6 +289,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       setSubdomainAvailable(null)
       setSubdomainChecking(false)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watchSubdomain])
 
   const validateSubdomainBeforeSubmit = async () => {
