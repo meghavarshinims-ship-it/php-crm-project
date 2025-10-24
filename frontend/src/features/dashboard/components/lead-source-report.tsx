@@ -145,7 +145,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
         </div>
       ) : (
-        <CommonTable columns={columns} data={data} />
+        <CommonTable columns={columns} data={data} disableRowClick={true}  />
       )}
     </>
   );
