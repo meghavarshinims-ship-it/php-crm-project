@@ -2518,12 +2518,12 @@ const DocumentModel = ({ field }: { field: any }) => {
             Browse files
           </Button>
           <p className='text-sm font-semibold text-[var(--crm-btn-color)]'>
-            Only support .jpg, .png, .svg and .zip files
+            Only support .jpg, .png, .svg, .doc, .docx and .zip files
           </p>
           <input
             id='fileInput'
             type='file'
-            accept='.jpg,.png,.svg,.zip'
+            accept='.jpg,.png,.svg,.zip,.doc,.docx'
             className='hidden'
             onChange={handleFileChange}
             ref={fileRef}
@@ -2815,7 +2815,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           }
         }
       })
-      formData.append('attachment', values.attachment)
+      formData.append('attachments', values.attachment)
       return formData
     }
 

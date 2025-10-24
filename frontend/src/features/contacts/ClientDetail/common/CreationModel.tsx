@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
-import calendar from "@/assets/appointmentSelectCalendar.svg"
+// import calendar from "@/assets/appointmentSelectCalendar.svg"
 // import timer from "@/assets/timer.svg"
 // import uploadIcon from "@/assets/cloudUploadDocs.svg"
 import uploadIcon from "@/assets/Contact/uploadFolderInFormIcon.svg"
@@ -14,14 +14,22 @@ import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichText
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
 import { useContactStore } from "@/stores/contactStore";
 import { toast } from '@/lib/toast-utils'
-import { Loader2, Trash2 } from "lucide-react";
+import { CalendarIcon, ChevronsUpDown, Clock, Loader2, Trash2 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+// import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { Command, CommandGroup, CommandItem } from "@/components/ui/command"
 import { ChevronDown, ChevronUp } from "lucide-react"
+import { SearchableSelect } from "@/components/ui/searchable-dropdown";
+import { cn } from "@/lib/utils";
+import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember";
+import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
+import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
+import { getEmployeesDefaultCalendar, getUserLocation } from "@/api/Employee";
+import { format } from 'date-fns'
+// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function resetObj(prev: any) {
     return {
@@ -408,19 +416,172 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
 
 type TaskModelProps = {
     contact_id: number;
-    profileData: any;
+    profileData?: any;
 };
 
-const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
+export const fetchDefaultCalendar = async (assignedTo: string) => {
+    try {
+        return await getEmployeesDefaultCalendar(assignedTo)
+    }
+    catch (error: any) {
+        toast.error(error.response?.data?.message, { duration: 3000 })
+        return null
+    }
+}
+
+export function TaskDatePicker({ taskReq, setTaskReq }: any) {
+    const today = new Date()
+    const [dueOpen, setDueOpen] = useState(false)
+    const [rawDate, setRawDate] = useState(today)
+
+    const handleDateSelect = (type: any, date: any) => {
+        if (!date) return
+        const formatted = format(date, "MM/dd/yyyy")
+        setTaskReq((prev: any) => ({ ...prev, [type]: formatted }))
+    }
+
+    return (
+        <div className="flex items-center gap-4 w-1/2">
+            <div className="w-full">
+                <p className="font-semibold text-sm rounded-lg">Due Date <span className="text-red-500">*</span></p>
+                <Popover open={dueOpen} onOpenChange={setDueOpen}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
+                            disabled={taskReq.assigned_to ? false : true}
+                        >
+                            <div className="flex items-center gap-2">
+                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                                {taskReq.due_date ? taskReq.due_date : "Due Date"}
+                            </div>
+                            <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                            mode="single"
+                            captionLayout="label"
+                            selected={rawDate}
+                            onSelect={(date) => {
+                                setDueOpen(false)
+                                setRawDate(date as Date)
+                                handleDateSelect("due_date", date)
+                            }}
+                            disabled={(date) => date < today}
+                        />
+                    </PopoverContent>
+                </Popover>
+            </div>
+        </div>
+    )
+}
+
+type Slot = {
+    start_time: string
+    end_time: string
+}
+
+type TimePickerProps = {
+    label?: string
+    value?: Slot
+    onChange?: (slot: Slot) => void
+    slots: Slot[]
+    loading?: boolean
+}
+
+export function TimePicker({
+    label = "Time",
+    value,
+    onChange,
+    slots,
+    loading = false
+}: TimePickerProps) {
+    const [open, setOpen] = useState(false)
+
+    return (
+        <div className="w-1/2">
+            <p className="font-semibold text-sm rounded-lg">
+                {label} <span className="text-red-500">*</span>
+            </p>
+
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
+                    >
+                        <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            {value?.start_time ? value.start_time : "Select Time"}
+                        </div>
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+
+                <PopoverContent
+                    className="w-[160px] max-h-[200px] overflow-y-auto p-0"
+                    align="start"
+                >
+                    <div className="flex flex-col">
+                        {loading ? (
+                            <div className="text-xs text-gray-400 px-3 py-2">Loading slots...</div>
+                        ) : slots.length > 0 ? (
+                            slots.map((slot, idx) => (
+                                <button
+                                    key={`${slot.start_time}-${idx}`}
+                                    onClick={() => {
+                                        onChange?.(slot)
+                                        setOpen(false)
+                                    }}
+                                    className={`text-sm text-left px-3 py-1.5 hover:bg-gray-100 ${
+                                        slot.start_time === value?.start_time
+                                            ? "bg-gray-200 font-semibold"
+                                            : ""
+                                    }`}
+                                >
+                                    {slot.start_time}
+                                </button>
+                            ))
+                        ) : (
+                            <div className="text-xs text-gray-400 px-3 py-2">No slots available</div>
+                        )}
+                    </div>
+                </PopoverContent>
+            </Popover>
+        </div>
+    )
+}
+
+const TaskModel = ({ contact_id }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '' })
+    const [taskReq, setTaskReq] = useState({ 
+        title: '', 
+        description: '', 
+        start_date: '', 
+        due_date: '', 
+        assigned_to: '', 
+        calendarId: '', 
+        slot: { start_time: '', end_time: '' }, 
+        timezone: '', 
+        status: 'open' 
+    })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
-    const [startCalendarOpen, startCalendarSetOpen] = useState(false)
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [teamMemberSearch, setTeamMemberSearch] = useState('')
+    const [slots, setSlots] = useState<Slot[]>([])
+    const [slotLoading, setSlotLoading] = useState(false)
+    
+    
+    const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+    const { data: teamMembersResponse, isLoading: teamMemberLoading } =
+        useListTeamMembers({
+            q: debouncedSearchValue,
+            limit: 10,
+        })
 
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -430,50 +591,92 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
         if (!textRef.current || textRef.current.textContent?.trim() === '') {
             toast.error('Please enter description', { duration: 3000 })
             return
-
         }
+        if (!taskReq.due_date) {
+            toast.error("Please select date", { duration: 3000 })
+            return
+        }
+        if (!taskReq.assigned_to) {
+            toast.error("Please assign to an employee", { duration: 3000 })
+            return
+        }
+        if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
+            toast.error("Please select time slot", { duration: 3000 })
+            return
+        }
+
         const note = textRef.current?.textContent || ''
         setLoading(true)
-        // if (taskReq.start_date && taskReq.due_date) {
-        //     if (new Date(taskReq.start_date) > new Date(taskReq.due_date)) {
-        //         toast.error("Start date cannot be later than Due date", { duration: 3000 })
-        //         setLoading(false)
-        //         return
-        //     }
-        //     if (new Date(taskReq.start_date) < new Date()) {
-        //         toast.error("Start date cannot be earlier than current date", { duration: 3000 })
-        //         setLoading(false)
-        //         return
-        //     }
-        // } else if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
-        //     toast.error("Please select start date and due date", { duration: 3000 })
-        //     setLoading(false)
-        //     return
-        // }
+
         try {
             const formData = new FormData()
+            
+            // Convert date from MM-dd-yyyy to yyyy-MM-dd format for API
+            const [month, day, year] = taskReq.due_date.split('-')
+            const formattedDate = `${year}-${month}-${day}`
+            
+            formData.append('title', taskReq.title)
             formData.append('description', note)
             formData.append('contact_id', contact_id.toString())
-            formData.append('title', taskReq.title)
-            if(taskReq.start_date.length > 0) formData.append('start_date', taskReq.start_date)
-            if(taskReq.due_date.length > 0) formData.append('due_date', taskReq.due_date)
+            formData.append('assigned_to', taskReq.assigned_to)
+            formData.append('status', taskReq.status)
+            
+            // Set both start_date and due_date to the same date
+            formData.append('start_date', formattedDate)
+            formData.append('due_date', formattedDate)
+            
+            // Format appointment times properly (remove AM/PM and format as yyyy-MM-dd HH:mm)
+            const formatTimeFor24Hour = (time12h: string) => {
+                const [time, modifier] = time12h.split(' ')
+                let [hours, minutes] = time.split(':')
+                
+                if (hours === '12') {
+                    hours = modifier === 'AM' ? '00' : '12'
+                } else if (modifier === 'PM') {
+                    hours = String(parseInt(hours, 10) + 12)
+                }
+                
+                return `${hours.padStart(2, '0')}:${minutes}`
+            }
+            
+            const startTime24 = formatTimeFor24Hour(taskReq.slot.start_time)
+            const endTime24 = formatTimeFor24Hour(taskReq.slot.end_time)
+            
+            formData.append('appointment_start_time', `${formattedDate} ${startTime24}`)
+            formData.append('appointment_end_time', `${formattedDate} ${endTime24}`)
+            
+            if (taskReq.timezone) {
+                formData.append('timezone', taskReq.timezone)
+            }
+            
             if (attachedFileData?.length) {
                 attachedFileData.forEach((file: any) => {
-                    formData.append("attachments[]", file);
-                });
+                    formData.append("attachments[]", file)
+                })
             }
 
             await addTask(formData)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Task added successfully', { duration: 3000 })
+            
+            // Reset form
             if (textRef.current) {
-                textRef.current.textContent = "";
-                taskReq.title = ''
-                taskReq.description = ''
-                taskReq.start_date = ''
-                taskReq.due_date = ''
-                setAttachedFileData([])
+                textRef.current.textContent = ""
             }
+            setTaskReq({
+                title: '',
+                description: '',
+                start_date: '',
+                due_date: '',
+                assigned_to: '',
+                calendarId: '',
+                slot: { start_time: '', end_time: '' },
+                timezone: '',
+                status: 'open'
+            })
+            setAttachedFileData([])
+            setBodyText('')
+            setSlots([])
         } catch (error) {
             toast.error('Failed to add task', { duration: 3000 })
             console.log(error)
@@ -481,97 +684,176 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
             setLoading(false)
         }
     }
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
+
+    function extractTime(datetime: string): string {
+        const parts = datetime.split(' ')
+        if (parts.length >= 2) {
+            return parts.slice(1).join(' ')
+        }
+        return datetime
+    }
+
+    // Fetch calendar when employee is assigned
+    useEffect(() => {
+        let isMounted = true
+        
+        const fetchCalendar = async () => {
+            if (taskReq.assigned_to && taskReq.assigned_to !== 'unassigned') {
+                const calendar = await fetchDefaultCalendar(taskReq.assigned_to)
+                if (isMounted && calendar?.id) {
+                    setTaskReq((prev) => ({ ...prev, calendarId: calendar.id }))
+                }
+            } else {
+                if (isMounted) {
+                    setTaskReq((prev) => ({ ...prev, calendarId: '', timezone: '' }))
+                    setSlots([])
+                }
+            }
+        }
+
+        fetchCalendar()
+        
+        return () => {
+            isMounted = false
+        }
+    }, [taskReq.assigned_to])
+
+    // Fetch timezone when calendar is selected
+    useEffect(() => {
+        let isMounted = true
+        
+        if (taskReq.calendarId) {
+            getUserLocation().then((res) => {
+                if (isMounted) {
+                    setTaskReq((prev) => ({
+                        ...prev,
+                        timezone: res?.timezone?.name || '',
+                    }))
+                }
+            }).catch(err => console.error('Failed to get timezone:', err))
+        }
+        
+        return () => {
+            isMounted = false
+        }
+    }, [taskReq.calendarId])
+
+    // Fetch slots when date, calendar, and timezone are available
+    useEffect(() => {
+        let isMounted = true
+        
+        const fetchAvailableSlots = async () => {
+            if (!taskReq.due_date || !taskReq.calendarId || !taskReq.timezone) {
+                setSlots([])
+                return
+            }
+
+            try {
+                setSlotLoading(true)
+                
+                // Convert date from MM-dd-yyyy to yyyy-MM-dd
+                const [month, day, year] = taskReq.due_date.split('/')
+                const formattedDate = `${year}-${month}-${day}`
+                
+                const availabilityRes = await getAppointmentAvailability(
+                    taskReq.calendarId,
+                    formattedDate,
+                    taskReq.timezone
+                )
+                
+                const apiSlots = availabilityRes?.slots || []
+                const formattedSlots = apiSlots.map((slot: any) => ({
+                    start_time: extractTime(slot.start_time),
+                    end_time: extractTime(slot.end_time),
+                }))
+                
+                if (isMounted) {
+                    setSlots(formattedSlots)
+                    
+                    // Auto-select first slot if none selected
+                    if (formattedSlots.length > 0 && !taskReq.slot.start_time) {
+                        setTaskReq((prev) => ({ ...prev, slot: formattedSlots[0] }))
+                    }
+                    
+                    // Clear slot if no slots available
+                    if (formattedSlots.length === 0) {
+                        setTaskReq((prev) => ({ ...prev, slot: { start_time: '', end_time: '' } }))
+                        toast.error('No slots available for the selected date', { duration: 3000 })
+                    }
+                }
+            } catch (err) {
+                console.error('Failed to fetch slots:', err)
+                if (isMounted) {
+                    setSlots([])
+                }
+            } finally {
+                if (isMounted) {
+                    setSlotLoading(false)
+                }
+            }
+        }
+
+        fetchAvailableSlots()
+        
+        return () => {
+            isMounted = false
+        }
+    }, [taskReq.due_date, taskReq.calendarId, taskReq.timezone])
+
     return (
         <div className="p-4 flex flex-col gap-4">
-            <div className="flex items-center gap-4">
-                {/* <div className="flex items-center gap-2">
-                        <img src={profileIcon} alt="" className="h-4 w-4" />
-                        <p className="font-semibold">Jerry Helfer</p>
-                    </div> */}
-                <div className="flex items-center gap-2">
-                    <Avatar className='h-6 w-6'>
-                        <AvatarImage src={profileData.profile_image} alt={profileData.name || 'User'} />
-                        <AvatarFallback>
-                            {profileData.name ? profileData.name.charAt(0).toUpperCase() : 'U'}
-                        </AvatarFallback>
-                    </Avatar>
-                    <p className="font-semibold">{profileData.name || 'Jerry Helfer'}</p>
-                </div>
-                <div className="border-x-2 border-y-0 px-3 h-6 flex items-center">
-                    <Popover open={startCalendarOpen} onOpenChange={startCalendarSetOpen}>
-                        <PopoverTrigger asChild>
-                            <div className="flex items-center gap-2">
-                                <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.start_date ? taskReq.start_date : 'Start Date'}</p>
-                                <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
-                            </div>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={taskReq.start_date ? new Date(taskReq.start_date) : undefined}
-                                captionLayout="label"
-                                onSelect={(date) => {
-                                    if (!date) return
-                                    startCalendarSetOpen(false)
-
-                                    const month = String(date.getMonth() + 1).padStart(2, "0")
-                                    const day = String(date.getDate()).padStart(2, "0")
-                                    const year = date.getFullYear()
-
-                                    setTaskReq({ ...taskReq, start_date: `${month}/${day}/${year}` })
-                                }}
-
-                            />
-                        </PopoverContent>
-                    </Popover>
-                </div>
-                <Popover open={dueCalendarOpen} onOpenChange={dueCalendarSetOpen}>
-                    <PopoverTrigger asChild>
-                        <div className="flex items-center gap-2">
-                            <p className="text-xs text-gray-500 hover:text-black cursor-pointer">{taskReq.due_date ? taskReq.due_date : 'Due Date'}</p>
-                            <img src={calendar} alt="" className="h-4 w-4 cursor-pointer" />
-                        </div>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            selected={
-                                taskReq.due_date
-                                    ? new Date(taskReq.due_date + "T00:00") // treat as local midnight
-                                    : undefined
-                            }
-                            captionLayout="label"
-                            onSelect={(date) => {
-                                dueCalendarSetOpen(false)
-                                // if (date) {
-                                //     // format as YYYY-MM-DD using local date
-                                //     const year = date.getFullYear()
-                                //     const month = String(date.getMonth() + 1).padStart(2, "0")
-                                //     const day = String(date.getDate()).padStart(2, "0")
-                                //     setTaskReq({ ...taskReq, due_date: `${year}-${month}-${day}` })
-                                // }
-                                if (date) {
-                                    const month = String(date.getMonth() + 1).padStart(2, "0")
-                                    const day = String(date.getDate()).padStart(2, "0")
-                                    const year = date.getFullYear()
-                                    setTaskReq({ ...taskReq, due_date: `${month}/${day}/${year}` })
-                                }
-
-                            }}
-                            disabled={(date) => date < today}
-                        />
-
-                    </PopoverContent>
-                </Popover>
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <SearchableSelect
+                    value={taskReq.assigned_to}
+                    onValueChange={(value) => {
+                        setTaskReq((prev) => ({ 
+                            ...prev, 
+                            assigned_to: value,
+                            calendarId: '',
+                            timezone: '',
+                            slot: { start_time: '', end_time: '' }
+                        }))
+                        setSlots([])
+                    }}
+                    placeholder='Select Employee...'
+                    searchPlaceholder='Search employee...'
+                    emptyMessage='No employees found.'
+                    className={cn('w-full')}
+                    onSearch={async (value) => {
+                        setTeamMemberSearch(value)
+                        return []
+                    }}
+                    searchResults={
+                        teamMembersResponse?.data?.map((el) => ({
+                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`.trim(),
+                            value: el.id?.toString(),
+                        })) ?? []
+                    }
+                    isLoading={teamMemberLoading}
+                    debounceMs={300}
+                />
+            </div>
+            <div className="flex items-center w-full gap-2">
+                <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
+                <TimePicker
+                    label="Start Time"
+                    value={taskReq.slot}
+                    onChange={(slot) => setTaskReq((prev) => ({ ...prev, slot }))}
+                    slots={slots}
+                    loading={slotLoading}
+                />
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
-                <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+                <Input 
+                    placeholder="Enter Title..." 
+                    value={taskReq.title} 
+                    onChange={(e) => setTaskReq((prev) => ({ ...prev, title: e.target.value }))} 
+                />
             </div>
             <div className="translate-y-4">
-                <p className="font-semibold text-sm rounded-lg ">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -583,8 +865,7 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
-                >
-                </div>
+                />
 
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
@@ -611,25 +892,27 @@ const TaskModel = ({ contact_id, profileData }: TaskModelProps) => {
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
-            {/* Here add the toolbar section for editing text. */}
-            <div className="">
-
-
-
-                <div className="flex justify-end gap-3 mb-4">
-                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                    <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
-                        {loading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Adding...
-                            </>
-                        ) : (
-                            'Add Task'
-                        )}
-                    </Button>
-                </div>
-
+            <div className="flex justify-end gap-3 mb-4">
+                <AiAssistanceButton 
+                    body={bodyText} 
+                    setBodyText={setBodyText} 
+                    className="" 
+                    textRef={textRef} 
+                />
+                <Button 
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" 
+                    disabled={loading} 
+                    onClick={handleAddTask}
+                >
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                    ) : (
+                        'Add Task'
+                    )}
+                </Button>
             </div>
         </div>
     )
@@ -831,12 +1114,12 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                         Browse files
                     </Button>
                     <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                        Only support .jpg, .png, .svg, .pdf and .zip files
+                        Only support .jpg, .png, .svg, .pdf, .doc, .docx and .zip files
                     </p>
                     <input
                         id="fileInput"
                         type="file"
-                        accept=".jpg,.png,.svg,.zip,.pdf"
+                        accept=".jpg,.png,.svg,.zip,.pdf,.doc,.docx"
                         className="hidden"
                         onChange={handleFileChange}
                         ref={fileRef}
