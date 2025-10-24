@@ -19,6 +19,7 @@ type Props = {
   filters: Filters
   setFilters: React.Dispatch<React.SetStateAction<Filters>>
   setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>
+   setPage:(p: number) => void;
   homeDesigns: OptionHomeDesign[]
 }
 interface Filters {
@@ -34,7 +35,7 @@ interface OptionLot {
 }
 
 const LotTableToolbar = React.memo(
-  ({ filters, setFilters, setAddOption, homeDesigns }: Props) => {
+  ({ filters, setFilters, setAddOption,setPage, homeDesigns }: Props) => {
 
     const { user, company } = useAuth();
     const isHomeBuilder = company?.crm_type == "homeBuilder";
@@ -185,7 +186,7 @@ const LotTableToolbar = React.memo(
           </div>
            { isHomeBuilder && isPermission && (
           <div className='flex-shrink-0'>
-            <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} />
+            <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} />
           </div> )}
           
         </div>
