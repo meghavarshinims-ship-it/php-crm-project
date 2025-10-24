@@ -347,6 +347,7 @@ export default function List({ tab, label }: ListProps) {
             page={page}
             total={data?.meta?.total ?? 0}
             pageSize={data?.meta?.per_page ?? 10}
+            lastSize={data?.meta?.last_page}
             onPageChange={setPage}
           />
         </div>

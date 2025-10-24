@@ -326,23 +326,6 @@ class OutlookController extends Controller
                 "message" => "Outlook integration not found",
             ], 404);
         }
-        
-         // Decode stored tokens/config
-        $config = json_decode($integration->value, true);
-        $subscriptionId = $config['subscription_id'] ?? null;
-        $accessToken = $config['access_token'] ?? null;
-        $email = $config['email'] ?? null;
-    
-        try {
-            // 1️⃣ Delete Microsoft subscription if exists
-            if ($subscriptionId && $accessToken) {
-                Http::withToken($accessToken)
-                    ->delete("https://graph.microsoft.com/v1.0/subscriptions/{$subscriptionId}");
-            }
-        } catch (\Throwable $e) {
-            \Log::warning("Failed to delete Outlook subscription: " . $e->getMessage());
-            // No need to abort; continue cleaning locally
-        }
 
         // Decode stored tokens/config
         $config = json_decode($integration->value, true);

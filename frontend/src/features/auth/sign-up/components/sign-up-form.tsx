@@ -16,11 +16,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
-import {
-  //  CheckCircle, XCircle,
-   Loader2,
-    // Globe, Building2, RefreshCw
-} from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { api, handleApiError } from '@/lib/api'
 import { useAuth } from '@/context/AuthContext'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -41,7 +37,7 @@ const formSchema = z
       .email({ message: 'Invalid email address' }),
     phone: z
       .string()
-      .min(1, { message: 'Please enter phone number' }), // Make it required, not optional
+      .min(1, { message: 'Please enter phone number' }),
     industry: z.string().min(1),
     address: z
       .string()
@@ -67,7 +63,6 @@ const formSchema = z
     path: ['password_confirmation'],
   })
   .refine((data) => {
-    // Custom validation for phone at form level
     const cleaned = data.phone.replace(/\D/g, '')
     return cleaned.length >= 10 && cleaned.length <= 15
   }, {
@@ -88,6 +83,7 @@ function generateSubdomain(companyName: string): string {
     .substring(0, 15)
 }
 type FormData = z.infer<typeof formSchema>
+
 export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<{
@@ -98,39 +94,30 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [subdomainAvailable, setSubdomainAvailable] = useState<boolean | null>(null)
   const [isSubdomainManuallyEdited, setIsSubdomainManuallyEdited] = useState(false)
   const [phoneValue, setPhoneValue] = useState('')
-  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91') // Add this line
+  const [phoneCountryCode, setPhoneCountryCode] = useState<string>('91')
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const router = useRouter()
   const { isAuthenticated } = useAuth()
   const { identifier } = useParams({ strict: false })
 
-  // Add this useEffect to detect user's country
   useEffect(() => {
     const detectUserCountry = async () => {
       try {
-        // Method 1: Use a free IP geolocation service
         const response = await fetch('https://ipapi.co/json/')
         const data = await response.json()
-        
         if (data.country_code) {
           const detectedCountry = data.country_code.toLowerCase()
-          //alert(detectedCountry);
           setDefaultCountry(detectedCountry)
-          
-          // Also set the country code for phone
           if (data.country_calling_code) {
             setPhoneCountryCode(data.country_calling_code.replace('+', ''))
           }
         }
       } catch (error) {
-        console.log('Could not detect country, using default')
-         setDefaultCountry('in')
-         setPhoneCountryCode('91')
-        // Keep default values if detection fails
+        setDefaultCountry('in')
+        setPhoneCountryCode('91')
       }
     }
-
     detectUserCountry()
   }, [])
 
@@ -138,10 +125,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     if (isAuthenticated) {
       router.navigate({ to: `/${identifier}/`, replace: true })
     }
-  }, [isAuthenticated, router])
+  }, [isAuthenticated, router, identifier])
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
     defaultValues: {
       name: '',
       email: '',
@@ -154,18 +143,19 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     },
   })
 
-  // Keep phoneValue in sync with form
+  // access reactive validity
+  const { isValid } = form.formState
+
   useEffect(() => {
     setPhoneValue(form.getValues('phone') || '')
-  }, [])
+  }, [form])
 
   useEffect(() => {
     form.setValue('phone', phoneValue, { shouldValidate: true })
-  }, [phoneValue])
+  }, [phoneValue, form])
 
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
-
 
   useEffect(() => {
     if (watchCompanyName && !isSubdomainManuallyEdited) {
@@ -213,7 +203,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         const status = error.response.status
         switch (status) {
           case 409:
-            // Subdomain already exists
             setSubdomainAvailable(false)
             toast.warning('Identifier Taken', {
               description: `"${subdomain}" is already registered.`,
@@ -221,14 +210,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             })
             break
           case 422:
-            // Invalid identifier format
             toast.error('Invalid Identifier', {
               description: 'Please check your Identifier format and try again.',
               duration: 3000,
             })
             break
           case 500:
-            // Server error
             toast.error('Server Error', {
               description: 'Unable to check subdomain. Please try again later.',
               duration: 3000,
@@ -251,30 +238,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     }
   }
 
-  // const handleSubdomainChange = (value: string) => {
-  //   setIsSubdomainManuallyEdited(true)
-  //   const formattedValue = generateSubdomain(value)
-  //   return formattedValue
-  // }
-
   const handleCompanyNameFocus = () => {
     setIsSubdomainManuallyEdited(false)
   }
-
-  // const regenerateSubdomain = () => {
-  //   const companyName = form.getValues('name')
-  //   if (companyName) {
-  //     const newSubdomain = generateSubdomain(companyName)
-  //     form.setValue('identifier', newSubdomain, {
-  //       shouldValidate: true,
-  //       shouldDirty: true
-  //     })
-  //     setIsSubdomainManuallyEdited(false)
-  //     if (newSubdomain.length >= 3) {
-  //       checkSubdomainAvailability(newSubdomain)
-  //     }
-  //   }
-  // }
 
   useEffect(() => {
     if (watchSubdomain && watchSubdomain.length >= 3) {
@@ -358,9 +324,9 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         setSubdomainAvailable(null)
         setIsSubdomainManuallyEdited(false)
         setTimeout(() => {
-          router.navigate({ 
-            to: `/sign-in`, 
-            replace: true 
+          router.navigate({
+            to: `/sign-in`,
+            replace: true
           })
         }, 4000)
       } else {
@@ -378,13 +344,11 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
         switch (status) {
           case 422:
-            // Validation errors - could include subdomain issues
             if (data.errors && data.errors.subdomain) {
               toast.error('Identifier Error', {
                 description: data.errors.subdomain[0] || 'Invalid subdomain.',
                 duration: 5000,
               })
-              // Reset subdomain availability to force re-check
               setSubdomainAvailable(null)
             } else {
               toast.error('Validation Error', {
@@ -394,12 +358,10 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             }
             break
           case 409:
-            // Conflict - subdomain or email already exists
             toast.error('Already Exists', {
               description: 'A company with this email or subdomain already exists.',
               duration: 5000,
             })
-            // Reset subdomain availability
             setSubdomainAvailable(false)
             break
           case 500:
@@ -424,15 +386,22 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
       setIsLoading(false)
     }
   }
-  // Get the current phone value
-  const watchPhone = form.watch('phone')
 
-  // Check if phone is valid
+  const watchPhone = form.watch('phone')
   const isPhoneValid = () => {
     if (!watchPhone || watchPhone === '') return false
     const cleaned = watchPhone.replace(/\D/g, '')
     return cleaned.length >= 10 && cleaned.length <= 15
   }
+
+  // form validity + domain + phone validations
+  const canSubmit = !!(
+    isValid &&
+    subdomainAvailable === true &&
+    isPhoneValid() &&
+    !subdomainChecking &&
+    !isLoading
+  )
 
   return (
     <Form {...form}>
@@ -453,255 +422,171 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         )}
 
         <div className=''>
-        <div className="bg-card mb-4">
-          {/* <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-            <Building2 className="w-5 h-5" />
-            Company Information
-          </h3> */}
-          
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name='name'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Company Name <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder='Arches Construction'
-                      className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
-                      {...field}
-                      onFocus={handleCompanyNameFocus}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <div className="bg-card mb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name='name'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Name <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder='Arches Construction'
+                        className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                        {...field}
+                        onFocus={handleCompanyNameFocus}
+                      />
+                    </FormControl>
+                    <div className="min-h-[24px]">
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name='email'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name='email'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                    </FormControl>
+                    <div className="min-h-[24px]">
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="phone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Phone Number <span className="text-destructive">*</span>
-                  </FormLabel>
-                  <FormControl>
-                    <PhoneInput
-                      country={defaultCountry}
-                      value={phoneValue}
-                      onChange={(value, data) => {
-                        setPhoneValue(value)
-                        field.onChange(value)
-                        // Extract and store country code
-                        if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
-                          setPhoneCountryCode(data.dialCode)
-                        }
-                      }}
-                      inputProps={{
-                        name: "phone",
-                        required: true,
-                        autoFocus: false,
-                        className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                      }}
-                      containerClass="w-full"
-                      inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                      buttonClass="border-input bg-background border-r h-[40px] px-3"
-                      dropdownClass="border border-input bg-background text-foreground z-50"
-                      enableSearch
-                      searchPlaceholder="Search countries..."
-                    />
-                  </FormControl>
-                  {/* <FormMessage /> */}
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Phone Number <span className="text-destructive">*</span>
+                    </FormLabel>
+                    <FormControl>
+                      <PhoneInput
+                        country={defaultCountry}
+                        value={phoneValue}
+                        onChange={(value, data) => {
+                          setPhoneValue(value)
+                          field.onChange(value)
+                          if (data && typeof data === 'object' && 'dialCode' in data && typeof data.dialCode === 'string') {
+                            setPhoneCountryCode(data.dialCode)
+                          }
+                        }}
+                        inputProps={{
+                          name: "phone",
+                          required: true,
+                          autoFocus: false,
+                          className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        }}
+                        containerClass="w-full"
+                        inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        buttonClass="border-input bg-background border-r h-[40px] px-3"
+                        dropdownClass="border border-input bg-background text-foreground z-50"
+                        enableSearch
+                        searchPlaceholder="Search countries..."
+                      />
+                    </FormControl>
+                    <div className="min-h-[24px]" />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="industry"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Industry</FormLabel>
-                  <FormControl>
-                    <Select
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                        <SelectValue placeholder="Select an industry" />
-                      </SelectTrigger>
-                      <SelectContent className='w-full'>
-                        <SelectItem value="general">General</SelectItem>
-                        <SelectItem value="homeBuilder">Home Builder</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="industry"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Industry</FormLabel>
+                    <FormControl>
+                      <Select
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
+                          <SelectValue placeholder="Select an industry" />
+                        </SelectTrigger>
+                        <SelectContent className='w-full'>
+                          <SelectItem value="general">General</SelectItem>
+                          <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
+                    <div className="min-h-[24px]">
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+            </div>
           </div>
-        </div>
-        <FormField
+
+          <FormField
             control={form.control}
             name='address'
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
                 <FormControl>
-                  <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md mb-4" maxLength={300} {...field} />
+                  <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
                 </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-        {/* <div className="bg-card border rounded-lg p-6 mb-3">
-          <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-            <Globe className="w-5 h-5" />
-            Your Company URL
-          </h3>
-
-          <FormField
-            control={form.control}
-            name='identifier'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel className="flex items-center justify-between">
-                  <span>Choose Your Company Identifier <span className="text-destructive">*</span></span>
-                  {isSubdomainManuallyEdited && watchCompanyName && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={regenerateSubdomain}
-                      className="h-6 px-2 text-xs text-muted-foreground hover:text-primary"
-                    >
-                      <RefreshCw className="w-3 h-3 mr-1" />
-                      Auto-generate
-                    </Button>
-                  )}
-                </FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Input
-                      placeholder='your-company'
-                      className="h-11"
-                      {...field}
-                      onChange={(e) => {
-                        const formattedValue = handleSubdomainChange(e.target.value)
-                        field.onChange(formattedValue)
-                      }}
-                    />
-                  </div>
-                </FormControl>
-                <div className="space-y-2 min-h-[100px]">
-                  <div className="h-6 flex items-center">
-                    {field.value && field.value.length >= 3 && subdomainAvailable === true && (
-                      <p className="text-sm text-green-600 flex items-center gap-1">
-                        <CheckCircle className="w-4 h-4" />
-                        Great! This identifier is available
-                      </p>
-                    )}
-                    {field.value && field.value.length >= 3 && subdomainAvailable === false && (
-                      <p className="text-sm text-red-600 flex items-center gap-1">
-                        <XCircle className="w-4 h-4" />
-                        This identifier is already taken
-                      </p>
-                    )}
-                    {field.value && field.value.length >= 3 && subdomainChecking && (
-                      <p className="text-sm text-blue-600 flex items-center gap-1">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Checking availability...
-                      </p>
-                    )}
-                  </div>
-                  <div className="h-5 flex items-center">
-                    {isSubdomainManuallyEdited && (
-                      <p className="text-xs text-blue-600 flex items-center gap-1">
-                        ✏️ You've customized this identifier
-                      </p>
-                    )}
-                  </div>
-                  <div className="bg-blue-50 border border-blue-200 rounded-md p-3">
-                    <p className="text-sm text-blue-700 font-medium">Your company URL will be:</p>
-                    <p className="text-sm text-blue-600 font-mono">
-                      {typeof window !== "undefined" ? window.location.origin : ''}/{field.value || 'your-company'}
-                    </p>
-                  </div>
+                <div className="min-h-[24px]">
+                  <FormMessage />
                 </div>
-                <FormMessage />
               </FormItem>
             )}
           />
-        </div> */}
 
-        <div className="bg-card mb-3">
-          {/* <h3 className="text-xl font-semibold mb-4">Security Settings</h3> */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name='password'
-              render={({ field }) => (
-                <FormItem className="space-y-2">
-                  <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <PasswordInput placeholder='Enter secure password' className="h-11" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+          <div className="bg-card mb-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name='password'
+                render={({ field }) => (
+                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
+                    <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                    </FormControl>
+                    <div className="min-h-[24px]">
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name='password_confirmation'
-              render={({ field }) => (
-                <FormItem className="space-y-2">
-                  <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
-                  <FormControl>
-                    <PasswordInput placeholder='Confirm your password' className="h-11" {...field} />
-                  </FormControl>
-                  {/* <div className="h-5"></div> */}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name='password_confirmation'
+                render={({ field }) => (
+                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
+                    <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
+                    <FormControl>
+                      <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                    </FormControl>
+                    <div className="min-h-[24px]">
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Must be at least 8 characters long and contain at least one uppercase letter
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            Must be at least 8 characters long and contain at least one uppercase letter
-          </p>
         </div>
-      </div>
-        <div className="flex justify-center pt-0">
 
-          
-          <Button 
-            className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]' 
-            disabled={
-              isLoading ||
-              subdomainChecking ||
-              subdomainAvailable === false ||
-              subdomainAvailable === null ||
-              !watchSubdomain ||
-              watchSubdomain.length < 3 ||
-              !isPhoneValid()
-            }
+        <div className="flex justify-center pt-0">
+          <Button
+            className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]'
+            disabled={!canSubmit}
             type='submit'
             size="lg"
           >
