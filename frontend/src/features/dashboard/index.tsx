@@ -1125,7 +1125,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
           <div className="grid gap-4 sm:grid-cols-12">
-            <Card className="shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
+            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
               <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} setLeadData={setLeadData} />
             </Card>
           </div>
