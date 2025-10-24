@@ -31,12 +31,13 @@ class CalendarAppointmentForContactMail extends Mailable
 
         // Generate ICS content
         $this->icsContent = generateICS([
-            'title'       => 'Appointment with ' . ($this->employee->first_name ?? 'our team'),
-            'description' => 'Appointment with ' . $this->employee->first_name . ' ' . ($this->employee->last_name ?? ''),
-            'location'    => $this->appointment->location ?? 'Online',
+            'title'       => $this->appointment->appointment_title ?? 'Appointment with ' . ($this->employee->first_name ?? 'our team'),
+            'description' =>  $this->appointment->additional_info ?? 'Appointment with ' . $this->employee->first_name . ' ' . ($this->employee->last_name ?? ''),
+            'location'    => $this->appointment->person_address ?? 'Online',
             'start_time'  => $startTime,
             'end_time'    => $endTime,
             'timezone'    => $userTimezone,
+            'reminder_minutes' => $this->appointment->reminder_before_minutes
         ]);
     }
 

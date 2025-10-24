@@ -204,7 +204,7 @@ class CalendarAppointmentController extends Controller
 
         $title = 'Appointment with ' . ($appointment->calendar->teamMember->first_name ?? 'our team');
         $description = strip_tags($appointment->additional_info ?? '');
-        $location = $appointment->meeting_url ?? $appointment->person_address ?? 'Online';
+        $location =  $appointment->person_address ?? 'Online';
 
         // Google Calendar web URL
         $googleUrl = sprintf(
