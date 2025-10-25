@@ -22,7 +22,7 @@ const MyProfile = () => {
     const [emailError, setEmailError] = useState("");
 
     const [phoneError, setPhoneError] = useState(false);
-    const [telephoneError, setTelePhoneError] = useState(false);
+    // const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
     const [toggleIncludeSignatureEnabled, setToggleIncludeSignatureEnabled] = useState<boolean>(false);
     const [languages, setLanguages] = useState<language[]>([]);
@@ -221,6 +221,13 @@ const MyProfile = () => {
             getLoginEmployee().then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
+
+                    if (res.profile_picture) {
+                        localStorage.setItem("profile_picture", res.profile_picture);
+
+                        // (Optional) also notify other components:
+                        window.dispatchEvent(new Event("profile-updated"));
+                    }
                     if (selectedImage?.preview) {
                         setShowFallback(false);
                     }
@@ -353,13 +360,13 @@ const MyProfile = () => {
         } else {
             setPhoneError(false)
         }
-        if (telephone?.trim()) {
-            setTelePhoneError(false)
-        } else if (!phoneRegex.test(telephone)) {
-            setTelePhoneError(true)
-        } else {
-            setTelePhoneError(false)
-        }
+        // if (telephone?.trim()) {
+        //     setTelePhoneError(false)
+        // } else if (!phoneRegex.test(telephone)) {
+        //     setTelePhoneError(true)
+        // } else {
+        //     setTelePhoneError(false)
+        // }
 
         const formData = new FormData();
 
@@ -471,7 +478,7 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNGfiles are allowed.", { duration: 3000 });
+            toast.error("Only JPG or PNG files are allowed.", { duration: 3000 });
             event.target.value = ""; // reset the input
             return;
         }
@@ -628,9 +635,13 @@ const MyProfile = () => {
                                 Upload <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                            <Button onClick={handleRemove} className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
-                                Remove <Trash2 className="h-4 w-4" />
-                            </Button>
+                    <Button onClick={handleRemove}
+                        disabled={
+                            (!selectedImage?.preview && !profileData?.company?.logo)
+                        }
+                        className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
+                            Remove <Trash2 className="h-4 w-4" />
+                        </Button>
                         </div>
                         <p className="text-xs text-[#64748B] font-funnel">We support PNGs and JPEGs under 2MB</p>
                     </div>
@@ -811,9 +822,9 @@ const MyProfile = () => {
                             }}
                             enableSearch
                         />
-                        {telephoneError && (
+                        {/* {telephoneError && (
                             <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
-                        )}
+                        )} */}
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />

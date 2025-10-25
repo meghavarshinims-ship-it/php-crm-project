@@ -672,8 +672,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                 <div className="w-1/6 flex items-start justify-between">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800 translate-x-5" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800 translate-x-[-50px]" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}

@@ -1506,7 +1506,7 @@ function ChatSection({
 
   return (
     <>
-      <div className='flex h-full flex-col justify-between'>
+      <div className='flex h-auto flex-col justify-between'>
         <div className='sticky top-0 flex flex-col items-start justify-between gap-2 border-b bg-white p-3 sm:flex-row sm:items-center'>
           <div className="flex items-center gap-2">
             <Avatar className="w-8 h-8">
@@ -1572,8 +1572,9 @@ function ChatSection({
           </div>
         </div>
 
-        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 min-h-[calc(55vh-100px)]'>
-          {messages.length === 0 ? (
+        <div className=''>
+        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[330px]'>
+        {messages.length === 0 ? (
             // <img src={EmptyMsgState} alt='' className='mx-auto' />
             <EmptyCardState
               imageSrc={EmptyNoText}
@@ -1589,10 +1590,9 @@ function ChatSection({
               MessageStatusIcon={MessageStatusIcon}
             />
           )}
-        </div>
-      </div>
-
-      {attachmentFileTrigger ? (
+          </div>
+          <div className=''>
+          {attachmentFileTrigger ? (
         <MediaPreview
           setOpen={setAttachmentFileTrigger}
           setAttachments={setAttachments}
@@ -1774,6 +1774,12 @@ function ChatSection({
           )}
         </>
       )}
+          </div>
+          
+        </div>
+      </div>
+
+      
 
       <StartWithTemplateModal
         open={openStartWithTemplateModal}

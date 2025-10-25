@@ -60,7 +60,6 @@ export function ProfileDropdown() {
   }
 
   const [profile, setProfile] = useState<any | null>(null);
-  console.log("profleee============>",profile);
   
 
   // const fetchFavicon = async () => {
@@ -119,11 +118,33 @@ export function ProfileDropdown() {
   //   })
   //   fetchFavicon();
   // })
+  // useEffect(() => {
+  //   getEmployeeProfile().then((data) => {
+  //     console.log("dataaaaa===========>",data);
+      
+  //     setProfile(data.profile_picture)
+  //   })  
+  // })
+
   useEffect(() => {
-    getEmployeeProfile().then((data) => {
-      setProfile(data.profile_picture)
-    })  
-  })
+    // Load from API if not found
+    if (!profile) {
+      getEmployeeProfile().then((data) => {
+        setProfile(data.profile_picture);
+        localStorage.setItem("profile_picture", data.profile_picture);
+      });
+    }
+    const handleProfileChange = () => {
+      const updatedPic = localStorage.getItem("profile_picture");
+      setProfile(updatedPic);
+    };
+
+    window.addEventListener("profile-updated", handleProfileChange);
+
+    return () => {
+      window.removeEventListener("profile-updated", handleProfileChange);
+    };
+  }, []);
 
   return (
     <DropdownMenu modal={false}>
