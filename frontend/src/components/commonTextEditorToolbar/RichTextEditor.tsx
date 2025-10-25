@@ -368,7 +368,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({ targetRef, disabled 
                     size="icon"
                     disabled={disabled}
                     onClick={removeFormatting}
-                    title="Remove Formatting"
+                    title="Delete"
                 >
                     <Trash2 className="w-4 h-4 cursor-pointer hover:text-red-500" />
                 </Button>

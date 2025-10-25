@@ -348,7 +348,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div className='space-y-2'>
                 <ContactSearch
-                  label={`Primary ${industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name`}
+                  label={
+                    <span className="font-funnel text-sm text-gray-700 font-bold">
+                      Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
+                      <span className="text-red-500 ml-1">*</span>
+                    </span>
+                  }
                   value={formData.contact_id}
                   onValueChange={(value) => {
                     if (value !== '') {
@@ -434,7 +439,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Pipeline</Label>
+                <Label>Pipeline<span className='text-red-500'>*</span></Label>
                 <Select
                   onValueChange={(val) => {
                     handleChange('pipline_id', val)
@@ -475,7 +480,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Stage</Label>
+                <Label>Stage<span className='text-red-500'>*</span></Label>
                 <Select
                   onValueChange={(val) =>
                     handleChange('opportunity_stage_id', val)
@@ -552,7 +557,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
 
               <div className='space-y-2'>
                 <TeamMemberSearch
-                  label='Owner'
+                  label={
+                          <Label>
+                            Owner<span className='text-red-500'>*</span>
+                          </Label>
+                        }
                   value={formData.owner_id}
                   onValueChange={(val) => handleChange('owner_id', val)}
                 />
