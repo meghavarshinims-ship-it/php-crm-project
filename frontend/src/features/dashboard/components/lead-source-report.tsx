@@ -20,7 +20,8 @@ import {
 import { getPipelines } from "@/api/Opportunity";
 import { AddSourceDialog } from '@/components/common-addSourceDialog/AddSourceDialog';
 import { usePermissionStore } from '@/stores/permissionStore';
-
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState';
+import showEmptyIconLeadSource from "@/assets/dashboard_emptyleadsourcereport.svg"
 
 
 interface CalendarFormValues {
@@ -83,19 +84,16 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
  const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
-      <div className='mb-5 flex items-start justify-between'>
-        <div className='flex flex-col'>
-          <div className='flex items-center gap-4'>
-            <p className='text-[#111322]'>Lead Source Report</p>
-            {permission.includes('dashboard.add') && 
-            <AddSourceDialog setLeadData={setLeadData} />
-            }     
-          </div>
-          <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
-        </div>
+ <div className='mb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
+  <div className='flex flex-col'>
+    <div className='flex items-center gap-4 flex-wrap'>
+      <p className='text-[#111322]'>Lead Source Report</p>
+      {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
+    </div>
+    <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
+  </div>
 
-        {/* Right side: Filter */}
-        <div className='flex items-center'>
+  <div className='flex items-center flex-wrap'>
           <FormProvider {...form}>
             <form >
               <FormField
@@ -106,8 +104,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                     <FormLabel>All Pipelines</FormLabel>
                     <Select
                       onValueChange={(val) => {
-                        field.onChange(val);   // update form state
-                        onFilterChange?.(val); // trigger parent callback immediately
+                        field.onChange(val);   
+                        onFilterChange?.(val); 
                       }}
                       value={field.value}
                     >
@@ -139,10 +137,15 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       {/* Table or No Data Message */}
       {data.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-4">
-          <p className="text-sm mt-2">No data found.</p>
+          {/* <p className="text-sm mt-2">No data found.</p> */}
+          <EmptyCardState
+              imageSrc={showEmptyIconLeadSource}
+              title="No data found"
+          />
+
         </div>
       ) : (
-        <CommonTable columns={columns} data={data} />
+        <CommonTable columns={columns} data={data} disableRowClick={true}  />
       )}
     </>
   );

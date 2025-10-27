@@ -1,13 +1,8 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useParams, useRouter } from '@tanstack/react-router'
-import {
-  ChevronLeft,
-  ChevronRight,
-  LoaderCircle,
-  MoreVertical,
-  Search,
-  X,
-} from 'lucide-react'
+import { LoaderCircle, MoreVertical, Search, X } from 'lucide-react'
+import showEmptyIconCalender from '@/assets/calender_management.svg'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -19,6 +14,10 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { SearchableSelect } from '@/components/ui/searchable-dropdown'
+import DataTableNewPagination, {
+  MetaShape,
+} from '@/components/common-table/pagination/DataTableNewPagination'
+import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import { useDebounce } from '../media-storage/hooks/useDebounce'
 import { FilterDropdown } from './components/fiter-dropdown'
 import { ShareCalendarModal } from './components/share-calendar-modal'
@@ -44,6 +43,7 @@ export default function CalendarManagement() {
   const [ownedByFilter, setOwnedByFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedCalendars, setSelectedCalendars] = useState<number[]>([])
+  const queryClient = useQueryClient()
 
   const handleSelectCalendar = (id: number, checked: boolean) => {
     if (checked) {
@@ -51,6 +51,19 @@ export default function CalendarManagement() {
     } else {
       setSelectedCalendars((prev) => prev.filter((calId) => calId !== id))
     }
+  }
+
+  const minimalTable = {
+    getState: () => ({
+      pagination: { pageIndex: currentPage - 1, pageSize: 10 },
+    }),
+    setPageIndex: (index: number) => setCurrentPage(index + 1),
+    getCanPreviousPage: () => currentPage > 1,
+    getCanNextPage: () =>
+      currentPage < (listCalenderResponse?.meta?.last_page ?? 1),
+    previousPage: () => setCurrentPage(Math.max(1, currentPage - 1)),
+    nextPage: () => setCurrentPage(currentPage + 1),
+    getPageCount: () => listCalenderResponse?.meta?.last_page ?? 1,
   }
 
   const [searchValue, setSearchValue] = useState('')
@@ -76,11 +89,18 @@ export default function CalendarManagement() {
     useListCalendars({
       page: currentPage,
       limit: 10,
-      ownedBy: ownedByFilter === 'All' ? undefined : ownedByFilter,
+      team_member_id: ownedByFilter === 'All' ? undefined : ownedByFilter,
       status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
       type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
       q: debouncedSearchTerm,
     })
+
+  const filters = {
+    search: debouncedSearchTerm,
+    status: statusFilter === 'All' ? undefined : statusFilter?.toLowerCase(),
+    type: typeFilter === 'All' ? undefined : typeFilter?.toLowerCase(),
+    ownedBy: ownedByFilter === 'All' ? undefined : ownedByFilter,
+  }
 
   const clearFilters = () => {
     setSearchTerm('')
@@ -111,8 +131,8 @@ export default function CalendarManagement() {
     typeFilter !== 'All' ||
     ownedByFilter !== 'All'
 
-  const totalPages = Math.ceil((listCalenderResponse?.meta?.total || 0) / 10)
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
+  // const totalPages = Math.ceil((listCalenderResponse?.meta?.total || 0) / 10)
+  // const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
     <div className='min-h-screen bg-gray-50 p-6'>
@@ -259,6 +279,17 @@ export default function CalendarManagement() {
                       </div>
                     </td>
                   </tr>
+                ) : listCalenderResponse?.data?.length === 0 ? (
+                  <tr>
+                    <td colSpan={7}>
+                      <div className='flex flex-col items-center justify-center py-8 text-gray-500'>
+                        <EmptyCardState
+                          imageSrc={showEmptyIconCalender}
+                          title='No data found'
+                        />
+                      </div>
+                    </td>
+                  </tr>
                 ) : (
                   listCalenderResponse?.data?.map((calendar) => (
                     <TableRow
@@ -284,7 +315,7 @@ export default function CalendarManagement() {
           </div>
 
           {/* Pagination */}
-          <div className='flex items-center justify-between border-t px-4 py-3'>
+          {/* <div className='flex items-center justify-between border-t px-4 py-3'>
             <div className='flex items-center gap-2'>
               <Button
                 variant='ghost'
@@ -338,7 +369,48 @@ export default function CalendarManagement() {
                 {listCalenderResponse?.meta?.total} results
               </span>
             </div>
-          </div>
+          </div> */}
+          {/* Only render pagination when data is loaded */}
+          {!loadingCalendars && listCalenderResponse?.data && (
+            <DataTableNewPagination
+              table={minimalTable as any}
+              page={currentPage}
+              setPage={(p) => {
+                setCurrentPage(p)
+                const lastPage = listCalenderResponse?.meta?.last_page ?? 1
+                if (p < lastPage) {
+                  queryClient.prefetchQuery({
+                    queryKey: ['calendars', 'page', p + 1, filters], // ✅ Add filters
+                    queryFn: async () => {
+                      // If you have an API function for calendars, use it here
+                      // return await getCalendarsByPage(p + 1, filters);
+                      return []
+                    },
+                  })
+                }
+              }}
+              fetchMeta={async () => {
+                // ✅ Your calendar already fetches via useListCalendars
+                // So just return the existing meta
+                const meta = listCalenderResponse?.meta
+                const links = listCalenderResponse?.links
+                return { meta, links } as MetaShape
+              }}
+              fetchPage={async () => {
+                // ✅ Your calendar already handles page changes via useListCalendars
+                // Just return current data
+                return listCalenderResponse?.data ?? []
+              }}
+              moduleKey='calendars'
+              filters={filters} // ✅ Pass filters prop
+            />
+          )}
+          {/* Show loading state for pagination */}
+          {loadingCalendars && (
+            <div className='flex items-center justify-center border-t px-4 py-3'>
+              <LoaderCircle className='h-4 w-4 animate-spin text-gray-400' />
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -409,7 +481,9 @@ const TableRow = ({
               : 'bg-red-100 text-red-800 hover:bg-red-100'
           }
         >
-          {calendar.status}
+          {calendar.status
+            ? `${calendar.status.charAt(0).toUpperCase()}${calendar.status.slice(1)}`
+            : 'N/A'}
         </Badge>
       </td>
       <td className='px-4 py-4 text-sm text-gray-600'>

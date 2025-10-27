@@ -162,7 +162,7 @@ body {
 }
 
 /* styles.css */
-.CollapsibleContent {
+/* .CollapsibleContent {
   overflow: hidden;
 }
 .CollapsibleContent[data-state='open'] {
@@ -170,6 +170,11 @@ body {
 }
 .CollapsibleContent[data-state='closed'] {
   animation: slideUp 300ms ease-out;
+} */
+
+.CollapsibleContent[data-state='open'] {
+  overflow: visible;
+  animation: slideDown 300ms ease-out;
 }
 
 @keyframes slideDown {

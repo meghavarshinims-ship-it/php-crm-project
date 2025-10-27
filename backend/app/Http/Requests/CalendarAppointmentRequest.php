@@ -28,7 +28,7 @@ class CalendarAppointmentRequest extends FormRequest
 
             // Case 2: Internal booking
             'appointment_title'=> 'required_without:first_name|string|max:255',
-            'team_member'      => 'nullable|integer|exists:users,id',
+            'team_member'      => 'nullable|integer|exists:tenant.employees,id',
             'contact_id'       => 'nullable|integer',
             'status'           => 'nullable|string|in:pending,confirmed,cancelled',
 

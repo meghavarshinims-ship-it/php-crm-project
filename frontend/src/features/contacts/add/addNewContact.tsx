@@ -41,6 +41,7 @@ import { InputField } from '../form/InputField'
 import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { getUserLocation } from '@/api/Employee'
 
 interface PhoneInputFieldProps {
   name: string
@@ -60,10 +61,10 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   const { control } = useFormContext()
 
   return (
-    <div className='relative mb-4 w-full'>
+    <div className='relative mb-4 w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-1 block font-medium'>{label}</label>
-        {required && <span className='text-red-500'> *</span>}
+        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
+        {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
         control={control}
@@ -169,6 +170,8 @@ function AddContact(): React.ReactElement {
   const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
+  const [country, setCountry] = useState<string | null>(null)
+  
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -680,6 +683,13 @@ function AddContact(): React.ReactElement {
   console.log('@contactSource', contactSource)
   console.log(sources)
 
+  useEffect(() => {
+      getUserLocation().then((res) => {
+        setCountry(res.country.name);
+        setSelectedCountryId(res?.country?.id)
+      })
+    }, [])
+
   return (
     <>
       {isSubmitting && (
@@ -956,7 +966,14 @@ function AddContact(): React.ReactElement {
                 <SelectField
                   name='country'
                   label='Country'
-                  placeholder='Select Country'
+                  // placeholder={country ? country : 'Select Country'}
+                  placeholder={
+                  country ? (
+                    <span className="text-black">{country}</span>
+                  ) : (
+                    'Select Country'
+                  )
+                }
                   options={countries}
                   form={form}
                   onValueChange={(val) => {
@@ -1163,15 +1180,10 @@ function AddContact(): React.ReactElement {
 
                 <SourceSelect
                   onChange={(value) => {
-                    console.log('selected', value)
                     form.setValue('contactSource', value)
                   }}
                   sources={sources}
                   value={contactSource}
-                  // setValue={(val: any) => {
-                  //   console.log('val', val)
-                  //   form.setValue('contactSource', val)
-                  // }}
                   onSourceAdd={async () => {
                     await fetchSources()
                   }}
@@ -1265,8 +1277,8 @@ function AddContact(): React.ReactElement {
 
                   <PhoneInputField
                     name='secondaryPhone'
-                    label='Primary Number'
-                    placeholder='Enter Primary Number'
+                    label='Contact Number'
+                    placeholder='Enter Contact Number'
                   // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField

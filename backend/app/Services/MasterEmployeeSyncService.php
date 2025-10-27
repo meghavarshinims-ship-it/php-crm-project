@@ -162,6 +162,7 @@ class MasterEmployeeSyncService
             'company_id' => $company->id,
             'tenant_employee_id' => $employee->id,
             'username' => $employee->username,
+            "password_setup_token" => $employee->password_setup_token,
             'password' => $employee->password,
             'first_name' => $employee->first_name,
             'last_name' => $employee->last_name,

@@ -1,23 +1,17 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import {
   ColumnDef,
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
 } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot, QmiFilters, QmiResponse } from '@/types/qmi'
-import { getQmiLots } from '@/api/QMI'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   CommonTable,
-  CustomFooter,
 } from '@/components/common-table/CommonTable'
 import { getQmiColumns } from '@/components/common-table/columns/qmicolumns'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import QmiTableToolbar from './QmiTableToolbar'
 import ExportQmiDialog from './dialog/ExportDialog'
+import Pagination from '@/components/pagination/pagination'
 
 function QmiTableSkeleton() {
   return (
@@ -91,6 +85,9 @@ const QmiListView: React.FC = () => {
     home_design: '',
     per_page: 10,
   })
+  const [loadingStates, setLoadingStates] = useState<Record<number, boolean>>(
+    {}
+  )
 
   const toggleRow = useCallback((e: React.MouseEvent, row: QmiLotForTable) => {
     e.stopPropagation()
@@ -105,9 +102,23 @@ const QmiListView: React.FC = () => {
     })
   }, [])
 
+  const setLoadingState = useCallback((id: number, loading: boolean) => {
+    setLoadingStates((prev) => ({
+      ...prev,
+      [id]: loading,
+    }))
+  }, [])
+
   const fetchQmiData = useCallback(async (currentFilters: QmiFilters) => {
     try {
       setLoading(true)
+      // Clear selected rows when fetching new data
+      setSelectedRows({})
+      // Clear loading states when fetching new data
+      setLoadingStates({})
+
+      // Use dynamic import instead of static import
+      const { getQmiLots } = await import('@/api/QMI')
       const response: QmiResponse = await getQmiLots(currentFilters)
 
       const transformedData: QmiLotForTable[] = response.data.map(
@@ -135,6 +146,9 @@ const QmiListView: React.FC = () => {
     } catch (error) {
       console.error('Error fetching QMI data:', error)
       setQmiData([])
+      // Also clear selected rows on error
+      setSelectedRows({})
+      setLoadingStates({})
     } finally {
       setLoading(false)
     }
@@ -205,25 +219,23 @@ const QmiListView: React.FC = () => {
         selectedRows,
         toggleRow,
         onStatusChangeSuccess,
+        loadingStates,
+        setLoadingState,
       }) as ColumnDef<QmiLotForTable, any>[],
-    [selectedRows, toggleRow, onStatusChangeSuccess]
+    [
+      selectedRows,
+      toggleRow,
+      onStatusChangeSuccess,
+      loadingStates,
+      setLoadingState,
+    ]
   )
 
-  const table = useReactTable({
-    data: qmiData,
-    columns: qmiColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-  })
 
   // Get selected row IDs and count
   const selectedRowIds = Object.keys(selectedRows).map((id) => parseInt(id))
   const selectedRowsCount = selectedRowIds.length
 
-  if (loading) {
-    return <QmiTableSkeleton />
-  }
 
   return (
     <>
@@ -242,7 +254,9 @@ const QmiListView: React.FC = () => {
             onSendEmail={handleSendEmail}
             onExportClick={() => setExportDialogOpen(true)}
           />
-          {qmiData.length === 0 && !loading ? (
+          {loading ? (
+           <QmiTableSkeleton />
+          ) :  qmiData.length === 0 && !loading ? (
             <Card>
               <p className='py-6 text-center text-gray-500'>
                 No QMI lots found
@@ -258,16 +272,17 @@ const QmiListView: React.FC = () => {
         </CardContent>
       </Card>
 
-      {qmiData.length > 0 && metaData && (
-        <DataTableNewPagination
-          table={table}
-          children={<CustomFooter />}
-          moduleName='qmi'
-          externalMetaData={metaData}
-          currentPage={filters.page || 1}
-          onPageChange={handlePageChange}
-        />
-      )}
+     
+
+      {metaData && qmiData.length > 0 && (
+              <Pagination
+              page={filters.page ?? 1}
+              total={metaData?.meta.total ?? 0}     
+              pageSize={metaData?.meta.per_page ?? 10} 
+              lastSize={metaData?.meta.last_page ?? 1}
+              onPageChange={handlePageChange}
+            />
+            )}
 
       {
         <div style={{ display: 'none' }}>

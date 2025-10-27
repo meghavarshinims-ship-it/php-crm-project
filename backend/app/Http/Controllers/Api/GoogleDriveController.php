@@ -167,7 +167,7 @@ class GoogleDriveController extends Controller
                 'error' => 'google_token_invalid',
                 'message' => $e->getMessage(),
                 'action' => 'Please reconnect your Google Drive account.'
-            ], 401);
+            ], 403);
         }
     }
 
@@ -765,7 +765,7 @@ class GoogleDriveController extends Controller
                 'error' => 'google_token_invalid',
                 'message' => $e->getMessage(),
                 'action' => 'Please reconnect your Google Drive account.'
-            ], 401);
+            ], 403);
         }
     }
 

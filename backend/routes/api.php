@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\InterestedController;
 use App\Http\Controllers\Api\FollowUpController;
 use App\Http\Controllers\Api\LanguageController;
 use App\Http\Controllers\Api\MessageLogsController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ModelHomeController;
 use App\Http\Controllers\Api\NotesController;
 use App\Http\Controllers\Api\OpportunititesExportController;
@@ -70,6 +71,8 @@ use App\Http\Controllers\Api\ConstructionTrackingController;
 use App\Http\Controllers\Api\PreConstructionScheduleController;
 use App\Http\Controllers\Api\LotStatusController;
 use App\Http\Controllers\Api\DropdownController;
+use App\Http\Controllers\Api\EmployeeImportController;
+use App\Http\Controllers\Api\EmployeePasswordController;
 use App\Http\Controllers\Api\GotinciteController;
 use App\Http\Controllers\Api\NoteAttachmentsController;
 use App\Http\Controllers\Api\OutlookController;
@@ -98,6 +101,8 @@ Route::get('/test', function (Request $request) {
 Route::prefix('v1')->group(function () {
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
+
+    Route::post("employee-set-password", [EmployeePasswordController::class, 'reset']);
 
     Route::prefix('dropdown')->group(function () {
         Route::get('/communities', [DropdownController::class, 'communities']);
@@ -171,6 +176,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/employees/supervisors', [\App\Http\Controllers\Api\EmployeeController::class, 'listSupervisors']);
         Route::post('/employees', [\App\Http\Controllers\Api\EmployeeController::class, 'store']);
         Route::get('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'show']);
+        Route::get('/employees/{id}/default-calendar', [\App\Http\Controllers\Api\EmployeeController::class, 'getEmployeeDefaultCalendar']);
         Route::put('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'update']);
         Route::delete('/employees/{id}', [\App\Http\Controllers\Api\EmployeeController::class, 'destroy']);
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
@@ -247,6 +253,31 @@ Route::prefix('v1')->group(function () {
 
             // Get Community
             Route::get('/get-communities', 'getCommunity');
+        });
+
+        //Notifications Routes
+        Route::prefix('notifications')->group(function () {
+            // List all notifications with filters + pagination
+            Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
+
+            // Create a new notification
+            Route::post('/', [NotificationController::class, 'store'])->name('notifications.store');
+
+            // Show specific notification details
+            Route::get('/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
+
+            // Update notification details
+            Route::put('/{notification}', [NotificationController::class, 'update'])->name('notifications.update');
+            Route::patch('/{notification}', [NotificationController::class, 'update']);
+
+            // Mark notifications with custom actions
+            Route::patch('/{notification}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
+            Route::patch('/{notification}/mark-as-updated', [NotificationController::class, 'markAsUpdated'])->name('notifications.markAsUpdated');
+            Route::patch('/{notification}/mark-as-deleted', [NotificationController::class, 'markAsDeleted'])->name('notifications.markAsDeleted');
+            Route::patch('/{notification}/mark-email-sent', [NotificationController::class, 'markEmailSent'])->name('notifications.markEmailSent');
+
+            // Delete notification (hard delete)
+            Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         });
 
         // Audit Logs
@@ -534,7 +565,7 @@ Route::prefix('v1')->group(function () {
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
-
+        Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
@@ -822,6 +853,11 @@ Route::prefix('v1')->group(function () {
         Route::get('sendgrid/integration', [MailSetupController::class, 'getMailDetails']);
         Route::post('sendgrid/integration', [MailSetupController::class, 'updateMailDetails']);
         Route::delete('sendgrid/integration', [MailSetupController::class, 'removeMailDetails']);
+
+        // Employee Import Routes
+        //----------------------------------
+        Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
+        Route::post('import-employees', [EmployeeImportController::class, 'import']);
     });
 });
 

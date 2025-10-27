@@ -38,7 +38,11 @@ class ContactResource extends JsonResource
             "lease_through" => $this->lease_through,
             "description" => $this->description,
             "home_type" => $this->home_type,
-            "social_reference_id" => $this->social_reference_id,
+            // "social_reference_id" => $this->social_reference_id,
+            "social_reference" => $this->social_reference,
+            "business_name" => $this->business_name,
+            "industry" => $this->industry,
+            "company_size" => $this->company_size,
             "project_deadline" => $this->project_deadline,
             "bedrooms" => $this->bedrooms,
             "job_title" => $this->job_title,
@@ -108,9 +112,9 @@ class ContactResource extends JsonResource
             "pipline" => new PiplineResource(
                 $this->pipline
             ),
-            "socialReference" => new SocialReferenceResource(
-                $this->socialReference
-            ),
+            // "socialReference" => new SocialReferenceResource(
+            //     $this->socialReference
+            // ),
             "secondaryContact" => new SecondaryContactResource(
                 $this->secondaryContact
             ),

@@ -117,9 +117,13 @@ export function CommonTable<TData extends RowData>({
   }
 
   // Fixed row click handler that respects disableRowClick
-  const handleRowClick = (row: any) => {
-    if (disableRowClick) {
-      return // Don't navigate if row clicking is disabled
+  const handleRowClick = (e: React.MouseEvent, row: any) => {
+    if (disableRowClick) return // Don't navigate if row clicking is disabled
+
+    const target = e.target as HTMLElement
+    // If the click originated from a button/link/input/select/textarea or any element marked with data-no-rowclick, ignore it.
+    if (target.closest('button, a, input, select, textarea, [data-no-rowclick], [role="button"]')) {
+      return
     }
 
     let value = row.getVisibleCells()[0].column.id
@@ -188,7 +192,7 @@ export function CommonTable<TData extends RowData>({
                 className={`group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5] ${
                   disableRowClick ? '' : 'cursor-pointer'
                 }`}
-                onClick={() => handleRowClick(row)}
+                onClick={(e) => handleRowClick(e, row)}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell

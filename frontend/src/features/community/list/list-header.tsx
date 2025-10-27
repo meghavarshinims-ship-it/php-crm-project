@@ -13,7 +13,13 @@ import {
 } from '@/components/ui/select'
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import CommunityExportDailog from './export'
-
+import { useAuth } from '@/context/AuthContext';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 type CommunityListHeaderProps = {
   search?: string
   setSearch?: (search: string) => void
@@ -51,6 +57,12 @@ export default function CommunityListHeader({
   const [searchAgent, setAgentSearch] = useState('')
   const [exportDialogOpen, setExportDialogOpen] = useState(false)
 
+  const { user, company } = useAuth();
+  const isHomeBuilder = company?.crm_type == "homeBuilder";
+  const isPermission =  user?.permissions?.includes('home_builders.community.add');
+
+
+
   const fetchAgents = async () => {
     try {
       const data = await getSalesAgent(searchAgent)
@@ -71,16 +83,13 @@ export default function CommunityListHeader({
   }, [searchAgent])
 
 
-  console.log(agent)
-
-
 
 
   return (
     <div className='flex w-full flex-col gap-4 rounded-xl bg-white p-4'>
-      <div className='flex items-center gap-3'>
+      <div className='flex items-center gap-3 flex-wrap'>
         {/* Left Controls */}
-        <div className='flex flex-1 items-center gap-3'>
+        <div className='flex flex-1 items-center gap-3 flex-wrap'>
           {/* Search Input */}
           <div className='relative w-72'>
             <span className='absolute top-1/2 left-3 -translate-y-1/2 text-gray-400'>
@@ -150,27 +159,45 @@ export default function CommunityListHeader({
 
         {/* Right Controls */}
         <div className='flex items-center gap-2'>
-          {/* Circular Button - Primary */}
-          <Button
-            onClick={() => navigate({ to: `/${identifier}/community/add` })}
-            size='icon'
-            className='rounded-lg bg-[#5f3cff] text-white hover:bg-[#5f3cff]/90'
-            //onClick={onAdd}
-          >
-            {/* Plus icon in a circle */}
-            <PlusCircle className='h-5 w-5' />
-          </Button>
-          {/* Upload Icon Button */}
-          <Button
-            onClick={() => setExportDialogOpen(true)}
-            size='icon'
-            variant='outline'
-            className='rounded-lg'
-          >
-            {/* Upload Icon */}
-            <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
-          </Button>
-        </div>
+            {/* Circular Button - Primary */}
+            {isHomeBuilder && isPermission && (
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      onClick={() => navigate({ to: `/${identifier}/community/add` })}
+                      size='icon'
+                      className='rounded-lg  text-white '
+                    >
+                      <PlusCircle className='h-5 w-5' />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side='top' align='center'>
+                    <p>Add Community</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            )}
+
+            {/* Upload Icon Button */}
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    onClick={() => setExportDialogOpen(true)}
+                    size='icon'
+                    variant='outline'
+                    className='rounded-lg'
+                  >
+                    <img src='/images/Employee/exportArrow.svg' alt='ExportIcon' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side='top' align='center'>
+                  <p>Export Communities</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
       </div>
       <CommunityExportDailog open={exportDialogOpen} statusAI={statusAI} search={search} agent={agent} setOpen={setExportDialogOpen} />
     </div>

@@ -9,6 +9,7 @@ use App\Http\Resources\CommunityResource;
 use App\Models\Tenant\Community;
 use Illuminate\Http\Request;
 use App\Models\Tenant\Media;
+use App\Models\Tenant\Lot;
 class CommunityController extends Controller
 {
     /**
@@ -67,6 +68,8 @@ class CommunityController extends Controller
      */
     public function destroy(Community $community)
     {
+
+         Lot::where('community_id', $community->id)->delete();
         $community->delete();
 
         return apiResponse(200, "Community deleted successfully");

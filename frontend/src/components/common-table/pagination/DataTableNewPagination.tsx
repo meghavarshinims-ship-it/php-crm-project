@@ -1,59 +1,93 @@
+// components/common/DataTablePagination.tsx
+import React, { useEffect } from "react";
 import { Table } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { useEffect } from "react";
-import {
-    getContactsMetaData,
-    getContactsByPage,
-} from "@/api/contact";
-import {
-    FormattedContact,
-    RawContact,
-} from "@/types/contact";
-import { useContactStore } from "@/stores/contactStore";
-import { transformContactData } from "@/features/contacts/components/ContactTable/table";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { useQuery } from "@tanstack/react-query";
 
-interface Props<T> {
-    table: Table<T>;
-    children?: React.ReactNode;
-    moduleName: string
+export interface MetaShape {
+    meta: {
+        total: number;
+        last_page: number;
+        per_page: number;
+    };
+    links?: any;
 }
 
-export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
-    const page = useContactStore((state) => state.page);
-    const setPage = useContactStore((state) => state.setPage);
-    const setMetaData = useContactStore((state) => state.setMetaData);
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails);
-    const metaData = useContactStore((state) => state.metaData);
+interface Props<TRow = any> {
+    table: Table<TRow>;
+    page: number;
+    setPage: (p: number) => void;
 
-    const totalResults = metaData?.meta?.total ?? 0;
-    const lastPage = metaData?.meta?.last_page ?? 1;
-    const perPage = metaData?.meta?.per_page ?? 20;
+    // functions to fetch meta & page data
+    fetchMeta: (filters?: any) => Promise<MetaShape | null>;
+    fetchPage: (page: number, filters?: any) => Promise<any[]>;
+
+    // optional callback to receive transformed page data
+    onPageData?: (rows: any[]) => void;
+
+    // small customization
+    moduleKey?: string; // used for react-query keys
+    // optional renderChildren slot (if you want to add extra controls)
+    children?: React.ReactNode;
+
+    // ✅ NEW: Add filters prop to track when filters change
+    filters?: any;
+}
+
+export function DataTableNewPagination<TRow = any>({
+    table,
+    page,
+    setPage,
+    fetchMeta,
+    fetchPage,
+    onPageData,
+    moduleKey = "datatable",
+    children,
+    filters,
+}: Props<TRow>) {
+    // ✅ Reset page to 1 when filters change
+    useEffect(() => {
+        if (filters !== undefined && page !== 1) {
+            setPage(1);
+        }
+    }, [filters]); // Only depend on filters, not page or setPage
+
+    // fetch meta - ✅ Add filters to query key
+    const metaQuery = useQuery({
+        queryKey: [moduleKey, "meta", filters],
+        queryFn: () => fetchMeta(filters), // ✅ Pass filters
+        staleTime: 1000 * 60 * 2,
+        refetchOnWindowFocus: false,
+    });
+
+    // fetch current page rows - ✅ Add filters to query key
+    const pageQuery = useQuery({
+        queryKey: [moduleKey, "page", page, filters],
+        queryFn: () => fetchPage(page, filters), // ✅ Pass filters
+        staleTime: 1000 * 30,
+        refetchOnWindowFocus: false,
+    });
 
     useEffect(() => {
-        if (moduleName === "contacts") {
-            getContactsMetaData().then((res) => {
-                if (res?.meta) {
-                    setMetaData({
-                        meta: res.meta,
-                        links: res.links,
-                    });
-                }
-            });
-    
-            getContactsByPage(page).then((res) => {
-                const data: FormattedContact[] = transformContactData(
-                    res as unknown as RawContact[]
-                );
-                useContactStore.setState({ contacts: data });
-            });
+        if (pageQuery.data && onPageData) {
+            onPageData(pageQuery.data);
         }
-    }, [page, setMetaData, isAnyThingChangedInContactDetails]);
+        // move table's internal page index in sync (ensure 0-based)
+        table.setPageIndex(page - 1);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pageQuery.data, page]);
 
-    const generatePages = () => {
+    const meta: MetaShape | null = metaQuery.data ?? null;
+    const totalResults = meta?.meta?.total ?? 0;
+    const lastPage = meta?.meta?.last_page ?? 1;
+    const perPage = meta?.meta?.per_page ?? 10;
+
+    const generatePages = (): Array<number | string> => {
         const pages: (number | string)[] = [];
-        if (lastPage <= 7) {
-            for (let i = 1; i <= lastPage; i++) pages.push(i);
+        if (!lastPage || lastPage <= 7) {
+            for (let i = 1; i <= (lastPage || 1); i++) pages.push(i);
         } else {
             if (page <= 4) {
                 pages.push(1, 2, 3, 4, 5, "...", lastPage);
@@ -68,35 +102,26 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
                     lastPage
                 );
             } else {
-                pages.push(
-                    1,
-                    "...",
-                    page - 1,
-                    page,
-                    page + 1,
-                    "...",
-                    lastPage
-                );
+                pages.push(1, "...", page - 1, page, page + 1, "...", lastPage);
             }
         }
         return pages;
     };
-    // console.log("metaData", page);
+
+    // helpers for next / prev disabled states
+    const canPrev = page > 1;
+    const canNext = page < lastPage;
 
     return (
         <div className="flex items-center justify-between px-4 py-3 text-sm">
-            {/* Left section */}
             <div className="flex items-center space-x-2">
                 {/* Previous */}
                 <Button
                     variant="ghost"
                     size="sm"
-                    disabled={page === 1}
+                    disabled={!canPrev || metaQuery.isFetching}
                     onClick={() => {
-                        if (page > 1) {
-                            table.setPageIndex(page - 2); // tanstack 0-based
-                            setPage(page - 1);
-                        }
+                        if (canPrev) setPage(page - 1);
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
@@ -104,25 +129,28 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
                 </Button>
 
                 {/* Page numbers */}
-                <div className="flex items-center space-x-1">
-                    {generatePages().map((p, idx) =>
+                <div className="flex items-center gap-2">
+                    {generatePages().map((p: any, idx) =>
                         p === "..." ? (
-                            <span key={idx} className="px-2">
+                            <span
+                                key={`ellipsis-${idx}`}
+                                className="px-3 text-gray-500 select-none"
+                            >
                                 ...
                             </span>
                         ) : (
                             <Button
-                                key={p}
+                                key={`page-${p}`}
                                 variant={p === page ? "default" : "ghost"}
                                 size="sm"
-                                className={
+                                className={cn(
+                                    "w-[40px] h-[36px] rounded transition-all duration-200",
                                     p === page
-                                        ? "bg-[var(--crm-btn-color)] text-white rounded w-[48px] h-[40px] hover:bg-[var(--crm-btnHover-color)]"
+                                        ? "bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]"
                                         : "text-gray-700 hover:text-[var(--crm-btn-color)]"
-                                }
+                                )}
                                 onClick={() => {
-                                    table.setPageIndex((p as number) - 1);
-                                    setPage(p as number);
+                                    if (p !== page) setPage(p);
                                 }}
                             >
                                 {p}
@@ -135,22 +163,24 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
                 <Button
                     variant="ghost"
                     size="sm"
-                    disabled={page >= lastPage}
+                    disabled={!canNext || metaQuery.isFetching}
                     onClick={() => {
-                        if (page < lastPage) {
-                            table.setPageIndex(page); // go to next (0-based)
-                            setPage(page + 1);
-                        }
+                        if (canNext) setPage(page + 1);
                     }}
                     className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
                 >
                     Next <ChevronRight className="text-[var(--crm-btn-color)]" />
                 </Button>
+
+                {/* optional slot */}
+                {children}
             </div>
 
-            {/* Right section: results count */}
+            {/* Right: showing count or loading */}
             <div className="text-[#64748B] font-semibold">
-                {totalResults > 0 ? (
+                {metaQuery.isLoading ? (
+                    "Loading..."
+                ) : totalResults > 0 ? (
                     <>
                         Showing {(page - 1) * perPage + 1} -{" "}
                         {Math.min(page * perPage, totalResults)} of {totalResults} results
@@ -162,3 +192,5 @@ export function DataTableNewPagination<T>({ table, moduleName }: Props<T>) {
         </div>
     );
 }
+
+export default DataTableNewPagination;

@@ -20,9 +20,14 @@ import {
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
+import EmptyNoEmail from '@/assets/Contact/1email.png'
+import EmptyNoTask from '@/assets/Contact/3notask.svg'
+import EmptyNoCall from '@/assets/Contact/4nocall.svg'
+import EmptyNoText from '@/assets/Contact/6notext.svg'
+import EmptyNoNote from '@/assets/Contact/9nonotes.svg'
 import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
-import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
+//import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
 import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import uploadIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
 import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
@@ -47,14 +52,15 @@ import {
   getContactById,
   getMailLogs,
   getMessagesLogs,
-  getNotes,
+  getNoteLogs,
   getTags,
-  getTasks,
+  getTasksLogs,
   /*makeCall ,*/ sendMessage,
   updateEmailLog,
 } from '@/api/contact'
 import { useConnectionStatusStore } from '@/stores/connectionStatus'
 import { useContactStore } from '@/stores/contactStore'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { cn } from '@/lib/utils'
 import { useTwilioClient } from '@/hooks/useTwilioClient'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -83,10 +89,15 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
-import { downloadFile, MessageAttachments } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
+import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import {
+  downloadFile,
+  MessageAttachments,
+} from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
 import { ReplyEditor } from '@/features/contacts/ClientDetail/common/ReplyEditor'
 // import { getTwilioDetails } from "@/api/twilio";
@@ -99,13 +110,15 @@ import MediaPreview from '@/features/contacts/ClientDetail/dialogs/MediaPreview'
 import { PhoneCallPopup } from '@/features/contacts/ClientDetail/dialogs/PhoneCallPopup'
 import StartWithTemplateModal from '@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal'
 import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
 import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
-import { TagMultiSelectField } from '@/components/TagMultiSelect'
-import { usePermissionStore } from '@/stores/permissionStore'
+
+//import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 
 type Pipeline = {
   id: number
@@ -173,7 +186,7 @@ type TaskCardProps = {
   avatar: string
   title: string
   user: string
-  date: string
+  date: { startDate: string; dueDate: string }
   status: 'Overdue' | 'Completed' | 'Upcoming'
   onDelete?: () => void
   description: string
@@ -184,13 +197,14 @@ function transformTasks(rawTasks: any[]) {
   // Step 1: sort by start_date
   const sorted = [...rawTasks].sort(
     (a, b) =>
-      new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+      new Date(a.start_date ?? a.created_at).getTime() -
+      new Date(b.start_date ?? b.created_at).getTime()
   )
 
   // Step 2: reduce into grouped structure
   return sorted.reduce(
     (acc, task) => {
-      const dateObj = new Date(task.start_date)
+      const dateObj = new Date(task.start_date ?? task.created_at)
 
       // Month-Year header (e.g. "Aug, 2025")
       const monthYear = dateObj.toLocaleString('en-US', {
@@ -203,7 +217,8 @@ function transformTasks(rawTasks: any[]) {
         id: task.id,
         title: task.title,
         user: `${task.contact?.first_name || ''} ${task.contact?.last_name || ''}`.trim(),
-        date: task.formatted_start_date, // already "dd/mm/yyyy"
+        startDate: task.formatted_start_date,
+        dueDate: task.formatted_due_date,
         status: task.status || 'Upcoming', // fallback if null
         description: task.description,
         attachments: task.attachments,
@@ -280,7 +295,7 @@ function transformTasks(rawTasks: any[]) {
 
 //                             <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
 //                                 <img
-//                                     src="/images/ClientInfoIcons/duedate.svg"
+//                                     src="/images/ClientInfoIcons/calender.svg"
 //                                     alt="due date"
 //                                     className="w-4 h-4"
 //                                 />
@@ -335,19 +350,19 @@ function TaskCard({
                 <p className='text-sm text-[#535862]'>{user}</p>
               </div>
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
-                <img
-                  src='/images/ClientInfoIcons/calender.svg'
-                  alt='calendar'
-                  className='h-4 w-4'
-                />
-                <div className='flex flex-col justify-center'>
+              {date?.startDate?.length > 0 && (
+                <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+                  <img
+                    src='/images/ClientInfoIcons/calender.svg'
+                    alt='calendar'
+                    className='h-4 w-4'
+                  />
                   <span className='mt-[2px]'>Start Date:</span>
                   <span className='mt-[2px] font-medium text-black'>
-                    {date}
+                    {date.startDate}
                   </span>
                 </div>
-              </div>
+              )}
             </div>
 
             <div className='flex flex-col items-start gap-2 sm:items-end'>
@@ -369,15 +384,17 @@ function TaskCard({
                 </div>
               )}
 
-              <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
-                <img
-                  src='/images/ClientInfoIcons/duedate.svg'
-                  alt='due date'
-                  className='h-4 w-4'
-                />
-                <span>Due Date:</span>
-                <span className='font-medium text-black'>{date}</span>
-              </div>
+              {date?.dueDate?.length > 0 && (
+                <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
+                  <img
+                    src='/images/ClientInfoIcons/calender.svg'
+                    alt='due date'
+                    className='h-4 w-4'
+                  />
+                  <span>Due Date:</span>
+                  <span className='font-medium text-black'>{date.dueDate}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -792,20 +809,34 @@ const formateMessageLog = (messages: any[]) => {
       text: message.message,
       time,
       avatar: message.loggable.profile,
-      status: (msgResponse.hasOwnProperty("error") || message.status === 0) ? 'failed' : 'sent',
+      status:
+        msgResponse.hasOwnProperty('error') || message.status === 0
+          ? 'failed'
+          : 'sent',
     }
 
     if (!grouped[dateKey]) {
       grouped[dateKey] = []
     }
-    if (message.hasOwnProperty("template_data") && message.is_template_message) {
-      const btnText = message.template_data.components.find((item: any) => item.type === "BUTTONS")
-      formattedMessage.isTemplate = true,
-        formattedMessage.templateData = message.template_data,
-        formattedMessage.templateData.button_text = btnText?.buttons[0].text,
-        formattedMessage.text = (message.status === 0 && message.template_data?.preview_text + '\n\n' + message.message) || message.template_data?.preview_text || message.template_data.body || "Template message",
-        formattedMessage.headerImage = message.template_data?.header?.image ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}` :
-          message.template_data?.media_urls?.IMAGE?.url
+    if (
+      message.hasOwnProperty('template_data') &&
+      message.is_template_message
+    ) {
+      const btnText = message.template_data.components.find(
+        (item: any) => item.type === 'BUTTONS'
+      )
+        ; (formattedMessage.isTemplate = true),
+          (formattedMessage.templateData = message.template_data),
+          (formattedMessage.templateData.button_text = btnText?.buttons[0].text),
+          (formattedMessage.text =
+            (message.status === 0 &&
+              message.template_data?.preview_text + '\n\n' + message.message) ||
+            message.template_data?.preview_text ||
+            message.template_data.body ||
+            'Template message'),
+          (formattedMessage.headerImage = message.template_data?.header?.image
+            ? `data:${message.template_data?.header.image.mimeType};base64,${message.template_data?.header.image.data}`
+            : message.template_data?.media_urls)
     }
     if (message.attachments.length > 0) {
       formattedMessage.attachments = message.attachments
@@ -877,11 +908,10 @@ function MessagesList({
                     } items-start`}
                 >
                   {!isMe && (
-                    <img
-                      src={msg.avatar}
-                      className='mr-2 h-8 w-8 flex-shrink-0 rounded-full'
-                      alt={msg.name}
-                    />
+                    <Avatar className='w-8 h-8 rounded-full mr-2 flex-shrink-0'>
+                      <AvatarImage src={msg.avatar} alt={msg.name} />
+                      <AvatarFallback className={`font-bold text-xs`}>{msg.name[0]}</AvatarFallback>
+                    </Avatar>
                   )}
                   <div
                     className={`max-w-[80%] sm:max-w-[75%] md:max-w-[70%] ${isMe ? 'text-right' : 'text-left'
@@ -908,11 +938,59 @@ function MessagesList({
                       {/* Template Message with Header Image */}
                       {msg.isTemplate && msg.headerImage && (
                         <div className='mt-6 mb-2 flex w-full items-center justify-center'>
-                          <img
-                            src={msg.headerImage}
-                            alt='Template Header'
-                            className='h-40 w-full max-w-[300px] rounded-lg object-cover'
-                          />
+                          {(() => {
+                            const data = msg.headerImage
+
+                            if (data?.IMAGE) {
+                              return (
+                                <img
+                                  src={data.IMAGE.url}
+                                  alt='Template Header'
+                                  className='h-40 w-full max-w-[300px] rounded-lg object-cover'
+                                />
+                              )
+                            } else if (data?.VIDEO) {
+                              return (
+                                <video
+                                  controls
+                                  className='h-40 w-full max-w-[300px] rounded-lg object-cover'
+                                >
+                                  <source
+                                    src={data.VIDEO.url}
+                                    type='video/mp4'
+                                  />
+                                  Your browser does not support the video tag.
+                                </video>
+                              )
+                            } else if (data?.PDF) {
+                              return (
+                                <a
+                                  href={data.PDF.url}
+                                  target='_blank'
+                                  rel='noopener noreferrer'
+                                  className='flex h-40 w-full max-w-[300px] items-center justify-center rounded-lg border bg-gray-100 font-medium text-blue-600 hover:underline'
+                                >
+                                  📄 View PDF
+                                </a>
+                              )
+                            } else if (data?.LOCATION) {
+                              const { latitude, longitude, name } =
+                                data.LOCATION
+                              return (
+                                <iframe
+                                  src={`https://maps.google.com/maps?q=${latitude},${longitude}&z=15&output=embed`}
+                                  className='h-40 w-full max-w-[300px] rounded-lg'
+                                  title={name || 'Location Preview'}
+                                ></iframe>
+                              )
+                            } else {
+                              return (
+                                <div className='flex h-40 w-full max-w-[300px] items-center justify-center rounded-lg bg-gray-200 text-sm text-gray-500'>
+                                  No Preview Available
+                                </div>
+                              )
+                            }
+                          })()}
                         </div>
                       )}
                       {/* Template Badge */}
@@ -967,7 +1045,12 @@ function MessagesList({
                           )}
                         </div>
                       )} */}
-                      {msg.attachments && msg.attachments.length > 0 && <MessageAttachments msg={msg} downloadFileFromChat={downloadFileFromChat} />}
+                      {msg.attachments && msg.attachments.length > 0 && (
+                        <MessageAttachments
+                          msg={msg}
+                          downloadFileFromChat={downloadFileFromChat}
+                        />
+                      )}
                       {/* Template Button Display */}
                       {msg.isTemplate && msg.templateData?.button_text && (
                         <Button className='mt-2 w-full rounded-lg bg-[var(--crm-btn-color)] p-2 hover:bg-[var(--crm-btnHover-color)]'>
@@ -1077,7 +1160,9 @@ function ChatSection({
   )
   // const [twilioConfig, setTwilioConfig] = useState<any>({});
   const twilioConfig = useConnectionStatusStore((state) => state.twilioConfig)
-  const whatsAppConfig = useConnectionStatusStore((state) => state.whatsAppConfig)
+  const whatsAppConfig = useConnectionStatusStore(
+    (state) => state.whatsAppConfig
+  )
   // const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null);
   const emojis = [
     '😀',
@@ -1162,7 +1247,9 @@ function ChatSection({
     ? [twilioConfig['TWILIO_FROM']]
     : ['']
   // const SMStoNumbersArray = ["+919019095749"]
-  const WHATSAPPfromNumbersArray = whatsAppConfig ? [whatsAppConfig['whatsapp_from_number']] : [""]
+  const WHATSAPPfromNumbersArray = whatsAppConfig
+    ? [whatsAppConfig['whatsapp_from_number']]
+    : ['']
   // const WHATSAPPtoNumbersArray = ["+918105231859"]
 
   const handleEmojiClick = (emoji: string) => {
@@ -1419,30 +1506,24 @@ function ChatSection({
 
   return (
     <>
-      <div className='flex h-full flex-col justify-between'>
+      <div className='flex h-auto flex-col justify-between'>
         <div className='sticky top-0 flex flex-col items-start justify-between gap-2 border-b bg-white p-3 sm:flex-row sm:items-center'>
-          <div className='flex items-center gap-2'>
-            <div className='flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-white'>
-              U
-            </div>
-            <span className='text-sm font-medium'>
-              {contactData?.phone_no.replace(/\D/g, '')}
-            </span>
+          <div className="flex items-center gap-2">
+            <Avatar className="w-8 h-8">
+              <AvatarImage src={contactData?.profile} />
+              <AvatarFallback>{contactData?.first_name.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <span className="text-sm font-medium">{contactData?.first_name}</span>
           </div>
 
           <div className='flex flex-wrap items-center gap-6 text-sm text-gray-500 lg:justify-end'>
             {/* From */}
             <Popover open={fromPopOverOpen} onOpenChange={setFromPopOverOpen}>
               <PopoverTrigger asChild>
-                <button className='flex w-30 items-center justify-between gap-2 hover:text-gray-700'>
+                <button className='flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between'>
                   <div className='flex items-center gap-1'>
                     <span>From: </span>
-                    <span className='font-medium text-gray-800'>
-                      {isWhatsApp
-                        ? '14155238886'
-                        : twilioConfig['TWILIO_FROM'] &&
-                        twilioConfig['TWILIO_FROM'].replace(/\D/g, '')}
-                    </span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1458,7 +1539,7 @@ function ChatSection({
                     }}
                     className='hover:text-muted-foreground cursor-pointer border-b p-2 text-sm'
                   >
-                    {num}
+                    {num?.replace(/\D/g, "")}
                   </span>
                 ))}
               </PopoverContent>
@@ -1470,9 +1551,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className='font-medium text-gray-800'>
-                      {contactData?.phone_no?.replace?.(/\D/g, '')}
-                    </span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1493,9 +1572,16 @@ function ChatSection({
           </div>
         </div>
 
-        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3'>
-          {messages.length === 0 ? (
-            <img src={EmptyMsgState} alt='' className='mx-auto' />
+        <div className=''>
+        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[330px]'>
+        {messages.length === 0 ? (
+            // <img src={EmptyMsgState} alt='' className='mx-auto' />
+            <EmptyCardState
+              imageSrc={EmptyNoText}
+              title='No messages yet.'
+              description='Start a new chat to stay connected.'
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            />
           ) : (
             <MessagesList
               messages={messages}
@@ -1504,10 +1590,9 @@ function ChatSection({
               MessageStatusIcon={MessageStatusIcon}
             />
           )}
-        </div>
-      </div>
-
-      {attachmentFileTrigger ? (
+          </div>
+          <div className=''>
+          {attachmentFileTrigger ? (
         <MediaPreview
           setOpen={setAttachmentFileTrigger}
           setAttachments={setAttachments}
@@ -1526,7 +1611,7 @@ function ChatSection({
                 You are on Do Not Disturb mode. You can't send messages.
               </div>
             ) : twilioStatus ? (
-              <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+              <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
                 <Popover
                   open={showEmojiPicker}
                   onOpenChange={setShowEmojiPicker}
@@ -1564,7 +1649,7 @@ function ChatSection({
                     e.key === 'Enter' &&
                     handleSend(contactData?.phone_no.replace(/\D/g, ''))
                   }
-                  className='w-auto flex-1 rounded-md border border-gray-200 px-4 py-2 text-sm focus:outline-none sm:w-auto'
+                  className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
                   placeholder='Start typing...'
                 />
 
@@ -1666,7 +1751,7 @@ function ChatSection({
             <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
               <div
                 className='flex w-full items-center justify-between'
-                onClick={() => setOpenStartWithTemplateModal(true)}
+                onClick={() => setOpenStartWithTemplate(true)}
               >
                 <p className='text-xs font-semibold'>
                   Please make sure to use the template before starting a chat.
@@ -1689,6 +1774,12 @@ function ChatSection({
           )}
         </>
       )}
+          </div>
+          
+        </div>
+      </div>
+
+      
 
       <StartWithTemplateModal
         open={openStartWithTemplateModal}
@@ -1701,6 +1792,8 @@ function ChatSection({
         open={openStartWithTemplate}
         setOpen={setOpenStartWithTemplate}
         setTemplateSend={setTemplateSend}
+        setTemplateList={setTemplateList}
+        templateList={templateList}
       />
     </>
   )
@@ -1727,6 +1820,7 @@ type EmailHistoryProps = {
   refreshData: any
   searchEmailLogs: any
   toEmail: any
+  setShowCreationModel: any
 }
 
 function formatEmail(email: any) {
@@ -1865,28 +1959,28 @@ function EmailCard({
 
   const downloadFile = (fileUrl: string, fileName?: string) => {
     try {
-      const finalUrl = normalizeFileUrl(fileUrl);
+      const finalUrl = normalizeFileUrl(fileUrl)
 
-      const link = document.createElement('a');
-      link.href = finalUrl;
+      const link = document.createElement('a')
+      link.href = finalUrl
 
       // If filename is provided, set download attribute
       if (fileName) {
-        link.setAttribute('download', fileName);
+        link.setAttribute('download', fileName)
       } else {
         // fallback to original filename
-        const name = finalUrl.split('/').pop() || 'download';
-        link.setAttribute('download', name);
+        const name = finalUrl.split('/').pop() || 'download'
+        link.setAttribute('download', name)
       }
 
       // link.setAttribute('target', '_blank');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
     } catch (error) {
-      console.error('Download failed:', error);
+      console.error('Download failed:', error)
     }
-  };
+  }
 
   return (
     <div
@@ -2045,6 +2139,7 @@ function EmailHistory({
   refreshData,
   searchEmailLogs,
   toEmail,
+  setShowCreationModel,
 }: EmailHistoryProps) {
   const isEmpty =
     Object.keys(groupedEmails).length === 0 ||
@@ -2061,7 +2156,19 @@ function EmailHistory({
           />
         )}
         <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
-          No email history available.
+          {/* No email history available. */}
+          {!showCreationModel && (
+            <EmptyCardState
+              imageSrc={EmptyNoEmail}
+              title='Inbox is clear'
+              description='No new mail right now—check back later.'
+              primaryButton={{
+                label: 'Compose',
+                onClick: () => setShowCreationModel(!showCreationModel),
+              }}
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            />
+          )}
         </div>
       </div>
     )
@@ -2078,7 +2185,19 @@ function EmailHistory({
       )}
       {Object.keys(groupedEmails).length === 0 ? (
         <div className='py-6 text-center text-sm text-gray-500'>
-          No emails found
+          {/* No emails found */}
+          {!showCreationModel && (
+            <EmptyCardState
+              imageSrc={EmptyNoEmail}
+              title='Inbox is clear'
+              description='No new mail right now—check back later.'
+              primaryButton={{
+                label: 'Compose',
+                onClick: () => setShowCreationModel(!showCreationModel),
+              }}
+              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            />
+          )}
         </div>
       ) : (
         Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
@@ -2221,6 +2340,7 @@ type FormValues = {
   notesModifiedDate: string | null
   attachment?: File | null
   source_id: number | null
+  followers: number[]
 }
 
 type OpportunityDetailProps = {
@@ -2255,6 +2375,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       notesModifiedDate: null,
       attachment: null,
       source_id: null,
+      followers: [],
     }
   }
 
@@ -2291,6 +2412,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       (Array.isArray(apiData.followers) && apiData.followers.length > 0
         ? apiData.followers[0].id
         : null),
+    followers: apiData?.followers?.map((t: any) => t.id.toString()) ?? [],
     businessName: apiData?.business_name ?? '',
     opportunitySource: apiData?.opportunity_source ?? '',
 
@@ -2309,75 +2431,6 @@ function normalizeOpportunityData(apiData: any): FormValues {
     attachment: null,
     source_id: apiData.source_id,
   }
-}
-
-function EmployeeSelectPopover({
-  employees,
-  field,
-}: {
-  employees: any[]
-  field: any
-}) {
-  const [selectedEmployee, setSelectedEmployee] = useState<number | null>(
-    field.value ?? null
-  )
-
-  const toggleEmployee = (empId: number) => {
-    if (selectedEmployee === empId) {
-      setSelectedEmployee(null)
-      field.onChange(null)
-    } else {
-      setSelectedEmployee(empId)
-      field.onChange(empId)
-    }
-  }
-
-  return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type='button'
-          variant='outline'
-          className='w-full justify-between'
-        >
-          {selectedEmployee ? (
-            `${employees.find((emp) => emp.id === selectedEmployee)?.first_name ?? ''} ${employees.find((emp) => emp.id === selectedEmployee)?.last_name ?? ''}`
-          ) : (
-            <span className='text-slate-500'>Select Follower</span>
-          )}
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent
-        align='start'
-        sideOffset={4}
-        style={{ width: 'var(--radix-popover-trigger-width)' }}
-        className='max-h-[200px] overflow-y-auto p-2'
-      >
-        <div className='flex flex-col gap-2'>
-          {employees.length > 0 ? (
-            employees.map((emp) => (
-              <label
-                key={emp.id}
-                className='flex cursor-pointer items-center space-x-2'
-              >
-                <Checkbox
-                  checked={selectedEmployee === emp.id}
-                  onCheckedChange={() => toggleEmployee(emp.id)}
-                  className='h-5 w-5 border border-gray-300'
-                />
-                <span className='text-sm'>
-                  {emp.first_name} {emp.last_name}
-                </span>
-              </label>
-            ))
-          ) : (
-            <p className='text-sm text-gray-500'>No Data Found</p>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
-  )
 }
 
 const DocumentModel = ({ field }: { field: any }) => {
@@ -2471,12 +2524,12 @@ const DocumentModel = ({ field }: { field: any }) => {
             Browse files
           </Button>
           <p className='text-sm font-semibold text-[var(--crm-btn-color)]'>
-            Only support .jpg, .png, .svg and .zip files
+            Only support .jpg, .png, .svg, .doc, .docx and .zip files
           </p>
           <input
             id='fileInput'
             type='file'
-            accept='.jpg,.png,.svg,.zip'
+            accept='.jpg,.png,.svg,.zip,.doc,.docx'
             className='hidden'
             onChange={handleFileChange}
             ref={fileRef}
@@ -2578,7 +2631,7 @@ export const processTags = (tags: Tag[]) =>
   tags.map((tag) => ({
     label: tag.name,
     value: tag.id,
-  }));
+  }))
 
 export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [loading, setLoading] = useState(false)
@@ -2595,6 +2648,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [sources, setSources] = useState<any[]>([])
   const [selectDataLoading, setSelectDataLoading] = useState(true)
   const industryType = usePermissionStore((state) => state.industryType)
+  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+
+  const employeeOptions: { label: string; value: string }[] = employees.map(
+    (emp) => ({
+      label: `${emp.username}`,
+      value: emp.id.toString(),
+    })
+  )
 
   const fetchSelectData = async () => {
     try {
@@ -2640,14 +2701,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     }
   }
 
-
-
   const fetchTags = async () => {
     const data = await getTags()
     const formattedData = processTags(data)
     setTags(formattedData)
   }
-
 
   useEffect(() => {
     fetchSelectData()
@@ -2763,7 +2821,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           }
         }
       })
-      formData.append('attachment', values.attachment)
+      formData.append('attachments', values.attachment)
       return formData
     }
 
@@ -2818,7 +2876,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          ${industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}`
+          $
+          {industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}
+          `
         </h3>
         {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
@@ -2826,7 +2886,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                         <p className="mt-2 text-gray-600 text-sm">Loading...</p>
                     </div>
                 )} */}
-        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-10px]'>
+        <div className='grid translate-y-[-10px] grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -2840,7 +2900,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>
+                  <Label className='mb-2 translate-y-2 text-sm'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2864,7 +2924,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Primary Email</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Primary Email
+                  </Label>
                   <Input
                     {...field}
                     placeholder='Enter Primary Email'
@@ -2909,7 +2971,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryPhoneNo'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 text-sm translate-y-2'>Primary Phone No</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Primary Phone No
+                  </Label>
                   <PhoneInput
                     {...field}
                     country='us'
@@ -2933,7 +2997,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Additional Contacts (Max:10)</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>
+              Additional Contacts (Max:10)
+            </Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -2988,7 +3054,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             Opportunity Details
           </h3>
         </div>
-        <div className='grid grid-cols-2 gap-4 p-2 translate-y-[-25px]'>
+        <div className='grid translate-y-[-25px] grid-cols-2 gap-4 p-2'>
           <div>
             <Controller
               control={control}
@@ -3002,7 +3068,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>
+                  <Label className='mb-2 translate-y-2 text-sm'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -3021,7 +3087,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Pipeline</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3031,7 +3097,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={String(field.value ?? '')}
                 >
                   <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Pipeline111111' />
+                    <SelectValue placeholder='Select Pipeline' />
                   </SelectTrigger>
                   <SelectContent>
                     {pipelines.length > 0 ? (
@@ -3052,7 +3118,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>
+            <Label className='mb-2 translate-y-2 text-sm'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3105,7 +3171,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Status</Label>
+            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3141,17 +3207,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Opportunity Value</Label>
+                  <Label className='mb-2 translate-y-2 text-sm'>
+                    Opportunity Value
+                  </Label>
                   <Input {...field} type='number' step='0.01' />
                 </div>
               )}
             />
           </div>
 
-          <div>
-            <Label className='mb-2 text-sm translate-y-2'>
-              Owner<span className='text-red-500'>*</span>
-            </Label>
+          <div className='flex flex-col justify-end'>
             <Controller
               control={control}
               name='ownerId'
@@ -3161,67 +3226,37 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value !== null && value !== undefined && value !== 0,
               }}
               render={({ field, fieldState }) => (
-                <>
-                  <Select
-                    onValueChange={(val) => field.onChange(Number(val))}
-                    value={String(field.value ?? '')}
-                  >
-                    <SelectTrigger
-                      className={`w-full border-1 ${fieldState.error ? 'border-red-500' : ''}`}
-                    >
-                      <SelectValue placeholder='Select Owner' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {employees.length > 0 ? (
-                        employees.map((emp) => (
-                          <SelectItem key={emp.id} value={String(emp.id)}>
-                            {emp.first_name} {emp.last_name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value='no-data' disabled>
-                          No Data Found
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.type === 'required'
-                        ? 'Owner is required'
-                        : 'Please select a valid owner'}
-                    </p>
-                  )}
-                </>
+                <TeamMemberSearch
+                  label={
+                    <Label className='mb-1'>
+                      Owner<span className='text-red-500'>*</span>
+                    </Label>
+                  }
+                  value={field.value?.toString() || ''}
+                  onValueChange={(value) => {
+                    field.onChange(value)
+                  }}
+                  errorMessage={fieldState?.error?.message}
+                />
               )}
             />
           </div>
 
           <div>
-            <Label className='mb-2 text-sm translate-y-2'>Followers</Label>
+            {/* <Label className='mb-2 text-sm translate-y-2'>Followers</Label> */}
             <Controller
               control={control}
               name='followerId'
-              render={({ field }) => (
-                // <Select onValueChange={(val) => field.onChange(Number(val))} value={String(field.value ?? "")}>
-                //     <SelectTrigger className="w-full border-1">
-                //         <SelectValue placeholder="Select Follower" />
-                //     </SelectTrigger>
-                //     <SelectContent>
-                //         {employees.length > 0 ? (
-                //             employees.map((emp) => (
-                //                 <SelectItem key={emp.id} value={String(emp.id)}>
-                //                     {emp.first_name} {emp.last_name}
-                //                 </SelectItem>
-                //             ))
-                //         ) : (
-                //             <SelectItem value="no-data" disabled>
-                //                 No Data Found
-                //             </SelectItem>
-                //         )}
-                //     </SelectContent>
-                // </Select>
-                <EmployeeSelectPopover employees={employees} field={field} />
+              render={() => (
+                <MultiSelectField
+                  name='followers'
+                  label='Followers'
+                  placeholder='Select Followers'
+                  options={employeeOptions}
+                  form={form as any}
+                  openDropdown={openDropdown as any}
+                  setOpenDropdown={setOpenDropdown as any}
+                />
               )}
             />
           </div>
@@ -3232,8 +3267,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='businessName'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 text-sm translate-y-2'>Business Name</Label>
-                  <Input {...field} />
+                  <Label className='mb-2 text-sm'>
+                    Business Name
+                  </Label>
+                  <Input className='translate-y-[-6.5px]' {...field} />
                 </div>
               )}
             />
@@ -3340,76 +3377,78 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div> */}
-          {industryType === 'homeBuilder' && (<><div>
-            <Label className='mb-2 text-sm'>Follow Up</Label>
-            <Controller
-              control={control}
-              name='followUpId'
-              render={({ field }) => (
-                <Select
-                  onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
-                >
-                  <SelectTrigger className='w-full border-1'>
-                    <SelectValue placeholder='Select Follow Up' />
-                  </SelectTrigger>
-                  <SelectContent className='max-h-[250px]'>
-                    {followUps.length > 0 ? (
-                      followUps.map((fu) => (
-                        <SelectItem key={fu.id} value={String(fu.id)}>
-                          {fu.name}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <SelectItem value='no-data' disabled>
-                        No Data Found
-                      </SelectItem>
-                    )}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-            <div>
-              <Label className='mb-2 text-sm'>Expected Closing Date</Label>
-              <DatePickerInput control={control} name='expectedClosingDate' />
-            </div>
-            <div>
-              <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
-              <DatePickerInput control={control} name='estimatedMoveInDate' />
-            </div>
-            <div>
-              <Label className='mb-2 text-sm'>Industry</Label>
-              <Controller
-                control={control}
-                name='industry'
-                render={({ field }) => (
-                  <Select
-                    onValueChange={(val) => field.onChange(val)}
-                    value={field.value ?? ''}
-                  >
-                    <SelectTrigger className='w-full border-1'>
-                      <SelectValue placeholder='Select Industry' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {industries.length > 0 ? (
-                        industries.map((ind: any) => (
-                          <SelectItem key={ind.id} value={ind.name}>
-                            {ind.name}
+          {industryType === 'homeBuilder' && (
+            <>
+              <div>
+                <Label className='mb-2 text-sm'>Follow Up</Label>
+                <Controller
+                  control={control}
+                  name='followUpId'
+                  render={({ field }) => (
+                    <Select
+                      onValueChange={(val) => field.onChange(Number(val))}
+                      value={String(field.value ?? '')}
+                    >
+                      <SelectTrigger className='w-full border-1'>
+                        <SelectValue placeholder='Select Follow Up' />
+                      </SelectTrigger>
+                      <SelectContent className='max-h-[250px]'>
+                        {followUps.length > 0 ? (
+                          followUps.map((fu) => (
+                            <SelectItem key={fu.id} value={String(fu.id)}>
+                              {fu.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value='no-data' disabled>
+                            No Data Found
                           </SelectItem>
-                        ))
-                      ) : (
-                        <SelectItem value='no-data' disabled>
-                          No Data Found
-                        </SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-            {/* <div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+
+              <div>
+                <Label className='mb-2 text-sm'>Expected Closing Date</Label>
+                <DatePickerInput control={control} name='expectedClosingDate' />
+              </div>
+              <div>
+                <Label className='mb-2 text-sm'>Estimated Move In Date</Label>
+                <DatePickerInput control={control} name='estimatedMoveInDate' />
+              </div>
+              <div>
+                <Label className='mb-2 text-sm'>Industry</Label>
+                <Controller
+                  control={control}
+                  name='industry'
+                  render={({ field }) => (
+                    <Select
+                      onValueChange={(val) => field.onChange(val)}
+                      value={field.value ?? ''}
+                    >
+                      <SelectTrigger className='w-full border-1'>
+                        <SelectValue placeholder='Select Industry' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {industries.length > 0 ? (
+                          industries.map((ind: any) => (
+                            <SelectItem key={ind.id} value={ind.name}>
+                              {ind.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value='no-data' disabled>
+                            No Data Found
+                          </SelectItem>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Priority</Label>
             <Controller
               control={control}
@@ -3432,7 +3471,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div> */}
 
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Interested</Label>
             <Controller
               control={control}
@@ -3462,22 +3501,23 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               )}
             />
           </div> */}
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Intended Day of Closing</Label>
             <DatePickerInput control={control} name='intendedClosingDay' />
           </div> */}
 
-            {/* <div>
+              {/* <div>
             <Label className='mb-2 text-sm'>Notes Modified Date</Label>
             <DatePickerInput control={control} name='notesModifiedDate' />
           </div> */}
-          </>)}
-
-
+            </>
+          )}
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 text-sm translate-y-4'>Add Attachment</Label>
+          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+            Add Attachment
+          </Label>
           <Controller
             control={control}
             name='attachment'
@@ -3563,7 +3603,8 @@ const EditOpportunities = ({ }) => {
   const [loading, setLoading] = useState(false)
   const [showCreationModel, setShowCreationModel] = useState(false)
   const [notesData, setNotesData] = useState<any[]>([])
-  const [taskData, setTaskData] = useState<any[]>([])
+  // const [taskData, setTaskData] = useState<any[]>([])
+  const [taskData, setTaskData] = useState<{ [monthYear: string]: any[] }>({})
   const [openConfirmDeleteNotes, setOpenConfirmDeleteNotes] = useState(false)
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
@@ -3614,7 +3655,7 @@ const EditOpportunities = ({ }) => {
   const fetchAllNotes = async () => {
     try {
       // if (contact_id === undefined) return
-      const response = await getNotes(id, 'opportunity_id')
+      const response = await getNoteLogs(contact_id)
       const formattedData = transformNotes(response)
       setNotesData(formattedData)
     } catch (error) { }
@@ -3622,31 +3663,14 @@ const EditOpportunities = ({ }) => {
 
   const fetchAllTasks = async () => {
     try {
-      // if (contact_id === undefined) return
-      const response = await getTasks(id, 'opportunity_id')
-      const formattedData = transformTasks(response)
-      // const filteredTasks = formattedData[Object.keys(formattedData)[0]].filter((task: any) => {
-      //     const search = searchTasks.toLowerCase();
-      //     setTaskData(filteredTasks)
-      //     return (
-      //         task.title.toLowerCase().includes(search) ||
-      //         task.user.toLowerCase().includes(search) ||
-      //         task.date.toLowerCase().includes(search) ||
-      //         task.status.toLowerCase().includes(search)
-      //     );
-      // });
+      if (!contact_id) return
+      const res = await getTasksLogs(contact_id)
+      const formattedData = transformTasks(res)
       setTaskData(formattedData)
-    } catch (error) { }
+    } catch (error) {
+      console.error(error)
+    }
   }
-
-  // const fetchContactById = async () => {
-  //     try {
-  //         const response = await getContactById(contact_id)
-  //         setContactDataById(response)
-  //     } catch (error) {
-  //         console.error('Error fetching contact:', error);
-  //     }
-  // };
   const fetchContactById = async () => {
     try {
       const response = await getContactById(contact_id)
@@ -3826,77 +3850,6 @@ const EditOpportunities = ({ }) => {
             value='manage appointment'
             className='flex w-full flex-col gap-4'
           >
-            {/* <div className="grid grid-cols-2 gap-4">
-                            <div>
-                                <Label className="text-sm mb-2">Calendar</Label>
-                                <Select>
-                                    <SelectTrigger className="w-full border-[#64748B] border-1">
-                                        <SelectValue placeholder="Select a calendar" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Select Calendar</SelectLabel>
-                                            <SelectItem value="Madelyn Torff">
-                                                <Avatar className="mr-2">
-                                                    <AvatarImage src="https://github.com/shadcn.png" />
-                                                    <AvatarFallback>M</AvatarFallback>
-                                                </Avatar>
-                                                Madelyn Torff
-                                            </SelectItem>
-                                            <SelectItem value="Shadcn">
-                                                <Avatar className="mr-2">
-                                                    <AvatarImage src={""} />
-                                                    <AvatarFallback>S</AvatarFallback>
-                                                </Avatar>
-                                                Surendra
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Meeting Platform</Label>
-                                <Select>
-                                    <SelectTrigger className="w-full border-[#64748B]  border-1">
-                                        <SelectValue placeholder="Select a platform" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectLabel>Select Meeting Platform</SelectLabel>
-                                            <SelectItem value="google meet">
-                                                <img src={gMeetIcon} alt="" srcSet="" />
-                                                Google Meet
-                                            </SelectItem>
-                                            <SelectItem value="zoom">
-                                                <img src={zoomIcon} alt="" srcSet="" />
-                                                Zoom
-                                            </SelectItem>
-                                            <SelectItem value="in person">
-                                                <img src={inPersonIcon} alt="" srcSet="" />
-                                                In Person
-                                            </SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Meeting Location</Label>
-                                <Input placeholder="Meeting Location" className="border-[#64748B]  border-1" />
-                            </div>
-                            <div>
-                                <Label className="text-sm mb-2">Title</Label>
-                                <Input placeholder="Enter Title" className="border-[#64748B]  border-1" />
-                            </div>
-                            <div className="flex flex-col justify-start items-start gap-1 mt-4">
-                                <p className="text-muted-foreground text-sm">Created By: <span className="text-[#455DE4]">{opportunityData?.contact?.first_name + ' ' + opportunityData?.contact?.last_name || 'N/A'}</span></p>
-                                <p className="text-muted-foreground text-sm">Created On: <span className="text-black">{opportunityData?.created_at_formatted_date || 'N/A'}</span></p>
-                            </div>
-                            <div className="flex items-center justify-end gap-5 mt-4">
-                                <Button className="w-[155px] h-[48px]" variant={"outline"} disabled={loading} onClick={() => setLoading(true)}>Cancel</Button>
-                                <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white" disabled={loading} onClick={() => setLoading(true)}>Update</Button>
-                            </div>
-                        </div> */}
-
             <AddAppointment contactId={contact_id} opportunityId={id} />
           </TabsContent>
           <TabsContent
@@ -3954,7 +3907,23 @@ const EditOpportunities = ({ }) => {
                 <div className='space-y-6'>
                   {Object.keys(taskData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No tasks available
+                      {/* No tasks available */}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoTask}
+                          title='You’re all caught up. No tasks waiting for action.'
+                          description='Stay on top add your next task to keep the flow going.'
+                          primaryButton={{
+                            label: 'Add Task',
+                            onClick: () =>
+                              setShowCreationModel(!showCreationModel),
+                          }}
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(taskData).map(([monthYear, tasks]) => {
@@ -3970,13 +3939,16 @@ const EditOpportunities = ({ }) => {
                           <h4 className='mb-2 text-sm font-medium text-gray-500'>
                             {monthYear}
                           </h4>
-                          {tasks.map((task: any, idx: number) => (
+                          {filteredTasks.map((task: any, idx: number) => (
                             <TaskCard
                               key={idx}
                               avatar={opportunityData?.contact?.profile || ''}
                               title={task.title}
                               user={task.user}
-                              date={task.date}
+                              date={{
+                                startDate: task.startDate,
+                                dueDate: task.dueDate,
+                              }}
                               status={task.status}
                               onDelete={() => {
                                 setDeleteTaskId(task.id)
@@ -4057,7 +4029,24 @@ const EditOpportunities = ({ }) => {
                 <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
                   {Object.keys(notesData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No notes available
+                      {/* No notes available */}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoNote}
+                          title='No notes yet'
+                          description='Add a note to capture your thoughts or updates.'
+                          primaryButton={{
+                            label: 'Add Note',
+                            onClick: () => {
+                              setShowCreationModel(!showCreationModel)
+                            },
+                          }}
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(notesData).map(([month, notes]) => {
@@ -4120,8 +4109,17 @@ const EditOpportunities = ({ }) => {
                 open={openNumberListPopover}
                 onOpenChange={setOpenNumberListPopover}
               >
-                <PopoverTrigger asChild disabled={!twilioStatus}>
-                  <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'>
+                {/* <PopoverTrigger asChild disabled={!twilioStatus}> */}
+
+                <PopoverTrigger asChild>
+                  <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                  onClick={() => {
+                        if (!twilioStatus) {
+                        window.location.href = `/${identifier}/integrations`; // redirect
+                        return;
+                        }
+                        setOpenNumberListPopover(true);
+                    }}>
                     <PhoneIcon className='h-5 w-5' />
                     {twilioStatus ? 'Dial Now' : 'Connect Twilio'}
                   </Button>
@@ -4208,7 +4206,18 @@ const EditOpportunities = ({ }) => {
                 <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
                   {Object.keys(callLogsData).length === 0 ? (
                     <div className='py-6 text-center text-sm text-gray-500'>
-                      No call history found
+                      {/* No call history found */}
+                      {!showCreationModel && (
+                        <EmptyCardState
+                          imageSrc={EmptyNoCall}
+                          title='No calls found.'
+                          description='Log or schedule a call to track your interactions.'
+                          // secondaryButton={{
+                          //   label: 'Refresh',
+                          //   onClick: () => {},
+                          // }}
+                        />
+                      )}
                     </div>
                   ) : (
                     Object.entries(callLogsData).map(([month, logs]: any) => {
@@ -4381,6 +4390,7 @@ const EditOpportunities = ({ }) => {
                     refreshData={refreshData}
                     searchEmailLogs={searchEmailLogs}
                     toEmail={emails}
+                    setShowCreationModel={setShowCreationModel}
                   />
                   <ConfirmDeleteMailLog
                     open={openConfirmDelete}

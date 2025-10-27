@@ -191,6 +191,58 @@ class CalendarAppointmentController extends Controller
         }
     }
 
+    public function getCalendarLinks(Request $request, $type, $id)
+    {
+        // Fetch appointment with calendar and team member
+        $appointment = CalendarAppointment::with(['calendar.timezone', 'calendar.teamMember'])
+            ->findOrFail($id);
+
+        $calendarTz = $appointment->calendar->timezone->name ?? 'UTC';
+
+        $start = Carbon::parse($appointment->start_time)->setTimezone($calendarTz);
+        $end   = Carbon::parse($appointment->end_time)->setTimezone($calendarTz);
+
+        $title = 'Appointment with ' . ($appointment->calendar->teamMember->first_name ?? 'our team');
+        $description = strip_tags($appointment->additional_info ?? '');
+        $location =  $appointment->person_address ?? 'Online';
+
+        // Google Calendar web URL
+        $googleUrl = sprintf(
+            'https://calendar.google.com/calendar/render?action=TEMPLATE&text=%s&dates=%s/%s&details=%s&location=%s&ctz=%s',
+            urlencode($title),
+            $start->format('Ymd\THis'),
+            $end->format('Ymd\THis'),
+            urlencode($description),
+            urlencode($location),
+            urlencode($calendarTz)
+        );
+
+        if ($type === 'google') {
+            return redirect($googleUrl);
+        }
+
+        // ICS content for Outlook & Apple
+        $icsContent = "BEGIN:VCALENDAR\r\n" .
+            "VERSION:2.0\r\n" .
+            "PRODID:-//YourApp//EN\r\n" .
+            "BEGIN:VEVENT\r\n" .
+            "UID:" . uniqid() . "@yourapp.com\r\n" .
+            "SUMMARY:" . addslashes($title) . "\r\n" .
+            "DESCRIPTION:" . addslashes($description) . "\r\n" .
+            "LOCATION:" . addslashes($location) . "\r\n" .
+            "DTSTART:" . $start->copy()->setTimezone('UTC')->format('Ymd\THis\Z') . "\r\n" .
+            "DTEND:" . $end->copy()->setTimezone('UTC')->format('Ymd\THis\Z') . "\r\n" .
+            "END:VEVENT\r\n" .
+            "END:VCALENDAR\r\n";
+
+        $fileName = 'appointment-' . $appointment->id . '.ics';
+
+        return response($icsContent)
+            ->header('Content-Type', 'text/calendar')
+            ->header('Content-Disposition', "attachment; filename=\"{$fileName}\"");
+    }
+
+
 
     public function update(CalendarAppointmentRequest $request, $id)
     {

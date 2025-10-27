@@ -93,7 +93,7 @@ return [
         'scope'         => env('MICROSOFT_SCOPE', 'offline_access Mail.Read Mail.Send'),
     ],
     'edifice' => [
-        'base_url' => env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.net'),
+        'base_url' => env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.com'),
         'auth_endpoint' => env('EDIFICE_AUTH_ENDPOINT', '/ajax/ajax-auth.php'),
         'dashboard_endpoint' => env('EDIFICE_DASHBOARD_ENDPOINT', '/sso/index.php'),
     ],

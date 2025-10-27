@@ -8,10 +8,10 @@ import {
   List,
   Calendar,
 } from 'lucide-react'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { BookAppointmentDialog } from '../calendar/manage-calendar/add-appointment-dialog'
-import { usePermissionStore } from '@/stores/permissionStore'
 
 interface CalendarHeaderProps {
   currentView: 'calendar' | 'list'
@@ -57,7 +57,7 @@ export function CalendarHeader({
     }
     onDateChange(newDate)
   }
- const permission = usePermissionStore((state) => state.permissions);
+  const permission = usePermissionStore((state) => state.permissions)
   return (
     <div className='space-y-4'>
       {/* Top Navigation */}
@@ -137,7 +137,7 @@ export function CalendarHeader({
             </Button>
           </div>
 
-          <div className='border-border flex overflow-hidden rounded-lg border'>
+          {/* <div className='border-border flex overflow-hidden rounded-lg border'>
             <Button
               variant='outline'
               size='sm'
@@ -150,25 +150,24 @@ export function CalendarHeader({
             >
               Today
             </Button>
-          </div>
+          </div> */}
         </div>
 
         {/* Right Controls */}
 
         <div className='flex items-center gap-3'>
-        {permission.includes('calendar.add') && 
-          <Button
-            className='bg-blue-600 hover:bg-blue-700'
-            onClick={() => {
-              setOpenBookingDialog(true)
-            }}
-          >
-            <Plus className='mr-2 h-4 w-4' />
-            Add
-          </Button>
-        }
+          {permission.includes('calendar.add') && (
+            <Button
+              className='bg-blue-600 hover:bg-blue-700'
+              onClick={() => {
+                setOpenBookingDialog(true)
+              }}
+            >
+              <Plus className='mr-2 h-4 w-4' />
+              Add
+            </Button>
+          )}
         </div>
-
       </div>
       <BookAppointmentDialog
         open={openBookingDialog}

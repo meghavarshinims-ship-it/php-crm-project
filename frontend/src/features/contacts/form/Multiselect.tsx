@@ -6,7 +6,7 @@ import {
   FormControl,
 } from "@/components/ui/form"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ChevronDown } from "lucide-react"
+import { ChevronDown, PlusCircle } from "lucide-react"
 import { CustomFormMessage } from "./FormMessage"
 import type { FieldError, UseFormReturn } from "react-hook-form"
 import type { Contact } from "@/types/contact"
@@ -27,6 +27,7 @@ interface MultiSelectFieldProps {
   openDropdown: keyof Contact | null
   setOpenDropdown: (name: keyof Contact | null) => void
   addNewTag?: boolean
+  setOpenDialog?: any
 }
 
 export const MultiSelectField = ({
@@ -37,6 +38,7 @@ export const MultiSelectField = ({
   form,
   openDropdown,
   setOpenDropdown,
+  setOpenDialog,
 }: MultiSelectFieldProps) => {
   const isOpen = openDropdown === name
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -96,9 +98,10 @@ export const MultiSelectField = ({
 
         return (
           <FormItem className="relative">
-            <FormLabel className="text-foreground font-semibold translate-y-2">
+          <FormLabel className="text-foreground font-semibold flex items-center justify-between ">
               {label.replace("*", "")}
               {/* {label.includes('*') && <span className="text-destructive ml-1">*</span>} */}
+              {["tag", "tags"].includes(name) && <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' onClick={() => setOpenDialog(true)} />}
             </FormLabel>
 
             <FormControl>
@@ -106,7 +109,7 @@ export const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
                     }`}
                 >
                   <span

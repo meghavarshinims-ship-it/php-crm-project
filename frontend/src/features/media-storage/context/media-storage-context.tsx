@@ -141,8 +141,10 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
         // @ts-ignore
         search: (prev) => ({
           ...prev,
+          folder: '',
           reset: true,
         }),
+        replace: true,
       })
       await setStorageProvider(value)
       toast.success(`Updated storage provider to ${value}`, { duration: 3000 })

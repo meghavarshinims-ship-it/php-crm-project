@@ -22,7 +22,7 @@ export interface Employee {
     employeeId: string
     first_name: string
     last_name: string
-    personal_email: string
+    work_email: string
     job_title: string
     city: string
     profile_picture?: string
@@ -76,7 +76,7 @@ export const getEmployeeColumns = ({
                                     {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
                                 </div>
                                 <div className="text-muted-foreground text-sm break-all">
-                                    {emp.personal_email}
+                                    {emp.work_email}
                                 </div>
                             </div>
                         </div>
@@ -303,8 +303,8 @@ export const getEmployeeColumns = ({
             const permission = usePermissionStore((state) => state.permissions);
 
             // Check user permissions
-            const canEdit = permission.includes('employees.edit');
-            const canDelete = permission.includes('employees.delete');
+            const canEdit = permission.includes('employees.edit') && emp.id !==1;
+            const canDelete = permission.includes('employees.delete') && emp.id !==1;
             const hasAnyAction = canEdit || canDelete;
 
             const onEdit = () => {

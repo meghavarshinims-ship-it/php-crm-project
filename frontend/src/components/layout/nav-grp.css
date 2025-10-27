@@ -1,3 +1,5 @@
 .active-btn-left.active {
     border-left: 4px solid var(--crm-btn-color) !important;
+        padding-top: 20px;
+        padding-bottom: 20px;
 }

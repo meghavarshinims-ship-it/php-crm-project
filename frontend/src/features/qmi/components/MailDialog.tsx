@@ -1,11 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { z } from 'zod'
 import { FieldValues, UseFormRegister, Path, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Mail } from 'lucide-react'
-import { sendQmiEmail } from '@/api/QMI'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -14,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogClose,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -109,23 +108,32 @@ interface MailDialogProps {
   }
   selectedQmiLots?: number[]
   isMultiple?: boolean
-  isCombinedPdf?: boolean // Combined PDF mode from ExportDialog
+  isCombinedPdf?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
   trigger?: React.ReactNode
+}
+
+// Define the API response type
+interface ApiResponse {
+  code: number
+  message: string
+  data: any[]
+  success?: boolean
 }
 
 export function MailDialog({
   qmiLot,
   selectedQmiLots = [],
   isMultiple = false,
-  isCombinedPdf = false, // Combined PDF mode from ExportDialog
+  isCombinedPdf = false,
   open: controlledOpen,
   onOpenChange,
   trigger,
 }: MailDialogProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const [isSending, setIsSending] = useState(false)
+  const dialogCloseRef = useRef<HTMLButtonElement>(null)
 
   // Use controlled open state if provided, otherwise use internal state
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen
@@ -159,6 +167,7 @@ export function MailDialog({
   const emailValue = watch('email')
 
   const onSubmit = async (data: FormValues) => {
+    console.log('submit success')
     const loadingToast = toast.loading('Sending email...')
 
     try {
@@ -166,20 +175,27 @@ export function MailDialog({
 
       // Both scenarios now use the same API - backend handles PDF generation
       const response = await sendQmiEmailWithBackend(data)
+      console.log('API Response:', response)
 
       toast.dismiss(loadingToast)
 
-      // Check for success property (since API returns { success: boolean; message: string })
-      if (response.success) {
+      // Check for success based on code (200 means success)
+      if (response.code === 200) {
         toast.success(response.message || 'Email sent successfully!', {
           duration: 3000,
         })
+
+        // Close dialog after successful submission by triggering the close button
+        if (dialogCloseRef.current) {
+          dialogCloseRef.current.click()
+        } else {
+          // Fallback: close dialog directly
+          setIsOpen(false)
+        }
+        resetForm()
       } else {
         throw new Error(response.message || 'Failed to send email')
       }
-
-      reset()
-      setIsOpen(false)
     } catch (error: any) {
       toast.dismiss(loadingToast)
       console.error('Error in email process:', error)
@@ -195,7 +211,9 @@ export function MailDialog({
   }
 
   // Unified email sending - backend handles PDF generation for both cases
-  const sendQmiEmailWithBackend = async (data: FormValues) => {
+  const sendQmiEmailWithBackend = async (
+    data: FormValues
+  ): Promise<ApiResponse> => {
     const emailData: any = {
       to_email: data.email,
       subject: data.subject,
@@ -218,10 +236,13 @@ export function MailDialog({
       emailData.qmi_lot_id = qmiLot.id
     }
 
-    const response = await sendQmiEmail(emailData)
+    // Use dynamic import
+    const { sendQmiEmail } = await import('@/api/QMI')
+    const response = (await sendQmiEmail(emailData)) as ApiResponse
+    console.log('Raw API response:', response)
 
-    // Check for success property (since API returns { success: boolean; message: string })
-    if (!response.success) {
+    // Check for success based on code instead of success property
+    if (response.code !== 200) {
       throw new Error(response.message || 'Failed to send email')
     }
 
@@ -276,15 +297,14 @@ export function MailDialog({
         }
       }}
     >
-      <DialogTrigger asChild>
-        {trigger || (
-          <button className='flex items-center' title='Send Email'>
-            <Mail className='h-5 w-5' />
-          </button>
-        )}
-      </DialogTrigger>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
 
       <DialogContent className='fixed flex max-h-[90vh] flex-col gap-0 p-0 sm:max-w-[500px]'>
+        {/* Hidden close button ref for programmatic closing */}
+        <DialogClose asChild>
+          <button ref={dialogCloseRef} className='hidden' />
+        </DialogClose>
+
         {/* Header */}
         <DialogHeader className='p-4 pb-0'>
           <DialogTitle>{getDialogTitle()}</DialogTitle>

@@ -53,6 +53,8 @@ export function AddFileForm({
   })
   const [errors, setErrors] = useState<Errors>({})
   const [loading, setLoading] = useState(false)
+   const [fileUploadError, setFileUploadError] = useState('') // NEW
+
 
 
   useEffect(() => {
@@ -99,6 +101,8 @@ export function AddFileForm({
       newErrors.title = 'Title is required'
     } else if (trimmedTitle.length < 2) {
       newErrors.title = 'Title must be at least 2 characters long'
+    } else if (trimmedTitle.length > 50) {
+      newErrors.title = 'Maximum 50 characters allowed for title'
     }
 
     // Category validation
@@ -106,10 +110,10 @@ export function AddFileForm({
       newErrors.category = 'Category is required'
     }
 
-    // Files validation - different rules for add vs edit
-    if (mode === 'add' && formData.files.length === 0) {
+  if (!fileUploadError && mode === 'add' && formData.files.length === 0) {
       newErrors.files = 'Please upload at least one file'
     }
+
 
     // Sort order validation for edit mode
     if (mode === 'edit' && formData.sort_order) {
@@ -216,6 +220,9 @@ export function AddFileForm({
                 handleChange('title', trimmed)
               }
             }}
+          className={`font-funnel w-full outline-none ${
+              errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+            }`}
           />
           {renderError('title')}
         </div>
@@ -228,7 +235,10 @@ export function AddFileForm({
             value={formData.category}
             onValueChange={(value) => handleChange('category', value)}
           >
-            <SelectTrigger id='category' className='w-full'>
+            <SelectTrigger id='category'
+              className={`w-full ${
+                  errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
+                }`}>
               <SelectValue placeholder={getDisplayCategoryName()} />
             </SelectTrigger>
             <SelectContent>
@@ -283,9 +293,17 @@ export function AddFileForm({
           onChange={(files: UploadedFile[]) => handleChange('files', files)}
           hideUploadedHeader={mode === 'edit'}
           multiple={mode === 'add'} // Multiple files only in add mode
-          maxFiles={mode === 'add' ? 10 : 1} // Limit to 1 file in edit mode
+          maxFiles={mode === 'add' ? 10 : 1} 
+            onError={(msg) => setFileUploadError(msg)} 
         />
-        {renderError('files')}
+       {fileUploadError ? (
+          <p className='flex items-center space-x-1 text-sm text-red-500'>
+                <AlertCircle className='h-4 w-4' /> <span>{fileUploadError}</span></p>
+        ) : (
+          renderError('files') // Only show form validation errors if no file error
+        )}
+
+
       </div>
 
       {mode === 'edit' && editData && (

@@ -13,19 +13,23 @@ import {
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
+  TicketIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
   SoftwareIcon,
   WhatsAppBusinessIcon,
-  Emailsidebaricon
+  Emailsidebaricon,
+  Helpicon
 } from '@/components/icons/custom-icons'
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { useTicketsURL } from '@/hooks/useTicketsURL'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const surveyURL = useSurveyURL()
+  const ticketsURL = useTicketsURL()
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
@@ -92,37 +96,53 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: SurveyLinkIcon,
             permission: 'survey.view',            
           },
+          // {
+          // title: 'Tickets',
+          // url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+          // icon: TicketIcon,
+          // permission: 'tickets.view',
+          // },
           {
             title: 'Email',
             url: `/${identifier}/email`,
             icon: Emailsidebaricon,   
             permission: 'email.view',          
           },
+          
           {
             title: 'Settings',
             icon: SettingsIcon,
             items: [
-              ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
-                user?.role?.name === 'Super Administrator'
-                ? [
-                    {
-                      title: 'Company Setup',
-                      url: `/${identifier}/company-profile`,
-                      icon: BusinessProfileIcon, 
-                      permission: 'settings.business_profile.view',                       
-                    },
-                  ]
-                : []),
+              // ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
+              //   user?.role?.name === 'Super Administrator'
+              //   ? [
+              //       {
+              //         title: 'Company Setup',
+              //         url: `/${identifier}/company-profile`,
+              //         icon: BusinessProfileIcon, 
+              //         permission: 'settings.business_profile.view',                       
+              //       },
+              //     ]
+              //   : []),
+
+              {
+                title: 'Company Setup',
+                url: `/${identifier}/company-profile`,
+                icon: BusinessProfileIcon, 
+                permission: 'settings.business_profile.view',                       
+              },
               {
                 title: 'User Role',
-                url: `/${identifier}/User-Role`,
+                // url: `/${identifier}/User-Role`,
+                url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
+                permission:'settings.user_role.view',
               },
               {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
                 icon: SoftwareIcon, 
-                permission: 'settings.business_profile.view',                  
+                permission: 'settings.software_integration.view',                  
               },
               {
                 title: 'Sites',
@@ -144,6 +164,18 @@ export function getSidebarData(identifier: any): SidebarData {
               },
             ],
           },
+          {
+            title: 'Help',
+            icon: Helpicon,
+            items: [
+              {
+                title: 'Bug Reporting',
+                url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
+                icon: TicketIcon,
+                permission: 'help.bug_reporting.view',
+              },
+            ]
+          }
         ],
       },
     ],
@@ -181,7 +213,7 @@ export function getSidebarData(identifier: any): SidebarData {
         },
          {
           title: 'Builder Options',
-          url: `/${identifier}/home-builders-settings`,
+          url: `/${identifier}/builder-options`,
           icon: SettingsIcon, 
           permission: 'home_builders.settings.view',             
         },
@@ -189,7 +221,7 @@ export function getSidebarData(identifier: any): SidebarData {
     })
   }
 
-  type NavItem = {
+type NavItem = {
   title: string
   url?: string
   icon?: any
@@ -199,18 +231,24 @@ export function getSidebarData(identifier: any): SidebarData {
 
 const filterByPermission = (items: NavItem[]): NavItem[] => {
   return items
-    .filter((item) => hasPermission(item.permission))
-    .map((item) => ({
-      ...item,
-      items: item.items ? filterByPermission(item.items) : undefined,
-    }))
+    .map((item) => {
+      const filteredChildren = item.items ? filterByPermission(item.items) : undefined
+      const hasChildVisible = filteredChildren && filteredChildren.length > 0
+      const canShowSelf = hasPermission(item.permission)
+
+      if (canShowSelf && (!item.items || hasChildVisible)) {
+        return { ...item, items: filteredChildren }
+      }
+      return null
+    })
+    .filter((item) => item !== null)
 }
 
 
-  obj.navGroups = obj.navGroups.map((group: any) => ({
-    ...group,
-    items: filterByPermission(group.items),
-  }))
+obj.navGroups = obj.navGroups.map((group: any) => ({
+  ...group,
+  items: filterByPermission(group.items),
+}))
 
-  return obj
+return obj
 }

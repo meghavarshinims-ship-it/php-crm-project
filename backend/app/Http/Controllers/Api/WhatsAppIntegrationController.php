@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use App\Models\Tenant\WhatsAppWabaAccount;
 use App\Models\Tenant\WhatsAppTemplate;
 use Illuminate\Support\Facades\Storage;
+
 class WhatsAppIntegrationController extends Controller
 {
     /**
@@ -514,6 +515,13 @@ private function generateAppAccessToken(string $appId): array
                     $errorCount++;
                 }
             }
+
+            //make inactive all
+            $isPhoneExists = WhatsAppPhoneNumber::exists();
+            if ($isPhoneExists) {
+                WhatsAppPhoneNumber::query()->update(['is_active' => false]);
+            }
+
 
             // If this is the first phone number, make it active
             if (count($savedPhoneNumbers) > 0) {
@@ -1187,8 +1195,9 @@ private function generateAppAccessToken(string $appId): array
     private function storeWabaAccounts(array $wabaAccounts): void
     {
         try {
+            $lastWabaId = null;
             foreach ($wabaAccounts as $wabaData) {
-                WhatsAppWabaAccount::updateOrCreate(
+                 $waba = WhatsAppWabaAccount::updateOrCreate(
                     ['waba_id' => $wabaData['waba_id']],
                     [
                         'business_id' => $wabaData['business_id'],
@@ -1203,11 +1212,49 @@ private function generateAppAccessToken(string $appId): array
                         'facebook_data' => $wabaData['facebook_data']
                     ]
                 );
+
+                // remember last processed WABA id
+                $lastWabaId = $waba->waba_id;
             }
 
             Log::info('WABA accounts stored successfully', [
                 'count' => count($wabaAccounts)
             ]);
+
+
+            // If no WABA is currently selected, set the last processed one as selected
+            try {
+                $anySelected = WhatsAppWabaAccount::where('is_selected', true)->exists();
+
+                if (!$anySelected && $lastWabaId) {
+                    // Ensure single selection: clear any selected flags (precaution)
+                    WhatsAppWabaAccount::query()->where('is_selected', true)->update(['is_selected' => false]);
+
+                    $toSelect = WhatsAppWabaAccount::where('waba_id', $lastWabaId)->first();
+                    if ($toSelect) {
+                        $toSelect->update(['is_selected' => true]);
+
+                        // Persist selected WABA in Integration table so downstream flows have business_account_id
+                        Integration::setValue(Integration::PROVIDER_WHATSAPP, 'business_account_id', $lastWabaId);
+
+                        Log::info('Auto-selected last WABA because none was selected', [
+                            'waba_id' => $lastWabaId,
+                            'waba_name' => $toSelect->waba_name ?? null
+                        ]);
+                    } else {
+                        Log::warning('Could not find last processed WABA to select', [
+                            'last_waba_id' => $lastWabaId
+                        ]);
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::error('Error auto-selecting last WABA', [
+                    'error' => $e->getMessage(),
+                    'last_waba_id' => $lastWabaId
+                ]);
+            }
+
+            
 
         } catch (\Exception $e) {
             Log::error('Error storing WABA accounts', [
@@ -1394,7 +1441,6 @@ private function generateAppAccessToken(string $appId): array
 
             $wabaId = $selectedWaba->waba_id;
 
-            // Fetch templates from Facebook API
             $response = Http::withToken($accessToken)
                 ->get("https://graph.facebook.com/v23.0/{$wabaId}/message_templates");
 
@@ -1409,30 +1455,32 @@ private function generateAppAccessToken(string $appId): array
             $updatedCount = 0;
 
             foreach ($facebookTemplates as $fbTemplate) {
-                // ✅ Always extract and download media URLs for ALL templates
-                $mediaUrls = $this->extractMediaUrlsFromComponents($fbTemplate['components'] ?? []);
-                
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
+                // Decode existing media (it’s stored as JSON string in DB)
+                $existingMedia = $existingTemplate
+                    ? $this->ensureArray($existingTemplate->media_urls)
+                    : [];
+
+                // Extract without re-downloading if we already have local media/handle
+                $extractedMedia = $this->extractMediaUrlsFromComponents(
+                    $fbTemplate['components'] ?? [],
+                    $existingMedia
+                );
+
+                // Prefer already cached local media/handle; only use new when we have nothing
+                $mergedMedia = $this->mergeMediaUrlsPreferExisting($existingMedia, $extractedMedia);
+
                 if ($existingTemplate) {
-                    // ✅ ALWAYS update media URLs, even for existing templates
                     $existingTemplate->update([
                         'status' => $fbTemplate['status'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls, // ✅ Force update media URLs
+                        'media_urls' => $mergedMedia,
                         'components' => $fbTemplate['components'] ?? []
                     ]);
                     $updatedCount++;
-                    
-                    Log::info('Updated existing template with fresh media URLs', [
-                        'template_name' => $fbTemplate['name'],
-                        'template_id' => $fbTemplate['id'],
-                        'old_media_urls' => $existingTemplate->media_urls ?? 'none',
-                        'new_media_urls' => $mediaUrls
-                    ]);
                 } else {
-                    // Create new template
                     WhatsAppTemplate::create([
                         'name' => $fbTemplate['name'],
                         'language' => $fbTemplate['language'],
@@ -1442,15 +1490,9 @@ private function generateAppAccessToken(string $appId): array
                         'template_id' => $fbTemplate['id'],
                         'business_account_id' => $wabaId,
                         'rejection_reason' => $fbTemplate['rejected_reason'] ?? null,
-                        'media_urls' => $mediaUrls
+                        'media_urls' => $mergedMedia
                     ]);
                     $syncedCount++;
-                    
-                    Log::info('Created new template with media URLs', [
-                        'template_name' => $fbTemplate['name'],
-                        'template_id' => $fbTemplate['id'],
-                        'media_urls' => $mediaUrls
-                    ]);
                 }
             }
 
@@ -1466,7 +1508,7 @@ private function generateAppAccessToken(string $appId): array
                 'updated_count' => $updatedCount,
                 'total_facebook_templates' => count($facebookTemplates),
                 'selected_waba' => $selectedWaba,
-                'message' => 'All template media has been re-downloaded and updated'
+                'message' => 'Existing local media preserved; no unnecessary downloads.'
             ]);
 
         } catch (\Exception $e) {
@@ -1479,117 +1521,201 @@ private function generateAppAccessToken(string $appId): array
             ]);
         }
     }
+    /**
+     * Safe decoder for DB JSON field that may be a string.
+     */
+    private function ensureArray($value): array
+    {
+        if (is_array($value)) return $value;
+        if (is_string($value) && $value !== '') {
+            $decoded = json_decode($value, true);
+            return is_array($decoded) ? $decoded : [];
+        }
+        return [];
+    }
+    /**
+     * Prefer existing local media/handle when merging.
+     * Only adopt new if we had nothing stored for that format.
+     */
+    private function mergeMediaUrlsPreferExisting(array $existing, array $new): array
+    {
+        $formats = ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'];
+        $merged = $existing;
+
+        foreach ($formats as $fmt) {
+            $haveLocal = !empty($existing[$fmt]['url']) || !empty($existing[$fmt]['upload_handle']);
+
+            if ($haveLocal) {
+                // Keep existing local media/handle; optionally augment with facebook_url/filename
+                if (!empty($new[$fmt])) {
+                    $merged[$fmt] = array_filter(array_merge($new[$fmt], $existing[$fmt]));
+                }
+            } elseif (!empty($new[$fmt])) {
+                $merged[$fmt] = $new[$fmt];
+            }
+        }
+
+        return $merged;
+    }
+    /**
+     * Merge newly extracted media with existing ones.
+     * - Prefer new downloaded local url if present.
+     * - Preserve existing when new is empty or download failed.
+     */
+    private function mergeMediaUrls(array $existing, array $new): array
+    {
+        // Formats we care about
+        $formats = ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'];
+
+        $merged = $existing;
+
+        foreach ($formats as $fmt) {
+            if (!empty($new[$fmt])) {
+                // If new has a local url or a facebook_url/handle, take it and overlay fields
+                $merged[$fmt] = array_filter(array_merge(
+                    $existing[$fmt] ?? [],
+                    $new[$fmt]
+                ));
+            }
+            // else keep existing (do not erase)
+        }
+
+        return $merged;
+    }
+
+
 
     /**
-     * Extract media URLs from template components and download them locally
+     * Normalize header_handle to a flat list of strings.
+     * - Accepts array of strings or a single string that may contain newlines.
      */
-    private function extractMediaUrlsFromComponents(array $components): array
+    private function normalizeHeaderHandles($raw): array
+    {
+        $out = [];
+
+        $list = is_array($raw) ? $raw : [$raw];
+
+        foreach ($list as $item) {
+            if (!is_string($item)) continue;
+
+            // Split by newlines if a single string contains multiple handles
+            $parts = preg_split("/\\r\\n|\\r|\\n/", $item) ?: [];
+            foreach ($parts as $p) {
+                $p = trim($p);
+                if ($p !== '') $out[] = $p;
+            }
+        }
+
+        return $out;
+    }
+
+    private function isLikelyUrl(string $s): bool
+    {
+        return str_starts_with($s, 'http://') || str_starts_with($s, 'https://');
+    }
+
+
+
+    /**
+     * Extract media with short-circuit: if existing has local url/handle, keep it and skip downloading.
+     */
+    private function extractMediaUrlsFromComponents(array $components, array $existingMedia = []): array
     {
         $mediaUrls = [];
-        
+
         foreach ($components as $component) {
-            if ($component['type'] === 'HEADER' && isset($component['format'])) {
-                $format = $component['format'];
-                
-                if (in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT'])) {
-                    // Check if Facebook provided example media URL
-                    if (isset($component['example']['header_handle'][0])) {
-                        $facebookMediaUrl = $component['example']['header_handle'][0];
-                        
-                        // Download and store locally
-                        $localUrl = $this->downloadAndStoreMediaLocally($facebookMediaUrl, $format);
-                        
-                        if ($localUrl) {
-                            $mediaUrls[$format] = [
-                                'url' => $localUrl, // Use local URL instead of Facebook URL
-                                'facebook_url' => $facebookMediaUrl, // Keep original for reference
-                                'type' => strtolower($format),
-                                'source' => 'facebook_downloaded'
-                            ];
-                            
-                            // For documents, try to extract filename
-                            if ($format === 'DOCUMENT') {
-                                $mediaUrls[$format]['filename'] = $this->extractFilenameFromUrl($facebookMediaUrl);
-                            }
-                            
-                            Log::info('Downloaded and stored Facebook media locally', [
-                                'format' => $format,
-                                'facebook_url' => $facebookMediaUrl,
-                                'local_url' => $localUrl
-                            ]);
-                        } else {
-                            Log::warning('Failed to download Facebook media', [
-                                'format' => $format,
-                                'facebook_url' => $facebookMediaUrl
-                            ]);
-                        }
+            if (($component['type'] ?? null) !== 'HEADER' || !isset($component['format'])) {
+                continue;
+            }
+
+            $format = strtoupper($component['format']);
+            if (!in_array($format, ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION', 'TEXT'])) {
+                continue;
+            }
+
+            // If we already have local media or handle, keep it; no re-download
+            if (!empty($existingMedia[$format]['url']) || !empty($existingMedia[$format]['upload_handle'])) {
+                $mediaUrls[$format] = $existingMedia[$format];
+                continue;
+            }
+
+            if ($format === 'LOCATION') {
+                $loc = $component['example']['header_handle'][0] ?? null;
+                if ($loc) {
+                    $arr = is_object($loc) ? (array) $loc : (array) $loc;
+                    $lat = $arr['latitude'] ?? $arr['lat'] ?? null;
+                    $lng = $arr['longitude'] ?? $arr['lng'] ?? $arr['lon'] ?? null;
+                    if ($lat !== null && $lng !== null) {
+                        $mediaUrls['LOCATION'] = [
+                            'latitude' => (float)$lat,
+                            'longitude' => (float)$lng,
+                            'name' => $arr['name'] ?? 'Location',
+                            'address' => $arr['address'] ?? '',
+                            'type' => 'location',
+                            'source' => 'facebook_template'
+                        ];
                     }
-                } elseif ($format === 'LOCATION') {
-                    // ✅ Handle LOCATION format templates
-                    if (isset($component['example']['header_handle'][0])) {
-                        $locationData = $component['example']['header_handle'][0];
-                        
-                        // Location data can be either an array or object with latitude/longitude
-                        $latitude = null;
-                        $longitude = null;
-                        $name = null;
-                        $address = null;
-                        
-                        // Handle different possible formats from Facebook
-                        if (is_array($locationData) || is_object($locationData)) {
-                            $locationArray = is_object($locationData) ? (array) $locationData : $locationData;
-                            
-                            $latitude = $locationArray['latitude'] ?? $locationArray['lat'] ?? null;
-                            $longitude = $locationArray['longitude'] ?? $locationArray['lng'] ?? $locationArray['lon'] ?? null;
-                            $name = $locationArray['name'] ?? null;
-                            $address = $locationArray['address'] ?? null;
-                        }
-                        
-                        // If we have valid coordinates, store them
-                        if ($latitude !== null && $longitude !== null) {
-                            $mediaUrls['LOCATION'] = [
-                                'latitude' => (float) $latitude,
-                                'longitude' => (float) $longitude,
-                                'name' => $name ?? 'Location',
-                                'address' => $address ?? '',
-                                'type' => 'location',
-                                'source' => 'facebook_template'
-                            ];
-                            
-                            Log::info('Extracted location data from Facebook template', [
-                                'latitude' => $latitude,
-                                'longitude' => $longitude,
-                                'name' => $name,
-                                'address' => $address
-                            ]);
-                        } else {
-                            Log::warning('Location template found but no valid coordinates', [
-                                'location_data' => $locationData,
-                                'component' => $component
-                            ]);
-                        }
+                }
+                continue;
+            }
+
+            // Parse header_handle variants
+            $raw = $component['example']['header_handle'] ?? [];
+            $candidates = $this->normalizeHeaderHandles($raw);
+
+            foreach ($candidates as $val) {
+                if ($this->isLikelyUrl($val)) {
+                    // Try to download once (only because we had none locally)
+                    $localUrl = $this->downloadAndStoreMediaLocally($val, $format);
+                    if ($localUrl) {
+                        $mediaUrls[$format] = [
+                            'url' => $localUrl,
+                            'facebook_url' => $val,
+                            'type' => strtolower($format),
+                            'source' => 'facebook_downloaded'
+                        ];
+                        break;
+                    } else {
+                        // fallback to keep only the remote reference
+                        $mediaUrls[$format] = [
+                            'facebook_url' => $val,
+                            'type' => strtolower($format),
+                            'source' => 'facebook_url_only'
+                        ];
+                        // continue to next candidate to see if any other works
                     }
-                } elseif ($format === 'TEXT') {
-                    // Handle TEXT headers with variables - these don't need media URLs
-                    Log::info('Found TEXT header template (no media required)', [
-                        'text' => $component['text'] ?? 'No text content'
-                    ]);
+                } else {
+                    // upload handle
+                    $mediaUrls[$format] = [
+                        'upload_handle' => $val,
+                        'type' => strtolower($format),
+                        'source' => 'facebook_handle'
+                    ];
+                    break;
                 }
             }
         }
-        
+
         return $mediaUrls;
     }
 
     /**
-     * Download media from Facebook URL and store locally
+     * Download media from Facebook URL and store locally (robust).
+     * Never throws; returns null on failure.
      */
     private function downloadAndStoreMediaLocally(string $facebookUrl, string $type): ?string
     {
         try {
-            // Download the file from Facebook
-            $response = Http::timeout(30)->get($facebookUrl);
-            
+            // Some CDN endpoints require a UA; follow redirects and use bigger timeout
+            $response = Http::withHeaders([
+                    'User-Agent' => 'MetaMediaFetcher/1.0',
+                ])
+                ->timeout(60)
+                ->connectTimeout(20)
+                ->retry(2, 1000)
+                ->withOptions(['stream' => false, 'verify' => true])
+                ->get($facebookUrl);
+
             if (!$response->successful()) {
                 Log::warning('Failed to download media from Facebook', [
                     'url' => $facebookUrl,
@@ -1597,19 +1723,15 @@ private function generateAppAccessToken(string $appId): array
                 ]);
                 return null;
             }
-            
-            // Generate filename
-            $extension = $this->getExtensionFromMimeType($response->header('Content-Type'), $type);
+
+            $extension = $this->getExtensionFromMimeType($response->header('Content-Type'), strtoupper($type));
             $fileName = time() . '_' . uniqid() . '_facebook_media.' . $extension;
             $filePath = "whatsapp/templates/" . strtolower($type) . "/" . $fileName;
-            
-            // Store file
+
             Storage::disk('public')->put($filePath, $response->body());
-            
-            // Return public URL
+
             return Storage::disk('public')->url($filePath);
-            
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             Log::error('Error downloading media from Facebook', [
                 'url' => $facebookUrl,
                 'error' => $e->getMessage()
@@ -1819,6 +1941,20 @@ private function generateAppAccessToken(string $appId): array
             // ✅ 4. Determine overall account health
            // $accountHealth = $this->determineAccountHealth($whatsappAccountStatus, $businessVerificationStatus, $phoneNumbersStatus);
 
+           // === NEW: Last 7 days WABA stats (template messages only) ===
+            $last7Start = Carbon::now('UTC')->subDays(6)->toDateString(); // inclusive
+            $last7End   = Carbon::now('UTC')->toDateString();
+            $last7Totals = ['sent' => 0, 'delivered' => 0];
+
+            try {
+                $last7Totals = $this->getLast7DaysWabaTemplateTotals($accessToken, $wabaId, $last7Start, $last7End);
+            } catch (\Throwable $t) {
+                Log::warning('Failed to compute last 7 days WABA totals', [
+                    'waba_id' => $wabaId,
+                    'error' => $t->getMessage()
+                ]);
+            }
+
             Log::info('Meta Business Status check completed', [
                 'waba_id' => $wabaId,
                 'business_name' => $selectedWaba->business_name,
@@ -1843,8 +1979,8 @@ private function generateAppAccessToken(string $appId): array
                 'whatsapp_account_data' => $whatsappAccountData,
                 'business_manager_data' => $businessManagerData,
                // 'phone_numbers_status' => $phoneNumbersStatus,
-                'messages_sent_last_7_days' => 0,
-                'messages_delivered_last_7_days' => 0,
+                'messages_sent_last_7_days' => $last7Totals['sent'],
+                'messages_delivered_last_7_days' => $last7Totals['delivered'],
                 'last_checked' => now()->toISOString()
             ]);
 
@@ -1860,6 +1996,232 @@ private function generateAppAccessToken(string $appId): array
                 'error' => $e->getMessage()
             ]);
         }
+    }
+    // Get all template IDs for a WABA (paginated)
+    private function getAllTemplateIdsForWaba(string $accessToken, string $wabaId): array
+    {
+        $ids = [];
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/message_templates";
+        $params = ['limit' => 200, 'fields' => 'id'];
+
+        $resp = Http::withToken($accessToken)->get($url, $params);
+        while ($resp->successful()) {
+            $json = $resp->json();
+            foreach (($json['data'] ?? []) as $t) {
+                if (!empty($t['id'])) $ids[] = $t['id'];
+            }
+            $next = $json['paging']['next'] ?? null;
+            if (!$next) break;
+            $resp = Http::withToken($accessToken)->get($next);
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    // Fetch DAILY template analytics for a chunk of template IDs and sum SENT/DELIVERED within date range
+    private function fetchAndSumTemplateAnalytics(string $accessToken, string $wabaId, array $templateIds, string $startDate, string $endDate): array
+    {
+        $totals = ['sent' => 0, 'delivered' => 0];
+
+        if (empty($templateIds)) return $totals;
+
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/template_analytics";
+        $query = [
+            'start' => $startDate,
+            'end' => $endDate,
+            'granularity' => 'DAILY',
+            'template_ids' => implode(',', $templateIds),
+            'metric_types' => 'SENT,DELIVERED',
+            'limit' => 200
+        ];
+
+        $resp = Http::withToken($accessToken)->get($url, $query);
+        if (!$resp->successful()) {
+            throw new \RuntimeException('template_analytics fetch failed: ' . $resp->body());
+        }
+
+        $json = $resp->json();
+        $totals = $this->sumPointsFromAnalyticsJson($json, $totals);
+
+        // paginate analytics if needed
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $r = Http::withToken($accessToken)->get($next);
+            if (!$r->successful()) break;
+            $j = $r->json();
+            $totals = $this->sumPointsFromAnalyticsJson($j, $totals);
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return $totals;
+    }
+
+    // Sum points helper
+    private function sumPointsFromAnalyticsJson(array $json, array $totals): array
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                $totals['sent'] += (int)($p['sent'] ?? 0);
+                $totals['delivered'] += (int)($p['delivered'] ?? 0);
+            }
+        }
+        return $totals;
+    }
+
+    private function getLast7DaysWabaTemplateTotals(string $accessToken, string $wabaId, string $startDate, string $endDate): array
+    {
+        // Use the same WABA ID source as WhatsAppTemplateController
+        $wabaForAnalytics = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id') ?: $wabaId;
+
+        // 1) Collect template IDs from DB for this WABA
+        $templateIds = WhatsAppTemplate::query()
+            ->where('business_account_id', $wabaForAnalytics)
+            ->whereNotNull('template_id')
+            ->pluck('template_id')
+            ->toArray();
+
+        if (empty($templateIds)) {
+            Log::info('No local template IDs for WABA; totals will be 0', ['waba_id' => $wabaForAnalytics]);
+            return ['sent' => 0, 'delivered' => 0];
+        }
+
+        $totals = ['sent' => 0, 'delivered' => 0];
+
+        foreach ($templateIds as $templateId) {
+            $one = $this->sumSingleTemplateDailyTotals($accessToken, $wabaForAnalytics, $templateId, $startDate, $endDate);
+            $totals['sent']      += $one['sent'];
+            $totals['delivered'] += $one['delivered'];
+        }
+
+        Log::info('Last 7 days WABA totals (per-template sum)', [
+            'waba_id' => $wabaForAnalytics,
+            'start' => $startDate,
+            'end' => $endDate,
+            'template_count' => count($templateIds),
+            'sent' => $totals['sent'],
+            'delivered' => $totals['delivered'],
+        ]);
+
+        return $totals;
+    }
+    /**
+     * Fetch DAILY analytics for a single template_id and sum SENT/DELIVERED within range.
+     * Mirrors the logic used in WhatsAppTemplateController.
+     */
+    private function sumSingleTemplateDailyTotals(string $accessToken, string $wabaId, string $templateId, string $startDate, string $endDate): array
+    {
+        $url = "https://graph.facebook.com/v23.0/{$wabaId}/template_analytics";
+        $query = [
+            'start' => $startDate,
+            'end' => $endDate,
+            'granularity' => 'DAILY',
+            'template_ids' => $templateId,
+            'metric_types' => 'SENT,DELIVERED',
+            'limit' => 200,
+        ];
+
+        $sent = 0;
+        $delivered = 0;
+
+        $resp = Http::withToken($accessToken)->get($url, $query);
+        if (!$resp->successful()) {
+            Log::warning('Single-template analytics fetch failed', [
+                'template_id' => $templateId,
+                'status' => $resp->status(),
+                'body' => $resp->body()
+            ]);
+            return ['sent' => 0, 'delivered' => 0];
+        }
+
+        $json = $resp->json();
+        $this->accumulateDailyPoints($json, $sent, $delivered);
+
+        // paginate
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $r = Http::withToken($accessToken)->get($next);
+            if (!$r->successful()) break;
+            $j = $r->json();
+            $this->accumulateDailyPoints($j, $sent, $delivered);
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return ['sent' => $sent, 'delivered' => $delivered];
+    }
+
+    private function accumulateDailyPoints(array $json, int &$sent, int &$delivered): void
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                $sent      += (int)($p['sent'] ?? 0);
+                $delivered += (int)($p['delivered'] ?? 0);
+            }
+        }
+    }
+    private function fetchAllTemplateAnalyticsPointsForWaba(string $url, array $query, string $accessToken): array
+    {
+        $points = [];
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $accessToken,
+        ])->get($url, $query);
+
+        if (!$response->successful()) {
+            throw new \RuntimeException('Failed to fetch analytics from Facebook API: ' . $response->body());
+        }
+
+        $json = $response->json();
+        $points = array_merge($points, $this->extractDataPointsForWaba($json));
+
+        $next = $json['paging']['next'] ?? null;
+        while ($next) {
+            $resp = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $accessToken,
+            ])->get($next);
+
+            if (!$resp->successful()) {
+                throw new \RuntimeException('Failed to fetch analytics (next page): ' . $resp->body());
+            }
+
+            $j = $resp->json();
+            $points = array_merge($points, $this->extractDataPointsForWaba($j));
+            $next = $j['paging']['next'] ?? null;
+        }
+
+        return $points;
+    }
+
+    private function extractDataPointsForWaba(array $json): array
+    {
+        $out = [];
+        if (isset($json['data']) && is_array($json['data'])) {
+            foreach ($json['data'] as $item) {
+                if (isset($item['data_points']) && is_array($item['data_points'])) {
+                    foreach ($item['data_points'] as $p) {
+                        $out[] = [
+                            'template_id' => $p['template_id'] ?? ($item['template_id'] ?? null),
+                            'start' => $p['start'] ?? null,
+                            'end' => $p['end'] ?? null,
+                            'sent' => (int)($p['sent'] ?? 0),
+                            'delivered' => (int)($p['delivered'] ?? 0),
+                        ];
+                    }
+                }
+            }
+        }
+        return $out;
+    }
+
+    private function sumWabaDailyPoints(array $json, array $totals): array
+    {
+        foreach (($json['data'] ?? []) as $item) {
+            foreach (($item['data_points'] ?? []) as $p) {
+                // Sum across all templates in WABA
+                $totals['sent']      += (int)($p['sent'] ?? 0);
+                $totals['delivered'] += (int)($p['delivered'] ?? 0);
+            }
+        }
+        return $totals;
     }
 
     /**

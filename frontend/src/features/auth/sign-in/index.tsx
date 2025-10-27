@@ -16,7 +16,7 @@ export default function SignIn() {
  const signUpLink = identifier ? `/${identifier}/sign-up` : '/sign-up'
   return (
     <AuthLayout>
-      <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto py-10">
+      <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto pt-7">
        <div className="mb-4 text-center lg:text-left max-w-full lg:max-w-[1024px] mx-auto">
           <h2 className="text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px] max-w-[400px]">
             Welcome back to your command center
@@ -25,7 +25,7 @@ export default function SignIn() {
             Sign In & Get Started
           </p>
           {!isSubdomain() && (
-            <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
+            <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px] hidden">
               Don't have an account?{' '}
               <Link
                 to={signUpLink as any}

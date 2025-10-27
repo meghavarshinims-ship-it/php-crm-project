@@ -12,12 +12,12 @@ import {
 import { ManageFieldsPanel, useFieldsConfiguration } from "./ManageFieldsPanel"
 import { FiltersPanel } from "./FiltersPanel"
 import ExportImportDialog from "../../dialogs/ExportImportDialog"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import CommonLoader from "@/components/common-table/commonLoader/CommonLoader"
 // import { toast } from "sonner"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { downloadOpportunity, getOpportunity } from "@/api/Opportunity"
+import { getOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
@@ -36,7 +36,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [openImportExport, setOpenImportExport] = useState(false)
-    const [searchOpportunities, setSearchOpportunities] = useState('')
+    // const [searchOpportunities, setSearchOpportunities] = useState('')
     const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
     const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
     console.log("filteredOpportunities==========>", filteredOpportunities);
@@ -47,10 +47,16 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.setIsAnyThingChangedInOpportunities)
     // const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
-    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
+    // const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue)
+    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const setSearchedValue = useOpportunitiesStore((state) => state.setSearchedValue);
+    const searchedValue = useOpportunitiesStore((state) => state.searchedValue);
+    const [searchOpportunities, setSearchOpportunities] = useState(searchedValue.opportunity_name || '');
+
     const { updateFieldsConfiguration, isLoading } = useFieldsConfiguration()
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const permission = usePermissionStore((state) => state.permissions);
 
     if (isLoading) {
         return (
@@ -99,33 +105,69 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     console.log(selectedRowsData)
-    const handleImportExport = () => {
-        setOpenImportExport(!openImportExport)
-    }
+    // const handleImportExport = () => {
+    //     setOpenImportExport(!openImportExport)
+    // }
     const handleDirectExport = async () => {
-        try {
-            const blob = await downloadOpportunity(
-                { type: 'CSV' },
-                { responseType: 'blob' }
-            )
-            const url = URL.createObjectURL(
-                new Blob([blob], { type: 'text/csv;charset=utf-8;' })
-            )
-            const link = document.createElement('a')
-            link.href = url
-            link.setAttribute('download', 'opportunities.csv')
-            document.body.appendChild(link)
-            link.click()
-            document.body.removeChild(link)
-            URL.revokeObjectURL(url)
-            toast.success('Opportunities exported as CSV', { duration: 3000 })
-        } catch (error) {
-            toast.error('Failed to export opportunities', { duration: 3000 })
-        }
+  try {
+    const data = opportunitiesData // this has your filtered results
+
+    if (!data || data.length === 0) {
+      toast.error('No opportunities to export', { duration: 3000 })
+      return
     }
 
+    // Convert JSON → CSV
+    const headers = Object.keys(data[0])
+    const csvRows = []
+
+    // Add header row
+    csvRows.push(headers.join(','))
+
+    // Add data rows
+    for (const row of data) {
+      const values = headers.map((header) => {
+        const val = row[header]
+        // escape quotes and commas safely
+        if (typeof val === 'string') {
+          return `"${val.replace(/"/g, '""')}"`
+        }
+        return val
+      })
+      csvRows.push(values.join(','))
+    }
+
+    const csvString = csvRows.join('\n')
+
+    // Create blob and trigger download
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', 'opportunities.csv')
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+
+    toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+  } catch (error) {
+    console.error(error)
+    toast.error('Failed to export filtered opportunities', { duration: 3000 })
+  }
+}
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchOpportunities(value);
+
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+
+    timeoutRef.current = setTimeout(() => {
+      setSearchedValue({ opportunity_name: value });
+    }, 1000); // only call store after user stops typing
+  };
+
     if (type === 'pipeline') {
-        const permission = usePermissionStore((state) => state.permissions);
         return (
             <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
@@ -136,7 +178,10 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 type="text"
                                 placeholder="Search"
                                 value={searchPipelines}
-                                onChange={(e) => setSearchPipelines(e.target.value)}
+                                onChange={(e) => {
+                                    e.stopPropagation();
+                                    setSearchPipelines(e.target.value)
+                                }}
                                 onKeyDown={e => {
                                     if (e.key === "Enter") {
                                         // if (searchPipelines.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
@@ -182,7 +227,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             />
                         </div> */}
 
-                        <div className="relative">
+                        {/* <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                             <input
                                 type="text"
@@ -196,6 +241,38 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                                 }}
                                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
                             />
+                        </div> */}
+
+                        <div className="relative">
+                            <Search
+                                className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
+                                ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
+                            />
+                            {/* <input
+                                type="text"
+                                placeholder="Search"
+                                value={searchOpportunities}
+                                onChange={(e) => {
+                                e.stopPropagation();
+                                const value = e.target.value;
+                                setSearchOpportunities(value);
+                                setSearchedValue({ opportunity_name: value });
+                                }}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
+                                ${searchOpportunities
+                                    ? "border-blue-400 text-blue-700 font-semibold"
+                                    : "border-gray-300 text-gray-900 font-normal"}`}
+                            /> */}
+                            <input
+                                type="text"
+                                placeholder="Search"
+                                value={searchOpportunities}
+                                onChange={handleChange}
+                                className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
+                                    ${searchOpportunities
+                                    ? "border-blue-400 text-dark font-normal"
+                                    : "border-gray-300 text-gray-900 font-normal"}`}
+                                />
                         </div>
                     </div>
                     <div className="flex gap-2 items-center">
@@ -257,7 +334,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         >
                             <CirclePlus className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleImportExport() }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleDirectExport() }}>
                             <Upload className="w-[24px] h-[24px] text-black" />
                         </Button>
                         <FiltersPanel type={type} data={opportunitiesData} />

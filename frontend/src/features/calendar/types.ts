@@ -89,6 +89,7 @@ export interface CalendarResponse {
   message: string
   data: ICalendar[]
   meta: Meta
+  links: any
 }
 
 export interface TeamMember {

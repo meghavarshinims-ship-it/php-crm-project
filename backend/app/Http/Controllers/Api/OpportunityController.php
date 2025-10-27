@@ -21,20 +21,19 @@ class OpportunityController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $roleService = app(\App\Services\RoleService::class);
-        $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+        $roleSlug = $user?->role?->slug;
         
-        // dd($role);
-
         $opportunities = Opportunity::applyFilters($request->all())
-            // ->when($user->role_id !== $role->id, function ($query) use ($user) {
-            //     $query->where(function ($q) use ($user) {
-            //         $q->where("owner_id", $user->id) // owner
-            //             ->orWhereHas("followers", function ($followerQuery) use ($user) {
-            //                 $followerQuery->where("employees.id", $user->id); // follower
-            //             });
-            //     });
-            // })
+            ->when($roleSlug == "general_user", function ($query) use ($user) {
+                $query->where(function ($q) use ($user) {
+                    // 1️⃣ Check if user is the owner
+                    $q->where('owner_id', $user->id)
+                    // 2️⃣ OR if user is one of the followers
+                    ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                        $followerQuery->where('follower_id', $user->id);
+                    });
+                });
+            })
             ->paginateData($limit);
 
         $opportunities = OpportunityResource::collection($opportunities);

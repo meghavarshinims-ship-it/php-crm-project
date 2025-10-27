@@ -5,9 +5,11 @@ import { Contact } from '@/types/contact'
 // const API_URL = 'https://api.archesconstructioncrm.com/api/v1' //For production
 // const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
-// Add Contact page 
+// Add Contact page
 
-export const getContacts = async (params?: Record<string, string> | URLSearchParams): Promise<Contact[]> => {
+export const getContacts = async (
+  params?: Record<string, string> | URLSearchParams
+): Promise<Contact[]> => {
   const { data } = await axios.get<{ data: Contact[] }>(`/contacts`, {
     headers: {
       'Content-Type': 'application/json',
@@ -17,37 +19,81 @@ export const getContacts = async (params?: Record<string, string> | URLSearchPar
   return data.data
 }
 
-export const getContactsMetaData = async () => {
-  const { data } = await axios.get<{ meta: any, links: any }>(`/contacts`)
-  return {
-    'meta': data.meta,
-    'links': data.links
-  }
+export const getContactsForAppointment = async (
+  params?: Record<string, string> | URLSearchParams
+): Promise<{ id: number; first_name: string; last_name: string }[]> => {
+  const { data } = await axios.get<{
+    data: { id: number; first_name: string; last_name: string }[]
+  }>(`/contacts`, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    params,
+  })
+  return data.data
 }
 
+
 export const getContactById = async (id: number) => {
-  const { data } = await axios.get(`/contacts/${id}`);
-  return data.data;
+  const { data } = await axios.get(`/contacts/${id}`)
+  return data.data
 }
 
 export const updateContactsBId = async (payload: any, id: number) => {
   const { data } = await axios.put(`/contacts/${id}`, payload, {
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
-  });
-  return data.data;
+  })
+  return data.data
 }
 
 export const getHomeRequirements = async () => {
-  const { data } = await axios.get(`/home-requirements`);
-  return data.data;
-}
-
-export const getContactsByPage = async (page: number): Promise<Contact[]> => {
-  const { data } = await axios.get<{ data: Contact[] }>(`/contacts?page=${page}`)
+  const { data } = await axios.get(`/home-requirements`)
   return data.data
 }
+
+export const getContactsByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  // Add any additional params
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const { data } = await axios.get(`/contacts?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getContactsMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/contacts?${queryParams.toString()}`
+    : '/contacts';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};
 
 export const createContact = async (formData: FormData): Promise<Contact> => {
   const { data } = await axios.post<{ data: Contact }>(`/contacts`, formData)
@@ -106,7 +152,7 @@ export const getRelationships = async () => {
 
 // Contact Table
 
-export const changeStatus = async (body: { status: string, ids: number[] }) => {
+export const changeStatus = async (body: { status: string; ids: number[] }) => {
   const { data } = await axios.post(`/contacts-status`, body)
   return data.data
 }
@@ -126,14 +172,17 @@ export const updateContact = async (id: number, body: any) => {
   return data.data
 }
 
-export const updateContactTags = async (body: any, url: string = 'contacts-tags') => {
-  const { data } = await axios.post(`/${url}`, body);
-  return data.data;
+export const updateContactTags = async (
+  body: any,
+  url: string = 'contacts-tags'
+) => {
+  const { data } = await axios.post(`/${url}`, body)
+  return data.data
 }
 
 export const deleteContacts = async (body: { ids: number[] }) => {
-  const { data } = await axios.post(`/delete-contacts`, body);
-  return data.data;
+  const { data } = await axios.post(`/delete-contacts`, body)
+  return data.data
 }
 
 export const downloadContacts = async (body: any, config?: any) => {
@@ -201,6 +250,17 @@ export const getMessagesLogs = async (id: number, type: string) => {
   return data.data
 }
 
+export const getNoteLogs = async (id: number) => {
+  const { data } = await axios.get(`/notes?contact_id=${id}`)
+  return data.data
+}
+
+export const getTasksLogs = async (id: number) => {
+  const { data } = await axios.get(`/tasks?contact_id=${id}`)
+  return data.data
+}
+
+
 export const sendMessage = async (body: any) => {
   const { data } = await axios.post(`/message-log`, body)
   return data.data
@@ -257,9 +317,9 @@ export const addDocument = async (body: any, id: number) => {
 export const deleteDocument = async (id: number, body: any) => {
   const { data } = await axios.delete(`/contact-documents/${id}`, {
     data: body,
-  });
-  return data.data;
-};
+  })
+  return data.data
+}
 
 // -- Calls
 export const getCallLogs = async (id: number) => {
@@ -298,15 +358,18 @@ export const getCallTwilioToken = async () => {
 }
 
 type UpdateProfileParams = {
-  file: File; // the actual file
-  type: string; // e.g., "Update"
-};
+  file: File // the actual file
+  type: string // e.g., "Update"
+}
 
-export const updateProfilePicture = async (id: number, params: UpdateProfileParams) => {
-  const formData = new FormData();
-  formData.append("profile_picture", params.file); // ✅ match server field name
-  formData.append("type", params.type);
-  
-  const { data } = await axios.post(`/contact-profile-picture/${id}`,formData)
+export const updateProfilePicture = async (
+  id: number,
+  params: UpdateProfileParams
+) => {
+  const formData = new FormData()
+  formData.append('profile_picture', params.file) // ✅ match server field name
+  formData.append('type', params.type)
+
+  const { data } = await axios.post(`/contact-profile-picture/${id}`, formData)
   return data.data
 }
