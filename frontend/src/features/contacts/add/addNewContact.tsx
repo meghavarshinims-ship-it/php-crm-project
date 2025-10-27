@@ -312,62 +312,6 @@ function AddContact(): React.ReactElement {
       fileInputRef.current.value = ''
     }
   }
-
-  useEffect(() => {
-    const fetchStaticOptions = async () => {
-      try {
-        const [
-          countriesRes,
-          // statesRes,
-          priceRangeRes,
-          // communitiesRes,
-          // regionsRes,
-          tagsRes,
-          // homeDesignsRes,
-          // realtorsRes,
-          relationshipsRes,
-        ] = await Promise.all([
-          getCountries(),
-          // getStatesByCountry(1),
-          getPriceRanges(),
-          // getCommunities(),
-          // getRegions(),
-          getTags(),
-          // getHomeDesigns(),
-          // getRealtors(),
-          getRelationships(),
-        ])
-        setCountries(
-          countriesRes.map((c: Option) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-        )
-        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setPriceRanges(
-          priceRangeRes.map((p: Option) => ({
-            label: p.range || '',
-            value: String(p.id),
-          }))
-        )
-        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(
-          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        )
-        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
-        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
-      } catch (err) {
-        console.error('Failed to load form options:', err)
-      }
-    }
-
-    fetchStaticOptions()
-  }, [])
-
   // Dynamic: States by Country
   useEffect(() => {
     if (!selectedCountryId) {
@@ -437,6 +381,57 @@ function AddContact(): React.ReactElement {
         console.error('Failed to fetch employees', error)
       }
     }
+    const fetchStaticOptions = async () => {
+      try {
+        const [
+          countriesRes,
+          // statesRes,
+          priceRangeRes,
+          // communitiesRes,
+          // regionsRes,
+          tagsRes,
+          // homeDesignsRes,
+          // realtorsRes,
+          relationshipsRes,
+        ] = await Promise.all([
+          getCountries(),
+          // getStatesByCountry(1),
+          getPriceRanges(),
+          // getCommunities(),
+          // getRegions(),
+          getTags(),
+          // getHomeDesigns(),
+          // getRealtors(),
+          getRelationships(),
+        ])
+        setCountries(
+          countriesRes.map((c: Option) => ({
+            label: c.name,
+            value: String(c.id),
+          }))
+        )
+        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+        setPriceRanges(
+          priceRangeRes.map((p: Option) => ({
+            label: p.range || '',
+            value: String(p.id),
+          }))
+        )
+        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setTagsOptions(
+          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        )
+        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setRelationshipOptions(
+          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        )
+      } catch (err) {
+        console.error('Failed to load form options:', err)
+      }
+    }
+    fetchStaticOptions()
     fetchEmployees()
   }, [])
 
