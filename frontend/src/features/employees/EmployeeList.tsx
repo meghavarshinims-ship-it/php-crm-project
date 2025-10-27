@@ -221,7 +221,7 @@ const EmployeeListView = () => {
                             <EmployeeTableContentSkeleton />
                         </div>
                     ) : (
-                        <CommonTable columns={employeeColumns} data={employeeData} disableRowClick={true} />
+                        <CommonTable columns={employeeColumns} data={employeeData} />
                     )}
                 </CardContent>
             </Card>

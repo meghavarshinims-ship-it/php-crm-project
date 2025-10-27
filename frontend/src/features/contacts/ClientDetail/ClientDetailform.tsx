@@ -2,7 +2,6 @@ import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, up
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
-// import uploadFolderInFormIcon from '@/assets/Contact/uploadFolderInFormIcon.svg';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -27,12 +26,9 @@ import { Control, Controller, FieldPath, useForm } from "react-hook-form";
 import PhoneInput from "react-phone-input-2";
 import 'react-phone-input-2/lib/style.css';
 import { toast } from '@/lib/toast-utils'
-// import ShowAllTagsDialog from '../components/ContactTable/dialogs/ShowAllTagsDialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePermissionStore } from '@/stores/permissionStore';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
-// import TagsDialog from '../components/ContactTable/dialogs/TagsDialog';
-// import { UpdateTagsDialog } from './dialogs/UpdateTagsDialog';
 
 interface ContactFormValues {
     username: string;
@@ -118,12 +114,6 @@ interface PhoneInputProps {
     onCountryCodeChange?: (code: string) => void;
 }
 
-// interface DocumentUploadInputProps {
-//     control: Control<ContactFormValues>;
-//     name: FieldPath<ContactFormValues>;
-//     label: string;
-// }
-
 interface DatePickerInputProps {
     control: Control<ContactFormValues>;
     name: FieldPath<ContactFormValues>;
@@ -168,15 +158,30 @@ type Tag = {
     id: number | string;
     name: string;
 };
-const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder, type = "text", onChangeFn, externalError }) => (
+const FormInput: React.FC<FormInputProps> = ({
+    control,
+    name,
+    label,
+    placeholder,
+    type = "text",
+    onChangeFn,
+    externalError,
+}) => (
     <FormField
         control={control}
         name={name}
         rules={{
-            pattern: name === "email" ? {
-                value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                message: "Invalid email address",
-            } : undefined,
+            required:
+                ["first_name", "phone_no", "email"].includes(name)
+                    ? `${label || "This field"} is required`
+                    : false,
+            pattern:
+                (name === "email" || name === "business_email")
+                    ? {
+                        value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                        message: "Invalid email address",
+                    }
+                    : undefined,
         }}
         render={({ field, fieldState: { error } }) => (
             <FormItem className="relative">
@@ -188,7 +193,8 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                         {...field}
                         maxLength={50}
                         value={typeof field.value === "string" ? field.value : ""}
-                        className={`w-full ${error ? "border-destructive focus:border-destructive" : ""}`}
+                        className={`w-full ${error ? "border-destructive focus:border-destructive" : ""
+                            }`}
                         onChange={(e) => {
                             field.onChange(e) // keep react-hook-form in sync
                             onChangeFn?.() // trigger custom handler
@@ -196,14 +202,15 @@ const FormInput: React.FC<FormInputProps> = ({ control, name, label, placeholder
                     />
                 </FormControl>
                 {(error || externalError) && (
-                    <div className="text-destructive text-sm">
+                    <div className="text-destructive text-sm mt-1">
                         {error?.message || externalError}
                     </div>
                 )}
             </FormItem>
         )}
     />
-);
+)
+
 
 const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, "").slice(0, 10);
@@ -221,68 +228,6 @@ const formatPhoneNumber = (value: string): string => {
     return formatted;
 };
 
-// export const PhoneInput: React.FC<PhoneInputProps> = ({
-//     control,
-//     name,
-//     label,
-//     placeholder,
-//     handleInputTrim,
-// }) => {
-//     return (
-//         <FormField
-//             control={control}
-//             name={name}
-//             render={({ field }) => (
-//                 <FormItem>
-//                     <FormLabel>{label}</FormLabel>
-//                     <FormControl>
-//                         <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
-//                             <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
-//                                 <img
-//                                     src="/images/clientdetail/flagIcon.svg"
-//                                     alt="US Flag"
-//                                     className="w-5 h-5 object-contain"
-//                                 />
-//                                 <ChevronDown className="w-3 h-3 text-gray-500" />
-//                             </div>
-
-//                             <input
-//                                 type="tel"
-//                                 inputMode="numeric"
-//                                 placeholder={placeholder}
-//                                 value={formatPhoneNumber(typeof field.value === "string" ? field.value : "")}
-//                                 onKeyDown={(e) => {
-//                                     const blockedKeys = [
-//                                         "ArrowUp",
-//                                         "ArrowDown",
-//                                         "e",
-//                                         "E",
-//                                         "+",
-//                                         "-",
-//                                         ".",
-//                                         " ",
-//                                     ];
-//                                     if (blockedKeys.includes(e.key)) {
-//                                         e.preventDefault();
-//                                     }
-//                                 }}
-//                                 onChange={(e) => {
-//                                     let value = e.target.value;
-
-//                                     value = handleInputTrim ? handleInputTrim(value) : value.trimStart();
-
-//                                     const digitsOnly = value.replace(/\D/g, "").slice(0, 10); // limit to 10 digits
-//                                     field.onChange(formatPhoneNumber(digitsOnly)); // store only raw digits
-//                                 }}
-//                                 className="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
-//                             />
-//                         </div>
-//                     </FormControl>
-//                 </FormItem>
-//             )}
-//         />
-//     );
-// }
 export const PhoneInputField: React.FC<PhoneInputProps> = ({
     control,
     name,
@@ -328,157 +273,6 @@ export const PhoneInputField: React.FC<PhoneInputProps> = ({
         />
     );
 };
-
-
-
-// function FileUpload({ field, setSelectedFile }: any) {
-//     const fileInputRef = useRef<HTMLInputElement>(null);
-//     const [isDragging, setIsDragging] = useState(false);
-
-//     const handleFiles = (files: FileList | null) => {
-//         if (files && files[0]) {
-//             const file = files[0];
-//             setSelectedFile(file);
-//             field.onChange(file);
-//         }
-//     };
-
-//     return (
-//         <div
-//             className={`flex items-center justify-center p-3 border-2 border-dashed rounded-lg cursor-pointer transition-colors
-//                 ${isDragging ? "border-blue-500 bg-blue-50" : "border-[var(--crm-btn-color)]"}`}
-//             onDragOver={(e) => {
-//                 e.preventDefault();
-//                 setIsDragging(true);
-//             }}
-//             onDragLeave={() => setIsDragging(false)}
-//             onDrop={(e) => {
-//                 e.preventDefault();
-//                 setIsDragging(false);
-//                 handleFiles(e.dataTransfer.files);
-//             }}
-//             onClick={() => fileInputRef.current?.click()}
-//         >
-//             <img src={uploadFolderInFormIcon} alt=".." />
-//             <div className='flex items-center gap-1 ml-2'>
-//                 <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
-//                 <span className="hidden sm:inline text-xs whitespace-nowrap">
-//                     <span className="text-gray-500">to Upload or drag and drop</span>
-//                 </span>
-//                 <span className="sm:hidden">
-//                     Click to Upload
-//                 </span>
-//             </div>
-
-//             {/* Hidden file input */}
-//             <input
-//                 ref={fileInputRef}
-//                 type="file"
-//                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-//                 className="hidden"
-//                 onChange={(e) => handleFiles(e.target.files)}
-//             />
-//         </div>
-//     );
-// }
-
-
-// const DocumentUploadInput: React.FC<DocumentUploadInputProps> = ({
-//     control,
-//     name,
-//     label,
-// }) => {
-//     const fileInputRef = useRef<HTMLInputElement | null>(null);
-//     const [selectedFile, setSelectedFile] = useState<File | null>(null);
-
-//     return (
-//         <FormField
-//             control={control}
-//             name={name}
-//             render={({ field }) => (
-//                 <FormItem>
-//                     <FormLabel className="text-sm sm:text-base">{label}</FormLabel>
-//                     <FormControl>
-//                         {/* <div>
-//                             <div className="flex flex-col sm:flex-row border border-gray-300 rounded-md overflow-hidden w-full">
-//                                 <button
-//                                     type="button"
-//                                     onClick={() => fileInputRef.current?.click()}
-//                                     className="flex-1 text-left text-sm sm:text-base text-blue-600 px-4 py-2  "
-//                                 >
-//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
-//                                         Click to Upload <span className="text-gray-500">or drag and drop</span>
-//                                     </span>
-
-//                                     <span className="sm:hidden">
-//                                         Click to Upload
-//                                     </span>
-//                                 </button>
-
-//                                 <div className="bg-gray-50 px-4 py-2 border-t sm:border-t-0 sm:border-l border-gray-300 text-sm sm:text-base font-medium text-gray-800 flex items-center justify-center gap-1">
-//                                     <Upload className="w-3 h-3" />
-//                                     <span className="hidden sm:inline text-xs">Upload</span>
-//                                 </div>
-//                             </div>
-
-//                             <input
-//                                 ref={fileInputRef}
-//                                 type="file"
-//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-//                                 className="hidden"
-//                                 onChange={(e) => {
-//                                     const file = e.target.files?.[0];
-//                                     if (file) {
-//                                         setSelectedFile(file);
-//                                         field.onChange(file);
-//                                     }
-//                                 }}
-//                             />
-
-//                             {selectedFile && (
-//                                 <p className="mt-1 text-sm text-gray-600 truncate">{selectedFile.name}</p>
-//                             )}
-//                         </div> */}
-//                         <>
-//                             {/* <Button variant={'ghost'} className='border border-dashed border-[var(--crm-btn-color)] min-w-[60px]'
-//                                 onClick={() => fileInputRef.current?.click()}
-//                             >
-//                                 <img src={uploadFolderInFormIcon} alt=".." />
-//                                 <div className='flex items-center gap-1'>
-//                                     <span className="text-[var(--crm-btn-color)] text-xs">Click</span>
-//                                     <span className="hidden sm:inline text-xs whitespace-nowrap">
-//                                         <span className="text-gray-500">to Upload or drag and drop</span>
-//                                     </span>
-//                                     <span className="sm:hidden">
-//                                         Click to Upload
-//                                     </span>
-//                                 </div>
-//                             </Button> */}
-//                             <input
-//                                 ref={fileInputRef}
-//                                 type="file"
-//                                 accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-//                                 className="hidden"
-//                                 onChange={(e) => {
-//                                     const file = e.target.files?.[0];
-//                                     if (file) {
-//                                         setSelectedFile(file);
-//                                         field.onChange(file);
-//                                     }
-//                                 }}
-//                             />
-//                             <FileUpload selectedFile={selectedFile} setSelectedFile={setSelectedFile} />
-
-//                             {selectedFile && (
-//                                 <p className="mt-1 text-sm truncate text-[var(--crm-btn-color)] font-semibold text-center">{selectedFile.name}</p>
-//                             )}
-//                         </>
-//                     </FormControl>
-//                 </FormItem>
-//             )}
-//         />
-//     );
-// };
 
 export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     control,
@@ -536,7 +330,6 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         />
     );
 };
-
 
 const FormSelect: React.FC<FormSelectProps> = ({ control, name, label, placeholder, options }) => (
     <FormField
@@ -730,7 +523,7 @@ const handleVerifyEmail = async (email: string, setVerified: any, setError: any)
     } finally {
         setTimeout(() => setError(''), 3000)
     }
-}
+};
 
 const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
     if (isHeader) {
@@ -845,8 +638,7 @@ function ClientDetailSkeleton() {
             </div>
         </div>
     )
-}
-
+};
 
 function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     // const [collapsed, setCollapsed] = useState(true);

@@ -13,7 +13,6 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 import { getUserLocation } from "@/api/Employee";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember";
-import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import { cn } from "@/lib/utils";
 
@@ -114,10 +113,10 @@ type TaskModelProps = {
     opportunityId: any;
 }
 
-type Slot = {
-    start_time: string
-    end_time: string
-}
+// type Slot = {
+//     start_time: string
+//     end_time: string
+// }
 
 const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
@@ -136,8 +135,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
-    const [slots, setSlots] = useState<Slot[]>([])
-    const [slotLoading, setSlotLoading] = useState(false)
+    // const [slots, setSlots] = useState<Slot[]>([])
+    // const [slotLoading, setSlotLoading] = useState(false)
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -163,13 +162,13 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             toast.error("Please assign to an employee", { duration: 3000 })
             return
         }
-        if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
-            toast.error("Please select time slot", { duration: 3000 })
-            return
-        }
+        // if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
+        //     toast.error("Please select time slot", { duration: 3000 })
+        //     return
+        // }
         const note = textRef.current?.textContent || ''
         setLoading(true)
-        
+
         try {
             const formData = new FormData()
 
@@ -201,11 +200,11 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 return `${hours.padStart(2, '0')}:${minutes}`
             }
 
-            const startTime24 = formatTimeFor24Hour(taskReq.slot.start_time)
-            const endTime24 = formatTimeFor24Hour(taskReq.slot.end_time)
+            const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
+            const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
 
-            formData.append('appointment_start_time', `${formattedDate} ${startTime24}`)
-            formData.append('appointment_end_time', `${formattedDate} ${endTime24}`)
+            formData.append('appointment_start_time', `${startTime24}`)
+            formData.append('appointment_end_time', `${endTime24}`)
 
             if (taskReq.timezone) {
                 formData.append('timezone', taskReq.timezone)
@@ -234,7 +233,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             })
             setAttachedFileData([])
             setBodyText('')
-            setSlots([])
+            // setSlots([])
             refreshData();
         } catch (error) {
             toast.error('Failed to add task', { duration: 3000 })
@@ -242,13 +241,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
         } finally {
             setLoading(false)
         }
-    }
-    function extractTime(datetime: string): string {
-        const parts = datetime.split(' ')
-        if (parts.length >= 2) {
-            return parts.slice(1).join(' ')
-        }
-        return datetime
     }
 
     // Fetch calendar when employee is assigned
@@ -279,7 +271,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             } else {
                 if (isMounted) {
                     setTaskReq((prev) => ({ ...prev, calendarId: '', timezone: '' }))
-                    setSlots([])
+                    // setSlots([])
                 }
             }
         }
@@ -290,66 +282,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             isMounted = false
         }
     }, [taskReq.assigned_to])
-
-    // Fetch slots when date, calendar, and timezone are available
-    useEffect(() => {
-        let isMounted = true
-
-        const fetchAvailableSlots = async () => {
-            if (!taskReq.due_date || !taskReq.calendarId || !taskReq.timezone) {
-                setSlots([])
-                return
-            }
-
-            try {
-                setSlotLoading(true)
-                const [month, day, year] = taskReq.due_date.split('/')
-                const formattedDate = `${year}-${month}-${day}`
-
-                const availabilityRes = await getAppointmentAvailability(
-                    taskReq.calendarId,
-                    formattedDate,
-                    taskReq.timezone
-                )
-
-                const apiSlots = availabilityRes?.slots || []
-                const formattedSlots = apiSlots.map((slot: any) => ({
-                    start_time: extractTime(slot.start_time),
-                    end_time: extractTime(slot.end_time),
-                }))
-
-                if (isMounted) {
-                    setSlots(formattedSlots)
-
-                    // Auto-select first slot if none selected
-                    if (formattedSlots.length > 0 && !taskReq.slot.start_time) {
-                        setTaskReq((prev) => ({ ...prev, slot: formattedSlots[0] }))
-                    }
-
-                    // Clear slot if no slots available
-                    if (formattedSlots.length === 0) {
-                        setTaskReq((prev) => ({ ...prev, slot: { start_time: '', end_time: '' } }))
-                        toast.error('No available slots', { duration: 3000 })
-                    }
-                }
-            } catch (err) {
-                console.error('Failed to fetch slots:', err)
-                if (isMounted) {
-                    setSlots([])
-                }
-            } finally {
-                if (isMounted) {
-                    setSlotLoading(false)
-                }
-            }
-        }
-
-        fetchAvailableSlots()
-
-        return () => {
-            isMounted = false
-        }
-    }, [taskReq.due_date, taskReq.calendarId, taskReq.timezone])
 
     return (
         <div className="p-4 flex flex-col gap-4">
@@ -365,7 +297,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                             timezone: '',
                             slot: { start_time: '', end_time: '' }
                         }))
-                        setSlots([])
+                        // setSlots([])
                     }}
                     placeholder='Select Employee...'
                     searchPlaceholder='Search employee...'
@@ -389,10 +321,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
                     label="Start Time"
-                    value={taskReq.slot}
-                    onChange={(slot) => setTaskReq((prev) => ({ ...prev, slot }))}
-                    slots={slots}
-                    loading={slotLoading}
+                    value={taskReq.slot.start_time}
+                    onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
                 />
             </div>
             <div>
