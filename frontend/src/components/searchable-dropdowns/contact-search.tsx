@@ -12,6 +12,7 @@ type Props = {
   onValueChange: (value: string) => void
   errorMessage?: string
   label?: string | ReactNode
+  required?: boolean
 }
 
 const useListContacts = (params: any) => {
@@ -31,6 +32,7 @@ export const ContactSearch = ({
   onValueChange,
   errorMessage,
   label,
+  required,
 }: Props) => {
   const [contactSearch, setContactSearch] = useState('')
   const [selectedContact, setSelectedContact] = useState<{
@@ -83,26 +85,39 @@ export const ContactSearch = ({
 
   // Merge selected contact with search results to persist selection
   const mergedOptions = () => {
-    const searchOptions =
-      contactsResponse?.map((el) => ({
-        label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
-        value: el.id?.toString(),
-      })) ?? []
+    const optionsMap = new Map<string, { label: string; value: string }>()
 
-    // If we have a selected contact that's not in the search results, add it
-    if (
-      selectedContact &&
-      !searchOptions.some((opt) => opt.value == selectedContact.value)
-    ) {
-      return [selectedContact, ...searchOptions]
+    // Add selectedContact first (if present) so it stays at top
+    if (selectedContact?.value) {
+      optionsMap.set(selectedContact.value, selectedContact)
     }
 
-    return searchOptions
+    // Add search results, using id as the unique key
+    contactsResponse?.forEach((el: any) => {
+      const id = el?.id?.toString()
+      if (!id) return
+      if (!optionsMap.has(id)) {
+        optionsMap.set(id, {
+          label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
+          value: id,
+        })
+      }
+    })
+
+    return Array.from(optionsMap.values())
   }
+
+  console.log('Merged Options:', mergedOptions())
 
   return (
     <div>
-      {label ? label : <Label>Contact</Label>}
+      {label ? (
+        label
+      ) : (
+        <Label className='mb-1'>
+          Contact {required && <span className='text-destructive'>*</span>}
+        </Label>
+      )}
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}

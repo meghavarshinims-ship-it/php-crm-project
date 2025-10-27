@@ -6,7 +6,7 @@ type UseCalendarParams = {
   limit: number
   status?: string
   type?: string
-  ownedBy?: string
+  team_member_id?: string
   q?: string
 }
 
@@ -15,12 +15,20 @@ export const useListCalendars = ({
   limit,
   status,
   type,
-  ownedBy,
+  team_member_id,
   q,
 }: UseCalendarParams) => {
   return useQuery({
-    queryKey: ['list-calendars', page, limit, status, type, ownedBy, q],
-    queryFn: () => listCalendar({ page, limit, status, type, ownedBy, q }),
+    queryKey: ['list-calendars', page, limit, status, type, team_member_id, q],
+    queryFn: () =>
+      listCalendar({
+        page,
+        limit,
+        status,
+        type,
+        team_member: team_member_id,
+        q,
+      }),
     staleTime: 1000 * 60, // optional: cache for 1 min
   })
 }
