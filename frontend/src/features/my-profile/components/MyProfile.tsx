@@ -11,7 +11,9 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
+import { getUserLocation } from '@/api/Employee';
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -33,6 +35,8 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
+    const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user } = useAuth()
     const [loading, setLoading] = useState(false)
@@ -48,6 +52,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
+    const [time,setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -205,6 +210,7 @@ const MyProfile = () => {
         setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
+        setAttachements(user_details?.signature || "")
         setSelectedCalendar({
             id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
             name: user_details?.preferred_calendar || "Default Calendar",
@@ -419,6 +425,15 @@ const MyProfile = () => {
         formData.append("include_signature_in_replies", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
+        // formData.append("signature", signature);
+        // if (attachements?.file) {
+        //     formData.append("signature", attachements.file);
+        //     formData.append("remove_signature", "0");
+        // } else if (!selectedImage) {
+        //     formData.append("remove_signature", "1");
+        // } else {
+        //     formData.append("remove_signature", "0");
+        // }
 
 
         try {
@@ -598,6 +613,18 @@ const MyProfile = () => {
 
         setErrors(newErrors);
     };
+
+    useEffect(()=>{
+        getUserLocation().then ((res)=>{
+            setTime(res.timezone.name)
+        })
+    })
+
+    useEffect(() => {
+        if (textRef.current && textRef.current.innerHTML !== signature) {
+            textRef.current.innerHTML = signature || "";
+        }
+    }, [signature]);
 
     return (
         <>
@@ -961,14 +988,15 @@ const MyProfile = () => {
 
                         <div className="relative">
                             <Input
-                                placeholder="Search or select Time Zone"
+                                placeholder={time ? time : 'Search or select Time Zone'}
                                 value={selectedTimeZoneName}
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
                                 autoComplete="off"
-                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className={`w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                                             focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs 
+                                            ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                             />
 
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">

@@ -49,7 +49,7 @@ export default function BusinessLogo({
 
   const sizeClass =
     state === "collapsed"
-      ? "max-h-[40px] max-w-[40px]"
+      ? "max-h-[40px]"
       : "max-h-[60px] max-w-[180px]";
 
   // 🔄 Reset state when new image URL is received
