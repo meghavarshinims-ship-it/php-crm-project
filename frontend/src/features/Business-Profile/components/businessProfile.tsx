@@ -38,6 +38,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { getUserLocation } from '@/api/Employee'
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
@@ -157,12 +158,24 @@ export const BusinessProfile = () => {
     }
   }, [selectedCountry, countries])
 
-  const handleStateSearch = (value: string) => {
-    setSelectedStateName(value)
-    setFilteredStates(
-      states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
-    )
-  }
+  // const handleStateSearch = (value: string) => {
+  //   setSelectedStateName(value)
+  //   setFilteredStates(
+  //     states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
+  //   )
+  // }
+  const handleStateSearch = (query: string) => {
+  setSelectedStateName(query);
+
+  if (query.trim() === '') {
+      setFilteredStates(states);
+    } else {
+      const filtered = states.filter((s) =>
+        s.name.toLowerCase().includes(query.toLowerCase())
+      );
+      setFilteredStates(filtered);
+    }
+  };
 
   const handleSelectState = (s: any) => {
     setSelectedState(s.id.toString())
@@ -657,6 +670,30 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+  console.log("selectedCountryId======<<<",selectedCountryId);
+  
+  const [userCountry, setUserCountry] = useState('');
+  console.log("userCountry=======>>>",userCountry);
+  
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("userTimezone=======>><<<",userTimezone);
+  
+  
+    useEffect(() => {
+      getUserLocation().then((res) => {
+        setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+        setUserCountry(res?.country?.name);
+        setUserTimezone(res?.timezone?.name);
+
+        if (res?.state) {
+          setSelectedState(String(res?.state?.id));
+          setSelectedStateName(res?.state?.name);
+        }
+      });
+    }, []);
+
+
   return (
     <>
         {isFetching && (
@@ -1032,14 +1069,17 @@ export const BusinessProfile = () => {
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select Country'
+                  placeholder={userCountry ? userCountry : 'Search or select Country'}
                   value={selectedCountryName}
                   onChange={(e) => handleCountrySearch(e.target.value)}
                   onFocus={handleCountryFocus}
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  className={`!placeholder:text-sm w-full rounded-lg border border-gray-300 py-4.5 pr-20 
+                              !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
+                              focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
+                              ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
