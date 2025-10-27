@@ -571,7 +571,7 @@ class WhatsAppMasterWebhookController extends Controller
                     MessageLog::disableAuditing();
                     $messageLog = $contact->messageLogs()->create([
                         'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
-                        'to' => $recipientId,
+                        'to' => $contact->phone_no,
                         'message' => "❌ Delivery Failed: " . $userFriendlyMessage,
                         'status' => false,
                         'response' => json_encode([
@@ -850,7 +850,7 @@ class WhatsAppMasterWebhookController extends Controller
             // Create message log entry with safe attachment mapping
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
-                'to' => $value['metadata']['phone_number_id'] ?? '',
+                'to' => $contact->phone_no,
                 'message' => $messageText, // ✅ This now contains the error message if media download failed
                 'status' => !$isMediaDownloadFailed, // ✅ Mark as failed if media couldn't be downloaded
                 'response' => json_encode([

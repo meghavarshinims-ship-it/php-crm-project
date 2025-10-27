@@ -53,7 +53,10 @@ export function SearchableSelect({
   const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
-  const [selectedOptionCache, setSelectedOptionCache] = React.useState<{ label: string; value: string } | null>(null)
+  const [selectedOptionCache, setSelectedOptionCache] = React.useState<{
+    label: string
+    value: string
+  } | null>(null)
 
   React.useEffect(() => {
     if (!onSearch) {
@@ -92,11 +95,20 @@ export function SearchableSelect({
   // Create final display list: merge selected option with current results if needed
   const finalDisplayOptions = React.useMemo(() => {
     // If selected option exists but not in display options, prepend it
-    if (selectedOption && !displayOptions.find(opt => opt.value === selectedOption.value)) {
+    if (
+      selectedOption &&
+      !displayOptions.find((opt) => opt.value == selectedOption.value)
+    ) {
       return [selectedOption, ...displayOptions]
     }
     return displayOptions
   }, [displayOptions, selectedOption])
+
+  React.useEffect(() => {
+    if (!open) {
+      setSearchQuery('')
+    }
+  }, [open])
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -116,7 +128,10 @@ export function SearchableSelect({
         </Button>
       </PopoverTrigger>
       <PopoverContent className='w-full p-0' align='start'>
-        <Command shouldFilter={!onSearch} className='w-[var(--radix-popover-trigger-width)]'>
+        <Command
+          shouldFilter={!onSearch}
+          className='w-[var(--radix-popover-trigger-width)]'
+        >
           <CommandInput
             placeholder={searchPlaceholder}
             value={onSearch ? searchQuery : undefined}
@@ -138,7 +153,7 @@ export function SearchableSelect({
                   {finalDisplayOptions.map((option) => (
                     <CommandItem
                       key={option.value}
-                      value={option.label}
+                      value={option.value}
                       onSelect={() => {
                         onValueChange?.(
                           option.value === value ? '' : option.value

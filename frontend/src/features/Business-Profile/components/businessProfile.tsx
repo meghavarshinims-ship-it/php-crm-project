@@ -44,6 +44,8 @@ export const BusinessProfile = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
+  console.log("business==========>",business);
+  
   const [loading, setLoading] = useState(false)
 
   // dropdown data
@@ -266,7 +268,7 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, or GIF files are allowed.')
+      toast.error('Only JPG, PNG, and GIF files are allowed.')
       event.target.value = ''
       return
     }
@@ -285,6 +287,7 @@ export const BusinessProfile = () => {
       setCropDialogOpen(true)
     }
     reader.readAsDataURL(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const getCroppedImg = (
@@ -456,7 +459,6 @@ export const BusinessProfile = () => {
 
     // ---- Company phone ----
     const phone =selectedPhone.replace(/\s+/g, '')
-    console.log('Validating phone:', phone)
     if (!phone.trim()) {
       setPhoneError('Phone is required')
       if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
@@ -526,6 +528,7 @@ export const BusinessProfile = () => {
       appendIfExists('state_id', selectedState)
       appendIfExists('country_id', selectedCountry)
       appendIfExists('city_id', selectedCity)
+      appendIfExists('zip_code',business.company.zip_code)
       appendIfExists('timezone_id', selectedTimeZone)
       appendIfExists('first_name', selectedFirstName)
       appendIfExists('last_name', selectedLastName)
@@ -553,13 +556,17 @@ export const BusinessProfile = () => {
       } else {
         logoFormData.append('remove_logo', '0')
       }
-      await updateBusinessLogo(logoFormData)
+      let logoResponse = await updateBusinessLogo(logoFormData)
+        localStorage.removeItem('companyLogo')
+      if(logoResponse){
+        const newLogo = logoResponse?.logo;
+        localStorage.setItem('companyLogo', newLogo);
+      }
 
       queryClient.invalidateQueries({
         queryKey: ['businessLogo'],
       })
 
-      localStorage.removeItem('businessLogo')
       setIsFetching(true)
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
@@ -929,7 +936,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2 lg:block xl:translate-y-[-60px]'>
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
-                placeholder='Enter Company Website'
+                placeholder='https://www.example.com'
                 className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}

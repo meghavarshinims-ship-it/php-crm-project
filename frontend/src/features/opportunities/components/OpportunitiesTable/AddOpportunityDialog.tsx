@@ -674,7 +674,7 @@ export function AddOpportunityDialog({
                   )}
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2 text-wrap'>
                   <Label>
                     Pipeline<span className='text-red-500'>*</span>
                   </Label>
@@ -693,13 +693,14 @@ export function AddOpportunityDialog({
                     <SelectTrigger className='w-full'>
                       <SelectValue placeholder='Select Pipeline' />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent >
                       <SelectGroup>
                         {pipelines.length > 0 ? (
                           pipelines.map((pipeline) => (
                             <SelectItem
                               key={pipeline.id}
                               value={pipeline.id.toString()}
+                              className="truncate max-w-[200px]"
                             >
                               {pipeline.name}
                             </SelectItem>

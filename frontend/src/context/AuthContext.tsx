@@ -102,6 +102,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (email: string, password: string) => {
     try {
       const response = await api.auth.login({ email, password })
+      const logo = response?.data?.data?.company?.logo
+      if (logo && typeof logo === 'string') {
+          localStorage.setItem('companyLogo', logo);
+      }  else{
+        localStorage.removeItem('companyLogo')
+      }
       if (!response.data.success) {
         throw new Error(response.data.message || 'Login failed')
       }
