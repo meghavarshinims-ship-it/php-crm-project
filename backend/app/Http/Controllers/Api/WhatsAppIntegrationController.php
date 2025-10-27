@@ -1453,11 +1453,36 @@ private function generateAppAccessToken(string $appId): array
             $facebookTemplates = $response->json()['data'] ?? [];
             $syncedCount = 0;
             $updatedCount = 0;
+            $deletedCount = 0;
 
+            // ✅ Extract template IDs from Facebook response
+            $facebookTemplateIds = array_map(function($fbTemplate) {
+                return $fbTemplate['id'];
+            }, $facebookTemplates);
+
+            // ✅ Get all local templates for this WABA
+            $localTemplates = WhatsAppTemplate::where('business_account_id', $wabaId)->get();
+
+            // ✅ Find and delete templates that no longer exist on Facebook
+            foreach ($localTemplates as $localTemplate) {
+                if (!in_array($localTemplate->template_id, $facebookTemplateIds)) {
+                    Log::info('Deleting template that no longer exists on Facebook', [
+                        'template_id' => $localTemplate->template_id,
+                        'template_name' => $localTemplate->name,
+                        'language' => $localTemplate->language,
+                        'waba_id' => $wabaId
+                    ]);
+
+                    $localTemplate->delete();
+                    $deletedCount++;
+                }
+            }
+
+            // ✅ Sync/Update templates that exist on Facebook
             foreach ($facebookTemplates as $fbTemplate) {
                 $existingTemplate = WhatsAppTemplate::where('template_id', $fbTemplate['id'])->first();
 
-                // Decode existing media (it’s stored as JSON string in DB)
+                // Decode existing media (it's stored as JSON string in DB)
                 $existingMedia = $existingTemplate
                     ? $this->ensureArray($existingTemplate->media_urls)
                     : [];
@@ -1500,15 +1525,19 @@ private function generateAppAccessToken(string $appId): array
                 'waba_id' => $wabaId,
                 'new_templates' => $syncedCount,
                 'updated_templates' => $updatedCount,
+                'deleted_templates' => $deletedCount,
                 'total_facebook_templates' => count($facebookTemplates)
             ]);
 
             return apiResponse(200, 'Templates synced successfully', [
                 'synced_count' => $syncedCount,
                 'updated_count' => $updatedCount,
+                'deleted_count' => $deletedCount,
                 'total_facebook_templates' => count($facebookTemplates),
                 'selected_waba' => $selectedWaba,
-                'message' => 'Existing local media preserved; no unnecessary downloads.'
+                'message' => $deletedCount > 0 
+                    ? "Synced templates and removed {$deletedCount} deleted template(s) from Facebook"
+                    : 'Templates synced successfully. Existing local media preserved.'
             ]);
 
         } catch (\Exception $e) {
