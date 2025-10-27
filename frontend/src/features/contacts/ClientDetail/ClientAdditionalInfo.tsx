@@ -987,7 +987,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             imageSrc={EmptyNoText}
                             title="No messages yet."
                             description="Start a new chat to stay connected."
-                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                         />
 
                     ) :
@@ -1493,7 +1493,7 @@ function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, s
                         title="Inbox is clear"
                         description="No new mail right now—check back later."
                         primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                     />}
                 </div>
             </div>
@@ -2359,15 +2359,18 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
             }}
                 className="flex flex-col gap-4 h-full"
             >
-                <TabsList className="grid grid-cols-12 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
+                <TabsList className="grid grid-cols-13 data-[state=active]:grid-cols-8 gap-2 w-full bg-white border-1 border-gray-100">
                     {tabs.map(({ value, label, /*icon, isImage*/ }) => (
                         <TabsTrigger
                             key={value}
                             value={value}
-                            className="group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white 
-                 data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white 
-                 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] 
-                 rounded-md p-2 transition-all data-[state=active]:col-span-2 border-1 border-gray-300 col-span-2"
+                            className={cn(
+                                "group flex flex-row items-center justify-center gap-2 text-sm text-gray-600 bg-white",
+                                "data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white",
+                                "data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB]",
+                                "rounded-md p-2 transition-all border border-gray-300",
+                                label === "Document" ? "col-span-3" : "col-span-2"
+                            )}
                         >
                             {/* {isImage ? (
                                 <img
@@ -2472,15 +2475,15 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                         ) : (
                             <>
                                 <Popover open={openNumberListPopover} onOpenChange={setOpenNumberListPopover}>
-                                    
+
                                     {/* <PopoverTrigger asChild disabled={contactDataById.dnd_call || contactDataById.dnd_all || !twilioStatus}> */}
-                                    
+
                                     <PopoverTrigger asChild>
                                         <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 w-[145px]"
                                             onClick={() => {
                                                 if (!twilioStatus) {
-                                                window.location.href = `/${identifier}/integrations`; // redirect
-                                                return;
+                                                    window.location.href = `/${identifier}/integrations`; // redirect
+                                                    return;
                                                 }
                                                 setOpenNumberListPopover(true);
                                             }}>
@@ -2552,7 +2555,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     imageSrc={EmptyNoCall}
                                     title="No calls found."
                                     description="Log or schedule a call to track your interactions."
-                                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                 />}
                             </div>
                         ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
@@ -2639,7 +2642,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     title="No notes yet"
                                     description="Add a note to capture your thoughts or updates."
                                     primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
-                                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                 />}
                             </div>
                         ) : (
@@ -2714,7 +2717,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             title="You’re all caught up. No tasks waiting for action."
                                             description="Stay on top add your next task to keep the flow going."
                                             primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) :
@@ -2798,7 +2801,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             title="No files found"
                                             description="Upload a file to get started"
                                             primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                            // secondaryButton={{ label: "Refresh", onClick: () => { } }}
+                                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                                         />}
                                     </div>
                                 ) : (
