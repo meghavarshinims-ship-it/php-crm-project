@@ -1,4 +1,4 @@
-import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture, getCountries, getPriceRanges, getTags, getRelationships } from '@/api/contact';
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
@@ -29,6 +29,7 @@ import { toast } from '@/lib/toast-utils'
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePermissionStore } from '@/stores/permissionStore';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
+import { Option } from '@/types/api';
 
 interface ContactFormValues {
     username: string;
@@ -672,6 +673,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         { value: 'FEMALE', label: 'Female' },
         { value: 'OTHER', label: 'Other' }
     ]);
+    const [relationshipOptions, setRelationshipOptions] = useState<SelectOption[]>([]);
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
@@ -872,6 +874,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('relationship', sc.relationship || '');
             }
 
+            if (contact.secondaryContact.relationship) {
+                console.log(contact.secondaryContact.relationship)
+            }
+
             if (contact.realtorInfo) {
                 const r = contact.realtorInfo;
                 form.setValue('realtorName', `${r.first_name || ''} ${r.last_name || ''}`.trim());
@@ -929,6 +935,61 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue("dnd_all", 0);
         }
     }, [allSelected, dndAllChannels, form.setValue]);
+
+    useEffect(() => {
+        const fetchStaticOptions = async () => {
+            try {
+                const [
+                    countriesRes,
+                    // statesRes,
+                    // priceRangeRes,
+                    // communitiesRes,
+                    // regionsRes,
+                    tagsRes,
+                    // homeDesignsRes,
+                    // realtorsRes,
+                    relationshipsRes,
+                ] = await Promise.all([
+                    getCountries(),
+                    // getStatesByCountry(1),
+                    // getPriceRanges(),
+                    // getCommunities(),
+                    // getRegions(),
+                    getTags(),
+                    // getHomeDesigns(),
+                    // getRealtors(),
+                    getRelationships(),
+                ])
+                setCountryOptions(
+                    countriesRes.map((c: Option) => ({
+                        label: c.name,
+                        value: String(c.id),
+                    }))
+                )
+                // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+                // setPriceRanges(
+                //     priceRangeRes.map((p: Option) => ({
+                //         label: p.range || '',
+                //         value: String(p.id),
+                //     }))
+                // )
+                // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+                // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+                setTagOptions(
+                    tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+                )
+                // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+                // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+                setRelationshipOptions(
+                    relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+                )
+            } catch (err) {
+                console.error('Failed to load form options:', err)
+            }
+        }
+
+        fetchStaticOptions()
+    }, [])
 
     // toggle all
     const toggleAll = () => {
@@ -1391,8 +1452,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
                                     <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
                                     <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
-                                    <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" />
-
+                                    {/* <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" /> */}
+                                    <FormSelect control={form.control} name="relationship" label="Relationship" placeholder="Select Relationship" options={relationshipOptions} />
                                     <DatePickerInput control={form.control} name="estimatedMoveInDate" label="Estimated Move in Date" placeholder="Select Estimated Move in Date" />
                                     <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
                                     <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
