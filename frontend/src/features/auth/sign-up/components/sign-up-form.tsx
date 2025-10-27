@@ -30,7 +30,8 @@ const formSchema = z
     name: z
       .string()
       .min(1, { message: 'Please enter company name' })
-      .min(2, { message: 'Company name must be at least 2 characters long' }),
+      .min(2, { message: 'Company name must be at least 2 characters long' })
+      .max(100, { message: 'Company name must be at most 100 characters long' }),
     email: z
       .string()
       .min(1, { message: 'Please enter your email' })
