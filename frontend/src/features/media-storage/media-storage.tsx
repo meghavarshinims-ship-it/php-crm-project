@@ -139,15 +139,16 @@ export default function MediaStorage() {
     }))
   const fileItems = files.data?.data
     ?.filter((file) => file.type === 'file')
-    .map((folder) => ({
-      id: folder.path,
-      name: folder.name,
-      type: getFileType((folder.mimetype as string) || ''),
-      format: folder.mimetype || 'unknown',
-      size: folder.size ? `${(folder.size / 1024).toFixed(2)} KB` : 'Unknown',
-      thumbnail: folder.thumbnailLink || '',
-      updatedOn: new Date(folder.timestamp).toLocaleDateString(),
-      url: folder.url,
+    .map((file) => ({
+      id: file.path,
+      name: file.name,
+      type: getFileType((file.mimetype as string) || ''),
+      format: file.mimetype || 'unknown',
+      size: file.size ? `${(file.size / 1024).toFixed(2)} KB` : 'Unknown',
+      thumbnail: file.thumbnailLink || '',
+      updatedOn: new Date(file.timestamp).toLocaleDateString(),
+      url: file.webViewLink,
+      timestamp: file.timestamp,
     }))
 
   return (

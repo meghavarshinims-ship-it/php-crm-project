@@ -84,19 +84,16 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
  const permission = usePermissionStore((state) => state.permissions);
   return (
     <>
-      <div className='mb-5 flex items-start justify-between'>
-        <div className='flex flex-col'>
-          <div className='flex items-center gap-4'>
-            <p className='text-[#111322]'>Lead Source Report</p>
-            {permission.includes('dashboard.add') && 
-            <AddSourceDialog setLeadData={setLeadData} />
-            }     
-          </div>
-          <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
-        </div>
+ <div className='mb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
+  <div className='flex flex-col'>
+    <div className='flex items-center gap-4 flex-wrap'>
+      <p className='text-[#111322]'>Lead Source Report</p>
+      {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
+    </div>
+    <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
+  </div>
 
-        {/* Right side: Filter */}
-        <div className='flex items-center'>
+  <div className='flex items-center flex-wrap'>
           <FormProvider {...form}>
             <form >
               <FormField
@@ -107,8 +104,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                     <FormLabel>All Pipelines</FormLabel>
                     <Select
                       onValueChange={(val) => {
-                        field.onChange(val);   // update form state
-                        onFilterChange?.(val); // trigger parent callback immediately
+                        field.onChange(val);   
+                        onFilterChange?.(val); 
                       }}
                       value={field.value}
                     >
@@ -148,7 +145,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
         </div>
       ) : (
-        <CommonTable columns={columns} data={data} />
+        <CommonTable columns={columns} data={data} disableRowClick={true}  />
       )}
     </>
   );

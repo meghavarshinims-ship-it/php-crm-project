@@ -83,9 +83,9 @@ export const useImportEmployees = () => {
         mutationFn: uploadEmployees,
         onSuccess: (res) => {
             if (res.failures_count && res.failures_count > 0) {
-                toast.error(`${res.failures_count} employees failed to import`, { duration: 3000 });
+                toast.error(res.failures_count ? `${res.failures_count} contacts failed to import` : res.message, { duration: 3000 });
             } else {
-                toast.success("Employees imported successfully", { duration: 3000 });
+                toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 });
             }
 
             queryClient.invalidateQueries({ queryKey: ["employees"] });

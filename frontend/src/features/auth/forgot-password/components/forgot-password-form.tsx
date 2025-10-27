@@ -89,7 +89,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
           )}
         />
         <Button className='mt-5 bg-[#444CE7]' disabled={isLoading}>
-          {isLoading ? 'Sending...' : 'Continue'}
+          {isLoading ? 'Sending...' : 'Send'}
         </Button>
       </form>
     </Form>
