@@ -36,7 +36,7 @@ class BillingService
     /**
      * Show a single billing record.
      */
-    public function show($id)
+    public function showBilling($id)
     {
         return Billing::findOrFail($id);
     }
@@ -49,7 +49,7 @@ class BillingService
         return DB::transaction(function () use ($request) {
             $data = $request->all();
 
-            // Optionally calculate total_amount including tax
+            // Calculate total_amount including tax
             if (isset($data['billing_type_cost']) && isset($data['tax_percentage'])) {
                 $data['total_amount'] = $data['billing_type_cost'] + ($data['billing_type_cost'] * $data['tax_percentage'] / 100);
             }
