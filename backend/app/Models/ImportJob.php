@@ -14,4 +14,5 @@ class ImportJob extends Model
 
     public const TYPE_CONTACT = 'CONTACT';
     public const TYPE_EMPLOYEE = 'EMPLOYEE';
+    public const TYPE_OPPORTUNITY = 'OPPORTUNITY';
 }
