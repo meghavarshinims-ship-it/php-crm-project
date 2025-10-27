@@ -1216,6 +1216,7 @@ class MessageService
         $lastIncomingMessage = $contact->messageLogs()
             ->where('type', MessageLog::TYPE_WHATSAPP)
             ->where('direction', 'incoming')
+            ->where('to', $contact->phone_no)
             ->where('created_at', '>=', now()->subHours(24))
             ->orderBy('created_at', 'desc')
             ->first();

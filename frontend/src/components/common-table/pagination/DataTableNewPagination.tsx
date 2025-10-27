@@ -82,7 +82,7 @@ export function DataTableNewPagination<TRow = any>({
     const meta: MetaShape | null = metaQuery.data ?? null;
     const totalResults = meta?.meta?.total ?? 0;
     const lastPage = meta?.meta?.last_page ?? 1;
-    const perPage = meta?.meta?.per_page ?? 20;
+    const perPage = meta?.meta?.per_page ?? 10;
 
     const generatePages = (): Array<number | string> => {
         const pages: (number | string)[] = [];

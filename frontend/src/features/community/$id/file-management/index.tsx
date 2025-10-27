@@ -27,6 +27,10 @@ export default function FileManagement({ type, id }: { type:string; id: string }
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
+  
+  const [page, setPage] = useState(1);
+
+
 
  
   const { user, company } = useAuth();
@@ -36,7 +40,7 @@ export default function FileManagement({ type, id }: { type:string; id: string }
     `home_builders.${typePermission}.add`
   );
 
-  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type)
+  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type,setPage)
 
   const [deleteItem, setDeleteItem] = useState<string | null>(null)
 
@@ -84,6 +88,8 @@ export default function FileManagement({ type, id }: { type:string; id: string }
             }
             type={type}
             formID={id}
+            page={page}
+            setPage={setPage}
           />
         )}
       </div>

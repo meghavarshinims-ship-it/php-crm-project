@@ -718,7 +718,7 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardHeader>
                 <div className="grid grid-cols-12 w-full gap-4">
 
-                  <div className="col-span-5">
+                  <div className="col-span-12 md:col-span-5">
                     <CardTitle>Total Revenue</CardTitle>
                     <CardDescription className="text-[18px] truncate text-gray-800">
                      
@@ -736,9 +736,9 @@ const handleSelectToSales = (date: Date | undefined) => {
 
                     </CardDescription>
                   </div>
-                  <div className="col-span-7">
+                  <div className="col-span-12 md:col-span-7">
                     <div className="flex flex-col space-y-2 w-full items-end ">
-                      <ul className="flex border border-[#F4F3FF]  rounded-lg overflow-hidden w-[200px] text-[14px]">
+                      <ul className="flex border border-[#F4F3FF]  rounded-lg overflow-hidden w-full md:w-[200px] text-[14px]">
                         <li className="px-2 py-2 flex justify-center items-center">
                           <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -761,7 +761,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={fromDateTR}
                                 onSelect={handleSelectFromTR}
                                 defaultMonth={fromDateTR}
-                                
+                                 disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -785,7 +787,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={toDateTR}
                                 onSelect={handleSelectToTR}
                                 defaultMonth={toDateTR}
-                              
+                                  disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -845,7 +849,7 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardHeader>
                 <div className="grid grid-cols-12 w-full gap-1">
 
-                  <div className="col-span-3">
+                  <div className="col-span-12 md:col-span-3">
                     <CardTitle>Sales Pipeline</CardTitle>
                    
 
@@ -863,9 +867,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                   </div>
 
 
-                  <div className="col-span-6 text-right">
+                  <div className="col-span-12 md:col-span-6 text-right">
                     <div className="flex flex-col space-y-2 w-full items-end">
-                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-[200px] text-[14px] pr-2">
+                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full md:w-[200px]  text-[14px] pr-2">
                         <li className="px-2 py-2 flex justify-center items-center">
                           <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -888,7 +892,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={fromDateSales}
                                 onSelect={handleSelectFromSales}
                                 defaultMonth={fromDateSales}
-
+                                disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -913,7 +919,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                                 selected={toDateSales}
                                 onSelect={handleSelectToSales}
                                 defaultMonth={toDateSales}
-
+                                  disabled={(date) =>
+                                  date < new Date(2020, 0, 1) || date > new Date()
+                                }
                               />
                             </PopoverContent>
                           </Popover>
@@ -923,7 +931,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                     </div>
                   </div>
 
-                  <div className="col-span-3 text-right">
+                  <div className="col-span-12 md:col-span-3 text-right">
 
 
 
@@ -1049,7 +1057,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                 <CardTitle className='text-slate-500'>Open Tasks</CardTitle>
 
               </CardHeader>
-              <CardContent>
+              <CardContent className="max-h-[350px] overflow-y-auto" >
                 <OpenTasks />
               </CardContent>
             </Card>
@@ -1067,43 +1075,57 @@ const handleSelectToSales = (date: Date | undefined) => {
                         title="No data found"
                     />
                 ) : (
-                <div style={{ width: '100%', height: 300 }}>
-                  <ResponsiveContainer>
-                    <PieChart>
-                      <Pie
-                        data={leadChart}
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius={60} // for donut
-                        outerRadius={80}
-                        paddingAngle={2}
-                        label={false}
-                      >
-                        {leadChart.map((_, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <div style={{ width: '100%', height: 350 }} className="outline-none focus:outline-none">
+                <ResponsiveContainer className="outline-none focus:outline-none">
+                  <PieChart className="outline-none focus:outline-none select-none">
+                    <Pie
+                      data={leadChart}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      paddingAngle={2}
+                      label={false}
+                    >
+                      {leadChart.map((_, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={COLORS[index % COLORS.length]}
+                          className="outline-none focus:outline-none"
+                        />
+                      ))}
+                    </Pie>
 
-                        ))}
-                      </Pie>
-                      <Legend
-                        verticalAlign="bottom"
-                        height={36}
-                        iconSize={8}
-                        iconType="circle"
-                        formatter={(value, _) => {
-                          const item = leadChart.find(d => d.name === value)
-                          return (
-                            <span style={{ color: '#000', fontSize: '11px' }}>
-                              {value} {item?.value}%
-                            </span>
-                          )
-                        }}
-                      />
+                    <Tooltip
+                      contentStyle={{
+                        fontSize: '12px',
+                        borderRadius: '8px',
+                        border: '1px solid #eee',
+                      }}
+                      formatter={(value, name) => [`${value}%`, name]}
+                    />
 
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
+                    <Legend
+                      verticalAlign="bottom"
+                      height={36}
+                      iconSize={8}
+                      iconType="circle"
+                      formatter={(value) => {
+                        const item = leadChart.find((d) => d.name === value)
+                        return (
+                          <span style={{ color: '#000', fontSize: '11px' }}>
+                            {value} {item?.value}%
+                          </span>
+                        )
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+
                 )}
                 
 
@@ -1114,7 +1136,7 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardHeader>
                 <CardTitle className='text-slate-500'>Recent Activity</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="max-h-[350px] overflow-y-auto" >
                 <RecentActivity />
               </CardContent>
             </Card>
@@ -1125,7 +1147,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
 
           <div className="grid gap-4 sm:grid-cols-12">
-            <Card className="shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
+            <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
               <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} setLeadData={setLeadData} />
             </Card>
           </div>

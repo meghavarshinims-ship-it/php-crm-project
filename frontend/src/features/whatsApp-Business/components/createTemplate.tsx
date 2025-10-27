@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+// import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -11,8 +11,10 @@ import { updateTemplateById, getAllWhatsappTemplatesPost, getEditTemplateById } 
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
+import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
 
 export default function CreateTemplate(type: any) {
+    const textRef = useRef<HTMLDivElement | null>(null)
     let params: any;
     let templateId: any;
     if (type?.type === "edit") {
@@ -21,6 +23,7 @@ export default function CreateTemplate(type: any) {
     }
     const [showHeader, setShowHeader] = useState(true)
     const [headerText, setHeaderText] = useState("")
+    const [titleText, setTitleText] = useState("")
     const [bodyText, setBodyText] = useState("")
     const [footerText, setFooterText] = useState("")
     const [files, setFiles] = useState<File[]>([])
@@ -171,7 +174,7 @@ export default function CreateTemplate(type: any) {
             const templateName =
                 activeTab === "location"
                     ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
-                    : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+                    : `${titleText.toLowerCase().replace(/\s+/g, "_")}`;
             let headerComponent: any = null;
             let bodyComponent: any = null;
             
@@ -328,6 +331,9 @@ export default function CreateTemplate(type: any) {
             setShowInputs(true)
             getEditTemplateById(templateId)
                 .then((emp) => {
+                    if(emp.name){
+                        setTitleText(emp.name)
+                    }
                     emp.components.map((component: any) => {
                         if (component.type === "HEADER") {
                             if (component.format === "LOCATION") {
@@ -375,6 +381,12 @@ export default function CreateTemplate(type: any) {
                 .catch(() => { })
         }
     }, [templateId])
+
+    useEffect(() => {
+        if (textRef.current && textRef.current.innerHTML !== bodyText) {
+        textRef.current.innerHTML = bodyText || "";
+        }
+    }, [bodyText]);
 
 
     return (
@@ -535,6 +547,19 @@ export default function CreateTemplate(type: any) {
                             )}
                         </Tabs>
                     </div>
+                    <div className="space-y-2">
+                        <Label>Title</Label>
+                        <Input
+                            placeholder="Enter the title"
+                            value={titleText}
+                            onChange={(e) => {
+                                setTitleText(e.target.value);
+                                if (errors.titleText && e.target.value.trim() !== "") {
+                                    setErrors((prev) => ({ ...prev, titleText: "" }));
+                                }
+                            }}
+                        />
+                    </div>
                     {showHeader && activeTab !== "location" && activeTab !== "document" && activeTab !== "image" && activeTab !== "video" &&
                         (
                             <div className="space-y-2">
@@ -557,7 +582,7 @@ export default function CreateTemplate(type: any) {
                         )}
                     <div className="space-y-2">
                         <Label>Body Text <span className="text-red-500">*</span></Label>
-                        <Textarea
+                        {/* <Textarea
                             placeholder="Enter the body text"
                             value={bodyText}
                             onChange={(e) => {
@@ -567,7 +592,34 @@ export default function CreateTemplate(type: any) {
                                 }
                             }}
                             className={`${errors.bodyText ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
-                        />
+                        /> */}
+
+                        <div className='mt-4 rounded-md border border-gray-300 p-2'>
+                                <div
+                                      ref={textRef}
+                                      contentEditable
+                                      onInput={(e) => {
+                                            const value = (e.target as HTMLDivElement).innerHTML;
+                                            setBodyText(value);
+                                            if (errors.bodyText && value.trim() !== "") {
+                                                setErrors((prev) => ({ ...prev, bodyText: "" }));
+                                            }
+                                      }}
+                                      className='empty:before:text-muted-foreground max-h-[300px] min-h-[100px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]'
+                                      suppressContentEditableWarning
+                                    //   aria-disabled={!isCalendarSelected}
+                                      data-placeholder='Body Text'
+                                      onPaste={(e) => {
+                                        e.preventDefault()
+                                        const text = e.clipboardData.getData('text/plain')
+                                        document.execCommand('insertText', false, text)
+                                      }}
+                                ></div>
+                                    <TextEditorToolbar targetRef={textRef} disabled={false}
+                                        // onContentChange={handleContentChange}
+                                        // setFile={setFile}
+                                        showAttachmentButton={false} />
+                        </div>
                         {errors.bodyText && <p className="text-red-500 text-sm">{errors.bodyText}</p>}
                     </div>
                     <div className="space-y-2">
@@ -644,8 +696,9 @@ export default function CreateTemplate(type: any) {
                     <div className="space-y-6">
                         {activeTab === "text" && (
                             <Card className="p-4">
-                                <h3 className="font-medium">{headerText}</h3>
-                                <p className="text-sm text-gray-600">{bodyText}</p>
+                                <h2 className="font-medium">{titleText}</h2>
+                                <p className="font-medium">{headerText}</p>
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">
@@ -806,9 +859,10 @@ export default function CreateTemplate(type: any) {
                                         </>
                                     )}
                                 </div>
-
-                                <h3 className="font-medium ps-2">{headerText}</h3>
-                                <p className="text-sm text-gray-600 ps-2">{bodyText}</p>
+                                <h2 className="font-medium ps-2">{titleText}</h2>
+                                <p className="font-medium ps-2">{headerText}</p>
+                                {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 ps-2">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">
@@ -834,9 +888,11 @@ export default function CreateTemplate(type: any) {
                                     src={`https://www.google.com/maps?q=${form.latitude},${form.longitude}&hl=es;z=14&output=embed`}
                                     allowFullScreen
                                 />
+                                <h2 className="font-medium">{titleText}</h2>
                                 <h3 className="font-medium">{form.name || "Location Name"}</h3>
                                 <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || "Location Address"}</p>
-                                <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p>
+                                {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">

@@ -1,5 +1,4 @@
 import { Loader2, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import useListFiles from '../hooks/useListFiles'
 import EditIcon from '@/assets/Employee/EditIcon.svg';
@@ -18,6 +17,8 @@ type CommunityListFilesProps = {
   onStatusChange?: (row: any, status: boolean) => void
   type: string
   formID: string
+  page:number
+  setPage: (p: number) => void
 }
 
 const permissionMap: Record<string, string> = {
@@ -27,8 +28,8 @@ const permissionMap: Record<string, string> = {
 
 
 export default function CommunityListFiles(props: CommunityListFilesProps) {
-const [page, setPage] = useState(1);
-const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,props?.type,props?.formID);
+
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID);
 
  const { user, company } = useAuth();
   const typePermission = permissionMap[props.type] ?? props.type;
@@ -160,10 +161,11 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
       </div>
        {filesResponse?.meta && filesResponse.files.length > 0 && (
                             <Pagination
-                        page={page}
+                        page={props.page}
                         total={filesResponse?.meta.total ?? 0}     
                         pageSize={filesResponse?.meta.per_page ?? 10} 
-                        onPageChange={setPage}
+                        lastSize={filesResponse?.meta.last_page ?? 1}
+                        onPageChange={props.setPage}
                       />
                     )}
 

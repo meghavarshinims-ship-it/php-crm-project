@@ -829,7 +829,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     let requiredFields = [
       'username',
       'password',
-      // "first_name",
+      "first_name",
       // "last_name",
       'work_email',
       // "personal_email",
@@ -1337,7 +1337,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const personalDetailsFields = [
     // Only include Employee ID field in add mode
     // ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
-    { label: 'First Name', field: 'first_name', required: false },
+    { label: 'First Name', field: 'first_name', required: true },
     { label: 'Last Name', field: 'last_name', required: false },
     { label: 'Primary Email', field: 'work_email', required: true },
     { label: 'Secondary Email', field: 'personal_email', required: false },

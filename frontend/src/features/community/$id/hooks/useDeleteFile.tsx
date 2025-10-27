@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { deleteFile } from '../../api/delete-file'
 
-export const useDeleteFile = (type:string) => {
+export const useDeleteFile = (type: string, setPage?: (p: number) => void) => {
+
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: ['delete-file'],
@@ -15,10 +16,11 @@ export const useDeleteFile = (type:string) => {
       const response = await deleteFile(type,community_id, file_id)
       return response
     },
-    onSuccess: (_data, variables) => {
-      const { community_id } = variables
-      // Invalidate and refetch the files list for this community
-      queryClient.invalidateQueries({ queryKey: ['list-community-files', type,community_id,1] })
+    onSuccess: () => {
+
+      if (setPage) setPage(1)
+
+      queryClient.invalidateQueries({ queryKey: ['list-community-files'] })
     },
   })
 }

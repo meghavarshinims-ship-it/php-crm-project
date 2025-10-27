@@ -901,7 +901,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select Country' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={countrySearch}
@@ -942,7 +942,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select State' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={stateSearch}
@@ -983,7 +983,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select City' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={citySearch}
