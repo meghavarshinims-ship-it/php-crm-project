@@ -16,6 +16,7 @@ import {
   Trash2,
   Videotape,
   X,
+  XCircle,
 } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
@@ -172,7 +173,7 @@ const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
   { value: 'tasks', label: 'Tasks' },
-  { value: 'notes', label: 'Notes' },
+  { value: 'notes', label: 'Note' },
   { value: 'calls', label: 'Calls' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
@@ -1117,7 +1118,7 @@ function ChatSection({
   contactData,
 }: ChatSectionProps) {
   const navigate = useNavigate()
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
   const [messages, setMessages] = useState<any[]>([])
   const [input, setInput] = useState('')
   const [fromPopOverOpen, setFromPopOverOpen] = useState(false)
@@ -2929,7 +2930,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
 
       const responseMessage =
         err.response?.data?.message ||
-        'Something went wrong while updating the opportunity.'
+        'Something went wrong while the opportunity.'
 
       const fieldErrors = err.response?.data?.errors
 
@@ -3352,7 +3353,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input className='translate-y-[-6.5px]' {...field} />
+                  <Input className='translate-y-[-6.5px]' {...field} placeholder='Enter Business ' />
                 </div>
               )}
             />
@@ -3709,7 +3710,7 @@ const EditOpportunities = ({ }) => {
   const [deleteCallLogId, setDeleteCallLogId] = useState<string | number>(0)
   const [openConfirmDelete, setOpenConfirmDelete] = useState(false)
   const [reloadFlag, setReloadFlag] = useState(0)
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
   const [contactDataById, setContactDataById] = useState<any>([])
   const [selectedCallingNumber, setSelectedCallingNumber] = useState('')
   const [openNumberListPopover, setOpenNumberListPopover] = useState(false)
@@ -3908,7 +3909,7 @@ const EditOpportunities = ({ }) => {
             <TabsTrigger
               key={value}
               value={value}
-              className='group col-span-4 flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-gray-600 transition-all data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
+              className='group col-span-4 flex flex-row items-center justify-center gap-2 rounded-md border-1 border-gray-300 bg-white p-2 text-sm text-[#64748B] transition-all data-[state=active]:col-span-4 data-[state=active]:border-2 data-[state=active]:border-[#D3D6FB] data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white'
               disabled={loading}
             >
               <span className='text-[10px]'>{label}</span>
@@ -3969,6 +3970,7 @@ const EditOpportunities = ({ }) => {
                   variant='outline'
                   onClick={() => setShowCreationModel(false)}
                 >
+                  <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}
@@ -4081,7 +4083,7 @@ const EditOpportunities = ({ }) => {
                     alt={'Add Notes'}
                     className='h-4 w-4 brightness-0 contrast-200 invert'
                   />
-                  Add Notes
+                  Add Note
                 </Button>
               ) : (
                 <Button
@@ -4089,6 +4091,7 @@ const EditOpportunities = ({ }) => {
                   variant='outline'
                   onClick={() => setShowCreationModel(false)}
                 >
+                  <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}
@@ -4456,6 +4459,7 @@ const EditOpportunities = ({ }) => {
                   variant='outline'
                   onClick={() => setShowCreationModel(false)}
                 >
+                  <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}

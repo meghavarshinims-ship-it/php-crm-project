@@ -17,6 +17,7 @@ export interface User {
   email: string
   role: any
   permissions: string[]
+  is_master_admin?: boolean
 }
 
 export interface Company {
