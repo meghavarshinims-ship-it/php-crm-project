@@ -38,6 +38,7 @@ public function list(Request $request): JsonResponse
                 'c.phone',
                 'c.reseller_id',
                 'c.package',
+                'c.status', // add status column
                 \DB::raw('COUNT(e.id) as employee_count')
             )
             ->when($request->get('search'), function ($q, $search) {
@@ -46,7 +47,7 @@ public function list(Request $request): JsonResponse
                   ->orWhere('c.contact_person', 'like', "%{$search}%")
                   ->orWhere('c.reseller_id', 'like', "%{$search}%");
             })
-            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package')
+            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package', 'c.status')
             ->orderBy('c.created_at', 'desc')
             ->paginate($request->get('per_page', 15));
 
@@ -58,7 +59,8 @@ public function list(Request $request): JsonResponse
                 'Mobile Number'  => $company->phone,
                 'Reseller Name'  => $company->reseller_id,
                 'Package'        => $company->package,
-                'User Count'     => $company->employee_count, // employee count from query
+                'User Count'     => $company->employee_count,
+                'Status'         => $company->status, // display status
             ];
         });
 
@@ -81,6 +83,7 @@ public function list(Request $request): JsonResponse
         ], 500);
     }
 }
+
 
 
 
