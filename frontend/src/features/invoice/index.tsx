@@ -1,0 +1,16 @@
+import { PageHeader } from '@/components/ui/page-header'
+import { Main } from '@/components/layout/main'
+import InvoiceListView from './InvoiceListView'
+
+export default function InvoiceList() {
+  return (
+    <>
+      <PageHeader>Invoice</PageHeader>
+      <Main>
+        <div className='flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12'>
+          <InvoiceListView />
+        </div>
+      </Main>
+    </>
+  )
+}
