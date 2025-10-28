@@ -90,6 +90,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
 use App\Http\Controllers\Api\EmailSequenceController;
+use App\Http\Controllers\Api\SmsLogController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -143,6 +144,13 @@ Route::prefix('v1')->group(function () {
         Route::get('read', [EmailLogController::class, 'read']);
         Route::get('unread', [EmailLogController::class, 'unread']);
         Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
+
+        // sms log routes
+        Route::get('sms/inbox', [SmsLogController::class, 'inbox']);
+        Route::get('sms/sent', [SmsLogController::class, 'sent']);
+        Route::get('sms/read', [SmsLogController::class, 'read']);
+        Route::get('sms/unread', [SmsLogController::class, 'unread']);
+        
 
         // Compose email via Gmail API
         // Route::post('compose', [EmailLogController::class, 'compose']);
