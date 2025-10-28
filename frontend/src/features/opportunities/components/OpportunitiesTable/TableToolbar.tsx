@@ -36,6 +36,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [openImportExport, setOpenImportExport] = useState(false)
+    const [mode, setMode] = useState('add')
     // const [searchOpportunities, setSearchOpportunities] = useState('')
     const [opportunities, setOpportunities] = useState<{ opportunity_name: string }[]>([]);
     const [filteredOpportunities, setFilteredOpportunities] = useState<{ opportunity_name: string }[]>([]);
@@ -105,9 +106,14 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
     }
 
     console.log(selectedRowsData)
-    // const handleImportExport = () => {
-    //     setOpenImportExport(!openImportExport)
-    // }
+    const handleImportExport = (mode: string) => {
+            if (mode === 'export') {
+               
+            } else {
+                setOpenImportExport(true)
+                setMode(mode)
+            }
+        }
     const handleDirectExport = async () => {
   try {
     const data = opportunitiesData // this has your filtered results
@@ -334,6 +340,22 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         >
                             <CirclePlus className="h-4 w-4" />
                         </Button>
+                        <Button  variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border-1 bg-white"
+                           onClick={() => handleImportExport("import")}
+
+                            >
+                            <svg width="10" height="18" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            className=""
+                            >
+                                <path
+                                    d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949"
+                                    stroke="#111322"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border-1' onClick={() => { handleDirectExport() }}>
                             <Upload className="w-[24px] h-[24px] text-black" />
                         </Button>
@@ -344,7 +366,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         />
                     </div>
                 </div>
-                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
+                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
 
             </div>
         )
@@ -411,6 +433,23 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                             open={isAddDialogOpen}
                             onOpenChange={setIsAddDialogOpen}
                         />
+                        <Button  variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1 bg-white"
+                           onClick={() => handleImportExport("import")}
+
+                            >
+                            <svg width="18" height="18" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            className="mr-2"
+                            >
+                                <path
+                                    d="M1 9.81428L1 12.4779C1 12.8816 1.15804 13.2687 1.43934 13.5542C1.72064 13.8396 2.10218 14 2.5 14H11.5C11.8978 14 12.2794 13.8396 12.5607 13.5542C12.842 13.2687 13 12.8816 13 12.4779V9.81428M7.00084 1V9.62511M7.00084 9.62511L10.4294 6.32949M7.00084 9.62511L3.57227 6.32949"
+                                    stroke="#111322"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                            <span>Import</span>
+                        </Button>
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border-1'
                             onClick={handleDirectExport}
                         >
@@ -421,7 +460,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, }: TableToolbarP
                         <FiltersPanel type={type} data={opportunitiesData} />
                     </div>
                 </div>
-                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"export"} />
+                <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
             </div>
         )
     }

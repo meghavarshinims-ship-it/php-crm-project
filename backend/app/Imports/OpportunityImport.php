@@ -29,6 +29,7 @@ use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\Importable;
+use Illuminate\Support\Facades\Log;
 
 class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
@@ -37,7 +38,6 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
     protected $job;
     protected $company;
 
-    /** ✅ FIXED — only one constructor */
     public function __construct($job, $company)
     {
         $this->job = $job;
@@ -56,8 +56,8 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
             $contact = Contact::on('tenant')->where('email', $row['contact_email'])->first();
             if (!$contact) {
                 $contact = Contact::on('tenant')->create([
-                    'first_name'     => $row['contact_first_name'],
-                    'email'          => $row['contact_email'],
+                    'first_name'     => $row['contact_first_name'] ?? null,
+                    'email'          => $row['contact_email'] ?? null,
                     'phone_no'       => $row['contact_phone'] !== '-' ? $this->formatPhone($row['contact_phone']) : null,
                     'last_name'      => $row['contact_last_name'] !== '-' ? $row['contact_last_name'] : null,
                     'business_name'  => $row['contact_business_name'] !== '-' ? $row['contact_business_name'] : null,
@@ -66,7 +66,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                     'home_budget'    => $row['contact_project_budget'] !== '' ? $row['contact_project_budget'] : null,
                     'job_title'      => $row['contact_job_title'] !== '' ? $row['contact_job_title'] : null,
                     'gender'         => $row['contact_gender'] !== '' ? $row['contact_gender'] : null,
-                    'agent_id'       => $agent->id,
+                    'agent_id'       => $agent->id ?? null,
                 ]);
 
                 // Attach contact tags
@@ -94,12 +94,13 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                 $emails = array_map('trim', explode(',', $row['follower_email']));
                 foreach ($emails as $email) {
                     $follower = Employee::on('tenant')->where('work_email', $email)->first();
-                    if ($follower) {
+                    if (!$follower) {
                         $role = Role::on('tenant')->where('slug', 'general_user')->first();
                         if (!$role) {
                             $role = DB::connection('tenant')->table('roles')->where('name', 'General User')->first();
                         }
 
+                        $tempPassword = Str::random(12);
 
                         $token = Str::random(64);
                         $hashedToken = Hash::make($token);
@@ -113,6 +114,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                             'work_email'  => $email,
                             'mobile_no'   => $row['follower_mobile_no'] ?? null,
                             'role_id'     => $role->id ?? null,
+                            'password'    => Hash::make($tempPassword),
                             'password_setup_token' => $token,
                             'job_title'   => $row['follower_job_title'] ?? null,
                         ]);

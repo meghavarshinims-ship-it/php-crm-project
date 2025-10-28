@@ -393,29 +393,63 @@ class GoogleDriveController extends Controller
     public function viewFile($id)
     {
         $status = $this->resolver->status();
-
+    
         if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
             [$client, $drive] = $this->googleClientFromTenant();
-
-            // Get file metadata
-            $file = $drive->files->get($id, ['fields' => 'name, mimeType, webContentLink']);
-
-            // For Google Drive, redirect to the webContentLink
-            if ($file->getWebContentLink()) {
-                return $file->getWebContentLink();
+    
+            try {
+                // 1️⃣ Fetch file info
+                $file = $drive->files->get($id, [
+                    'fields' => 'id, name, mimeType, webViewLink, webContentLink'
+                ]);
+    
+                // 2️⃣ Make file public so it works in other browsers too
+                $permission = new \Google\Service\Drive\Permission([
+                    'type' => 'anyone',
+                    'role' => 'reader',
+                ]);
+                $drive->permissions->create($id, $permission);
+    
+                // 3️⃣ Re-fetch updated info (to get working links)
+                $file = $drive->files->get($id, [
+                    'fields' => 'id, name, mimeType, webViewLink, webContentLink, thumbnailLink'
+                ]);
+    
+                // 4️⃣ Prepare both view and download links
+                $viewLink = $file->getWebViewLink(); // opens in Google Drive preview
+                $downloadLink = $file->getWebContentLink(); // direct download
+    
+                // Some file types (like Google Docs) don't have webContentLink
+                if (!$downloadLink) {
+                    $downloadLink = "https://drive.google.com/uc?id={$file->getId()}&export=download";
+                }
+    
+                return response()->json([
+                    'id' => $file->getId(),
+                    'name' => $file->getName(),
+                    'mime_type' => $file->getMimeType(),
+                    'thumbnail' => $file->getThumbnailLink(),
+                    'view_url' => $viewLink,
+                    'download_url' => $downloadLink,
+                    'message' => 'Public links generated successfully'
+                ]);
+    
+            } catch (\Exception $e) {
+                return response()->json([
+                    'error' => 'google_token_invalid',
+                    'message' => $e->getMessage(),
+                    'action' => 'Please reconnect your Google Drive account.'
+                ], 403);
             }
-
-            // Fallback: download the file content
-            $response = $drive->files->get($id, ['alt' => 'media']);
-            return response($response->getBody()->getContents(), 200)
-                ->header('Content-Type', $file->getMimeType());
         }
-
-        // Default implementation for other providers
+    
+        // Fallback for FileSentry/local storage
         $disk = $this->resolver->disk();
-        $mime = method_exists($disk, 'mimeType') ? $disk->mimeType($id) : 'application/octet-stream';
-        $contents = $disk->read($id);
-        return response($contents, 200)->header('Content-Type', $mime);
+        $url = $disk->url($id);
+        return response()->json([
+            'view_url' => $url,
+            'download_url' => $url
+        ]);
     }
 
     public function downloadFile($id)
