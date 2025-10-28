@@ -55,7 +55,7 @@ use App\Http\Controllers\Api\TasksController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
-use App\Http\Controllers\Api\EmailTemplateController;
+// use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
@@ -89,6 +89,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
+use App\Http\Controllers\EmailTemplatesController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -662,12 +663,20 @@ Route::prefix('v1')->group(function () {
 
         Route::apiResource('email-template-parts', EmailTemplatePartController::class);
         Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
-        Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
+        // Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
 
         // Email Templates
-        Route::apiResource('email-templates', EmailTemplateController::class);
-        Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
-        Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+        Route::apiResource('email-templates', EmailTemplatesController::class);
+        // Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
+        // Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+
+        // Add Email Template Attachments
+        //----------------------------------
+        Route::post("email-template-attachments/{email_template}", [EmailTemplatesController::class, "addAttachments"]);
+
+        // Delete Email Template Attachments
+        //----------------------------------
+        Route::delete("email-template-attachments/{email_template}", [EmailTemplatesController::class, "removeAttachments"]);
 
 
         Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);
