@@ -74,7 +74,9 @@ export function AddSourceDialog({ setLeadData }: any) {
                         setNewSource(""); // clear the input when dialog closes
                     }
                     }}>
-                <DialogContent className="sm:max-w-[425px]">
+               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto">
+
+
                     <DialogHeader>
                         <DialogTitle>Add New Source</DialogTitle>
                         {/*<DialogDescription>Search or create a new source</DialogDescription>*/}

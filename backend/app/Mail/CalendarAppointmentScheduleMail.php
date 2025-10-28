@@ -36,12 +36,13 @@ class CalendarAppointmentScheduleMail extends Mailable
         $endTime = $this->appointment->end_time->copy()->setTimezone($timezone);
         // Generate ICS content dynamically
         $this->icsContent = generateICS([
-            'title' => 'Appointment with ' . $this->company['name'],
-            'description' => 'Appointment with ' . $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
-            'location' => $this->appointment->location ?? 'Online',
+            'title' => $this->appointment->appointment_title ?? 'Appointment with ' . $this->company['name'],
+            'description' => $this->appointment->additional_info ?? 'Appointment with ' . $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
+            'location' => $this->appointment->person_address ?? 'Online',
             'start_time'  => $startTime,
             'end_time'    => $endTime,
             'timezone' => $timezone,
+            'reminder_minutes' => $this->appointment->reminder_before_minutes,
         ]);
     }
 

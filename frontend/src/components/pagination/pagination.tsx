@@ -1,9 +1,11 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 type PaginationProps = {
   page: number;
   total: number;
   pageSize: number;
+  lastSize:number;
   onPageChange: (page: number) => void;
 };
 
@@ -11,96 +13,119 @@ export default function Pagination({
   page,
   total,
   pageSize,
+  lastSize,
   onPageChange,
 }: PaginationProps) {
-  const numPages = Math.ceil(total / pageSize);
-  //if (numPages <= 1) return null;
 
-  const getPageNumbers = () => {
-    const maxVisible = 5; // ✅ show max 5 pages at a time
-    const range: (number | string)[] = [];
 
-    let start = Math.max(1, page - Math.floor(maxVisible / 2));
-    let end = start + maxVisible - 1;
+   const totalResults = total;
+    const lastPage =lastSize;
+    const perPage = pageSize;
 
-    if (end > numPages) {
-      end = numPages;
-      start = Math.max(1, end - maxVisible + 1);
-    }
 
-    // Always show first page
-    if (start > 1) {
-      range.push(1);
-      if (start > 2) range.push("..."); // show ellipsis only if gap > 1
-    }
+ const generatePages = (): Array<number | string> => {
+        const pages: (number | string)[] = [];
+        if (!lastPage || lastPage <= 7) {
+            for (let i = 1; i <= (lastPage || 1); i++) pages.push(i);
+        } else {
+            if (page <= 4) {
+                pages.push(1, 2, 3, 4, 5, "...", lastPage);
+            } else if (page >= lastPage - 3) {
+                pages.push(
+                    1,
+                    "...",
+                    lastPage - 4,
+                    lastPage - 3,
+                    lastPage - 2,
+                    lastPage - 1,
+                    lastPage
+                );
+            } else {
+                pages.push(1, "...", page - 1, page, page + 1, "...", lastPage);
+            }
+        }
+        return pages;
+    };
 
-    for (let i = start; i <= end; i++) {
-      range.push(i);
-    }
 
-    // Always show last page
-    if (end < numPages) {
-      if (end < numPages - 1) range.push("...");
-      range.push(numPages);
-    }
+  const canPrev = page > 1;
+    const canNext = page < lastPage;
 
-    return range;
-  };
 
   return (
-    <div className="mt-3 flex items-center  justify-center sm:justify-between flex-wrap gap-4">
-      <div className="flex items-center gap-2">
-        {/* Previous Button */}
-        <button
-          className={`flex items-center gap-1 rounded px-3 py-2 text-gray-400 ${
-            page === 1 ? "" : "hover:text-[#5f3cff]"
-          }`}
-          disabled={page === 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          <ChevronLeft size={16} /> Previous
-        </button>
+     <div className="flex items-center justify-between px-4 py-3 text-sm">
+            <div className="flex items-center space-x-2">
+                {/* Previous */}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canPrev}
+                    onClick={() => {
+                        if (canPrev) onPageChange(page - 1);
+                    }}
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
+                >
+                    <ChevronLeft className="text-[var(--crm-btn-color)]" /> Go Back
+                </Button>
 
-        {/* Page Numbers */}
-        {getPageNumbers().map((p, idx) =>
-          p === "..." ? (
-            <span key={`ellipsis-${idx}`} className="px-2">
-              ...
-            </span>
-          ) : (
-            <button
-              key={p}
-              onClick={() => onPageChange(p as number)}
-              className={`rounded px-3 py-2 font-semibold ${
-                page === p
-                  ? "bg-[#5f3cff] text-white"
-                  : "bg-gray-100 hover:bg-gray-200"
-              }`}
-            >
-              {p}
-            </button>
-          )
-        )}
+                {/* Page numbers */}
+                <div className="flex items-center gap-2">
+                    {generatePages().map((p: any, idx) =>
+                        p === "..." ? (
+                            <span
+                                key={`ellipsis-${idx}`}
+                                className="px-3 text-gray-500 select-none"
+                            >
+                                ...
+                            </span>
+                        ) : (
+                            <Button
+                                key={`page-${p}`}
+                                variant={p === page ? "default" : "ghost"}
+                                size="sm"
+                                className={cn(
+                                    "w-[40px] h-[36px] rounded transition-all duration-200",
+                                    p === page
+                                        ? "bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]"
+                                        : "text-gray-700 hover:text-[var(--crm-btn-color)]"
+                                )}
+                                onClick={() => {
+                                    if (p !== page) onPageChange(p);
+                                }}
+                            >
+                                {p}
+                            </Button>
+                        )
+                    )}
+                </div>
 
-        {/* Next Button */}
-        <button
-          className={`flex items-center gap-1 rounded px-3 py-2 text-gray-400 ${
-            page === numPages ? "" : "hover:text-[#5f3cff]"
-          }`}
-          disabled={page === numPages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          Next <ChevronRight size={16} />
-        </button>
-      </div>
+                {/* Next */}
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={!canNext}
+                    onClick={() => {
+                        if (canNext) onPageChange(page + 1);
+                    }}
+                    className="hover:text-[var(--crm-btn-color)]/70 disabled:text-gray-500 h-[40px]"
+                >
+                    Next <ChevronRight className="text-[var(--crm-btn-color)]" />
+                </Button>
 
-      {/* Result Info */}
-      <div className="text-sm font-medium text-gray-500">
-        {`Showing ${(page - 1) * pageSize + 1} - ${Math.min(
-          page * pageSize,
-          total
-        )} of ${total} results`}
-      </div>
-    </div>
+              
+            </div>
+
+            {/* Right: showing count or loading */}
+            <div className="text-[#64748B] font-semibold">
+                { totalResults > 0 ? (
+                    <>
+                        Showing {(page - 1) * perPage + 1} -{" "}
+                        {Math.min(page * perPage, totalResults)} of {totalResults} results
+                    </>
+                ) : (
+                    "No results"
+                )}
+            </div>
+        </div>
   );
 }

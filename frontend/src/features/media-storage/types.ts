@@ -15,6 +15,8 @@ export interface FileItem {
   updatedOn?: string
   url?: string
   mimetype?: string
+  date_formatted?: string
+  timestamp?: string
 }
 
 export interface FileManagerProps {

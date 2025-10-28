@@ -11,7 +11,9 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
+import { getUserLocation } from '@/api/Employee';
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -22,7 +24,7 @@ const MyProfile = () => {
     const [emailError, setEmailError] = useState("");
 
     const [phoneError, setPhoneError] = useState(false);
-    const [telephoneError, setTelePhoneError] = useState(false);
+    // const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
     const [toggleIncludeSignatureEnabled, setToggleIncludeSignatureEnabled] = useState<boolean>(false);
     const [languages, setLanguages] = useState<language[]>([]);
@@ -33,6 +35,8 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
+    const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    console.log(attachements);
     const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user } = useAuth()
     const [loading, setLoading] = useState(false)
@@ -48,6 +52,7 @@ const MyProfile = () => {
     // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
     // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
+    const [time,setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -205,6 +210,7 @@ const MyProfile = () => {
         setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
+        setAttachements(user_details?.signature || "")
         setSelectedCalendar({
             id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
             name: user_details?.preferred_calendar || "Default Calendar",
@@ -221,6 +227,13 @@ const MyProfile = () => {
             getLoginEmployee().then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
+
+                    if (res.profile_picture) {
+                        localStorage.setItem("profile_picture", res.profile_picture);
+
+                        // (Optional) also notify other components:
+                        window.dispatchEvent(new Event("profile-updated"));
+                    }
                     if (selectedImage?.preview) {
                         setShowFallback(false);
                     }
@@ -353,13 +366,13 @@ const MyProfile = () => {
         } else {
             setPhoneError(false)
         }
-        if (telephone?.trim()) {
-            setTelePhoneError(false)
-        } else if (!phoneRegex.test(telephone)) {
-            setTelePhoneError(true)
-        } else {
-            setTelePhoneError(false)
-        }
+        // if (telephone?.trim()) {
+        //     setTelePhoneError(false)
+        // } else if (!phoneRegex.test(telephone)) {
+        //     setTelePhoneError(true)
+        // } else {
+        //     setTelePhoneError(false)
+        // }
 
         const formData = new FormData();
 
@@ -412,6 +425,15 @@ const MyProfile = () => {
         formData.append("include_signature_in_replies", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
+        // formData.append("signature", signature);
+        // if (attachements?.file) {
+        //     formData.append("signature", attachements.file);
+        //     formData.append("remove_signature", "0");
+        // } else if (!selectedImage) {
+        //     formData.append("remove_signature", "1");
+        // } else {
+        //     formData.append("remove_signature", "0");
+        // }
 
 
         try {
@@ -471,7 +493,7 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNGfiles are allowed.", { duration: 3000 });
+            toast.error("Only JPG or PNG files are allowed.", { duration: 3000 });
             event.target.value = ""; // reset the input
             return;
         }
@@ -592,6 +614,18 @@ const MyProfile = () => {
         setErrors(newErrors);
     };
 
+    useEffect(()=>{
+        getUserLocation().then ((res)=>{
+            setTime(res.timezone.name)
+        })
+    })
+
+    useEffect(() => {
+        if (textRef.current && textRef.current.innerHTML !== signature) {
+            textRef.current.innerHTML = signature || "";
+        }
+    }, [signature]);
+
     return (
         <>
             <div className="p-4 sm:p-6">
@@ -628,9 +662,13 @@ const MyProfile = () => {
                                 Upload <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                            <Button onClick={handleRemove} className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
-                                Remove <Trash2 className="h-4 w-4" />
-                            </Button>
+                    <Button onClick={handleRemove}
+                        disabled={
+                            (!selectedImage?.preview && !profileData?.company?.logo)
+                        }
+                        className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
+                            Remove <Trash2 className="h-4 w-4" />
+                        </Button>
                         </div>
                         <p className="text-xs text-[#64748B] font-funnel">We support PNGs and JPEGs under 2MB</p>
                     </div>
@@ -811,9 +849,9 @@ const MyProfile = () => {
                             }}
                             enableSearch
                         />
-                        {telephoneError && (
+                        {/* {telephoneError && (
                             <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
-                        )}
+                        )} */}
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
@@ -950,14 +988,15 @@ const MyProfile = () => {
 
                         <div className="relative">
                             <Input
-                                placeholder="Search or select Time Zone"
+                                placeholder={time ? time : 'Search or select Time Zone'}
                                 value={selectedTimeZoneName}
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
                                 autoComplete="off"
-                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className={`w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                                             focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs 
+                                            ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                             />
 
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">

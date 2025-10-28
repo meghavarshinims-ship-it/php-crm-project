@@ -38,12 +38,15 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { getUserLocation } from '@/api/Employee'
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
+  console.log("business==========>",business);
+  
   const [loading, setLoading] = useState(false)
 
   // dropdown data
@@ -155,12 +158,24 @@ export const BusinessProfile = () => {
     }
   }, [selectedCountry, countries])
 
-  const handleStateSearch = (value: string) => {
-    setSelectedStateName(value)
-    setFilteredStates(
-      states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
-    )
-  }
+  // const handleStateSearch = (value: string) => {
+  //   setSelectedStateName(value)
+  //   setFilteredStates(
+  //     states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
+  //   )
+  // }
+  const handleStateSearch = (query: string) => {
+  setSelectedStateName(query);
+
+  if (query.trim() === '') {
+      setFilteredStates(states);
+    } else {
+      const filtered = states.filter((s) =>
+        s.name.toLowerCase().includes(query.toLowerCase())
+      );
+      setFilteredStates(filtered);
+    }
+  };
 
   const handleSelectState = (s: any) => {
     setSelectedState(s.id.toString())
@@ -266,7 +281,7 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, or GIF files are allowed.')
+      toast.error('Only JPG, PNG, and GIF files are allowed.')
       event.target.value = ''
       return
     }
@@ -285,6 +300,7 @@ export const BusinessProfile = () => {
       setCropDialogOpen(true)
     }
     reader.readAsDataURL(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const getCroppedImg = (
@@ -456,7 +472,6 @@ export const BusinessProfile = () => {
 
     // ---- Company phone ----
     const phone =selectedPhone.replace(/\s+/g, '')
-    console.log('Validating phone:', phone)
     if (!phone.trim()) {
       setPhoneError('Phone is required')
       if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
@@ -526,6 +541,7 @@ export const BusinessProfile = () => {
       appendIfExists('state_id', selectedState)
       appendIfExists('country_id', selectedCountry)
       appendIfExists('city_id', selectedCity)
+      appendIfExists('zip_code',business.company.zip_code)
       appendIfExists('timezone_id', selectedTimeZone)
       appendIfExists('first_name', selectedFirstName)
       appendIfExists('last_name', selectedLastName)
@@ -553,13 +569,17 @@ export const BusinessProfile = () => {
       } else {
         logoFormData.append('remove_logo', '0')
       }
-      await updateBusinessLogo(logoFormData)
+      let logoResponse = await updateBusinessLogo(logoFormData)
+        localStorage.removeItem('companyLogo')
+      if(logoResponse){
+        const newLogo = logoResponse?.logo;
+        localStorage.setItem('companyLogo', newLogo);
+      }
 
       queryClient.invalidateQueries({
         queryKey: ['businessLogo'],
       })
 
-      localStorage.removeItem('businessLogo')
       setIsFetching(true)
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
@@ -649,6 +669,30 @@ export const BusinessProfile = () => {
   const hasAccess =
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
+
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+  console.log("selectedCountryId======<<<",selectedCountryId);
+  
+  const [userCountry, setUserCountry] = useState('');
+  console.log("userCountry=======>>>",userCountry);
+  
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("userTimezone=======>><<<",userTimezone);
+  
+  
+    useEffect(() => {
+      getUserLocation().then((res) => {
+        setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+        setUserCountry(res?.country?.name);
+        setUserTimezone(res?.timezone?.name);
+
+        if (res?.state) {
+          setSelectedState(String(res?.state?.id));
+          setSelectedStateName(res?.state?.name);
+        }
+      });
+    }, []);
+
 
   return (
     <>
@@ -929,7 +973,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2 lg:block xl:translate-y-[-60px]'>
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
-                placeholder='Enter Company Website'
+                placeholder='https://www.example.com'
                 className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
@@ -1025,14 +1069,17 @@ export const BusinessProfile = () => {
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select Country'
+                  placeholder={userCountry ? userCountry : 'Search or select Country'}
                   value={selectedCountryName}
                   onChange={(e) => handleCountrySearch(e.target.value)}
                   onFocus={handleCountryFocus}
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  className={`!placeholder:text-sm w-full rounded-lg border border-gray-300 py-4.5 pr-20 
+                              !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
+                              focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
+                              ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>

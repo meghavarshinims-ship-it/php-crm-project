@@ -216,8 +216,6 @@ export const ListView = ({ tabsValue }: any) => {
                         {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
                         {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                     </Card>
-                    // Use the same filters as pipeline
-
                     <DataTableNewPagination
                         table={oppTable}
                         page={page}

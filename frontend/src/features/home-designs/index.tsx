@@ -8,7 +8,7 @@ import { HomeDesignsTable } from './components/HomeDesignsTable'
 
 export default function HomeDesigns() {
 
-    const [deleteRefresh, setDeleteRefresh] = useState(0)
+  const [deleteRefresh, setDeleteRefresh] = useState(0)
 
   const handleDeleteSuccess = (id: number) => {
     setDeleteRefresh(id)

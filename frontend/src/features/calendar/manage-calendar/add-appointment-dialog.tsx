@@ -539,7 +539,9 @@ export function BookAppointmentDialog({
           <div className='mt-3 grid grid-cols-1 gap-4 md:grid-cols-2'>
             {/* Calendar */}
             <div>
-              <Label>Calendar</Label>
+              <Label>
+                Calendar <span className='text-destructive'>*</span>
+              </Label>
               <Select
                 value={formData.calendarId}
                 onValueChange={(v) =>
@@ -564,7 +566,9 @@ export function BookAppointmentDialog({
 
             {/* Appointment Title */}
             <div>
-              <Label>Appointment Title</Label>
+              <Label>
+                Appointment Title <span className='text-destructive'>*</span>
+              </Label>
               <Input
                 disabled={!isCalendarSelected}
                 placeholder='Enter Appointment Title'
@@ -594,7 +598,7 @@ export function BookAppointmentDialog({
               className='empty:before:text-muted-foreground max-h-[300px] min-h-[100px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]'
               suppressContentEditableWarning
               aria-disabled={!isCalendarSelected}
-              data-placeholder='Body Text'
+              data-placeholder='Enter Description'
               onPaste={(e) => {
                 e.preventDefault()
                 const text = e.clipboardData.getData('text/plain')
@@ -617,45 +621,20 @@ export function BookAppointmentDialog({
                   setFormData((prev) => ({ ...prev, teamMember: value }))
                 }
                 errorMessage={errors.teamMember}
+                required
               />
             </div>
 
             {/* Contact */}
             {!contactId ? (
               <div>
-                {/* <Label>Select Contact</Label> */}
-
-                {/* <CustomSearchableSelect
-                value={formData.contact}
-                onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, contact: value }))
-                }
-                placeholder='Select Contact'
-                searchPlaceholder='Search contacts...'
-                emptyMessage='No contacts found.'
-                className={cn('w-full', errors.contact && 'border-destructive')}
-                onSearch={async (value) => {
-                  setContactSearch(value)
-                  return []
-                }}
-                searchResults={
-                  contactsResponse?.map((el) => ({
-                    label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
-                    value: el.id?.toString(),
-                  })) ?? []
-                }
-                isLoading={contactsLoading}
-                debounceMs={300}
-              /> */}
-                {/* {errors.contact && (
-                <p className='mt-1 text-sm text-red-500'>{errors.contact}</p>
-              )} */}
                 <ContactSearch
                   value={formData.contact}
                   onValueChange={(value) =>
                     setFormData((prev) => ({ ...prev, contact: value }))
                   }
                   errorMessage={errors.contact}
+                  required
                 />
               </div>
             ) : (
@@ -684,12 +663,15 @@ export function BookAppointmentDialog({
                     }))
                   }
                   errorMessage={errors.timezone}
+                  required
                 />
               </div>
 
               {/* Date */}
               <div>
-                <Label>Date</Label>
+                <Label>
+                  Date <span className='text-destructive'>*</span>
+                </Label>
                 <DatePicker
                   isCalendarSelected={isCalendarSelected}
                   // @ts-ignore
@@ -713,7 +695,9 @@ export function BookAppointmentDialog({
 
               {/* Slot */}
               <div>
-                <Label>Slot</Label>
+                <Label>
+                  Slot <span className='text-destructive'>*</span>
+                </Label>
                 <Select
                   disabled={!isCalendarSelected}
                   value={
@@ -764,7 +748,9 @@ export function BookAppointmentDialog({
 
               {/* Location */}
               <div className='col-span-full sm:col-span-1 lg:col-span-1'>
-                <Label>Location</Label>
+                <Label>
+                  Location <span className='text-destructive'>*</span>
+                </Label>
                 <Select
                   value={formData.location}
                   onValueChange={(v) => {
@@ -795,7 +781,9 @@ export function BookAppointmentDialog({
               {/* Address or Meeting Link */}
               {formData.location === 'In Person' && (
                 <div className='col-span-full'>
-                  <Label>Address</Label>
+                  <Label>
+                    Address <span className='text-destructive'>*</span>
+                  </Label>
                   <Input
                     placeholder='Enter Address'
                     value={formData.person_address}
@@ -813,7 +801,9 @@ export function BookAppointmentDialog({
 
               {formData.location === 'Online' && (
                 <div className='col-span-full'>
-                  <Label>Meeting Link</Label>
+                  <Label>
+                    Meeting Link <span className='text-destructive'>*</span>
+                  </Label>
                   <Input
                     placeholder='Enter Meeting Link'
                     value={formData.meetingUrl}
@@ -828,7 +818,9 @@ export function BookAppointmentDialog({
 
               {/* Reminder */}
               <div className='col-span-full sm:col-span-1 lg:col-span-1'>
-                <Label>Reminder (Before)</Label>
+                <Label>
+                  Reminder (Before) <span className='text-destructive'>*</span>
+                </Label>
                 <Select
                   value={formData.reminderTime?.toString()}
                   onValueChange={(v) =>

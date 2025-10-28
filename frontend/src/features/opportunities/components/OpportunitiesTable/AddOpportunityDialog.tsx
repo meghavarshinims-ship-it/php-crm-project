@@ -484,7 +484,7 @@ export function AddOpportunityDialog({
             <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
               <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
               <p className='mt-2 text-sm text-gray-600'>
-                Submitting contact data...
+                Submitting Opportunity data...
               </p>
             </div>
           )}
@@ -674,7 +674,7 @@ export function AddOpportunityDialog({
                   )}
                 </div>
 
-                <div className='space-y-2'>
+                <div className='space-y-2 text-wrap'>
                   <Label>
                     Pipeline<span className='text-red-500'>*</span>
                   </Label>
@@ -693,13 +693,14 @@ export function AddOpportunityDialog({
                     <SelectTrigger className='w-full'>
                       <SelectValue placeholder='Select Pipeline' />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent >
                       <SelectGroup>
                         {pipelines.length > 0 ? (
                           pipelines.map((pipeline) => (
                             <SelectItem
                               key={pipeline.id}
                               value={pipeline.id.toString()}
+                              className="truncate max-w-[200px]"
                             >
                               {pipeline.name}
                             </SelectItem>

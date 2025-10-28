@@ -26,7 +26,7 @@ import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import { cn } from "@/lib/utils";
 import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
-import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
+// import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
 import { getEmployeesDefaultCalendar, getUserLocation } from "@/api/Employee";
 import { format } from 'date-fns'
 // import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -419,64 +419,31 @@ type TaskModelProps = {
     profileData?: any;
 };
 
-const fetchDefaultCalendar = async (taskReq: any) => {
+export const fetchDefaultCalendar = async (assignedTo: string) => {
     try {
-        return await getEmployeesDefaultCalendar(taskReq.assigned_to)
+        return await getEmployeesDefaultCalendar(assignedTo)
     }
-    catch (error) {
-        console.log(error)
+    catch (error: any) {
+        toast.error(error.response?.data?.message, { duration: 3000 })
+        return null
     }
 }
 
-function TaskDatePicker({ taskReq, setTaskReq }: any) {
+export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
-    // const [startOpen, setStartOpen] = useState(false)
     const [dueOpen, setDueOpen] = useState(false)
+    const [rawDate, setRawDate] = useState(today)
 
     const handleDateSelect = (type: any, date: any) => {
         if (!date) return
-        const formatted = format(date, "MM-dd-yyyy")
-        setTaskReq({ ...taskReq, [type]: formatted })
+        const formatted = format(date, "MM/dd/yyyy")
+        setTaskReq((prev: any) => ({ ...prev, [type]: formatted }))
     }
 
     return (
         <div className="flex items-center gap-4 w-1/2">
-            {/* Start Date */}
-            {/* <div className="w-1/2">
-                <p className="font-semibold text-sm rounded-lg">Start Date <span className="text-red-500">*</span></p>
-                <Popover open={startOpen} onOpenChange={setStartOpen}>
-                    <PopoverTrigger asChild>
-                        <Button
-                            variant="outline"
-                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
-                        >
-                            <div className="flex items-center gap-2">
-                                <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                {taskReq.start_date ? taskReq.start_date : "Start With"}
-                            </div>
-                            <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                            mode="single"
-                            captionLayout="label"
-                            selected={
-                                taskReq.start_date ? new Date(taskReq.start_date + "T00:00") : undefined
-                            }
-                            onSelect={(date) => {
-                                setStartOpen(false)
-                                handleDateSelect("start_date", date)
-                            }}
-                            disabled={(date) => date < today}
-                        />
-                    </PopoverContent>
-                </Popover>
-            </div> */}
-
-            {/* Due Date */}
             <div className="w-full">
-                <p className="font-semibold text-sm rounded-lg">Date <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg">Due Date <span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
@@ -484,7 +451,6 @@ function TaskDatePicker({ taskReq, setTaskReq }: any) {
                             className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
                         >
                             <div className="flex items-center gap-2">
-
                                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                                 {taskReq.due_date ? taskReq.due_date : "Due Date"}
                             </div>
@@ -495,11 +461,10 @@ function TaskDatePicker({ taskReq, setTaskReq }: any) {
                         <Calendar
                             mode="single"
                             captionLayout="label"
-                            selected={
-                                taskReq.due_date ? new Date(taskReq.due_date + "T00:00") : undefined
-                            }
+                            selected={rawDate}
                             onSelect={(date) => {
                                 setDueOpen(false)
+                                setRawDate(date as Date)
                                 handleDateSelect("due_date", date)
                             }}
                             disabled={(date) => date < today}
@@ -511,91 +476,261 @@ function TaskDatePicker({ taskReq, setTaskReq }: any) {
     )
 }
 
-function TimePicker({
+// type Slot = {
+//     start_time: string
+//     end_time: string
+// }
+
+// type TimePickerProps = {
+//     label?: string
+//     value?: Slot
+//     onChange?: (slot: Slot) => void
+//     slots: Slot[]
+//     loading?: boolean
+// }
+
+// export function TimePicker({
+//     label = "Time",
+//     value,
+//     onChange,
+//     slots,
+//     loading = false
+// }: TimePickerProps) {
+//     const [open, setOpen] = useState(false)
+
+//     return (
+//         <div className="w-1/2">
+//             <p className="font-semibold text-sm rounded-lg">
+//                 {label} <span className="text-red-500">*</span>
+//             </p>
+
+//             <Popover open={open} onOpenChange={setOpen}>
+//                 <PopoverTrigger asChild>
+//                     <Button
+//                         variant="outline"
+//                         className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
+//                     >
+//                         <div className="flex items-center gap-2">
+//                             <Clock className="h-4 w-4 text-muted-foreground" />
+//                             {value?.start_time ? value.start_time : "Select Time"}
+//                         </div>
+//                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+//                     </Button>
+//                 </PopoverTrigger>
+
+//                 <PopoverContent
+//                     className="w-[160px] max-h-[200px] overflow-y-auto p-0"
+//                     align="start"
+//                 >
+//                     <div className="flex flex-col">
+//                         {loading ? (
+//                             <div className="text-xs text-gray-400 px-3 py-2">Loading slots...</div>
+//                         ) : slots.length > 0 ? (
+//                             slots.map((slot, idx) => (
+//                                 <button
+//                                     key={`${slot.start_time}-${idx}`}
+//                                     onClick={() => {
+//                                         onChange?.(slot)
+//                                         setOpen(false)
+//                                     }}
+//                                     className={`text-sm text-left px-3 py-1.5 hover:bg-gray-100 ${
+//                                         slot.start_time === value?.start_time
+//                                             ? "bg-gray-200 font-semibold"
+//                                             : ""
+//                                     }`}
+//                                 >
+//                                     {slot.start_time}
+//                                 </button>
+//                             ))
+//                         ) : (
+//                             <div className="text-xs text-gray-400 px-3 py-2">No slots available</div>
+//                         )}
+//                     </div>
+//                 </PopoverContent>
+//             </Popover>
+//         </div>
+//     )
+// }
+
+type TimePickerProps = {
+    label?: string
+    value?: string // Format: "HH:MM" (24-hour)
+    onChange?: (time: string) => void
+}
+
+export function TimePicker({
     label = "Time",
     value,
-    onChange,
-}: {
-    label?: string
-    value?: string
-    onChange?: (time: string) => void
-}) {
+    onChange
+}: TimePickerProps) {
     const [open, setOpen] = useState(false)
+    const [selectedHour, setSelectedHour] = useState("00")
+    const [selectedMinute, setSelectedMinute] = useState("00")
+    const popoverRef = useRef<HTMLDivElement>(null)
+    const buttonRef = useRef<HTMLButtonElement>(null)
 
-    // Generate time options in 30-minute intervals (00:00 → 23:30)
-    const times = Array.from({ length: 48 }, (_, i) => {
-        const hours = Math.floor(i / 2)
-        const minutes = i % 2 === 0 ? "00" : "30"
-        return `${hours.toString().padStart(2, "0")}:${minutes}`
-    })
+    // Parse initial value
+    useEffect(() => {
+        if (value) {
+            const [hour, minute] = value.split(':')
+            setSelectedHour(hour.padStart(2, '0'))
+            setSelectedMinute(minute.padStart(2, '0'))
+        }
+    }, [value])
+
+    // Close popover when clicking outside
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                popoverRef.current &&
+                buttonRef.current &&
+                !popoverRef.current.contains(event.target as Node) &&
+                !buttonRef.current.contains(event.target as Node)
+            ) {
+                setOpen(false)
+            }
+        }
+
+        if (open) {
+            document.addEventListener('mousedown', handleClickOutside)
+            return () => document.removeEventListener('mousedown', handleClickOutside)
+        }
+    }, [open])
+
+    const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
+    const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
+
+    const handleConfirm = () => {
+        const timeString = `${selectedHour}:${selectedMinute}`
+        onChange?.(timeString)
+        setOpen(false)
+    }
+
+    const displayTime = value || `${selectedHour}:${selectedMinute}`
 
     return (
-        <div className="w-1/2">
+        <div className="w-1/2 relative">
             <p className="font-semibold text-sm rounded-lg">
                 {label} <span className="text-red-500">*</span>
             </p>
 
-            <Popover open={open} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
-                    <Button
-                        variant="outline"
-                        className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
-                    >
-                        <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-muted-foreground" />
-                            {value ? value : "Select Time"}
-                        </div>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                    </Button>
-                </PopoverTrigger>
+            <button
+                ref={buttonRef}
+                onClick={() => setOpen(!open)}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 bg-white"
+            >
+                <div className="flex items-center gap-2 text-gray-600">
+                    <Clock className="h-4 w-4" />
+                    <span>{displayTime}</span>
+                </div>
+                <ChevronsUpDown className="h-4 w-4 text-gray-400" />
+            </button>
 
-                <PopoverContent className="w-[160px] max-h-[200px] overflow-y-auto p-0" align="start">
-                    <div className="flex flex-col">
-                        {times.map((t) => (
+            {open && (
+                <div
+                    ref={popoverRef}
+                    className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg"
+                >
+                    <div className="p-4">
+                        <div className="text-sm font-semibold mb-3 text-gray-700">Select Time</div>
+
+                        <div className="flex gap-3 mb-4">
+                            {/* Hour Selector */}
+                            <div className="flex-1">
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
+                                <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+                                    {hours.map((hour) => (
+                                        <button
+                                            key={hour}
+                                            onClick={() => setSelectedHour(hour)}
+                                            className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedHour === hour
+                                                    ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+                                                    : 'text-gray-700'
+                                                }`}
+                                        >
+                                            {hour}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Minute Selector */}
+                            <div className="flex-1">
+                                <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
+                                <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+                                    {minutes.map((minute) => (
+                                        <button
+                                            key={minute}
+                                            onClick={() => setSelectedMinute(minute)}
+                                            className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedMinute === minute
+                                                    ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+                                                    : 'text-gray-700'
+                                                }`}
+                                        >
+                                            {minute}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Selected Time Display */}
+                        <div className="text-center mb-3 py-2 bg-gray-50 rounded-md">
+                            <span className="text-lg font-semibold text-gray-800">
+                                {selectedHour}:{selectedMinute}
+                            </span>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2">
                             <button
-                                key={t}
-                                onClick={() => {
-                                    onChange?.(t)
-                                    setOpen(false)
-                                }}
-                                className={`text-sm text-left px-3 py-1.5 hover:bg-gray-100 ${t === value ? "bg-gray-200 font-semibold" : ""
-                                    }`}
+                                onClick={() => setOpen(false)}
+                                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
                             >
-                                {t}
+                                Cancel
                             </button>
-                        ))}
+                            <button
+                                onClick={handleConfirm}
+                                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-md hover:bg-blue-600 transition-colors"
+                            >
+                                Confirm
+                            </button>
+                        </div>
                     </div>
-                </PopoverContent>
-            </Popover>
+                </div>
+            )}
         </div>
     )
 }
-
 const TaskModel = ({ contact_id }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [taskReq, setTaskReq] = useState({ title: '', description: '', start_date: '', due_date: '', assigned_to: '', due_time: '', calendarId: '', slot: { start_time: '', end_time: '' }, timezone: '', status: 'open' })
+    const [taskReq, setTaskReq] = useState({
+        title: '',
+        description: '',
+        start_date: '',
+        due_date: '',
+        assigned_to: '',
+        calendarId: '',
+        slot: { start_time: '', end_time: '' },
+        timezone: '',
+        status: 'open'
+    })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    // const [dueCalendarOpen, dueCalendarSetOpen] = useState(false)
-    // const [startCalendarOpen, startCalendarSetOpen] = useState(false)
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
-    const [dueDate, setDueDate] = useState<string | any>('')
-    const [slots, setSlots] = useState([])
-    const [slotLoading, setSlotLoading] = useState(false)
+    // const [slots, setSlots] = useState<Slot[]>([])
+    // const [slotLoading, setSlotLoading] = useState(false)
+
+
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
         useListTeamMembers({
             q: debouncedSearchValue,
             limit: 10,
         })
-    // const inputClass =
-    //     'mt-1 w-full rounded-md border focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]'
-    const isCalendarSelected = !!taskReq.calendarId
-    const userData = localStorage.getItem('user_data')
-    console.log(userData)
 
     const handleAddTask = async () => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -605,40 +740,69 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
         if (!textRef.current || textRef.current.textContent?.trim() === '') {
             toast.error('Please enter description', { duration: 3000 })
             return
-
         }
-        const note = textRef.current?.textContent || ''
-        setLoading(true)
-        // if (taskReq.start_date && taskReq.due_date) {
-        //     if (new Date(taskReq.start_date) > new Date(taskReq.due_date)) {
-        //         toast.error("Start date cannot be later than Due date", { duration: 3000 })
-        //         setLoading(false)
-        //         return
-        //     }
-        //     if (new Date(taskReq.start_date) < new Date()) {
-        //         toast.error("Start date cannot be earlier than current date", { duration: 3000 })
-        //         setLoading(false)
-        //         return
-        //     }
-        // } else 
-        if (taskReq.start_date.length === 0 || taskReq.due_date.length === 0) {
-            toast.error("Please select start date and due date", { duration: 3000 })
-            setLoading(false)
+        if (!taskReq.due_date) {
+            toast.error("Please select date", { duration: 3000 })
             return
         }
+        if (!taskReq.assigned_to) {
+            toast.error("Please assign to an employee", { duration: 3000 })
+            return
+        }
+        // if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
+        //     toast.error("Please select time slot", { duration: 3000 })
+        //     return
+        // }
+
+        const note = textRef.current?.textContent || ''
+        setLoading(true)
+
         try {
             const formData = new FormData()
+
+            // Convert date from MM-dd-yyyy to yyyy-MM-dd format for API
+            const [month, day, year] = taskReq.due_date.split('/')
+            const formattedDate = `${year}-${month}-${day}`
+
+            formData.append('title', taskReq.title)
             formData.append('description', note)
             formData.append('contact_id', contact_id.toString())
-            formData.append('title', taskReq.title)
-            if (taskReq.start_date.length > 0) formData.append('start_date', taskReq.start_date)
-            if (taskReq.due_date.length > 0) formData.append('due_date', taskReq.due_date)
+            formData.append('assigned_to', taskReq.assigned_to)
+            formData.append('status', taskReq.status)
+
+            // Set both start_date and due_date to the same date
+            formData.append('start_date', formattedDate)
+            formData.append('due_date', formattedDate)
+
+            // Format appointment times properly (remove AM/PM and format as yyyy-MM-dd HH:mm)
+            const formatTimeFor24Hour = (time12h: string) => {
+                const [time, modifier] = time12h.split(' ')
+                let [hours, minutes] = time.split(':')
+
+                if (hours === '12') {
+                    hours = modifier === 'AM' ? '00' : '12'
+                } else if (modifier === 'PM') {
+                    hours = String(parseInt(hours, 10) + 12)
+                }
+
+                return `${hours.padStart(2, '0')}:${minutes}`
+            }
+
+            const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
+            const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
+
+            formData.append('appointment_start_time', `${startTime24}`)
+            formData.append('appointment_end_time', `${endTime24}`)
+
+            if (taskReq.timezone) {
+                formData.append('timezone', taskReq.timezone)
+            }
+
             if (attachedFileData?.length) {
                 attachedFileData.forEach((file: any) => {
-                    formData.append("attachments[]", file);
-                });
+                    formData.append("attachments[]", file)
+                })
             }
-            if (taskReq.due_time.length > 0) formData.append('due_time', taskReq.due_time)
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
                 const time = taskReq.due_date + " " + taskReq.slot.start_time;
@@ -654,20 +818,25 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             await addTask(formData)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Task added successfully', { duration: 3000 })
+
+            // Reset form
             if (textRef.current) {
-                textRef.current.textContent = "";
-                taskReq.title = ''
-                taskReq.description = ''
-                taskReq.start_date = ''
-                taskReq.due_date = ''
-                taskReq.due_time = ''
-                taskReq.assigned_to = ''
-                taskReq.calendarId = ''
-                taskReq.timezone = ''
-                taskReq.status = ''
-                taskReq.slot = { start_time: '', end_time: '' }
-                setAttachedFileData([])
+                textRef.current.textContent = ""
             }
+            setTaskReq({
+                title: '',
+                description: '',
+                start_date: '',
+                due_date: '',
+                assigned_to: '',
+                calendarId: '',
+                slot: { start_time: '', end_time: '' },
+                timezone: '',
+                status: 'open'
+            })
+            setAttachedFileData([])
+            setBodyText('')
+            // setSlots([])
         } catch (error) {
             toast.error('Failed to add task', { duration: 3000 })
             console.log(error)
@@ -675,119 +844,105 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             setLoading(false)
         }
     }
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    function extractTime(datetime: string): string {
-        // Split by space and take the last 2 parts (hour + AM/PM)
-        const parts = datetime.split(' ')
-        if (parts.length >= 2) {
-            return parts.slice(1).join(' ') // returns "11:00 AM"
-        }
-        return datetime // fallback: return original if format unexpected
-    }
 
-    const fetchSlots = async (formattedDate: string, timezone: string) => {
-        try {
-            setSlotLoading(true)
-            // setTaskReq((prev) => ({ ...prev, due_date: formattedDate }))
-            if (taskReq.calendarId !== '') {
-                const availabilityRes = await getAppointmentAvailability(
-                    taskReq.calendarId,
-                    formattedDate,
-                    timezone
-                )
-                const slots = availabilityRes?.slots
-                const formattedSlots = slots?.map((slot: any) => ({
-                    ...slot,
-                    start_time: extractTime(slot.start_time),
-                    end_time: extractTime(slot.end_time),
-                }))
-                setSlots(formattedSlots)
+    // Fetch calendar when employee is assigned
+    useEffect(() => {
+        let isMounted = true
 
-                if (
-                    taskReq?.slot?.start_time?.trim()?.length === 0 &&
-                    taskReq?.slot?.end_time?.trim()?.length === 0 &&
-                    formattedSlots?.length > 0
-                ) {
-                    setTaskReq((p) => ({ ...p, slot: formattedSlots[0] }))
+        const fetchCalendar = async () => {
+            if (taskReq.assigned_to && taskReq.assigned_to !== 'unassigned') {
+                const calendar = await fetchDefaultCalendar(taskReq.assigned_to)
+                if (isMounted && calendar?.id) {
+                    setTaskReq((prev) => ({ ...prev, calendarId: calendar.id }))
                 }
-                if (formattedSlots?.length === 0) {
-                    setTaskReq((p) => ({ ...p, slot: { start_time: '', end_time: '' } }))
+            } else {
+                if (isMounted) {
+                    setTaskReq((prev) => ({ ...prev, calendarId: '', timezone: '' }))
+                    // setSlots([])
                 }
             }
-        } catch (err) {
-            console.error(err)
-        } finally {
-            setSlotLoading(false)
         }
-    }
 
-    useEffect(() => {
-        if (isCalendarSelected) {
-            getUserLocation().then((res) => {
-                setTaskReq((p) => ({
-                    ...p,
-                    timezone: res?.timezone?.name || '',
-                }))
-            })
-        }
-    }, [isCalendarSelected])
+        fetchCalendar()
 
-    useEffect(() => {
-        if (dueDate) {
-            const formattedDate = format(dueDate, 'yyyy-MM-dd')
-            fetchSlots(formattedDate, taskReq.timezone)
-        }
-    }, [dueDate])
-
-    useEffect(() => {
-        if (taskReq.assigned_to) {
-            const res = fetchDefaultCalendar(taskReq)
-            res.then((res) => {
-                setTaskReq((p) => ({ ...p, calendarId: res?.id }))
-            }).catch((err) => console.log(err.response))
+        return () => {
+            isMounted = false
         }
     }, [taskReq.assigned_to])
+
+    // Fetch timezone when calendar is selected
+    useEffect(() => {
+        let isMounted = true
+
+        if (taskReq.calendarId) {
+            getUserLocation().then((res) => {
+                if (isMounted) {
+                    setTaskReq((prev) => ({
+                        ...prev,
+                        timezone: res?.timezone?.name || '',
+                    }))
+                }
+            }).catch(err => console.error('Failed to get timezone:', err))
+        }
+
+        return () => {
+            isMounted = false
+        }
+    }, [taskReq.calendarId])
+
+
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
                 <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
-                    onValueChange={(value) =>
-                        setTaskReq((prev) => ({ ...prev, assigned_to: value }))
-                    }
+                    onValueChange={(value) => {
+                        setTaskReq((prev) => ({
+                            ...prev,
+                            assigned_to: value,
+                            calendarId: '',
+                            timezone: '',
+                            slot: { start_time: '', end_time: '' }
+                        }))
+                        // setSlots([])
+                    }}
                     placeholder='Select Employee...'
                     searchPlaceholder='Search employee...'
                     emptyMessage='No employees found.'
-                    className={cn(
-                        'w-full',
-                    )}
+                    className={cn('w-full')}
                     onSearch={async (value) => {
                         setTeamMemberSearch(value)
                         return []
                     }}
-                    searchResults={[
-                        { label: "Unassigned", value: "unassigned" },
-                        ...(teamMembersResponse?.data?.map((el) => ({
-                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`,
+                    searchResults={
+                        teamMembersResponse?.data?.map((el) => ({
+                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`.trim(),
                             value: el.id?.toString(),
-                        })) ?? []),
-                    ]}
+                        })) ?? []
+                    }
                     isLoading={teamMemberLoading}
                     debounceMs={300}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
-                <TimePicker value={taskReq.due_time} onChange={(e) => setTaskReq({ ...taskReq, due_time: e  })} />
+                <TimePicker
+                label="Start Time"
+                value={taskReq.slot.start_time}
+                onChange={(e) => {setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } }))}}
+            />
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
-                <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
+                <Input
+                    placeholder="Enter Title..."
+                    value={taskReq.title}
+                    onChange={(e) => setTaskReq((prev) => ({ ...prev, title: e.target.value }))}
+                />
             </div>
             <div className="translate-y-4">
-                <p className="font-semibold text-sm rounded-lg ">Description <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg">Description <span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -799,8 +954,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter Description"
-                >
-                </div>
+                />
 
                 <div className="mt-2 flex flex-wrap gap-2">
                     {attachedFileData.map((file: any, index: any) => (
@@ -827,21 +981,27 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
 
-            <div className="">
-                <div className="flex justify-end gap-3 mb-4">
-                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
-                    <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
-                        {loading ? (
-                            <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Adding...
-                            </>
-                        ) : (
-                            'Add Task'
-                        )}
-                    </Button>
-                </div>
-
+            <div className="flex justify-end gap-3 mb-4">
+                <AiAssistanceButton
+                    body={bodyText}
+                    setBodyText={setBodyText}
+                    className=""
+                    textRef={textRef}
+                />
+                <Button
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    disabled={loading}
+                    onClick={handleAddTask}
+                >
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                        </>
+                    ) : (
+                        'Add Task'
+                    )}
+                </Button>
             </div>
         </div>
     )

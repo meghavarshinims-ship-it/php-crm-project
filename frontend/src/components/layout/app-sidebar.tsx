@@ -2,7 +2,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import fallbackLogo from '/images/logo-img.png'
-import { getBusinessLogo } from '@/api/businessProfile'
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -17,19 +16,21 @@ import {
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
 import { ProfileDropdown } from '../profile-dropdown';
+import { setFavicon } from '@/utils/setFavicon';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
 }
 
 export const useGetLogo = () => {
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
     queryKey: ['businessLogo', identifier], // ✅ cache per business
     queryFn: async () => {
-      const res = await getBusinessLogo()
-      return res?.logo || fallbackLogo
+      // const res = await getBusinessLogo()
+      const CompanyLogo = localStorage.getItem('companyLogo')
+      return CompanyLogo || fallbackLogo
     },
     staleTime: 60 * 1000, // ✅ 1 minute: prevents re-fetch
     gcTime: 5 * 60 * 1000, // optional: keep cache 5 mins
@@ -50,7 +51,7 @@ export default function BusinessLogo({
 
   const sizeClass =
     state === "collapsed"
-      ? "max-h-[40px] max-w-[40px]"
+      ? "max-h-[40px]"
       : "max-h-[60px] max-w-[180px]";
 
   // 🔄 Reset state when new image URL is received
@@ -58,6 +59,7 @@ export default function BusinessLogo({
     if (businessLogo) {
       setIsImageLoaded(false);
       setHasError(false);
+      setFavicon(businessLogo);
     }
   }, [businessLogo]);
 
@@ -99,7 +101,7 @@ export default function BusinessLogo({
 
 
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
   const { data: businessLogo } = useGetLogo()
   const { state } = useSidebar()

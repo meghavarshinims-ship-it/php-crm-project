@@ -8,71 +8,256 @@ use App\Models\Tenant\OpportunityStatus;
 use App\Models\Tenant\Employee;
 use App\Models\Tenant\Contact;
 use App\Models\Tenant\Tag;
+use App\Models\Tenant\Role;
+use App\Models\Tenant\Pipline;
+use App\Models\Tenant\IndustryType;
+use App\Models\Tenant\LeadSource;
+use App\Models\Tenant\Calendar;
+use App\Models\Tenant\Company;
+use App\Notifications\SendEmployeeSetPasswordNotification;
+use App\Services\MasterEmployeeSyncService;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
 use Maatwebsite\Excel\Concerns\Importable;
+use Illuminate\Support\Facades\Log;
 
 class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation, SkipsOnFailure
 {
     use Importable, SkipsFailures;
 
+    protected $job;
+    protected $company;
+
+    public function __construct($job, $company)
+    {
+        $this->job = $job;
+        $this->company = $company;
+    }
+
     public function collection(Collection $rows)
     {
+        $agent = Employee::on('tenant')->find($this->job->user_id);
+
         foreach ($rows as $row) {
-            $owner = Employee::where('work_email', $row['owner'])->first();
-            $follower = Employee::where('work_email', $row['follower'])->first();
-            $stage = OpportunityStage::where('name', $row['stage'])->first();
-            $status = OpportunityStatus::where('status', $row['status'])->first();
 
-            $opportunity = Opportunity::create([
-                'contact_name' => $row['contact_name'],
-                'email' => $row['email'] !== '-' ? $row['email'] : null,
-                'phone_no' => $row['phone_no'] !== '-' ? $row['phone_no'] : null,
-                'opportunity_name' => $row['opportunity_name'],
-                'opportunity_stage_id' => optional($stage)->id,
-                'opportunity_status_id' => optional($status)->id,
-                'owner_id' => optional($owner)->id,
-                'follower_id' => optional($follower)->id,
-            ]);
+            /** -----------------------------
+             * Opportunity CREATION
+             * ----------------------------- */
+            $contact = Contact::on('tenant')->where('email', $row['contact_email'])->first();
+            if (!$contact) {
+                $contact = Contact::on('tenant')->create([
+                    'first_name'     => $row['contact_first_name'] ?? null,
+                    'email'          => $row['contact_email'] ?? null,
+                    'phone_no'       => $row['contact_phone'] !== '-' ? $this->formatPhone($row['contact_phone']) : null,
+                    'last_name'      => $row['contact_last_name'] !== '-' ? $row['contact_last_name'] : null,
+                    'business_name'  => $row['contact_business_name'] !== '-' ? $row['contact_business_name'] : null,
+                    'business_email' => $row['contact_additional_email'] !== '-' ? $row['contact_additional_email'] : null,
+                    'home_phone_no'  => $row['contact_additional_phone'] !== '-' ? $this->formatPhone($row['contact_additional_phone']) : null,
+                    'home_budget'    => $row['contact_project_budget'] !== '' ? $row['contact_project_budget'] : null,
+                    'job_title'      => $row['contact_job_title'] !== '' ? $row['contact_job_title'] : null,
+                    'gender'         => $row['contact_gender'] !== '' ? $row['contact_gender'] : null,
+                    'agent_id'       => $agent->id ?? null,
+                ]);
 
-            // Tags
+                // Attach contact tags
+                if (!empty($row['contact_tags']) && $row['contact_tags'] !== '-') {
+                    $tagIds = [];
+                    foreach (explode(',', $row['contact_tags']) as $tagName) {
+                        $tag = Tag::on('tenant')->firstOrCreate(['name' => trim($tagName)]);
+                        $tagIds[] = $tag->id;
+                    }
+                    $contact->tags()->sync($tagIds);
+                }
+            }
+
+            /** -----------------------------
+             * OWNER
+             * ----------------------------- */
+            $owner =  $agent;
+
+            /** -----------------------------
+             * FOLLOWERS (multi-select)
+             * ----------------------------- */
+            $followerIds = [];
+
+            if (!empty($row['follower_email']) && $row['follower_email'] !== '-') {
+                $emails = array_map('trim', explode(',', $row['follower_email']));
+                foreach ($emails as $email) {
+                    $follower = Employee::on('tenant')->where('work_email', $email)->first();
+                    if (!$follower) {
+                        $role = Role::on('tenant')->where('slug', 'general_user')->first();
+                        if (!$role) {
+                            $role = DB::connection('tenant')->table('roles')->where('name', 'General User')->first();
+                        }
+
+
+                        $token = Str::random(64);
+                        $hashedToken = Hash::make($token);
+                        $lastEmployee = Employee::on('tenant')->orderByDesc('id')->first();
+                        $nextId = ($lastEmployee ? $lastEmployee->id + 1 : 1);
+                        $follower = Employee::on('tenant')->create([
+                            'employee_id' => 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT),
+                            'username'    => $email,
+                            'first_name'  => $row['follower_first_name'] ?? null,
+                            'last_name'   => $row['follower_last_name'] ?? null,
+                            'work_email'  => $email,
+                            'mobile_no'   => $row['follower_mobile_no'] ?? null,
+                            'role_id'     => $role->id ?? null,
+                            'password_setup_token' => $token,
+                            'job_title'   => $row['follower_job_title'] ?? null,
+                        ]);
+
+                        $frontendUrl = config('app.frontend_url');
+                        DB::table('password_reset_tokens')->updateOrInsert(
+                            ['email' => $email],
+                            [
+                                'token' => $hashedToken,
+                                'created_at' => Carbon::now(),
+                            ]
+                        );
+
+                        $this->createDefaultCalendar($follower, $this->company->identifier, $this->company->timezone_id);
+
+                        $resetUrl = "{$frontendUrl}/reset-password?token={$token}&email=" . urlencode($follower->work_email);
+                        Notification::route('mail', $follower->work_email)
+                            ->notify(new SendEmployeeSetPasswordNotification($resetUrl, $follower->first_name));
+                        app(MasterEmployeeSyncService::class)->syncEmployeeToMaster($follower, 'create');
+                    }
+
+                    $followerIds[] = $follower->id;
+                }
+            }
+
+            /** -----------------------------
+             * PIPELINE / STAGE / STATUS / SOURCE
+             * ----------------------------- */
+            $pipeline = Pipline::on('tenant')->firstOrCreate(
+                ['name' => $row['pipeline']],
+                ['company_id' => $this->company->id]
+            );
+
+            $stage = OpportunityStage::on('tenant')->firstOrCreate(
+                ['pipline_id' => $pipeline->id, 'name' => $row['stage']],
+                ['is_contact_stage' => 0]
+            );
+
+            $status = OpportunityStatus::on('tenant')->firstOrCreate(['status' => $row['status']]);
+
+            $source = LeadSource::on('tenant')->firstOrCreate(['name' => $row['source_name']]);
+
+            /** -----------------------------
+             * TAGS
+             * ----------------------------- */
+            $tagIds = [];
             if (!empty($row['tags']) && $row['tags'] !== '-') {
-                $tagNames = explode(',', $row['tags']);
-                $tagIds = [];
-                foreach ($tagNames as $tagName) {
-                    $tag = Tag::firstOrCreate(['name' => trim($tagName)]);
+                foreach (explode(',', $row['tags']) as $tagName) {
+                    $tag = Tag::on('tenant')->firstOrCreate(['name' => trim($tagName)]);
                     $tagIds[] = $tag->id;
                 }
+            }
+
+            /** -----------------------------
+             * INDUSTRY TYPE
+             * ----------------------------- */
+            $industryType = null;
+            if (!empty($row['industry_type']) && $row['industry_type'] !== '-') {
+                $industryType = IndustryType::on('tenant')->firstOrCreate(['name' => $row['industry_type']]);
+            }
+
+            /** -----------------------------
+             * OPPORTUNITY CREATION
+             * ----------------------------- */
+            $opportunity = Opportunity::on('tenant')->create([
+                'contact_id'              => $contact->id,
+                'email'                   => $contact->email,
+                'phone_no'                => $row['contact_phone'] !== '-' ? $this->formatPhone($row['contact_phone']) : null,
+                'opportunity_name'        => $row['opportunity_name'],
+                'opportunity_stage_id'    => $stage->id,
+                'opportunity_status_id'   => $status->id,
+                'opportunity_value'       => $row['opportunity_value'] ?? null,
+                'owner_id'                => $owner->id,
+                'employee_id'             => null,
+                'business_name'           => $row['business_name'] !== '-' ? $row['business_name'] : null,
+                'opportunity_source'      => $source->name,
+                'source_id'               => $source->id,
+                'order'                   => $row['order'] ?? null,
+                'won_at'                  => $row['won_at'] ?? null,
+                'lose_at'                 => $row['lose_at'] ?? null,
+                'is_opportunity_converted'=> $row['is_opportunity_converted'] ?? 0,
+                'pipline_id'             => $pipeline->id,
+                'industry_type_id'        => $industryType?->id,
+            ]);
+
+            if (!empty($tagIds)) {
                 $opportunity->tags()->sync($tagIds);
+            }
+            if (!empty($followerIds)) {
+                $opportunity->followers()->sync($followerIds);
             }
         }
     }
 
+    private function formatPhone($value)
+    {
+        return is_numeric($value)
+            ? number_format($value, 0, '', '')
+            : trim((string) $value);
+    }
+
     public function rules(): array
     {
+        /** ✅ FIXED — consistent tenant connection in validation rules */
         return [
-            '*.contact_name' => ['required', 'string'],
-            '*.opportunity_name' => ['required', 'string'],
-            '*.email' => [
-                'required', 
-                "email:rfc,dns",
-                Rule::unique("tenant.opportunities", "email")->whereNull("deleted_at")
-            ],
-            '*.phone_no' => [
-                'nullable', 
-                'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
-                Rule::unique("tenant.opportunities", "phone_no")->whereNull("deleted_at")
-            ],
-            '*.stage' => ['nullable', 'string'],
-            '*.status' => ['nullable', 'string'],
-            '*.owner' => ['nullable', 'email'],
-            '*.follower' => ['nullable', 'email'],
-            '*.tags' => ['nullable', 'string'],
+           '*.opportunity_name' => ['required', 'max:100'],
         ];
+    }
+
+    private function createDefaultCalendar($employee, $identifier, $timezone_id)
+    {
+        /** ✅ FIXED — timezone fallback logic */
+        $timezone = $employee->timezone_id ?: $timezone_id;
+
+        $firstName = strtolower(trim($employee->first_name ?? ''));
+        $lastName  = strtolower(trim($employee->last_name ?? ''));
+        $slug = $lastName ? "{$firstName}-{$lastName}" : $firstName;
+
+        $calendarData = [
+            'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
+            'description' => "This is {$employee->first_name}" .
+                (!empty($employee->last_name) ? " {$employee->last_name}" : '') . "'s default calendar",
+            'team_member_id' => $employee->id,
+            'custom_url' => '/' . $identifier . '/widget/booking/' . $slug . '-calendar-' . $employee->id,
+            'timezone_id' => $timezone,
+            'meeting_duration' => '00:30:00',
+            'slot_interval' => '00:30:00',
+            'is_employee_default_calendar' => true,
+            'weekly_availability' => [
+                'Mon' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Tue' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Wed' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Thu' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                'Fri' => [['start_time' => '10:00', 'end_time' => '20:00']],
+            ],
+            'type' => 'personal',
+        ];
+
+        try {
+            Calendar::on('tenant')->create($calendarData);
+        } catch (\Exception $e) {
+            Log::error('Failed to create default calendar during employee import', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 }

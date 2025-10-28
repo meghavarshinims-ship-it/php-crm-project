@@ -33,8 +33,8 @@ const apiKeyMap: Record<string, string> = {
     // "Last Status Change Date": "last_status_changed_at_formatted_date",
     // "Opportunity Won On": "won_at",
     // "Opportunity Lost On": "lost_at",
-    "Created On": "created_at",
-    "Updated On": "updated_at",
+    // "Created On": "created_at",
+    // "Updated On": "updated_at",
 }
 
 const buildApiParams = (filters: { [key: string]: string[] }) => {
@@ -94,7 +94,7 @@ function MultiSelect({
             onChange([...selected, val])
         }
     }
-    
+
     useEffect(() => {
         if (selected.length === 0) {
             setSelectedValues([])
@@ -122,7 +122,7 @@ function MultiSelect({
                                             key={value}
                                             value={value}
                                             onSelect={() => {
-                                                setSelectedValues((prev)=> prev.includes(getDefinedValues(option)) ? prev.filter((s) => s !== getDefinedValues(option)) : [...prev, getDefinedValues(option)])
+                                                setSelectedValues((prev) => prev.includes(getDefinedValues(option)) ? prev.filter((s) => s !== getDefinedValues(option)) : [...prev, getDefinedValues(option)])
                                                 toggleOption(value)
                                             }}
                                             className={cn("cursor-pointer text-black hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-color)]", selected.includes(value) && "text-[var(--crm-btn-color)]")}
@@ -182,8 +182,8 @@ export function FiltersPanel({ type, data }: any) {
         // "Last Status Change Date": (d) => d.last_status_changed_at_formatted_date,
         // "Opportunity Won On": (d) => d.won_at,
         // "Opportunity Lost On": (d) => d.lost_at,
-        "Created On": (d) => d.created_at,
-        "Updated On": (d) => d.updated_at,
+        // "Created On": (d) => d.created_at,
+        // "Updated On": (d) => d.updated_at,
     }
 
     return (

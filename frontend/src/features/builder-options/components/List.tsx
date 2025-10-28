@@ -22,6 +22,8 @@ import { CirclePlus, Trash2 } from "lucide-react";
 import { toast } from '@/lib/toast-utils'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/context/AuthContext";
+import { Card, CardContent } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface ListProps {
   tab: string;
@@ -45,6 +47,36 @@ interface CreatePayload {
 
 }
 
+const TableSkeleton: React.FC = () => (
+  <Card className="w-full rounded-xl bg-white shadow-sm">
+    <CardContent className="p-0">
+      <div className="flex items-center justify-between border-b p-4">
+        <Skeleton className="h-8 w-40" />
+        <div className="flex gap-2">
+          <Skeleton className="h-8 w-24" />
+          <Skeleton className="h-8 w-24" />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 gap-4 border-b px-6 py-3">
+        {[...Array(7)].map((_, i) => (
+          <Skeleton key={i} className="h-4 w-20" />
+        ))}
+      </div>
+
+      <div className="divide-y">
+        {[...Array(6)].map((_, row) => (
+          <div key={row} className="grid grid-cols-7 gap-4 px-6 py-4">
+            {[...Array(7)].map((_, col) => (
+              <Skeleton key={col} className="h-4 w-24" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </CardContent>
+  </Card>
+);
+
 export default function List({ tab, label }: ListProps) {
 
 
@@ -66,7 +98,8 @@ export default function List({ tab, label }: ListProps) {
   const [page, setPage] = useState(1);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
 
-  const { data } = useListInfo(tab, page);
+  const { data, isLoading } = useListInfo(tab, page);
+
 
   const handleEdit = (item: any) => {
     setSelected(item);
@@ -168,6 +201,13 @@ export default function List({ tab, label }: ListProps) {
       prev.includes(type) ? prev.filter((t) => t !== type) : [...prev, type]
     );
   };
+
+
+    if(isLoading){
+
+      return <TableSkeleton />
+    }   
+
 
   return (
     <div className=" bg-white">
@@ -307,6 +347,7 @@ export default function List({ tab, label }: ListProps) {
             page={page}
             total={data?.meta?.total ?? 0}
             pageSize={data?.meta?.per_page ?? 10}
+            lastSize={data?.meta?.last_page}
             onPageChange={setPage}
           />
         </div>
