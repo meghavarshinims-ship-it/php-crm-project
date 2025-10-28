@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\BusinessIndustryController;
 use App\Http\Controllers\Api\BusinessProfileController;
 use App\Http\Controllers\Api\BusinessRegionController;
@@ -116,9 +117,12 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
 
-    // Company registration
+    // Company registration\
+    Route::get('/companies', [CompanyController::class, 'list']);
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+    Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
+
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
@@ -128,6 +132,16 @@ Route::prefix('v1')->group(function () {
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
+    Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
+
+     Route::get('/billings', [BillingController::class, 'index']); 
+        Route::post('/billings', [BillingController::class, 'store']); 
+        Route::get('/billings/{id}', [BillingController::class, 'show']); 
+        Route::put('/billings/{id}', [BillingController::class, 'update']); 
+        Route::delete('/billings/{id}', [BillingController::class, 'destroy']); 
+
+
+
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('email-sequences')->group(function () {
@@ -190,6 +204,9 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
+
+       
+
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
