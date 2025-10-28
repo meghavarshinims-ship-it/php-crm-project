@@ -111,8 +111,9 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
 
-    // Company registration
-    Route::post('/companies/register', [CompanyController::class, 'register']);
+    // Company registration\
+    Route::get('/companies', [CompanyController::class, 'index']);
+     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
 
     // Authentication
@@ -128,6 +129,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/billings/{id}', [BillingController::class, 'show']); 
         Route::put('/billings/{id}', [BillingController::class, 'update']); 
         Route::delete('/billings/{id}', [BillingController::class, 'destroy']); 
+
+
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
