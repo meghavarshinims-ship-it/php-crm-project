@@ -193,6 +193,9 @@ Route::prefix('v1')->group(function () {
         Route::get('sms/sent', [SmsLogController::class, 'sent']);
         Route::get('sms/read', [SmsLogController::class, 'read']);
         Route::get('sms/unread', [SmsLogController::class, 'unread']);
+        Route::patch('mark-sms-read/{smsLog}', [SmsLogController::class, 'markAsRead']);
+        Route::patch('mark-sms-unread/{smsLog}', [SmsLogController::class, 'markAsUnread']);
+        Route::get('smsthread/{smsLog}', [SmsLogController::class, 'thread']);
         
 
         // Compose email via Gmail API

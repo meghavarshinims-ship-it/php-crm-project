@@ -226,52 +226,44 @@ class SmsLogController extends Controller
     /**
      * Mark email as read
      */
-    public function markAsRead(Request $request, EmailLog $emailLog)
+    public function markAsRead(Request $request, MessageLog $smsLog)
     {
-        $provider = EmailLog::getProvider($request);
-
-        if ($emailLog->provider !== $provider) {
-            return apiResponse(404, "Email not found for provider {$provider}");
-        }
-
-        $emailLog->update(['is_read' => 1]);
-
-        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email marked as read successfully");
+        $smsLog->update(['is_read' => 1]);
+        
+        return apiResponse(200, "Message marked as read successfully");
     }
 
-    public function markAsUnread(Request $request, EmailLog $emailLog)
+    public function markAsUnread(Request $request, MessageLog $smsLog)
     {
-        $provider = EmailLog::getProvider($request);
+        $smsLog->update(['is_read' => 0]);
 
-        if ($emailLog->provider !== $provider) {
-            return apiResponse(404, "Email not found for provider {$provider}");
-        }
-
-        $emailLog->update(['is_read' => 0]);
-
-        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email marked as unread successfully");
+        return apiResponse(200, "Message marked as unread successfully");
     }
 
-    public function thread(Request $request, EmailLog $emailLog)
-    {
-        $provider = EmailLog::getProvider($request);
+    public function thread(Request $request, MessageLog $smsLog)
+    { 
+        $typeRaw = (string) ($request->type ?? '');
+        $type = strtoupper($typeRaw);
 
-        if ($emailLog->provider !== $provider) {
-            return apiResponse(404, "Email not found for provider {$provider}");
+        $allowed = ['SMS', 'WHATSAPP'];
+        if ($type === '') {
+            return apiResponse(422, "Missing required parameter: type. Allowed values: SMS, WHATSAPP");
+        }
+        if (!in_array($type, $allowed, true)) {
+            return apiResponse(422, "Invalid type '{$typeRaw}'. Allowed values: SMS, WHATSAPP");
         }
 
-        $parentEmail = $emailLog->parent_id ? EmailLog::find($emailLog->parent_id) : $emailLog;
-        $thread = EmailLog::where('provider', $provider)
-            ->where(function ($q) use ($parentEmail) {
-                $q->where('parent_id', $parentEmail->id)->orWhere('id', $parentEmail->id);
+        $thread = MessageLog::query()
+            ->where(function ($q) use ($smsLog) {
+                $q->where('loggable_id', $smsLog->loggable_id);
             })
+            ->where('type',$request->type)
             ->orderBy('created_at', 'asc')
-            ->first();
+            ->get();
+            
+        $smsLogs = MessageLogResource::collection($thread);
 
-        $providerName = $provider === 'email' ? 'Inbox' : ucfirst($provider);
-        return apiResponse(200, "{$providerName} email thread retrieved successfully", new EmailLogResource($thread));
+        return apiResponse(200, "SMS thread retrieved successfully", $smsLogs);
     }
 
     /**
