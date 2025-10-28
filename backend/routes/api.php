@@ -90,6 +90,8 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
 use App\Http\Controllers\Api\EmailSequenceController;
+use App\Http\Controllers\Api\EmailTemplatesSequenceController;
+use App\Http\Controllers\Api\EmailSequencesStepController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -131,11 +133,37 @@ Route::prefix('v1')->group(function () {
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         Route::prefix('email-sequences')->group(function () {
-            Route::get('/', [EmailSequenceController::class, 'index']);         // List all sequences
-            Route::post('/', [EmailSequenceController::class, 'store']);        // Create new sequence
-            Route::get('{id}', [EmailSequenceController::class, 'show']);       // View single sequence
-            Route::put('{id}', [EmailSequenceController::class, 'update']);     // Update existing sequence
-            Route::delete('{id}', [EmailSequenceController::class, 'destroy']); // Soft delete sequence
+            Route::get('/', [EmailSequenceController::class, 'index']);
+            Route::get('/all', [EmailSequenceController::class, 'all']);
+            Route::post('/', [EmailSequenceController::class, 'store']);
+            Route::get('/{id}', [EmailSequenceController::class, 'show']);
+            Route::put('/{id}', [EmailSequenceController::class, 'update']);
+            Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
+            Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+        });
+
+         Route::prefix('email-templates-sequences')->group(function () {
+            Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
+            Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
+            Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
+            Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
+            Route::delete('/{id}', [EmailTemplatesSequenceController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailTemplatesSequenceController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailTemplatesSequenceController::class, 'forceDelete']);
+        });
+
+        Route::prefix('email-sequences-steps')->group(function () {
+            Route::get('/', [EmailSequencesStepController::class, 'index']);
+            Route::post('/', [EmailSequencesStepController::class, 'store']);
+            Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
+            Route::get('/{id}', [EmailSequencesStepController::class, 'show']);
+            Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
+            Route::delete('/{id}', [EmailSequencesStepController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailSequencesStepController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
         });
         // New email box routes
         Route::get('inbox', [EmailLogController::class, 'inbox']);
