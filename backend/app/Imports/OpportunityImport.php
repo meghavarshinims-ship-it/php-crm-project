@@ -100,6 +100,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                             $role = DB::connection('tenant')->table('roles')->where('name', 'General User')->first();
                         }
 
+                        $tempPassword = Str::random(12);
 
                         $token = Str::random(64);
                         $hashedToken = Hash::make($token);
@@ -113,6 +114,7 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
                             'work_email'  => $email,
                             'mobile_no'   => $row['follower_mobile_no'] ?? null,
                             'role_id'     => $role->id ?? null,
+                            'password'    => Hash::make($tempPassword),
                             'password_setup_token' => $token,
                             'job_title'   => $row['follower_job_title'] ?? null,
                         ]);
