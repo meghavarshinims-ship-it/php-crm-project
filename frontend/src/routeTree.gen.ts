@@ -45,6 +45,7 @@ import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedSurveyIndexImport } from './routes/$identifier/_authenticated/survey/index'
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedSequenceIndexImport } from './routes/$identifier/_authenticated/sequence/index'
 import { Route as IdentifierAuthenticatedQmiIndexImport } from './routes/$identifier/_authenticated/qmi/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
@@ -306,6 +307,13 @@ const IdentifierAuthenticatedSettingsIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedSequenceIndexRoute =
+  IdentifierAuthenticatedSequenceIndexImport.update({
+    id: '/sequence/',
+    path: '/sequence/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
 const IdentifierAuthenticatedQmiIndexRoute =
@@ -1038,6 +1046,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedQmiIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/sequence/': {
+      id: '/$identifier/_authenticated/sequence/'
+      path: '/sequence'
+      fullPath: '/$identifier/sequence'
+      preLoaderRoute: typeof IdentifierAuthenticatedSequenceIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/settings/': {
       id: '/$identifier/_authenticated/settings/'
       path: '/'
@@ -1272,6 +1287,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
+  IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
@@ -1347,6 +1363,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
+    IdentifierAuthenticatedSequenceIndexRoute:
+      IdentifierAuthenticatedSequenceIndexRoute,
     IdentifierAuthenticatedSitesIndexRoute:
       IdentifierAuthenticatedSitesIndexRoute,
     IdentifierAuthenticatedSurveyIndexRoute:
@@ -1539,6 +1557,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1618,6 +1637,7 @@ export interface FileRoutesByTo {
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1703,6 +1723,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/survey/': typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1787,6 +1808,7 @@ export interface FileRouteTypes {
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/qmi'
+    | '/$identifier/sequence'
     | '/$identifier/settings/'
     | '/$identifier/sites'
     | '/$identifier/survey'
@@ -1865,6 +1887,7 @@ export interface FileRouteTypes {
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/qmi'
+    | '/$identifier/sequence'
     | '/$identifier/settings'
     | '/$identifier/sites'
     | '/$identifier/survey'
@@ -1948,6 +1971,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/qmi/'
+    | '/$identifier/_authenticated/sequence/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/survey/'
@@ -2073,6 +2097,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/qmi/",
+        "/$identifier/_authenticated/sequence/",
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/survey/",
         "/$identifier/_authenticated/tasks/",
@@ -2318,6 +2343,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/qmi/": {
       "filePath": "$identifier/_authenticated/qmi/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/sequence/": {
+      "filePath": "$identifier/_authenticated/sequence/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/settings/": {
