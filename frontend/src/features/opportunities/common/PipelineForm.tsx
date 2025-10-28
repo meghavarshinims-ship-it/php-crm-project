@@ -264,7 +264,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
                 {/* Pipeline Name */}
                 <div className="space-y-2">
-                    <Label>Pipeline Name</Label>
+                    <Label>Pipeline Name <span className="text-red-600">*</span></Label>
                     <Input
                         placeholder="Enter Pipeline Name"
                         value={pipelineName}
