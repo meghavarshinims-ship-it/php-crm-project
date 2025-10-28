@@ -118,8 +118,10 @@ Route::prefix('v1')->group(function () {
 
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
-     Route::post('/companies/register', [CompanyController::class, 'register']);
+    Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+    Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
+
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
