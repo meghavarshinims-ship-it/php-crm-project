@@ -27,38 +27,38 @@ class CompanyController extends Controller
 public function list(Request $request): JsonResponse
 {
     try {
-        // Query companies from master DB
-        $companies = \App\Models\Company::query() // master connection
-            ->select([
-                'id',
-                'name',
-                'email',
-                'contact_person',
-                'phone',
-                'reseller_id',
-                'package',
-            ])
+        // Query companies from master DB with employee count
+        $companies = \DB::table('companies as c')
+            ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->select(
+                'c.id',
+                'c.name',
+                'c.email',
+                'c.contact_person',
+                'c.phone',
+                'c.reseller_id',
+                'c.package',
+                \DB::raw('COUNT(e.id) as employee_count')
+            )
             ->when($request->get('search'), function ($q, $search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('contact_person', 'like', "%{$search}%")
-                  ->orWhere('reseller_id', 'like', "%{$search}%");
+                $q->where('c.name', 'like', "%{$search}%")
+                  ->orWhere('c.email', 'like', "%{$search}%")
+                  ->orWhere('c.contact_person', 'like', "%{$search}%")
+                  ->orWhere('c.reseller_id', 'like', "%{$search}%");
             })
-            ->orderBy('created_at', 'desc')
+            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package')
+            ->orderBy('c.created_at', 'desc')
             ->paginate($request->get('per_page', 15));
 
         $data = $companies->getCollection()->map(function ($company) {
-            // Optionally fetch employee count dynamically from tenant DB
-            // $this->tenantService->setTenantDatabase($company->database_name);
-            // $employeeCount = \App\Models\Tenant\Employee::count();
-
             return [
-                'Company Name'  => $company->name,
-                'Company Email' => $company->email,
-                'Contact Person'=> $company->contact_person,
-                'Mobile Number' => $company->phone,
-                'Reseller Name' => $company->reseller_id,
-                'Package'       => $company->package,
+                'Company Name'   => $company->name,
+                'Company Email'  => $company->email,
+                'Contact Person' => $company->contact_person,
+                'Mobile Number'  => $company->phone,
+                'Reseller Name'  => $company->reseller_id,
+                'Package'        => $company->package,
+                'User Count'     => $company->employee_count, // employee count from query
             ];
         });
 
@@ -81,6 +81,7 @@ public function list(Request $request): JsonResponse
         ], 500);
     }
 }
+
 
 
 
