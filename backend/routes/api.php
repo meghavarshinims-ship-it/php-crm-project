@@ -89,6 +89,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
+use App\Http\Controllers\Api\EmailSequenceController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -129,6 +130,13 @@ Route::prefix('v1')->group(function () {
             ->where('custom_url', '.*');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        Route::prefix('email-sequences')->group(function () {
+            Route::get('/', [EmailSequenceController::class, 'index']);         // List all sequences
+            Route::post('/', [EmailSequenceController::class, 'store']);        // Create new sequence
+            Route::get('{id}', [EmailSequenceController::class, 'show']);       // View single sequence
+            Route::put('{id}', [EmailSequenceController::class, 'update']);     // Update existing sequence
+            Route::delete('{id}', [EmailSequenceController::class, 'destroy']); // Soft delete sequence
+        });
         // New email box routes
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
