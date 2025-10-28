@@ -107,28 +107,28 @@ export const ConnectSendGrid = ({ configData, open, setOpen, setViewOpen, openVi
               {(Object.keys(fieldLabels) as (keyof FormValues)[])
                 .filter(
                   (name) =>
-                    !["MAIL_MAILER", "MAIL_HOST", "MAIL_PORT"].includes(name) // 👈 hide these
+                    !["MAIL_MAILER", "MAIL_HOST", "MAIL_PORT"].includes(name) //  hide these
                 )
                 .map((name) => (
-                  <FormField
-                    key={name}
-                    control={form.control}
-                    name={name}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{fieldLabels[name]}</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder={`Enter ${fieldLabels[name]}`}
-                            type={name.includes("PASSWORD") ? "password" : "text"}
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                ))}
+                <FormField
+                  key={name}
+                  control={form.control}
+                  name={name}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{fieldLabels[name]}</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder={`Enter ${fieldLabels[name]}`}
+                          type={name.includes("PASSWORD") ? "password" : "text"}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ))}
 
               <DialogFooter>
                 <Button type="submit">Save Configuration</Button>
@@ -150,14 +150,14 @@ export const ConnectSendGrid = ({ configData, open, setOpen, setViewOpen, openVi
               {Object.entries(savedConfig)
                 .filter(
                   ([key]) =>
-                    !["MAIL_MAILER", "MAIL_HOST", "MAIL_PORT"].includes(key) // 👈 hide here too
+                    !["MAIL_MAILER", "MAIL_HOST", "MAIL_PORT"].includes(key) //  hide here too
                 )
                 .map(([key, value]) => (
                   <div key={key} className="flex justify-between border p-2 rounded-md">
                     <p className="text-sm font-medium">{fieldLabels[key as keyof FormValues]}</p>
                     <p className="text-xs text-gray-500">{maskValue(value?.toString() || "")}</p>
                   </div>
-                ))}
+              ))}
             </div>
           )}
 

@@ -25,6 +25,7 @@ import {
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
 import { useTicketsURL } from '@/hooks/useTicketsURL'
+//import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
@@ -58,31 +59,31 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Dashboard',
             url: `/${identifier}`,
             icon: DashboardIcon,
-            permission: 'dashboard.view',    
+            permission: 'dashboard.view',
           },
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
-            permission: 'contacts.view',           
+            permission: 'contacts.view',
           },
           {
             title: 'Opportunity',
             url: `/${identifier}/opportunities`,
-            icon: OpportunityIcon,  
-            permission: 'opportunities.view',             
+            icon: OpportunityIcon,
+            permission: 'opportunities.view',
           },
           {
             title: 'Calendar',
             url: `/${identifier}/calendar-view`,
-            icon: CalendarIcon, 
-            permission: 'calendar.view',           
+            icon: CalendarIcon,
+            permission: 'calendar.view',
           },
           {
             title: 'Media Storage',
             url: `/${identifier}/media-storage`,
-            icon: MediaStorageIcon,    
-            permission: 'media_storage.view',           
+            icon: MediaStorageIcon,
+            permission: 'media_storage.view',
           },
           {
             title: 'Employee',
@@ -94,7 +95,13 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Survey',
             url: surveyURL || `/${identifier}/coming-soon?page=survey`,
             icon: SurveyLinkIcon,
-            permission: 'survey.view',            
+            permission: 'survey.view',
+          },
+          {
+            title: 'Sequence',
+            url: `/${identifier}/sequence`,
+            icon: SurveyLinkIcon,
+            permission: 'employees.view'
           },
           // {
           // title: 'Tickets',
@@ -105,10 +112,9 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Email',
             url: `/${identifier}/email`,
-            icon: Emailsidebaricon,   
-            permission: 'email.view',          
+            icon: Emailsidebaricon,
+            permission: 'email.view',
           },
-          
           {
             title: 'Settings',
             icon: SettingsIcon,
@@ -128,39 +134,39 @@ export function getSidebarData(identifier: any): SidebarData {
               {
                 title: 'Company Setup',
                 url: `/${identifier}/company-profile`,
-                icon: BusinessProfileIcon, 
-                permission: 'settings.business_profile.view',                       
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
               },
               {
                 title: 'User Role',
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
-                permission:'settings.user_role.view',
+                permission: 'settings.user_role.view',
               },
               {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
-                icon: SoftwareIcon, 
-                permission: 'settings.software_integration.view',                  
+                icon: SoftwareIcon,
+                permission: 'settings.software_integration.view',
               },
               {
                 title: 'Sites',
                 url: `/${identifier}/Sites`,
-                icon: SitesIcon,   
-                permission: 'settings.sites.view',               
+                icon: SitesIcon,
+                permission: 'settings.sites.view',
               },
               {
                 title: 'WhatsApp Setup',
                 url: `/${identifier}/whatsapp-setup`,
-                icon: WhatsAppBusinessIcon,  
-                permission: 'settings.whatsapp_setup.view',                 
+                icon: WhatsAppBusinessIcon,
+                permission: 'settings.whatsapp_setup.view',
               },
               {
                 title: 'Calendar Master',
                 url: `/${identifier}/calendar`,
-                icon: CalendarIcon,     
-                permission: 'settings.calendar_master.view',           
+                icon: CalendarIcon,
+                permission: 'settings.calendar_master.view',
               },
             ],
           },
@@ -190,65 +196,65 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'Community',
           url: `/${identifier}/community`,
-          icon: CommunityIcon, 
-          permission: 'home_builders.community.view',           
+          icon: CommunityIcon,
+          permission: 'home_builders.community.view',
         },
         {
           title: 'Home Designs',
           url: `/${identifier}/home-designs`,
-          icon: ManageHomeDesignIcon,  
-          permission: 'home_builders.home_designs.view',           
+          icon: ManageHomeDesignIcon,
+          permission: 'home_builders.home_designs.view',
         },
-       /* {
-          title: 'Model Homes',
-          url: `/${identifier}/model-homes`,
-          icon: HomeSvgIcon,     
-          permission: 'home_builders.model_homes.view',      
-        },*/
+        /* {
+           title: 'Model Homes',
+           url: `/${identifier}/model-homes`,
+           icon: HomeSvgIcon,     
+           permission: 'home_builders.model_homes.view',      
+         },*/
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon, 
-          permission: 'home_builders.qmi_brochure.view',             
+          icon: ManageHomeDesignIcon,
+          permission: 'home_builders.qmi_brochure.view',
         },
-         {
+        {
           title: 'Builder Options',
           url: `/${identifier}/builder-options`,
-          icon: SettingsIcon, 
-          permission: 'home_builders.settings.view',             
+          icon: SettingsIcon,
+          permission: 'home_builders.settings.view',
         },
       ],
     })
   }
 
-type NavItem = {
-  title: string
-  url?: string
-  icon?: any
-  permission?: string
-  items?: NavItem[]
-}
+  type NavItem = {
+    title: string
+    url?: string
+    icon?: any
+    permission?: string
+    items?: NavItem[]
+  }
 
-const filterByPermission = (items: NavItem[]): NavItem[] => {
-  return items
-    .map((item) => {
-      const filteredChildren = item.items ? filterByPermission(item.items) : undefined
-      const hasChildVisible = filteredChildren && filteredChildren.length > 0
-      const canShowSelf = hasPermission(item.permission)
+  const filterByPermission = (items: NavItem[]): NavItem[] => {
+    return items
+      .map((item) => {
+        const filteredChildren = item.items ? filterByPermission(item.items) : undefined
+        const hasChildVisible = filteredChildren && filteredChildren.length > 0
+        const canShowSelf = hasPermission(item.permission)
 
-      if (canShowSelf && (!item.items || hasChildVisible)) {
-        return { ...item, items: filteredChildren }
-      }
-      return null
-    })
-    .filter((item) => item !== null)
-}
+        if (canShowSelf && (!item.items || hasChildVisible)) {
+          return { ...item, items: filteredChildren }
+        }
+        return null
+      })
+      .filter((item) => item !== null)
+  }
 
 
-obj.navGroups = obj.navGroups.map((group: any) => ({
-  ...group,
-  items: filterByPermission(group.items),
-}))
+  obj.navGroups = obj.navGroups.map((group: any) => ({
+    ...group,
+    items: filterByPermission(group.items),
+  }))
 
-return obj
+  return obj
 }
