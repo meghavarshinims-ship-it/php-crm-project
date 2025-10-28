@@ -1,4 +1,4 @@
-import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture, getCountries, getPriceRanges, getTags, getRelationships } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture, getCountries, getTags, getRelationships } from '@/api/contact';
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
