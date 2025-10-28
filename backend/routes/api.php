@@ -123,13 +123,39 @@ Route::prefix('v1')->group(function () {
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
+// Basic CRUD
+Route::get('/billings/list', [BillingController::class, 'index']); 
+Route::post('/billings/create', [BillingController::class, 'store']); 
+Route::get('/billings/{id}', [BillingController::class, 'show']); 
+Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
+Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
 
-     Route::get('/billings', [BillingController::class, 'index']); 
-        Route::post('/billings', [BillingController::class, 'store']); 
-        Route::get('/billings/{id}', [BillingController::class, 'show']); 
-        Route::put('/billings/{id}', [BillingController::class, 'update']); 
-        Route::delete('/billings/{id}', [BillingController::class, 'destroy']); 
+// Form Data
+Route::get('/billings/add/data', [BillingController::class, 'add']); 
+Route::get('/billings/{id}/edit/data', [BillingController::class, 'edit']); 
 
+// List Data
+Route::get('/billings/list/all', [BillingController::class, 'list']); 
+
+// Options
+Route::get('/billings/options/frequency', [BillingController::class, 'getBillingFrequencyOptions']); 
+Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeOptions']); 
+Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
+
+// Tenant Info
+Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
+
+// Payment
+Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']); 
+Route::get('/billings/payment/cancel', [BillingController::class, 'handlePaymentCancel']); 
+
+// Invoice
+Route::get('/billings/invoice/{invoiceId}/download', [BillingController::class, 'downloadPdf']); 
+Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::class, 'sendInvoiceEmail']); 
+
+// Utility
+Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 
 
     // after login
@@ -866,7 +892,6 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
-Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);

@@ -8,19 +8,21 @@ return new class extends Migration {
     {
         Schema::create('billings', function (Blueprint $table) {
             
-            $table->id();
-            $table->string('company_type'); // dropdown
-            $table->string('company'); // dropdown
-            $table->string('billing_frequency'); // dropdown
-            $table->string('billing_type'); // dropdown
-            $table->decimal('billing_type_cost', 10, 2); // number
-            $table->date('billing_generation_date'); // date
-            $table->integer('payment_due_days'); // number
+            $table->bigIncrements('id');
+            $table->string('company');
+            $table->string('billing_frequency', 20)->nullable();
+            $table->string('billing_type', 20)->nullable();
+            $table->decimal('cost', 10, 2)->default(0.00);
+            $table->tinyInteger('billing_month')->default(1);
+            $table->tinyInteger('billing_date')->default(1);
+            $table->tinyInteger('billing_due_days')->default(1);
             $table->decimal('tax_percentage', 5, 2); // number
-            $table->decimal('total_amount', 10, 2); // total $
             $table->text('invoice_notes')->nullable(); // textarea
-            $table->timestamps();
-            $table->softDeletes(); // in your migration
+            $table->dateTime('created_at')->nullable();
+            $table->dateTime('updated_at')->nullable();
+            $table->tinyInteger('deleted_id')->default(0);
+             $table->boolean('is_delete')->default(0);
+            $table->softDeletes();
 
         });
     }

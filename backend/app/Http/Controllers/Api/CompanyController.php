@@ -41,7 +41,7 @@ public function list(Request $request): JsonResponse
                 'c.status', // add status column
                 \DB::raw('COUNT(e.id) as employee_count')
             )
-             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
+            ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
             ->when($request->get('search'), function ($q, $search) {
                 $q->where('c.name', 'like', "%{$search}%")
                   ->orWhere('c.email', 'like', "%{$search}%")
