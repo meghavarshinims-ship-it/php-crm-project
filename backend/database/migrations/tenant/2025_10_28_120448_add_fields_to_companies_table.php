@@ -13,9 +13,8 @@ return new class extends Migration
     {
         Schema::table('companies', function (Blueprint $table) {
             $table->string('contact_person')->nullable();
-            $table->string('reseller_name')->nullable();
+            $table->integer('reseller_id')->nullable();
             $table->string('package')->nullable();
-            $table->string('user_count')->nullable();
         });
     }
 
