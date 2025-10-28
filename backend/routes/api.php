@@ -125,8 +125,8 @@ Route::prefix('v1')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
-    Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
-
+    Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
+            ->where('custom_url', '.*');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         // New email box routes

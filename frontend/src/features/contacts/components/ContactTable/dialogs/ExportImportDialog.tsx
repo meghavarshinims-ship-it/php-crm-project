@@ -118,7 +118,7 @@ const ExportImportDialog = ({ open, setOpen, mode, moduleName }: Props) => {
       const response = await getContacts()
       const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
       useContactStore.setState({ contacts: data })
-      toast.success("Contacts imported successfully", { duration: 3000 })
+      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
       setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
       setOpen(false)
       setFile(null)

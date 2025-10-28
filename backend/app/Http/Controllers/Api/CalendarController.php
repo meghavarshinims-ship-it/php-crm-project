@@ -644,6 +644,98 @@ class CalendarController extends Controller
 
     //     return ['slots' => $slots, 'debug_log' => $debugLog];
     // }
+    public function appointmentAvailabilitySlug(Request $request, $calendarSlug)
+    {
+        try {
+            $userTimezone = $request->query('timezone');
+
+                if (!$userTimezone) {
+                    $ip = $request->ip();
+
+                    // Handle localhost or LAN IPs
+                    if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                        // Get your public IP for accurate location
+                        $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                        if ($ipResponse->ok()) {
+                            $ip = $ipResponse->json()['ip'] ?? $ip;
+                        } else {
+                            // fallback to machine’s LAN IP
+                            $ip = getHostByName(getHostName());
+                        }
+                    }
+
+                    $locationDetails = getLocationDetailsBasesOnIP($ip);
+                    $userTimezone = $locationDetails['timezone'] ?? config('app.timezone');
+                }
+
+                $requestDate = $request->query('date');
+                if (!$requestDate) return apiResponse(422, 'Date is required');
+
+                $debug = $request->query('debug', true);
+
+                $calendar = Calendar::with('timezone')->where('custom_url', '/'.$calendarSlug)->first();
+                $calendarTimezone = optional($calendar->timezone)->name ?? config('app.timezone');
+                $weeklyAvailability = $calendar->weekly_availability ?? [];
+
+                $slots = [];
+                $debugLog = [];
+
+                foreach ([-1, 0, 1] as $dayOffset) {
+                    $carbonDate = Carbon::parse($requestDate, $calendarTimezone)->addDays($dayOffset);
+                    $dayNameCal = $carbonDate->format('D');
+                    $dayAvailability = $weeklyAvailability[$dayNameCal] ?? [];
+
+                    foreach ($dayAvailability as $range) {
+                        $meetingDuration = $this->timeToMinutes($calendar->meeting_duration);
+                        $slotInterval = $this->timeToMinutes($calendar->slot_interval ?: '30 minutes');
+
+                        $result = $this->generateSlots(
+                            $calendar->id,                   // Pass calendar ID here
+                            $carbonDate->toDateString(),
+                            $calendarTimezone,
+                            $range['start_time'],
+                            $range['end_time'],
+                            $userTimezone,
+                            $meetingDuration,
+                            $slotInterval,
+                            $requestDate,
+                            $debug
+                        );
+
+                        $slots = array_merge($slots, $result['slots']);
+                        $debugLog = array_merge($debugLog, $result['debug_log']);
+                    }
+                }
+
+            return response()->json([
+                'code' => 200,
+                'message' => empty($slots) ? 'No available slots for the selected date' : 'Availability fetched successfully',
+                'data' => [
+                    'calendar' => [
+                        'id' => $calendar->id,
+                        'name' => $calendar->name,
+                        'description' => $calendar->description,
+                        'meeting_duration' => $this->formatDuration($calendar->meeting_duration),
+                        'slot_interval' => $this->formatDuration($calendar->slot_interval ?: '30 minutes'),
+                        'timezone_id' => $calendar->timezone_id,
+                        'timezone' => $calendarTimezone,
+                        'weekly_availability' => $calendar->weekly_availability,
+                    ],
+                    'date' => $requestDate,
+                    'slots' => $slots,
+                    'user_timezone' => $userTimezone,
+                ],
+                'debug_log' => $debugLog
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ], 500);
+        }
+    }
+
     public function appointmentAvailability(Request $request, $calendarId)
     {
         try {
