@@ -117,7 +117,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
 
     // Company registration\
-    Route::get('/companies', [CompanyController::class, 'index']);
+    Route::get('/companies', [CompanyController::class, 'list']);
      Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
 

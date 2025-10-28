@@ -153,4 +153,8 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
         return $this->hasPermission("{$module}.{$action}");
     }
     
+      public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
 }
