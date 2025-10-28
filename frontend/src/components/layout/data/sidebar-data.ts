@@ -25,7 +25,7 @@ import {
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
 import { useTicketsURL } from '@/hooks/useTicketsURL'
-import { permission } from 'process'
+//import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
