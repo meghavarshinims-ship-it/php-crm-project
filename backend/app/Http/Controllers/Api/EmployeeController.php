@@ -12,6 +12,7 @@ use App\Models\Tenant\Employee;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
 use Illuminate\Support\Facades\Log;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class EmployeeController extends Controller
 {
@@ -207,6 +208,28 @@ class EmployeeController extends Controller
                     'error' => $e->getMessage()
                 ]);
                 // Don't fail the request, just log the error
+            }
+
+            // If employee was terminated (deactivated), revoke their tokens so they are logged out
+            if (isset($employee->is_active) && !$employee->is_active) {
+                try {
+                    // Delete tokens from tenant DB (preferred — tokens were created on tenant)
+                    if (method_exists($employee, 'tokens')) {
+                        $employee->tokens()->delete();
+                    }
+
+                    // Also attempt to remove any tokens stored by PersonalAccessToken model (guard fallback)
+                    PersonalAccessToken::where('tokenable_type', get_class($employee))
+                        ->where('tokenable_id', $employee->id)
+                        ->delete();
+
+                    Log::info('Revoked tokens for terminated employee', ['employee_id' => $employee->id]);
+                } catch (\Exception $e) {
+                    Log::error('Failed to revoke tokens for terminated employee', [
+                        'employee_id' => $employee->id,
+                        'error' => $e->getMessage()
+                    ]);
+                }
             }
             
             $message = $employee->is_active

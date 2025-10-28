@@ -38,12 +38,15 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { getUserLocation } from '@/api/Employee'
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
+  console.log("business==========>",business);
+  
   const [loading, setLoading] = useState(false)
 
   // dropdown data
@@ -101,6 +104,7 @@ export const BusinessProfile = () => {
   const [error, setError] = useState('')
   const [zipCodeError, setZipCodeError] = useState('')
   const [legalnameError, setLegalNameError] = useState('')
+  const [isFetching, setIsFetching] = useState<boolean>(false)
 
   // save trigger
   const [saveStatus, setSaveStatus] = useState<boolean>(false)
@@ -154,12 +158,24 @@ export const BusinessProfile = () => {
     }
   }, [selectedCountry, countries])
 
-  const handleStateSearch = (value: string) => {
-    setSelectedStateName(value)
-    setFilteredStates(
-      states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
-    )
-  }
+  // const handleStateSearch = (value: string) => {
+  //   setSelectedStateName(value)
+  //   setFilteredStates(
+  //     states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
+  //   )
+  // }
+  const handleStateSearch = (query: string) => {
+  setSelectedStateName(query);
+
+  if (query.trim() === '') {
+      setFilteredStates(states);
+    } else {
+      const filtered = states.filter((s) =>
+        s.name.toLowerCase().includes(query.toLowerCase())
+      );
+      setFilteredStates(filtered);
+    }
+  };
 
   const handleSelectState = (s: any) => {
     setSelectedState(s.id.toString())
@@ -265,7 +281,7 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, or GIF files are allowed.')
+      toast.error('Only JPG, PNG, and GIF files are allowed.')
       event.target.value = ''
       return
     }
@@ -284,6 +300,7 @@ export const BusinessProfile = () => {
       setCropDialogOpen(true)
     }
     reader.readAsDataURL(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const getCroppedImg = (
@@ -404,7 +421,7 @@ export const BusinessProfile = () => {
         setSelectedJobPosition(data.employee.job_title)
       if (data?.employee?.mobile_no)
         setSelectedWorkPhone(data.employee.mobile_no)
-      if (data?.employee?.mobile_no) setSelectedPhone(data.company?.phone)
+      if (data?.company?.phone) setSelectedPhone(data.company?.phone)
       if (data?.company?.business_registration_no)
         setBusinessRegistrationNo(data.company.business_registration_no)
     })
@@ -421,57 +438,81 @@ export const BusinessProfile = () => {
     if (selectedState) getAllCity(selectedState).then(setCities)
   }, [selectedCountry, selectedState])
 
-  const handleUpdateProfile = async () => {
-    if (!business) return
-    setLoading(true)
-
-    if (emailError) {
-      setLoading(false)
-      return
-    }
+  const validateProfileFields = () => {
     let isValid = true
-    if (!business.company.name?.trim()) {
+    let firstErrorMessage = '' // store only the first error to show once
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const phoneRegex = /^\+?[0-9\-()]{7,16}$/
+    const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
+
+    // ---- Legal name ----
+    if (!business?.company?.name?.trim()) {
       setLegalNameError('Legal Company Name is required')
+      if (!firstErrorMessage)
+        firstErrorMessage = 'Legal Company Name is required'
       isValid = false
     } else {
       setLegalNameError('')
     }
-    const email = business.company.email ?? ''
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    // ---- Email ----
+    const email = business?.company?.email ?? ''
     if (!email.trim()) {
       setEmailError('Email is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Email is required'
       isValid = false
     } else if (!emailRegex.test(email)) {
       setEmailError('Enter a valid email address')
+      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid email address'
       isValid = false
     } else {
       setEmailError('')
     }
-    const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
 
-    console.log(
-      !phoneRegex.test(business.company.phone),
-      phoneRegex,
-      business.company.phone
-    )
-    if (!business.company.phone?.trim()) {
+    // ---- Company phone ----
+    const phone =selectedPhone.replace(/\s+/g, '')
+    if (!phone.trim()) {
       setPhoneError('Phone is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
       isValid = false
-    } else if (!phoneRegex.test(business.company.phone)) {
-      setPhoneError('Enter a valid phone number, e.g., (123) 456-7890')
+    } else if (!phoneRegex.test(phone)) {
+      setPhoneError('Enter a valid phone number')
+      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid phone number'
+      isValid = false
     } else {
       setPhoneError('')
     }
-    const phoneCoRegex = /^\+?[0-9\s\-()]{7,15}$/
-    if (!selectedWorkPhone?.trim()) {
+
+    // ---- Work phone ----
+    const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
+    if (!workPhone.trim()) {
       setError('Phone is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Work phone is required'
       isValid = false
-    } else if (!phoneCoRegex.test(selectedWorkPhone)) {
-      setError('Enter a valid phone number, e.g., (123) 456-7890')
+    } else if (!phoneCoRegex.test(workPhone)) {
+      setError('Enter a valid phone number')
+      if (!firstErrorMessage)
+        firstErrorMessage = 'Enter a valid work phone number'
       isValid = false
     } else {
       setError('')
     }
+
+    // ✅ show only the first toast message
+    if (!isValid && firstErrorMessage) {
+      toast.error(firstErrorMessage, { duration: 3000 })
+    }
+
+    return isValid
+  }
+
+  const handleUpdateProfile = async () => {
+    if (!business) return
+    setLoading(true)
+
+    const isValid = validateProfileFields()
+
     if (!isValid) {
       setLoading(false)
       return
@@ -500,6 +541,7 @@ export const BusinessProfile = () => {
       appendIfExists('state_id', selectedState)
       appendIfExists('country_id', selectedCountry)
       appendIfExists('city_id', selectedCity)
+      appendIfExists('zip_code',business.company.zip_code)
       appendIfExists('timezone_id', selectedTimeZone)
       appendIfExists('first_name', selectedFirstName)
       appendIfExists('last_name', selectedLastName)
@@ -527,22 +569,32 @@ export const BusinessProfile = () => {
       } else {
         logoFormData.append('remove_logo', '0')
       }
-      await updateBusinessLogo(logoFormData)
+      let logoResponse = await updateBusinessLogo(logoFormData)
+        localStorage.removeItem('companyLogo')
+      if(logoResponse){
+        const newLogo = logoResponse?.logo;
+        localStorage.setItem('companyLogo', newLogo);
+      }
 
       queryClient.invalidateQueries({
         queryKey: ['businessLogo'],
       })
 
-      localStorage.removeItem('businessLogo')
-
-      toast.success('Company Profile Updated', { duration: 3000 })
+      setIsFetching(true)
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
-
+      setIsFetching(false)
+      toast.success('Company Profile Updated', { duration: 3000 })
       setLatestBusiness(latest)
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
-      toast.error('Failed to Update Company Profile', { duration: 3000 })
+      let errormessage = err.response.data.message;
+      if (errormessage.includes('email')){
+        toast.error(errormessage, { duration: 3000 })
+        setEmailError(errormessage)
+      }else{
+      toast.error('Failed to Update Company Profile', { duration: 3000 })  
+      }
     } finally {
       setLoading(false)
     }
@@ -618,8 +670,40 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.add') ||
     permission.includes('settings.business_profile.edit')
 
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+  console.log("selectedCountryId======<<<",selectedCountryId);
+  
+  const [userCountry, setUserCountry] = useState('');
+  console.log("userCountry=======>>>",userCountry);
+  
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("userTimezone=======>><<<",userTimezone);
+  
+  
+    useEffect(() => {
+      getUserLocation().then((res) => {
+        setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+        setUserCountry(res?.country?.name);
+        setUserTimezone(res?.timezone?.name);
+
+        if (res?.state) {
+          setSelectedState(String(res?.state?.id));
+          setSelectedStateName(res?.state?.name);
+        }
+      });
+    }, []);
+
+
   return (
     <>
+        {isFetching && (
+        <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
+          <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
+          <p className='mt-2 text-sm text-gray-600'>
+            Loading data...
+          </p>
+        </div>
+      )}
       <div className='mt-2 p-2'>
         <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
           <CardTitle className='text-md font-funnel ms-7 text-[#111322]'>
@@ -741,12 +825,12 @@ export const BusinessProfile = () => {
                 <Label className='font-funnel mb-2 block text-sm font-bold text-[#111322]'>
                   Company Logo
                 </Label>
-                <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs pr-[35px]'>
+                <p className='font-funnel text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
                 {(permission.includes('settings.business_profile.add') ||
                   permission.includes('settings.business_profile.edit')) && (
-                  <div className='flex flex-col gap-2 sm:flex-row justify-center'>
+                  <div className='flex flex-col justify-center gap-2 sm:flex-row'>
                     <input
                       type='file'
                       accept='image/*'
@@ -783,7 +867,7 @@ export const BusinessProfile = () => {
           {/* Right Column - Form Fields */}
           <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-l lg:border-gray-300 lg:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Name</Label>
+              <Label className='font-funnel text-sm'>Company Name<span className='text-red-500'>*</span></Label>
               <Input
                 placeholder='Legal Company Name'
                 className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
@@ -864,6 +948,7 @@ export const BusinessProfile = () => {
                   value={selectedPhone}
                   onChange={(_, __, ___, formattedValue) => {
                     setSelectedPhone(formattedValue)
+                    setPhoneError('') 
                   }}
                   inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
@@ -888,7 +973,7 @@ export const BusinessProfile = () => {
             <div className='space-y-2 lg:block xl:translate-y-[-60px]'>
               <Label className='font-funnel text-sm'>Company Website</Label>
               <Input
-                placeholder='Enter Company Website'
+                placeholder='https://www.example.com'
                 className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
@@ -984,14 +1069,17 @@ export const BusinessProfile = () => {
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select Country'
+                  placeholder={userCountry ? userCountry : 'Search or select Country'}
                   value={selectedCountryName}
                   onChange={(e) => handleCountrySearch(e.target.value)}
                   onFocus={handleCountryFocus}
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  className={`!placeholder:text-sm w-full rounded-lg border border-gray-300 py-4.5 pr-20 
+                              !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
+                              focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
+                              ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>

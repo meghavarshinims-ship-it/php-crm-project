@@ -83,7 +83,7 @@ php artisan tenants:seed --tenant=3 --force
 php artisan tenants:seed --tenant=acme --force
 
 - Use a custom seeder class
-php artisan tenants:seed --class=Database\\Seeders\\Tenant\\MyCustomSeeder --force
+php artisan tenants:seed --class=Database\\Seeders\\Tenant\\PermissionsSeeder --force
 
 # remove specific folder from git cache
 

@@ -34,9 +34,9 @@ return new class extends Migration
                 // Create missing permission
                 if (!$permission) {
                     $permission = Permission::create($permData);
-                    echo "✅ Created permission: {$permData['name']}\n";
+                    //echo "✅ Created permission: {$permData['name']}\n";
                 } else {
-                    echo "⚙️ Permission already exists: {$permData['name']}\n";
+                   // echo "⚙️ Permission already exists: {$permData['name']}\n";
                 }
 
                 // Assign to each role
@@ -48,12 +48,12 @@ return new class extends Migration
                         $exists = $role->permissions()->where('permissions.id', $permission->id)->exists();
                         if (!$exists) {
                             $role->permissions()->attach($permission->id);
-                            echo "🔗 Assigned '{$permData['name']}' to '{$slug}' role\n";
+                           // echo "🔗 Assigned '{$permData['name']}' to '{$slug}' role\n";
                         } else {
-                            echo "➡️ '{$permData['name']}' already assigned to '{$slug}'\n";
+                           // echo "➡️ '{$permData['name']}' already assigned to '{$slug}'\n";
                         }
                     } else {
-                        echo "⚠️ Role '{$slug}' not found\n";
+                       // echo "⚠️ Role '{$slug}' not found\n";
                     }
                 }
             }

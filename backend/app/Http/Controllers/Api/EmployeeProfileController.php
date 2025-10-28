@@ -14,6 +14,8 @@ class EmployeeProfileController extends Controller
 {
     public function updateEmployeeProfile(EmployeeProfileRequest $request)
     {
+        $tenantIdentifier = getCurrentTenant();
+
         if ($request->employee_id) {
             $employee = Employee::find($request->employee_id);
         } else {
@@ -34,7 +36,7 @@ class EmployeeProfileController extends Controller
                 Storage::disk('public')->delete($employee->profile_picture);
             }
 
-            $data['profile_picture'] = $request->profile_picture->store('employee_profiles', 'public');
+            $data['profile_picture'] = $request->profile_picture->store("{$tenantIdentifier}/employee_profiles", 'public');
         }
 
         if ($request->has("remove_signature") && $request->remove_signature) {

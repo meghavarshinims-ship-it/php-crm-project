@@ -89,6 +89,7 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
+use App\Http\Controllers\Api\EmailSequenceController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -125,10 +126,17 @@ Route::prefix('v1')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
-    Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
-
+    Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
+            ->where('custom_url', '.*');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        Route::prefix('email-sequences')->group(function () {
+            Route::get('/', [EmailSequenceController::class, 'index']);         // List all sequences
+            Route::post('/', [EmailSequenceController::class, 'store']);        // Create new sequence
+            Route::get('{id}', [EmailSequenceController::class, 'show']);       // View single sequence
+            Route::put('{id}', [EmailSequenceController::class, 'update']);     // Update existing sequence
+            Route::delete('{id}', [EmailSequenceController::class, 'destroy']); // Soft delete sequence
+        });
         // New email box routes
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);

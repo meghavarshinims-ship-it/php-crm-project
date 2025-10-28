@@ -106,6 +106,7 @@ export default function CommunityList() {
           page={communities?.meta?.current_page}
           total={communities?.meta?.total}
           pageSize={communities?.meta?.per_page}
+          lastSize={communities?.meta.last_page ?? 1}
           onPageChange={setPage}
         />
       )}

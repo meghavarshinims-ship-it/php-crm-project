@@ -121,12 +121,13 @@ class EmployeeService
     public function createEmployee(Request $request)
     {
         return DB::transaction(function () use ($request) {
+            $tenantIdentifier = getCurrentTenant();
             $data = $request->all();
             $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
-                $data['profile_picture'] = $data['profile_picture']->store('employee_profiles', 'public');
+                $data['profile_picture'] = $data['profile_picture']->store("{$tenantIdentifier}/employee_profiles", 'public');
             }
 
             // Hash password

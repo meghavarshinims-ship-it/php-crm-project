@@ -1,10 +1,22 @@
 import axios from 'axios'
+import type { Opportunity } from "@/types/opportunities"
 // const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
 // export const getOpportunity = async () => {
 //   const { data } = await axios.get(`/opportunities`);
 //   return data.data;
 // }
+export const getOpportunityData = async (
+  params?: Record<string, string | number | boolean> | URLSearchParams
+): Promise<Opportunity[]> => {
+  const { data } = await axios.get<{ data: Opportunity[] }>("/opportunities", {
+    headers: {
+      "Content-Type": "application/json",
+    },
+    params,
+  })
+  return data.data
+}
 
 export const getOpportunity = async (params: any) => {
   const { data } = await axios.get(`/opportunities`, {
@@ -34,6 +46,11 @@ export const getContactById = async (id: number) => {
   return data.data;
 };
 
+
+export const uploadOpportunity = async (formData: FormData) => {
+  const { data } = await axios.post(`/import-opportunities`, formData)
+  return data
+}
 
 export const createOpportunity = async (opportunityData: any) => {
   const { data } = await axios.post(`/opportunities`, opportunityData);

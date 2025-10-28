@@ -133,7 +133,8 @@ export function SourceSelect({
 }: {
   value?: string
   onChange: (val: string) => void
-  sources: string[]
+  // sources: string[]
+  sources: any[]
   setValue?: any
   onSourceAdd?: () => void
 }) {
@@ -152,7 +153,12 @@ export function SourceSelect({
     try {
       setError('')
       const response = await createSource({ name: newSource, status: 'active' })
-      const updated = [...localSources, response.name]
+      // const updated = [...localSources, response.name]
+      const newSourceObj = { name: response.name || newSource, id: response.id || response.name || newSource }
+      const updated = [...localSources, newSourceObj]
+      setLocalSources(updated)
+      onChange(newSourceObj.name)
+      if (setValue) setValue(newSourceObj.id)
       setLocalSources(updated)
       onChange(response.name)
       setNewSource('')
@@ -164,10 +170,19 @@ export function SourceSelect({
     }
   }
 
+  // useEffect(() => {
+  //   const data = formatSourceName(sources)
+  //   setLocalSources(data)
+  //   sources.push(data)
+  // }, [sources])
+
   useEffect(() => {
-    const data = formatSourceName(sources)
-    setLocalSources(data)
-    sources.push(data)
+  if (sources && sources.length > 0) {
+    const formatted = formatSourceName(sources)
+    setLocalSources(formatted)
+  } else {
+    setLocalSources([])
+  }
   }, [sources])
 
   return (
@@ -197,7 +212,8 @@ export function SourceSelect({
               {src.name}
             </SelectItem>
           ))}
-          {sources.length === 0 && (
+          {/* {sources.length === 0 && ( */}
+          {localSources.length === 0 && (
             <p className='text-muted-foreground w-full py-3 text-center text-sm'>
               No sources found
             </p>
@@ -271,7 +287,7 @@ export function SourceSelect({
               </div>
             )}
 
-            {error && <p className='text-red-500 text-sm -mt-2'>{error}</p>}
+            {error && <p className='text-red-500 text-xs -mt-2'>{error}</p>}
           </div>
 
           <DialogFooter>

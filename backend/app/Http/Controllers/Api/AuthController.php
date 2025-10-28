@@ -7,6 +7,7 @@ use App\Http\Requests\CompanyProfileRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\Company;
 use App\Models\MasterEmployee;
+use App\Models\Tenant\Company as TenantCompany;
 use App\Models\Tenant\Employee;
 use App\Models\User;
 use App\Services\TenantService;
@@ -34,8 +35,20 @@ class AuthController extends Controller
         //$identifier = $request->attributes->get('requestIdentifier');
 
         // if (!$identifier) {
-        //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 401);
+        //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
         // }
+
+        $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
+            $q->where('username', $request->email)
+              ->orWhere('work_email', $request->email);
+        })->first();
+
+        // If employee exists but is inactive, return explicit message
+        if ($masterEmployee && !$masterEmployee->is_active) {
+            return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
+        }
+
+        //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
 
         $companyId = MasterEmployee::where('username', $request->email)
             ->orWhere('work_email', $request->email)
@@ -43,13 +56,13 @@ class AuthController extends Controller
             ->value('company_id');
 
         if (!$companyId) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
         
         // 1. Find company in parent (master) database
         $company = Company::where('id', $companyId)->first();
         if (!$company) {
-            return response()->json(['success' => false, 'message' => 'Company not found'], 401);
+            return response()->json(['success' => false, 'message' => 'Company not found'], 403);
         }
 
         // 2. Find user in parent DB by email and company
@@ -85,16 +98,16 @@ class AuthController extends Controller
         }
 
         if (!$user && !$tenantUser) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
 
         if (!$user?->is_active && !$tenantUser) {
-            return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
+            return response()->json(['success' => false, 'message' => 'Account is inactive'], 403);
         }
 
         // 5. Check password
         if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
 
         // 6. Generate token for tenant user
@@ -107,6 +120,8 @@ class AuthController extends Controller
         Config::set('database.connections.tenant.database', $company->database_name);
         DB::purge('tenant');
         DB::reconnect('tenant');
+
+        $tenantCompany = TenantCompany::first();
 
         return response()->json([
             'success' => true,
@@ -131,7 +146,8 @@ class AuthController extends Controller
                     'name' => $company->name,
                     'identifier' => $company->identifier,
                     'company_url' => $company->identifier_url,
-                    "crm_type" => $company->crm_type
+                    "crm_type" => $company->crm_type,
+                    "logo" => $tenantCompany->logo,
                 ],
                 'token' => $token
             ]
@@ -146,13 +162,13 @@ class AuthController extends Controller
         $identifier = $request->attributes->get('requestIdentifier');
 
         if (!$identifier) {
-            return response()->json(['success' => false, 'message' => 'Tenant  missing'], 401);
+            return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
         }
         //return response()->json(['success' => false, 'message' => $identifier], 400);
         // 1. Find company in parent (master) database
         $company = Company::where('identifier', $identifier)->first();
         if (!$company) {
-            return response()->json(['success' => false, 'message' => $identifier . ' is inactive or unknown tenant'], 401);
+            return response()->json(['success' => false, 'message' => $identifier . ' is inactive or unknown tenant'], 403);
         }
 
         // 2. Find user in parent DB by email and company
@@ -188,16 +204,16 @@ class AuthController extends Controller
         }
 
         if (!$user && !$tenantUser) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
 
         if (!$user?->is_active && !$tenantUser) {
-            return response()->json(['success' => false, 'message' => 'Account is inactive'], 401);
+            return response()->json(['success' => false, 'message' => 'Account is inactive'], 403);
         }
 
         // 5. Check password
         if (!$tenantUser || !Hash::check($credentials['password'], $tenantUser->password)) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
 
         // 6. Generate token for tenant user
