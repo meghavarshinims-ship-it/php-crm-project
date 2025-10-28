@@ -91,4 +91,9 @@ class Company extends Model
 
         return $logo ? url("storage/{$logo}") : null;
     }
+    public function employees()
+{
+    return $this->hasMany(Employee::class, 'company_id', 'id');
+}
+
 }
