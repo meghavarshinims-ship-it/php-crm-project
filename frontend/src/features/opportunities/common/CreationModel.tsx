@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
-import { Loader2, LoaderCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
@@ -214,7 +214,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     formData.append("attachments[]", file);
                 })
             }
-            if (taskReq.due_time.length > 0) formData.append('due_time', taskReq.due_time)
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
                 const time = taskReq.due_date + " " + taskReq.slot.start_time;
@@ -364,52 +363,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     isLoading={teamMemberLoading}
                     debounceMs={300}
                 />
-            </div>
-            <div>
-                <p className="font-semibold text-sm rounded-lg">Slots <span className="text-red-500">*</span></p>
-                <Select
-                    disabled={!isCalendarSelected}
-                    value={
-                        taskReq.slot
-                            ? `${taskReq.slot.start_time}-${taskReq.slot.end_time}`
-                            : ''
-                    }
-                    onValueChange={(val) => {
-                        const selected = slots.find(
-                            (s: any) => `${s.start_time}-${s.end_time}` === val
-                        )
-                        if (selected)
-                            setTaskReq((p: any) => ({ ...p, slot: selected }))
-                    }}
-                >
-                    <SelectTrigger className={inputClass}>
-                        <SelectValue placeholder='Select Slot'>
-                            {taskReq.slot
-                                ? `${taskReq.slot.start_time} - ${taskReq.slot.end_time}`
-                                : 'Select Slot'}
-                        </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                        {slotLoading ? (
-                            <div className='flex w-full justify-center'>
-                                <LoaderCircle className='h-4 w-4 animate-spin' />
-                            </div>
-                        ) : slots.length > 0 ? (
-                            slots.map((s: any) => (
-                                <SelectItem
-                                    key={`${s.start_time}-${s.end_time}`}
-                                    value={`${s.start_time}-${s.end_time}`}
-                                >
-                                    {s.start_time} - {s.end_time}
-                                </SelectItem>
-                            ))
-                        ) : (
-                            <p className='text-muted-foreground p-2 text-center text-sm'>
-                                No data found
-                            </p>
-                        )}
-                    </SelectContent>
-                </Select>
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
