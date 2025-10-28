@@ -59,6 +59,40 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
 }) => {
   const { control } = useFormContext()
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  // Detect user's country from IP first
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipapi.co/json/')
+        const data = await resp.json()
+        if (data?.country_code) {
+          const detected = String(data.country_code).toLowerCase()
+          setDefaultCountry(detected || 'in')
+          if (data?.country_calling_code) {
+            const dial = String(data.country_calling_code).replace('+', '')
+            onCountryCodeChange?.(dial)
+          }
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [onCountryCodeChange])
+
+  // Fallback: getUserLocation from backend if available
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      if (res?.country?.phone_code) {
+        onCountryCodeChange?.(String(res.country.phone_code))
+      }
+      if (res?.country?.iso2) {
+        setDefaultCountry(res.country.iso2.toLowerCase())
+      }
+    })
+  }, [onCountryCodeChange])
 
   return (
     <div className='relative mb-4 w-full gap-2'>
@@ -84,12 +118,12 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           <>
             <div>
               <PhoneInput
-                country={'in'}
-                value={field.value}
-                onChange={(value, data) => {
-                  field.onChange(value)
-                  if (onCountryCodeChange) {
-                    onCountryCodeChange((data as any)?.dialCode || '')
+                country={defaultCountry}
+                value={field.value || ''}
+                onChange={(phone: string, data: any) => {
+                  field.onChange(phone)
+                  if (data?.dialCode) {
+                    onCountryCodeChange?.(data.dialCode)
                   }
                 }}
                 inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'

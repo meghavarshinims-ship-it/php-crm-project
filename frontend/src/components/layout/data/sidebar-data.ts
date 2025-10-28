@@ -25,7 +25,7 @@ import {
 import { type SidebarData } from '../types'
 import { useSurveyURL } from '@/hooks/useSurveyURL'
 import { useTicketsURL } from '@/hooks/useTicketsURL'
-import { permission } from 'process'
+//import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
@@ -36,6 +36,54 @@ export function getSidebarData(identifier: any): SidebarData {
   const hasPermission = (perm?: string) => {
     if (!perm) return true // if no permission required
     return user?.permissions?.includes(perm)
+  }
+
+  if (user?.is_master_admin || company?.crm_type === 'admin') {
+    return {
+      user: {
+        name: user?.name || 'Admin',
+        email: user?.email || '',
+        avatar: '/avatars/shadcn.jpg',
+      },
+      teams: [
+        {
+          name: 'Arches CRM',
+          logo: Command,
+          plan: 'Vite + ShadcnUI',
+        },
+      ],
+      navGroups: [
+        {
+          title: '',
+          items: [
+            {
+              title: 'Company',
+              url: `/${identifier}/company`,
+              icon: BusinessProfileIcon,
+              permission: 'company.view',
+            },
+            {
+              title: 'Billing',
+              url: `/${identifier}/billing`,
+              icon: SoftwareIcon,
+              permission: 'billing.view',
+            },
+            {
+            title: 'Invoice',
+              url: `/${identifier}/invoice`,
+              icon: SurveyLinkIcon,
+              permission: 'invoice.view',
+            },
+            {
+              title: 'Reseller',
+              url: `/${identifier}/reseller`,
+              icon: BusinessProfileIcon,
+              permission: 'reseller.view',
+            },
+          ],
+        },
+      ],
+    }
   }
 
   const obj: any = {
