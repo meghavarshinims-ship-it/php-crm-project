@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Notification;
 use App\Imports\OpportunityImport;
 use App\Models\Tenant\Employee;
-use App\Notifications\ContactImportSuccessNotification;
-use App\Notifications\ImportFailedNotification;
+use App\Notifications\OpportunityImportSuccessNotification;
+use App\Notifications\ImportFailedOpportunityNotification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
@@ -101,7 +101,7 @@ class ProcessImportOpportunityCommand extends Command
             Notification::route(
                 'mail',
                 $user->work_email
-            )->notify(new ContactImportSuccessNotification());
+            )->notify(new OpportunityImportSuccessNotification());
 
             return;
         }
@@ -139,7 +139,7 @@ class ProcessImportOpportunityCommand extends Command
         Notification::route(
             'mail', 
             $user->work_email
-        )->notify(new ImportFailedNotification($filename));
+        )->notify(new ImportFailedOpportunityNotification($filename));
 
         $this->warn("⚠️ Job #{$job->id} had " . count($failedRows) . " failed rows. Saved to {$filename}");
     }
