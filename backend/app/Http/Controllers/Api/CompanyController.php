@@ -42,6 +42,7 @@ public function list(Request $request): JsonResponse
                 'c.status', // add status column
                 \DB::raw('COUNT(e.id) as employee_count')
             )
+             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
             ->when($request->get('search'), function ($q, $search) {
                 $q->where('c.name', 'like', "%{$search}%")
                   ->orWhere('c.email', 'like', "%{$search}%")
@@ -54,7 +55,7 @@ public function list(Request $request): JsonResponse
 
         $data = $companies->getCollection()->map(function ($company) {
             return [
-                'Company Name'   => $company->name,
+                'Company Id'   => $company->id,
                 'Company Email'  => $company->email,
                 'Contact Person' => $company->contact_person,
                 'Mobile Number'  => $company->phone,
