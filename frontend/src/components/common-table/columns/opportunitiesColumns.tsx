@@ -162,7 +162,7 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E] min-w-[188px] w-auto">{row.original.opportunity_value}</div>
+                <div className="font-semibold text-[#64676E] min-w-[188px] w-auto">${row.original.opportunity_value}</div>
             ),
         },
         {
@@ -277,7 +277,7 @@ export const getPipelineColumns = ({
                     <div
                         className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
                     >
-                        Name
+                        Pipeline Name
                     </div>
                 </div>
             ),
@@ -300,8 +300,8 @@ export const getPipelineColumns = ({
                                 {pipeline.name.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="w-full text-wrap">
-                            <div className="font-bold">{pipeline.name}</div>
+                        <div className="w-full">
+                            <div className="font-bold capitalize ">{pipeline.name}</div>
                             {/* <div className="text-muted-foreground text-sm break-all">
                                 {opportunity.email}
                             </div> */}
