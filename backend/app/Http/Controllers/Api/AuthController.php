@@ -51,7 +51,7 @@ class AuthController extends Controller
         }
 
         }
-        return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
+       // return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
 
         $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
             $q->where('username', $request->email)
