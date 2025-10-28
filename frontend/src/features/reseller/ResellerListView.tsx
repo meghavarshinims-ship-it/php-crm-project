@@ -46,8 +46,7 @@ const ResellerListView: React.FC = () => {
   const [perPage] = useState(10)
 
   const navigate = useNavigate()
-  const { identifier } = useParams({ from: '/$identifier/_authenticated/reseller/' })
-
+  const { identifier } = useParams({ from: '/$identifier/_authenticated/reseller/' as any })
   useEffect(() => {
     setLoading(true)
     const timeout = setTimeout(() => {

@@ -45,7 +45,7 @@ const BillingListView: React.FC = () => {
   const [page, setPage] = useState(1)
   const [perPage] = useState(10)
   const navigate = useNavigate()
-  const { identifier } = useParams({ from: '/$identifier/_authenticated/billing/' })
+  const { identifier } = useParams({ from: '/$identifier/_authenticated/billing/' as any })
 
   useEffect(() => {
     setLoading(true)
