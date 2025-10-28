@@ -536,8 +536,15 @@ function NoteCard({
   attachments,
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
+  const contentElement = useRef<HTMLParagraphElement>(null);
 
   const toggleExpanded = () => setExpanded((prev) => !prev)
+
+  useEffect(() => {
+    if (contentElement.current) {
+      contentElement.current.innerHTML = content
+    }
+  }, [content]);
 
   return (
     <div className='flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm'>
@@ -586,6 +593,7 @@ function NoteCard({
 
           <p
             className={`text-sm text-gray-700 ${!expanded ? 'line-clamp-2' : ''}`}
+            ref={contentElement}
           >
             {content}
           </p>
@@ -1010,41 +1018,6 @@ function MessagesList({
                       {msg.text && (
                         <div className='whitespace-pre-line'>{msg.text}</div>
                       )}
-                      {/* {msg.attachments && msg.attachments.length > 0 && (
-                        <div className='mt-2 flex flex-wrap gap-2'>
-                          {msg.attachments.map(
-                            (attachment: any, idx: number) => {
-                              return attachment.type === 'image/jpeg' ||
-                                attachment.type === 'image/png' ||
-                                attachment.type === 'image/jpg' ? (
-                                <div key={idx} className='flex items-center'>
-                                  <img
-                                    src={attachment.url}
-                                    alt={`Attachment ${idx}`}
-                                    className='h-40 w-40 rounded-md object-cover'
-                                  />
-                                </div>
-                              ) : (
-                                <div
-                                  key={idx}
-                                  className='flex items-center gap-3'
-                                >
-                                  <p>{attachment.file_name}</p>
-                                  <Download
-                                    className='h-4 w-4 cursor-pointer text-[var(--crm-btn-color)] hover:scale-110 hover:text-[var(--crm-btn-color)]'
-                                    onClick={() =>
-                                      downloadFileFromChat(
-                                        attachment.url,
-                                        attachment.file_name
-                                      )
-                                    }
-                                  />
-                                </div>
-                              )
-                            }
-                          )}
-                        </div>
-                      )} */}
                       {msg.attachments && msg.attachments.length > 0 && (
                         <MessageAttachments
                           msg={msg}
@@ -1573,123 +1546,123 @@ function ChatSection({
         </div>
 
         <div className=''>
-        <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[330px]'>
-        {messages.length === 0 ? (
-            // <img src={EmptyMsgState} alt='' className='mx-auto' />
-            <EmptyCardState
-              imageSrc={EmptyNoText}
-              title='No messages yet.'
-              description='Start a new chat to stay connected.'
+          <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[330px]'>
+            {messages.length === 0 ? (
+              // <img src={EmptyMsgState} alt='' className='mx-auto' />
+              <EmptyCardState
+                imageSrc={EmptyNoText}
+                title='No messages yet.'
+                description='Start a new chat to stay connected.'
               // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
-            />
-          ) : (
-            <MessagesList
-              messages={messages}
-              initialMessages={initialMessages}
-              isWhatsApp={isWhatsApp}
-              MessageStatusIcon={MessageStatusIcon}
-            />
-          )}
+              />
+            ) : (
+              <MessagesList
+                messages={messages}
+                initialMessages={initialMessages}
+                isWhatsApp={isWhatsApp}
+                MessageStatusIcon={MessageStatusIcon}
+              />
+            )}
           </div>
           <div className=''>
-          {attachmentFileTrigger ? (
-        <MediaPreview
-          setOpen={setAttachmentFileTrigger}
-          setAttachments={setAttachments}
-          attachments={attachments}
-          callBack={handleSend}
-          contactData={contactData}
-        />
-      ) : (
-        <>
-          {!isWhatsApp ||
-            (canSendCustomMessage &&
-              isWhatsApp &&
-              contactData.dnd_whatsapp !== 1) ? (
-            contactData.dnd_sms === 1 ? (
-              <div className='text-center text-sm text-gray-500'>
-                You are on Do Not Disturb mode. You can't send messages.
-              </div>
-            ) : twilioStatus ? (
-              <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
-                <Popover
-                  open={showEmojiPicker}
-                  onOpenChange={setShowEmojiPicker}
-                >
-                  <PopoverTrigger asChild>
-                    <div data-popover-trigger>
-                      <Button variant='ghost' size='icon'>
-                        <Smile className='h-5 w-5' />
-                      </Button>
+            {attachmentFileTrigger ? (
+              <MediaPreview
+                setOpen={setAttachmentFileTrigger}
+                setAttachments={setAttachments}
+                attachments={attachments}
+                callBack={handleSend}
+                contactData={contactData}
+              />
+            ) : (
+              <>
+                {!isWhatsApp ||
+                  (canSendCustomMessage &&
+                    isWhatsApp &&
+                    contactData.dnd_whatsapp !== 1) ? (
+                  contactData.dnd_sms === 1 ? (
+                    <div className='text-center text-sm text-gray-500'>
+                      You are on Do Not Disturb mode. You can't send messages.
                     </div>
-                  </PopoverTrigger>
-                  <PopoverContent className='max-h-[345px] w-full overflow-y-scroll'>
-                    <div className='grid grid-cols-5 gap-2 p-2'>
-                      {emojis.map((emoji) => (
-                        <Button
-                          key={emoji}
-                          className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
-                          variant='ghost'
-                          onClick={() => {
-                            handleEmojiClick(emoji)
-                            // setShowEmojiPicker(false);
-                          }}
-                        >
-                          {emoji}
-                        </Button>
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
+                  ) : twilioStatus ? (
+                    <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
+                      <Popover
+                        open={showEmojiPicker}
+                        onOpenChange={setShowEmojiPicker}
+                      >
+                        <PopoverTrigger asChild>
+                          <div data-popover-trigger>
+                            <Button variant='ghost' size='icon'>
+                              <Smile className='h-5 w-5' />
+                            </Button>
+                          </div>
+                        </PopoverTrigger>
+                        <PopoverContent className='max-h-[345px] w-full overflow-y-scroll'>
+                          <div className='grid grid-cols-5 gap-2 p-2'>
+                            {emojis.map((emoji) => (
+                              <Button
+                                key={emoji}
+                                className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
+                                variant='ghost'
+                                onClick={() => {
+                                  handleEmojiClick(emoji)
+                                  // setShowEmojiPicker(false);
+                                }}
+                              >
+                                {emoji}
+                              </Button>
+                            ))}
+                          </div>
+                        </PopoverContent>
+                      </Popover>
 
-                <input
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) =>
-                    e.key === 'Enter' &&
-                    handleSend(contactData?.phone_no.replace(/\D/g, ''))
-                  }
-                  className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
-                  placeholder='Start typing...'
-                />
-
-                {isWhatsApp && (
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <img
-                        src='/images/ClientInfoIcons/linkIcon1.svg'
-                        alt='linkIcon'
-                        className='h-4 w-4 cursor-pointer'
+                      <input
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' &&
+                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                        }
+                        className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
+                        placeholder='Start typing...'
                       />
-                    </PopoverTrigger>
-                    <PopoverContent
-                      className='w-auto p-0'
-                      side='top'
-                      align='end'
-                    >
-                      <div className='flex flex-col gap-2'>
-                        <div
-                          className='flex h-full cursor-pointer items-center gap-2 px-4 py-4 hover:rounded-lg hover:bg-[#F3F4F8]'
-                          onClick={handleDeviceUploadClick}
-                        >
-                          <img
-                            src={uploadFromDeviceIcon}
-                            alt='Upload From Device'
-                          />
-                          <span className='text-xs font-semibold'>
-                            Upload from Device
-                          </span>
-                        </div>
 
-                        <input
-                          type='file'
-                          ref={fileInputFromDeviceRef}
-                          className='hidden'
-                          onChange={handleFileChange}
-                          accept='.jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4'
-                        />
+                      {isWhatsApp && (
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <img
+                              src='/images/ClientInfoIcons/linkIcon1.svg'
+                              alt='linkIcon'
+                              className='h-4 w-4 cursor-pointer'
+                            />
+                          </PopoverTrigger>
+                          <PopoverContent
+                            className='w-auto p-0'
+                            side='top'
+                            align='end'
+                          >
+                            <div className='flex flex-col gap-2'>
+                              <div
+                                className='flex h-full cursor-pointer items-center gap-2 px-4 py-4 hover:rounded-lg hover:bg-[#F3F4F8]'
+                                onClick={handleDeviceUploadClick}
+                              >
+                                <img
+                                  src={uploadFromDeviceIcon}
+                                  alt='Upload From Device'
+                                />
+                                <span className='text-xs font-semibold'>
+                                  Upload from Device
+                                </span>
+                              </div>
 
-                        {/* <div
+                              <input
+                                type='file'
+                                ref={fileInputFromDeviceRef}
+                                className='hidden'
+                                onChange={handleFileChange}
+                                accept='.jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4'
+                              />
+
+                              {/* <div
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                 onClick={() => {
                                                     console.log("Open media storage picker");
@@ -1698,88 +1671,88 @@ function ChatSection({
                                                 <img src={uploadFromMediaIcon} alt="Upload From Media" />
                                                 <span className="text-xs font-semibold">Upload from Media Storage</span>
                                             </div> */}
-                      </div>
-                    </PopoverContent>
-                  </Popover>
-                )}
-
-                <button
-                  onClick={() =>
-                    handleSend(contactData?.phone_no.replace(/\D/g, ''))
-                  }
-                  disabled={input === ''}
-                >
-                  {loading ? (
-                    <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  ) : (
-                    <>
-                      {input.trim() === '' ? (
-                        <img
-                          src='/images/ClientInfoIcons/send.svg'
-                          alt='send'
-                          className='h-4 w-4'
-                        />
-                      ) : (
-                        <img
-                          src='/images/ClientInfoIcons/papersend.svg'
-                          alt='send'
-                          className='h-4 w-4'
-                        />
+                            </div>
+                          </PopoverContent>
+                        </Popover>
                       )}
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-                <Button
-                  variant='default'
-                  className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                  onClick={() =>
-                    navigate({ to: `/${identifier}/integrations` })
-                  }
-                >
-                  Connect Twillio
-                </Button>
-              </div>
-            )
-          ) : contactData.dnd_whatsapp === 1 ? (
-            <div className='text-center text-sm text-gray-500'>
-              You are on Do Not Disturb mode. You can't send messages.
-            </div>
-          ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
-            <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-              <div
-                className='flex w-full items-center justify-between'
-                onClick={() => setOpenStartWithTemplate(true)}
-              >
-                <p className='text-xs font-semibold'>
-                  Please make sure to use the template before starting a chat.
-                </p>
-                <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                  Use Template
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-              <Button
-                variant='default'
-                className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                onClick={() => navigate({ to: `/${identifier}/integrations` })}
-              >
-                Connect WhatsApp
-              </Button>
-            </div>
-          )}
-        </>
-      )}
+
+                      <button
+                        onClick={() =>
+                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                        }
+                        disabled={input === ''}
+                      >
+                        {loading ? (
+                          <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                        ) : (
+                          <>
+                            {input.trim() === '' ? (
+                              <img
+                                src='/images/ClientInfoIcons/send.svg'
+                                alt='send'
+                                className='h-4 w-4'
+                              />
+                            ) : (
+                              <img
+                                src='/images/ClientInfoIcons/papersend.svg'
+                                alt='send'
+                                className='h-4 w-4'
+                              />
+                            )}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                      <Button
+                        variant='default'
+                        className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                        onClick={() =>
+                          navigate({ to: `/${identifier}/integrations` })
+                        }
+                      >
+                        Connect Twillio
+                      </Button>
+                    </div>
+                  )
+                ) : contactData.dnd_whatsapp === 1 ? (
+                  <div className='text-center text-sm text-gray-500'>
+                    You are on Do Not Disturb mode. You can't send messages.
+                  </div>
+                ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                  <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                    <div
+                      className='flex w-full items-center justify-between'
+                      onClick={() => setOpenStartWithTemplate(true)}
+                    >
+                      <p className='text-xs font-semibold'>
+                        Please make sure to use the template before starting a chat.
+                      </p>
+                      <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
+                        Use Template
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                    <Button
+                      variant='default'
+                      className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                      onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                    >
+                      Connect WhatsApp
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
-          
+
         </div>
       </div>
 
-      
+
 
       <StartWithTemplateModal
         open={openStartWithTemplateModal}
@@ -2166,7 +2139,7 @@ function EmailHistory({
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
@@ -2195,7 +2168,7 @@ function EmailHistory({
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-              // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
+            // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
@@ -2338,7 +2311,7 @@ type FormValues = {
   interestedId: number | null
   intendedClosingDay: string | null
   notesModifiedDate: string | null
-  attachment?: File | null
+  attachments?: File[] | null
   source_id: number | null
   followers: number[]
 }
@@ -2373,7 +2346,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       interestedId: null,
       intendedClosingDay: null,
       notesModifiedDate: null,
-      attachment: null,
+      attachments: null,
       source_id: null,
       followers: [],
     }
@@ -2428,14 +2401,14 @@ function normalizeOpportunityData(apiData: any): FormValues {
     interestedId: apiData?.interested?.id ?? null,
     intendedClosingDay: apiData?.intended_closing_day ?? null,
     notesModifiedDate: apiData?.notes_modified_date ?? null,
-    attachment: null,
+    attachments: null,
     source_id: apiData.source_id,
   }
 }
 
 const DocumentModel = ({ field }: { field: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
 
   const [progress, setProgress] = useState<number>(0)
@@ -2467,23 +2440,110 @@ const DocumentModel = ({ field }: { field: any }) => {
     }, interval)
   }
 
+  // Allowed file extensions
+  const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.svg', '.pdf', '.doc', '.docx', '.zip', '.csv']
+  const MAX_FILE_SIZE_MB = 250
+  const MAX_FILES = 10
+
+  // Helper function to check file extension
+  const isAllowedFileType = (fileName: string): boolean => {
+    const extension = fileName.toLowerCase().slice(fileName.lastIndexOf('.'))
+    return ALLOWED_EXTENSIONS.includes(extension)
+  }
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0]
-    if (selected) {
-      setFile(selected)
-      simulateProgress()
-      field.onChange(selected)
+    const selectedFiles = e.target.files ? Array.from(e.target.files) : []
+    if (!selectedFiles.length) return
+
+    if (selectedFiles.length >= MAX_FILES) {
+      toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
     }
+
+    setFiles((prev) => {
+      if (prev.length >= MAX_FILES) {
+        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        return prev
+      }
+
+      const remainingSlots = MAX_FILES - prev.length
+      const processedFiles = selectedFiles.slice(0, remainingSlots).map((file) => {
+        // Check file type
+        if (!isAllowedFileType(file.name)) {
+          toast.error(
+            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            { duration: 4000 }
+          )
+          return Object.assign(file, { invalid: true, invalidReason: 'format' })
+        }
+
+        // Check file size
+        const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
+        if (isTooLarge) {
+          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          return Object.assign(file, { invalid: true, invalidReason: 'size' })
+        }
+
+        return file
+      })
+
+      const validFiles = processedFiles.filter((file: any) => !file.invalid)
+      field.onChange([...prev.filter((f: any) => !f.invalid), ...validFiles])
+
+      return [...prev, ...processedFiles]
+    })
+
+    simulateProgress()
   }
 
   const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
     e.preventDefault()
     setIsDragging(false)
-    const droppedFile = e.dataTransfer.files?.[0]
-    if (droppedFile) {
-      setFile(droppedFile)
-      simulateProgress()
-    }
+    const droppedFiles = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : []
+    if (!droppedFiles.length) return
+
+    setFiles((prev) => {
+      if (prev.length >= MAX_FILES) {
+        toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 })
+        return prev
+      }
+
+      const remainingSlots = MAX_FILES - prev.length
+      const processedFiles = droppedFiles.slice(0, remainingSlots).map((file) => {
+        // Check file type
+        if (!isAllowedFileType(file.name)) {
+          toast.error(
+            `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+            { duration: 4000 }
+          )
+          return Object.assign(file, { invalid: true, invalidReason: 'format' })
+        }
+
+        // Check file size
+        const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB
+        if (isTooLarge) {
+          toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 })
+          return Object.assign(file, { invalid: true, invalidReason: 'size' })
+        }
+
+        return file
+      })
+
+      const validFiles = processedFiles.filter((file: any) => !file.invalid)
+      field.onChange([...prev.filter((f: any) => !f.invalid), ...validFiles])
+
+      return [...prev, ...processedFiles]
+    })
+
+    simulateProgress()
+  }
+
+  const handleRemoveFile = (fileToRemove: File) => {
+    setFiles((prev) => {
+      const updated = prev.filter((file) => file !== fileToRemove)
+      const validFiles = updated.filter((f: any) => !f.invalid)
+      field.onChange(validFiles)
+      return updated
+    })
   }
 
   return (
@@ -2499,8 +2559,8 @@ const DocumentModel = ({ field }: { field: any }) => {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${isDragging
-            ? 'border-indigo-500 bg-blue-100'
-            : 'border-[var(--crm-btn-color)] bg-white'
+              ? 'border-indigo-500 bg-blue-100'
+              : 'border-[var(--crm-btn-color)] bg-white'
             }`}
         >
           <div className='mb-2 rounded-lg bg-white p-2'>
@@ -2524,20 +2584,24 @@ const DocumentModel = ({ field }: { field: any }) => {
             Browse files
           </Button>
           <p className='text-sm font-semibold text-[var(--crm-btn-color)]'>
-            Only support .jpg, .png, .svg, .doc, .docx and .zip files
+            Only support .jpg, .jpeg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
+          </p>
+          <p className='text-xs text-gray-500'>
+            Maximum {MAX_FILES} files • {MAX_FILE_SIZE_MB} MB per file
           </p>
           <input
             id='fileInput'
             type='file'
-            accept='.jpg,.png,.svg,.zip,.doc,.docx'
+            accept='.jpg,.jpeg,.png,.svg,.pdf,.doc,.docx,.csv,.zip'
             className='hidden'
             onChange={handleFileChange}
             ref={fileRef}
+            multiple
           />
         </label>
 
         {/* File Upload Progress or Preview */}
-        {file && (
+        {files.length > 0 && (
           <div className='mt-4 space-y-2'>
             {isSimulating ? (
               <div className='rounded-lg border bg-white p-3 shadow-sm'>
@@ -2552,31 +2616,47 @@ const DocumentModel = ({ field }: { field: any }) => {
                 </div>
               </div>
             ) : (
-              <div className='flex items-center justify-between rounded-lg border bg-white p-3 shadow-sm'>
-                <div className='flex items-center gap-3'>
-                  <img
-                    src={getFileIcons(file.name)}
-                    alt=''
-                    className='h-8 w-8'
-                  />
-                  <div>
-                    <p className='text-sm font-medium'>{file.name}</p>
-                    <p className='text-xs text-gray-500'>
-                      {(file.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => {
-                    if (fileRef.current) fileRef.current.value = ''
-                    setFile(null)
-                    setProgress(0)
-                  }}
-                  className='text-gray-400 hover:text-red-500'
+              files.map((file: any) => (
+                <div
+                  key={file.name + file.size}
+                  className={`flex items-center justify-between rounded-lg border p-3 shadow-sm ${file.invalid ? 'border-red-400 bg-red-50' : 'bg-white'
+                    }`}
                 >
-                  <Trash2 className='h-4 w-4' />
-                </button>
-              </div>
+                  <div className='flex items-center gap-3'>
+                    <img
+                      src={getFileIcons(file.name)}
+                      alt=''
+                      className='h-8 w-8'
+                    />
+                    <div>
+                      <p
+                        className={`text-sm font-medium ${file.invalid ? 'text-red-600' : ''
+                          }`}
+                      >
+                        {file.name}
+                      </p>
+                      <p
+                        className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
+                          }`}
+                      >
+                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {file.invalid &&
+                          file.invalidReason === 'size' &&
+                          ` — exceeds ${MAX_FILE_SIZE_MB} MB limit`}
+                        {file.invalid &&
+                          file.invalidReason === 'format' &&
+                          ' — file format is not supported'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveFile(file)}
+                    className='text-gray-400 hover:text-red-500'
+                  >
+                    <Trash2 className='h-4 w-4' />
+                  </button>
+                </div>
+              ))
             )}
           </div>
         )}
@@ -2810,7 +2890,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       additional_contact_ids: values.additionalContacts,
     }
 
-    if (values.attachment) {
+    if (values.attachments) {
       const formData = new FormData()
       Object.entries(payload).forEach(([key, value]) => {
         if (value !== null && value !== undefined) {
@@ -2821,7 +2901,9 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           }
         }
       })
-      formData.append('attachments', values.attachment)
+      for (let index = 0; index < values.attachments.length; index++) {
+        formData.append('attachments[]',values.attachments[index]);        
+      }
       return formData
     }
 
@@ -3520,7 +3602,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </Label>
           <Controller
             control={control}
-            name='attachment'
+            name='attachments'
             render={({ field }) => (
               // <div
               //     className="border-2 border-dashed border-black rounded-lg p-6 text-center items-center text-sm text-gray-500 cursor-pointer bg-white hover:bg-gray-50"
@@ -3918,10 +4000,10 @@ const EditOpportunities = ({ }) => {
                             onClick: () =>
                               setShowCreationModel(!showCreationModel),
                           }}
-                          // secondaryButton={{
-                          //   label: 'Refresh',
-                          //   onClick: () => {},
-                          // }}
+                        // secondaryButton={{
+                        //   label: 'Refresh',
+                        //   onClick: () => {},
+                        // }}
                         />
                       )}
                     </div>
@@ -4041,10 +4123,10 @@ const EditOpportunities = ({ }) => {
                               setShowCreationModel(!showCreationModel)
                             },
                           }}
-                          // secondaryButton={{
-                          //   label: 'Refresh',
-                          //   onClick: () => {},
-                          // }}
+                        // secondaryButton={{
+                        //   label: 'Refresh',
+                        //   onClick: () => {},
+                        // }}
                         />
                       )}
                     </div>
@@ -4113,12 +4195,12 @@ const EditOpportunities = ({ }) => {
 
                 <PopoverTrigger asChild>
                   <Button className='flex items-center gap-2 bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                  onClick={() => {
-                        if (!twilioStatus) {
+                    onClick={() => {
+                      if (!twilioStatus) {
                         window.location.href = `/${identifier}/integrations`; // redirect
                         return;
-                        }
-                        setOpenNumberListPopover(true);
+                      }
+                      setOpenNumberListPopover(true);
                     }}>
                     <PhoneIcon className='h-5 w-5' />
                     {twilioStatus ? 'Dial Now' : 'Connect Twilio'}
@@ -4212,10 +4294,10 @@ const EditOpportunities = ({ }) => {
                           imageSrc={EmptyNoCall}
                           title='No calls found.'
                           description='Log or schedule a call to track your interactions.'
-                          // secondaryButton={{
-                          //   label: 'Refresh',
-                          //   onClick: () => {},
-                          // }}
+                        // secondaryButton={{
+                        //   label: 'Refresh',
+                        //   onClick: () => {},
+                        // }}
                         />
                       )}
                     </div>

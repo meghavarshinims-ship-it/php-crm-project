@@ -331,7 +331,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Import</p>
+                                    <p>Import Contacts</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -346,7 +346,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Export</p>
+                                    <p>Export Contacts</p>
                                 </TooltipContent>
                             </Tooltip>
                         </div>
