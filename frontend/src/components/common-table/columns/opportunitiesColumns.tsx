@@ -3,12 +3,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import React, { useEffect,useState } from 'react'
 import DeletePipline from '@/features/opportunities/components/OpportunitiesTable/DeletePipline'
+
 import EditIcon from '@/assets/Employee/EditIcon.svg'
+import SharePipline from '@/assets/Employee/SharePipline.svg'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
+
 // import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 
 const fallBackColorClasses = [
@@ -18,8 +21,142 @@ const fallBackColorClasses = [
     'bg-[#E57461] text-white',
     'bg-[#D0B469] text-white',
     'bg-[#4B80AF] text-white',
-    'bg-[#AF7E4B] text-white',
+    'bg-[#AF7E4B] text-white'
 ]
+
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "@/components/ui/dialog"
+
+
+import MultiSelect from '@/components/multi-select-db'
+import { searchopportunityEmployees, sharePipeline } from '@/api/Opportunity'
+import { toast } from 'sonner'
+
+
+
+function DialogDemo({ open, setOpen, pipeline }: any) {
+  const [multipleMembers, setMultipleMembers] = useState<any[]>([])
+  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
+  const [search, setSearch] = useState('')
+  //const [isLoading, setIsLoading] = useState(false)
+  const [isInitialLoaded, setIsInitialLoaded] = useState(false)
+  // ✅ Fetch employees from your API (supports search)
+  const fetchUsers = async (query = '', shouldSetSelected = false) => {
+    try {
+      //setIsLoading(true)
+      const response = await searchopportunityEmployees({q:query,pipeline_id:pipeline.id}) // <-- make sure getEmployees accepts query param
+      setMultipleMembers(response || [])
+      if (shouldSetSelected && Array.isArray(response)) {
+        const sharedUsers = response
+          .filter((u: any) => Array.isArray(u.pipeline_share) && u.pipeline_share.length > 0)
+          .map((u: any) => String(u.id)) // store as string (MultiSelect expects string[])
+        setSelectedUsers(sharedUsers)
+      }
+    } catch (error) {
+      console.error('Failed to fetch users:', error)
+    } finally {
+     // setIsLoading(false)
+    }
+  }
+  
+  useEffect(() => {
+    if (open ) {
+      // fetch once when modal first opens
+      fetchUsers('', true).then(() => {
+        setIsInitialLoaded(true)
+        setOpen(true) // show modal *after* fetch
+      })
+    }
+  }, [open])
+  // ✅ Initial fetch + re-fetch when search changes
+  useEffect(() => {
+    const delay = setTimeout(() => {
+      fetchUsers(search,false)
+    }, 400)
+    return () => clearTimeout(delay)
+  }, [search])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    console.log('Selected Pipeline IDs:', pipeline.id)
+
+    try {
+      const payload = {
+        id: pipeline.id, // dynamically pass pipeline ID
+        user_ids: selectedUsers.map(Number), // convert to numbers if needed
+      }
+      
+    //   const API_BASE_URL = `${import.meta.env.VITE_API_URL || ''}`
+    //   console.log('Submitting payload:', payload)
+    //   console.log('KLR',`${API_BASE_URL}`);
+      const response = await sharePipeline(JSON.stringify(payload));
+      toast.success(response.message, { duration: 3000 })
+      setOpen(false)
+    } catch (err) {
+      console.error('Error submitting share request:', err)
+    }
+    // TODO: send selectedUsers to backend (e.g. share pipeline)
+    setOpen(false)
+  }
+
+ return (
+  <Dialog open={open} onOpenChange={setOpen}>
+    <DialogContent className="sm:max-w-[425px]">
+      <DialogHeader>
+        <DialogTitle>Share Pipeline</DialogTitle>
+      </DialogHeader>
+
+      {!isInitialLoaded ? (
+          <div className="py-10 text-center text-muted-foreground">
+            Loading users...
+          </div>
+        ) : (
+        <form onSubmit={handleSubmit} className="grid gap-4">
+            <div className="grid gap-3">
+            <MultiSelect
+                label=""
+                options={multipleMembers.map((opt: any) => ({
+                id: String(opt.id),
+                name: `${opt.first_name ?? ''} ${opt.last_name ?? ''}`.trim(),
+                }))}
+                value={selectedUsers}
+                onChange={(values: string[]) => setSelectedUsers(values)}
+                searchValue={search}
+                setSearch={setSearch}
+                placeholder="Search users..."
+            />
+
+            {/* {isLoading && (
+                <p className="text-xs text-muted-foreground">Loading users...</p>
+            )} */}
+            </div>
+
+            <DialogFooter>
+            <DialogClose asChild>
+                <Button variant="outline" type="button">
+                Cancel
+                </Button>
+            </DialogClose>
+
+            <Button type="submit">Save changes</Button>
+            </DialogFooter>
+        </form>
+        )
+    }
+    </DialogContent>
+  </Dialog>
+)
+
+}
+
+
 
 export const getOpportunitiesColumns = ({
     selectedRows,
@@ -315,17 +452,24 @@ export const getPipelineColumns = ({
                 </div>
             ),
             cell: ({ row }) => {
-                const pipeline = row.original
+                const pipeline: any = row.original
                 const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
                 const [selectedPipelineToDelete, setSelectedPipelineToDelete] = useState<Pipeline | null>(null);
+                //const [selectedPipelineToShare, setSelectedPipelineToShare] = useState<Pipeline | null>(null);
                 const openDeleteDialog = () => {
                     setSelectedPipelineToDelete(pipeline);
                     setIsDeleteDialogOpen(true);
+                };
+                const openShareDialog = (setOpen: any) => {
+                   // setSelectedPipelineToShare(pipeline);
+                    setOpen(true)
                 };
                 const navigate = useNavigate();
                 const { identifier } = useParams({ strict: false })
                 const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
                 const permission = usePermissionStore((state) => state.permissions);
+                const [open, setOpen] = useState(false)
+                
                 return (
                     <div className='flex items-center gap-4'>
                         {/* <AddPipelineDialog
@@ -337,18 +481,21 @@ export const getPipelineColumns = ({
                             refreshData={refreshData}
                         /> */}
 
-                        {permission.includes('opportunities.edit') && 
+                        {permission.includes('opportunities.edit') &&(pipeline?.shares?.length==0) && 
                         <img src={EditIcon} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors' onClick={() => { 
                             setSelectedPipeline(pipeline)
                             navigate({to: `/${identifier}/opportunities/edit/pipeline`});
                         }} />
                     }    
-                        {permission.includes('opportunities.delete') && 
+                        {permission.includes('opportunities.delete') &&(pipeline?.shares?.length==0) && 
                         <Trash2
                             className='cursor-pointer w-5 h-5 text-black hover:text-red-600 transition-colors'
                             onClick={openDeleteDialog}
                         />
                         }
+                        {permission.includes('opportunities.edit') && 
+                            <img src={SharePipline} alt="" className='cursor-pointer w-6 h-6 text-black hover:text-blue-600 transition-colors'  onClick={()=>{openShareDialog(setOpen)}} />
+                        } 
                         <DeletePipline
                             isOpen={isDeleteDialogOpen}
                             onOpenChange={setIsDeleteDialogOpen}
@@ -358,7 +505,7 @@ export const getPipelineColumns = ({
                                 refreshData();
                             }}
                         />
-                       
+                        <DialogDemo open={open} setOpen={setOpen} pipeline={pipeline}/>
                     </div>
                 )
             },

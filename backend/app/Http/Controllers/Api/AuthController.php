@@ -38,27 +38,27 @@ class AuthController extends Controller
         //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
         // }
 
-        $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
-            $q->where('username', $request->email)
-              ->orWhere('work_email', $request->email);
-        })->first();
+        // $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
+        //     $q->where('username', $request->email)
+        //       ->orWhere('work_email', $request->email);
+        // })->first();
 
-        // If employee exists but is inactive, return explicit message
-        if ($masterEmployee && !$masterEmployee->is_active) {
-            return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
-        }
+        // // If employee exists but is inactive, return explicit message
+        // if ($masterEmployee && !$masterEmployee->is_active) {
+        //     return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
+        // }
 
         //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
 
-        $companyId = MasterEmployee::where('username', $request->email)
-            ->orWhere('work_email', $request->email)
-            ->where("is_active", 1)
-            ->value('company_id');
-
-        if (!$companyId) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
-        }
-        
+        // $companyId = MasterEmployee::where('username', $request->email)
+        //     ->orWhere('work_email', $request->email)
+        //     ->where("is_active", 1)
+        //     ->value('company_id');
+        //  \Log::info('Invalid credentials',[$companyId]);
+        // if (!$companyId) {
+        //     return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        // }
+        $companyId = 1;
         // 1. Find company in parent (master) database
         $company = Company::where('id', $companyId)->first();
         if (!$company) {
