@@ -31,4 +31,9 @@ class ApiResponseMessage
     public const BILLING_UPDATED = 'Billing updated successfully.';
     public const BILLING_DELETED = 'Billing deleted successfully.';
 
+     public const RESELLER_CREATED = 'Reseller created successfully.';
+    public const RESELLER_UPDATED = 'Reseller updated successfully.';
+    public const RESELLER_DELETED = 'Reseller deleted successfully.';
+
+
 }

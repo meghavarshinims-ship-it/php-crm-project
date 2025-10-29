@@ -14,104 +14,151 @@ use Illuminate\Http\Request;
 
 class BillingService
 {
+    // Fetch and list the billing entries with associated companies
     public function listBillings(Request $request)
     {
         $billings = Billing::with(['company' => function ($query) {
-            $query->select('id', 'name', 'email');
+            $query->select('id', 'name', 'email'); // Including company details like name and email
         }])
-            ->when($request->search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->whereHas('company', fn($q2) => $q2->where('name', 'like', "%$search%"))
-                        ->orWhere('billing_type', 'like', "%$search%")
-                        ->orWhere('billing_frequency', 'like', "%$search%")
-                        ->orWhere('billing_date', 'like', "%$search%")
-                        ->orWhere('billing_month', 'like', "%$search%")
-                        ->orWhere('billing_due_days', 'like', "%$search%")
-                        ->orWhere('cost', 'like', "%$search%")
-                        ->orWhere('created_at', 'like', "%$search%");
-                });
-            })
-            ->when($request->created_at_range, function ($query) use ($request) {
-                $dates = explode(' to ', $request->created_at_range);
-                if (count($dates) === 2) {
-                    $query->whereBetween(DB::raw('DATE(created_at)'), [
-                        date('Y-m-d', strtotime($dates[0])),
-                        date('Y-m-d', strtotime($dates[1]))
-                    ]);
-                }
-            })
-            ->orderBy('created_at', 'desc')
-            ->paginate($request->per_page ?? 10);
+        ->when($request->search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('company', fn($q2) => $q2->where('name', 'like', "%$search%"))
+                  ->orWhere('billing_type', 'like', "%$search%")
+                  ->orWhere('billing_frequency', 'like', "%$search%")
+                  ->orWhere('billing_date', 'like', "%$search%")
+                  ->orWhere('billing_month', 'like', "%$search%")
+                  ->orWhere('billing_due_days', 'like', "%$search%")
+                  ->orWhere('cost', 'like', "%$search%")
+                  ->orWhere('created_at', 'like', "%$search%");
+            });
+        })
+        ->when($request->created_at_range, function ($query) use ($request) {
+            $dates = explode(' to ', $request->created_at_range);
+            if (count($dates) === 2) {
+                $query->whereBetween(DB::raw('DATE(created_at)'), [
+                    date('Y-m-d', strtotime($dates[0])),
+                    date('Y-m-d', strtotime($dates[1]))
+                ]);
+            }
+        })
+        ->orderBy('created_at', 'desc')
+        ->paginate($request->per_page ?? 10);
+
+        // Transform and return the data
+        $billings->getCollection()->transform(function ($billing) {
+            return [
+                'id' => $billing->id,
+                'company_id' => $billing->company_id,
+                'billing_frequency' => $billing->billing_frequency,
+                'billing_type' => $billing->billing_type,
+                'cost' => $billing->cost,
+                'billing_month' => $billing->billing_month,
+                'billing_date' => $billing->billing_date,
+                'billing_due_days' => $billing->billing_due_days,
+                'tax_percentage' => $billing->tax_percentage,
+                'invoice_notes' => $billing->invoice_notes,
+                'created_at' => $billing->created_at,
+                'updated_at' => $billing->updated_at,
+                'company_name' => $billing->company->name ?? 'N/A', // Adding company name to the result
+            ];
+        });
 
         return $billings;
     }
-public function createBilling($request)
-{
-    return DB::transaction(function () use ($request) {
-        $data = $request->validated();
-        
-        // Add default values
-        $data = array_merge($data, [
-            'dcshrm_share' => 0,
-            'partner_share' => 0,
-            'stop_generating_invoice' => 0,
-            'deleted_id' => 0,
-        ]);
 
-        $billing = Billing::create($data);
-        
-        // If you want to create invoice, you'll need to adjust createInvoice method
-        // to work with company name instead of company_id
-        $invoice = null;
+    // Create a new billing record
+    public function createBilling(Request $request)
+    {
+        return DB::transaction(function () use ($request) {
+            try {
+                $data = $request->validated();
 
-        return [
-            'billing' => $billing,
-            'invoice' => $invoice
-        ];
-    });
-}
+                \Log::info('Billing creation data:', $data);
+
+                // Fetch company by company_id
+                $company = Company::find($data['company_id']);
+                if (!$company) {
+                    throw new \Exception("Company not found");
+                }
+
+                // Prepare billing data
+                $billingData = [
+                    'company_id' => $data['company_id'],
+                    'billing_frequency' => $data['billing_frequency'] ?? null,
+                    'billing_type' => $data['billing_type'] ?? null,
+                    'cost' => $data['cost'] ?? 0.00,
+                    'billing_month' => $data['billing_month'] ?? 1,
+                    'billing_date' => $data['billing_date'] ?? 1,
+                    'billing_due_days' => $data['billing_due_days'] ?? 1,
+                    'tax_percentage' => $data['tax_percentage'] ?? 0.00,
+                    'invoice_notes' => $data['invoice_notes'] ?? null,
+                ];
+
+                \Log::info('Final billing data for creation:', $billingData);
+
+                // Create the billing record
+                $billing = Billing::create($billingData);
+
+                \Log::info('Billing created successfully:', ['id' => $billing->id]);
+
+                return [
+                    'billing' => $billing->load('company'), // Load the company details
+                    'invoice' => null // You can later create an invoice here if needed
+                ];
+            } catch (\Exception $e) {
+                \Log::error('Billing creation failed: ' . $e->getMessage());
+                \Log::error('Stack trace: ' . $e->getTraceAsString());
+                throw new \Exception("Failed to create billing: " . $e->getMessage());
+            }
+        });
+    }
+
+    // Show a specific billing entry
     public function showBilling($id)
     {
         return Billing::with('company')->findOrFail($id);
     }
 
- public function updateBilling($request, $id)
-{
-    return DB::transaction(function () use ($request, $id) {
-        try {
-            $billing = Billing::findOrFail($id);
-        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            throw new \Exception("Billing record with ID {$id} not found.");
-        }
-        
-        $originalCost = $billing->cost;
-        $originalTax = $billing->tax_percentage;
-        $billing_type = $billing->billing_type;
-        $original_billing_frequency = $billing->billing_frequency;
+    // Update billing record
+    public function updateBilling(Request $request, $id)
+    {
+        return DB::transaction(function () use ($request, $id) {
+            try {
+                $billing = Billing::findOrFail($id);
+            } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+                throw new \Exception("Billing record with ID {$id} not found.");
+            }
 
-        $data = $request->validated();
-        
-        $billing->update($data);
+            $originalCost = $billing->cost;
+            $originalTax = $billing->tax_percentage;
+            $billing_type = $billing->billing_type;
+            $original_billing_frequency = $billing->billing_frequency;
 
-        $invoice = null;
+            $data = $request->validated();
 
-        if (
-            $originalCost != $request->cost ||
-            $originalTax != ($request->tax_percentage ?? 0) ||
-            $billing_type !== $request->billing_type ||
-            $original_billing_frequency !== $request->billing_frequency
-        ) {
-            // If you need to create invoice
-            // $invoice = $this->createInvoice($data);
-        }
+            $billing->update($data);
 
-        return [
-            'billing' => $billing,
-            'invoice_updated' => !is_null($invoice)
-        ];
-    });
-}
+            $invoice = null;
 
+            // Optional invoice creation based on changes
+            if (
+                $originalCost != $request->cost ||
+                $originalTax != ($request->tax_percentage ?? 0) ||
+                $billing_type !== $request->billing_type ||
+                $original_billing_frequency !== $request->billing_frequency
+            ) {
+                // Invoice creation logic can go here if needed
+                // $invoice = $this->createInvoice($data);
+            }
+
+            return [
+                'billing' => $billing,
+                'invoice_updated' => !is_null($invoice)
+            ];
+        });
+    }
+
+    // Delete a billing record
     public function deleteBilling($id)
     {
         $billing = Billing::findOrFail($id);
@@ -119,48 +166,49 @@ public function createBilling($request)
         return true;
     }
 
-public function getFormData()
-{
-    // Use is_delete = 0 for active companies
-    $companies = DB::table('companies')
-        ->where('is_delete', 0) // Only get active companies
-        ->orderBy('name', 'asc')
-        ->get(['id', 'name', 'email']);
+    // Get form data for billing creation
+    public function getFormData()
+    {
+        // Get active companies for the dropdown
+        $companies = Company::where('is_delete', 0)
+            ->orderBy('name', 'asc')
+            ->get(['name']); // Fetch company id and name for dropdown
 
-    $billingFrequencyOptions = [
-        ['value' => 'monthly', 'label' => 'Monthly'],
-        ['value' => 'quarterly', 'label' => 'Quarterly'],
-        ['value' => 'yearly', 'label' => 'Yearly'],
-    ];
+        $billingFrequencyOptions = [
+            ['value' => 'monthly', 'label' => 'Monthly'],
+            ['value' => 'quarterly', 'label' => 'Quarterly'],
+            ['value' => 'yearly', 'label' => 'Yearly'],
+        ];
 
-    $billingTypeOptions = [
-        ['value' => 'flat', 'label' => 'Flat Rate'],
-        ['value' => 'employee', 'label' => 'Per Employee'],
-    ];
+        $billingTypeOptions = [
+            ['value' => 'flat', 'label' => 'Flat Rate'],
+            ['value' => 'employee', 'label' => 'Per Employee'],
+        ];
 
-   $months = [
-        ['value' => 1, 'label' => 'January'],
-        ['value' => 2, 'label' => 'February'],
-        ['value' => 3, 'label' => 'March'],
-        ['value' => 4, 'label' => 'April'],
-        ['value' => 5, 'label' => 'May'],
-        ['value' => 6, 'label' => 'June'],
-        ['value' => 7, 'label' => 'July'],
-        ['value' => 8, 'label' => 'August'],
-        ['value' => 9, 'label' => 'September'],
-        ['value' => 10, 'label' => 'October'],
-        ['value' => 11, 'label' => 'November'],
-        ['value' => 12, 'label' => 'December'],
-    ];
+        $months = [
+            ['value' => 1, 'label' => 'January'],
+            ['value' => 2, 'label' => 'February'],
+            ['value' => 3, 'label' => 'March'],
+            ['value' => 4, 'label' => 'April'],
+            ['value' => 5, 'label' => 'May'],
+            ['value' => 6, 'label' => 'June'],
+            ['value' => 7, 'label' => 'July'],
+            ['value' => 8, 'label' => 'August'],
+            ['value' => 9, 'label' => 'September'],
+            ['value' => 10, 'label' => 'October'],
+            ['value' => 11, 'label' => 'November'],
+            ['value' => 12, 'label' => 'December'],
+        ];
 
-    return [
-        'companies' => $companies,
-        'company_counts' => [], // Empty for now since we don't have employee_count
-        'billing_frequency_options' => $billingFrequencyOptions,
-        'billing_type_options' => $billingTypeOptions,
-        'months' => $months,
-    ];
-}
+        return [
+            'companies' => $companies,
+            'billing_frequency_options' => $billingFrequencyOptions,
+            'billing_type_options' => $billingTypeOptions,
+            'months' => $months,
+        ];
+    }
+
+    // Get form data for editing a billing record
     public function getEditData($id)
     {
         $billing = Billing::with('company')->findOrFail($id);
