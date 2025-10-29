@@ -6,25 +6,24 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
+        // ✅ Check if column doesn’t already exist
         Schema::table('pipeline_user', function (Blueprint $table) {
-            $table->boolean('record_status')
-                  ->default(true)
-                  ->after('added_by'); // place it after owner_id (optional)
+            if (!Schema::hasColumn('pipeline_user', 'record_status')) {
+                $table->boolean('record_status')
+                      ->default(true)
+                      ->after('added_by');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('pipeline_user', function (Blueprint $table) {
-            $table->dropColumn('record_status');
+            if (Schema::hasColumn('pipeline_user', 'record_status')) {
+                $table->dropColumn('record_status');
+            }
         });
     }
 };
