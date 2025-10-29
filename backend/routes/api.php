@@ -95,13 +95,18 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
-
+use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
         'message' => 'API works',
 
     ]);
+});
+
+Route::get('/fetch-leads', function () {
+    Artisan::call('leads:process');
+    return 'Fetch leads executed successfully at ' . now();
 });
 
 Route::prefix('v1')->group(function () {

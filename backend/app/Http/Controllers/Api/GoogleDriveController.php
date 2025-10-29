@@ -353,6 +353,26 @@ class GoogleDriveController extends Controller
                 'fields' => 'id, name, mimeType, size, webContentLink'
             ]);
 
+            // ✅ Immediately make the file public (anyone-with-link read access)
+            try {
+                $permission = new \Google\Service\Drive\Permission([
+                    'type' => 'anyone',
+                    'role' => 'reader',
+                ]);
+
+                $drive->permissions->create($uploadedFile->getId(), $permission);
+            } catch (\Exception $e) {
+                \Log::warning('Failed to make file public', [
+                    'file_id' => $uploadedFile->getId(),
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            // ✅ Re-fetch for links (since permissions may change webContentLink)
+            $file = $drive->files->get($uploadedFile->getId(), [
+                'fields' => 'id, name, mimeType, webViewLink, webContentLink, thumbnailLink'
+            ]);
+
             return response()->json([
                 'message' => 'Uploaded',
                 'id' => $uploadedFile->getId(),
