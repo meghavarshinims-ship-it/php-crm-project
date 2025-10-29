@@ -692,7 +692,7 @@ class GoogleDriveController extends Controller
     public function rename(Request $request, $id)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|max:255'
         ]);
 
         $status = $this->resolver->status();
@@ -714,13 +714,14 @@ class GoogleDriveController extends Controller
                     'name' => $currentName
                 ], 200);
             }
-
+            
             $parents = $file->getParents() ?: ['root'];
             $parent = $parents[0];
 
             // If another file/folder with this name exists in same parent (and it's not this file), generate unique name
             $existsQuery = sprintf(
-                "name = '%s' and '%s' in parents and trashed = false and id != '%s'",
+                // "name = '%s' and '%s' in parents and trashed = false and id != '%s'",
+                "name = '%s' and '%s' in parents and trashed = false",
                 addslashes($newName),
                 $parent,
                 $id
@@ -731,7 +732,7 @@ class GoogleDriveController extends Controller
                 'fields' => 'files(id, name)',
                 'pageSize' => 1
             ]);
-
+           
             if (count($existing->getFiles()) > 0) {
                 // create a unique name for the renamed item
                 $newName = $this->generateUniqueNameForDrive($drive, $parent, $newName, strpos($file->getMimeType(), 'folder') !== false);
