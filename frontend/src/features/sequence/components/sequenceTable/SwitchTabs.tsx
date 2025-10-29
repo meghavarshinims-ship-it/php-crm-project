@@ -45,6 +45,7 @@ export default function SwitchTabs() {
     const [insertPosition, setInsertPosition] = useState<number | null>(null);
     const [editSequence, setEditSequence] = useState<Sequence | null>(null);
     const [triggers, setTriggers] = useState<Trigger[]>([]);
+    const [sequenceTitle, setSequenceTitle] = useState("");
 
     // ✅ Add Trigger
     const handleAddTrigger = (newTrigger: { name: string; type: string }) => {
@@ -161,6 +162,8 @@ export default function SwitchTabs() {
                                 id="seqTitle"
                                 placeholder="Enter sequence title"
                                 className="w-full"
+                                value={sequenceTitle}
+                                onChange={(e) => setSequenceTitle(e.target.value)}
                             />
                         </div>
 
@@ -296,6 +299,20 @@ export default function SwitchTabs() {
                             )}
                         </div>
                     </div>
+                    <div>
+                        <Button
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto text-right"
+                            onClick={() => {
+                                const finalData = {
+                                    sequenceTitle,
+                                    triggers,
+                                };
+                                // eslint-disable-next-line no-console
+                                console.log("🧩 Final Workflow Data:", JSON.parse(JSON.stringify(finalData)));
+                            }}
+                        >
+                            Save Workflow
+                        </Button></div>
                 </TabsContent>
                 <TabsContent value="settings">
                     <div className="flex flex-col gap-10 p-6">
