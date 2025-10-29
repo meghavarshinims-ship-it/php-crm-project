@@ -486,7 +486,7 @@ export default function UserRole() {
           <TableBody>
             {getPaginatedData().length ? (
               getPaginatedData().map((role) => (
-                <TableRow key={role.id}>
+                <TableRow key={role.id} onClick={() => handleEdit(role)}>
                   <TableCell className='font-medium'>{role.name}</TableCell>
                   <TableCell className='text-right'>
                     <DropdownMenu>

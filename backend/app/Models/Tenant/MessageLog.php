@@ -12,6 +12,7 @@ use Illuminate\Support\Arr;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Builders\MessageLogBuilder;
 
 class MessageLog extends Model implements AuditableContract, HasMedia
 {
@@ -75,5 +76,9 @@ class MessageLog extends Model implements AuditableContract, HasMedia
     public function whatsAppTemplate(): BelongsTo
     {
         return $this->belongsTo(WhatsAppTemplate::class, 'template_id');
+    }
+    public function newEloquentBuilder($builder)
+    {
+        return new MessageLogBuilder($builder);
     }
 }

@@ -2,7 +2,6 @@ import { FC, useState, useEffect } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailSearch from "./EmailSearch";
 import EmailStatustab from "./EmailStatustab";
-import ComposeEmail from "./ComposeEmail";
 import EmailViewer from "./EmailTxtEditort";
 import SentEmailViewer from "./sentemailcard";
 import {
@@ -10,10 +9,12 @@ import {
   sentEmail,
   markAsReadEmail,
   markAsUnReadEmail,
+  ThreadEmail,
 } from "@/api/emailApi";
 import { PageHeader } from "@/components/ui/page-header";
 import { Main } from "@/components/layout/main";
 import { usePermissionStore } from "@/stores/permissionStore";
+import ComposeEmail from "./ComposeEmail";
 
 type Email = {
   id: number;
@@ -34,8 +35,10 @@ const Email: FC = () => {
   const [sentEmails, setSentEmails] = useState<Email[]>([]);
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [isComposing, setIsComposing] = useState(false);
   const [activeTab, setActiveTab] = useState<"inbox" | "sent">("inbox");
+  const [showCompose, setShowCompose] = useState(false);
+
+  const permission = usePermissionStore((state) => state.permissions);
 
   useEffect(() => {
     let isMounted = true;
@@ -73,26 +76,37 @@ const Email: FC = () => {
   const filteredInbox = filterEmails(inboxEmails);
   const filteredSent = filterEmails(sentEmails);
 
-  const handleSelectEmail = async (email: any) => {
-    setSelectedEmail(email);
-    setIsComposing(false);
-    try {
-      if (!email.is_read) {
-        await markAsReadEmail(email.id);
-        setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
-        );
-      } else {
-        await markAsUnReadEmail(email.id);
-        setInboxEmails((prev) =>
-          prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
-        );
-      }
-    } catch (err) {
-      console.error("Failed to update read/unread state:", err);
+  const handleSelectEmail = async (email: Email | null) => {
+  // 👇 Close compose when opening any email
+  setShowCompose(false);
+
+  if (!email) return;
+  console.log("email=====",email)
+  
+
+  try {
+      const threadResponse = await ThreadEmail(email.id);
+      console.log("threadResponse========",threadResponse)
+
+    // 🔹 Set the selected email with full thread data
+    setSelectedEmail(threadResponse)
+    if (!email.is_read) {
+      await markAsReadEmail(email.id);
+      setInboxEmails((prev) =>
+        prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
+      );
+    } else {
+      await markAsUnReadEmail(email.id);
+      setInboxEmails((prev) =>
+        prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
+      );
     }
-  };
-const permission = usePermissionStore((state) => state.permissions);
+  } catch (err) {
+    console.error("Failed to update read/unread state:", err);
+  }
+};
+
+
   return (
     <>
       <PageHeader>Email</PageHeader>
@@ -108,7 +122,6 @@ const permission = usePermissionStore((state) => state.permissions);
                 onValueChange={(val) => {
                   setActiveTab(val as "inbox" | "sent");
                   setSelectedEmail(null);
-                  setIsComposing(false);
                 }}
                 className="flex flex-col h-full"
               >
@@ -131,32 +144,15 @@ const permission = usePermissionStore((state) => state.permissions);
                 </div>
 
                 {/* Search + Compose */}
-
-              {permission.includes('email.add') && 
-                <div className="px-4 pt-3">
-                  <EmailSearch
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
-                  />
-                  <button
-                    onClick={() => {
-                      setIsComposing(true);
-                      setSelectedEmail(null);
-                    }}
-                    className="w-full mt-4 bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)] flex items-center justify-center"
-                  >
-                    <img
-                      alt="AddIcon"
-                      src="/images/Employee/AddIcon.svg"
-                      className="w-5 h-5 mr-2"
+                {permission.includes("email.add") && (
+                  <div className="px-4 pt-3">
+                    <EmailSearch
+                      searchTerm={searchTerm}
+                      setSearchTerm={setSearchTerm}
                     />
-                    Compose
-                  </button>
-                </div>
-}
 
-
-
+                  </div>
+                )}
 
                 {/* Email List */}
                 <div className="flex-1 mt-3">
@@ -165,15 +161,13 @@ const permission = usePermissionStore((state) => state.permissions);
                       emails={filteredInbox}
                       selectedEmail={selectedEmail}
                       setSelectedEmail={handleSelectEmail}
+                      setShowCompose={setShowCompose}
                     />
                   ) : (
                     <SentEmailViewer
                       sentEmails={filteredSent}
                       setSentEmails={setSentEmails}
-                      setSelectedEmail={(email: Email) => {
-                        setSelectedEmail(email);
-                        setIsComposing(false);
-                      }}
+                      setSelectedEmail={(email: Email) => setSelectedEmail(email)}
                       searchTerm={searchTerm}
                     />
                   )}
@@ -182,21 +176,26 @@ const permission = usePermissionStore((state) => state.permissions);
             </div>
 
             {/* Right Section */}
-            <div className="flex-1 bg-gray-50 p-6 overflow-y-auto">
-              {isComposing ? (
-                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
-                  <ComposeEmail onClose={() => setIsComposing(false)} />
+            {/* Right Section */}
+            <div className="flex-1 bg-gray-50  overflow-y-auto relative">
+              {showCompose ? (
+                // 📨 Compose Email Open
+                <div className="max-w-4xl mx-auto  p-6">
+                  <ComposeEmail onClose={() => setShowCompose(false)} />
                 </div>
               ) : selectedEmail ? (
-                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
+                // 📧 Show selected email
+                <div className="max-w-4xl mx-auto   p-6">
                   <EmailViewer selectedEmail={selectedEmail} />
                 </div>
               ) : (
+                // 🕊️ Empty state when nothing selected and no compose open
                 <div className="flex items-center justify-center h-full text-gray-400 text-base">
                   Select an email to view its content
                 </div>
               )}
             </div>
+
           </div>
         </div>
       </Main>

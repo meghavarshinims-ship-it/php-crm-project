@@ -14,7 +14,7 @@ class CompanyRegistrationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:255|unique:companies,name',
+            'name' => 'required|string|max:100|unique:companies,name',
             'email' => 'required|email|unique:companies,email|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'country_code' => 'nullable',

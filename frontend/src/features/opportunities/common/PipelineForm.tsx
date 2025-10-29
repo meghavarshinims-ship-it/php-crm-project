@@ -176,7 +176,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         const validStages = stages.filter((stage) => stage.name.trim() !== "");
 
         if (validStages.length === 0) {
-            setStageError("At least one stage name is required.");
+            setStageError("Stage name is required.");
             hasError = true;
         } else {
             setStageError(null);
@@ -256,7 +256,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                 <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-2xl">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"></div>
                     <p className="mt-2 text-gray-600 text-sm">
-                        {isEdit ? "Updating" : "Submitting"} pipeline data...
+                        {isEdit ? "Loading " : "Submitting"} pipeline data...
                     </p>
                 </div>
             )}
@@ -264,7 +264,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
                 {/* Pipeline Name */}
                 <div className="space-y-2">
-                    <Label>Pipeline Name</Label>
+                    <Label>Pipeline Name <span className="text-red-600">*</span></Label>
                     <Input
                         placeholder="Enter Pipeline Name"
                         value={pipelineName}
@@ -276,7 +276,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         }}
                     />
                     {nameError && (
-                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                             <AlertCircle className="w-4 h-4" />
                             {nameError}
                         </p>
@@ -326,7 +326,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                                         }}
                                     />
                                     {stageError && index === 0 && (
-                                        <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
                                             {stageError}
                                         </p>
@@ -366,13 +366,13 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         navigate({ to: `/${identifier}/opportunities` });
                         setSelectedPipeline(0);
                     }}
-                    className="w-[155px] h-[48px]"
+                    className="w-[150px] h-[45px]"
                 >
                     Cancel
                 </Button>
                 <Button
                     onClick={handleSubmit}
-                    className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    className="w-[150px] h-[45px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
                     {isEdit ? "Update" : "Submit"}
                 </Button>

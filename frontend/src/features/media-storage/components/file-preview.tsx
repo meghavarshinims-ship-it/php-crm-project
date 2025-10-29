@@ -1,18 +1,18 @@
 import { format, isValid } from 'date-fns'
-import { useSearch } from '@tanstack/react-router'
 import {
-  X,
   Calendar,
-  Maximize2,
-  FileText,
   Download,
-  Link,
   File as FileIcon,
+  FileText,
+  Link,
+  Maximize2,
+  X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
+import useStorageParam from '../hooks/useStorageParam'
 import { FileItem, STORAGE_PROVIDERS } from '../types'
 
 interface FilePreviewModalProps {
@@ -29,9 +29,7 @@ export function FilePreviewModal({
   if (!file) return null
 
   const { mutateAsync: downloadFile } = useDownloadFile()
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
+  const { storage } = useStorageParam()
 
   const handleDownload = () => {
     toast.success(`Downloading ${file.name}...`, { duration: 1000 })

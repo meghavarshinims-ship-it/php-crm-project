@@ -37,15 +37,20 @@ const formSchema = z.object({
 
 export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   const [loginError, setLoginError] = useState<string | null>(null)
-  const { login, isAuthenticated, company } = useAuth()
+  const { login, isAuthenticated, company , user } = useAuth()
   const router = useRouter()
 
   // Redirect after successful authentication using company identifier from API
   useEffect(() => {
-    if (isAuthenticated && company?.identifier && !loginError) {
-      // Use the identifier from the company data received from API
+   if (isAuthenticated && company?.identifier && !loginError) {
+    if (user?.is_master_admin || company?.crm_type === 'admin') {
+      // ✅ Redirect to admin company page
+      router.navigate({ to: `/${company.identifier}/company`, replace: true })
+    } else {
+      // ✅ Normal redirect for regular company
       router.navigate({ to: `/${company.identifier}/`, replace: true })
     }
+  }
   }, [isAuthenticated, company, router, loginError])
 
   const form = useForm<z.infer<typeof formSchema>>({

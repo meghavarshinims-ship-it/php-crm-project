@@ -168,8 +168,8 @@ class ContactRequest extends FormRequest
 
             //Secondary contacts
             "secondary_contacts" => ["nullable", "array"],
-            "secondary_contacts.first_name" => ["required_with:secondary_contacts.*.last_name", "string", "max:255"],
-            "secondary_contacts.last_name" => ["required_with:secondary_contacts.*.first_name", "string", "max:255"],
+            "secondary_contacts.first_name" => ["nullable", "string", "max:255"],
+            "secondary_contacts.last_name" => ["nullable", "string", "max:255"],
             "secondary_contacts.relationship" => ["nullable", Rule::in([
                 SecondaryContactRealtionshipEnum::RELATIONSHIP_SPOUSE,
                 SecondaryContactRealtionshipEnum::RELATIONSHIP_CHILD,
@@ -183,7 +183,7 @@ class ContactRequest extends FormRequest
             ])],
             "secondary_contacts.email" => ["nullable", "email:rfc,dns"],
             "secondary_contacts.notes" => ["nullable"],
-            "secondary_contacts.mobile_no" => ["nullable", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
+            "secondary_contacts.mobile_no" => ["nullable", "min:5"],
             
             //Realtor Infos
             "realtor_infos" => ["nullable", "array"],
@@ -193,7 +193,7 @@ class ContactRequest extends FormRequest
             "realtor_infos.last_name" => ["nullable", "string", "max:255"],
             "realtor_infos.brokerage" => ["nullable", "string", "max:255"],
             "realtor_infos.email" => ["nullable", "email:rfc,dns"],
-            "realtor_infos.mobile_no" => ["nullable", "min:5", 'regex:/^\(\d{3}\) \d{3}-\d{4}$/'],
+            "realtor_infos.mobile_no" => ["nullable", "min:5"],
             "realtor_infos.comment" => ["nullable", "min:5", "max:500"],
         ];
 

@@ -334,7 +334,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
             <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
             <p className='mt-2 text-sm text-gray-600'>
-              Submitting contact data...
+              Submitting Opportunity data...
             </p>
           </div>
         )}
@@ -351,7 +351,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   label={
                     <span className="font-funnel text-sm text-gray-700 font-bold">
                       Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
-                      <span className="text-red-500 ml-1">*</span>
+                      <span className="text-red-500">*</span>
                     </span>
                   }
                   value={formData.contact_id}
@@ -421,7 +421,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
               <div className='space-y-2'>
                 <Label>
-                  Opportunity Name<span className='text-red-500'>*</span>
+                  Opportunity Name<span className='text-red-500 translate-x-[-6px]'>*</span>
                 </Label>
                 <Input
                   placeholder='Enter Opportunity Name'
@@ -439,7 +439,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Pipeline<span className='text-red-500'>*</span></Label>
+                <Label>Pipeline<span className='text-red-500 translate-x-[-6px]'>*</span></Label>
                 <Select
                   onValueChange={(val) => {
                     handleChange('pipline_id', val)
@@ -480,7 +480,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Stage<span className='text-red-500'>*</span></Label>
+                <Label>Stage<span className='text-red-500 translate-x-[-6px]'>*</span></Label>
                 <Select
                   onValueChange={(val) =>
                     handleChange('opportunity_stage_id', val)
@@ -542,7 +542,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <Input
                   type='number'
                   step='0.01'
-                  placeholder='Enter Value'
+                  placeholder='Enter Opportunity Value'
                   value={formData.opportunity_value}
                   // onChange={(e) => handleChange("opportunity_value", e.target.value)}
                   onChange={(e) => {
@@ -559,7 +559,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <TeamMemberSearch
                   label={
                           <Label>
-                            Owner<span className='text-red-500'>*</span>
+                            Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
                           </Label>
                         }
                   value={formData.owner_id}
@@ -709,7 +709,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             className='h-[48px] w-[155px] bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
             onClick={handleSubmit}
           >
-            Create
+            Submit
           </Button>
         </div>
       </div>

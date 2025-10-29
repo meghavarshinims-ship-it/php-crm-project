@@ -160,4 +160,13 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->hasMany(PipelineShare::class, 'employee_id');
     }
+    public function integrations()
+    {
+        return $this->hasMany(Integration::class, 'master_id');
+    }
+    
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
 }
