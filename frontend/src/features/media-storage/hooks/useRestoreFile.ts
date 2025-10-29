@@ -1,12 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useSearch } from '@tanstack/react-router'
 import { restoreFile } from '../api/restore-file'
+import useStorageParam from './useStorageParam'
 
 export const useRestoreFile = () => {
   const queryClient = useQueryClient()
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
+  const { storage } = useStorageParam()
 
   return useMutation({
     mutationFn: (id: string) => restoreFile(storage, id),

@@ -1,14 +1,20 @@
 import { useMutation } from '@tanstack/react-query'
-import { useSearch } from '@tanstack/react-router'
+import { useParams } from '@tanstack/react-router'
 import { downloadFile } from '../api/download-file'
+import { STORAGE_PROVIDERS } from '../types'
 
 export function useDownloadFile() {
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
+  const { storage } = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
   })
+
+  const parsedStorage = storage
+    ?.toUpperCase()
+    .replace(/-/g, '_') as STORAGE_PROVIDERS
+
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) => {
-      const blob = await downloadFile(storage, id)
+      const blob = await downloadFile(parsedStorage, id)
       return { blob, name }
     },
     onSuccess: ({ blob, name }) => {

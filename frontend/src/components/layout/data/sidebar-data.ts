@@ -1,5 +1,7 @@
 import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { useTicketsURL } from '@/hooks/useTicketsURL'
 import {
   CalendarIcon,
   DashboardIcon,
@@ -20,17 +22,25 @@ import {
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
-  Helpicon
+  Helpicon,
 } from '@/components/icons/custom-icons'
+import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
+import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 import { type SidebarData } from '../types'
-import { useSurveyURL } from '@/hooks/useSurveyURL'
-import { useTicketsURL } from '@/hooks/useTicketsURL'
+
 //import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const surveyURL = useSurveyURL()
   const ticketsURL = useTicketsURL()
+  const { data } = useDriveStatus()
+
+  const provider =
+    data?.connected && data?.provider === STORAGE_PROVIDERS.GOOGLE_DRIVE
+      ? STORAGE_PROVIDERS.GOOGLE_DRIVE.toLowerCase().replace('_', '-')
+      : STORAGE_PROVIDERS.FILESENTRY.toLowerCase()
+  console.log('@sidebar-provider:', provider)
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
@@ -69,7 +79,7 @@ export function getSidebarData(identifier: any): SidebarData {
               permission: 'billing.view',
             },
             {
-            title: 'Invoice',
+              title: 'Invoice',
               url: `/${identifier}/invoice`,
               icon: SurveyLinkIcon,
               permission: 'invoice.view',
@@ -129,7 +139,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: 'Media Storage',
-            url: `/${identifier}/media-storage`,
+            url: `/${identifier}/media-storage/${provider}/`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
           },
@@ -149,7 +159,7 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Sequence',
             url: `/${identifier}/sequence`,
             icon: SurveyLinkIcon,
-            permission: 'employees.view'
+            permission: 'employees.view',
           },
           // {
           // title: 'Tickets',
@@ -173,8 +183,8 @@ export function getSidebarData(identifier: any): SidebarData {
               //       {
               //         title: 'Company Setup',
               //         url: `/${identifier}/company-profile`,
-              //         icon: BusinessProfileIcon, 
-              //         permission: 'settings.business_profile.view',                       
+              //         icon: BusinessProfileIcon,
+              //         permission: 'settings.business_profile.view',
               //       },
               //     ]
               //   : []),
@@ -228,8 +238,8 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: TicketIcon,
                 permission: 'help.bug_reporting.view',
               },
-            ]
-          }
+            ],
+          },
         ],
       },
     ],
@@ -286,7 +296,9 @@ export function getSidebarData(identifier: any): SidebarData {
   const filterByPermission = (items: NavItem[]): NavItem[] => {
     return items
       .map((item) => {
-        const filteredChildren = item.items ? filterByPermission(item.items) : undefined
+        const filteredChildren = item.items
+          ? filterByPermission(item.items)
+          : undefined
         const hasChildVisible = filteredChildren && filteredChildren.length > 0
         const canShowSelf = hasPermission(item.permission)
 
@@ -297,7 +309,6 @@ export function getSidebarData(identifier: any): SidebarData {
       })
       .filter((item) => item !== null)
   }
-
 
   obj.navGroups = obj.navGroups.map((group: any) => ({
     ...group,
