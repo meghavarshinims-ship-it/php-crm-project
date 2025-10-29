@@ -25,6 +25,7 @@ class Reseller extends Authenticatable
         'email',
         'password', // ✅ Add password field
         'reseller_logo',
+         'employee_id',
         'status',
     ];
 

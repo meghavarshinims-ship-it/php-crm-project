@@ -75,27 +75,33 @@ public function createReseller(Request $request): array
             $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
         }
 
-        // Generate a unique employee_id (VARCHAR)
-        $data['employee_id'] = 'EMP-' . strtoupper(uniqid());
+        // Generate sequential employee_id like RE001, RE002, etc.
+        $lastReseller = \App\Models\Reseller::orderByDesc('id')->first();
+        if ($lastReseller && $lastReseller->employee_id) {
+            $number = (int) substr($lastReseller->employee_id, 2); // Remove 'RE'
+            $nextNumber = $number + 1;
+        } else {
+            $nextNumber = 1;
+        }
+        $data['employee_id'] = 'RE' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
         // Create reseller in master DB
         $reseller = \App\Models\Reseller::create($data);
 
         // Prepare employee data
-  $employeeData = [
-    'company_id' => 1, // avoid foreign key error
-    'tenant_employee_id' => 0,
-    'username' => $data['name'],
-    'first_name' => $data['name'],
-    'work_email' => $data['email'],
-    'mobile_no' => $data['phone_number'],
-    'password' => $data['password'],
-    'is_active' => 1,
-    'created_at' => now(),
-    'updated_at' => now(),
-    'employee_id' => $data['employee_id'],
-];
-
+        $employeeData = [
+            'company_id' => 1, // avoid foreign key error
+            'tenant_employee_id' => 0,
+            'username' => $data['name'],
+            'first_name' => $data['name'],
+            'work_email' => $data['email'],
+            'mobile_no' => $data['phone_number'],
+            'password' => $data['password'],
+            'is_active' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'employee_id' => $data['employee_id'],
+        ];
 
         // Insert into employees table
         DB::connection('mysql')->table('employees')->insert($employeeData);
@@ -107,6 +113,7 @@ public function createReseller(Request $request): array
         ];
     });
 }
+
 
 
     /** ✅ Update reseller */
