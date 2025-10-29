@@ -1,22 +1,39 @@
-
+import { useRouter } from '@tanstack/react-router';
 interface Props {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 export default function AuthLayout({ children }: Props) {
+  const router = useRouter();
+
+  // Get current pathname from router.state.location
+  const pathname = router.state.location.pathname;
+  const isSignup = pathname === '/sign-up';
+
   return (
-   <div className='flex flex-col lg:flex-col xl:flex-row w-full'>
-      {/* Left side: form section */}
-      <div className='flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 lg:w-full xl:w-[40%]'>
-        <img src="/images/logo-img.png" alt="Logo" className="w-[150px] sm:w-[200px]" />
+    <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">
+      <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen">
+        <img src="/images/logo-img.png" alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />
         {children}
       </div>
-
-      {/* Right side banner image */}
       <div
-        className="w-full h-95 sm:h-80 md:h-190 lg:h-230 xl:h-screen xl:w-[60%] bg-no-repeat bg-cover bg-center"
+        className={`hidden 
+          [@media(min-width:1250px)]:block 
+          [@media(min-width:1250px)]:w-[60%] 
+          bg-no-repeat bg-cover
+          ${isSignup 
+            ? '[@media(min-width:1250px)]:h-[117vh] [@media(min-width:1400px)]:h-screen' 
+            : '[@media(min-width:1250px)]:h-screen'
+          }`}
         style={{ backgroundImage: "url('/images/login-img.png')" }}
       ></div>
+      <div className="block [@media(min-width:1250px)]:hidden w-full h-full flex-shrink-0">
+        <img
+          src="/images/login-img.png"
+          alt="Banner"
+          className="w-full h-full object-cover"
+        />
+      </div>
     </div>
-  )
+  );
 }

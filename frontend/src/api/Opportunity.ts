@@ -1,10 +1,22 @@
 import axios from 'axios'
+import type { Opportunity } from "@/types/opportunities"
 // const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
 // export const getOpportunity = async () => {
 //   const { data } = await axios.get(`/opportunities`);
 //   return data.data;
 // }
+export const getOpportunityData = async (
+  params?: Record<string, string | number | boolean> | URLSearchParams
+): Promise<Opportunity[]> => {
+  const { data } = await axios.get<{ data: Opportunity[] }>("/opportunities", {
+    headers: {
+      "Content-Type": "application/json",
+    },
+    params,
+  })
+  return data.data
+}
 
 export const getOpportunity = async (params: any) => {
   const { data } = await axios.get(`/opportunities`, {
@@ -34,6 +46,11 @@ export const getContactById = async (id: number) => {
   return data.data;
 };
 
+
+export const uploadOpportunity = async (formData: FormData) => {
+  const { data } = await axios.post(`/import-opportunities`, formData)
+  return data
+}
 
 export const createOpportunity = async (opportunityData: any) => {
   const { data } = await axios.post(`/opportunities`, opportunityData);
@@ -179,3 +196,85 @@ export const getSourcesById = async (id: number) => {
   const { data } = await axios.get(`/lead-sources/${id}`);
   return data.data;
 }
+
+export const getOpportunityByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const { data } = await axios.get(`/opportunities?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getOpportunityMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/opportunities?${queryParams.toString()}`
+    : '/opportunities';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};
+
+export const getPipelineByPage = async (
+  page: number,
+  params?: any
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined && key !== 'page') {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const { data } = await axios.get(`/piplines?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getPipelineMetaData = async (params?: any) => {
+  const queryParams = new URLSearchParams();
+
+  if (params) {
+    Object.keys(params).forEach(key => {
+      if (params[key] !== undefined) {
+        queryParams.append(key, params[key]);
+      }
+    });
+  }
+
+  const url = params && Object.keys(params).length > 0
+    ? `/piplines?${queryParams.toString()}`
+    : '/piplines';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};

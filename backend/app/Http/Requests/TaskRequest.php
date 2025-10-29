@@ -48,6 +48,24 @@ class TaskRequest extends FormRequest
                 "nullable",
                 "date",
             ],
+            "assigned_to" => [
+                "nullable",
+                Rule::exists("tenant.employees", "id")->whereNull("deleted_at")
+            ],
+            "due_time" => [
+                "nullable",
+                "date_format:H:i"
+            ],
+             "appointment_start_time" => [
+                "nullable",
+                "date_format:Y-m-d H:i",
+                "before_or_equal:appointment_end_time"
+            ],
+            "appointment_end_time" => [
+                "nullable",
+                "date_format:Y-m-d H:i",
+                "after_or_equal:appointment_start_time"
+            ],
             "attachments.*" => [
                 "nullable",
                 'file',

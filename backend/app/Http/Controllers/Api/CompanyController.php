@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\Tenant\Company; // ✅ Master company model (not tenant)
+use App\Models\Company as MasterCompany;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Services\TenantService;
@@ -179,4 +180,32 @@ public function list(Request $request): JsonResponse
             'identifier' => $identifier
         ]);
     }
+
+
+  public function updateStatus($id, $status)
+{
+    try {
+        $company = MasterCompany::find($id);
+        if (!$company) {
+        
+            return apiResponse(404, "Company not found");
+        }
+
+        // Map 'block' to 'suspended' for backward compatibility
+        $status = ($status === 'block') ? 'suspended' : $status;
+
+        $allowed = ['active', 'inactive', 'suspended'];
+        if (!in_array($status, $allowed)) {
+            return apiResponse(400, "Invalid status. Allowed: active, inactive, suspended");
+        }
+
+        $company->status = $status;
+        $company->save();
+
+        return apiResponse(200, "Company status updated successfully", new CompanyRegistrationResource($company));
+    } catch (\Exception $e) {
+        return apiResponse(500, "Failed to update company status: " . $e->getMessage());
+    }
+}
+
 }

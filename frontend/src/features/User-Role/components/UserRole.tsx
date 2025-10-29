@@ -60,6 +60,9 @@ import {
 } from '@/components/icons/custom-icons'
 import { getPermissionsList } from '@/api/permissionsList'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { useAuth } from '@/context/AuthContext'
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 
 interface Role {
   id: number
@@ -216,6 +219,8 @@ export default function UserRole() {
   const setModulePermissions = usePermissionStore((state) => state.setPermissions);
   const isAllChecked = (key: string) =>
     permissions[key] && Object.values(permissions[key]).every(Boolean)
+
+  const { updateUserPermissions } = useAuth()
 
   const fetchRolesData = async () => {
     try {
@@ -378,6 +383,8 @@ export default function UserRole() {
 
      const resp = await getPermissionsList()
     setModulePermissions(resp)
+
+    updateUserPermissions(resp)
  
       await fetchRolesData()
       toast.success(update_id ? 'Role updated' : 'Role added', {duration: 3000})
@@ -423,7 +430,7 @@ export default function UserRole() {
   }
 
   return (
-    <div className='space-y-4 p-4'>
+    <div className='space-y-4 pl-2 pr-1 lg:pl-0 lg:pr-1'>
       {/* Search and Add */}
       <div className='flex flex-col items-center justify-between gap-3 sm:flex-row'>
         <div className='relative w-full sm:w-[20rem] lg:w-[31rem]'>
@@ -479,7 +486,7 @@ export default function UserRole() {
           <TableBody>
             {getPaginatedData().length ? (
               getPaginatedData().map((role) => (
-                <TableRow key={role.id}>
+                <TableRow key={role.id} onClick={() => handleEdit(role)}>
                   <TableCell className='font-medium'>{role.name}</TableCell>
                   <TableCell className='text-right'>
                     <DropdownMenu>
@@ -511,7 +518,12 @@ export default function UserRole() {
                   colSpan={2}
                   className='text-muted-foreground py-8 text-center'
                 >
-                  No roles found
+                  {/* No roles found */}
+
+                  <EmptyCardState
+                        imageSrc={showEmptyIconUserRole}
+                        title="No roles found"
+                    />
                 </TableCell>
               </TableRow>
             )}

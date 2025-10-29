@@ -3,13 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Imports\OpportunityImport;
+use App\Models\ImportJob;
+use App\Models\Tenant\Company;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Support\Facades\Storage;
-use App\Notifications\ImportFailedNotification;
-use Illuminate\Support\Facades\Notification;
-use App\Notifications\ImportFailedOpportunityNotification;
+use Illuminate\Support\Str;
 
 class OpportunityImportController extends Controller
 {
@@ -19,79 +16,79 @@ class OpportunityImportController extends Controller
             'file' => 'required|file|mimes:csv,txt',
         ]);
 
-        $import = new OpportunityImport;
-        $import->import($request->file('file'));
+        $company = Company::first();
+        $user = $request->user();
+        $masterCompany = $company->masterCompany;
 
-        $failures = $import->failures();
-
-        if ($failures->isNotEmpty()) {
-            $failedRows = [];
-
-            foreach ($failures as $failure) {
-                $row = $failure->values();
-                $row['error'] = implode(', ', $failure->errors());
-                $failedRows[] = $row;
-            }
-
-            $filename = 'failed-opportunities-' . now()->format('Y-m-d-H-i-s') . '.csv';
-
-            $csv = fopen('php://temp', 'w+');
-
-            if (!empty($failedRows)) {
-                fputcsv($csv, array_keys($failedRows[0]));
-            }
-
-            foreach ($failedRows as $row) {
-                fputcsv($csv, $row);
-            }
-
-            rewind($csv);
-            $csvContent = stream_get_contents($csv);
-            fclose($csv);
-
-            Storage::disk('public')->put($filename, $this->arrayToCsv($failedRows));
-
-            $user = $request->user();
-            
-            Notification::route(
-                'mail',
-                $user->work_email
-            )->notify(new ImportFailedOpportunityNotification($filename));
+        $rowCount = $this->getCsvRowCount($request->file('file')->getRealPath());
+        if ($rowCount > 30000) {
+            return response()->json([
+                'success' => false,
+                'message' => "The file contains {$rowCount} records. Maximum allowed is 30,000.",
+            ], 422);
         }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Opportunity import completed.',
-            'failures' => $failures,
-        ]);
+        $originalExtension = $request->file('file')->getClientOriginalExtension();
+        // ✅ Generate unique file name
+        $uniqueFileName = sprintf(
+            'import-%s-%s-%s.%s',
+            ImportJob::TYPE_OPPORTUNITY,
+            now()->format('Y-m-d-H-i-s'),
+            Str::uuid(),
+            $originalExtension
+        );
+
+        // ✅ Store the file in local storage
+        $storedFilePath = $request->file('file')->storeAs('imports', $uniqueFileName, 'public');
+        try {
+            // ✅ Create a new import job entry in master DB
+            ImportJob::create([
+                'company_id'    => $masterCompany->id,
+                'file_name'     => $storedFilePath,
+                'type'          => ImportJob::TYPE_OPPORTUNITY,
+                "user_id"       => $user->id,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'File uploaded successfully. The import will be processed in the background shortly.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to create import job: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
-    private function arrayToCsv($array)
+    /**
+     * Count number of data rows in a CSV file
+     */
+    private function getCsvRowCount(string $filePath): int
     {
-        $handle = fopen('php://temp', 'r+');
-        if (isset($array[0])) {
-            fputcsv($handle, array_keys($array[0]));
+        $count = 0;
+        if (($handle = fopen($filePath, 'r')) !== false) {
+            while (fgetcsv($handle) !== false) {
+                $count++;
+            }
+            fclose($handle);
         }
-        foreach ($array as $row) {
-            fputcsv($handle, $row);
-        }
-        rewind($handle);
-        $csv = stream_get_contents($handle);
-        fclose($handle);
-        return $csv;
+
+        // Subtract 1 for the header row if the file has at least one line
+        return $count > 0 ? $count - 1 : 0;
     }
 
     public function downloadDemo()
     {
         $filename = 'opportunity-import-demo.csv';
-        $headers = [
-            'Contact Name', 'Email', 'Phone No', 'Opportunity Name',
-            'Stage', 'Status', 'Owner', 'Follower', 'Tags'
-        ];
+        $headers = ['Name', 'Phone No', 'Tags', 'Agent', 'Date'];
 
         $dummyData = [
-            'John Doe', 'john@gmail.com', '(801) 358-9374', 'Demo Deal',
-            'Prospecting', 'New', 'owner@example.com', 'follower@example.com', 'Tag1, Tag2'
+            'John Doe',
+            '(801) 358-9374',
+            'Tag1, Tag2',
+            'agent@example.com',
+            'June 21, 2025'
         ];
 
         $handle = fopen(storage_path("app/$filename"), 'w+');

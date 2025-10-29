@@ -1,0 +1,48 @@
+<?php
+ 
+namespace App\Models\Tenant;
+ 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+ 
+class EmailSequencesStep extends Model
+{
+    use HasFactory,SoftDeletes;
+ 
+    protected $table = 'email_sequences_steps';
+    protected $connection = 'tenant';
+ 
+    protected $fillable = [
+        'system_type',
+        'content_type',
+        'template_type',
+        'template_id',
+        'sequences_id',
+        'action_name',
+        'from_name',
+        'from_email',
+        'cc',
+        'bcc',
+        'subject',
+        'content_tags',
+        'step_type',
+        'wait_for',
+        'wait_for_duration',
+        'execution_time',
+        'created_by',
+        'created_ip',
+        'record_status',
+    ];  
+    public function template()
+    {
+        return $this->belongsTo(EmailTemplatesSequence::class, 'template_id');
+    }
+ 
+    public function sequence()
+    {
+        return $this->belongsTo(EmailSequence::class, 'sequences_id');
+    }
+}
+ 
+ 

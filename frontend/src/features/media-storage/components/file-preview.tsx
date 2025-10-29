@@ -1,17 +1,18 @@
-import { useSearch } from '@tanstack/react-router'
+import { format, isValid } from 'date-fns'
 import {
-  X,
   Calendar,
-  Maximize2,
-  FileText,
   Download,
-  Link,
   File as FileIcon,
+  FileText,
+  Link,
+  Maximize2,
+  X,
 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader } from '@/components/ui/dialog'
 import { useDownloadFile } from '../hooks/useDownload'
+import useStorageParam from '../hooks/useStorageParam'
 import { FileItem, STORAGE_PROVIDERS } from '../types'
 
 interface FilePreviewModalProps {
@@ -28,9 +29,7 @@ export function FilePreviewModal({
   if (!file) return null
 
   const { mutateAsync: downloadFile } = useDownloadFile()
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
+  const { storage } = useStorageParam()
 
   const handleDownload = () => {
     toast.success(`Downloading ${file.name}...`, { duration: 1000 })
@@ -129,6 +128,12 @@ export function FilePreviewModal({
     )
   }
 
+  console.log('file.timestamp', new Date(file.timestamp as string))
+  // const parsedDate = parse(file.updatedOn as string, 'dd/MM/yyyy', new Date())
+  const formattedDate = isValid(new Date(file.timestamp as string))
+    ? format(new Date(file.timestamp as string), 'MMMM dd, yyyy, hh:mm a')
+    : 'N/A'
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent hideClose className='w-full max-w-4xl gap-0 p-0'>
@@ -157,7 +162,7 @@ export function FilePreviewModal({
           <div className='flex items-center justify-between text-sm text-gray-600'>
             <div className='flex items-center gap-2'>
               <Calendar className='h-4 w-4' />
-              <span>Aug 15, 2025 1:42 pm</span>
+              <span>{formattedDate}</span>
             </div>
             <div className='flex items-center gap-2'>
               <Maximize2 className='h-4 w-4' />

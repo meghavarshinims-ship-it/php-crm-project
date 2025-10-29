@@ -1,10 +1,12 @@
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Download, Search } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { usePermissionStore } from "@/stores/permissionStore";
 import { handleExport } from "./dialog/ExportDialog";
+import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
+import ExportImportDialog from "../contacts/components/ContactTable/dialogs/ExportImportDialog";
 
 const statusList = ["All", "Active", "Inactive"];
 
@@ -18,6 +20,7 @@ const EmployeeTableToolbar = React.memo(() => {
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
     const [searchInput, setSearchInput] = useState(searchedValue);
     const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+    const [openImportExport, setOpenImportExport] = useState(false)
     const menuRef = useRef(null);
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
@@ -102,32 +105,72 @@ const EmployeeTableToolbar = React.memo(() => {
             {/* Buttons Section */}
 
             <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
-                {permission.includes('employees.add') &&
-                    <Button
-                        className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
-                        onClick={handleAddemployee}
-                        variant={"default"}
-                    >
+                <TooltipProvider delayDuration={150}>
+                    {permission.includes("employees.add") && (
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                                    onClick={handleAddemployee}
+                                    variant="default"
+                                >
+                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" align="center">
+                                <p>Add Employee</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    )}
 
-                        <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                    </Button>
-                }
-                <button
-                    onClick={() => {
-                        // onExportClick && onExportClick();
-                        handleExport('CSV');
-                    }}
-                    className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
-                    aria-label="Export employees"
-                    title="Export employees"
-                >
-                    {/* <img src="/images/Employee/exportArrow.svg" alt="ExportIcon" /> */}
-                    <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457" stroke="#111322" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </button>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                onClick={() => handleExport("CSV")}
+                                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                aria-label="Export employees"
+                            >
+                                <svg
+                                    width="14"
+                                    height="16"
+                                    viewBox="0 0 14 16"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        d="M0.949463 10.4237V13.2131C0.949463 13.6359 1.10883 14.0413 1.3925 14.3402C1.67618 14.6391 2.06092 14.8071 2.4621 14.8071H11.5379C11.9391 14.8071 12.3238 14.6391 12.6075 14.3402C12.8912 14.0413 13.0505 13.6359 13.0505 13.2131V10.4237M7.00056 10.2257L7.00056 1.19336M7.00056 1.19336L3.54311 4.64457M7.00056 1.19336L10.458 4.64457"
+                                        stroke="#111322"
+                                        strokeWidth="1.3"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                            <p>Export Employees</p>
+                        </TooltipContent>
+                    </Tooltip>
+
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                onClick={() => {
+                                    setOpenImportExport(true)
+                                }}
+                                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                aria-label="Import employees"
+                            >
+                                <Download className="w-4 h-4" />
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                            <p>Import Employees</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
             </div>
-
+            <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"import"} moduleName="employees" />
         </div>
     );
 });

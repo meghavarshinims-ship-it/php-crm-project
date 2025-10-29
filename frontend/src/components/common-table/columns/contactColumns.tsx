@@ -90,7 +90,7 @@ export const getContactColumns = ({
         const color = avatarPalette[paletteIndex];
 
         return (
-          <div className="flex items-center gap-3 ml-2 w-[250px]">
+          <div className="flex items-center gap-3 ml-2 min-w-[250px] w-max pr-2">
             <Checkbox
               checked={!!selectedRows[contact.id]}
               onClick={(e) => e.stopPropagation()}

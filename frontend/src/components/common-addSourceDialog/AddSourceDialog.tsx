@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { createSource } from "@/api/Opportunity"
+import { Loader2 } from "lucide-react"
 
 export function formatSourceResponse(res: any): any {
     return {
@@ -25,19 +26,33 @@ export function formatSourceResponse(res: any): any {
 export function AddSourceDialog({ setLeadData }: any) {
     const [open, setOpen] = useState(false)
     const [newSource, setNewSource] = useState("")
+    const [loading, setLoading] = useState(false)
 
     const handleAddSource = async () => {
-        if (!newSource.trim()) return
+        if (!newSource.trim()) {
+
+            toast.error("Enter the Source", {duration:300})
+            
+            return;
+        }
+
         try {
+            setLoading(true)
             const response = await createSource({ name: newSource, status: "active" })
             const data = formatSourceResponse(response)
             setLeadData((prev: any) => [...prev, data])
             setNewSource("")
             setOpen(false)
             toast.success("Source created successfully", { duration: 3000 })
-        } catch (error) {
-            console.error(error)
-            toast.error("Failed to create source", { duration: 3000 })
+        } catch(err: any)  {
+            const errorData = err?.response?.data
+            if (errorData?.message) {
+            toast.error(errorData.message, { duration: 3000 })
+            } else {
+            toast.error('Something went wrong', { duration: 3000 })
+            }
+        }  finally{
+            setLoading(false)
         }
     }
 
@@ -53,15 +68,22 @@ export function AddSourceDialog({ setLeadData }: any) {
             </Button>
 
             {/* 👉 Dialog */}
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-[425px]">
+            <Dialog open={open} onOpenChange={(isOpen) => {
+                    setOpen(isOpen);
+                    if (!isOpen) {
+                        setNewSource(""); // clear the input when dialog closes
+                    }
+                    }}>
+               <DialogContent className="!w-full !max-w-full p-4 md:!max-w-[425px] md:p-6 md:my-auto">
+
+
                     <DialogHeader>
                         <DialogTitle>Add New Source</DialogTitle>
-                        <DialogDescription>Search or create a new source</DialogDescription>
+                        {/*<DialogDescription>Search or create a new source</DialogDescription>*/}
                     </DialogHeader>
 
-                    <div className="grid gap-4 py-4">
-                        <Label htmlFor="newSource">Source</Label>
+                    <div className="flex flex-col space-y-0">
+                        <Label htmlFor="newSource" className="mb-2">Source<span className='text-destructive'>*</span></Label>
                         <Input
                             id="newSource"
                             placeholder="Enter new source"
@@ -77,8 +99,17 @@ export function AddSourceDialog({ setLeadData }: any) {
                         <Button
                             onClick={handleAddSource}
                             className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
-                        >
-                            Add
+                       disabled={loading}
+                       >
+                            {loading ? (
+                            <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Adding...
+                            </>
+                            ) : (
+                            'Add'
+                            )}
+
                         </Button>
                     </DialogFooter>
                 </DialogContent>

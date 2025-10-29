@@ -40,30 +40,35 @@ import { Route as IdentifierAuthenticatedSettingsRouteImport } from './routes/$i
 import { Route as IdentifierAuthenticatedWhatsAppSetupIndexImport } from './routes/$identifier/_authenticated/whatsApp-setup/index'
 import { Route as IdentifierAuthenticatedViewTemplateIndexImport } from './routes/$identifier/_authenticated/view-template/index'
 import { Route as IdentifierAuthenticatedUsersIndexImport } from './routes/$identifier/_authenticated/users/index'
+import { Route as IdentifierAuthenticatedTicketsIndexImport } from './routes/$identifier/_authenticated/tickets/index'
 import { Route as IdentifierAuthenticatedTasksIndexImport } from './routes/$identifier/_authenticated/tasks/index'
 import { Route as IdentifierAuthenticatedSurveyIndexImport } from './routes/$identifier/_authenticated/survey/index'
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
+import { Route as IdentifierAuthenticatedSequenceIndexImport } from './routes/$identifier/_authenticated/sequence/index'
+import { Route as IdentifierAuthenticatedResellerIndexImport } from './routes/$identifier/_authenticated/reseller/index'
 import { Route as IdentifierAuthenticatedQmiIndexImport } from './routes/$identifier/_authenticated/qmi/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
-import { Route as IdentifierAuthenticatedModelHomesIndexImport } from './routes/$identifier/_authenticated/model-homes/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedLotIndexImport } from './routes/$identifier/_authenticated/lot/index'
+import { Route as IdentifierAuthenticatedInvoiceIndexImport } from './routes/$identifier/_authenticated/invoice/index'
 import { Route as IdentifierAuthenticatedIntegrationsIndexImport } from './routes/$identifier/_authenticated/integrations/index'
 import { Route as IdentifierAuthenticatedHomeDesignsIndexImport } from './routes/$identifier/_authenticated/home-designs/index'
-import { Route as IdentifierAuthenticatedHomeBuildersSettingsIndexImport } from './routes/$identifier/_authenticated/home-builders-settings/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedEmailIndexImport } from './routes/$identifier/_authenticated/email/index'
 import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './routes/$identifier/_authenticated/create-template/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
+import { Route as IdentifierAuthenticatedCompanyIndexImport } from './routes/$identifier/_authenticated/company/index'
 import { Route as IdentifierAuthenticatedCompanyProfileIndexImport } from './routes/$identifier/_authenticated/company-Profile/index'
 import { Route as IdentifierAuthenticatedCommunityIndexImport } from './routes/$identifier/_authenticated/community/index'
 import { Route as IdentifierAuthenticatedComingSoonIndexImport } from './routes/$identifier/_authenticated/coming-soon/index'
 import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$identifier/_authenticated/chats/index'
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
+import { Route as IdentifierAuthenticatedBuilderOptionsIndexImport } from './routes/$identifier/_authenticated/builder-options/index'
+import { Route as IdentifierAuthenticatedBillingIndexImport } from './routes/$identifier/_authenticated/billing/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
 import { Route as IdentifierClerkAuthenticatedUserManagementImport } from './routes/$identifier/clerk/_authenticated/user-management'
@@ -77,10 +82,11 @@ import { Route as IdentifierAuthenticatedLotEditLotImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedContactsClientDetailImport } from './routes/$identifier/_authenticated/contacts/clientDetail'
 import { Route as IdentifierAuthenticatedContactsAddContactImport } from './routes/$identifier/_authenticated/contacts/addContact'
 import { Route as IdentifierWidgetBookingCalendarNameIndexImport } from './routes/$identifier/widget/booking/$calendarName/index'
-import { Route as IdentifierAuthenticatedModelHomesAddIndexImport } from './routes/$identifier/_authenticated/model-homes/add/index'
+import { Route as IdentifierAuthenticatedResellerIdIndexImport } from './routes/$identifier/_authenticated/reseller/$id/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexImport } from './routes/$identifier/_authenticated/home-designs/add/index'
 import { Route as IdentifierAuthenticatedCommunityIdIndexImport } from './routes/$identifier/_authenticated/community/$id/index'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
+import { Route as IdentifierAuthenticatedBillingIdIndexImport } from './routes/$identifier/_authenticated/billing/$id/index'
 import { Route as IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport } from './routes/$identifier/_authenticated/view-template/view/$templateViewId'
 import { Route as IdentifierAuthenticatedQmiEditQmiIDImport } from './routes/$identifier/_authenticated/qmi/edit/$qmiID'
 import { Route as IdentifierAuthenticatedQmiAddqmiAddImport } from './routes/$identifier/_authenticated/qmi/Addqmi/add'
@@ -88,12 +94,13 @@ import { Route as IdentifierAuthenticatedOpportunitiesEditPipelineImport } from 
 import { Route as IdentifierAuthenticatedOpportunitiesEditOpportunityImport } from './routes/$identifier/_authenticated/opportunities/edit/opportunity'
 import { Route as IdentifierAuthenticatedOpportunitiesAddPipelineImport } from './routes/$identifier/_authenticated/opportunities/add/pipeline'
 import { Route as IdentifierAuthenticatedOpportunitiesAddOpportunityImport } from './routes/$identifier/_authenticated/opportunities/add/opportunity'
-import { Route as IdentifierAuthenticatedModelHomesEditIdImport } from './routes/$identifier/_authenticated/model-homes/edit/$id'
 import { Route as IdentifierAuthenticatedHomeDesignsEditHomeDesignIdImport } from './routes/$identifier/_authenticated/home-designs/edit/$homeDesignId'
 import { Route as IdentifierAuthenticatedEmployeesEditEmployeeIdImport } from './routes/$identifier/_authenticated/employees/edit/$employeeId'
 import { Route as IdentifierAuthenticatedEmployeesAddemployeeAddImport } from './routes/$identifier/_authenticated/employees/Addemployee/add'
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
 import { Route as IdentifierAuthenticatedContactsEditIdImport } from './routes/$identifier/_authenticated/contacts/edit/$id'
+import { Route as IdentifierWidgetBookingCalendarNameSuccessIndexImport } from './routes/$identifier/widget/booking/$calendarName/success/index'
+import { Route as IdentifierAuthenticatedMediaStorageStorageSplatIndexImport } from './routes/$identifier/_authenticated/media-storage/$storage/$/index'
 
 // Create Virtual Routes
 
@@ -274,6 +281,13 @@ const IdentifierAuthenticatedUsersIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedTicketsIndexRoute =
+  IdentifierAuthenticatedTicketsIndexImport.update({
+    id: '/tickets/',
+    path: '/tickets/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedTasksIndexRoute =
   IdentifierAuthenticatedTasksIndexImport.update({
     id: '/tasks/',
@@ -302,6 +316,20 @@ const IdentifierAuthenticatedSettingsIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedSettingsRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedSequenceIndexRoute =
+  IdentifierAuthenticatedSequenceIndexImport.update({
+    id: '/sequence/',
+    path: '/sequence/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedResellerIndexRoute =
+  IdentifierAuthenticatedResellerIndexImport.update({
+    id: '/reseller/',
+    path: '/reseller/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedQmiIndexRoute =
   IdentifierAuthenticatedQmiIndexImport.update({
     id: '/qmi/',
@@ -323,13 +351,6 @@ const IdentifierAuthenticatedMyProfileIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedModelHomesIndexRoute =
-  IdentifierAuthenticatedModelHomesIndexImport.update({
-    id: '/model-homes/',
-    path: '/model-homes/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedMediaStorageIndexRoute =
   IdentifierAuthenticatedMediaStorageIndexImport.update({
     id: '/media-storage/',
@@ -344,6 +365,13 @@ const IdentifierAuthenticatedLotIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedInvoiceIndexRoute =
+  IdentifierAuthenticatedInvoiceIndexImport.update({
+    id: '/invoice/',
+    path: '/invoice/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedIntegrationsIndexRoute =
   IdentifierAuthenticatedIntegrationsIndexImport.update({
     id: '/integrations/',
@@ -355,13 +383,6 @@ const IdentifierAuthenticatedHomeDesignsIndexRoute =
   IdentifierAuthenticatedHomeDesignsIndexImport.update({
     id: '/home-designs/',
     path: '/home-designs/',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
-const IdentifierAuthenticatedHomeBuildersSettingsIndexRoute =
-  IdentifierAuthenticatedHomeBuildersSettingsIndexImport.update({
-    id: '/home-builders-settings/',
-    path: '/home-builders-settings/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -397,6 +418,13 @@ const IdentifierAuthenticatedContactsIndexRoute =
   IdentifierAuthenticatedContactsIndexImport.update({
     id: '/contacts/',
     path: '/contacts/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCompanyIndexRoute =
+  IdentifierAuthenticatedCompanyIndexImport.update({
+    id: '/company/',
+    path: '/company/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -439,6 +467,20 @@ const IdentifierAuthenticatedCalendarViewIndexRoute =
   IdentifierAuthenticatedCalendarViewIndexImport.update({
     id: '/calendar-view/',
     path: '/calendar-view/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedBuilderOptionsIndexRoute =
+  IdentifierAuthenticatedBuilderOptionsIndexImport.update({
+    id: '/builder-options/',
+    path: '/builder-options/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedBillingIndexRoute =
+  IdentifierAuthenticatedBillingIndexImport.update({
+    id: '/billing/',
+    path: '/billing/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -531,10 +573,10 @@ const IdentifierWidgetBookingCalendarNameIndexRoute =
     getParentRoute: () => IdentifierRoute,
   } as any)
 
-const IdentifierAuthenticatedModelHomesAddIndexRoute =
-  IdentifierAuthenticatedModelHomesAddIndexImport.update({
-    id: '/model-homes/add/',
-    path: '/model-homes/add/',
+const IdentifierAuthenticatedResellerIdIndexRoute =
+  IdentifierAuthenticatedResellerIdIndexImport.update({
+    id: '/reseller/$id/',
+    path: '/reseller/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -556,6 +598,13 @@ const IdentifierAuthenticatedCalendarIdIndexRoute =
   IdentifierAuthenticatedCalendarIdIndexImport.update({
     id: '/calendar/$id/',
     path: '/calendar/$id/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedBillingIdIndexRoute =
+  IdentifierAuthenticatedBillingIdIndexImport.update({
+    id: '/billing/$id/',
+    path: '/billing/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -608,13 +657,6 @@ const IdentifierAuthenticatedOpportunitiesAddOpportunityRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
-const IdentifierAuthenticatedModelHomesEditIdRoute =
-  IdentifierAuthenticatedModelHomesEditIdImport.update({
-    id: '/model-homes/edit/$id',
-    path: '/model-homes/edit/$id',
-    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
-  } as any)
-
 const IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute =
   IdentifierAuthenticatedHomeDesignsEditHomeDesignIdImport.update({
     id: '/home-designs/edit/$homeDesignId',
@@ -647,6 +689,20 @@ const IdentifierAuthenticatedContactsEditIdRoute =
   IdentifierAuthenticatedContactsEditIdImport.update({
     id: '/contacts/edit/$id',
     path: '/contacts/edit/$id',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierWidgetBookingCalendarNameSuccessIndexRoute =
+  IdentifierWidgetBookingCalendarNameSuccessIndexImport.update({
+    id: '/widget/booking/$calendarName/success/',
+    path: '/widget/booking/$calendarName/success/',
+    getParentRoute: () => IdentifierRoute,
+  } as any)
+
+const IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute =
+  IdentifierAuthenticatedMediaStorageStorageSplatIndexImport.update({
+    id: '/media-storage/$storage/$/',
+    path: '/media-storage/$storage/$/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -913,6 +969,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedAppsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/billing/': {
+      id: '/$identifier/_authenticated/billing/'
+      path: '/billing'
+      fullPath: '/$identifier/billing'
+      preLoaderRoute: typeof IdentifierAuthenticatedBillingIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/builder-options/': {
+      id: '/$identifier/_authenticated/builder-options/'
+      path: '/builder-options'
+      fullPath: '/$identifier/builder-options'
+      preLoaderRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/calendar-view/': {
       id: '/$identifier/_authenticated/calendar-view/'
       path: '/calendar-view'
@@ -955,6 +1025,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedCompanyProfileIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/company/': {
+      id: '/$identifier/_authenticated/company/'
+      path: '/company'
+      fullPath: '/$identifier/company'
+      preLoaderRoute: typeof IdentifierAuthenticatedCompanyIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/contacts/': {
       id: '/$identifier/_authenticated/contacts/'
       path: '/contacts'
@@ -990,13 +1067,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHelpCenterIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/home-builders-settings/': {
-      id: '/$identifier/_authenticated/home-builders-settings/'
-      path: '/home-builders-settings'
-      fullPath: '/$identifier/home-builders-settings'
-      preLoaderRoute: typeof IdentifierAuthenticatedHomeBuildersSettingsIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/home-designs/': {
       id: '/$identifier/_authenticated/home-designs/'
       path: '/home-designs'
@@ -1011,6 +1081,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedIntegrationsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/invoice/': {
+      id: '/$identifier/_authenticated/invoice/'
+      path: '/invoice'
+      fullPath: '/$identifier/invoice'
+      preLoaderRoute: typeof IdentifierAuthenticatedInvoiceIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/lot/': {
       id: '/$identifier/_authenticated/lot/'
       path: '/lot'
@@ -1023,13 +1100,6 @@ declare module '@tanstack/react-router' {
       path: '/media-storage'
       fullPath: '/$identifier/media-storage'
       preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageIndexImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
-    '/$identifier/_authenticated/model-homes/': {
-      id: '/$identifier/_authenticated/model-homes/'
-      path: '/model-homes'
-      fullPath: '/$identifier/model-homes'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/my-profile/': {
@@ -1051,6 +1121,20 @@ declare module '@tanstack/react-router' {
       path: '/qmi'
       fullPath: '/$identifier/qmi'
       preLoaderRoute: typeof IdentifierAuthenticatedQmiIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/reseller/': {
+      id: '/$identifier/_authenticated/reseller/'
+      path: '/reseller'
+      fullPath: '/$identifier/reseller'
+      preLoaderRoute: typeof IdentifierAuthenticatedResellerIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/sequence/': {
+      id: '/$identifier/_authenticated/sequence/'
+      path: '/sequence'
+      fullPath: '/$identifier/sequence'
+      preLoaderRoute: typeof IdentifierAuthenticatedSequenceIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/settings/': {
@@ -1079,6 +1163,13 @@ declare module '@tanstack/react-router' {
       path: '/tasks'
       fullPath: '/$identifier/tasks'
       preLoaderRoute: typeof IdentifierAuthenticatedTasksIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/tickets/': {
+      id: '/$identifier/_authenticated/tickets/'
+      path: '/tickets'
+      fullPath: '/$identifier/tickets'
+      preLoaderRoute: typeof IdentifierAuthenticatedTicketsIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/users/': {
@@ -1137,13 +1228,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/model-homes/edit/$id': {
-      id: '/$identifier/_authenticated/model-homes/edit/$id'
-      path: '/model-homes/edit/$id'
-      fullPath: '/$identifier/model-homes/edit/$id'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesEditIdImport
-      parentRoute: typeof IdentifierAuthenticatedRouteImport
-    }
     '/$identifier/_authenticated/opportunities/add/opportunity': {
       id: '/$identifier/_authenticated/opportunities/add/opportunity'
       path: '/opportunities/add/opportunity'
@@ -1193,6 +1277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/billing/$id/': {
+      id: '/$identifier/_authenticated/billing/$id/'
+      path: '/billing/$id'
+      fullPath: '/$identifier/billing/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedBillingIdIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/calendar/$id/': {
       id: '/$identifier/_authenticated/calendar/$id/'
       path: '/calendar/$id'
@@ -1214,11 +1305,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
-    '/$identifier/_authenticated/model-homes/add/': {
-      id: '/$identifier/_authenticated/model-homes/add/'
-      path: '/model-homes/add'
-      fullPath: '/$identifier/model-homes/add'
-      preLoaderRoute: typeof IdentifierAuthenticatedModelHomesAddIndexImport
+    '/$identifier/_authenticated/reseller/$id/': {
+      id: '/$identifier/_authenticated/reseller/$id/'
+      path: '/reseller/$id'
+      fullPath: '/$identifier/reseller/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedResellerIdIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/widget/booking/$calendarName/': {
@@ -1226,6 +1317,20 @@ declare module '@tanstack/react-router' {
       path: '/widget/booking/$calendarName'
       fullPath: '/$identifier/widget/booking/$calendarName'
       preLoaderRoute: typeof IdentifierWidgetBookingCalendarNameIndexImport
+      parentRoute: typeof IdentifierImport
+    }
+    '/$identifier/_authenticated/media-storage/$storage/$/': {
+      id: '/$identifier/_authenticated/media-storage/$storage/$/'
+      path: '/media-storage/$storage/$'
+      fullPath: '/$identifier/media-storage/$storage/$'
+      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/widget/booking/$calendarName/success/': {
+      id: '/$identifier/widget/booking/$calendarName/success/'
+      path: '/widget/booking/$calendarName/success'
+      fullPath: '/$identifier/widget/booking/$calendarName/success'
+      preLoaderRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexImport
       parentRoute: typeof IdentifierImport
     }
   }
@@ -1268,29 +1373,34 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedLotEditLotRoute: typeof IdentifierAuthenticatedLotEditLotRoute
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
+  IdentifierAuthenticatedBillingIndexRoute: typeof IdentifierAuthenticatedBillingIndexRoute
+  IdentifierAuthenticatedBuilderOptionsIndexRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
   IdentifierAuthenticatedChatsIndexRoute: typeof IdentifierAuthenticatedChatsIndexRoute
   IdentifierAuthenticatedComingSoonIndexRoute: typeof IdentifierAuthenticatedComingSoonIndexRoute
   IdentifierAuthenticatedCommunityIndexRoute: typeof IdentifierAuthenticatedCommunityIndexRoute
   IdentifierAuthenticatedCompanyProfileIndexRoute: typeof IdentifierAuthenticatedCompanyProfileIndexRoute
+  IdentifierAuthenticatedCompanyIndexRoute: typeof IdentifierAuthenticatedCompanyIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   IdentifierAuthenticatedEmailIndexRoute: typeof IdentifierAuthenticatedEmailIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  IdentifierAuthenticatedHomeBuildersSettingsIndexRoute: typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   IdentifierAuthenticatedHomeDesignsIndexRoute: typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   IdentifierAuthenticatedIntegrationsIndexRoute: typeof IdentifierAuthenticatedIntegrationsIndexRoute
+  IdentifierAuthenticatedInvoiceIndexRoute: typeof IdentifierAuthenticatedInvoiceIndexRoute
   IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  IdentifierAuthenticatedModelHomesIndexRoute: typeof IdentifierAuthenticatedModelHomesIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
+  IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
+  IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
   IdentifierAuthenticatedTasksIndexRoute: typeof IdentifierAuthenticatedTasksIndexRoute
+  IdentifierAuthenticatedTicketsIndexRoute: typeof IdentifierAuthenticatedTicketsIndexRoute
   IdentifierAuthenticatedUsersIndexRoute: typeof IdentifierAuthenticatedUsersIndexRoute
   IdentifierAuthenticatedViewTemplateIndexRoute: typeof IdentifierAuthenticatedViewTemplateIndexRoute
   IdentifierAuthenticatedWhatsAppSetupIndexRoute: typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1299,7 +1409,6 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedEmployeesAddemployeeAddRoute: typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   IdentifierAuthenticatedEmployeesEditEmployeeIdRoute: typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute: typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
-  IdentifierAuthenticatedModelHomesEditIdRoute: typeof IdentifierAuthenticatedModelHomesEditIdRoute
   IdentifierAuthenticatedOpportunitiesAddOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   IdentifierAuthenticatedOpportunitiesAddPipelineRoute: typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   IdentifierAuthenticatedOpportunitiesEditOpportunityRoute: typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1307,10 +1416,12 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedQmiAddqmiAddRoute: typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   IdentifierAuthenticatedQmiEditQmiIDRoute: typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute: typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  IdentifierAuthenticatedBillingIdIndexRoute: typeof IdentifierAuthenticatedBillingIdIndexRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
   IdentifierAuthenticatedCommunityIdIndexRoute: typeof IdentifierAuthenticatedCommunityIdIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  IdentifierAuthenticatedModelHomesAddIndexRoute: typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
+  IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
 }
 
 const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
@@ -1328,6 +1439,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedUserRoleIndexRoute,
     IdentifierAuthenticatedAppsIndexRoute:
       IdentifierAuthenticatedAppsIndexRoute,
+    IdentifierAuthenticatedBillingIndexRoute:
+      IdentifierAuthenticatedBillingIndexRoute,
+    IdentifierAuthenticatedBuilderOptionsIndexRoute:
+      IdentifierAuthenticatedBuilderOptionsIndexRoute,
     IdentifierAuthenticatedCalendarViewIndexRoute:
       IdentifierAuthenticatedCalendarViewIndexRoute,
     IdentifierAuthenticatedCalendarIndexRoute:
@@ -1340,6 +1455,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCommunityIndexRoute,
     IdentifierAuthenticatedCompanyProfileIndexRoute:
       IdentifierAuthenticatedCompanyProfileIndexRoute,
+    IdentifierAuthenticatedCompanyIndexRoute:
+      IdentifierAuthenticatedCompanyIndexRoute,
     IdentifierAuthenticatedContactsIndexRoute:
       IdentifierAuthenticatedContactsIndexRoute,
     IdentifierAuthenticatedCreateTemplateIndexRoute:
@@ -1350,28 +1467,32 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesIndexRoute,
     IdentifierAuthenticatedHelpCenterIndexRoute:
       IdentifierAuthenticatedHelpCenterIndexRoute,
-    IdentifierAuthenticatedHomeBuildersSettingsIndexRoute:
-      IdentifierAuthenticatedHomeBuildersSettingsIndexRoute,
     IdentifierAuthenticatedHomeDesignsIndexRoute:
       IdentifierAuthenticatedHomeDesignsIndexRoute,
     IdentifierAuthenticatedIntegrationsIndexRoute:
       IdentifierAuthenticatedIntegrationsIndexRoute,
+    IdentifierAuthenticatedInvoiceIndexRoute:
+      IdentifierAuthenticatedInvoiceIndexRoute,
     IdentifierAuthenticatedLotIndexRoute: IdentifierAuthenticatedLotIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
-    IdentifierAuthenticatedModelHomesIndexRoute:
-      IdentifierAuthenticatedModelHomesIndexRoute,
     IdentifierAuthenticatedMyProfileIndexRoute:
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
+    IdentifierAuthenticatedResellerIndexRoute:
+      IdentifierAuthenticatedResellerIndexRoute,
+    IdentifierAuthenticatedSequenceIndexRoute:
+      IdentifierAuthenticatedSequenceIndexRoute,
     IdentifierAuthenticatedSitesIndexRoute:
       IdentifierAuthenticatedSitesIndexRoute,
     IdentifierAuthenticatedSurveyIndexRoute:
       IdentifierAuthenticatedSurveyIndexRoute,
     IdentifierAuthenticatedTasksIndexRoute:
       IdentifierAuthenticatedTasksIndexRoute,
+    IdentifierAuthenticatedTicketsIndexRoute:
+      IdentifierAuthenticatedTicketsIndexRoute,
     IdentifierAuthenticatedUsersIndexRoute:
       IdentifierAuthenticatedUsersIndexRoute,
     IdentifierAuthenticatedViewTemplateIndexRoute:
@@ -1388,8 +1509,6 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedEmployeesEditEmployeeIdRoute,
     IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute:
       IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute,
-    IdentifierAuthenticatedModelHomesEditIdRoute:
-      IdentifierAuthenticatedModelHomesEditIdRoute,
     IdentifierAuthenticatedOpportunitiesAddOpportunityRoute:
       IdentifierAuthenticatedOpportunitiesAddOpportunityRoute,
     IdentifierAuthenticatedOpportunitiesAddPipelineRoute:
@@ -1404,14 +1523,18 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedQmiEditQmiIDRoute,
     IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute:
       IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute,
+    IdentifierAuthenticatedBillingIdIndexRoute:
+      IdentifierAuthenticatedBillingIdIndexRoute,
     IdentifierAuthenticatedCalendarIdIndexRoute:
       IdentifierAuthenticatedCalendarIdIndexRoute,
     IdentifierAuthenticatedCommunityIdIndexRoute:
       IdentifierAuthenticatedCommunityIdIndexRoute,
     IdentifierAuthenticatedHomeDesignsAddIndexRoute:
       IdentifierAuthenticatedHomeDesignsAddIndexRoute,
-    IdentifierAuthenticatedModelHomesAddIndexRoute:
-      IdentifierAuthenticatedModelHomesAddIndexRoute,
+    IdentifierAuthenticatedResellerIdIndexRoute:
+      IdentifierAuthenticatedResellerIdIndexRoute,
+    IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute:
+      IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute,
   }
 
 const IdentifierAuthenticatedRouteRouteWithChildren =
@@ -1478,6 +1601,7 @@ interface IdentifierRouteChildren {
   Identifiererrors500Route: typeof Identifiererrors500Route
   Identifiererrors503Route: typeof Identifiererrors503Route
   IdentifierWidgetBookingCalendarNameIndexRoute: typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  IdentifierWidgetBookingCalendarNameSuccessIndexRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 const IdentifierRouteChildren: IdentifierRouteChildren = {
@@ -1496,6 +1620,8 @@ const IdentifierRouteChildren: IdentifierRouteChildren = {
   Identifiererrors503Route: Identifiererrors503Route,
   IdentifierWidgetBookingCalendarNameIndexRoute:
     IdentifierWidgetBookingCalendarNameIndexRoute,
+  IdentifierWidgetBookingCalendarNameSuccessIndexRoute:
+    IdentifierWidgetBookingCalendarNameSuccessIndexRoute,
 }
 
 const IdentifierRouteWithChildren = IdentifierRoute._addFileChildren(
@@ -1538,30 +1664,35 @@ export interface FileRoutesByFullPath {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/billing': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/community': typeof IdentifierAuthenticatedCommunityIndexRoute
   '/$identifier/company-Profile': typeof IdentifierAuthenticatedCompanyProfileIndexRoute
+  '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
+  '/$identifier/invoice': typeof IdentifierAuthenticatedInvoiceIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/tickets': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1570,7 +1701,6 @@ export interface FileRoutesByFullPath {
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
-  '/$identifier/model-homes/edit/$id': typeof IdentifierAuthenticatedModelHomesEditIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1578,11 +1708,14 @@ export interface FileRoutesByFullPath {
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRoutesByTo {
@@ -1618,30 +1751,35 @@ export interface FileRoutesByTo {
   '/$identifier/clerk/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/billing': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/chats': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/coming-soon': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/community': typeof IdentifierAuthenticatedCommunityIndexRoute
   '/$identifier/company-Profile': typeof IdentifierAuthenticatedCompanyProfileIndexRoute
+  '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/home-builders-settings': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
+  '/$identifier/invoice': typeof IdentifierAuthenticatedInvoiceIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/model-homes': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/survey': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/tasks': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/tickets': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/users': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/view-template': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/whatsApp-setup': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1650,7 +1788,6 @@ export interface FileRoutesByTo {
   '/$identifier/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
-  '/$identifier/model-homes/edit/$id': typeof IdentifierAuthenticatedModelHomesEditIdRoute
   '/$identifier/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1658,11 +1795,14 @@ export interface FileRoutesByTo {
   '/$identifier/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/model-homes/add': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRoutesById {
@@ -1704,30 +1844,35 @@ export interface FileRoutesById {
   '/$identifier/clerk/_authenticated/user-management': typeof IdentifierClerkAuthenticatedUserManagementRoute
   '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
+  '/$identifier/_authenticated/billing/': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/_authenticated/builder-options/': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
   '/$identifier/_authenticated/chats/': typeof IdentifierAuthenticatedChatsIndexRoute
   '/$identifier/_authenticated/coming-soon/': typeof IdentifierAuthenticatedComingSoonIndexRoute
   '/$identifier/_authenticated/community/': typeof IdentifierAuthenticatedCommunityIndexRoute
   '/$identifier/_authenticated/company-Profile/': typeof IdentifierAuthenticatedCompanyProfileIndexRoute
+  '/$identifier/_authenticated/company/': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
   '/$identifier/_authenticated/email/': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
-  '/$identifier/_authenticated/home-builders-settings/': typeof IdentifierAuthenticatedHomeBuildersSettingsIndexRoute
   '/$identifier/_authenticated/home-designs/': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/_authenticated/integrations/': typeof IdentifierAuthenticatedIntegrationsIndexRoute
+  '/$identifier/_authenticated/invoice/': typeof IdentifierAuthenticatedInvoiceIndexRoute
   '/$identifier/_authenticated/lot/': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
-  '/$identifier/_authenticated/model-homes/': typeof IdentifierAuthenticatedModelHomesIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
+  '/$identifier/_authenticated/reseller/': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
   '/$identifier/_authenticated/survey/': typeof IdentifierAuthenticatedSurveyIndexRoute
   '/$identifier/_authenticated/tasks/': typeof IdentifierAuthenticatedTasksIndexRoute
+  '/$identifier/_authenticated/tickets/': typeof IdentifierAuthenticatedTicketsIndexRoute
   '/$identifier/_authenticated/users/': typeof IdentifierAuthenticatedUsersIndexRoute
   '/$identifier/_authenticated/view-template/': typeof IdentifierAuthenticatedViewTemplateIndexRoute
   '/$identifier/_authenticated/whatsApp-setup/': typeof IdentifierAuthenticatedWhatsAppSetupIndexRoute
@@ -1736,7 +1881,6 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/employees/Addemployee/add': typeof IdentifierAuthenticatedEmployeesAddemployeeAddRoute
   '/$identifier/_authenticated/employees/edit/$employeeId': typeof IdentifierAuthenticatedEmployeesEditEmployeeIdRoute
   '/$identifier/_authenticated/home-designs/edit/$homeDesignId': typeof IdentifierAuthenticatedHomeDesignsEditHomeDesignIdRoute
-  '/$identifier/_authenticated/model-homes/edit/$id': typeof IdentifierAuthenticatedModelHomesEditIdRoute
   '/$identifier/_authenticated/opportunities/add/opportunity': typeof IdentifierAuthenticatedOpportunitiesAddOpportunityRoute
   '/$identifier/_authenticated/opportunities/add/pipeline': typeof IdentifierAuthenticatedOpportunitiesAddPipelineRoute
   '/$identifier/_authenticated/opportunities/edit/opportunity': typeof IdentifierAuthenticatedOpportunitiesEditOpportunityRoute
@@ -1744,11 +1888,14 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/qmi/Addqmi/add': typeof IdentifierAuthenticatedQmiAddqmiAddRoute
   '/$identifier/_authenticated/qmi/edit/$qmiID': typeof IdentifierAuthenticatedQmiEditQmiIDRoute
   '/$identifier/_authenticated/view-template/view/$templateViewId': typeof IdentifierAuthenticatedViewTemplateViewTemplateViewIdRoute
+  '/$identifier/_authenticated/billing/$id/': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/_authenticated/community/$id/': typeof IdentifierAuthenticatedCommunityIdIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
-  '/$identifier/_authenticated/model-homes/add/': typeof IdentifierAuthenticatedModelHomesAddIndexRoute
+  '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName/': typeof IdentifierWidgetBookingCalendarNameIndexRoute
+  '/$identifier/_authenticated/media-storage/$storage/$/': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/widget/booking/$calendarName/success/': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 
 export interface FileRouteTypes {
@@ -1789,30 +1936,35 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
+    | '/$identifier/billing'
+    | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/community'
     | '/$identifier/company-Profile'
+    | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
-    | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
+    | '/$identifier/invoice'
     | '/$identifier/lot'
     | '/$identifier/media-storage'
-    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/qmi'
+    | '/$identifier/reseller'
+    | '/$identifier/sequence'
     | '/$identifier/settings/'
     | '/$identifier/sites'
     | '/$identifier/survey'
     | '/$identifier/tasks'
+    | '/$identifier/tickets'
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
@@ -1821,7 +1973,6 @@ export interface FileRouteTypes {
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/home-designs/edit/$homeDesignId'
-    | '/$identifier/model-homes/edit/$id'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
@@ -1829,11 +1980,14 @@ export interface FileRouteTypes {
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
+    | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/home-designs/add'
-    | '/$identifier/model-homes/add'
+    | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
+    | '/$identifier/media-storage/$storage/$'
+    | '/$identifier/widget/booking/$calendarName/success'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1868,30 +2022,35 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/user-management'
     | '/$identifier/User-Role'
     | '/$identifier/apps'
+    | '/$identifier/billing'
+    | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
     | '/$identifier/chats'
     | '/$identifier/coming-soon'
     | '/$identifier/community'
     | '/$identifier/company-Profile'
+    | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
-    | '/$identifier/home-builders-settings'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
+    | '/$identifier/invoice'
     | '/$identifier/lot'
     | '/$identifier/media-storage'
-    | '/$identifier/model-homes'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
     | '/$identifier/qmi'
+    | '/$identifier/reseller'
+    | '/$identifier/sequence'
     | '/$identifier/settings'
     | '/$identifier/sites'
     | '/$identifier/survey'
     | '/$identifier/tasks'
+    | '/$identifier/tickets'
     | '/$identifier/users'
     | '/$identifier/view-template'
     | '/$identifier/whatsApp-setup'
@@ -1900,7 +2059,6 @@ export interface FileRouteTypes {
     | '/$identifier/employees/Addemployee/add'
     | '/$identifier/employees/edit/$employeeId'
     | '/$identifier/home-designs/edit/$homeDesignId'
-    | '/$identifier/model-homes/edit/$id'
     | '/$identifier/opportunities/add/opportunity'
     | '/$identifier/opportunities/add/pipeline'
     | '/$identifier/opportunities/edit/opportunity'
@@ -1908,11 +2066,14 @@ export interface FileRouteTypes {
     | '/$identifier/qmi/Addqmi/add'
     | '/$identifier/qmi/edit/$qmiID'
     | '/$identifier/view-template/view/$templateViewId'
+    | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
     | '/$identifier/home-designs/add'
-    | '/$identifier/model-homes/add'
+    | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
+    | '/$identifier/media-storage/$storage/$'
+    | '/$identifier/widget/booking/$calendarName/success'
   id:
     | '__root__'
     | '/'
@@ -1952,30 +2113,35 @@ export interface FileRouteTypes {
     | '/$identifier/clerk/_authenticated/user-management'
     | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
+    | '/$identifier/_authenticated/billing/'
+    | '/$identifier/_authenticated/builder-options/'
     | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
     | '/$identifier/_authenticated/chats/'
     | '/$identifier/_authenticated/coming-soon/'
     | '/$identifier/_authenticated/community/'
     | '/$identifier/_authenticated/company-Profile/'
+    | '/$identifier/_authenticated/company/'
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/create-template/'
     | '/$identifier/_authenticated/email/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
-    | '/$identifier/_authenticated/home-builders-settings/'
     | '/$identifier/_authenticated/home-designs/'
     | '/$identifier/_authenticated/integrations/'
+    | '/$identifier/_authenticated/invoice/'
     | '/$identifier/_authenticated/lot/'
     | '/$identifier/_authenticated/media-storage/'
-    | '/$identifier/_authenticated/model-homes/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
     | '/$identifier/_authenticated/qmi/'
+    | '/$identifier/_authenticated/reseller/'
+    | '/$identifier/_authenticated/sequence/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
     | '/$identifier/_authenticated/survey/'
     | '/$identifier/_authenticated/tasks/'
+    | '/$identifier/_authenticated/tickets/'
     | '/$identifier/_authenticated/users/'
     | '/$identifier/_authenticated/view-template/'
     | '/$identifier/_authenticated/whatsApp-setup/'
@@ -1984,7 +2150,6 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/employees/Addemployee/add'
     | '/$identifier/_authenticated/employees/edit/$employeeId'
     | '/$identifier/_authenticated/home-designs/edit/$homeDesignId'
-    | '/$identifier/_authenticated/model-homes/edit/$id'
     | '/$identifier/_authenticated/opportunities/add/opportunity'
     | '/$identifier/_authenticated/opportunities/add/pipeline'
     | '/$identifier/_authenticated/opportunities/edit/opportunity'
@@ -1992,11 +2157,14 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/qmi/Addqmi/add'
     | '/$identifier/_authenticated/qmi/edit/$qmiID'
     | '/$identifier/_authenticated/view-template/view/$templateViewId'
+    | '/$identifier/_authenticated/billing/$id/'
     | '/$identifier/_authenticated/calendar/$id/'
     | '/$identifier/_authenticated/community/$id/'
     | '/$identifier/_authenticated/home-designs/add/'
-    | '/$identifier/_authenticated/model-homes/add/'
+    | '/$identifier/_authenticated/reseller/$id/'
     | '/$identifier/widget/booking/$calendarName/'
+    | '/$identifier/_authenticated/media-storage/$storage/$/'
+    | '/$identifier/widget/booking/$calendarName/success/'
   fileRoutesById: FileRoutesById
 }
 
@@ -2063,7 +2231,8 @@ export const routeTree = rootRoute
         "/$identifier/(errors)/404",
         "/$identifier/(errors)/500",
         "/$identifier/(errors)/503",
-        "/$identifier/widget/booking/$calendarName/"
+        "/$identifier/widget/booking/$calendarName/",
+        "/$identifier/widget/booking/$calendarName/success/"
       ]
     },
     "/$identifier/_authenticated": {
@@ -2077,29 +2246,34 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/lot/editLot",
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
+        "/$identifier/_authenticated/billing/",
+        "/$identifier/_authenticated/builder-options/",
         "/$identifier/_authenticated/calendar-view/",
         "/$identifier/_authenticated/calendar/",
         "/$identifier/_authenticated/chats/",
         "/$identifier/_authenticated/coming-soon/",
         "/$identifier/_authenticated/community/",
         "/$identifier/_authenticated/company-Profile/",
+        "/$identifier/_authenticated/company/",
         "/$identifier/_authenticated/contacts/",
         "/$identifier/_authenticated/create-template/",
         "/$identifier/_authenticated/email/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
-        "/$identifier/_authenticated/home-builders-settings/",
         "/$identifier/_authenticated/home-designs/",
         "/$identifier/_authenticated/integrations/",
+        "/$identifier/_authenticated/invoice/",
         "/$identifier/_authenticated/lot/",
         "/$identifier/_authenticated/media-storage/",
-        "/$identifier/_authenticated/model-homes/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
         "/$identifier/_authenticated/qmi/",
+        "/$identifier/_authenticated/reseller/",
+        "/$identifier/_authenticated/sequence/",
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/survey/",
         "/$identifier/_authenticated/tasks/",
+        "/$identifier/_authenticated/tickets/",
         "/$identifier/_authenticated/users/",
         "/$identifier/_authenticated/view-template/",
         "/$identifier/_authenticated/whatsApp-setup/",
@@ -2108,7 +2282,6 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/employees/Addemployee/add",
         "/$identifier/_authenticated/employees/edit/$employeeId",
         "/$identifier/_authenticated/home-designs/edit/$homeDesignId",
-        "/$identifier/_authenticated/model-homes/edit/$id",
         "/$identifier/_authenticated/opportunities/add/opportunity",
         "/$identifier/_authenticated/opportunities/add/pipeline",
         "/$identifier/_authenticated/opportunities/edit/opportunity",
@@ -2116,10 +2289,12 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/qmi/Addqmi/add",
         "/$identifier/_authenticated/qmi/edit/$qmiID",
         "/$identifier/_authenticated/view-template/view/$templateViewId",
+        "/$identifier/_authenticated/billing/$id/",
         "/$identifier/_authenticated/calendar/$id/",
         "/$identifier/_authenticated/community/$id/",
         "/$identifier/_authenticated/home-designs/add/",
-        "/$identifier/_authenticated/model-homes/add/"
+        "/$identifier/_authenticated/reseller/$id/",
+        "/$identifier/_authenticated/media-storage/$storage/$/"
       ]
     },
     "/$identifier/clerk": {
@@ -2269,6 +2444,14 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/apps/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/billing/": {
+      "filePath": "$identifier/_authenticated/billing/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/builder-options/": {
+      "filePath": "$identifier/_authenticated/builder-options/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/calendar-view/": {
       "filePath": "$identifier/_authenticated/calendar-view/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2293,6 +2476,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/company-Profile/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/company/": {
+      "filePath": "$identifier/_authenticated/company/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/contacts/": {
       "filePath": "$identifier/_authenticated/contacts/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2313,10 +2500,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/help-center/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/home-builders-settings/": {
-      "filePath": "$identifier/_authenticated/home-builders-settings/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/home-designs/": {
       "filePath": "$identifier/_authenticated/home-designs/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2325,16 +2508,16 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/integrations/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/invoice/": {
+      "filePath": "$identifier/_authenticated/invoice/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/lot/": {
       "filePath": "$identifier/_authenticated/lot/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/media-storage/": {
       "filePath": "$identifier/_authenticated/media-storage/index.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
-    "/$identifier/_authenticated/model-homes/": {
-      "filePath": "$identifier/_authenticated/model-homes/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/my-profile/": {
@@ -2347,6 +2530,14 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/qmi/": {
       "filePath": "$identifier/_authenticated/qmi/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/reseller/": {
+      "filePath": "$identifier/_authenticated/reseller/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/sequence/": {
+      "filePath": "$identifier/_authenticated/sequence/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/settings/": {
@@ -2363,6 +2554,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/tasks/": {
       "filePath": "$identifier/_authenticated/tasks/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/tickets/": {
+      "filePath": "$identifier/_authenticated/tickets/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/users/": {
@@ -2397,10 +2592,6 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/home-designs/edit/$homeDesignId.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/model-homes/edit/$id": {
-      "filePath": "$identifier/_authenticated/model-homes/edit/$id.tsx",
-      "parent": "/$identifier/_authenticated"
-    },
     "/$identifier/_authenticated/opportunities/add/opportunity": {
       "filePath": "$identifier/_authenticated/opportunities/add/opportunity.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2429,6 +2620,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/view-template/view/$templateViewId.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/billing/$id/": {
+      "filePath": "$identifier/_authenticated/billing/$id/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/calendar/$id/": {
       "filePath": "$identifier/_authenticated/calendar/$id/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2441,12 +2636,20 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/home-designs/add/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
-    "/$identifier/_authenticated/model-homes/add/": {
-      "filePath": "$identifier/_authenticated/model-homes/add/index.tsx",
+    "/$identifier/_authenticated/reseller/$id/": {
+      "filePath": "$identifier/_authenticated/reseller/$id/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/widget/booking/$calendarName/": {
       "filePath": "$identifier/widget/booking/$calendarName/index.tsx",
+      "parent": "/$identifier"
+    },
+    "/$identifier/_authenticated/media-storage/$storage/$/": {
+      "filePath": "$identifier/_authenticated/media-storage/$storage/$/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/widget/booking/$calendarName/success/": {
+      "filePath": "$identifier/widget/booking/$calendarName/success/index.tsx",
       "parent": "/$identifier"
     }
   }

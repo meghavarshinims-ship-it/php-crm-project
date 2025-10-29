@@ -20,8 +20,8 @@ class EmployeeService
      */
     public function listEmployees(Request $request)
     {
-
-         $user = auth()->user();
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+        $user = auth()->user();
 
         $query = Employee::with(["calendar","language",'role','country','city','state']);
 
@@ -55,8 +55,10 @@ class EmployeeService
             $query->where('is_active', $request->get('is_active'));
         }
 
-        return $query->orderBy('id', 'desc')
-            ->paginate($request->get('per_page', Pagination::PER_PAGE));
+        if($limit == 'all'){
+            return $query->orderBy('id', 'desc')->get();
+        }
+        return $query->orderBy('id', 'desc')->paginate($limit);
     }
 
     public function listSalesAgents(Request $request)
@@ -119,12 +121,13 @@ class EmployeeService
     public function createEmployee(Request $request)
     {
         return DB::transaction(function () use ($request) {
+            $tenantIdentifier = getCurrentTenant();
             $data = $request->all();
             $data["first_name"] = ucfirst(strtolower($request->first_name));
 
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
-                $data['profile_picture'] = $data['profile_picture']->store('employee_profiles', 'public');
+                $data['profile_picture'] = $data['profile_picture']->store("{$tenantIdentifier}/employee_profiles", 'public');
             }
 
             // Hash password
@@ -137,9 +140,6 @@ class EmployeeService
             $data['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
 
-
-            $roleService = app(\App\Services\RoleService::class);
-            $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SLUG);
             $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
             $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
             $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';

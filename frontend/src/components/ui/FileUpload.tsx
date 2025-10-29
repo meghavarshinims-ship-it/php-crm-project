@@ -1,13 +1,19 @@
 // components/ui/FileUpload.tsx
 'use client'
 
-import React, { useState, useCallback, useEffect } from 'react'
-import { XCircle, FileText, Image, FileIcon } from 'lucide-react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
+import { XCircle, FileText, Image, FileIcon, RotateCcw, RotateCw, Crop } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-
-// components/ui/FileUpload.tsx
-
-// components/ui/FileUpload.tsx
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import ReactCrop, { type Crop as CropType, centerCrop, makeAspectCrop } from 'react-image-crop'
+import 'react-image-crop/dist/ReactCrop.css'
 
 export interface UploadedFile extends File {
   preview: string
@@ -20,9 +26,33 @@ interface FileUploadProps {
   hideUploadedHeader?: boolean
   multiple?: boolean
   maxFiles?: number
-  accept?: string // New prop to control accepted file types
-  allowNonImages?: boolean // New prop to allow non-image files
+  accept?: string
+  allowNonImages?: boolean
+  onError?: (message: string) => void
 }
+
+interface ImageEditorState {
+  crop: CropType
+  rotation: number
+  scale: number
+}
+
+type CropData = {
+  unit: '%' | 'px';
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+};
+
+const defaultCrop: CropData = {
+  unit: '%',
+  width: 90,
+  height: 90,
+  x: 0,
+  y: 0,
+};
+
 
 export const FileUpload: React.FC<FileUploadProps> = ({
   files = [],
@@ -30,12 +60,21 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   hideUploadedHeader = false,
   multiple = true,
   maxFiles = 10,
-  accept = 'image/*', // Default to images only
-  allowNonImages = false, // Default to false for backward compatibility
+  accept = 'image/*',
+  allowNonImages = false,
+  onError
 }) => {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>(files)
   const [isDragOver, setIsDragOver] = useState(false)
-  const [error, setError] = useState<string>('')
+  const [editingFile, setEditingFile] = useState<UploadedFile | null>(null)
+  const [editorState, setEditorState] = useState<ImageEditorState>({
+    crop: defaultCrop,
+    rotation: 0,
+    scale: 1
+  })
+  const [originalImage, setOriginalImage] = useState<HTMLImageElement | null>(null)
+  const imageRef = useRef<HTMLImageElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
 
   // Determine the actual accept value based on allowNonImages
   const actualAccept = allowNonImages ? '*' : accept
@@ -46,12 +85,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
   const validateFiles = (filesList: FileList): boolean => {
     if (!multiple && filesList.length > 1) {
-      setError('Only one file is allowed in edit mode')
+      onError?.('Only one file is allowed in edit mode')
       return false
     }
 
     if (uploadedFiles.length + filesList.length > maxFiles) {
-      setError(`Maximum ${maxFiles} files allowed`)
+      onError?.(`Maximum ${maxFiles} files allowed`)
       return false
     }
 
@@ -60,13 +99,13 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       for (let i = 0; i < filesList.length; i++) {
         const file = filesList[i]
         if (!file.type.startsWith('image/')) {
-          setError('Only image files are allowed')
+          onError?.('Only image files are allowed')
           return false
         }
       }
     }
 
-    setError('')
+    onError?.('')
     return true
   }
 
@@ -86,15 +125,21 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       return <FileIcon className='h-4 w-4' />
     }
   }
+//, onClick?: () => void
+
 
   const getFilePreview = (file: File) => {
     if (file.type.startsWith('image/')) {
       return (
-        <img
-          src={URL.createObjectURL(file)}
-          alt={file.name}
-          className='h-20 w-full object-cover'
-        />
+        <div 
+          className="cursor-pointer h-20 w-full"
+        >
+          <img
+            src={URL.createObjectURL(file)}
+            alt={file.name}
+            className='h-full w-full object-cover'
+          />
+        </div>
       )
     } else {
       return (
@@ -173,10 +218,149 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       })
       setUploadedFiles(filteredFiles)
       onChange?.(filteredFiles)
-      setError('')
+      onError?.('')
     },
     [uploadedFiles, onChange]
   )
+
+  // Image editing functions
+  const handleEditImage = (file: UploadedFile) => {
+    if (!file.type.startsWith('image/')) return
+    
+    setEditingFile(file)
+    setEditorState({
+      crop: defaultCrop,
+      rotation: 0,
+      scale: 1
+    })
+  }
+
+  const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: width, naturalHeight: height } = e.currentTarget
+    setOriginalImage(e.currentTarget)
+    
+    const crop = centerCrop(
+      makeAspectCrop(
+        {
+          unit: '%',
+          width: 90,
+        },
+        1,
+        width,
+        height
+      ),
+      width,
+      height
+    )
+    
+    setEditorState(prev => ({ ...prev, crop }))
+  }
+
+  const applyChanges = () => {
+    if (!originalImage || !canvasRef.current || !editingFile) return
+
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const { crop, rotation, scale } = editorState
+
+    // Calculate pixel values from percentage
+    const cropX = (crop.x * originalImage.naturalWidth) / 100
+    const cropY = (crop.y * originalImage.naturalHeight) / 100
+    const cropWidth = (crop.width * originalImage.naturalWidth) / 100
+    const cropHeight = (crop.height * originalImage.naturalHeight) / 100
+
+    // Set canvas size to crop dimensions
+    canvas.width = cropWidth * scale
+    canvas.height = cropHeight * scale
+
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+    // Translate to center for rotation
+    ctx.translate(canvas.width / 2, canvas.height / 2)
+    ctx.rotate((rotation * Math.PI) / 180)
+    ctx.translate(-canvas.width / 2, -canvas.height / 2)
+
+    // Draw the cropped and scaled image
+    ctx.drawImage(
+      originalImage,
+      cropX,
+      cropY,
+      cropWidth,
+      cropHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    )
+
+    // Convert canvas to blob and update the file
+    canvas.toBlob((blob) => {
+      if (!blob || !editingFile) return
+
+      const editedFile = new File([blob], editingFile.name, {
+        type: editingFile.type,
+        lastModified: Date.now(),
+      }) as UploadedFile
+
+      // Create preview URL
+      const previewUrl = URL.createObjectURL(blob)
+
+      // Update the file in the uploadedFiles array
+      const updatedFiles = uploadedFiles.map(file =>
+        file.id === editingFile.id
+          ? Object.assign(editedFile, {
+              preview: previewUrl,
+              id: editingFile.id,
+            })
+          : file
+      )
+
+      setUploadedFiles(updatedFiles)
+      onChange?.(updatedFiles)
+      
+      // Revoke old preview URL
+      URL.revokeObjectURL(editingFile.preview)
+      
+      setEditingFile(null)
+      setEditorState({
+        crop: defaultCrop,
+        rotation: 0,
+        scale: 1
+      })
+    }, editingFile.type)
+  }
+
+  const rotateLeft = () => {
+    setEditorState(prev => ({
+      ...prev,
+      rotation: (prev.rotation - 90) % 360
+    }))
+  }
+
+  const rotateRight = () => {
+    setEditorState(prev => ({
+      ...prev,
+      rotation: (prev.rotation + 90) % 360
+    }))
+  }
+
+  const handleScaleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setEditorState(prev => ({
+      ...prev,
+      scale: parseFloat(e.target.value)
+    }))
+  }
+
+  const resetEditor = () => {
+    setEditorState({
+      crop: defaultCrop,
+      rotation: 0,
+      scale: 1
+    })
+  }
 
   useEffect(() => {
     return () => {
@@ -287,9 +471,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         </div>
       </div>
 
-      {/* Error message */}
-      {error && <p className='mt-2 text-sm text-red-500'>{error}</p>}
-
       {/* Uploaded files */}
       {uploadedFiles.length > 0 && !hideUploadedHeader && (
         <div className='mt-4'>
@@ -306,14 +487,26 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <div className='truncate p-1 text-xs text-gray-700'>
                   {file.name}
                 </div>
-                <Button
-                  variant='destructive'
-                  size='icon'
-                  className='absolute top-1 right-1 flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
-                  onClick={() => handleRemoveFile(file.id)}
-                >
-                  <XCircle className='h-4 w-4' />
-                </Button>
+                <div className='absolute top-1 right-1 flex space-x-1'>
+                  {file.type.startsWith('image/') && (
+                    <Button
+                      variant='secondary'
+                      size='icon'
+                      className='flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
+                      onClick={() => handleEditImage(file)}
+                    >
+                      <Crop className='h-3 w-3' />
+                    </Button>
+                  )}
+                  <Button
+                    variant='destructive'
+                    size='icon'
+                    className='flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
+                    onClick={() => handleRemoveFile(file.id)}
+                  >
+                    <XCircle className='h-4 w-4' />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
@@ -333,19 +526,122 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                 <div className='truncate p-1 text-xs text-gray-700'>
                   {file.name}
                 </div>
-                <Button
-                  variant='destructive'
-                  size='icon'
-                  className='absolute top-1 right-1 flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
-                  onClick={() => handleRemoveFile(file.id)}
-                >
-                  <XCircle className='h-4 w-4' />
-                </Button>
+                <div className='absolute top-1 right-1 flex space-x-1'>
+                  {file.type.startsWith('image/') && (
+                    <Button
+                      variant='secondary'
+                      size='icon'
+                      className='flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
+                      onClick={() => handleEditImage(file)}
+                    >
+                      <Crop className='h-3 w-3' />
+                    </Button>
+                  )}
+                  <Button
+                    variant='destructive'
+                    size='icon'
+                    className='flex h-6 w-6 items-center justify-center p-0 opacity-0 transition-opacity group-hover:opacity-100'
+                    onClick={() => handleRemoveFile(file.id)}
+                  >
+                    <XCircle className='h-4 w-4' />
+                  </Button>
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      {/* Image Editor Dialog */}
+      <Dialog open={!!editingFile} onOpenChange={() => setEditingFile(null)}>
+        <DialogContent className='max-w-4xl'>
+          <DialogHeader>
+            <DialogTitle>Edit Image</DialogTitle>
+            <DialogDescription>
+              Crop, rotate, and scale your image.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-3'>
+            <div className='lg:col-span-2'>
+              {editingFile && (
+                <ReactCrop
+                  crop={editorState.crop}
+                  onChange={(_, percentCrop) => setEditorState(prev => ({ ...prev, crop: percentCrop }))}
+                  aspect={1}
+                  minWidth={100}
+                  minHeight={100}
+                >
+                  <img
+                    ref={imageRef}
+                    src={editingFile.preview}
+                    alt='Edit'
+                    onLoad={handleImageLoad}
+                    style={{
+                      transform: `rotate(${editorState.rotation}deg) scale(${editorState.scale})`,
+                      maxHeight: '400px'
+                    }}
+                  />
+                </ReactCrop>
+              )}
+            </div>
+            
+            <div className='space-y-6'>
+              <div className='space-y-4'>
+                <div className='flex items-center justify-between'>
+                  <span className='text-sm font-medium'>Rotation</span>
+                  <div className='flex space-x-2'>
+                    <Button variant='outline' size='icon' onClick={rotateLeft}>
+                      <RotateCcw className='h-4 w-4' />
+                    </Button>
+                    <Button variant='outline' size='icon' onClick={rotateRight}>
+                      <RotateCw className='h-4 w-4' />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className='space-y-2'>
+                  <div className='flex items-center justify-between'>
+                    <span className='text-sm font-medium'>Scale</span>
+                    <span className='text-sm text-gray-500'>{editorState.scale.toFixed(2)}x</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="3"
+                    step="0.1"
+                    value={editorState.scale}
+                    onChange={handleScaleChange}
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  />
+                  <div className="flex justify-between text-xs text-gray-500">
+                    <span>0.1x</span>
+                    <span>1x</span>
+                    <span>3x</span>
+                     <span>5x</span>
+                  </div>
+                </div>
+                
+                <Button variant='outline' onClick={resetEditor} className='w-full'>
+                  Reset All
+                </Button>
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant='outline' onClick={() => setEditingFile(null)}>
+              Cancel
+            </Button>
+            <Button onClick={applyChanges}>
+              Apply Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Hidden canvas for image processing */}
+      <canvas ref={canvasRef} className='hidden' />
     </div>
   )
 }

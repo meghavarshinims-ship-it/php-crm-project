@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\PersonalAccessToken;
 use App\Models\Tenant\Lot;
 use App\Observers\LotObserver;
+use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
+use App\MediaLibrary\PathGenerator\TenantPathGenerator;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -28,5 +31,9 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         MigrationMacros::register();
         Lot::observe(LotObserver::class);
+
+        $this->app->bind(PathGenerator::class, function () {
+            return new TenantPathGenerator();
+        });
     }
 }

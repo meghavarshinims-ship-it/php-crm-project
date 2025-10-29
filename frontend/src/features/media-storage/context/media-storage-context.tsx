@@ -5,7 +5,7 @@ import {
   ReactNode,
   useEffect,
 } from 'react'
-import { useRouter, useSearch } from '@tanstack/react-router'
+import { useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
@@ -49,38 +49,20 @@ const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
 
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter()
+
+  const { _splat } = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
+  })
+  const folders = _splat ? _splat.split('/') : []
+
+  const lastFolder = folders.length > 0 ? folders[folders.length - 1] : null
+
   const queryParams = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
   })
 
   // --- API State via React Query ---
   const driveStatus = useDriveStatus()
-
-  useEffect(() => {
-    if (driveStatus.isSuccess && !queryParams?.storage) {
-      console.log(`@drive-status-update`, driveStatus.data.provider)
-      router.navigate({
-        from: '/$identifier/media-storage',
-        // @ts-ignore
-        search: (old) => ({
-          ...old,
-          storage: driveStatus?.data?.provider,
-        }),
-      })
-    }
-  }, [driveStatus])
-
-  // if (driveStatus.isSuccess) {
-  //   console.log(`@drive-status-update`, driveStatus.data.provider)
-  //   router.navigate({
-  //     from: '/$identifier/media-storage',
-  //     // @ts-ignore
-  //     search: (old) => ({
-  //       ...old,
-  //       storage: driveStatus?.data?.provider,
-  //     }),
-  //   })
-  // }
 
   const { mutateAsync: createFolder, isPending: loadingCreateFolder } =
     useCreateFolder()
@@ -105,7 +87,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     router.navigate({
-      to: '/$identifier/media-storage',
+      to: '/$identifier/media-storage/$storage/$',
       // @ts-ignore
       search: (prev) => ({
         ...prev,
@@ -120,7 +102,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     setSortBy(value)
     const [sort_by, sort_direction] = value.split('-')
     router.navigate({
-      from: '/$identifier/media-storage',
+      from: '/$identifier/media-storage/$storage/$',
       // @ts-ignore
       search: (prev) => ({
         ...prev,
@@ -135,15 +117,6 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   const handleChangeDrive = async (value: STORAGE_PROVIDERS) => {
     try {
       if (!value.trim().length) return
-      console.log(`@change-drive`, value)
-      router.navigate({
-        from: '/$identifier/media-storage',
-        // @ts-ignore
-        search: (prev) => ({
-          ...prev,
-          reset: true,
-        }),
-      })
       await setStorageProvider(value)
       toast.success(`Updated storage provider to ${value}`, { duration: 3000 })
     } catch (error) {
@@ -155,7 +128,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     try {
       await createFolder({
         name,
-        parentId: queryParams.folder ?? 'root',
+        parentId: lastFolder ?? 'root',
       })
       toast.success('Folder created successfully!', { duration: 3000 })
     } catch (error) {
@@ -170,7 +143,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       try {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('parent_id', queryParams.folder ?? 'root')
+        formData.append('parent_id', lastFolder ?? 'root')
         await upload(formData)
         toast.success(`${file.name} uploaded successfully!`, { duration: 3000 })
       } catch (error) {
@@ -196,7 +169,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const handleTrashView = (checked: boolean) => {
     router.navigate({
-      from: '/$identifier/media-storage',
+      from: '/$identifier/media-storage/$storage/$',
       // @ts-ignore
       search: (prev) => ({
         ...prev,

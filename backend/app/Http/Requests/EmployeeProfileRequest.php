@@ -120,6 +120,11 @@ class EmployeeProfileRequest extends FormRequest
             if (!empty($input['password']) && !empty($input['current_password'])) {
                 $user = $this->user();
 
+                // 1️⃣ Check if provided current_password is correct
+                if (!empty($input['current_password']) && !Hash::check($input['current_password'], $user->password)) {
+                    $validator->errors()->add('current_password', 'The current password is incorrect.');
+                }
+
                 if (Hash::check($input['password'], $user->password)) {
                     $validator->errors()->add('password', 'New password cannot be the same as the old password.');
                 }

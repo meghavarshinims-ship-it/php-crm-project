@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react'
+import { ReactNode, useEffect, useRef } from 'react'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter, useLocation, useParams } from '@tanstack/react-router'
 import { Loader2 } from 'lucide-react'
@@ -14,13 +14,13 @@ interface AuthGuardProps {
 export function AuthGuard({
   children,
   requireAuth = true,
-  redirectTo = '/sign-in',
   fallback
 }: AuthGuardProps) {
-  const { loading, isAuthenticated, tenantIdentifier, company, logout } = useAuth()
+  const { loading, isAuthenticated, company, logout } = useAuth()
   const router = useRouter()
   const location = useLocation()
   const { identifier } = useParams({ strict: false })
+  const lastRedirect = useRef<string>('')
 
   // Quick check for stored token (immediate check without waiting for API)
   const hasStoredToken = () => {
@@ -31,88 +31,116 @@ export function AuthGuard({
     return !!(token && userData && companyData && tenant)
   }
 
+  // Compute sign-in path
+  const computeSignInPath = () => {
+    return '/sign-in'
+  }
+
+  const isOnSignInPage = () => {
+    return location.pathname === '/sign-in' || location.pathname.endsWith('/sign-in')
+  }
+
   useEffect(() => {
-    if (loading) return
-
-    if (requireAuth) {
-      if (!hasStoredToken()) {
-        // toast.error('Authentication Required', {
-        //   description: 'Please sign in to access this page.',
-        //   duration: 4000,
-        // })
-        // Redirect to a generic sign-in page if no identifier is available
-        const redirectUrl = identifier ? `/${redirectTo}` : '/sign-in'
-        router.navigate({ to: redirectUrl, replace: true })
-        return
-      }
-
-      if (hasStoredToken() && !isAuthenticated) {
-        return
-      }
-
-      if (!isAuthenticated) {
-        toast.error('Session Expired', {
-          description: 'Your session has expired. Please sign in again.',
-          duration: 4000,
-        })
-        // Redirect using company identifier if available
-        const currentPath = location.pathname + location.search
-        const signInPath = company?.identifier ? `/${company.identifier}/sign-in` : '/sign-in'
-        const redirectUrl = `${signInPath}?redirect=${encodeURIComponent(currentPath)}`
-        router.navigate({ to: redirectUrl, replace: true })
-        return
-      }
-
-      // Tenant isolation: Check if current URL identifier matches authenticated company
-      if (
-        requireAuth &&
-        isAuthenticated &&
-        company?.identifier &&
-        identifier &&
-        identifier !== company.identifier &&
-        !location.pathname.endsWith('/sign-in')
-      ) {
-        toast.error('Access Denied', {
-          description: 'You are not authorized for this tenant.',
-          duration: 4000,
-        })
-        // Redirect to the correct tenant dashboard
-        router.navigate({ to: `/${company.identifier}/`, replace: true })
-        return
-      }
-
-      // Auto-redirect to correct tenant if user is on wrong URL
-      if (
-        isAuthenticated &&
-        company?.identifier &&
-        identifier &&
-        identifier !== company.identifier &&
-        !location.pathname.endsWith('/sign-in')
-      ) {
-        const newPath = location.pathname.replace(`/${identifier}/`, `/${company.identifier}/`)
-        router.navigate({ to: newPath + location.search, replace: true })
-        return
-      }
-    }
-
-    // For public routes - redirect authenticated users to their dashboard
-    if (!requireAuth && (isAuthenticated || hasStoredToken())) {
-      const dashboardUrl = company?.identifier ? `/${company.identifier}/` : '/'
-      router.navigate({ to: dashboardUrl, replace: true })
+    if (loading) {
+      console.log('[AuthGuard] Loading auth state...')
       return
     }
+
+    const currentLocation = location.pathname + (location.search || '')
+    console.log('[AuthGuard] Check:', {
+      requireAuth,
+      hasToken: hasStoredToken(),
+      isAuthenticated,
+      currentLocation,
+      isOnSignIn: isOnSignInPage(),
+      companyIdentifier: company?.identifier,
+      urlIdentifier: identifier,
+      lastRedirect: lastRedirect.current
+    })
+
+    // Prevent redirect loops by checking if we just redirected to this location
+    if (lastRedirect.current === currentLocation) {
+      console.log('[AuthGuard] Skipping redirect - just redirected here')
+      lastRedirect.current = '' // Reset after preventing loop
+      return
+    }
+
+    // Protected routes handling
+    if (requireAuth) {
+      const hasToken = hasStoredToken()
+      
+      // Critical fix: if isAuthenticated is true but no token, clear auth state
+      if (isAuthenticated && !hasToken) {
+        console.log('[AuthGuard] Auth state inconsistent - authenticated but no token, logging out')
+        logout()
+        return
+      }
+
+      // No local token -> redirect to sign-in (but avoid redirect loop)
+      if (!hasToken) {
+        if (!isOnSignInPage()) {
+          const signInPath = computeSignInPath()
+          console.log('[AuthGuard] No token, redirecting to sign-in:', signInPath)
+          lastRedirect.current = signInPath
+          router.navigate({ to: signInPath, replace: true })
+        }
+        return
+      }
+
+      // Token exists locally but auth context not yet settled -> wait
+      if (hasToken && !isAuthenticated) {
+        console.log('[AuthGuard] Token exists, waiting for auth verification...')
+        return
+      }
+
+      // Stored token but not authenticated (session expired) -> notify + redirect
+      if (!isAuthenticated) {
+        if (!isOnSignInPage()) {
+          toast.error('Session Expired', {
+            description: 'Your session has expired. Please sign in again.',
+            duration: 4000,
+          })
+          const signInPath = computeSignInPath()
+          const redirectUrl = `${signInPath}?redirect=${encodeURIComponent(currentLocation)}`
+          console.log('[AuthGuard] Session expired, redirecting to:', redirectUrl)
+          lastRedirect.current = redirectUrl
+          router.navigate({ to: redirectUrl, replace: true })
+        }
+        return
+      }
+
+      // If authenticated and on protected route, allow access
+      console.log('[AuthGuard] Authenticated, allowing access to protected route')
+    }
+
+    // For public routes (like sign-in) - redirect authenticated users to their dashboard
+    if (!requireAuth) {
+      const hasToken = hasStoredToken()
+      
+      if (isAuthenticated && hasToken && company?.identifier) {
+        const dashboardUrl = `/${company.identifier}/`
+        if (location.pathname !== dashboardUrl && !location.pathname.startsWith(`/${company.identifier}/`)) {
+          console.log('[AuthGuard] Already authenticated on public route, redirecting to dashboard:', dashboardUrl)
+          lastRedirect.current = dashboardUrl
+          router.navigate({ to: dashboardUrl, replace: true })
+        } else {
+          console.log('[AuthGuard] Already on correct tenant path, allowing access')
+        }
+        return
+      }
+
+      // User not authenticated on public route, allow access
+      console.log('[AuthGuard] Not authenticated on public route, allowing access')
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     loading,
     isAuthenticated,
     requireAuth,
-    redirectTo,
-    router,
     location.pathname,
     location.search,
     identifier,
-    tenantIdentifier,
-    company,
-    logout,
+    company?.identifier,
   ])
 
   // Show loading spinner while checking authentication
@@ -129,7 +157,9 @@ export function AuthGuard({
 
   // For protected routes - check both stored token and auth state
   if (requireAuth) {
-    if (!hasStoredToken()) {
+    const hasToken = hasStoredToken()
+    
+    if (!hasToken) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center space-y-4">
@@ -139,8 +169,8 @@ export function AuthGuard({
         </div>
       )
     }
-    
-    if (hasStoredToken() && !isAuthenticated) {
+
+    if (hasToken && !isAuthenticated) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center space-y-4">
@@ -150,7 +180,7 @@ export function AuthGuard({
         </div>
       )
     }
-    
+
     if (!isAuthenticated) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
@@ -161,35 +191,21 @@ export function AuthGuard({
         </div>
       )
     }
+  }
 
-    // Check tenant access
-    if (
-      company?.identifier &&
-      identifier &&
-      identifier !== company.identifier &&
-      !location.pathname.endsWith('/sign-in')
-    ) {
+  // For public routes - show loading while redirecting authenticated users
+  if (!requireAuth && isAuthenticated && hasStoredToken() && company?.identifier) {
+    const dashboardUrl = `/${company.identifier}/`
+    if (location.pathname !== dashboardUrl && !location.pathname.startsWith(`/${company.identifier}/`)) {
       return fallback || (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center space-y-4">
             <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-            <p className="text-muted-foreground">Redirecting to correct tenant...</p>
+            <p className="text-muted-foreground">Redirecting to dashboard...</p>
           </div>
         </div>
       )
     }
-  }
-
-  // For public routes - check if should redirect authenticated users
-  if (!requireAuth && (isAuthenticated || hasStoredToken())) {
-    return fallback || (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-          <p className="text-muted-foreground">Redirecting to dashboard...</p>
-        </div>
-      </div>
-    )
   }
 
   // Render the protected content

@@ -42,7 +42,7 @@ export const getOpportunitiesColumns = ({
                         className="mb-1 scale-125 bg-white border-[1.5px] border-gray-300 shadow-none data-[state=checked]:bg-[#EEF0FE] data-[state=checked]:text-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                     />
                     <div
-                        className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
+                        className="pl-4 text-black font-bold flex items-center gap-1 mb-1"
                     >
                         Opportunity Name
                     </div>
@@ -51,7 +51,7 @@ export const getOpportunitiesColumns = ({
             cell: ({ row }) => {
                 const opportunity = row.original
                 return (
-                    <div className="flex items-center gap-3 ml-2 w-[250px]">
+                    <div className="flex items-center gap-3 ml-2 min-w-[250px] w-max pr-2">
                         <Checkbox
                             checked={!!selectedRows[opportunity.id]}
                             // onCheckedChange={(e) => toggleRow(e, opportunity)}
@@ -79,7 +79,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Contact',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Contact
@@ -109,7 +109,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Stage',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Stage
@@ -124,7 +124,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'IndustryType',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Industry Type
@@ -139,7 +139,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Status',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Status
@@ -154,7 +154,7 @@ export const getOpportunitiesColumns = ({
             accessorKey: 'Opportunity Value',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1">
                         Opportunity Value
@@ -162,14 +162,14 @@ export const getOpportunitiesColumns = ({
                 </div>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-[#64676E] min-w-[188px] w-auto">{row.original.opportunity_value}</div>
+                <div className="font-semibold text-[#64676E] min-w-[188px] w-auto">${row.original.opportunity_value}</div>
             ),
         },
         {
             accessorKey: 'Opportunity Owner',
             header: () => (
                 <div
-                    className="font-bold text-black cursor-pointer min-w-[188px] w-auto"
+                    className="font-bold text-black min-w-[188px] w-auto"
                 >
                     <div className="flex items-center gap-1 min-w-[188px] w-auto">
                         Opportunity Owner
@@ -209,6 +209,8 @@ export const getOpportunitiesColumns = ({
 
                 return (
                     <div className="space-x-1 flex items-center">
+                        {tags && tags.length > 0 ? (
+                        <>
                         {tags.slice(0, 3).map((tag, i) => (
                             <span
                                 key={tag.id}
@@ -230,6 +232,11 @@ export const getOpportunitiesColumns = ({
                                 +{tags.length - 3}
                             </span>
                         )}
+                        </>
+                            ) : (
+                                // 👇 This shows only when tags are empty
+                                <span className="text-xs text-gray-500">--</span>
+                            )}
                     </div>
                 )
             },
@@ -270,7 +277,7 @@ export const getPipelineColumns = ({
                     <div
                         className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
                     >
-                        Name
+                        Pipeline Name
                     </div>
                 </div>
             ),
@@ -293,8 +300,8 @@ export const getPipelineColumns = ({
                                 {pipeline.name.charAt(0)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="w-full text-wrap">
-                            <div className="font-bold">{pipeline.name}</div>
+                        <div className="w-full">
+                            <div className="font-bold capitalize ">{pipeline.name}</div>
                             {/* <div className="text-muted-foreground text-sm break-all">
                                 {opportunity.email}
                             </div> */}

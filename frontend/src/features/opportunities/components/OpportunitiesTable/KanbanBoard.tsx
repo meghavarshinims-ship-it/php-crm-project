@@ -17,6 +17,8 @@ import { getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/a
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
+import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState"
+import showEmptyIconOpportunity from "@/assets/Opportunity/tableListEmptyOpportunity.svg"
 
 
 type Deal = {
@@ -26,7 +28,7 @@ type Deal = {
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
-    status: "Open" | "Lost" | "Abandon"
+    status: "Open" | "Lost" | "Abandon" | "Won"
     avatar: string
     contact_id: string
 }
@@ -72,7 +74,8 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
                             "absolute top-2 right-2 rounded-md text-[10px] px-2 py-1",
                             deal.status === "Open" && "bg-blue-100 text-blue-700",
                             deal.status === "Lost" && "bg-red-100 text-red-700",
-                            deal.status === "Abandon" && "bg-yellow-100 text-yellow-700"
+                            deal.status === "Abandon" && "bg-yellow-100 text-yellow-700",
+                            deal.status === "Won" && "bg-green-100 text-green-700"
                         )}
                     >
                         {deal.status}
@@ -200,7 +203,9 @@ function mapApiDataToColumns(
                 statusName.toLowerCase().includes("abandon")
                     ? "Abandon"
                     : statusName.toLowerCase().includes("lost")
-                        ? "Lost"
+                        ? "Lost" 
+                        :  statusName.toLowerCase().includes("won")
+                        ? "Won"
                         : "Open";
 
             const deal: any = {
@@ -238,9 +243,10 @@ function mapApiDataToColumns(
             stageMap[stageName].deals.push(deal);
             stageMap[stageName].pipeline = item?.pipline;
         });
-
     // Step 3: Return all stages in order
-    return Object.values(stageMap);
+    // return Object.values(stageMap);
+    return stages.map(stage => stageMap[stage.name]).filter(Boolean);
+
 }
 
 
@@ -331,20 +337,26 @@ export default function KanbanBoard({ type, data }: any) {
     if (loading) {
         return <KanbanBoardSkeleton />
     }
-
-    const handleDrop = (e: React.DragEvent, targetColumnId: string) => {
+    
+    const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
         const dealId = e.dataTransfer.getData("dealId");
         if (!dealId) return;
+
+        // Prevent duplicate API calls while processing
+        if (handleDrop.isProcessing) return;
+        handleDrop.isProcessing = true;
+
+        // Temporary local variables (not state) to keep references clean
+        let draggedDeal: Deal | null = null;
+        let sourceColumnId: string | null = null;
+        let updatedColumns: any[] = [];
 
         setColumns((prevCols) => {
             const newCols = prevCols.map((col) => ({ ...col, deals: [...col.deals] }));
 
-            let draggedDeal: Deal | null = null;
-            let sourceColumnId: string | null = null;
-
-            // Find the source column and remove the dragged deal
+            // find and remove dragged deal
             for (const col of newCols) {
-                const idx = col.deals.findIndex((d) => d.id === dealId);
+                const idx = col.deals.findIndex((d) => String(d.id) === String(dealId));
                 if (idx !== -1) {
                     draggedDeal = col.deals[idx];
                     sourceColumnId = col.id;
@@ -353,49 +365,69 @@ export default function KanbanBoard({ type, data }: any) {
                 }
             }
 
+            // push deal to target
             const targetCol = newCols.find((col) => col.id === targetColumnId);
-            targetCol?.deals.push(draggedDeal as Deal);
-
-            if (targetCol) {
-                const request = {
-                    opportunity_stage_id: targetCol.id,
-                    order: targetCol.deals.map((d, i) => ({ id: Number(d.id), order: i + 1 })),
-                };
-
-                reorderOpportunity(request)
-                    .then(() => {
-                        toast.success("Reordered successfully", { duration: 3000 });
-
-                        const draggedOppData = data.find((e: any) => String(e.id) === dealId);
-                        if (draggedOppData) {
-                            let properData = structuredClone(draggedOppData);
-                            properData.opportunity_stage_id = targetCol.id;
-                            properData["_method"] = "PUT";
-                            delete properData.tags
-
-                            const stageName = allStages.find((s) => String(s.id) === targetCol.id)?.name;
-                            if (!draggedDeal || sourceColumnId === targetColumnId) {
-                                return newCols
-                            }
-                            updateOpportunity(Number(dealId), properData)
-                                .then(() => {
-                                    toast.success(`Successfully Moved to ${stageName}`, { duration: 3000 });
-                                    setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
-                                })
-                                .catch(() => {
-                                    toast.error(`Failed to move to ${stageName}`, { duration: 3000 });
-                                });
-
-                        }
-                    })
-                    .catch(() => {
-                        toast.error("Failed to reorder", { duration: 3000 });
-                    });
+            if (targetCol && draggedDeal) {
+                targetCol.deals.push(draggedDeal);
             }
 
+            updatedColumns = newCols;
             return newCols;
         });
+
+        try {
+            // Find updated target column
+            const targetCol = updatedColumns.find((col) => col.id === targetColumnId);
+            if (!targetCol || !draggedDeal) {
+                handleDrop.isProcessing = false;
+                return;
+            }
+
+            // 1️⃣ First API → reorder
+            const request = {
+                opportunity_stage_id: targetCol.id,
+                order: targetCol.deals.map((d: any, i: number) => ({
+                    id: Number(d.id),
+                    order: i + 1,
+                })),
+            };
+
+            await reorderOpportunity(request);
+            // toast.success("Reordered successfully", { duration: 3000 });
+
+            // 2️⃣ Second API → update if moved to a different stage
+            const draggedOppData = data.find((e: any) => String(e.id) === String(dealId));
+            if (!draggedOppData) {
+                handleDrop.isProcessing = false;
+                return;
+            }
+
+            const stageName = allStages.find((s) => String(s.id) === String(targetColumnId))?.name;
+
+            if (sourceColumnId === targetColumnId) {
+                handleDrop.isProcessing = false;
+                return; // same column, no need to update
+            }
+
+            const properData = structuredClone(draggedOppData);
+            properData.opportunity_stage_id = targetColumnId;
+            properData["_method"] = "PUT";
+            delete properData.tags;
+            properData.followers = draggedOppData.followers.map((f: any) => f.id);
+
+            await updateOpportunity(Number(dealId), properData);
+            toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
+
+            setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
+        } catch (err) {
+            console.error(err);
+            toast.error("Failed to reorder or move deal", { duration: 3000 });
+        } finally {
+            handleDrop.isProcessing = false;
+        }
     };
+    handleDrop.isProcessing = false;
+
 
     return (
         <div>
@@ -403,7 +435,11 @@ export default function KanbanBoard({ type, data }: any) {
             {columns.length === 0 ? (
                 // Show this when no deals found
                 <div className="flex items-center justify-center h-40">
-                    <p className="text-gray-500">No Deals Found</p>
+                    {/* <p className="text-gray-500">No Deals Found</p> */}
+                    <EmptyCardState
+                        imageSrc={showEmptyIconOpportunity}
+                        title="No Deals Found"
+                    />
                 </div>
             ) : (
                 <div className="flex gap-4 p-6 overflow-x-auto">

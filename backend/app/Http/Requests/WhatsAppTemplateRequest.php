@@ -46,7 +46,12 @@ class WhatsAppTemplateRequest extends FormRequest
                         }
                         
                         // File size validation
-                        if ($value->getSize() > 16384 * 1024) {
+                        // if ($value->getSize() > 16384 * 1024) {
+                        //     $fail('File size must not exceed 16MB.');
+                        //     return;
+                        // }
+                        $maxBytes = 16 * 1024 * 1024;
+                        if ($value->getSize() > $maxBytes) {
                             $fail('File size must not exceed 16MB.');
                             return;
                         }

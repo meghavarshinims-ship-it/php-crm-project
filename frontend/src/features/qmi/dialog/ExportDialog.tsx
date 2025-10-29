@@ -47,16 +47,9 @@ const ExportQmiDialog = ({
 
       const blob = new Blob([response.data], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute(
-        'download',
-        `qmi-brochure-lots-${selectedRowsCount}.pdf`
-      )
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      URL.revokeObjectURL(url)
+
+      // Open in new tab
+      window.open(url, '_blank')
 
       toast.success(`PDF downloaded successfully.`, {
         duration: 3000,
@@ -172,7 +165,7 @@ const ExportQmiDialog = ({
       <MailDialog
         selectedQmiLots={selectedRowIds}
         isMultiple={true}
-        isCombinedPdf={true} // Fixed: Use isCombinedPdf instead of isQmiList
+        isCombinedPdf={true}
         open={mailDialogOpen}
         onOpenChange={setMailDialogOpen}
       />

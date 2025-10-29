@@ -48,8 +48,8 @@ export const getMetaBusinessStatus = async (): Promise<any> => {
     return data.data;
 };
 
-export const getBusinessAnalticsSummary = async (start_date: any, end_date: any): Promise<any> => {
-    const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/analytics/summary?start_date=${start_date}&end_date=${end_date}`);
+export const getBusinessAnalticsSummary = async (start_date: any, end_date: any, id: any): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/whatsapp-templates/${id}/report?start_date=${start_date}&end_date=${end_date}`);
     return data.data;
 };
 

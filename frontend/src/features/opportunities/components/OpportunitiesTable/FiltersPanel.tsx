@@ -15,24 +15,26 @@ import {
     CommandEmpty,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+// import { getOpportunity } from "@/api/Opportunity"
+// import { toast } from "sonner"
+import { useFiltersData } from "@/hooks/useOpportunityFiltersData"
 import { getOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
-import { getEmployees } from "@/api/Employee"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
     Owner: "owner_id",
-    Followers: "follower_id",
+    Followers: "followers_id",
     Status: "opportunity_status_id",
     "Opportunity Source": "opportunity_source",
     "Opportunity Value": "opportunity_value",
-    "Last Stage Change Date": "last_stage_changed_at",
-    "Last Status Change Date": "last_status_changed_at",
-    "Opportunity Won On": "won_at",
-    "Opportunity Lost On": "lost_at",
-    "Created On": "created_at",
-    "Updated On": "updated_at",
+    // "Last Stage Change Date": "last_stage_changed_at_formatted_date",
+    // "Last Status Change Date": "last_status_changed_at_formatted_date",
+    // "Opportunity Won On": "won_at",
+    // "Opportunity Lost On": "lost_at",
+    // "Created On": "created_at",
+    // "Updated On": "updated_at",
 }
 
 const buildApiParams = (filters: { [key: string]: string[] }) => {
@@ -67,7 +69,7 @@ const getDefinedValues = (option: any) => {
     } else if (typeof option === "object" && option.name) {
         return option.name
     } else if (typeof option === "object" && option.username) {
-        return option.username
+        return (option.first_name || "") + " " + (option.last_name || "")
     } else if (typeof option === "object" && option.status) {
         return option.status
     }
@@ -84,6 +86,7 @@ function MultiSelect({
     selected: string[]
     onChange: (val: string[]) => void
 }) {
+    const [selectedValues, setSelectedValues] = useState<string[]>([])
     const toggleOption = (val: string) => {
         if (selected.includes(val)) {
             onChange(selected.filter((s) => s !== val))
@@ -91,13 +94,19 @@ function MultiSelect({
             onChange([...selected, val])
         }
     }
+
+    useEffect(() => {
+        if (selected.length === 0) {
+            setSelectedValues([])
+        }
+    }, [selected])
     return (
         <div className="space-y-1">
             <label className="text-sm font-medium">{label}</label>
             <Popover>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)]">
-                        {selected.length > 0 ? selected.join(", ") : `Select ${label}`}
+                    <Button variant="outline" className="w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)] overflow-clip">
+                        {selectedValues.length > 0 ? selectedValues.join(", ") : `Select ${label}`}
                     </Button>
                 </PopoverTrigger>
                 <PopoverContent className="min-w-[400px] p-0 relative z-[100]">
@@ -112,7 +121,10 @@ function MultiSelect({
                                         <CommandItem
                                             key={value}
                                             value={value}
-                                            onSelect={() => toggleOption(value)}
+                                            onSelect={() => {
+                                                setSelectedValues((prev) => prev.includes(getDefinedValues(option)) ? prev.filter((s) => s !== getDefinedValues(option)) : [...prev, getDefinedValues(option)])
+                                                toggleOption(value)
+                                            }}
                                             className={cn("cursor-pointer text-black hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-color)]", selected.includes(value) && "text-[var(--crm-btn-color)]")}
                                         >
                                             <div
@@ -141,36 +153,37 @@ export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
     const [selectedFilters, setSelectedFilters] = useState<{ [key: string]: string[] }>({})
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
-
+    const { owners, statuses, sources } = useFiltersData()
+    // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state
-    const [owners, setOwners] = useState<string[]>([])
+    // const [owners, setOwners] = useState<string[]>([])
 
     // Fetch owners & followers from API
-    useEffect(() => {
-        const fetchFilters = async () => {
-            try {
-                const ownersRes = await getEmployees() 
-                setOwners(ownersRes || [])
-            } catch (err) {
-                console.error("Failed to fetch owners/followers", err)
-            }
-        }
-        fetchFilters()
-    }, [])
+    // useEffect(() => {
+    //     const fetchFilters = async () => {
+    //         try {
+    //             const ownersRes = await getEmployees()
+    //             setOwners(ownersRes || [])
+    //         } catch (err) {
+    //             console.error("Failed to fetch owners/followers", err)
+    //         }
+    //     }
+    //     fetchFilters()
+    // }, [])
 
     // mapping filters → data fields
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
-        Owner: (d) => d.owner,
-        Followers: (d) => d.follower,
-        Status: (d) => d.opportunityStatus,
-        "Opportunity Source": (d) => d.opportunity_source,
+        // Owner: (d) => d.owner,
+        // Followers: (d) => d.follower,
+        // Status: (d) => d.opportunityStatus,
+        // "Opportunity Source": (d) => d.opportunity_source,
         "Opportunity Value": (d) => d.opportunity_value,
-        "Last Stage Change Date": (d) => d.last_stage_changed_at,
-        "Last Status Change Date": (d) => d.last_status_changed_at,
-        "Opportunity Won On": (d) => d.won_at,
-        "Opportunity Lost On": (d) => d.lost_at,
-        "Created On": (d) => d.created_at,
-        "Updated On": (d) => d.updated_at,
+        // "Last Stage Change Date": (d) => d.last_stage_changed_at_formatted_date,
+        // "Last Status Change Date": (d) => d.last_status_changed_at_formatted_date,
+        // "Opportunity Won On": (d) => d.won_at,
+        // "Opportunity Lost On": (d) => d.lost_at,
+        // "Created On": (d) => d.created_at,
+        // "Updated On": (d) => d.updated_at,
     }
 
     return (
@@ -209,6 +222,30 @@ export function FiltersPanel({ type, data }: any) {
 
                 {/* Scrollable Content */}
                 <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
+                    <MultiSelect
+                        label="Owner"
+                        options={owners}
+                        selected={selectedFilters.Owner ?? []}
+                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
+                    />
+                    <MultiSelect
+                        label="Follower"
+                        options={owners}
+                        selected={selectedFilters.Followers ?? []}
+                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
+                    />
+                    <MultiSelect
+                        label="Status"
+                        options={statuses}
+                        selected={selectedFilters.Status ?? []}
+                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
+                    />
+                    <MultiSelect
+                        label="Opportunity Source"
+                        options={sources}
+                        selected={selectedFilters['Opportunity Source'] ?? []}
+                        onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
+                    />
                     {Object.entries(filterConfig).map(([label, accessor]) => {
                         let allValues: string[] = []
 
@@ -232,6 +269,8 @@ export function FiltersPanel({ type, data }: any) {
                             />
                         )
                     })}
+                </div>
+                <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                 </div>
 
                 {/* Footer */}
