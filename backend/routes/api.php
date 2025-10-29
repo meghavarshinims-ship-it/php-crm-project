@@ -173,16 +173,19 @@ Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::clas
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 
 
-Route::get('/resellers/list', [ResellerController::class, 'index']);
-Route::post('/resellers/create', [ResellerController::class, 'store']);
-Route::get('/resellers/{id}', [ResellerController::class, 'show']);
-Route::put('/resellers/update/{id}', [ResellerController::class, 'update']);
-Route::delete('/resellers/delete/{id}', [ResellerController::class, 'destroy']);
+    Route::post('/resellers/register', [ResellerController::class, 'register']);
+Route::get('resellers/list', [ResellerController::class, 'index']);
+Route::post('resellers/create', [ResellerController::class, 'store']);
+Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
 
-
+// Routes with ID parameters - use constraints
+Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
+Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
+Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
+Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::prefix('email-sequences')->group(function () {
+            Route::middleware('auth:sanctum')->group(function () {
+             Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);

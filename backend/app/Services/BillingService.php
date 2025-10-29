@@ -171,7 +171,7 @@ class BillingService
     {
         // Get active companies for the dropdown
        $companies = Company::orderBy('name', 'asc')
-        ->get(['id', 'name']); //
+        ->get(['name']); //
 
         $billingFrequencyOptions = [
             ['value' => 'monthly', 'label' => 'Monthly'],

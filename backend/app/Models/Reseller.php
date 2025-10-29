@@ -5,10 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-class Reseller extends Model
+class Reseller extends Authenticatable
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, HasApiTokens, Notifiable;
 
     protected $table = 'resellers';
 
@@ -20,14 +23,25 @@ class Reseller extends Model
         'contact_person',
         'phone_number',
         'email',
+        'password', // ✅ Add password field
         'reseller_logo',
-        'status', // ✅ add if you added status column in migration
+        'status',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
     ];
 
     /**
      * The attributes that should be cast.
      */
     protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
         'deleted_at' => 'datetime',
     ];
 

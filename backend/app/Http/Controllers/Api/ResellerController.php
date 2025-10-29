@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ResellerRequest;
 use App\Services\ResellerService;
 use Illuminate\Http\Request;
-use App\Helpers\ApiResponse;
-use App\Constants\ApiResponseMessage;
+use Exception;
 
 class ResellerController extends Controller
 {
@@ -18,57 +17,155 @@ class ResellerController extends Controller
         $this->resellerService = $resellerService;
     }
 
-    /** ✅ List all resellers */
-    public function index(Request $request)
+    /** ✅ Register new reseller with password */
+    public function register(ResellerRequest $request)
     {
-        return ApiResponse::send(fn() => $this->resellerService->listResellers($request));
+        // Remove ApiResponse wrapper - let FormRequest handle validation naturally
+        $result = $this->resellerService->createReseller($request);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Reseller registered successfully',
+            'data' => $result
+        ], 201);
     }
 
     /** ✅ Store new reseller */
     public function store(ResellerRequest $request)
     {
-        return ApiResponse::send(
-            fn() => $this->resellerService->createReseller($request),
-ApiResponseMessage::RESELLER_CREATED,
-            201
-        );
+        // Remove ApiResponse wrapper - let FormRequest handle validation naturally
+        $result = $this->resellerService->createReseller($request);
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Reseller created successfully',
+            'data' => $result
+        ], 201);
+    }
+
+    /** ✅ List all resellers */
+    public function index(Request $request)
+    {
+        try {
+            $result = $this->resellerService->listResellers($request);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Resellers retrieved successfully',
+                'data' => $result
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch resellers',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /** ✅ Show reseller */
     public function show($id)
     {
-        return ApiResponse::send(fn() => $this->resellerService->showReseller($id));
+        try {
+            $result = $this->resellerService->showReseller($id);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Reseller retrieved successfully',
+                'data' => $result
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reseller not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 
     /** ✅ Update reseller */
     public function update(ResellerRequest $request, $id)
     {
-        return ApiResponse::send(
-            fn() => $this->resellerService->updateReseller($request, $id),
-            ApiResponseMessage::RESELLER_UPDATED,
-
-        );
+        try {
+            $result = $this->resellerService->updateReseller($request, $id);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Reseller updated successfully',
+                'data' => $result
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Update failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /** ✅ Delete reseller */
     public function destroy($id)
     {
-        return ApiResponse::send(function () use ($id) {
+        try {
             $this->resellerService->deleteReseller($id);
-            return null;
-        }, ApiResponseMessage::RESELLER_DELETED);
-
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Reseller deleted successfully',
+                'data' => null
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Deletion failed',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /** ✅ Dropdown/form data */
     public function add()
     {
-        return ApiResponse::send(fn() => $this->resellerService->getFormData());
+        try {
+            $result = $this->resellerService->getFormData();
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Form data retrieved successfully',
+                'data' => $result
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to fetch form data',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /** ✅ Edit form data */
     public function edit($id)
     {
-        return ApiResponse::send(fn() => $this->resellerService->showReseller($id));
+        try {
+            $result = $this->resellerService->showReseller($id);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Reseller data retrieved successfully',
+                'data' => $result
+            ]);
+            
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reseller not found',
+                'error' => $e->getMessage()
+            ], 404);
+        }
     }
 }

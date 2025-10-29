@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Reseller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Hash;
 
 class ResellerService
 {
@@ -33,7 +35,6 @@ public function listResellers(Request $request)
             'No of Companies' => $reseller->companies_count ?? 0,
             'Email' => $reseller->email,
             'Mobile Number' => $reseller->phone_number,
-            'status' => $reseller->status ?? 'active',
             'reseller_logo' => $reseller->reseller_logo_url,
             'created_at' => optional($reseller->created_at)->format('Y-m-d'),
         ];
@@ -50,42 +51,96 @@ public function listResellers(Request $request)
             'contact_person' => $reseller->contact_person,
             'email' => $reseller->email,
             'phone_number' => $reseller->phone_number,
-            'status' => $reseller->status ?? 'active',
             'company_count' => $reseller->companies_count ?? 0,
             'reseller_logo' => $reseller->reseller_logo_url,
         ];
     }
 
-    /** ✅ Create reseller */
-    public function createReseller($request)
-    {
-        $data = $request->validated();
+public function createReseller(Request $request): array
+{
+    return DB::transaction(function () use ($request) {
 
-        // 🖼️ Store logo if uploaded
+        // Prepare reseller data
+        $data = $request->only([
+            'name',
+            'contact_person',
+            'phone_number',
+            'email',
+        ]);
+
+        $data['password'] = Hash::make($request->password);
+
+        // Handle logo upload
         if ($request->hasFile('reseller_logo')) {
-            $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers', 'public');
+            $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
         }
 
-        return Reseller::create($data);
-    }
+        // Generate a unique employee_id (VARCHAR)
+        $data['employee_id'] = 'EMP-' . strtoupper(uniqid());
+
+        // Create reseller in master DB
+        $reseller = \App\Models\Reseller::create($data);
+
+        // Prepare employee data
+  $employeeData = [
+    'company_id' => 1, // avoid foreign key error
+    'tenant_employee_id' => 0,
+    'username' => $data['name'],
+    'first_name' => $data['name'],
+    'work_email' => $data['email'],
+    'mobile_no' => $data['phone_number'],
+    'password' => $data['password'],
+    'is_active' => 1,
+    'created_at' => now(),
+    'updated_at' => now(),
+    'employee_id' => $data['employee_id'],
+];
+
+
+        // Insert into employees table
+        DB::connection('mysql')->table('employees')->insert($employeeData);
+
+        return [
+            'success' => true,
+            'message' => 'Reseller and Employee created successfully',
+            'reseller' => $reseller,
+        ];
+    });
+}
+
 
     /** ✅ Update reseller */
-    public function updateReseller($request, $id)
+     public function updateReseller(Request $request, $id): array
     {
         $reseller = Reseller::findOrFail($id);
-        $data = $request->validated();
+        
+        $data = $request->only([
+            'name', 
+            'contact_person', 
+            'phone_number', 
+            'email', 
+                ]);
 
-        // 🖼️ Handle logo update
+        // Update password if provided
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        // Handle logo upload
         if ($request->hasFile('reseller_logo')) {
-            if ($reseller->reseller_logo && Storage::disk('public')->exists($reseller->reseller_logo)) {
+            // Delete old logo if exists
+            if ($reseller->reseller_logo) {
                 Storage::disk('public')->delete($reseller->reseller_logo);
             }
-            $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers', 'public');
+            $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
         }
 
         $reseller->update($data);
 
-        return $reseller;
+        return [
+            'reseller' => $reseller,
+            'message' => 'Reseller updated successfully'
+        ];
     }
 
     /** ✅ Delete reseller */
