@@ -33,7 +33,7 @@ class EmailTemplateFolderRequest extends FormRequest
         if ($this->isMethod('PUT')) {
             $rules['name'] = [
                 "required",
-                Rule::unique("tenant.email_templates", "name")
+                Rule::unique("tenant.email_template_folders", "name")
                     ->ignore($this->route('email_template_folder')->id),
             ];
         }
