@@ -1,7 +1,5 @@
-import React, { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
-import ComposeEmail from "./ComposeEmail";
 
 type Email = {
   id: number;

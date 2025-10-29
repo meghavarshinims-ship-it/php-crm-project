@@ -81,7 +81,7 @@ const MultiSelect = ({
           <Button
             variant='outline'
             role='combobox'
-            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 ${
+            className={`min-h-[36px] max-h-[80px] h-auto overflow-auto w-full flex-wrap justify-start gap-2 py-1 min-w-[-webkit-fill-available] ${
               !label ? `rounded-[5px] border-[1.5px] border-gray-300 ${width} min-h-[40px] overflow-auto` : ''
             }`}
           >
@@ -128,7 +128,7 @@ const MultiSelect = ({
         <PopoverContent className='w-[var(--radix-popover-trigger-width)] p-0'>
           <Command>
             <CommandGroup>
-              <div className='p-2'>
+              <div className='p-2 max-h-[150px] overflow-auto'>
                 <input
                   placeholder={`Search ${label || 'options'}...`}
                   value={currentSearch}
