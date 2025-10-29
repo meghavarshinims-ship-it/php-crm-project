@@ -11,28 +11,34 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pipeline_user', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('pipeline_id')
-                  ->constrained('pipelines')
-                  ->onDelete('cascade');
+        // ✅ Skip creation if table already exists
+        if (!Schema::hasTable('pipeline_user')) {
+            Schema::create('pipeline_user', function (Blueprint $table) {
+                $table->id();
 
-            $table->foreignId('user_id')
-                  ->constrained('users')
-                  ->onDelete('cascade');
+                $table->foreignId('pipeline_id')
+                      ->constrained('pipelines')
+                      ->onDelete('cascade');
 
-            $table->enum('permission', ['view', 'edit', 'owner'])
-                  ->default('view');
+                $table->foreignId('user_id')
+                      ->constrained('users')
+                      ->onDelete('cascade');
 
-            $table->foreignId('added_by')
-                  ->nullable()
-                  ->constrained('users')
-                  ->nullOnDelete();
+                $table->enum('permission', ['view', 'edit', 'owner'])
+                      ->default('view');
 
-            $table->timestamps();
+                $table->foreignId('added_by')
+                      ->nullable()
+                      ->constrained('users')
+                      ->nullOnDelete();
 
-            $table->unique(['pipeline_id', 'user_id'], 'unique_pipeline_user');
-        });
+                $table->boolean('record_status')->default(true);
+
+                $table->timestamps();
+
+                $table->unique(['pipeline_id', 'user_id'], 'unique_pipeline_user');
+            });
+        }
     }
 
     /**
@@ -40,6 +46,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pipeline_user');
+        // ✅ Drop only if table exists
+        if (Schema::hasTable('pipeline_user')) {
+            Schema::dropIfExists('pipeline_user');
+        }
     }
 };
