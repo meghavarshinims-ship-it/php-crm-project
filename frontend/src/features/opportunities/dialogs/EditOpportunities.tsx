@@ -19,7 +19,7 @@ import inPersonIcon from "@/assets/inPersonIcon.svg"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import CreationModel from "../common/CreationModel";
 import ConfirmDeleteTask from "./ConfirmDeleteTask";
-import { CheckCheck, ChevronDown, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2 } from "lucide-react";
+import { CheckCheck, ChevronDown, Loader2, Mail, MessageSquareMore, PhoneIcon, Search, Smile, Trash2, XCircle } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
 import { getCallLogs, getMailLogs, getMessagesLogs, getNotes, getTasks, makeCall, sendMessage } from "@/api/contact";
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
@@ -2506,7 +2506,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         Add Task
                                     </Button>) : (
                                         <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                            Discard
+                                            <XCircle className='h-4 w-4 text-black-500' />Discard
                                         </Button>)}
                                 </div>
                                 <div className="flex-1  pr-1" >
@@ -2564,7 +2564,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         Add Notes
                                     </Button>) : (
                                         <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                            Discard
+                                            <XCircle className='h-4 w-4 text-black-500' />Discard
                                         </Button>)}
                                 </div>
                                 <div className="flex-1  pr-1" >
@@ -2807,7 +2807,7 @@ const EditOpportunities = ({ open, setOpen }: Props) => {
                                         Compose
                                     </Button>) : (
                                         <Button className="border-[1.5px] px-6 border-gray-400" variant="outline" onClick={() => setShowCreationModel(false)}>
-                                            Discard
+                                            <XCircle className='h-4 w-4 text-black-500' />Discard
                                         </Button>
                                     )}
 

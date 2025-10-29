@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Constants\Pagination;
 use App\Constants\Role;
 use App\Models\Tenant\Language;
-
+use App\Models\Tenant\Pipline;
 class EmployeeService
 {
     /**
@@ -59,6 +59,64 @@ class EmployeeService
             return $query->orderBy('id', 'desc')->get();
         }
         return $query->orderBy('id', 'desc')->paginate($limit);
+    }
+
+    public function listEmployeesWithPipeline(Request $request)
+    {
+        try{
+
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $user = auth()->user();
+            $pipeline_id = $request->pipeline_id;
+            $pipeline_user = Pipline::where('id',$pipeline_id)->select('created_by')->first();
+            $pipeline_user_id = !empty($pipeline_user)?$pipeline_user->created_by:0;
+            $query = Employee::with(['pipelineShare' => function ($q) use ($pipeline_id) {
+                  $q->where('pipeline_id', $pipeline_id)
+                  ->where('record_status',1)
+                  ->select('id','pipeline_id','user_id','permission','added_by'); // include FK!
+            }]);
+            // if (!in_array($user->role->slug, ['administrator', 'super_admin'])) {
+            //     $employee = Employee::find($user->id);
+            //     if($employee){
+            //         $query->where('id', $employee->id);
+            //     }
+            // }
+            
+            // Search by name or email
+            if ($search = $request->get('q')) {
+                
+                $query->where(function ($q) use ($search) {
+                    $q->where('first_name', 'LIKE', "%{$search}%")
+                    ->orWhere('last_name', 'LIKE', "%{$search}%")
+                    ->orWhere('personal_email', 'LIKE', "%{$search}%")
+                    ->orWhere('work_email', 'LIKE', "%{$search}%")
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
+                });
+            }
+
+            // ✅ Filter by role_name
+            if ($roleName = $request->get('role_name')) {
+                $query->whereHas('role', function ($roleQuery) use ($roleName) {
+                    $roleQuery->where('name', 'LIKE', "%{$roleName}%");
+                });
+            }
+            // $query->whereHas('pipelineShare', function ($q) use ($pipeline_id) {
+            //     $q->where('pipeline_id', $pipeline_id);
+            // });
+            // Filter by is_active
+            if (!is_null($request->get('is_active'))) {
+                $query->where('is_active', $request->get('is_active'));
+            }
+
+            if($limit == 'all'){
+                return $query->orderBy('id', 'desc')->get();
+            }
+            $user_list = [$pipeline_user_id,$user->id];
+            return $query->whereNotIn('id',$user_list)->orderBy('id', 'desc')->paginate($limit);
+        }catch(\Exception $e){
+            dd($e->getMessage(), $e->getLine());
+        }
+        
     }
 
     public function listSalesAgents(Request $request)

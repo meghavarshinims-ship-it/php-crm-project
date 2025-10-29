@@ -22,7 +22,6 @@ class OpportunityController extends Controller
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $roleSlug = $user?->role?->slug;
-        
         $opportunities = Opportunity::applyFilters($request->all())
             ->when($roleSlug == "general_user", function ($query) use ($user) {
                 $query->where(function ($q) use ($user) {

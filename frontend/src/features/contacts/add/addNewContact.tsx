@@ -541,16 +541,16 @@ function AddContact(): React.ReactElement {
 
       // Secondary Contact
       if (data.secondaryFirstName)
-        formData.append('secondaryContact[first_name]', data.secondaryFirstName)
+        formData.append('secondary_contacts[first_name]', data.secondaryFirstName)
       if (data.secondaryLastName)
-        formData.append('secondaryContact[last_name]', data.secondaryLastName)
+        formData.append('secondary_contacts[last_name]', data.secondaryLastName)
       if (data.secondaryEmail)
-        formData.append('secondaryContact[email]', data.secondaryEmail)
+        formData.append('secondary_contacts[email]', data.secondaryEmail)
       if (data.secondaryPhone)
-        formData.append('secondaryContact[mobile_no]', data.secondaryPhone)
+        formData.append('secondary_contacts[mobile_no]', data.secondaryPhone)
       if (data.secondaryRelationship)
         formData.append(
-          'secondaryContact[relationship]',
+          'secondary_contacts[relationship]',
           data.secondaryRelationship
         )
 

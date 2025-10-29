@@ -6,6 +6,7 @@ use App\Models\City;
 use App\Models\Country;
 use App\Models\State;
 use App\Models\Timezone;
+use App\Models\Tenant\PipelineShare;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -79,7 +80,10 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->belongsTo(Country::class);
     }
-
+    public function pipelineShare()
+    {
+        return $this->hasMany(PipelineShare::class, 'user_id'); 
+    }
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
@@ -152,10 +156,17 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->hasPermission("{$module}.{$action}");
     }
-
+    public function pipelineShares()
+    {
+        return $this->hasMany(PipelineShare::class, 'employee_id');
+    }
     public function integrations()
     {
         return $this->hasMany(Integration::class, 'master_id');
     }
     
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company_id', 'id');
+    }
 }

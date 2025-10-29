@@ -501,7 +501,7 @@ export function AddOpportunityDialog({
                     label={
                       <Label className='mb-2'>
                         Primary Contact Name
-                        <span className='text-red-500'>*</span>
+                        <span className='text-red-500 translate-x-[-6px]'>*</span>
                       </Label>
                     }
                     value={formData.contact_id}
@@ -657,7 +657,7 @@ export function AddOpportunityDialog({
               <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
                 <div className='space-y-2'>
                   <Label>
-                    Opportunity Name<span className='text-red-500'>*</span>
+                    Opportunity Name<span className='text-red-500 translate-x-[-6px]'>*</span>
                   </Label>
                   <Input
                     placeholder='Enter Opportunity Name'
@@ -676,7 +676,7 @@ export function AddOpportunityDialog({
 
                 <div className='space-y-2 text-wrap'>
                   <Label>
-                    Pipeline<span className='text-red-500'>*</span>
+                    Pipeline<span className='text-red-500 translate-x-[-6px]'>*</span>
                   </Label>
                   <Select
                     onValueChange={(val) => {
@@ -724,7 +724,7 @@ export function AddOpportunityDialog({
                 <div className='space-y-2'>
                   <>
                     <Label>
-                      Stage<span className='text-red-500'>*</span>
+                      Stage<span className='text-red-500 translate-x-[-6px]'>*</span>
                     </Label>
                     <Select
                       onValueChange={(val) =>
@@ -819,7 +819,7 @@ export function AddOpportunityDialog({
                   <TeamMemberSearch
                     label={
                       <Label>
-                        Owner<span className='text-red-500'>*</span>
+                        Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
                       </Label>
                     }
                     value={formData.owner_id}
@@ -1025,7 +1025,7 @@ export function AddOpportunityDialog({
                         ))
                       ) : (
                         <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
+                          No industry type found
                         </div>
                       )}
                     </SelectContent>
@@ -1049,7 +1049,7 @@ export function AddOpportunityDialog({
               className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
               onClick={handleSubmit}
             >
-              Create
+              Submit
             </Button>
           </div>
         </div>

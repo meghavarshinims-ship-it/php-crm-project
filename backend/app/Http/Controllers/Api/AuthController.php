@@ -19,6 +19,7 @@ use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -37,28 +38,42 @@ class AuthController extends Controller
         // if (!$identifier) {
         //     return response()->json(['success' => false, 'message' => 'Tenant  missing'], 403);
         // }
+        $masterAdminEmail = strtolower(env('MASTER_ADMIN_EMAIL', ''));
+        $masterAdminPassword = env('MASTER_ADMIN_PASSWORD', '');
+        $tokenName = env('MASTER_ADMIN_NAME', 'masteradmin');
 
-        $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
-            $q->where('username', $request->email)
-              ->orWhere('work_email', $request->email);
-        })->first();
-
-        // If employee exists but is inactive, return explicit message
-        if ($masterEmployee && !$masterEmployee->is_active) {
-            return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
+        if ($masterAdminEmail && $masterAdminEmail === $request->email) {
+        if(($masterAdminPassword==$credentials['password'])) {
+            $masterAdminLogin = $this->check_masterAdminLogin($credentials);
+              return $masterAdminLogin; 
+        }else{
+            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
+
+        }
+        // return response()->json(['success' => false, 'message' => 'Testing response'.$request->email], 403);
+
+        // $masterEmployee = MasterEmployee::where(function ($q) use ($request) {
+        //     $q->where('username', $request->email)
+        //       ->orWhere('work_email', $request->email);
+        // })->first();
+
+        // // If employee exists but is inactive, return explicit message
+        // if ($masterEmployee && !$masterEmployee->is_active) {
+        //     return response()->json(['success' => false, 'message' => 'Your account is inactive'], 403);
+        // }
 
         //$companyId = $masterEmployee ? $masterEmployee->company_id : null;
 
-        $companyId = MasterEmployee::where('username', $request->email)
-            ->orWhere('work_email', $request->email)
-            ->where("is_active", 1)
-            ->value('company_id');
-
-        if (!$companyId) {
-            return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
-        }
-        
+        // $companyId = MasterEmployee::where('username', $request->email)
+        //     ->orWhere('work_email', $request->email)
+        //     ->where("is_active", 1)
+        //     ->value('company_id');
+        //  \Log::info('Invalid credentials',[$companyId]);
+        // if (!$companyId) {
+        //     return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
+        // }
+        $companyId = 1;
         // 1. Find company in parent (master) database
         $company = Company::where('id', $companyId)->first();
         if (!$company) {
@@ -127,6 +142,7 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Login successful',
             'data' => [
+                'is_master_admin'=>false,
                 'user' => [
                     'id' => $tenantUser->id,
                     'name' => $tenantUser->name,
@@ -154,8 +170,36 @@ class AuthController extends Controller
         ]); 
        
     }
+    public function check_masterAdminLogin(array $credentials): ?JsonResponse
+    {
+    // Create simple token (no encryption)
+        $token = base64_encode(Str::random(40) . time());
 
-
+        return response()->json([
+            'success' => true,
+            'message' => 'Super Admin login successful',
+            'data' => [
+                'is_master_admin'=>true,
+                'user' => [
+                    'id' => 0,
+                    'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
+                    'email' => env('MASTER_ADMIN_EMAIL', ''),
+                    'role' => ['name' => 'Master Admin'],
+                    'permissions' => [''],
+                ],
+                'company' => [
+                    'id' => time(),
+                    'name' => 'admin',
+                    'identifier' => 'admin',
+                    'company_url' =>'',
+                    "crm_type" => 'admin',
+                    "logo" => '',
+                ],
+                'token' => $token,
+            ]
+        ]);
+    }
+    
     public function loginOld(LoginRequest $request): JsonResponse
     {
         $credentials = $request->only(['email', 'password']);
