@@ -242,4 +242,10 @@ class EmployeeController extends Controller
             ];
         });
     }
+
+    public function listEmployeesWithPipeline(Request $request){
+        return ApiResponse::send(function () use ($request) {
+            return $this->employeeService->listEmployeesWithPipeline($request);
+        });
+    }
 }
