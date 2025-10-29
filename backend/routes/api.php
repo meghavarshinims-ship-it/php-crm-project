@@ -94,6 +94,7 @@ use App\Http\Controllers\EmailTemplatesController;
 use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
+use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 
 Route::get('/test', function (Request $request) {
@@ -170,6 +171,13 @@ Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::clas
 
 // Utility
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
+
+
+Route::get('/resellers/list', [ResellerController::class, 'index']);
+Route::post('/resellers/create', [ResellerController::class, 'store']);
+Route::get('/resellers/{id}', [ResellerController::class, 'show']);
+Route::put('/resellers/update/{id}', [ResellerController::class, 'update']);
+Route::delete('/resellers/delete/{id}', [ResellerController::class, 'destroy']);
 
 
     // after login
