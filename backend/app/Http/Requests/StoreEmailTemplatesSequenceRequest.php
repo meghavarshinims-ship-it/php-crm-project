@@ -1,9 +1,9 @@
 <?php
- 
+
 namespace App\Http\Requests;
- 
+
 use Illuminate\Foundation\Http\FormRequest;
- 
+
 class StoreEmailTemplatesSequenceRequest extends FormRequest
 {
     /**
@@ -13,7 +13,7 @@ class StoreEmailTemplatesSequenceRequest extends FormRequest
     {
         return true; // ✅ Allow for now; handle auth in middleware if needed
     }
- 
+
     /**
      * Get the validation rules that apply to the request.
      */
@@ -27,5 +27,3 @@ class StoreEmailTemplatesSequenceRequest extends FormRequest
         ];
     }
 }
- 
- 

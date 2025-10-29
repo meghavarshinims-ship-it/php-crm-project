@@ -1,21 +1,22 @@
 <?php
- 
+
 namespace App\Models\Tenant;
- 
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Timezone;
- 
+use App\Models\Timezone; 
+
 class EmailSequence extends Model
 {
     use HasFactory, SoftDeletes;
- 
+
     protected $table = 'email_sequences';
     protected $connection = 'tenant';
- 
+
     protected $fillable = [
         'name',
+        'trigger_event',
         'status',
         'total_enrolled',
         'active_enrolled',
@@ -50,7 +51,7 @@ class EmailSequence extends Model
         'deleted_by',
         'deleted_ip',
     ];
- 
+
     protected $casts = [
         'allow_reentry' => 'boolean',
         'allow_multiple_opportunities' => 'boolean',
@@ -65,17 +66,15 @@ class EmailSequence extends Model
         'include_saturday' => 'boolean',
         'mark_as_read' => 'boolean',
     ];
- 
+
     protected $dates = [
         'created_at',
         'updated_at',
         'deleted_at',
     ];
- 
+
     public function timezone()
     {
         return $this->belongsTo(Timezone::class, 'timezone_id');
     }
 }
- 
- 

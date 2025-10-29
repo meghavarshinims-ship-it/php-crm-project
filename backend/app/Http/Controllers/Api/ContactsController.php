@@ -13,14 +13,19 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\Role as TenantRole;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
+use App\Services\EmailSequenceService;
 
 class ContactsController extends Controller
 {
     protected ContactService $contactService;
+    protected EmailSequenceService $emailSequenceService;
 
-    public function __construct(ContactService $contactService)
-    {
+    public function __construct(
+        ContactService $contactService,
+        EmailSequenceService $emailSequenceService
+    ) {
         $this->contactService = $contactService;
+        $this->emailSequenceService = $emailSequenceService;
     }
 
     
@@ -55,6 +60,7 @@ class ContactsController extends Controller
         $contact = Contact::createFromRequest($request);
 
         $contact = new ContactResource($contact);
+        $this->emailSequenceService->triggerWelcomeEmails('Add new Contact','Contact',$contact->id);
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }
