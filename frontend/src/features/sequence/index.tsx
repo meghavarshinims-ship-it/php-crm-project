@@ -2,6 +2,7 @@ import { Main } from "@/components/layout/main"
 import { PageHeader } from "@/components/ui/page-header"
 import SequenceTable from "./components/sequenceTable"
 
+//import React from 'react'
 
 export default function CreateSequence() {
   return (
