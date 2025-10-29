@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OutlookController extends Controller
 {
@@ -290,6 +291,47 @@ class OutlookController extends Controller
             //     "last_contacted_at" => now()
             // ]);
             // Contact::enableAuditing();
+
+            // Create in-app notification for assigned agent
+            try {
+                $assignedTo = $emailLog->agent_id;
+                $contact = $emailLog->contact;
+                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                if ($contactName === '') {
+                    $contactName = $contact->email ?? $contact->phone_no;
+                }
+
+                $preview = substr(trim(strip_tags($emailLog->body ?? '')), 0, 200);
+                $attachmentsCount = $emailLog->getMedia('attachments')->count() ?? 0;
+
+                $title = "Email reply from {$contactName}";
+                $descParts = [
+                    "Subject: " . ($emailLog->subject ?? '—'),
+                    "From: " . ($emailLog->from_email ?? '—'),
+                    "Preview: " . ($preview ?: '—')
+                ];
+                if ($attachmentsCount > 0) {
+                    $descParts[] = "Attachments: {$attachmentsCount}";
+                }
+
+                \App\Models\Tenant\Notification::on('tenant')->create([
+                    'title' => $title,
+                    'description' => implode(' | ', $descParts),
+                    'related_model' => 'EmailLog',
+                    'related_model_id' => $emailLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $assignedTo,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for Outlook email reply', [
+                    'error' => $e->getMessage(),
+                    'email_log_id' => $emailLog->id ?? null
+                ]);
+            }
         }
 
         return response()->json(['message' => 'Webhook processed']);

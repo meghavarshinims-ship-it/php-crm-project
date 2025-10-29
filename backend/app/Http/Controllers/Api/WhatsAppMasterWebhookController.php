@@ -631,6 +631,40 @@ class WhatsAppMasterWebhookController extends Controller
                         'tags' => null,
                         "contact_id" => $contact->id
                     ]);
+
+                    // Create notification for placeholder failed delivery
+                    try {
+                        $agent = $contact->agent ?? null;
+                        $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                        if ($contactName === '') {
+                            $contactName = $contact->phone_no;
+                        }
+
+                        $title = "WhatsApp delivery failed for {$contactName}";
+                        $descParts = [
+                            "To: " . ($contact->phone_no ?? '—'),
+                            "Error: " . ($userFriendlyMessage ?? 'Delivery failed')
+                        ];
+
+                        \App\Models\Tenant\Notification::create([
+                            'title' => $title,
+                            'description' => implode(' | ', $descParts),
+                            'related_model' => 'MessageLog',
+                            'related_model_id' => $messageLog->id,
+                            'type' => 'in_app',
+                            'created_by_user_id' => null,
+                            'assigned_to_user_id' => $agent?->id ?? null,
+                            'is_read' => false,
+                            'is_email_sent' => false,
+                            'is_active' => true,
+                        ]);
+                    } catch (\Exception $e) {
+                        Log::error('Failed to create notification for failed WhatsApp delivery placeholder', [
+                            'error' => $e->getMessage(),
+                            'message_log_id' => $messageLog->id ?? null,
+                            'contact_id' => $contact->id
+                        ]);
+                    }
                     
                     Log::info('Created placeholder message log for failed delivery', [
                         'tenant' => $company->identifier,
@@ -947,6 +981,46 @@ class WhatsAppMasterWebhookController extends Controller
             // ✅ Store attachments ONLY if download was successful
             if (!empty($attachments) && !$isMediaDownloadFailed) {
                 $this->storeWhatsAppAttachments($messageLog, $attachments);
+            }
+
+            // Create in-app notification for agent about incoming WhatsApp message
+            try {
+                $agent = $contact->agent ?? null;
+                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                if ($contactName === '') {
+                    $contactName = $contact->phone_no;
+                }
+
+                $preview = substr(trim(strip_tags($messageText ?? '')), 0, 200);
+                $attachmentsCount = $messageLog->getMedia('attachments')->count() ?? 0;
+
+                $title = "WhatsApp message from {$contactName}";
+                $descParts = [
+                    "From: " . ($phoneNumber ?? '—'),
+                    "Message: " . ($preview ?: '—')
+                ];
+                if ($attachmentsCount > 0) {
+                    $descParts[] = "Attachments: {$attachmentsCount}";
+                }
+
+                \App\Models\Tenant\Notification::create([
+                    'title' => $title,
+                    'description' => implode(' | ', $descParts),
+                    'related_model' => 'MessageLog',
+                    'related_model_id' => $messageLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $agent?->id ?? null,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for incoming WhatsApp message', [
+                    'error' => $e->getMessage(),
+                    'message_log_id' => $messageLog->id ?? null,
+                    'contact_id' => $contact->id
+                ]);
             }
 
             // Update contact last contacted

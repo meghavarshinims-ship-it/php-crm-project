@@ -1032,12 +1032,6 @@ class GmailWebhookController extends Controller
                 'is_read' => false
             ]);
 
-            // Contact::disableAuditing();
-            //     $emailLog?->contact?->update([
-            //         "last_contacted_at" => now()
-            //     ]);
-            // Contact::enableAuditing();
-
             // Store attachments using addMedia
             if (!empty($replyData['attachments'])) {
                 $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
@@ -1050,6 +1044,46 @@ class GmailWebhookController extends Controller
             // Mark original email as having replies if found
             if ($originalEmail) {
                 $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
+            }
+
+            // Create in-app notification for assigned agent (tenant connection)
+            try {
+                $assignedTo = $emailLog->agent_id;
+                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                if ($contactName === '') {
+                    $contactName = $contact->email ?? $contact->phone_no;
+                }
+
+                $preview = substr(trim(strip_tags($replyData['body'] ?? '')), 0, 200);
+                $attachmentsCount = count($replyData['attachments'] ?? []);
+
+                $title = "Email reply from {$contactName}";
+                $descParts = [
+                    "Subject: " . ($replyData['subject'] ?? '—'),
+                    "From: " . ($replyData['from'] ?? '—'),
+                    "Preview: " . ($preview ?: '—')
+                ];
+                if ($attachmentsCount > 0) {
+                    $descParts[] = "Attachments: {$attachmentsCount}";
+                }
+
+                \App\Models\Tenant\Notification::on('tenant')->create([
+                    'title' => $title,
+                    'description' => implode(' | ', $descParts),
+                    'related_model' => 'EmailLog',
+                    'related_model_id' => $emailLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $assignedTo,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for email reply', [
+                    'error' => $e->getMessage(),
+                    'email_log_id' => $emailLog->id ?? null
+                ]);
             }
 
             Log::info('Email reply stored successfully in database', [
