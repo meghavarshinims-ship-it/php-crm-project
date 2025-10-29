@@ -111,16 +111,16 @@ export default function SequenceList() {
         const normalized = apiData.map((item: any) => ({
           id: item.id ?? 0,
           title: item.title ?? item.name ?? "Untitled",
-          totalEnrolled: item.totalEnrolled ?? 0,
-          activeEnrolled: item.activeEnrolled ?? 0,
+          totalEnrolled: item.total_enrolled ?? 0,
+          activeEnrolled: item.active_enrolled ?? 0,
           delivered: item.delivered ?? 0,
-          Opened: item.Opened ?? "0%",
-          Clicked: item.Clicked ?? "0%",
-          Replied: item.Replied ?? "0%",
-          bounced: item.bounced ?? "0%",
+          Opened: item.emails_opened ?? "0%",
+          Clicked: item.emails_clicked ?? "0%",
+          Replied: item.emails_replied ?? "0%",
+          bounced: item.emails_bounced ?? "0%",
           Owner: item.Owner ?? item.owner ?? "Unknown",
           status: item.status ?? "Draft",
-          lastUpdated: item.lastUpdated ?? item.updatedAt ?? "N/A",
+          lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
         }));
 
         setData(normalized);
