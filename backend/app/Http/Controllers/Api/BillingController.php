@@ -8,7 +8,15 @@ use App\Services\BillingService;
 use Illuminate\Http\Request;
 use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use App\Mail\InvoiceMail;
+use App\Models\Billing;
+use App\Models\Invoice;
+use App\Models\StripeLog;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Mail;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
 
 class BillingController extends Controller
 {
@@ -19,48 +27,331 @@ class BillingController extends Controller
         $this->billingService = $billingService;
     }
 
-    // List all billings
+    /** ✅ List all billings */
     public function index(Request $request)
     {
-        return ApiResponse::send(function () use ($request) {
-            return $this->billingService->listBillings($request);
-        });
+        return ApiResponse::send(fn() => $this->billingService->listBillings($request));
     }
 
-    // Store new billing
+    /** ✅ Store new billing */
     public function store(BillingRequest $request)
     {
-        return ApiResponse::send(function () use ($request) {
-            $billing = $this->billingService->createBilling($request);
-            return $billing;
-        }, ApiResponseMessage::BILLING_CREATED, 201);
+        return ApiResponse::send(
+            fn() => $this->billingService->createBilling($request),
+            ApiResponseMessage::BILLING_CREATED,
+            201
+        );
     }
 
-    // Show specific billing
+    /** ✅ Show billing */
     public function show($id)
     {
-        return ApiResponse::send(function () use ($id) {
-            return $this->billingService->showBilling($id);
-        });
+        return ApiResponse::send(fn() => $this->billingService->showBilling($id));
     }
 
-    // Update billing
+    /** ✅ Update billing */
     public function update(BillingRequest $request, $id)
     {
-        return ApiResponse::send(function () use ($request, $id) {
-            $billing = $this->billingService->updateBilling($request, $id);
-            return $billing;
-        }, ApiResponseMessage::BILLING_UPDATED);
+        return ApiResponse::send(
+            fn() => $this->billingService->updateBilling($request, $id),
+            ApiResponseMessage::BILLING_UPDATED
+        );
     }
 
-    // Delete billing
+    /** ✅ Delete billing */
     public function destroy($id)
     {
         return ApiResponse::send(function () use ($id) {
-            $billing = $this->billingService->showBilling($id);
             $this->billingService->deleteBilling($id);
-
             return null;
         }, ApiResponseMessage::BILLING_DELETED);
+    }
+
+    /** ✅ Add form dropdowns */
+    public function add()
+    {
+        return ApiResponse::send(fn() => $this->billingService->getFormData());
+    }
+
+    /** ✅ Edit form data */
+    public function edit($id)
+    {
+        return ApiResponse::send(fn() => $this->billingService->getEditData($id));
+    }
+
+    /** ✅ Billing list for DataTables */
+    public function list(Request $request)
+    {
+        return ApiResponse::send(function () use ($request) {
+            $billings = Billing::with(['company' => fn($q) => $q->select('id', 'name')])
+                ->when($request->search, function ($query, $search) {
+                    $query->where(function ($q) use ($search) {
+                        $q->whereHas('company', fn($q2) => $q2->where('name', 'like', "%$search%"))
+                            ->orWhere('billing_type', 'like', "%$search%")
+                            ->orWhere('billing_frequency', 'like', "%$search%")
+                            ->orWhere('billing_date', 'like', "%$search%")
+                            ->orWhere('billing_month', 'like', "%$search%")
+                            ->orWhere('billing_due_days', 'like', "%$search%")
+                            ->orWhere('cost', 'like', "%$search%")
+                            ->orWhere('created_at', 'like', "%$search%");
+                    });
+                })
+                ->orderByDesc('created_at')
+                ->get();
+
+            return [
+                'data' => $billings->map(function ($billing) {
+                    $tax = ($billing->cost * ($billing->tax_percentage ?? 0)) / 100;
+                    $total = $billing->cost + $tax;
+
+                    return [
+                        'id' => $billing->id,
+                        'company_name' => $billing->company->name ?? 'N/A',
+                        'billing_type' => ($billing->billing_type == 'employee' ? 'Per ' : '') . ucfirst($billing->billing_type),
+                        'billing_frequency' => ucfirst($billing->billing_frequency),
+                        'created_date' => Carbon::parse($billing->created_at)->format('m/d/Y'),
+                        'bill_date' => $this->formatBillDate($billing),
+                        'amount' => '$' . number_format($total, 2),
+                        'action' => $this->getActionButtons($billing->id),
+                    ];
+                }),
+            ];
+        });
+    }
+
+    /** ✅ Stripe checkout */
+    public function showCheckout(Request $request)
+    {
+        try {
+            $invoiceId = base64_decode($request->invoice);
+            $invoice = Invoice::find($invoiceId);
+
+            if (!$invoice) {
+                return ApiResponse::error('Invoice not found.', 404);
+            }
+
+            if ($invoice->status === 'paid') {
+                return ApiResponse::error('Invoice already paid.', 400);
+            }
+
+            $existingSession = StripeLog::where('invoice_id', $invoice->id)
+                ->whereIn('status', ['created', 'pending'])
+                ->latest()
+                ->first();
+
+            if ($existingSession && ($sessionUrl = $existingSession->response_payload['url'] ?? null)) {
+                return ApiResponse::success(['checkout_url' => $sessionUrl]);
+            }
+
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = round($invoice->total_amount + $taxAmount - ($invoice->paid_amount ?? 0), 2);
+            $amountInCents = (int) round($totalAmount * 100);
+
+            Stripe::setApiKey(config('services.stripe.secret'));
+
+            $payload = [
+                'payment_method_types' => ['card'],
+                'line_items' => [[
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => ['name' => 'Invoice #' . $invoice->id],
+                        'unit_amount' => $amountInCents,
+                    ],
+                    'quantity' => 1,
+                ]],
+                'mode' => 'payment',
+                'success_url' => config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
+            ];
+
+            $session = Session::create($payload);
+
+            StripeLog::create([
+                'invoice_id' => $invoice->id,
+                'stripe_session_id' => $session->id,
+                'status' => 'created',
+                'request_payload' => $payload,
+                'response_payload' => $session->toArray(),
+            ]);
+
+            return ApiResponse::success(['checkout_url' => $session->url]);
+
+        } catch (\Exception $e) {
+            return ApiResponse::error($e->getMessage(), 500);
+        }
+    }
+
+    /** ✅ Handle Stripe success */
+    public function handlePaymentSuccess(Request $request)
+    {
+        $sessionId = $request->get('session_id');
+        if (!$sessionId) return ApiResponse::error('Missing session_id', 400);
+
+        Stripe::setApiKey(config('services.stripe.secret'));
+        try {
+            $session = Session::retrieve($sessionId);
+            $status = $session->payment_status === 'paid' ? 'succeeded' : 'failed';
+
+            $log = StripeLog::where('stripe_session_id', $sessionId)->first();
+            if ($log) {
+                $log->update(['status' => $status, 'response_payload' => $session->toArray()]);
+
+                if ($status === 'succeeded') {
+                    $invoice = Invoice::find($log->invoice_id);
+                    if ($invoice && $invoice->status !== 'paid') {
+                        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+                        $totalAmount = $invoice->total_amount + $taxAmount;
+                        $invoice->update([
+                            'status' => 'paid',
+                            'payment_date' => now(),
+                            'paid_amount' => $totalAmount,
+                        ]);
+                    }
+                }
+            }
+
+            return ApiResponse::success([
+                'status' => $status,
+                'invoice_id' => $log->invoice_id ?? null,
+                'session_id' => $sessionId,
+            ]);
+        } catch (\Exception $e) {
+            return ApiResponse::error('Could not verify payment', 500);
+        }
+    }
+
+    /** ✅ Handle payment cancel */
+    public function handlePaymentCancel(Request $request)
+    {
+        $sessionId = $request->get('session_id');
+        if ($sessionId) {
+            StripeLog::where('stripe_session_id', $sessionId)->update(['status' => 'failed']);
+        }
+        return ApiResponse::success(['message' => 'Payment cancelled']);
+    }
+
+    /** ✅ Download invoice data */
+    public function downloadPdf($invoiceId)
+    {
+        return ApiResponse::send(function () use ($invoiceId) {
+            $invoice = Invoice::find($invoiceId);
+            if (!$invoice) throw new \Exception('Invoice not found.');
+
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = $invoice->total_amount + $taxAmount;
+            $amountDue = $totalAmount - ($invoice->paid_amount ?? 0);
+
+            return [
+                'invoice' => $invoice,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+                'amount_due' => $amountDue,
+                'pdf_data' => [
+                    'invoice_id' => $invoice->id,
+                    'company_name' => $this->getCompanyName($invoice->company_id),
+                    'created_date' => $invoice->created_date,
+                    'due_date' => $invoice->due_date,
+                    'total_amount' => $invoice->total_amount,
+                    'tax_percentage' => $invoice->tax_percentage,
+                    'tax_amount' => $taxAmount,
+                    'amount_due' => $amountDue,
+                    'billing_type' => $invoice->billing_type,
+                    'billing_frequency' => $invoice->billing_frequency,
+                    'invoice_notes' => $invoice->invoice_notes,
+                ],
+            ];
+        });
+    }
+
+    /** ✅ Get company employee count */
+    public function getCompanyEmployeeCount($companyId)
+    {
+        return ApiResponse::send(function () use ($companyId) {
+            $count = DB::table('employees')
+                ->where('company_id', $companyId)
+                ->where('is_deleted', 0)
+                ->count();
+
+            return ['employee_count' => $count];
+        });
+    }
+
+    /** ✅ Helpers */
+    private function formatBillDate($billing)
+    {
+        $months = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'May', 6 => 'Jun',
+            7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec',
+        ];
+        $day = $this->ordinal($billing->billing_date);
+        return ($billing->billing_month && $billing->billing_frequency !== 'monthly')
+            ? "$day {$months[$billing->billing_month]}"
+            : $day;
+    }
+
+    private function ordinal($num)
+    {
+        if (($num / 10) % 10 != 1) {
+            return match ($num % 10) {
+                1 => $num . 'st',
+                2 => $num . 'nd',
+                3 => $num . 'rd',
+                default => $num . 'th',
+            };
+        }
+        return $num . 'th';
+    }
+
+    private function getActionButtons($id)
+    {
+        $editUrl = route('billing.edit', ['id' => $id]);
+        return [
+            'edit_url' => $editUrl,
+            'delete_url' => route('billing.destroy', ['id' => $id]),
+            'buttons' => '
+                <button class="btn btn-sm btn-primary edit-btn" onclick="window.location.href=\'' . $editUrl . '\'">Edit</button>
+                <button class="btn btn-sm btn-danger delete-btn" data-id="' . $id . '">Delete</button>
+            ',
+        ];
+    }
+
+    private function getCompanyName($companyId)
+    {
+        $company = DB::table('companies')->find($companyId);
+        return $company->name ?? 'N/A';
+    }
+
+
+    // Private method to send invoice email
+    private function sendInvoiceMail($invoice, $company, $data, $dueDays, $invoiceNotes)
+    {
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+        $amountDue = $totalAmount;
+        $totalAmount = $totalAmount - $invoice->paid_amount;
+        $paidAmount = $invoice->paid_amount ?? 0.00;
+        
+        $invoiceMailData = [
+            'id' => $invoice->id,
+            'c_name' => $company->name ?? '',
+            'due_date' => $invoice->due_date ?? now()->addDays($dueDays)->toDateString(),
+            'created_date' => $invoice->created_date ?? now()->toDateString(),
+            'billing_type' => $invoice->billing_type,
+            'billing_frequency' => $invoice->billing_frequency,
+            'total_amount' => $invoice->total_amount,
+            'paid_amount' => 0.00,
+            'invoice_notes' => $invoiceNotes,
+            'tax_percentage' => $invoice->tax_percentage,
+        ];
+
+        Mail::to([$company->email ?? ''])->bcc(['vikas@skadits.com'])->send(new InvoiceMail(
+            $invoiceMailData,
+            '',
+            $totalAmount,
+            $taxAmount,
+            $totalAmount,
+            $paidAmount,
+            'Trackforce Billing Invoice',
+        ));
     }
 }

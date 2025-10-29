@@ -6,41 +6,36 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class BillingRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize()
     {
-        return true; // Allow all authenticated users, adjust as needed
+        return true;
     }
 
-    public function rules(): array
+    public function rules()
     {
-        $billingId = $this->route('id') ?? null;
+        $id = $this->route('id');
 
         return [
-            'company_type' => 'required|string|max:255',
-            'company' => 'required|string|max:255',
-            'billing_frequency' => 'required|string|in:Daily,Weekly,Monthly,Quarterly,Yearly', // adjust your allowed frequencies
-            'billing_type' => 'required|string|max:255',
-            'billing_type_cost' => 'required|numeric|min:0',
-            'billing_generation_date' => 'required|date',
-            'payment_due_days' => 'required|integer|min:0',
-            'tax_percentage' => 'required|numeric|min:0|max:100',
-            'total_amount' => 'required|numeric|min:0',
-            'invoice_notes' => 'nullable|string|max:2000',
+            'company' => 'required|string|max:255', // Add company field
+            'billing_frequency' => 'required|string|in:monthly,quarterly,yearly',
+            'billing_type' => 'required|string|in:flat,employee',
+            'cost' => 'required|numeric|min:0',
+            'billing_month' => 'required_unless:billing_frequency,monthly|integer|between:0,12',
+            'billing_date' => 'required|integer|between:1,28',
+            'billing_due_days' => 'required|integer|min:0',
+            'tax_percentage' => 'nullable|numeric|min:0|max:100',
+            'invoice_notes' => 'nullable|string|max:500',
         ];
     }
 
-    public function messages(): array
+    public function messages()
     {
         return [
-            'company_type.required' => 'Company type is required',
-            'company.required' => 'Company is required',
-            'billing_frequency.required' => 'Billing frequency is required',
-            'billing_type.required' => 'Billing type is required',
-            'billing_type_cost.required' => 'Billing cost is required',
-            'billing_generation_date.required' => 'Billing generation date is required',
-            'payment_due_days.required' => 'Payment due days are required',
-            'tax_percentage.required' => 'Tax percentage is required',
-            'total_amount.required' => 'Total amount is required',
+            'company.required' => 'Company name is required.',
+            'billing_frequency.in' => 'Billing frequency must be monthly, quarterly, or yearly.',
+            'billing_type.in' => 'Billing type must be flat or employee.',
+            'billing_month.required_unless' => 'Billing month is required for non-monthly billing frequencies.',
+            'billing_date.between' => 'Billing date must be between 1 and 28.',
         ];
     }
 }
