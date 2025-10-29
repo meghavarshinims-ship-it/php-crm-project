@@ -21,7 +21,7 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 }
 
 export const useGetLogo = () => {
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
     queryKey: ['businessLogo', identifier], // ✅ cache per business
@@ -49,7 +49,7 @@ export default function BusinessLogo({
 
   const sizeClass =
     state === "collapsed"
-      ? "max-h-[40px] max-w-[40px]"
+      ? "max-h-[40px]"
       : "max-h-[60px] max-w-[180px]";
 
   // 🔄 Reset state when new image URL is received
@@ -99,7 +99,7 @@ export default function BusinessLogo({
 
 
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
-  const { identifier } = useParams({ strict: false })
+  const { identifier }: any = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
   const { data: businessLogo } = useGetLogo()
   const { state } = useSidebar()

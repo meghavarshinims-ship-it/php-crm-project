@@ -1,4 +1,4 @@
-import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture } from '@/api/contact';
+import { getContactById, getHomeRequirements, updateContactsBId, verifyEmail, updateProfilePicture, getCountries, getTags, getRelationships, getStatesByCountry, getCitiesByState } from '@/api/contact';
 import FolderIcon from '@/assets/Contact/FolderIcon.svg';
 import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
 import TagIcon from '@/assets/Contact/TagsIcon.svg';
@@ -29,6 +29,9 @@ import { toast } from '@/lib/toast-utils'
 import { Skeleton } from '@/components/ui/skeleton';
 import { usePermissionStore } from '@/stores/permissionStore';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
+import { Option } from '@/types/api';
+import { SelectField } from '../form/SelectField';
+import { getUserLocation } from '@/api/Employee';
 
 interface ContactFormValues {
     username: string;
@@ -47,6 +50,8 @@ interface ContactFormValues {
     employerName: string;
     job_title: string;
     gender: string;
+    business_name: string;
+    industry: string;
     linkedin_url: string;
     facebook_url: string;
     instagram_url: string;
@@ -87,7 +92,17 @@ interface ContactFormValues {
     dnd_whatsapp: number,
     dnd_all: number,
     is_business_email_verified: number,
-    is_email_verified: number
+    is_email_verified: number,
+    secondary_contacts: {
+        first_name: string | null;
+        relationship: string | null;
+        email: string | null;
+        mobile_no: string | null;
+    }
+    social_reference: string;
+    country_id: string;
+    state_id: string;
+    city_id: string;
 }
 
 interface SelectOption {
@@ -666,12 +681,23 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [homeRequirementOptions, setHomeRequirementOptions] = useState<SelectOption[]>([]);
     const [tagOptions, setTagOptions] = useState<SelectOption[]>([]);
     const [homeTypeOptions, setHomeTypeOptions] = useState<SelectOption[]>([]);
-    const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([]);
+    const [hearAboutOptions, setHearAboutOptions] = useState<SelectOption[]>([
+        { value: 'friend_or_colleague', label: 'Friend or Colleague' },
+        { value: "google_search", label: 'Google Search' },
+        { value: 'social_media', label: 'Social Media' },
+        { value: 'facebook', label: 'Facebook' },
+        { value: 'linkedin', label: 'LinkedIn' },
+        { value: 'event_or_conference', label: 'Event or Conference' },
+        { value: 'partner_referral', label: 'Partner Referral' },
+        { value: 'website_signup', label: 'Website Signup' },
+        { value: 'other', label: 'Other' },
+    ]);
     const [genderOptions, setGenderOptions] = useState<SelectOption[]>([
         { value: 'MALE', label: 'Male' },
         { value: 'FEMALE', label: 'Female' },
         { value: 'OTHER', label: 'Other' }
     ]);
+    const [relationshipOptions, setRelationshipOptions] = useState<SelectOption[]>([]);
     const [contactTags, setContactTags] = useState<{ id: number; name: string }[]>([]);
     const [verifiedPersonalEmail, setVerifiedPersonalEmail] = useState(false);
     const [verifiedWorkEmail, setVerifiedWorkEmail] = useState(false);
@@ -685,7 +711,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         defaultValues: {
             username: '', tags: [], personalNo: '', workNo: '', email: '', business_email: '',
             home_budget: '', preferredArea: '', homeType: '', intendToBuy: '', homeRequirement: '',
-            employerName: '', job_title: '', gender: '', linkedin_url: '', facebook_url: '', instagram_url: '',
+            employerName: '', job_title: '', gender: '', business_name: '', industry: '', linkedin_url: '', facebook_url: '', instagram_url: '',
             secondaryName: '', secondaryContactNo: '', secondaryEmail: '', relationship: '',
             estimatedMoveInDate: null, aboutClient: '', specialInstruction: '', totalFamilyMembers: '',
             knowAboutUs: '', businessName: '', first_contact_date: null, second_contact_date: null, country: '',
@@ -700,9 +726,23 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             phone_number_country_code: '',
             home_phone_number_country_code: '',
             is_business_email_verified: 0,
-            is_email_verified: 0
+            is_email_verified: 0,
+            secondary_contacts: {
+                first_name: '',
+                relationship: '',
+                email: '',
+                mobile_no: ''
+            },
+            social_reference: '',
         }
     });
+    const [selectedCountryId, setSelectedCountryId] = useState<number | null>(
+        null
+    )
+    const [selectedStateId, setSelectedStateId] = useState<number | null>(null)
+    const [country, setCountry] = useState<string | null>(null)
+    const [isCitiesLoading, setIsCitiesLoading] = useState(false)
+    const [isStateLoading, setIsStateLoading] = useState(false)
 
     const fetchContact = async () => {
         setIsLoading(true);
@@ -749,17 +789,20 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('intendToBuy', contact.intend_to_buy || '');
             form.setValue('employerName', contact.employer_name || '');
 
-            form.setValue('knowAboutUs', contact?.socialReference?.name || '');
+            form.setValue('social_reference', contact?.social_reference || '');
             form.setValue('job_title', contact.job_title || '');
             form.setValue('gender', contact.gender || '');
+            form.setValue('industry', contact.industry || '');
+            form.setValue('business_name', contact.business_name || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
+            
             form.setValue('facebook_url', contact.facebook_url || '');
             form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
             form.setValue('aboutClient', contact.description || '');
             form.setValue('specialInstruction', contact.special_instruction || '');
             form.setValue('totalFamilyMembers', contact.no_of_people ? String(contact.no_of_people) : '');
-            form.setValue('businessName', contact.business_name || '');
+            //form.setValue('businessName', contact.business_name || '');
             form.setValue('first_contact_date', contact.first_contact_date && contact.first_contact_date.split('T')[0] || '');
             form.setValue('second_contact_date', contact.second_contact_date && contact.second_contact_date.split('T')[0] || '');
             form.setValue('country', contact.country_id ? String(contact.country_id) : '');
@@ -788,7 +831,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
             if (contact.state) {
                 const stateOption = { value: String(contact.state.id), label: contact.state.name };
-                setStateOptions([stateOption]);
+                const matchedOption = stateOptions.find((option) => option.value === stateOption.value);
+                if (!matchedOption) {
+                    setStateOptions((prevOptions) => [...prevOptions, stateOption]);
+                }
                 form.setValue('state', String(contact.state.id));
             }
 
@@ -834,11 +880,26 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 form.setValue('homeType', contact.home_type || '');
             }
 
-            if (contact.socialReference) {
-                const socialRefOption = { value: String(contact.socialReference.id), label: contact.socialReference.name };
-                setHearAboutOptions([socialRefOption]);
-                form.setValue('knowAboutUs', String(contact.socialReference.id));
+            if (contact.social_reference) {
+                const social_reference = contact.social_reference || '';
+                const options = [
+                    { value: 'friend_or_colleague', label: 'Friend or Colleague' },
+                    { value: "google_search", label: 'Google Search' },
+                    { value: 'social_media', label: 'Social Media' },
+                    { value: 'facebook', label: 'Facebook' },
+                    { value: 'linkedin', label: 'LinkedIn' },
+                    { value: 'event_or_conference', label: 'Event or Conference' },
+                    { value: 'partner_referral', label: 'Partner Referral' },
+                    { value: 'website_signup', label: 'Website Signup' },
+                    { value: 'other', label: 'Other' },
+                ]
+                setHearAboutOptions(options);
 
+                const matchedOption = options.find(option => option.value === social_reference);
+
+                if (matchedOption) {
+                    form.setValue('social_reference', matchedOption.value); // Set the actual value
+                }
             }
 
             if (contact.gender) {
@@ -930,6 +991,106 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
         }
     }, [allSelected, dndAllChannels, form.setValue]);
 
+    useEffect(() => {
+        const fetchStaticOptions = async () => {
+            try {
+                const [
+                    countriesRes,
+                    // statesRes,
+                    // priceRangeRes,
+                    // communitiesRes,
+                    // regionsRes,
+                    tagsRes,
+                    // homeDesignsRes,
+                    // realtorsRes,
+                    relationshipsRes,
+                ] = await Promise.all([
+                    getCountries(),
+                    // getStatesByCountry(1),
+                    // getPriceRanges(),
+                    // getCommunities(),
+                    // getRegions(),
+                    getTags(),
+                    // getHomeDesigns(),
+                    // getRealtors(),
+                    getRelationships(),
+                ])
+                setCountryOptions(
+                    countriesRes.map((c: Option) => ({
+                        label: c.name,
+                        value: String(c.id),
+                    }))
+                )
+                // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+                // setPriceRanges(
+                //     priceRangeRes.map((p: Option) => ({
+                //         label: p.range || '',
+                //         value: String(p.id),
+                //     }))
+                // )
+                // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+                // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+                setTagOptions(
+                    tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+                )
+                // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+                // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+                setRelationshipOptions(
+                    relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+                )
+            } catch (err) {
+                console.error('Failed to load form options:', err)
+            }
+        }
+        getUserLocation().then((res) => {
+            setCountry(res.country.name);
+            setSelectedCountryId(res?.country?.id)
+        })
+        fetchStaticOptions()
+    }, [])
+
+    useEffect(() => {
+        if (!selectedCountryId) {
+            setStateOptions([]) // Clear states if no country selected
+            return
+        }
+        const fetchStates = async () => {
+            try {
+                setIsStateLoading(true)
+                const res = await getStatesByCountry(selectedCountryId)
+                setStateOptions(
+                    res.map((s: Option) => ({ label: s.name, value: String(s.id) }))
+                )
+                // setCities([]); // Clear cities if country changes
+            } catch (err) {
+                console.error('Failed to load states:', err)
+            } finally {
+                setIsStateLoading(false)
+            }
+        }
+        fetchStates()
+    }, [selectedCountryId])
+
+    // Dynamic: Cities by State
+    useEffect(() => {
+        if (!selectedStateId) return
+        const fetchCities = async () => {
+            try {
+                setIsCitiesLoading(true)
+                const res = await getCitiesByState(selectedStateId)
+                setCityOptions(
+                    res.map((c: Option) => ({ label: c.name, value: String(c.id) }))
+                )
+            } catch (err) {
+                console.error('Failed to load cities:', err)
+                setCityOptions([])
+            } finally {
+                setIsCitiesLoading(false)
+            }
+        }
+        fetchCities()
+    }, [selectedStateId])
+
     // toggle all
     const toggleAll = () => {
         const next = allSelected ? 0 : 1;
@@ -974,6 +1135,19 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             //             value !== undefined
             //     )
             // );
+            if (data.secondaryContactNo || data.secondaryEmail || data.secondaryName || data.relationship) {
+                payload.secondary_contacts = {
+                    first_name: data.secondaryName || null,
+                    email: data.secondaryEmail || null,
+                    mobile_no: data.secondaryContactNo || null,
+                    relationship: data.relationship || null
+                }
+            }
+            if (data.country) {
+                payload.country_id = data.country;
+                payload.state_id = data.state;
+                payload.city_id = data.city;
+            }
 
             // Replace all empty strings ("") with null
             const cleanedPayload = Object.fromEntries(
@@ -1365,7 +1539,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             {/* <DocumentUploadInput control={form.control} name="documentUpload" label="Upload Document" /> */}
 
 
-                            <FormSelect control={form.control} name="knowAboutUs" label="How did you hear about us" placeholder="Select" options={hearAboutOptions} />
+                            <FormSelect control={form.control} name="social_reference" label="How did you hear about us" placeholder="Select" options={hearAboutOptions} />
                             {permission === "homeBuilder" && <FormInput control={form.control} name="intendToBuy" label="Intend to Buy" placeholder="Enter Intend to Buy" />}
                             {permission === "homeBuilder" && <FormMultiSelect
                                 control={form.control}
@@ -1383,6 +1557,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
                             <FormInput control={form.control} name="job_title" label="Job Title" placeholder="Enter Job Title" />
                             <FormSelect control={form.control} name="gender" label="Gender" placeholder="Select Gender" options={genderOptions} />
+                            <FormInput control={form.control} name="business_name" label="Business Name" placeholder="Enter Business Name" />
+                            <FormInput control={form.control} name="industry" label="Industry" placeholder="Enter Industry" />
                             <FormInput control={form.control} name="linkedin_url" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
                             <FormInput control={form.control} name="facebook_url" label="Facebook URL" placeholder="Enter Facebook URL" />
                             <FormInput control={form.control} name="instagram_url" label="Instagram URL" placeholder="Enter Instagram URL" />
@@ -1391,8 +1567,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
                                     <FormInput control={form.control} name="secondaryContactNo" label="Secondary Contact No" placeholder="Enter Secondary Contact No" />
                                     <FormInput control={form.control} name="secondaryEmail" label="Secondary Email" placeholder="Enter Secondary Email" />
-                                    <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" />
-
+                                    {/* <FormInput control={form.control} name="relationship" label="Relationship" placeholder="Enter Relationship" /> */}
+                                    <FormSelect control={form.control} name="relationship" label="Relationship" placeholder="Select Relationship" options={relationshipOptions} />
                                     <DatePickerInput control={form.control} name="estimatedMoveInDate" label="Estimated Move in Date" placeholder="Select Estimated Move in Date" />
                                     <FormTextarea control={form.control} name="aboutClient" label="About Client" placeholder="Enter about client" />
                                     <FormTextarea control={form.control} name="specialInstruction" label="Special Instruction" placeholder="Enter special instruction" />
@@ -1414,9 +1590,55 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <DatePickerInput control={form.control} name="first_contact_date" label="First Contact Date" placeholder='Select First Contact Date' />
                             <DatePickerInput control={form.control} name="second_contact_date" label="Second Contact Date" placeholder='Select Second Contact Date' />
 
-                            <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} />
-                            <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} />
-                            <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} />
+                            {/* <FormSelect control={form.control} name="country" label="Country" placeholder="Select Country" options={countryOptions} /> */}
+                            <SelectField
+                                name='country'
+                                label='Country'
+                                // placeholder={country ? country : 'Select Country'}
+                                placeholder={
+                                    country ? (
+                                        <span className="text-black">{country}</span>
+                                    ) : (
+                                        'Select Country'
+                                    )
+                                }
+                                options={countryOptions}
+                                form={form as any}
+                                onValueChange={(val) => {
+                                    setSelectedCountryId(Number(val))
+                                    form.setValue('country', val)
+                                    form.setValue('state', '')
+                                    form.setValue('city', '')
+                                }}
+                            />
+                            {/* <FormSelect control={form.control} name="state" label="State" placeholder="Select State" options={stateOptions} /> */}
+                            <SelectField
+                                name='state'
+                                label='State'
+                                // placeholder={selectedCountryId ? "Select State" : "Choose a country first"}
+                                placeholder='Select State'
+                                options={stateOptions}
+                                form={form as any}
+                                onValueChange={(val) => {
+                                    setSelectedStateId(Number(val))
+                                    form.setValue('state', val)
+                                    form.setValue('city', '')
+                                }}
+                                loading={isStateLoading}
+                            // disabled={!selectedCountryId || states.length === 0}
+                            />
+
+                            <SelectField
+                                name='city'
+                                label='City'
+                                // placeholder={selectedStateId ? "Select City" : "Choose a state first"}
+                                placeholder='Select City'
+                                options={cityOptions}
+                                form={form as any}
+                                loading={isCitiesLoading}
+                            // disabled={!selectedStateId || cities.length === 0}
+                            />
+                            {/* <FormSelect control={form.control} name="city" label="City" placeholder="Select City" options={cityOptions} /> */}
                             <FormInput control={form.control} name="zip_code" label="Zip Code" placeholder="Enter Zip Code" />
                             {/* <FormTextarea control={form.control} name="notes" label="Notes" placeholder="Enter notes" /> */}
                             {/* <Controller

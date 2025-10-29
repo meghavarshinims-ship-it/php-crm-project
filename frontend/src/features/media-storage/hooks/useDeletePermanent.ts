@@ -1,12 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useSearch } from '@tanstack/react-router'
 import { deletePermanent } from '../api/delete-file'
+import useStorageParam from './useStorageParam'
 
 export function useDeletePermanent() {
   const queryClient = useQueryClient()
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
+  const { storage } = useStorageParam()
 
   return useMutation({
     mutationFn: (id: string) => deletePermanent(storage, id),

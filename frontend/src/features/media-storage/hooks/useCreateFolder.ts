@@ -1,12 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useSearch } from '@tanstack/react-router'
 import { createFolder } from '../api/create-folder'
+import useStorageParam from './useStorageParam'
 
 export function useCreateFolder() {
   const queryClient = useQueryClient()
-  const { storage } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
-  })
+  const { storage } = useStorageParam()
 
   return useMutation({
     mutationFn: ({ name, parentId }: { name: string; parentId?: string }) =>

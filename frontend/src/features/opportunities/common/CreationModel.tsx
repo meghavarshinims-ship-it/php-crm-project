@@ -23,7 +23,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const handleAddNote = async () => {
-        const note = textRef.current?.textContent || ''
+        const note = textRef.current?.innerHTML || ''
         setLoading(true)
 
         try {
@@ -39,7 +39,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             await addNotes({ contact_id, note, opportunity_id: opportunityId })
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
-                textRef.current.textContent = "";
+                textRef.current.innerHTML = "";
                 setAttachedFileData([])
             }
             refreshData();
@@ -57,7 +57,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                 <div
                     ref={textRef}
                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.textContent || "")
+                        setBodyText(e.currentTarget.innerHTML || "")
                     }
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"

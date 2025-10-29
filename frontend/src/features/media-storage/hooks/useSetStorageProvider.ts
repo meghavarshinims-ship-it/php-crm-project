@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
+import { useParams, useRouter } from '@tanstack/react-router'
 import { setStorageProvider } from '../api/set-storage-provider'
 import { STORAGE_PROVIDERS } from '../types'
 
@@ -14,17 +14,23 @@ export interface DriveStatusResponse {
 export const useSetStorageProvider = () => {
   const queryClient = useQueryClient() // ✅ grab the existing client
   const router = useRouter()
+  const params = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
+  })
 
   return useMutation({
     mutationFn: setStorageProvider,
     onSuccess: (data: DriveStatusResponse) => {
       queryClient.invalidateQueries({ queryKey: ['drive-status'] })
       router.navigate({
-        from: '/$identifier/media-storage',
+        to: '/$identifier/media-storage/$storage/$',
+        params: {
+          ...params,
+          storage: data.status.provider.toLowerCase().replace('-', '_'),
+        },
         // @ts-ignore
         search: (old) => ({
           ...old,
-          storage: data?.status?.provider,
         }),
       })
 

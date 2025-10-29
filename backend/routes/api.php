@@ -56,7 +56,7 @@ use App\Http\Controllers\Api\TasksController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
-use App\Http\Controllers\Api\EmailTemplateController;
+// use App\Http\Controllers\Api\EmailTemplateController;
 use App\Http\Controllers\Api\EmailTemplatePartController;
 use App\Http\Controllers\Api\FilesEntryController;
 use App\Http\Controllers\Api\GoogleConnectController;
@@ -90,6 +90,11 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\MailSetupController;
 use App\Http\Controllers\Api\NinjaSupportController;
+use App\Http\Controllers\EmailTemplatesController;
+use App\Http\Controllers\Api\EmailSequenceController;
+use App\Http\Controllers\Api\SmsLogController;
+use App\Http\Controllers\Api\EmailTemplatesSequenceController;
+use App\Http\Controllers\Api\EmailSequencesStepController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -129,6 +134,8 @@ Route::prefix('v1')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
+    Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
+            ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
      Route::get('/billings', [BillingController::class, 'index']); 
@@ -141,12 +148,55 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        Route::prefix('email-sequences')->group(function () {
+            Route::get('/', [EmailSequenceController::class, 'index']);
+            Route::get('/all', [EmailSequenceController::class, 'all']);
+            Route::post('/', [EmailSequenceController::class, 'store']);
+            Route::get('/{id}', [EmailSequenceController::class, 'show']);
+            Route::put('/{id}', [EmailSequenceController::class, 'update']);
+            Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
+            Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+        });
+
+         Route::prefix('email-templates-sequences')->group(function () {
+            Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
+            Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
+            Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
+            Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
+            Route::delete('/{id}', [EmailTemplatesSequenceController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailTemplatesSequenceController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailTemplatesSequenceController::class, 'forceDelete']);
+        });
+
+        Route::prefix('email-sequences-steps')->group(function () {
+            Route::get('/', [EmailSequencesStepController::class, 'index']);
+            Route::post('/', [EmailSequencesStepController::class, 'store']);
+            Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
+            Route::get('/{id}', [EmailSequencesStepController::class, 'show']);
+            Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
+            Route::delete('/{id}', [EmailSequencesStepController::class, 'destroy']);
+            Route::patch('/{id}/restore', [EmailSequencesStepController::class, 'restore']);
+            Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
+        });
         // New email box routes
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
         Route::get('unread', [EmailLogController::class, 'unread']);
         Route::put('inbox/{emailLog}/toggle-favorite', [EmailLogController::class, 'toggleFavorite']);
+
+        // sms log routes
+        Route::get('sms/inbox', [SmsLogController::class, 'inbox']);
+        Route::get('sms/sent', [SmsLogController::class, 'sent']);
+        Route::get('sms/read', [SmsLogController::class, 'read']);
+        Route::get('sms/unread', [SmsLogController::class, 'unread']);
+        Route::patch('mark-sms-read/{smsLog}', [SmsLogController::class, 'markAsRead']);
+        Route::patch('mark-sms-unread/{smsLog}', [SmsLogController::class, 'markAsUnread']);
+        Route::get('smsthread/{smsLog}', [SmsLogController::class, 'thread']);
+        
 
         // Compose email via Gmail API
         // Route::post('compose', [EmailLogController::class, 'compose']);
@@ -677,12 +727,20 @@ Route::prefix('v1')->group(function () {
 
         Route::apiResource('email-template-parts', EmailTemplatePartController::class);
         Route::post('/email-template-parts/{emailTemplatePart}/preview', [EmailTemplatePartController::class, 'preview']);
-        Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
+        // Route::get('/email-templates/headers-and-footers', [EmailTemplateController::class, 'getHeadersAndFooters']);
 
         // Email Templates
-        Route::apiResource('email-templates', EmailTemplateController::class);
-        Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
-        Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+        Route::apiResource('email-templates', EmailTemplatesController::class);
+        // Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
+        // Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
+
+        // Add Email Template Attachments
+        //----------------------------------
+        Route::post("email-template-attachments/{email_template}", [EmailTemplatesController::class, "addAttachments"]);
+
+        // Delete Email Template Attachments
+        //----------------------------------
+        Route::delete("email-template-attachments/{email_template}", [EmailTemplatesController::class, "removeAttachments"]);
 
 
         Route::get('/whatsapp-templates', [App\Http\Controllers\Api\WhatsAppTemplateController::class, 'index']);

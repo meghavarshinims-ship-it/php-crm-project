@@ -1,4 +1,4 @@
-import { /*useRef,*/ useState } from "react"
+import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -9,13 +9,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { /*Trash, UploadCloud, FileIcon, */FileDown, FileText } from 'lucide-react'
-// import { downloadContacts, getContacts, uploadContacts } from "@/api/contact"
-// import { FormattedContact, RawContact } from "@/types/contact"
-// import { transformContactData } from "../table"
-// import { useContactStore } from "@/stores/contactStore"
+import { Trash, UploadCloud, FileIcon, FileDown, FileText } from 'lucide-react'
+import { getOpportunityData,uploadOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { downloadOpportunity } from "@/api/Opportunity"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 type Props = {
   open: boolean
@@ -24,26 +22,26 @@ type Props = {
 }
 
 const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
-  // const fileRef = useRef<HTMLInputElement | null>(null)
-  // const [file, setFile] = useState<File | null>(null)
-  // const [isDragging, setIsDragging] = useState(false)
+  const fileRef = useRef<HTMLInputElement | null>(null)
+  const [file, setFile] = useState<File | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  // const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const selected = e.target.files?.[0]
-  //   if (selected) {
-  //     setFile(selected)
-  //   }
-  // }
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files?.[0]
+    if (selected) {
+      setFile(selected)
+    }
+  }
 
-  // const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-  //   e.preventDefault()
-  //   setIsDragging(false)
-  //   const droppedFile = e.dataTransfer.files?.[0]
-  //   if (droppedFile) {
-  //     setFile(droppedFile)
-  //   }
-  // }
+  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+    e.preventDefault()
+    setIsDragging(false)
+    const droppedFile = e.dataTransfer.files?.[0]
+    if (droppedFile) {
+      setFile(droppedFile)
+    }
+  }
 
   const handleExport = async (format: 'csv' | 'pdf') => {
     setLoading(true)
@@ -72,34 +70,34 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
     }
   }
 
-  // const importContacts = async () => {
-  //   if (!file) return
-  //   setLoading(true)
+  const importOpportunity = async () => {
+    if (!file) return
+    setLoading(true)
 
-  //   const formData = new FormData()
-  //   formData.append('file', file as File)
-  //   try {
-  //     await uploadContacts(formData)
-  //     const response = await getContacts()
-  //     const data: FormattedContact[] = transformContactData(response as unknown as RawContact[]);
-  //     useContactStore.setState({ contacts: data })
-  //     toast.success("Contacts imported successfully")
-  //     setOpen(false)
-  //     setFile(null)
-  //   } catch (error) {
-  //     console.log(error)
-  //     toast.error("Failed to import contacts. Please try again.")
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }
+    const formData = new FormData()
+    formData.append('file', file as File)
+    try {
+      await uploadOpportunity(formData)
+      const response = await getOpportunityData()
+      // const data: FormattedOpportunity[] = transformContactData(response as unknown as RawOpportunity[]);
+      useOpportunitiesStore.setState({ opportunities: response })
+      toast.success("Opportunity imported successfully")
+      setOpen(false)
+      setFile(null)
+    } catch (error) {
+      console.log(error)
+      toast.error("Failed to import Opportunity. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
 
-  // const downloadSampleCSV = () => {
-  //   const link = document.createElement("a");
-  //   link.href = "/src/assets/sample-contact-import.csv";
-  //   link.download = "sample.csv";
-  //   link.click();
-  // }
+  const downloadSampleCSV = () => {
+    const link = document.createElement("a");
+    link.href = "/sample-opportunity-import.csv"
+    link.download = "sample.csv";
+    link.click();
+  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -137,7 +135,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           </div>
         ) : (
           <>
-            {/* {mode === 'import' && (
+            {mode === 'import' && (
               <>
                 <label
                   htmlFor="fileInput"
@@ -191,7 +189,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
                 )}
                 <span className="text-sm text-blue-500 cursor-pointer hover:underline w-fit" onClick={downloadSampleCSV}>Sample CSV format</span>
               </>
-            )} */}
+            )}
 
             {mode === 'export' && (
               <div className="flex justify-center items-center gap-3 mt-4">
@@ -230,7 +228,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
               // setFile(null)
             }}>Cancel</Button>
           </DialogClose>
-          {/* {mode === 'import' && <Button disabled={!file} onClick={importContacts}>Upload</Button>} */}
+          {mode === 'import' && <Button disabled={!file} onClick={importOpportunity}>Upload</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -1,0 +1,163 @@
+<?php
+ 
+namespace App\Http\Controllers\Api;
+ 
+use App\Http\Controllers\Controller;
+use App\Models\Tenant\EmailSequence;
+use App\Http\Requests\EmailSequenceRequest;
+use App\Http\Requests\EmailSequenceStatusUpdateRequest;
+use Illuminate\Http\Request;
+use Carbon\Carbon;
+ 
+class EmailSequenceController extends Controller
+{
+    /**
+     * Display all active sequences.
+     */
+    public function index()
+    {
+        $sequences = EmailSequence::with('timezone')->latest()->get();
+ 
+        return response()->json($sequences);
+    }
+ 
+    /**
+     * Display all sequences including soft-deleted ones.
+     */
+    public function all()
+    {
+        $sequences = EmailSequence::withTrashed()
+            ->with('timezone')
+            ->latest()
+            ->get();
+ 
+        return response()->json($sequences);
+    }
+ 
+    /**
+     * Store a new sequence.
+     */
+    public function store(EmailSequenceRequest $request)
+    {
+        $validated = $request->validated();
+ 
+        $validated['created_by'] = auth()->id() ?? null;
+        $validated['created_ip'] = $request->ip();
+        $validated['record_status'] = 1;
+        $validated['created_at'] = Carbon::now('UTC');
+ 
+        $sequence = EmailSequence::create($validated);
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence created successfully.',
+            'data' => $sequence
+        ], 201);
+    }
+ 
+    /**
+     * Show a specific sequence (with soft-deleted support).
+     */
+    public function show($id)
+    {
+        $sequence = EmailSequence::withTrashed()
+            ->with('timezone')
+            ->findOrFail($id);
+ 
+        return response()->json($sequence);
+    }
+ 
+    /**
+     * Update an existing sequence.
+     */
+    public function update(EmailSequenceRequest $request, $id)
+    {
+        $sequence = EmailSequence::findOrFail($id);
+ 
+        $validated = $request->validated();
+        $validated['updated_by'] = auth()->id() ?? null;
+        $validated['updated_ip'] = $request->ip();
+        $validated['updated_at'] = Carbon::now('UTC');
+ 
+        $sequence->update($validated);
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence updated successfully.',
+            'data' => $sequence
+        ]);
+    }
+ 
+    /**
+     * Update status-related fields (partial update).
+     */
+    public function updateStatus(EmailSequenceStatusUpdateRequest $request, $id)
+    {
+        $sequence = EmailSequence::findOrFail($id);
+        $validated = $request->validated();
+ 
+        $validated['updated_by'] = auth()->id() ?? null;
+        $validated['updated_ip'] = $request->ip();
+        $validated['updated_at'] = Carbon::now('UTC');
+ 
+        $sequence->update($validated);
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence status updated successfully.',
+            'data' => $sequence
+        ]);
+    }
+ 
+    /**
+     * Soft delete a sequence.
+     */
+    public function destroy(Request $request, $id)
+    {
+        $sequence = EmailSequence::findOrFail($id);
+ 
+        $sequence->update([
+            'deleted_by' => auth()->id() ?? null,
+            'deleted_ip' => $request->ip(),
+            'record_status' => 0,
+            'deleted_at' => Carbon::now('UTC'),
+        ]);
+ 
+        $sequence->delete();
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence soft deleted successfully.'
+        ]);
+    }
+ 
+    /**
+     * Restore a soft-deleted sequence.
+     */
+    public function restore($id)
+    {
+        $sequence = EmailSequence::onlyTrashed()->findOrFail($id);
+        $sequence->restore();
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence restored successfully.'
+        ]);
+    }
+ 
+    /**
+     * Permanently delete a sequence.
+     */
+    public function forceDelete($id)
+    {
+        $sequence = EmailSequence::withTrashed()->findOrFail($id);
+        $sequence->forceDelete();
+ 
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence permanently deleted.'
+        ]);
+    }
+}
+ 
+ 
