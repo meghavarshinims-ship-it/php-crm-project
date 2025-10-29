@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pipeline_user', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pipeline_id')
-                  ->constrained('pipelines')
+                  ->constrained('piplines')
                   ->onDelete('cascade');
 
             $table->foreignId('user_id')
