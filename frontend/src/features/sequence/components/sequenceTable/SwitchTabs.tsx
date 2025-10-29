@@ -1,16 +1,12 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+// src/components/SwitchTabs.tsx
 import { useState } from "react";
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
-import { ChevronDown, X } from "lucide-react";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuLabel,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button";
+import AddTrigger from "./AddTrigger";
+import AddSequence from "./addSequence";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
     Select,
     SelectContent,
@@ -18,38 +14,142 @@ import {
     SelectItem,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select"
-import * as Dialog from "@radix-ui/react-dialog";
-import DownArrow from '@/assets/Employee/chevron-down.svg'
-import DownArrowBlack from '@/assets/Employee/chevron-down-black.svg'
+} from "@/components/ui/select";
 import { Switch } from "@radix-ui/react-switch";
+
+interface SequenceFormData {
+    actionName: string;
+    subject: string;
+}
+
+interface Sequence {
+    id: number;
+    title: string;
+    type: string;
+    subject?: string;
+    order: number;
+}
+
+interface Trigger {
+    id: number;
+    name: string;
+    type: string;
+    sequences: Sequence[];
+}
 
 export default function SwitchTabs() {
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [activeField, setActiveField] = useState<"cc" | "bcc" | null>(null);
+    const [triggerModalOpen, setTriggerModalOpen] = useState(false);
+    const [activeTriggerId, setActiveTriggerId] = useState<number | null>(null);
+    const [insertPosition, setInsertPosition] = useState<number | null>(null);
+    const [editSequence, setEditSequence] = useState<Sequence | null>(null);
+    const [triggers, setTriggers] = useState<Trigger[]>([]);
 
+    // ✅ Add Trigger
+    const handleAddTrigger = (newTrigger: { name: string; type: string }) => {
+        setTriggers((prev) => [
+            ...prev,
+            {
+                id: Date.now(),
+                name: newTrigger.name,
+                type: newTrigger.type,
+                sequences: [],
+            },
+        ]);
+    };
+
+    // ✅ Open Drawer for Add or Edit
+    const handleOpenSequenceDrawer = (
+        triggerId: number,
+        insertIndex?: number,
+        seqToEdit?: Sequence
+    ) => {
+        setActiveTriggerId(triggerId);
+        setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
+        setEditSequence(seqToEdit || null);
+        setDrawerOpen(true);
+    };
+
+    // ✅ Save or Update Sequence
+    const handleSaveSequence = (
+        triggerId: number,
+        data: SequenceFormData,
+        insertIndex?: number
+    ) => {
+        setTriggers((prev) =>
+            prev.map((t) => {
+                if (t.id !== triggerId) return t;
+
+                // If editing existing sequence
+                if (editSequence) {
+                    return {
+                        ...t,
+                        sequences: t.sequences.map((seq) =>
+                            seq.id === editSequence.id
+                                ? { ...seq, title: data.actionName, subject: data.subject }
+                                : seq
+                        ),
+                    };
+                }
+
+                // Else, add new sequence
+                const newSequence: Sequence = {
+                    id: Date.now(),
+                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    type: "Email",
+                    subject: data.subject || "",
+                    order: insertIndex ?? t.sequences.length,
+                };
+
+                return {
+                    ...t,
+                    sequences: [
+                        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
+                        newSequence,
+                        ...t.sequences.slice(insertIndex ?? t.sequences.length),
+                    ],
+                };
+            })
+        );
+
+        setDrawerOpen(false);
+        setEditSequence(null);
+    };
+
+    // ✅ Delete Sequence
+    const handleDeleteSequence = (triggerId: number, seqId: number) => {
+        setTriggers((prev) =>
+            prev.map((t) =>
+                t.id === triggerId
+                    ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
+                    : t
+            )
+        );
+    };
 
     return (
         <div className="space-y-6 rounded-md bg-white">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                 <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
-                    <TabsTrigger value="overview" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
+                    <TabsTrigger
+                        value="overview"
+                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                    >
                         Overview
                     </TabsTrigger>
-
-                    <TabsTrigger value="settings" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
+                    <TabsTrigger
+                        value="settings"
+                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                    >
                         Settings
                     </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="overview" className="flex justify-center mt-5">
-                    <div className="w-2/3 relative flex flex-col items-center">
-                        {/* Vertical line */}
-                        <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
-
-                        {/* Sequence Title */}
-                        <div className="bg-white z-10 w-full mb-4">
+                {/* -------- OVERVIEW TAB -------- */}
+                <TabsContent value="overview" className="px-5">
+                    <div>
+                        <div className="bg-white z-10 w-full mt-3 mb-4">
                             <Label
                                 className="block text-sm font-medium mb-1 font-funnel"
                                 htmlFor="seqTitle"
@@ -64,181 +164,139 @@ export default function SwitchTabs() {
                             />
                         </div>
 
-                        {/* Add Button (above) */}
-                        <button
-                            onClick={() => setDrawerOpen(true)}
-                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 mb-4 hover:bg-gray-200"
-                        >
-                            <span className="text-lg font-semibold text-gray-600">+</span>
-                        </button>
-
-                        {/* Execution Time */}
-                        <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-end items-center w-full mb-3 z-10">
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-700 text-sm font-medium">
-                                    Execution Time
-                                </span>
-                                <Select>
-                                    <SelectTrigger
-                                        className="w-[85px] [&>svg]:hidden shadow-none bg-white text-black border-white hover:bg-white 
-                                             focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2"
-                                    >
-                                        <SelectValue placeholder="Time" className="text-white" />
-                                        <img src={DownArrowBlack} alt='downArrow' />
-                                    </SelectTrigger>
-
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="1">06:00</SelectItem>
-                                            <SelectItem value="2">07:00</SelectItem>
-                                            <SelectItem value="3">08:00</SelectItem>
-                                            <SelectItem value="4">09:00</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-sm font-medium">Workflow Builder</h2>
+                            <Button
+                                onClick={() => setTriggerModalOpen(true)}
+                                className="bg-blue-600"
+                            >
+                                + Add Trigger
+                            </Button>
                         </div>
+                    </div>
 
-                        {/* Stage Card */}
-                        <Card className="border border-blue-500 rounded-md shadow-sm w-full z-10 gap-0 p-0">
-                            <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium">Stage 1: Auto Email</span>
+                    {/* -------- TRIGGER AND SEQUENCES -------- */}
+                    <div className="flex justify-center mt-5 mb-10">
+                        <div className="w-2/5 relative flex flex-col items-center">
+                            {triggers.length === 0 ? (
+                                <div className="text-center text-gray-500 p-5 border rounded-md bg-gray-50">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setTriggerModalOpen(true)}
+                                    >
+                                        Add Your First Trigger
+                                    </Button>
+                                    <div className="text-sm mt-3">No triggers added yet.</div>
                                 </div>
-                                <Select>
-                                    <SelectTrigger
-                                        className="w-[90px] [&>svg]:hidden shadow-none bg-blue-600 text-white border-blue-600 hover:bg-blue-700 
-                   focus:ring-0 focus:outline-none focus:border-blue-600 flex items-center justify-between pr-2 data-[placeholder]:text-white"
-                                    >
-                                        <SelectValue placeholder="Action" className="text-white" />
+                            ) : (
+                                triggers.map((trigger) => (
+                                    <div key={trigger.id} className="w-full mb-10">
+                                        {/* Trigger header */}
+                                        <div className="border rounded-md px-5 py-4 bg-white shadow-sm">
+                                            <h3 className="text-base font-semibold text-blue-600 mb-2 leading-none">
+                                                {trigger.name}
+                                            </h3>
+                                            <p className="text-sm text-gray-600 mb-0">
+                                                {trigger.type.replace(/([A-Z])/g, " $1")}
+                                            </p>
+                                        </div>
 
-                                        <img src={DownArrow} alt='downArrow' />
-                                    </SelectTrigger>
+                                        {/* Sequences under Trigger */}
+                                        <div className="relative flex flex-col items-center mx-auto w-full">
+                                            <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
 
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="moveToTop">Move to top</SelectItem>
-                                            <SelectItem value="moveToBottom">Move to mottom</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                                            {/* Add button before first sequence */}
+                                            <div className="w-full flex justify-center mb-5 mt-5">
+                                                <button
+                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0)}
+                                                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                >
+                                                    <span className="text-lg font-semibold text-gray-600">
+                                                        +
+                                                    </span>
+                                                </button>
+                                            </div>
 
-                            <div className="p-4 bg-white text-gray-700 rounded-b-md">
-                                <p>New Title</p>
-                            </div>
-                        </Card>
+                                            {trigger.sequences.map((seq, index) => (
+                                                <div
+                                                    key={seq.id}
+                                                    className="flex flex-col items-center w-full"
+                                                >
+                                                    <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
+                                                        <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
+                                                            <span className="text-sm font-medium">
+                                                                {seq.title}: {seq.type}
+                                                            </span>
 
-                        {/* Add Button (below card) */}
-                        <button
-                            onClick={() => setDrawerOpen(true)}
-                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 mt-4 hover:bg-gray-200"
-                        >
-                            <span className="text-lg font-semibold text-gray-600">+</span>
-                        </button>
+                                                            {/* Action Select */}
+                                                            <Select
+                                                                onValueChange={(value) => {
+                                                                    if (value === "edit")
+                                                                        handleOpenSequenceDrawer(
+                                                                            trigger.id,
+                                                                            index,
+                                                                            seq
+                                                                        );
+                                                                    else if (value === "delete")
+                                                                        handleDeleteSequence(trigger.id, seq.id);
+                                                                }}
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-blue-600 text-white border-blue-600 hover:bg-blue-700 focus:ring-0 focus:outline-none focus:border-blue-600 flex items-center justify-between pr-2 data-[placeholder]:text-white [&>svg]:stroke-white">
+                                                                    <SelectValue
+                                                                        placeholder="Action"
+                                                                        className="text-white"
+                                                                    />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="edit">Edit</SelectItem>
+                                                                        <SelectItem value="delete">Delete</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
 
-                        {/* Second Example Stage */}
-                        <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-between items-center w-full mt-4 mb-3 z-10">
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-700 text-sm font-medium">
-                                    Wait for
-                                </span>
-                                <Select defaultValue="1">
-                                    <SelectTrigger
-                                        className="w-[auto] [&>svg]:hidden shadow-none bg-white text-black border-white hover:bg-white 
-                                            focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2"
-                                    >
-                                        <SelectValue placeholder="Days" className="text-white" />
-                                        <img src={DownArrowBlack} alt='downArrow' />
-                                    </SelectTrigger>
+                                                        <div className="p-4 bg-white text-gray-700 rounded-b-md">
+                                                            <p className="text-sm">
+                                                                <strong>Subject:</strong>{" "}
+                                                                {seq.subject || "No subject"}
+                                                            </p>
+                                                        </div>
+                                                    </Card>
 
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="1">1</SelectItem>
-                                            <SelectItem value="2">2</SelectItem>
-                                            <SelectItem value="3">3</SelectItem>
-                                            <SelectItem value="4">4</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                                <Select>
-                                    <SelectTrigger
-                                        className="w-[auto] [&>svg]:hidden shadow-none bg-white text-black border-white hover:bg-white 
-                                            focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2"
-                                    >
-                                        <SelectValue placeholder="Days" className="text-white" />
-                                        <img src={DownArrowBlack} alt='downArrow' />
-                                    </SelectTrigger>
+                                                    {/* Add between */}
+                                                    <div className="w-full flex justify-center mb-5 mt-4">
+                                                        <button
+                                                            onClick={() =>
+                                                                handleOpenSequenceDrawer(trigger.id, index + 1)
+                                                            }
+                                                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                        >
+                                                            <span className="text-lg font-semibold text-gray-600">
+                                                                +
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
 
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="days">Days</SelectItem>
-                                            <SelectItem value="week">Week</SelectItem>
-                                            <SelectItem value="month">Month</SelectItem>
-                                            <SelectItem value="year">Year</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <span className="text-gray-700 text-sm font-medium">
-                                    Execution Time
-                                </span>
-                                <Select>
-                                    <SelectTrigger
-                                        className="w-[100px] [&>svg]:hidden shadow-none bg-white text-black border-white hover:bg-white 
-                                             focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2"
-                                    >
-                                        <SelectValue placeholder="Action" className="text-white" />
-                                        <img src={DownArrowBlack} alt='downArrow' />
-                                    </SelectTrigger>
-
-                                    <SelectContent>
-                                        <SelectGroup>
-                                            <SelectItem value="1">1</SelectItem>
-                                            <SelectItem value="2">2</SelectItem>
-                                            <SelectItem value="3">3</SelectItem>
-                                            <SelectItem value="4">4</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                                            {/* Append (end) button */}
+                                            <div className="w-full flex justify-center mt-4">
+                                                <button
+                                                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                >
+                                                    <span className="text-sm font-semibold text-gray-600 px-1">
+                                                        End
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                         </div>
-
-                        <Card className="border border-blue-500 p-0 rounded-md shadow-sm w-full z-10 gap-0">
-                            <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium">Stage 2: Auto Email</span>
-                                </div>
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                        <Button variant="outline" className="text-white hover:text-white bg-blue-600 outline-0 border-blue-600 shadow-none hover:bg-blue-700 flex items-center gap-1">
-                                            Action
-                                            <ChevronDown className="w-4 h-4" />
-                                        </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent className="w-56" align="start">
-                                        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            </div>
-
-                            <div className="p-4 bg-white text-gray-700 rounded-b-md">
-                                <p>New Title</p>
-                            </div>
-                        </Card>
-
-                        {/* Final Add Button */}
-                        <button
-                            onClick={() => setDrawerOpen(true)}
-                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 mt-4 hover:bg-gray-200"
-                        >
-                            <span className="text-lg font-semibold text-gray-600">+</span>
-                        </button>
                     </div>
                 </TabsContent>
-
                 <TabsContent value="settings">
                     <div className="flex flex-col gap-10 p-6">
                         {/* CONTACT SECTION */}
@@ -403,205 +461,25 @@ export default function SwitchTabs() {
                 </TabsContent>
             </Tabs>
 
+            {/* Modals */}
+            <AddTrigger
+                open={triggerModalOpen}
+                onClose={setTriggerModalOpen}
+                onSave={handleAddTrigger}
+            />
 
-
-
-
-
-
-            {/* Drawer Component */}
-            <Dialog.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
-                <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 z-111 bg-black/30 backdrop-blur-sm" />
-                    <Dialog.Content
-                        className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200 p-6 animate-slideIn z-100000000"
-                    >
-                        <div className="flex justify-between items-center mb-4">
-                            <div>
-                                <Dialog.Title className="text-lg font-semibold leading-none">Email</Dialog.Title>
-                                <Dialog.Description className="text-sm text-gray-500 mb-0">
-                                    Send an email to the contact
-                                </Dialog.Description>
-                            </div>
-                            <button
-                                onClick={() => setDrawerOpen(false)}
-                                className="p-1 rounded-full hover:bg-gray-100"
-                            >
-                                <X className="w-5 h-5 text-gray-500" />
-                            </button>
-                        </div>
-
-                        <form>
-                            <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)]">
-                                {/* Action Name */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">
-                                        Action Name <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input type="text" placeholder="Thank You Email!" className="w-full" />
-                                </div>
-
-                                {/* From Name */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">From Name</Label>
-                                    <Input type="text" placeholder="From Name" className="w-full" />
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        If “From Name” and “From Email” fields are empty then Email will be sent using Default Values.
-                                    </p>
-                                </div>
-
-                                {/* From Email */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">From Email</Label>
-                                    <Input type="email" placeholder="From Email" className="w-full" />
-                                </div>
-
-                                {/* CC / BCC Buttons */}
-                                <div className="flex gap-2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                            setActiveField(activeField === "cc" ? null : "cc")
-                                        }
-                                        className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${activeField === "cc" ? "bg-gray-200" : "bg-white"
-                                            }`}
-                                    >
-                                        Cc
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={() =>
-                                            setActiveField(activeField === "bcc" ? null : "bcc")
-                                        }
-                                        className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${activeField === "bcc" ? "bg-gray-200" : "bg-white"
-                                            }`}
-                                    >
-                                        Bcc
-                                    </Button>
-                                </div>
-
-                                {/* Conditional CC/BCC */}
-                                {activeField === "cc" && (
-                                    <div className="transition-all">
-                                        <Label className="text-sm font-medium mb-1 block">Cc</Label>
-                                        <Input
-                                            type="email"
-                                            placeholder="Enter Cc emails (comma separated)"
-                                            className="w-full"
-                                        />
-                                    </div>
-                                )}
-
-                                {activeField === "bcc" && (
-                                    <div className="transition-all">
-                                        <Label className="text-sm font-medium mb-1 block">Bcc</Label>
-                                        <Input
-                                            type="email"
-                                            placeholder="Enter Bcc emails (comma separated)"
-                                            className="w-full"
-                                        />
-                                    </div>
-                                )}
-
-                                {/* Subject */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">
-                                        Subject <span className="text-red-500">*</span>
-                                    </Label>
-                                    <Input type="text" placeholder="Thank You!" className="w-full" />
-                                    <p className="text-xs text-gray-500 mt-1">
-                                        Subject line is mandatory in email action. If empty, the subject of the template will be used.
-                                    </p>
-                                </div>
-
-                                {/* Templates */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">Templates</Label>
-                                    <Select>
-                                        <SelectTrigger className="w-full bg-white border-gray-300 z-111111">
-                                            <SelectValue placeholder="Select Template" />
-                                        </SelectTrigger>
-                                        <SelectContent className="z-111111111">
-                                            <SelectGroup>
-                                                <SelectItem value="thankyou">Thank You Email</SelectItem>
-                                                <SelectItem value="welcome">Welcome Email</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {/* Template Preview */}
-                                <div className="border rounded-md p-4 bg-gray-50">
-                                    <img
-                                        src="https://i.ibb.co/fQvJvCJ/email-template-preview.png"
-                                        alt="Template Preview"
-                                        className="rounded-md border mb-2"
-                                    />
-                                    <div className="text-xs text-gray-600">
-                                        <p>Created On: <span className="font-medium">November 26, 2024 11:09 PM</span></p>
-                                        <p>Updated On: <span className="font-medium">November 26, 2024 11:36 PM</span></p>
-                                    </div>
-                                </div>
-
-                                {/* Sync checkbox */}
-                                <div className="flex items-start gap-2">
-                                    <input type="checkbox" id="sync-edits" className="mt-1 accent-blue-600" />
-                                    <Label htmlFor="sync-edits" className="text-sm text-gray-700 leading-tight">
-                                        <span className="font-medium">Sync Edits to Template</span><br />
-                                        <span className="text-xs text-gray-500">
-                                            Any changes made here will sync with the linked template.
-                                        </span>
-                                    </Label>
-                                </div>
-
-                                {/* Linked Template */}
-                                <div>
-                                    <Label className="text-sm font-medium mb-1 block">Linked Template</Label>
-                                    <div className="bg-blue-50 border border-blue-200 rounded-md p-2 text-sm text-blue-600 cursor-pointer hover:underline">
-                                        Thank You Email
-                                    </div>
-                                </div>
-
-                                {/* Add attachments */}
-                                <div className="border-t pt-3">
-                                    <Label className="text-sm font-medium mb-2 block">Add Attachments</Label>
-                                    <input
-                                        type="file"
-                                        multiple
-                                        className="w-full border border-gray-300 text-sm rounded-md cursor-pointer px-3 py-2 file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                                    />
-                                </div>
-
-                                {/* Test Email */}
-                                <div className="flex flex-col gap-2">
-                                    <Label className="text-sm font-medium mb-1 block">
-                                        Test Emails <span className="text-red-500">*</span>
-                                    </Label>
-                                    <div className="flex gap-2">
-                                        <Input type="text" placeholder="Enter test email" className="w-full" />
-                                        <Button className="bg-blue-600 text-white hover:bg-blue-700">Send Test Mail</Button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Footer */}
-                            <div className="flex justify-between pt-4 border-t mt-2">
-                                <Button variant="destructive" className="bg-red-500 hover:bg-red-600 text-white">
-                                    Delete
-                                </Button>
-                                <div className="flex gap-2">
-                                    <Button variant="outline" onClick={() => setDrawerOpen(false)}>
-                                        Cancel
-                                    </Button>
-                                    <Button className="bg-blue-600 text-white hover:bg-blue-700">Save Action</Button>
-                                </div>
-                            </div>
-                        </form>
-                    </Dialog.Content>
-                </Dialog.Portal>
-            </Dialog.Root>
-        </div >
+            {/* Drawer for Add/Edit */}
+            {activeTriggerId && (
+                <AddSequence
+                    open={drawerOpen}
+                    onClose={setDrawerOpen}
+                    onSave={(data) => handleSaveSequence(activeTriggerId, data, insertPosition ?? undefined)}
+                    editData={editSequence ? {
+                        actionName: editSequence.title,
+                        subject: editSequence.subject,
+                    } : null}
+                />
+            )}
+        </div>
     );
 }
