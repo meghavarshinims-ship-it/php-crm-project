@@ -95,6 +95,7 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
+use App\Http\Controllers\Api\InvoiceController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -143,6 +144,12 @@ Route::post('/billings/create', [BillingController::class, 'store']);
 Route::get('/billings/{id}', [BillingController::class, 'show']); 
 Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
 Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
+
+Route::get('/invoice/list', [InvoiceController::class, 'index']); 
+Route::post('/invoice/create', [InvoiceController::class, 'store']); 
+Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
+Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
+Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
 
 // Form Data
 Route::get('/billings/add/data', [BillingController::class, 'add']); 
