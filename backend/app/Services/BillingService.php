@@ -204,7 +204,7 @@ class BillingService
     public function getFormData()
     {
         // Get active companies for the dropdown
-        $companies = Company::orderBy('name', 'asc')->get(['name']);
+        $companies = Company::orderBy('name', 'asc')->get(['id', 'name']);
 
         $billingFrequencyOptions = [
             ['value' => 'monthly', 'label' => 'Monthly'],
