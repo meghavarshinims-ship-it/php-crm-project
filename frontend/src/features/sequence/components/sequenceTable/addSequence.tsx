@@ -158,6 +158,7 @@ export default function AddSequence({
             setErrors(newErrors);
             return;
         }
+        console.log("formData=====",formData)
 
         // ✅ Build full backend-compatible object
         const fullData: FullSequenceData = {
@@ -400,38 +401,18 @@ export default function AddSequence({
                                         </SelectTrigger>
                                         <SelectContent className="z-111111">
                                             <SelectGroup>
-                                                <SelectItem value=" Day">1 Day</SelectItem>
-                                                {/* <SelectItem value="Days">2 Days</SelectItem>
-                                                <SelectItem value="3 Days">3 Days</SelectItem> */}
-                                                <SelectItem value="Week">1 Week</SelectItem>
+                                                <SelectItem value="Minutes">Minutes</SelectItem>
+                                                <SelectItem value="Hours">Hours</SelectItem>
+                                                <SelectItem value="Days">Days</SelectItem>
+                                                <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
 
-                                    {/* Wait Duration */}
-                                    {/* <Select
-                                        value={formData.wait_for_duration || ""}
-                                        onValueChange={(val) => handleChange("wait_for_duration", val)}
-                                    >
-                                        <span className="text-gray-700 text-sm font-medium">Wait for</span>
-                                        <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
-        focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
-                                            <SelectValue placeholder="Duration" />
-                                        </SelectTrigger>
-                                        <SelectContent className="z-111111">
-                                            <SelectGroup>
-                                                <SelectItem value="12 Hours">12 Hours</SelectItem>
-                                                <SelectItem value="24 Hours">24 Hours</SelectItem>
-                                                <SelectItem value="48 Hours">48 Hours</SelectItem>
-                                                <SelectItem value="72 Hours">72 Hours</SelectItem>
-                                            </SelectGroup>
-                                        </SelectContent>
-                                    </Select> */}
-
                                     <input
                                         type="text"
                                         value={formData.wait_for_duration ?? ""}   // ✅ null → ""
-                                        onChange={(e) => handleChange("wait_for_duration", e.target.value)}
+                                         onChange={(e) => handleChange("wait_for_duration", e.target.value)}
                                         placeholder="Enter wait duration"
                                         className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     />
@@ -442,22 +423,33 @@ export default function AddSequence({
                                     <span className="text-gray-700 text-sm font-medium">Execution Time</span>
                                     <Select
                                         value={formData.execution_time || ""}
-                                        onValueChange={(val) => handleChange("execution_time", val)}
+                                         onValueChange={(val) => handleChange("execution_time", val)}
                                     >
                                         <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
-        focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
+      focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
                                             <SelectValue placeholder="Time" />
                                         </SelectTrigger>
-                                        <SelectContent className="z-111111">
+                                        <SelectContent className="z-111111 max-h-[200px] overflow-y-auto">
                                             <SelectGroup>
-                                                <SelectItem value="06:00">06:00</SelectItem>
-                                                <SelectItem value="07:00">07:00</SelectItem>
-                                                <SelectItem value="08:00">08:00</SelectItem>
-                                                <SelectItem value="09:30">09:30</SelectItem>
+                                                {Array.from({ length: 96 }).map((_, i) => {
+                                                    const totalMinutes = i * 15; // every 15 minutes
+                                                    const hours = Math.floor(totalMinutes / 60);
+                                                    const minutes = totalMinutes % 60;
+                                                    const time = `${hours.toString().padStart(2, "0")}:${minutes
+                                                        .toString()
+                                                        .padStart(2, "0")}`;
+                                                    return (
+                                                        <SelectItem key={time} value={time}>
+                                                            {time}
+                                                        </SelectItem>
+                                                    );
+                                                })}
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
                                 </div>
+
+
                             </div>
 
                             {/* Templates */}

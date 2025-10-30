@@ -156,7 +156,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
-            title: 'Sequence',
+            title: 'Automation',
             url: `/${identifier}/sequence`,
             icon: SurveyLinkIcon,
             permission: 'employees.view',

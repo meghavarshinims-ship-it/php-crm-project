@@ -283,7 +283,7 @@ export default function SwitchTabs() {
                                                             {/* Wait Duration */}
                                                             <input
                                                                 type="text"
-                                                                value={seq.waitDuration ?? "1"} 
+                                                                value={seq.waitDuration ?? "1"}
                                                                 onChange={(e) =>
                                                                     handleSequenceWaitChange(trigger.id, seq.id, "waitDuration", e.target.value)
                                                                 }
@@ -304,10 +304,10 @@ export default function SwitchTabs() {
                                                                 </SelectTrigger>
                                                                 <SelectContent>
                                                                     <SelectGroup>
-                                                                        <SelectItem value="days">Days</SelectItem>
-                                                                        <SelectItem value="weeks">Weeks</SelectItem>
-                                                                        <SelectItem value="months">Months</SelectItem>
-                                                                        <SelectItem value="years">Years</SelectItem>
+                                                                        <SelectItem value="Minutes">Minutes</SelectItem>
+                                                                        <SelectItem value="Hours">Hours</SelectItem>
+                                                                        <SelectItem value="Days">Days</SelectItem>
+                                                                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
                                                                     </SelectGroup>
                                                                 </SelectContent>
                                                             </Select>
@@ -325,16 +325,26 @@ export default function SwitchTabs() {
                                                                 <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
                                                                     <SelectValue placeholder="Time" />
                                                                 </SelectTrigger>
-                                                                <SelectContent>
+                                                                <SelectContent className="max-h-[200px] overflow-y-auto">
                                                                     <SelectGroup>
-                                                                        <SelectItem value="06:00">06:00</SelectItem>
-                                                                        <SelectItem value="07:00">07:00</SelectItem>
-                                                                        <SelectItem value="08:00">08:00</SelectItem>
-                                                                        <SelectItem value="09:00">09:00</SelectItem>
+                                                                        {Array.from({ length: 96 }).map((_, i) => {
+                                                                            const totalMinutes = i * 15;
+                                                                            const hours = Math.floor(totalMinutes / 60);
+                                                                            const minutes = totalMinutes % 60;
+                                                                            const time = `${hours.toString().padStart(2, "0")}:${minutes
+                                                                                .toString()
+                                                                                .padStart(2, "0")}`;
+                                                                            return (
+                                                                                <SelectItem key={time} value={time}>
+                                                                                    {time}
+                                                                                </SelectItem>
+                                                                            );
+                                                                        })}
                                                                     </SelectGroup>
                                                                 </SelectContent>
                                                             </Select>
                                                         </div>
+
                                                     </div>
 
                                                     <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
@@ -466,7 +476,7 @@ export default function SwitchTabs() {
 
                                     // ✅ Step 4: Collect all sequences from all triggers
                                     const allSequences = triggers.flatMap((trigger) => trigger.sequences);
-                                    console.log("allSequences=====",allSequences)
+                                    console.log("allSequences=====", allSequences)
 
                                     // ✅ Step 5: Transform & sanitize sequence payloads
                                     const updatedSequences = allSequences.map((seq) => {
