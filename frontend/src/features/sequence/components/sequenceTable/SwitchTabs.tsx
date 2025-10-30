@@ -1,0 +1,726 @@
+// src/components/SwitchTabs.tsx
+import { useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import AddTrigger from "./AddTrigger";
+import AddSequence from "./addSequence";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@radix-ui/react-switch";
+import { sendSequence, sequenceSteps } from "@/api/sequenceApi";
+
+interface SequenceFormData {
+    actionName: string;
+    subject: string;
+}
+
+interface Sequence {
+    id: number;
+    title: string;
+    type: string;
+    subject?: string;
+    order: number;
+    waitDuration?: string;
+    waitUnit?: string;
+    executionTime?: string;
+    actionName?: string;
+    fromName?: string;
+    fromEmail?: string;
+    cc?: string;
+    bcc?: string;
+    template?: string;
+    customContent?: string;
+    testEmail?: string;
+    wait_for?: string | null;
+    wait_for_duration?: string | null;
+    execution_time?: string | null;
+    step_type?: string | null;
+    system_type?: string | null;
+    content_type?: string | null;
+    template_type?: string | null;
+    template_id?: number | null;
+    sequences_id?: number | null;
+    action_name?: string | null;
+    from_name?: string | null;
+    from_email?: string | null;
+    content_tags?: string | null;
+    test_email?: string | null;
+}
+
+interface Trigger {
+    id: number;
+    name: string;
+    type: string;
+    sequences: Sequence[];
+}
+
+export default function SwitchTabs() {
+    const [activeTab, setActiveTab] = useState("overview");
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [triggerModalOpen, setTriggerModalOpen] = useState(false);
+    const [activeTriggerId, setActiveTriggerId] = useState<number | null>(null);
+    const [insertPosition, setInsertPosition] = useState<number | null>(null);
+    const [editSequence, setEditSequence] = useState<Sequence | null>(null);
+    const [triggers, setTriggers] = useState<Trigger[]>([]);
+    const [sequenceTitle, setSequenceTitle] = useState("");
+
+    // ✅ Add Trigger
+    const handleAddTrigger = (newTrigger: { name: string; type: string }) => {
+        setTriggers((prev) => [
+            ...prev,
+            {
+                id: Date.now(),
+                name: newTrigger.name,
+                type: newTrigger.type,
+                sequences: [],
+            },
+        ]);
+    };
+    const handleSequenceWaitChange = (
+        triggerId: number,
+        seqId: number,
+        field: "waitDuration" | "waitUnit" | "executionTime",
+        value: string
+    ) => {
+        setTriggers((prev) =>
+            prev.map((trigger) =>
+                trigger.id === triggerId
+                    ? { 
+                        ...trigger,
+                        sequences: trigger.sequences.map((seq) =>
+                            seq.id === seqId ? { ...seq, [field]: value } : seq
+                        ),
+                    }
+                    : trigger
+            )
+        );
+    };
+
+    // ✅ Open Drawer for Add or Edit
+    const handleOpenSequenceDrawer = (
+        triggerId: number,
+        insertIndex?: number,
+        seqToEdit?: Sequence
+    ) => {
+        setActiveTriggerId(triggerId);
+        setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
+        setEditSequence(seqToEdit || null);
+        setDrawerOpen(true);
+    };
+
+    // ✅ Save or Update Sequence
+    const handleSaveSequence = (
+        triggerId: number,
+        data: SequenceFormData,
+        insertIndex?: number
+    ) => {
+        console.log("🔹 handleSaveSequence called with:");
+        console.log("triggerId:", triggerId);
+        console.log("data:", data);
+        console.log("insertIndex:", insertIndex);
+
+        setTriggers((prev) =>
+            prev.map((t) => {
+                if (t.id !== triggerId) return t;
+
+                // If editing existing sequence
+                if (editSequence) {
+                    return {
+                        ...t,
+                        sequences: t.sequences.map((seq) =>
+                            seq.id === editSequence.id
+                                ? { ...seq, ...data } // merge updated data into sequence
+                                : seq
+                        ),
+                    };
+                }
+
+                // Else, add new sequence
+                const newSequence: any = {
+                    order: insertIndex ?? t.sequences.length,
+                     title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    ...data, // ⬅ include all other data fields
+                };
+
+                return {
+                    ...t,
+                    sequences: [
+                        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
+                        newSequence,
+                        ...t.sequences.slice(insertIndex ?? t.sequences.length),
+                    ],
+                };
+            })
+        );
+
+        setDrawerOpen(false);
+        setEditSequence(null);
+    };
+
+
+    // ✅ Delete Sequence
+    const handleDeleteSequence = (triggerId: number, seqId: number) => {
+        setTriggers((prev) =>
+            prev.map((t) =>
+                t.id === triggerId
+                    ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
+                    : t
+            )
+        );
+    };
+
+    return (
+        <div className="space-y-6 rounded-md bg-white">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
+                    <TabsTrigger
+                        value="overview"
+                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                    >
+                        Overview
+                    </TabsTrigger>
+                    <TabsTrigger
+                        value="settings"
+                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                    >
+                        Settings
+                    </TabsTrigger>
+                </TabsList>
+
+                {/* -------- OVERVIEW TAB -------- */}
+                <TabsContent value="overview" className="px-5">
+                    <div>
+                        <div className="bg-white z-10 w-full mt-3 mb-4">
+                            <Label
+                                className="block text-sm font-medium mb-1 font-funnel"
+                                htmlFor="seqTitle"
+                            >
+                                Sequence Title
+                            </Label>
+                            <Input
+                                type="text"
+                                id="seqTitle"
+                                placeholder="Enter sequence title"
+                                className="w-full"
+                                value={sequenceTitle}
+                                onChange={(e) => setSequenceTitle(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-sm font-medium">Workflow Builder</h2>
+                            <Button
+                                onClick={() => setTriggerModalOpen(true)}
+                                className="bg-blue-600"
+                            >
+                                + Add Trigger
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* -------- TRIGGER AND SEQUENCES -------- */}
+                    <div className="flex justify-center mt-5 mb-10">
+                        <div className="w-2/5 relative flex flex-col items-center">
+                            {triggers.length === 0 ? (
+                                <div className="text-center text-gray-500 p-5 border rounded-md bg-gray-50">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setTriggerModalOpen(true)}
+                                    >
+                                        Add Your First Trigger
+                                    </Button>
+                                    <div className="text-sm mt-3">No triggers added yet.</div>
+                                </div>
+                            ) : (
+                                triggers.map((trigger) => (
+                                    <div key={trigger.id} className="w-full mb-10">
+                                        {/* Trigger header */}
+                                        <div className="border rounded-md px-5 py-4 bg-white shadow-sm">
+                                            <h3 className="text-base font-semibold text-blue-600 mb-2 leading-none">
+                                                {trigger.name}
+                                            </h3>
+                                            <p className="text-sm text-gray-600 mb-0">
+                                                {trigger.type.replace(/([A-Z])/g, " $1")}
+                                            </p>
+                                        </div>
+
+                                        {/* Sequences under Trigger */}
+                                        <div className="relative flex flex-col items-center mx-auto w-full">
+                                            <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
+
+                                            {/* Add button before first sequence */}
+                                            <div className="w-full flex justify-center mb-5 mt-5">
+                                                <button
+                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0)}
+                                                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                >
+                                                    <span className="text-lg font-semibold text-gray-600">
+                                                        +
+                                                    </span>
+                                                </button>
+                                            </div>
+
+                                            {trigger.sequences.map((seq, index) => (
+                                                <div
+                                                    key={seq.id}
+                                                    className="flex flex-col items-center w-full"
+                                                >
+                                                    {/* WAIT STEP (below each sequence) */}
+                                                    <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-between items-center w-full mt-4 mb-3 z-10">
+                                                        {/* LEFT SIDE — Wait for X days/weeks */}
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-gray-700 text-sm font-medium">Wait for</span>
+
+                                                            {/* Wait Duration */}
+                                                            <Select
+                                                                value={seq.waitDuration || "1"}
+                                                                onValueChange={(val) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitDuration", val)
+                                                                }
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                    <SelectValue placeholder="1" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="1">1</SelectItem>
+                                                                        <SelectItem value="2">2</SelectItem>
+                                                                        <SelectItem value="3">3</SelectItem>
+                                                                        <SelectItem value="4">4</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+
+                                                            {/* Wait Unit */}
+                                                            <Select
+                                                                value={seq.waitUnit || "days"}
+                                                                onValueChange={(val) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitUnit", val)
+                                                                }
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                    <SelectValue placeholder="Days" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="days">Days</SelectItem>
+                                                                        <SelectItem value="weeks">Weeks</SelectItem>
+                                                                        <SelectItem value="months">Months</SelectItem>
+                                                                        <SelectItem value="years">Years</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+
+                                                        {/* RIGHT SIDE — Execution Time */}
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+                                                            <Select
+                                                                value={seq.executionTime || ""}
+                                                                onValueChange={(val) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "executionTime", val)
+                                                                }
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                    <SelectValue placeholder="Time" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="06:00">06:00</SelectItem>
+                                                                        <SelectItem value="07:00">07:00</SelectItem>
+                                                                        <SelectItem value="08:00">08:00</SelectItem>
+                                                                        <SelectItem value="09:00">09:00</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                    </div>
+
+                                                    <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
+                                                        <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
+                                                            <span className="text-sm font-medium">
+                                                                {seq.title}: {seq.type}
+                                                            </span>
+
+                                                            {/* Action Select */}
+                                                            <Select
+                                                                onValueChange={(value) => {
+                                                                    if (value === "edit")
+                                                                        handleOpenSequenceDrawer(
+                                                                            trigger.id,
+                                                                            index,
+                                                                            seq
+                                                                        );
+                                                                    else if (value === "delete")
+                                                                        handleDeleteSequence(trigger.id, seq.id);
+                                                                }}
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-blue-600 text-white border-blue-600 hover:bg-blue-700 focus:ring-0 focus:outline-none focus:border-blue-600 flex items-center justify-between pr-2 data-[placeholder]:text-white [&>svg]:stroke-white">
+                                                                    <SelectValue
+                                                                        placeholder="Action"
+                                                                        className="text-white"
+                                                                    />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="edit">Edit</SelectItem>
+                                                                        <SelectItem value="delete">Delete</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+
+                                                        <div className="p-4 bg-white text-gray-700 rounded-b-md">
+                                                            <p className="text-sm">
+                                                                <strong>Subject:</strong>{" "}
+                                                                {seq.subject || "No subject"}
+                                                            </p>
+                                                        </div>
+                                                    </Card>
+
+                                                    {/* Add between */}
+                                                    <div className="w-full flex justify-center mb-5 mt-4">
+                                                        <button
+                                                            onClick={() =>
+                                                                handleOpenSequenceDrawer(trigger.id, index + 1)
+                                                            }
+                                                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                        >
+                                                            <span className="text-lg font-semibold text-gray-600">
+                                                                +
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+
+                                            {/* Append (end) button */}
+                                            <div className="w-full flex justify-center mt-4">
+                                                <button
+                                                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                >
+                                                    <span className="text-sm font-semibold text-gray-600 px-1">
+                                                        End
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                    <div className="text-right">
+                        <Button
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
+                            onClick={async () => {
+                                try {
+                                    // ✅ Step 1: Prepare default workflow (sequence) data
+                                    const defaultSequenceData = {
+                                        name: null,
+                                        status: "active",
+                                        trigger_event: "lead contacted",
+                                        total_enrolled: 0,
+                                        active_enrolled: 0,
+                                        emails_delivered: 0,
+                                        emails_opened: 0,
+                                        emails_clicked: 0,
+                                        emails_replied: 0,
+                                        emails_bounced: 0,
+
+                                        allow_reentry: false,
+                                        allow_multiple_opportunities: false,
+                                        stop_on_response: false,
+
+                                        timezone_id: 1,
+                                        specific_time: false,
+                                        start_time: "09:00",
+                                        end_time: "18:00",
+
+                                        include_sunday: false,
+                                        include_monday: true,
+                                        include_tuesday: true,
+                                        include_wednesday: true,
+                                        include_thursday: true,
+                                        include_friday: true,
+                                        include_saturday: false,
+
+                                        from_name: null,
+                                        from_email: null,
+                                        from_number: null,
+                                        mark_as_read: false,
+                                    };
+
+                                    // ✅ Step 2: Merge dynamic title / user input
+                                    const finalData = {
+                                        ...defaultSequenceData,
+                                        name: sequenceTitle,
+                                    };
+
+                                    console.log("🧩 Final JSON Payload (Sequence):", finalData);
+
+                                    // ✅ Step 3: Create sequence record in backend
+                                    const response = await sendSequence(finalData);
+                                    console.log("✅ Sequence created:", response);
+
+                                    // ✅ Step 4: Collect all sequences from all triggers
+                                    const allSequences = triggers.flatMap((trigger) => trigger.sequences);
+
+                                    // ✅ Step 5: Transform & sanitize sequence payloads
+                                    const updatedSequences = allSequences.map((seq) => {
+                                        const formattedSeq = {
+                                            system_type: seq.system_type || "Automated",
+                                            content_type: seq.content_type || "Email",
+                                            template_type: seq.template_type || "New Template",
+                                            template_id: seq.template_id ?? null,
+                                            sequences_id: response.id, // ✅ assign parent sequence id
+                                            action_name: seq.actionName || seq.action_name || null,
+                                            from_name: seq.fromName || seq.from_name || null,
+                                            from_email: seq.fromEmail || seq.from_email || null,
+                                            cc: seq.cc || null,
+                                            bcc: seq.bcc || null,
+                                            subject: seq.subject || null,
+                                            content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
+                                            step_type: seq.step_type || null,
+                                            wait_for: seq.wait_for || null,
+                                            wait_for_duration: seq.wait_for_duration || null,
+                                            execution_time: seq.execution_time || null,
+                                        };
+
+                                        // Replace empty strings with null
+                                        Object.keys(formattedSeq).forEach((key) => {
+                                            const typedKey = key as keyof typeof formattedSeq;
+                                            if (formattedSeq[typedKey] === "") {
+                                                formattedSeq[typedKey] = null as any;
+                                            }
+                                        });
+
+
+                                        return formattedSeq;
+                                    });
+
+                                    console.log("🧩 Formatted Sequences:", updatedSequences);
+
+                                    // ✅ Step 6: Save each sequence step via API
+                                    const results = await Promise.all(
+                                        updatedSequences.map(async (sequence) => {
+                                            try {
+                                                const result = await sequenceSteps(sequence);
+                                                console.log("📩 Sequence step saved:", result);
+                                                return result;
+                                            } catch (err) {
+                                                console.error("❌ Failed to save sequence step:", sequence, err);
+                                                return null;
+                                            }
+                                        })
+                                    );
+
+                                    console.log("✅ All Sequence Step Results:", results);
+                                    alert("Workflow & all sequences saved successfully!");
+                                } catch (error) {
+                                    console.error("❌ Error saving workflow:", error);
+                                    alert("Failed to save workflow!");
+                                }
+                            }}
+                        >
+                            Save Workflow
+                        </Button>
+
+
+                    </div>
+                </TabsContent>
+                <TabsContent value="settings">
+                    <div className="flex flex-col gap-10 p-6">
+                        {/* CONTACT SECTION */}
+                        <section className="flex flex-col gap-6">
+                            <h2 className="text-lg font-semibold text-gray-800">Contact</h2>
+
+                            {/* Allow Re-entry */}
+                            <div className="flex items-start gap-3">
+                                <Switch id="allow-reentry" defaultChecked />
+                                <div>
+                                    <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
+                                        Allow re-entry
+                                    </Label>
+                                    <p className="text-sm text-gray-600 mt-1 max-w-3xl">
+                                        Allows a Contact to re-enter once it has left this workflow. If the Contact attempts to re-enter while it
+                                        is still enrolled, it will be skipped. Also, if this workflow has appointment or invoice-based triggers,
+                                        it will allow Contact to re-enter even if the “Allow re-entry” setting is disabled.{" "}
+                                        <a href="#" className="text-blue-600 hover:underline">
+                                            Learn More
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Allow Multiple Opportunities */}
+                            <div className="flex items-start gap-3">
+                                <Switch id="allow-multiple" defaultChecked />
+                                <div>
+                                    <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
+                                        Allow multiple Opportunities
+                                    </Label>
+                                    <p className="text-sm text-gray-600 mt-1 max-w-3xl">
+                                        Allows a Contact with multiple Opportunities to enter the workflow as separate executions. Each Opportunity
+                                        will have its own distinct execution. Even if “Allow Re-entry” is disabled, multiple Opportunities will
+                                        still enter the workflow.{" "}
+                                        <a href="#" className="text-blue-600 hover:underline">
+                                            Learn More
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Stop on Response */}
+                            <div className="flex items-start gap-3">
+                                <Switch id="stop-response" />
+                                <div>
+                                    <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
+                                        Stop on response
+                                    </Label>
+                                    <p className="text-sm text-gray-600 mt-1 max-w-3xl">
+                                        Ends workflow for a Contact if the Contact responds to a message that is sent from this workflow.{" "}
+                                        <a href="#" className="text-blue-600 hover:underline">
+                                            Learn More
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* COMMUNICATION SECTION */}
+                        <section className="flex flex-col gap-6">
+                            <h2 className="text-lg font-semibold text-gray-800">Communication</h2>
+
+                            {/* Timezone */}
+                            <div>
+                                <Label className="text-sm font-medium text-gray-800 block mb-1">Timezone</Label>
+                                <Select defaultValue="account">
+                                    <SelectTrigger className="w-[260px] bg-white border-gray-300">
+                                        <SelectValue placeholder="Account Timezone" />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[2000]">
+                                        <SelectGroup>
+                                            <SelectItem value="account">Account Timezone</SelectItem>
+                                            <SelectItem value="est">Eastern Time (EST)</SelectItem>
+                                            <SelectItem value="pst">Pacific Time (PST)</SelectItem>
+                                            <SelectItem value="gmt">GMT</SelectItem>
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Wait steps and Time window executions will proceed based on this timezone.{" "}
+                                    <a href="#" className="text-blue-600 hover:underline">
+                                        Learn More
+                                    </a>
+                                </p>
+                            </div>
+
+                            {/* Time Window */}
+                            <div>
+                                <Label className="text-sm font-medium text-gray-800 block mb-2">Time Window</Label>
+                                <div className="flex items-center gap-2">
+                                    <Switch id="specific-time" />
+                                    <Label htmlFor="specific-time" className="text-sm text-gray-700">
+                                        Specific Time
+                                    </Label>
+                                </div>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    Restrict actions from being sent outside the window you define.{" "}
+                                    <a href="#" className="text-blue-600 hover:underline">
+                                        Learn More
+                                    </a>
+                                </p>
+                            </div>
+
+                            {/* Sender Details */}
+                            <div>
+                                <Label className="text-sm font-medium text-gray-800 block mb-2">Sender Details</Label>
+                                <div className="flex items-center gap-3 mb-2">
+                                    <Input
+                                        placeholder="From Name"
+                                        className="w-[240px] border-gray-300 text-sm"
+                                    />
+                                    <Input
+                                        placeholder="From Email"
+                                        className="w-[240px] border-gray-300 text-sm"
+                                    />
+                                </div>
+                                <p className="text-sm text-gray-600">
+                                    You can set a default “From name” and “From email” for emails. You can also override this within your Email actions.{" "}
+                                    <a href="#" className="text-blue-600 hover:underline">
+                                        Learn More
+                                    </a>
+                                </p>
+                            </div>
+
+                            {/* From Number */}
+                            <div>
+                                <Label className="text-sm font-medium text-gray-800 block mb-1">From Number</Label>
+                                <Select>
+                                    <SelectTrigger className="w-[260px] bg-white border-gray-300">
+                                        <SelectValue placeholder="Select From Number" />
+                                    </SelectTrigger>
+                                    <SelectContent className="z-[2000]">
+                                        <SelectGroup>
+                                            <SelectItem value="num1">+1 (555) 555-1234</SelectItem>
+                                            <SelectItem value="num2">+44 20 7946 0958</SelectItem>
+                                        </SelectGroup>
+                                    </SelectContent>
+                                </Select>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    You can set a default “From Number” for SMS by selecting a number from the dropdown.
+                                </p>
+                            </div>
+
+                            {/* Conversations */}
+                            <div className="flex items-start gap-3">
+                                <Switch id="mark-read" />
+                                <div>
+                                    <Label htmlFor="mark-read" className="text-sm font-medium text-gray-800">
+                                        Mark as read
+                                    </Label>
+                                    <p className="text-sm text-gray-600 mt-1 max-w-3xl">
+                                        Toggle this on if you want conversations that this workflow will interact with to be marked as read.{" "}
+                                        <a href="#" className="text-blue-600 hover:underline">
+                                            Learn More
+                                        </a>
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </TabsContent>
+            </Tabs>
+
+            {/* Modals */}
+            <AddTrigger
+                open={triggerModalOpen}
+                onClose={setTriggerModalOpen}
+                onSave={handleAddTrigger}
+            />
+
+            {/* Drawer for Add/Edit */}
+            {activeTriggerId && (
+                <AddSequence
+                    open={drawerOpen}
+                    onClose={setDrawerOpen}
+                    onSave={(data) => handleSaveSequence(activeTriggerId, data, insertPosition ?? undefined)}
+                    editData={editSequence ? {
+                        actionName: editSequence.title,
+                        subject: editSequence.subject,
+                    } : null}
+                />
+            )}
+        </div>
+    );
+}

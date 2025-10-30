@@ -1601,8 +1601,15 @@ type NoteCardProps = Note & {
 
 function NoteCard({ author, avatar, content, date, onDelete, attachments }: NoteCardProps) {
     const [expanded, setExpanded] = useState(false);
+    const contentElement = useRef<HTMLParagraphElement>(null);
 
     const toggleExpanded = () => setExpanded((prev) => !prev);
+
+    useEffect(() => {
+        if (contentElement.current) {
+            contentElement.current.innerHTML = content
+        }
+    }, [content]);
 
     return (
         <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
@@ -1639,7 +1646,7 @@ function NoteCard({ author, avatar, content, date, onDelete, attachments }: Note
                         <p className="text-xs text-[#535862] whitespace-nowrap">{date}</p>
                     </div>
 
-                    <p className={`text-sm text-gray-700 ${!expanded ? "line-clamp-2" : ""}`}>
+                    <p className={`text-sm text-gray-700 ${!expanded ? "line-clamp-2" : ""}`} ref={contentElement}>
                         {content}
                     </p>
                     {(attachments.length > 0 && expanded) && (

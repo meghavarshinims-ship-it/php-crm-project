@@ -7,7 +7,7 @@ import { ListView } from './OpportunitiesTable/ListView'
 import { getOpportunity, getPipelines } from '@/api/Opportunity'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { Button } from '@/components/ui/button'
-import { CirclePlus, EllipsisVertical, Upload } from 'lucide-react'
+import { CirclePlus, Download, EllipsisVertical, Upload } from 'lucide-react'
 import { FiltersPanel } from './OpportunitiesTable/FiltersPanel'
 import { ManageFieldsPanel, useFieldsConfiguration } from './OpportunitiesTable/ManageFieldsPanel'
 import { useNavigate, useParams } from '@tanstack/react-router'
@@ -15,6 +15,7 @@ import { toast } from 'sonner'
 import { AddOpportunityDialog } from './OpportunitiesTable/AddOpportunityDialog'
 import { Popover } from '@radix-ui/react-popover'
 import { PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import ExportImportDialog from '../dialogs/ExportImportDialog'
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -100,6 +101,8 @@ export default function OpportunitiesTable() {
     const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const [openImportExport, setOpenImportExport] = useState(false)
+    const [mode, setMode] = useState('add')
     // const [isOpen, setIsOpen] = useState(false)
 
     const fetchData = async () => {
@@ -175,6 +178,14 @@ export default function OpportunitiesTable() {
             toast.error('Failed to export filtered opportunities', { duration: 3000 })
         }
     }
+    const handleImportExport = (mode: string) => {
+            if (mode === 'export') {
+               
+            } else {
+                setOpenImportExport(true)
+                setMode(mode)
+            }
+        }
     return (
         <>
             <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3'>
@@ -183,11 +194,18 @@ export default function OpportunitiesTable() {
                 {viewValue === "grid" ? (
                     <>
                         <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
-                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border'
+                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border bg-white'
                                 onClick={handleDirectExport}
                             >
                                 <Upload className="w-6 h-6 text-black" />
                                 <span>Export</span>
+                            </Button>
+                            <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
+                                onClick={() => handleImportExport("import")}
+
+                            >
+                                <Download className="w-6 h-6 text-black" />
+                                <span>Import</span>
                             </Button>
                             {/* <ManageFieldsPanel type={type} /> */}
                             <FiltersPanel type={viewValue} data={opportunitiesData} />
@@ -220,6 +238,15 @@ export default function OpportunitiesTable() {
                                             <span className="text-md font-bold text-muted-foreground text-start">Export</span>
                                         </div>
                                     </div>
+                                    <div className="flex flex-col gap-2">
+                                        <div
+                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                            onClick={() => { handleImportExport("import") }}
+                                        >
+                                            <Download className="w-5 h-5 text-black" />
+                                            <span className="text-md font-bold text-muted-foreground text-start">Import</span>
+                                        </div>
+                                    </div>
                                     <div className='flex flex-col gap-2'>
                                         <div
                                             className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
@@ -235,7 +262,7 @@ export default function OpportunitiesTable() {
                     </>
                 ) : (
                     <div className="flex items-center gap-3 h-[-webkit-fill-available]">
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border' onClick={() => { handleDirectExport() }}>
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
                             <Upload className="w-6 h-6 text-black" />
                         </Button>
                         <FiltersPanel type={viewValue} data={opportunitiesData} />
@@ -273,6 +300,7 @@ export default function OpportunitiesTable() {
                     setViewValue={setViewValue}
                 />
             )}
+            <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
         </>
     )
 }

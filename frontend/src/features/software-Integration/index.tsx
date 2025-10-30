@@ -28,7 +28,7 @@ export default function softwareIntegrationPage() {
                         
                         <>
                             <TwilioConnect />
-                            <SendGridConnect />
+                            
                             <SoftwareIntegration />
                             <OpenAIConnect />
                             <GeminiConnect />
@@ -36,7 +36,7 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    
+                    <SendGridConnect />
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     
                 </Main>

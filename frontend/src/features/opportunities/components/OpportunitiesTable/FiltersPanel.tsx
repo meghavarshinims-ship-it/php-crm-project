@@ -287,7 +287,7 @@ export function FiltersPanel({ type, data }: any) {
             <Button
                 variant="outline"
                 size="icon"
-                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`}
+                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border bg-white`}
                 onClick={() => setIsOpen(true)}
             >
                 <ListFilter className="w-[24px] h-[24px] text-black" />
