@@ -16,3 +16,15 @@ export const sendSequence = async (payload: any) => {
   });
   return data.data;
 };
+
+
+export const sequenceSteps = async (payload: any) => {
+  const { data } = await axios.post("sequences-steps", payload, {
+    headers: {
+      "Content-Type": "application/json",
+    },
+  });
+  return data.data;
+};
+
+

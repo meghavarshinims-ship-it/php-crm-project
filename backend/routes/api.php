@@ -171,6 +171,7 @@ Route::prefix('v1')->group(function () {
          Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);
             Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
             Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
             Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
