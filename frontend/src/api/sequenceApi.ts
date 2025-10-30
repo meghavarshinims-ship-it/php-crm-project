@@ -9,7 +9,7 @@ export const getAllsequence = async () => {
 
 
 export const sendSequence = async (payload: any) => {
-  const { data } = await axios.post("email-logs", payload, {
+  const { data } = await axios.post("email-sequences", payload, {
     headers: {
       "Content-Type": "application/json",
     },
