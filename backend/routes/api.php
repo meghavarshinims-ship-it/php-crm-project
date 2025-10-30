@@ -881,6 +881,13 @@ Route::prefix('v1')->group(function () {
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::post('/twilio/sms-handler', function () {
+            return response('SMS received');
+        })->name('twilio.sms.handler');
+
+        Route::post('/twilio/voice-handler', function () {
+            return response('Voice call received');
+        })->name('twilio.voice.handler');
         // Lots
         Route::apiResource("lots", LotController::class);
         // Construction Tracking
