@@ -41,28 +41,40 @@ class SmsLogController extends Controller
      */
     public function inbox(Request $request)
     {
-        
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $user = $request->user();
 
-        $smsLogs = MessageLog::applyFilters($request->all())
-           
+        // Build base filter (used for determining groups)
+        $baseForGrouping = MessageLog::applyFilters($request->all())
             ->where('direction', 'incoming')
             ->join('contacts', 'message_logs.loggable_id', '=', 'contacts.id')
             ->where('contacts.agent_id', $user->id)
             ->when($request->has('contact_id'), function ($q) use ($request) {
                 $q->where('message_logs.loggable_id', $request->contact_id);
-            })
-            ->select('message_logs.*')
-            ->orderBy('created_at', 'desc')
-            ->paginateData($limit);
+            });
+
+        // Get latest message_log id for each (type, contact) group
+        $latestIds = (clone $baseForGrouping)
+            ->groupBy('message_logs.type', 'message_logs.loggable_id')
+            ->selectRaw('MAX(message_logs.id) as id')
+            ->pluck('id')
+            ->toArray();
+
+        // Ensure we have at least one value to avoid invalid SQL IN ()
+        if (empty($latestIds)) {
+            $latestIds = [0];
+        }
+
+        // Fetch the latest records (one per type + contact) ordered by created_at desc and paginate
+        $smsLogsQuery = MessageLog::whereIn('id', $latestIds)
+            ->orderBy('created_at', 'desc');
+
+        $smsLogs = $smsLogsQuery->paginateData($limit);
 
         $smsLogs = MessageLogResource::collection($smsLogs);
 
-        return apiResponse(200,"All messages retrieved successfully", $smsLogs);
-        
-        
+        return apiResponse(200, "All messages retrieved successfully", $smsLogs);
     }
 
     /**

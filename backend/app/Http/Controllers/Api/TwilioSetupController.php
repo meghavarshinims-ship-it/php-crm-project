@@ -156,22 +156,27 @@ class TwilioSetupController extends Controller
     }
     public function storeAdditionalNumber(Request $request)
     {
-        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
-        $twilio_acc_details = json_decode($integration->value);
-        if(!empty($twilio_acc_details)){
-            $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
-            
-        }else{
-           return response()->json([
-                "code" => 404,
-                "message" => "Twilio details not found",
-            ]); 
+        try{
+            $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+            $twilio_acc_details = json_decode($integration->value);
+            $phone_no = $request->get('phone_no');
+            if(!empty($twilio_acc_details)){
+                $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+                $purchased = $twilio->incomingPhoneNumbers->create([
+                    'phoneNumber' => $phone_no,
+                    'smsUrl' => route('twilio.sms.handler'),
+                    'voiceUrl' => route('twilio.voice.handler'),
+                ]);
+               // dd($purchased);
+            }else{
+            return response()->json([
+                    "code" => 404,
+                    "message" => "Twilio details not found",
+                ]); 
+            }
+        }catch(\Exception $e){
+            dd($e->getMessage());
         }
         
-        // return response()->json([
-        //     "code" => 200,
-        //     "message" => "Twilio details fetched successfully",
-        //     "data" => $integration,
-        // ]);
     }
 }
