@@ -95,7 +95,8 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
-
+use App\Http\Controllers\Api\EmailTemplateFolderController;
+use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -104,7 +105,13 @@ Route::get('/test', function (Request $request) {
     ]);
 });
 
+Route::get('/fetch-leads', function () {
+    Artisan::call('leads:process');
+    return 'Fetch leads executed successfully at ' . now();
+});
+
 Route::prefix('v1')->group(function () {
+    
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 
@@ -182,6 +189,10 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
         });
         // New email box routes
+        // Share Piplines
+        //----------------------------------
+        Route::post("share-pipeline", [PiplineController::class, "share"]);
+
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
@@ -244,7 +255,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
-
+        Route::get('employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class,'listEmployeesWithPipeline']);
        
 
         //Contacts Routes
@@ -498,7 +509,7 @@ Route::prefix('v1')->group(function () {
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
-
+       
         // Appointments
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
@@ -731,6 +742,8 @@ Route::prefix('v1')->group(function () {
 
         // Email Templates
         Route::apiResource('email-templates', EmailTemplatesController::class);
+
+        Route::apiResource('email-template-folders', EmailTemplateFolderController::class);
         // Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         // Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 

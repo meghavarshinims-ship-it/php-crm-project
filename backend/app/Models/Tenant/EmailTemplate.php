@@ -70,9 +70,14 @@ class EmailTemplate extends Model implements HasMedia
         return $this->hasMany(EmailCampaign::class, 'template_id');
     }
 
+    public function emailTemplateFolder()
+    {
+        return $this->belongsTo(EmailTemplateFolder::class, 'email_template_folder_id');
+    }
+
     public function createdBy(): BelongsTo
     {
-        return $this->belongsTo(TenantUser::class, 'created_by');
+        return $this->belongsTo(Employee::class, 'created_by');
     }
 
     public function header()

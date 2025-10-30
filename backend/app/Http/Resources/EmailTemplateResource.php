@@ -19,6 +19,10 @@ class EmailTemplateResource extends JsonResource
             "name" => $this->name,
             "subject" => $this->subject,
             "html_content" => $this->html_content,
+            "email_template_folder_id" => $this->email_template_folder_id,
+            "emailTemplateFolder" => new EmailTemplateFolderResource(
+                $this->emailTemplateFolder
+            ),
             'attachments' => $this->attachments,
         ];
     }
