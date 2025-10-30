@@ -6,11 +6,14 @@ use App\Models\Tenant\Company; // ✅ Master company model (not tenant)
 use App\Models\Company as MasterCompany;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use App\Http\Requests\CompanyRegistrationRequest;
 use App\Services\TenantService;
 use App\Services\CompanyService;
 use Exception;
 use Illuminate\Http\JsonResponse;
-
+use App\Models\Timezone;
+use App\Jobs\SendCompanyRegistrationWelcomeJob;
 class CompanyController extends Controller
 {
     protected TenantService $tenantService;

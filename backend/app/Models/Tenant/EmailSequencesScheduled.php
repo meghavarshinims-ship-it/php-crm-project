@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models\Tenant;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class EmailSequencesScheduled extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'email_sequences_scheduled';
+    protected $connection = 'tenant';
+
+    protected $fillable = [
+        'trigger_for',
+        'module_type',
+        'module_id',
+        'sequences_id',
+        'status',
+        'persentage_of_come',
+        'record_status',
+        'created_by',
+        'created_ip',
+        'updated_by',
+        'updated_ip',
+        'deleted_by',
+        'deleted_ip',
+    ];
+
+    public function sequence()
+    {
+        return $this->belongsTo(EmailSequence::class, 'sequences_id');
+    }
+
+    
+}

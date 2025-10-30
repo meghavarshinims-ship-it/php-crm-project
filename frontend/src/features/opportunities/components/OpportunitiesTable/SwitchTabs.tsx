@@ -4,7 +4,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValue: (value: string) => void, setViewValue: (value: string) => void }) {
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
- 
+
 
     return (
         <Tabs defaultValue="opportunities" className="w-full">
