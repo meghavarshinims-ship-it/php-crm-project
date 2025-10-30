@@ -93,64 +93,69 @@ class TwilioSetupController extends Controller
 
     public function pullAvailablePhone(Request $request)
     {
-        $country_id = $request->get('country_id', 212);
-        $countries = Country::select('iso_code')->where('id',$country_id)->orderBy('name')->first();
-        
-        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
-        $twilio_acc_details = json_decode($integration->value);
-        $page = $request->get('page', 0);
-        $pageSize = $request->get('limit', 10);
-        $country_name = $countries->iso_code;
-        if(!empty($twilio_acc_details)){
-            $twilio_country_list = ['IN','SG','MY','TH','VN','PH','ID','JP','KR','CN','HK','TW',
-            'AE','SA','QA','KW','BH','OM','JO','LB','EG','IL','GB','DE','FR','ES','IT',
-            'NL','BE','SE','NO','FI','CH','PL','PT','IE','GR','AT','CZ','US','CA','MX','BR','AR','CL','CO','PE'];
-            $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
-            $account = $twilio->api->v2010->accounts($twilio_acc_details->TWILIO_SID)->fetch();
-            $avail_Phone_no = $twilio->availablePhoneNumbers($country_name)
-            ->local
-            ->read([
-                'smsEnabled' => true,
-                //'voiceEnabled' => true,
-                // 'areaCode' => '415', // optional
-            ], $pageSize, $page);
-            $phone_number = [];
-            $auth = base64_encode("$twilio_acc_details->TWILIO_SID:$twilio_acc_details->TWILIO_TOKEN");
-            // Use Laravel HTTP client for Pricing API
-            $response = Http::withHeaders([
-                'Authorization' => 'Basic ' . $auth,
-            ])->get("https://pricing.twilio.com/v1/PhoneNumbers/Countries/{$country_name}");
-            if ($response->successful()) {
-                $data = $response->json();
-                $phonePrices = $data['phone_number_prices'] ?? [];
-                $price_detail = [];
-                foreach($phonePrices as $k=>$v){
-                    $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>$v['current_price']);
-                }
-                foreach ($avail_Phone_no as $num) {
-                    $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
-                    "locality"=>$num->locality,"region"=>$num->region,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
-                    "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
-                    "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']);
-                }
+        try{
+             $country_id = $request->get('country_id', 212);
+            $countries = Country::select('iso_code')->where('id',$country_id)->orderBy('name')->first();
+            $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+            $twilio_acc_details = json_decode($integration->value);
+            $page = $request->get('page', 0);
+            $pageSize = $request->get('limit', 10);
+            $country_name = $countries->iso_code;
+            if(!empty($twilio_acc_details)){
+                $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+                $account = $twilio->api->v2010->accounts($twilio_acc_details->TWILIO_SID)->fetch();
+                $avail_Phone_no = $twilio->availablePhoneNumbers($country_name)
+                ->local
+                ->read([
+                    'smsEnabled' => true,
+                    //'voiceEnabled' => true,
+                    // 'areaCode' => '415', // optional
+                ], $pageSize, $page);
+                $phone_number = [];
+                $auth = base64_encode("$twilio_acc_details->TWILIO_SID:$twilio_acc_details->TWILIO_TOKEN");
+                // Use Laravel HTTP client for Pricing API
+                $response = Http::withHeaders([
+                    'Authorization' => 'Basic ' . $auth,
+                ])->get("https://pricing.twilio.com/v1/PhoneNumbers/Countries/{$country_name}");
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $phonePrices = $data['phone_number_prices'] ?? [];
+                    $price_detail = [];
+                    foreach($phonePrices as $k=>$v){
+                        $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>$v['current_price']);
+                    }
+                    foreach ($avail_Phone_no as $num) {
+                        $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
+                        "locality"=>$num->locality,"region"=>$num->region,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
+                        "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
+                        "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']);
+                    }
+                    return response()->json([
+                        "code" => 200,
+                        "message" => "Available Phone Numbers",
+                        "data"    => $phone_number
+                    ]); 
+                }else{
                 return response()->json([
-                    "code" => 200,
-                    "message" => "Available Phone Numbers",
-                    "data"    => $phone_number
-                ]); 
+                    "code" => 404,
+                    "message" => "Pricing information not found",
+                ]);  
+                }
+            
             }else{
-               return response()->json([
-                "code" => 404,
-                "message" => "Pricing information not found",
-            ]);  
+            return response()->json([
+                    "code" => 404,
+                    "message" => "Twilio details not found",
+                ]); 
             }
-           
-        }else{
-           return response()->json([
+        }catch(\Exception $e){
+            return response()->json([
                 "code" => 404,
-                "message" => "Twilio details not found",
-            ]); 
+                "message" => $e->getMessage(),
+            ]);
         }
+       
+       
     }
     public function storeAdditionalNumber(Request $request)
     {
