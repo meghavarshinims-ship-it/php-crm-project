@@ -134,7 +134,7 @@ class MessageLogsController extends Controller
         }
 
          // Create a concise, informative in-app notification for the agent
-        try {
+        /*try {
             $agent = $contact->agent ?? null;
             $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
             if ($contactName === '') {
@@ -180,7 +180,7 @@ class MessageLogsController extends Controller
                 'contact_id' => $contact->id,
                 'log_id' => $log->id ?? null,
             ]);
-        }
+        }*/
 
         if ($log->status == false) {
             $statusCode = 500;
@@ -355,22 +355,24 @@ class MessageLogsController extends Controller
                 $contactName = $contact->phone_no;
             }
 
-            $preview = \Illuminate\Support\Str::limit($body ?? '', 140);
+            $preview = \Illuminate\Support\Str::limit($body ?? '', 80);
             $attachmentsCount = $log->getMedia('attachments')->count() ?? 0;
 
-            $title = "SMS from {$contactName}";
-            $descParts = [
-                "From: " . ($fromNumber ?? '—'),
-                "To: " . ($toNumber ?? '—'),
-                "Message: " . ($preview ?: '—')
-            ];
-            if ($attachmentsCount > 0) {
-                $descParts[] = "Attachments: {$attachmentsCount}";
+            // Title remains unchanged (contact name is used in frontend directly)
+            $title = "SMS received from {$contactName}";
+            
+            // Description: show message preview or attachment info only
+            if (!empty($preview)) {
+                $description = $preview;
+            } elseif ($attachmentsCount > 0) {
+                $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+            } else {
+                $description = "New message received";
             }
 
             Notification::create([
                 'title'               => $title,
-                'description'         => implode(' | ', $descParts),
+                'description'         => $description,
                 'related_model'       => 'MessageLog',
                 'related_model_id'    => $log->id,
                 'type'                => 'in_app',
@@ -381,7 +383,7 @@ class MessageLogsController extends Controller
                 'is_active'           => true,
             ]);
         } catch (\Exception $e) {
-            \Log::error('Failed to create notification for inbound SMS', [
+            Log::error('Failed to create notification for inbound SMS', [
                 'error' => $e->getMessage(),
                 'message_log_id' => $log->id ?? null,
                 'contact_id' => $contact->id

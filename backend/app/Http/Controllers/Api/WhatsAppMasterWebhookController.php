@@ -633,7 +633,7 @@ class WhatsAppMasterWebhookController extends Controller
                     ]);
 
                     // Create notification for placeholder failed delivery
-                    try {
+                    /*try {
                         $agent = $contact->agent ?? null;
                         $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
                         if ($contactName === '') {
@@ -664,7 +664,7 @@ class WhatsAppMasterWebhookController extends Controller
                             'message_log_id' => $messageLog->id ?? null,
                             'contact_id' => $contact->id
                         ]);
-                    }
+                    }*/
                     
                     Log::info('Created placeholder message log for failed delivery', [
                         'tenant' => $company->identifier,
@@ -842,7 +842,7 @@ class WhatsAppMasterWebhookController extends Controller
         $messageText = '';
         $messageType = $message['type'] ?? 'unknown';
         $attachments = [];
-        $isMediaDownloadFailed = false; // ✅ Track if media download failed
+        $isMediaDownloadFailed = false;
 
         // Extract message content and attachments based on type
         switch ($messageType) {
@@ -851,50 +851,45 @@ class WhatsAppMasterWebhookController extends Controller
                 break;
             case 'image':
                 $attachments = $this->processWhatsAppMedia($message['image'], 'image', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['image']['caption'] ?? '[Image]';
                 }
                 break;
             case 'video':
                 $attachments = $this->processWhatsAppMedia($message['video'], 'video', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['video']['caption'] ?? '[Video]';
                 }
                 break;
             case 'audio':
                 $attachments = $this->processWhatsAppMedia($message['audio'], 'audio', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = '[Audio message]';
                 }
                 break;
             case 'document':
                 $attachments = $this->processWhatsAppMedia($message['document'], 'document', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['document']['caption'] ?? '[Document]';
                 }
                 break;
             case 'sticker':
                 $attachments = $this->processWhatsAppMedia($message['sticker'], 'sticker', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = '[Sticker]';
                 }
@@ -911,7 +906,7 @@ class WhatsAppMasterWebhookController extends Controller
             'text' => substr($messageText, 0, 100) . (strlen($messageText) > 100 ? '...' : ''),
             'message_id' => $message['id'] ?? 'unknown',
             'has_attachments' => !empty($attachments),
-            'media_download_failed' => $isMediaDownloadFailed // ✅ Log media download status
+            'media_download_failed' => $isMediaDownloadFailed
         ]);
 
         // Find contact in tenant database
@@ -925,12 +920,12 @@ class WhatsAppMasterWebhookController extends Controller
             ]);
         } else {
             MessageLog::disableAuditing();
-            // Create message log entry with safe attachment mapping
+            // Create message log entry
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
                 'to' => $contact->phone_no,
-                'message' => $messageText, // ✅ This now contains the error message if media download failed
-                'status' => !$isMediaDownloadFailed, // ✅ Mark as failed if media couldn't be downloaded
+                'message' => $messageText,
+                'status' => !$isMediaDownloadFailed,
                 'response' => json_encode([
                     'whatsapp_message_id' => $message['id'] ?? '',
                     'from' => $phoneNumber,
@@ -939,7 +934,7 @@ class WhatsAppMasterWebhookController extends Controller
                     'processed_at' => now()->toISOString(),
                     'processed_by' => 'webhook',
                     'business_account_id' => $company->whatsapp_business_id,
-                    'media_download_failed' => $isMediaDownloadFailed, // ✅ Store media download status
+                    'media_download_failed' => $isMediaDownloadFailed,
                     'attachments' => array_map(function($att) {
                         return [
                             'type' => $att['type'] ?? 'unknown',
@@ -947,7 +942,7 @@ class WhatsAppMasterWebhookController extends Controller
                             'filename' => $att['original_filename'] ?? $att['stored_filename'] ?? 'unknown_file',
                             'size' => $att['size'] ?? 0,
                             'media_id' => $att['media_id'] ?? null,
-                            'download_failed' => $att['download_failed'] ?? false, // ✅ Include download failure flag
+                            'download_failed' => $att['download_failed'] ?? false,
                             'error_reason' => $att['error_reason'] ?? null
                         ];
                     }, $attachments)
@@ -965,10 +960,10 @@ class WhatsAppMasterWebhookController extends Controller
                 'auditable_type' => get_class($messageLog),
                 'event' => "created",
                 'old_values' => null,
-                'new_values'    => [
-                    'type'      => $messageLog->type,
-                    'to'        => $messageLog->to,
-                    'message'   => $messageLog->message,
+                'new_values' => [
+                    'type' => $messageLog->type,
+                    'to' => $messageLog->to,
+                    'message' => $messageLog->message,
                     'direction' => $messageLog->direction,
                 ],
                 'url' => request()->fullUrl(),
@@ -978,7 +973,7 @@ class WhatsAppMasterWebhookController extends Controller
                 "contact_id" => $contact->id
             ]);
 
-            // ✅ Store attachments ONLY if download was successful
+            // Store attachments ONLY if download was successful
             if (!empty($attachments) && !$isMediaDownloadFailed) {
                 $this->storeWhatsAppAttachments($messageLog, $attachments);
             }
@@ -991,21 +986,24 @@ class WhatsAppMasterWebhookController extends Controller
                     $contactName = $contact->phone_no;
                 }
 
-                $preview = substr(trim(strip_tags($messageText ?? '')), 0, 200);
+                $preview = \Illuminate\Support\Str::limit($messageText ?? '', 80);
                 $attachmentsCount = $messageLog->getMedia('attachments')->count() ?? 0;
 
-                $title = "WhatsApp message from {$contactName}";
-                $descParts = [
-                    "From: " . ($phoneNumber ?? '—'),
-                    "Message: " . ($preview ?: '—')
-                ];
-                if ($attachmentsCount > 0) {
-                    $descParts[] = "Attachments: {$attachmentsCount}";
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "WhatsApp received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New message received";
                 }
 
                 \App\Models\Tenant\Notification::create([
                     'title' => $title,
-                    'description' => implode(' | ', $descParts),
+                    'description' => $description,
                     'related_model' => 'MessageLog',
                     'related_model_id' => $messageLog->id,
                     'type' => 'in_app',

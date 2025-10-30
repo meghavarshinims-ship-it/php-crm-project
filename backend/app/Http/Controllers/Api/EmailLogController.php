@@ -269,7 +269,7 @@ class EmailLogController extends Controller
         $emailLogModel = EmailLog::createFromRequest($request);
 
         // Create notification for agent about the sent email
-        try {
+        /*try {
             $contact = $emailLogModel->contact;
             $agent = $contact->agent ?? null;
 
@@ -312,7 +312,7 @@ class EmailLogController extends Controller
                 'error' => $e->getMessage(),
                 'email_log_id' => $emailLogModel->id ?? null,
             ]);
-        }
+        }*/
 
         // convert to resource for response
         $emailLog = new EmailLogResource($emailLogModel);
