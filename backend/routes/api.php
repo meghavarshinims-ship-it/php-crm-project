@@ -883,6 +883,7 @@ Route::prefix('v1')->group(function () {
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
         Route::post('/twilio/sms-handler', function () {
             return response('SMS received');
         })->name('twilio.sms.handler');

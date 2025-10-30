@@ -9,7 +9,7 @@ declare global {
   }
 }
 
-interface FacebookUser {
+interface FacebookConnect {
   name: string;
   id: string;
   picture?: { data: { url: string } };
@@ -17,7 +17,7 @@ interface FacebookUser {
 
 const FacebookConnect: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userData, setUserData] = useState<FacebookUser | null>(null);
+ // const [userData, setUserData] = useState<FacebookUser | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,20 +59,11 @@ const FacebookConnect: React.FC = () => {
     if (response.status === 'connected') {
       setIsLoggedIn(true);
       setAccessToken(response.authResponse.accessToken);
-      fetchUserProfile();
+      // Don't fetch profile data since we don't have permissions
     }
   };
 
-  const fetchUserProfile = () => {
-    window.FB.api('/me', { fields: 'name,picture' }, (response: any) => {
-      if (!response.error) {
-        setUserData(response);
-      } else {
-        console.error('Error fetching profile:', response.error);
-      }
-    });
-  };
-
+  // SDK Login WITHOUT permissions
   const handleLogin = () => {
     setIsLoading(true);
     setError(null);
@@ -84,34 +75,50 @@ const FacebookConnect: React.FC = () => {
       if (response.status === 'connected') {
         setIsLoggedIn(true);
         setAccessToken(response.authResponse.accessToken);
-        fetchUserProfile();
+        // No profile fetch since we don't have permissions
       } else if (response.status === 'not_authorized') {
         setError('App not authorized. Please check Facebook App configuration.');
       } else {
         setError('Login cancelled or failed.');
       }
-    }, { 
-      scope: 'public_profile,email',
-      return_scopes: true
-    });
+    }); 
+    // NO scope parameter = no permissions requested
   };
 
-  // Manual OAuth with proper redirect URI
+  // Manual OAuth WITHOUT permissions
   const handleManualLogin = () => {
     const appId = '1319998066231638';
     const redirectUri = encodeURIComponent(getCurrentDomain());
-    const scope = encodeURIComponent('public_profile,email');
     
-    const authUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${appId}&redirect_uri=${redirectUri}&scope=${scope}&response_type=token`;
+    // Remove scope parameter completely - no permissions
+    const authUrl = `https://www.facebook.com/v18.0/dialog/oauth?client_id=${appId}&redirect_uri=${redirectUri}&response_type=token`;
     
-    console.log('Redirecting to:', authUrl);
+    console.log('Redirecting to (no permissions):', authUrl);
     window.location.href = authUrl;
   };
+
+  // Handle OAuth callback from manual login
+  useEffect(() => {
+    const handleOAuthCallback = () => {
+      const hash = window.location.hash;
+      if (hash.includes('access_token')) {
+        const token = hash.split('=')[1].split('&')[0];
+        setAccessToken(token);
+        setIsLoggedIn(true);
+        console.log('✅ Authenticated without permissions. Token:', token);
+        
+        // Clean up URL
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    };
+
+    handleOAuthCallback();
+  }, []);
 
   const handleLogout = () => {
     window.FB.logout(() => {
       setIsLoggedIn(false);
-      setUserData(null);
+     // setUserData(null);
       setAccessToken(null);
       setError(null);
     });
@@ -140,7 +147,7 @@ const FacebookConnect: React.FC = () => {
           <CardContent className="flex flex-col items-center p-6 space-y-6">
             <div className="relative">
               <div className="text-white p-4 rounded-full shadow-md">
-                <img src={OutlookIcon} alt="Outlook" className="w-12 h-12" />
+                <img src={OutlookIcon} alt="Facebook" className="w-12 h-12" />
               </div>
               <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-gray-400`}>
               </div>
@@ -172,17 +179,9 @@ const FacebookConnect: React.FC = () => {
         <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center shadow-lg rounded-2xl">
           <CardContent className="flex flex-col items-center p-6 space-y-6">
             <div className="relative">
-              {userData?.picture?.data?.url ? (
-                <img
-                  src={userData.picture.data.url}
-                  alt="Profile"
-                  className="w-12 h-12 rounded-full"
-                />
-              ) : (
-                <div className="text-white p-4 rounded-full shadow-md">
-                  <img src={OutlookIcon} alt="Outlook" className="w-12 h-12" />
-                </div>
-              )}
+              <div className="text-white p-4 rounded-full shadow-md">
+                <img src={OutlookIcon} alt="Facebook" className="w-12 h-12" />
+              </div>
               <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-green-500">
               </div>
             </div>
@@ -193,8 +192,10 @@ const FacebookConnect: React.FC = () => {
             </div>
 
             <div className="text-center">
-              <h3 className="font-semibold">Welcome, {userData?.name}</h3>
-              <p className="text-sm text-gray-600 mt-1">Facebook Account Connected</p>
+              <h3 className="font-semibold">Facebook Account Connected</h3>
+              <p className="text-sm text-gray-600 mt-1">
+                ✅ Authenticated without requesting permissions
+              </p>
             </div>
 
             {accessToken && (
@@ -203,6 +204,9 @@ const FacebookConnect: React.FC = () => {
                 <code className="text-xs bg-gray-100 p-2 rounded block break-all">
                   {accessToken.substring(0, 50)}...
                 </code>
+                <p className="text-xs text-gray-500 mt-1">
+                  <em>No profile data available (no permissions requested)</em>
+                </p>
               </div>
             )}
 
