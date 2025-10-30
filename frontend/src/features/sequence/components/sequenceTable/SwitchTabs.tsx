@@ -308,7 +308,7 @@ export default function SwitchTabs() {
                                     const defaultSequenceData = {
                                         name: null,
                                         status: "active",
-                                        trigger_event: null,
+                                        trigger_event: "lead contacted",
                                         total_enrolled: 0,
                                         active_enrolled: 0,
                                         emails_delivered: 0,
