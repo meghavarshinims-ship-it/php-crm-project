@@ -1,14 +1,14 @@
 <?php
- 
+
 namespace App\Http\Requests;
- 
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use App\Models\Tenant\EmailTemplatesSequence;
 use App\Models\Tenant\EmailSequence;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
- 
+
 class EmailSequencesStepRequest extends FormRequest
 {
     public function authorize(): bool
@@ -16,20 +16,20 @@ class EmailSequencesStepRequest extends FormRequest
         // Allow all authenticated users (customize if needed)
         return true;
     }
- 
+
     public function rules(): array
     {
         $rules = [
             'system_type' => 'required|in:Automated,Manual',
             'content_type' => 'required|in:SMS,Email,LinkedIn Connect,LinkedIn Message,(Manual) Task,(Manual) Phone call',
             'template_type' => 'required|in:New Template,New from Existing,Manage Templates',
- 
+
             // Template validation (tenant-safe)
             'template_id' => ['nullable', Rule::exists(EmailTemplatesSequence::class, 'id')],
- 
+
             // ✅ Sequence must exist and be required
             'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],
- 
+
             'action_name' => 'nullable|string|max:150',
             'from_name' => 'nullable|string|max:150',
             'from_email' => 'nullable|email|max:150',
@@ -39,10 +39,11 @@ class EmailSequencesStepRequest extends FormRequest
             'content_tags' => 'nullable|string',
             'step_type' => 'nullable|string|max:50',
             'wait_for' => 'nullable|string|max:50',
-            'wait_for_duration' => 'nullable|string|max:50',
+            'wait_for_duration' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'execution_time' => 'nullable|date_format:H:i',
+            'step_order' => 'nullable|integer|min:1',
         ];
- 
+
         // ✅ If updating, make required fields optional
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
             foreach ($rules as $key => &$rule) {
@@ -55,10 +56,10 @@ class EmailSequencesStepRequest extends FormRequest
                 }
             }
         }
- 
+
         return $rules;
     }
- 
+
     public function messages(): array
     {
         return [
@@ -67,10 +68,10 @@ class EmailSequencesStepRequest extends FormRequest
             'content_type.required' => 'Content type is required.',
             'template_type.required' => 'Template type is required.',
             'execution_time.date_format' => 'Execution time must be in HH:MM format.',
- 
+
             // Template validation messages
             'template_id.exists' => 'The selected email template does not exist in this tenant.',
- 
+
             // ✅ Sequence validation messages
             'sequences_id.required' => 'Sequence ID is required.',
             'sequences_id.exists' => 'The selected email sequence does not exist in this tenant.',
@@ -85,5 +86,3 @@ class EmailSequencesStepRequest extends FormRequest
         ], 422));
     }
 }
- 
- 

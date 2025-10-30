@@ -1,9 +1,9 @@
 <?php
- 
+
 namespace App\Http\Requests;
- 
+
 use Illuminate\Foundation\Http\FormRequest;
- 
+
 class EmailSequenceRequest extends FormRequest
 {
     /**
@@ -14,7 +14,7 @@ class EmailSequenceRequest extends FormRequest
         // You can adjust this based on roles if needed
         return true;
     }
- 
+
     /**
      * Get the validation rules that apply to the request.
      */
@@ -22,6 +22,7 @@ class EmailSequenceRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:191',
+            'trigger_event' => 'required|string|max:191',
             'status' => 'nullable|string|max:191',
             'total_enrolled' => 'nullable|integer|min:0',
             'active_enrolled' => 'nullable|integer|min:0',
@@ -51,5 +52,3 @@ class EmailSequenceRequest extends FormRequest
         ];
     }
 }
- 
- 
