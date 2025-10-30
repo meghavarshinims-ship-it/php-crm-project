@@ -31,6 +31,7 @@ import { SvgIconWrapper } from './svg-icon-wrapper'
 import ModelHomesMenuIcon from '@/assets/ModelHomes/ModelHomesMenuIcon.svg'
 import SurveyIcon from '@/assets/SurveyIcon.svg'
 import TicketIconSvg from '@/assets/Tickets.svg'
+import PhoneIconSvg from '@/assets/phone_number.svg'
 import EmployeeIcon from '@/assets/EmployeeSideBarIcon.svg'
 import UserRoleIconSvg from '@/assets/UserRoleIcon.svg'
 import HomeBuilderSvg from '@/assets/HomeBuilderIcon.svg'
@@ -152,6 +153,9 @@ export const SurveyLinkIcon: React.ElementType = (props: any) => (
 )
 export const TicketIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={TicketIconSvg} {...props} />
+)
+export const PhoneIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={PhoneIconSvg} {...props} />
 )
 export const EmployeeSideBarIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmployeeIcon} {...props} />

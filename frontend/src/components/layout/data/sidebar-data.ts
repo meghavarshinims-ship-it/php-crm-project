@@ -16,6 +16,7 @@ import {
   ManageHomeDesignIcon,
   SurveyLinkIcon,
   TicketIcon,
+  PhoneIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
@@ -213,6 +214,11 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/Sites`,
                 icon: SitesIcon,
                 permission: 'settings.sites.view',
+              },
+              {
+                title: 'Phone',
+                url: `/${identifier}/phone`,
+                icon: PhoneIcon,
               },
               {
                 title: 'WhatsApp Setup',

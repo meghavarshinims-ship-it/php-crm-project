@@ -48,6 +48,7 @@ import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$i
 import { Route as IdentifierAuthenticatedSequenceIndexImport } from './routes/$identifier/_authenticated/sequence/index'
 import { Route as IdentifierAuthenticatedResellerIndexImport } from './routes/$identifier/_authenticated/reseller/index'
 import { Route as IdentifierAuthenticatedQmiIndexImport } from './routes/$identifier/_authenticated/qmi/index'
+import { Route as IdentifierAuthenticatedPhoneIndexImport } from './routes/$identifier/_authenticated/phone/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
@@ -334,6 +335,13 @@ const IdentifierAuthenticatedQmiIndexRoute =
   IdentifierAuthenticatedQmiIndexImport.update({
     id: '/qmi/',
     path: '/qmi/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedPhoneIndexRoute =
+  IdentifierAuthenticatedPhoneIndexImport.update({
+    id: '/phone/',
+    path: '/phone/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -1116,6 +1124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/phone/': {
+      id: '/$identifier/_authenticated/phone/'
+      path: '/phone'
+      fullPath: '/$identifier/phone'
+      preLoaderRoute: typeof IdentifierAuthenticatedPhoneIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/qmi/': {
       id: '/$identifier/_authenticated/qmi/'
       path: '/qmi'
@@ -1394,6 +1409,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  IdentifierAuthenticatedPhoneIndexRoute: typeof IdentifierAuthenticatedPhoneIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
   IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
   IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
@@ -1480,6 +1496,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
+    IdentifierAuthenticatedPhoneIndexRoute:
+      IdentifierAuthenticatedPhoneIndexRoute,
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
     IdentifierAuthenticatedResellerIndexRoute:
       IdentifierAuthenticatedResellerIndexRoute,
@@ -1685,6 +1703,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
@@ -1772,6 +1791,7 @@ export interface FileRoutesByTo {
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
@@ -1865,6 +1885,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/_authenticated/phone/': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/_authenticated/reseller/': typeof IdentifierAuthenticatedResellerIndexRoute
   '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
@@ -1957,6 +1978,7 @@ export interface FileRouteTypes {
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/phone'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
     | '/$identifier/sequence'
@@ -2043,6 +2065,7 @@ export interface FileRouteTypes {
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/phone'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
     | '/$identifier/sequence'
@@ -2134,6 +2157,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
+    | '/$identifier/_authenticated/phone/'
     | '/$identifier/_authenticated/qmi/'
     | '/$identifier/_authenticated/reseller/'
     | '/$identifier/_authenticated/sequence/'
@@ -2267,6 +2291,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/phone/",
         "/$identifier/_authenticated/qmi/",
         "/$identifier/_authenticated/reseller/",
         "/$identifier/_authenticated/sequence/",
@@ -2526,6 +2551,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/opportunities/": {
       "filePath": "$identifier/_authenticated/opportunities/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/phone/": {
+      "filePath": "$identifier/_authenticated/phone/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/qmi/": {
