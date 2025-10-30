@@ -354,6 +354,8 @@ Route::prefix('v1')->group(function () {
 
             // Delete notification (hard delete)
             Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+
+            Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
 
         // Audit Logs
