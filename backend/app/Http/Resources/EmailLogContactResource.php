@@ -23,6 +23,7 @@ class EmailLogContactResource extends JsonResource
             "email" => $this->email,
             "phone_no" => $this->phone_no,
             "home_phone_no" => $this->home_phone_no,
+            "profile" => $this->profile,
         ];
     }
 }
