@@ -224,7 +224,7 @@ class EmailSequenceService
                 $contact = Contact::find($module_id);
                 if ($contact) {
                     return (object)[
-                        'name'  => trim($contact->first_name . ' ' . $contact->last_name),
+                        'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
                         'email' => $contact->email,
                     ];
                 }

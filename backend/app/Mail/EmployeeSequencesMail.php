@@ -45,10 +45,11 @@ class EmployeeSequencesMail extends Mailable
     protected function replaceTags(string $html): string
     {
         $replacements = [
-            '{{user_name}}' => $this->employee->name ?? '',
+            '{{employee_name}}' => $this->employee->employee_name ?? '',
             '{{email}}' => $this->employee->email ?? '',
-            '{{company}}' => $this->company->name ?? '',
-            '{{year}}'=>$this->company->year ?? ''
+            '{{company_name}}' => $this->company->company_name ?? '',
+            '{{year}}'=>$this->company->year ?? '',
+            '{{support_email}}'=>$this->company->email ?? '',
         ];
 
         return str_replace(array_keys($replacements), array_values($replacements), $html);
