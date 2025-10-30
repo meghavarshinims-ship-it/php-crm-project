@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { MoreVertical, Pencil, Trash2, UserCog, Mail, Ban } from 'lucide-react'
+import { MoreVertical, Pencil, Trash2, UserCog, Mail, Ban, ArrowUpDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -23,7 +23,18 @@ export interface Reseller {
   mobile: string
   status: string
 }
-
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+]
 export const getResellerColumns = (
   onDelete?: (id: number) => Promise<void> | void
 ): ColumnDef<Reseller, any>[] => [
@@ -53,9 +64,36 @@ export const getResellerColumns = (
     size: 40,
   },
   {
-    accessorKey: 'resellerName',
-    header: () => <div className="font-semibold">Reseller Name</div>,
-    cell: ({ row }) => <div className="font-medium text-gray-700">{row.original.resellerName}</div>,
+  accessorKey: "resellerName",
+  enableSorting: true,
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Reseller Name
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const name = row.original.resellerName || "—"
+      const firstLetter = name !== "—" ? name.charAt(0).toUpperCase() : "?"
+      const paletteIndex = row.index % avatarPalette.length
+      const { bg, text } = avatarPalette[paletteIndex]
+
+      return (
+        <div className="flex items-center gap-2">
+          <div
+            className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+            style={{ backgroundColor: bg, color: text }}
+          >
+            {firstLetter}
+          </div>
+          <span className="text-gray-800 font-medium">{name}</span>
+        </div>
+      )
+    },
   },
   {
     accessorKey: 'companyCount',
@@ -64,28 +102,53 @@ export const getResellerColumns = (
   },
   {
     accessorKey: 'email',
-    header: () => <div className="font-semibold">Email</div>,
+    header: ({column}) => (
+      <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Email
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
     cell: ({ row }) => <div className="text-gray-600">{row.original.email}</div>,
   },
   {
     accessorKey: 'mobile',
-    header: () => <div className="font-semibold">Mobile Number</div>,
+    header: ({column}) => (
+      <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+      >
+        Mobile Number
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
     cell: ({ row }) => <div className="text-gray-600">{row.original.mobile}</div>,
   },
   {
     accessorKey: 'status',
     header: () => <div className="font-semibold">Status</div>,
-    cell: ({ row }) => (
-      <span
-        className={`px-3 py-1 rounded-full text-sm font-semibold ${
-          row.original.status === 'Active'
-            ? 'bg-green-100 text-green-700'
-            : 'bg-red-100 text-red-700'
-        }`}
-      >
-        {row.original.status}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const status = row.original.status
+      const isActive = status === 'Active'
+
+      const dotColor = isActive ? 'bg-green-600' : 'bg-red-600'
+      const badgeColor = isActive
+        ? 'bg-green-100 text-green-700'
+        : 'bg-red-100 text-red-700'
+
+      return (
+        <span
+          className={`inline-flex items-center justify-center capitalize w-25 gap-2 p-1 rounded-sm text-sm font-semibold ${badgeColor}`}
+        >
+          <span className={`w-2 h-2 rounded-full ${dotColor}`} />
+          {status}
+        </span>
+      )
+    },
   },
   {
     id: 'action',
@@ -132,7 +195,7 @@ export const getResellerColumns = (
               </Button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-[250px] h-auto p-0 right-0 absolute">
+            <PopoverContent className="w-[200px] h-auto p-0 right-0 absolute">
               <div className="flex flex-col">
                 <div
                   className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"

@@ -30,7 +30,78 @@ import {
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
 import { toast } from "@/lib/toast-utils"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Card, CardContent } from "@/components/ui/card"
 
+
+
+export function AddBillingSkeleton() {
+  return (
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="space-y-6 p-6 grid grid-cols-12 gap-6">
+        {/* Company */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Frequency */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Type */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Month */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Date */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Cost */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Due Days */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Tax Percentage */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Notes */}
+        <div className="col-span-12">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-24 w-full rounded-md" />
+        </div>
+
+        {/* Buttons */}
+        <div className="col-span-12 mt-4 flex justify-end">
+          <Skeleton className="h-10 w-24 rounded-md" />
+          <Skeleton className="ml-4 h-10 w-24 rounded-md" />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 // ✅ Validation schema
 const billingSchema = z.object({
   company_id: z.string().nonempty("Company is required"),
@@ -62,7 +133,7 @@ const AddBillingForm: React.FC = () => {
     billing_type_options: [],
     months: [],
   })
-
+  const [loading, setLoading] = useState(false)
   const form = useForm<BillingFormValues>({
     resolver: zodResolver(billingSchema),
     defaultValues: {
@@ -84,11 +155,14 @@ const AddBillingForm: React.FC = () => {
   // ✅ Fetch dropdown data
   useEffect(() => {
     const fetchData = async () => {
+       setLoading(true)
       try {
         const res = await getBillingFormData()
         setFormData(res)
-      } catch {
+      }  catch {
         toast.error("Failed to load form data")
+      } finally {
+        setLoading(false)
       }
     }
     fetchData()
@@ -98,6 +172,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
     const fetchBilling = async () => {
       if (!billingId) return
+      setLoading(true)
       try {
         const billingData = await getBillById(billingId)
         form.reset({
@@ -112,7 +187,9 @@ const AddBillingForm: React.FC = () => {
           invoice_notes: billingData.invoice_notes ?? "",
         })
       } catch {
-        toast.error("Failed to load billing details")
+        toast.error("Failed to load form data")
+      } finally {
+        setLoading(false)
       }
     }
     fetchBilling()
@@ -176,209 +253,214 @@ const AddBillingForm: React.FC = () => {
           {billingId ? "Edit Billing" : "Add Billing"}
         </p>
       </PageHeader>
+      
+          <Main className="bg-white px-4 py-6">
+            {loading ? (
+                <AddBillingSkeleton />
+              ) : (
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
+                >
+                  {/* Company */}
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="company_id"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Company <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select Company" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {formData.companies.length > 0 ? (
+                                  formData.companies.map((c) => (
+                                    <SelectItem key={c.id} value={String(c.id)}>
+                                      {c.name}
+                                    </SelectItem>
+                                  ))
+                                ) : (
+                                  <SelectItem value="na" disabled>
+                                    No companies available
+                                  </SelectItem>
+                                )}
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-      <Main className="bg-white px-4 py-6">
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
-          >
-            {/* Company */}
-            <div className="col-span-12 sm:col-span-4">
-              <FormField
-                control={form.control}
-                name="company_id"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      Company <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select Company" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {formData.companies.length > 0 ? (
-                            formData.companies.map((c) => (
-                              <SelectItem key={c.id} value={String(c.id)}>
-                                {c.name}
-                              </SelectItem>
-                            ))
-                          ) : (
-                            <SelectItem value="na" disabled>
-                              No companies available
-                            </SelectItem>
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage className="text-red-500" />
-                  </FormItem>
-                )}
-              />
-            </div>
+                  {/* Dynamic Selects */}
+                  {[
+                    {
+                      name: "billing_frequency",
+                      label: "Billing Frequency",
+                      options: formData.billing_frequency_options,
+                    },
+                    {
+                      name: "billing_type",
+                      label: "Billing Type",
+                      options: formData.billing_type_options,
+                    },
+                    {
+                      name: "billing_month",
+                      label: "Billing Month",
+                      options: formData.months,
+                    },
+                  ].map(({ name, label, options }) => (
+                    <div key={name} className="col-span-12 sm:col-span-4">
+                      <FormField
+                        control={form.control}
+                        name={name as keyof BillingFormValues}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {label} <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Select value={field.value} onValueChange={field.onChange}>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder={`Select ${label}`} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {options.map((opt) => (
+                                    <SelectItem key={opt.value} value={String(opt.value)}>
+                                      {opt.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            <FormMessage className="text-red-500" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ))}
 
-            {/* Dynamic Selects */}
-            {[
-              {
-                name: "billing_frequency",
-                label: "Billing Frequency",
-                options: formData.billing_frequency_options,
-              },
-              {
-                name: "billing_type",
-                label: "Billing Type",
-                options: formData.billing_type_options,
-              },
-              {
-                name: "billing_month",
-                label: "Billing Month",
-                options: formData.months,
-              },
-            ].map(({ name, label, options }) => (
-              <div key={name} className="col-span-12 sm:col-span-4">
-                <FormField
-                  control={form.control}
-                  name={name as keyof BillingFormValues}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {label} <span className="text-red-500">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder={`Select ${label}`} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {options.map((opt) => (
-                              <SelectItem key={opt.value} value={String(opt.value)}>
-                                {opt.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage className="text-red-500" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            ))}
+                  
 
-            
+                  {/* Billing Date Dropdown */}
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="billing_date"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Billing Date <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select Day (1–30)" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {billingDateOptions.map((day) => (
+                                  <SelectItem key={day} value={String(day)}>
+                                    {day}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  {/* Cost */}
+                  <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="cost"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Cost ($) <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="Enter Cost" {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  {/* Due Days & Tax */}
+                  {[
+                    { name: "billing_due_days", label: "Due Days (max 365)" },
+                    { name: "tax_percentage", label: "Tax Percentage (%)" },
+                  ].map(({ name, label }) => (
+                    <div key={name} className="col-span-12 sm:col-span-4">
+                      <FormField
+                        control={form.control}
+                        name={name as keyof BillingFormValues}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              {label} <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                placeholder={`Enter ${label}`}
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage className="text-red-500" />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ))}
 
-            {/* Billing Date Dropdown */}
-            <div className="col-span-12 sm:col-span-4">
-              <FormField
-                control={form.control}
-                name="billing_date"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      Billing Date <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select Day (1–30)" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {billingDateOptions.map((day) => (
-                            <SelectItem key={day} value={String(day)}>
-                              {day}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <FormMessage className="text-red-500" />
-                  </FormItem>
-                )}
-              />
-            </div>
-            {/* Cost */}
-            <div className="col-span-12 sm:col-span-4">
-              <FormField
-                control={form.control}
-                name="cost"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
-                      Cost ($) <span className="text-red-500">*</span>
-                    </FormLabel>
-                    <FormControl>
-                      <Input type="number" placeholder="Enter Cost" {...field} />
-                    </FormControl>
-                    <FormMessage className="text-red-500" />
-                  </FormItem>
-                )}
-              />
-            </div>
-            {/* Due Days & Tax */}
-            {[
-              { name: "billing_due_days", label: "Due Days (max 365)" },
-              { name: "tax_percentage", label: "Tax Percentage (%)" },
-            ].map(({ name, label }) => (
-              <div key={name} className="col-span-12 sm:col-span-4">
-                <FormField
-                  control={form.control}
-                  name={name as keyof BillingFormValues}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {label} <span className="text-red-500">*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder={`Enter ${label}`}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage className="text-red-500" />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            ))}
+                  {/* Notes */}
+                  <div className="col-span-12">
+                    <FormField
+                      control={form.control}
+                      name="invoice_notes"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Invoice Notes</FormLabel>
+                          <FormControl>
+                            <Textarea placeholder="Enter any notes..." rows={3} {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-            {/* Notes */}
-            <div className="col-span-12">
-              <FormField
-                control={form.control}
-                name="invoice_notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Invoice Notes</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Enter any notes..." rows={3} {...field} />
-                    </FormControl>
-                    <FormMessage className="text-red-500" />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Buttons */}
-            <div className="col-span-12 mt-4 flex justify-end gap-3">
-              <Button type="reset" variant="outline" onClick={() => form.reset()}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={creating || updating}>
-                {creating
-                  ? "Submitting..."
-                  : updating
-                  ? "Updating..."
-                  : billingId
-                  ? "Update"
-                  : "Submit"}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </Main>
+                  {/* Buttons */}
+                  <div className="col-span-12 mt-4 flex justify-end gap-3">
+                    <Button type="reset" variant="outline" onClick={() => form.reset()}>
+                      Cancel
+                    </Button>
+                    <Button type="submit" disabled={creating || updating}>
+                      {creating
+                        ? "Submitting..."
+                        : updating
+                        ? "Updating..."
+                        : billingId
+                        ? "Update"
+                        : "Submit"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            )}
+          </Main>
+        
     </>
   )
 }

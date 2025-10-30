@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { ColumnDef } from "@tanstack/react-table"
-import { FileX, MoreVertical, Pencil, Trash2 } from "lucide-react"
+import { FileX, MoreVertical, Pencil, Trash2, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import { useDeleteBill } from "../hooks/useBilling"
+import { Checkbox } from "@/components/ui/checkbox"
 
 export interface CompanyInfo {
   id: number
@@ -40,101 +41,229 @@ export interface Billing {
   invoice_notes?: string
 }
 
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+]
+
 export const getBillingColumns = (
   { setPage }: { setPage: (page: number) => void }
 ): ColumnDef<Billing, any>[] => [
   {
-  accessorKey: "company_name",
-  header: "Company",
-  cell: ({ row }) => {
-    const navigate = useNavigate()
-    const company = row.original.company_name
-    const name = typeof company === "object" ? company.name : company
-    const logo =
-      typeof company === "object" && company.logo
-        ? company.logo
-        : null
-    const identifier  = 'admin' 
-    const onCompanyClick = () => {
-      navigate({ to: `/${identifier}/billing/${row.original.id}` })
-    }
-
-    const firstLetter = name ? name.charAt(0).toUpperCase() : "?"
-
-    return (
-      <div
-        onClick={onCompanyClick}
-        className="flex items-center gap-2 cursor-pointer"
-      >
-        {logo ? (
-          <img
-            src={logo}
-            alt={name}
-            className="w-8 h-8 rounded-full object-cover border border-gray-200"
-          />
-        ) : (
-          <div className="w-8 h-8 flex items-center justify-center rounded-full bg-gray-300 text-gray-700 font-semibold border border-gray-200">
-            {firstLetter}
-          </div>
-        )}
-        <span className="font-medium text-gray-800">{name || "N/A"}</span>
-      </div>
-    )
+    id: 'select',
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && 'indeterminate')
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label="Select all"
+        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label="Select row"
+        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+    size: 40,
   },
-},
+  {
+    accessorKey: "company_name",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Companies
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
+    cell: ({ row }) => {
+      const navigate = useNavigate()
+      const company = row.original.company_name
+      const name = typeof company === "object" ? company.name : company
+      const logo =
+        typeof company === "object" && company.logo ? company.logo : null
+      const identifier = "admin"
+      const onCompanyClick = () => {
+        navigate({ to: `/${identifier}/billing/${row.original.id}` })
+      }
+
+      const colorIndex = row.index % avatarPalette.length
+      const { bg, text } = avatarPalette[colorIndex]
+      const firstLetter = name ? name.charAt(0).toUpperCase() : "?"
+
+      return (
+        <div
+          onClick={onCompanyClick}
+          className="flex items-center gap-2 cursor-pointer"
+        >
+          {logo ? (
+            <img
+              src={logo}
+              alt={name}
+              className="w-8 h-8 rounded-full object-cover border border-gray-200"
+            />
+          ) : (
+            <div
+              className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+              style={{ backgroundColor: bg, color: text }}
+            >
+              {firstLetter}
+            </div>
+          )}
+          <span className="font-medium text-gray-800">{name || "N/A"}</span>
+        </div>
+      )
+    },
+  },
+
+  // ✅ Frequency (sortable)
   {
     accessorKey: "billing_frequency",
-    header: "Frequency",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Frequency
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
     cell: ({ getValue }) => (
       <span className="capitalize">{getValue() || "N/A"}</span>
     ),
   },
+
+  // ✅ Type (sortable)
   {
     accessorKey: "billing_type",
-    header: "Type",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Type
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
     cell: ({ getValue }) => (
       <span className="capitalize">{getValue() || "N/A"}</span>
     ),
   },
+
+  // ✅ Cost (sortable)
   {
     accessorKey: "cost",
-    header: "Cost ($)",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Cost ($)
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
     cell: ({ getValue }) => (
       <span>{Number(getValue() || 0).toFixed(2)}</span>
     ),
   },
+
+  // ✅ Tax % (not sortable)
   {
     accessorKey: "tax_percentage",
-    header: "Tax %",
+    header: () => <span className="font-semibold">Tax %</span>,
     cell: ({ getValue }) => <span>{getValue() || 0}</span>,
   },
+
+  // ✅ Billing Date (sortable)
   {
     accessorKey: "billing_date",
-    header: "Billing Date",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Billing Date
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
     cell: ({ getValue }) => <span>{getValue() || "N/A"}</span>,
   },
+
+  // ✅ Due Days (sortable)
   {
     accessorKey: "billing_due_days",
-    header: "Due Days",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Due Days
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
     cell: ({ getValue }) => <span>{getValue() || "N/A"}</span>,
   },
+
+  // ✅ Action (no sorting)
   {
     id: "action",
-    header: "Action",
+    header: () => <span className="font-semibold">Action</span>,
+    enableSorting: false,
     cell: ({ row }) => {
       const billing = row.original
       const [openDialog, setOpenDialog] = useState(false)
       const [blockDialog, setBlockDialog] = useState(false)
       const [loading, setLoading] = useState(false)
       const navigate = useNavigate()
-
       const deleteBillMutation = useDeleteBill((page) => setPage(page))
 
       const companyName =
         typeof billing.company_name === "object"
           ? billing.company_name.name
           : billing.company_name
-      const identifier = 'admin'
+      const identifier = "admin"
+
       const onEdit = () => {
         setOpenDialog(false)
         navigate({ to: `/${identifier}/billing/${billing.id}` })
@@ -178,29 +307,30 @@ export const getBillingColumns = (
                   className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                   onClick={onEdit}
                 >
-                  <Pencil className="w-4 h-4 text-gray-600" />
-                  <span>Edit</span>
+                  <Pencil className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-sm font-semibold text-muted-foreground">Edit</span>
                 </div>
 
                 <div
                   className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                   onClick={() => setOpenDialog(true)}
                 >
-                  <Trash2 className="w-4 h-4 text-gray-600" />
-                  <span>Delete</span>
+                  <Trash2 className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-sm font-semibold text-muted-foreground">Delete</span>
                 </div>
 
                 <div
                   className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
                   onClick={() => setBlockDialog(true)}
                 >
-                  <FileX className="w-4 h-4 text-gray-600" />
-                  <span>Stop Invoice</span>
+                  <FileX className="w-5 h-5 text-muted-foreground" />
+                  <span className="text-sm font-semibold text-muted-foreground">Stop Invoice</span>
                 </div>
               </div>
             </PopoverContent>
           </Popover>
 
+          {/* Delete Dialog */}
           <Dialog open={openDialog} onOpenChange={setOpenDialog}>
             <DialogContent>
               <DialogHeader>
@@ -226,6 +356,7 @@ export const getBillingColumns = (
             </DialogContent>
           </Dialog>
 
+          {/* Stop Invoice Dialog */}
           <Dialog open={blockDialog} onOpenChange={setBlockDialog}>
             <DialogContent>
               <DialogHeader>

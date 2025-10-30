@@ -48,6 +48,7 @@ export const getCompanies = async (
   const { data } = await axios.get("/companies", {
     params: { page, search: searchQuery },
   })
+  console.log(data)
   return data
 
 }

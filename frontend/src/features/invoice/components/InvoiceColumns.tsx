@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { FileText, Bell, PlusCircle, MoreVertical } from "lucide-react"
+import { FileText, Bell, PlusCircle, MoreVertical, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -67,12 +67,43 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   },
   {
     accessorKey: "id",
-    header: () => <div className="w-20 font-semibold">Invoice#</div>,
-    cell: ({ row }) => <div>{row.original.id}</div>,
+    header: ({column}) => 
+     (
+       <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Invoice ID
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+
+    ),
+    cell: ({ row }) => (
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 flex items-center justify-center bg-gray-50 border border-gray-200 rounded-full">
+          <FileText className="w-4 h-4 text-gray-600" />
+        </div>
+        <span className="font-medium text-gray-800">INV-{row.original.id}</span>
+      </div>
+    ),
   },
   {
     accessorKey: "client",
-    header: () => <div className="w-48 font-semibold">Client</div>,
+    header: ({column}) => (
+    <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Client
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+    ),
     cell: ({ row }) => (
       <div className="font-medium text-gray-700">{row.original.client}</div>
     ),
@@ -84,7 +115,19 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   },
   {
     accessorKey: "frequency",
-    header: () => <div className="w-28 font-semibold">Frequency</div>,
+    header: ({column}) => (
+       <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Frequency
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+
+    ),
     cell: ({ row }) => (
       <div className="text-gray-600">{row.original.frequency}</div>
     ),
@@ -113,23 +156,59 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   {
     accessorKey: "status",
     header: () => <div className="w-24 font-semibold">Status</div>,
-    cell: ({ row }) => (
-      <div
-        className={`py-1 rounded-full text-sm font-semibold text-center ${
-          row.original.status === "Paid"
-            ? "bg-green-100 text-green-700"
-            : row.original.status === "Pending"
-            ? "bg-yellow-100 text-yellow-700"
-            : "bg-red-100 text-red-700"
-        }`}
-      >
-        {row.original.status}
-      </div>
-    ),
+    cell: ({ row }) => {
+      const status = row.original.status as "Paid" | "Pending" | "Overdue"
+
+      // Define color mapping
+      const colorMap: Record<
+        "Paid" | "Pending" | "Overdue",
+        { bg: string; text: string; dot: string }
+      > = {
+        Paid: {
+          bg: "bg-green-100",
+          text: "text-green-700",
+          dot: "bg-green-500",
+        },
+        Pending: {
+          bg: "bg-yellow-100",
+          text: "text-yellow-700",
+          dot: "bg-yellow-500",
+        },
+        Overdue: {
+          bg: "bg-red-100",
+          text: "text-red-700",
+          dot: "bg-red-500",
+        },
+      }
+
+      const colors = colorMap[status] || colorMap.Overdue
+
+      return (
+        <div
+          className={`flex items-center justify-center capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
+        >
+          <span className={`w-2 h-2 rounded-full ${colors.dot}`} />
+          {status}
+        </div>
+      )
+    },
   },
   {
     accessorKey: "paymentDate",
-    header: () => <div className="w-32 font-semibold">Payment Date</div>,
+    header: ({column}) =>
+       (
+       <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Payment Date
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+
+    ),
     cell: ({ row }) => (
       <div className="text-gray-600">{row.original.paymentDate}</div>
     ),

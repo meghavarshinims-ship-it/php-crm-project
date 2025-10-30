@@ -5,7 +5,7 @@ import { CommonTable } from '@/components/common-table/CommonTable'
 import Pagination from '@/components/pagination/pagination'
 import { getInvoiceColumns, type Invoice } from './components/InvoiceColumns'
 import InvoiceTableToolbar from './components/InvoiceTableToolbar'
-import InvoiceSummaryCharts from './components/InvoiceSummaryCharts'
+import InvoiceSummary from './components/InvoiceSummaryCharts'
 
 // ✅ Skeleton while loading
 const InvoiceTableSkeleton: React.FC = () => (
@@ -125,9 +125,11 @@ const InvoiceListView: React.FC = () => {
 
   return (
     <>
+      <div className='w-full mb-5'>
+        <InvoiceSummary />
+      </div>
       <Card className="w-full rounded-xl bg-white py-0 shadow-sm">
         <CardContent className="p-0">
-          <InvoiceSummaryCharts />
           <InvoiceTableToolbar onSearch={handleSearch} />
           {loading ? (
             <InvoiceTableSkeleton />

@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -15,7 +15,77 @@ import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/ui/page-header"
 import { Main } from "@/components/layout/main"
 import { useParams } from "@tanstack/react-router"
+import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 
+
+export function AddResellerSkeleton() {
+  return (
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="space-y-6 p-6 grid grid-cols-12 gap-6">
+        {/* Company */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Frequency */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Type */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Month */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Billing Date */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Cost */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Due Days */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Tax Percentage */}
+        <div className="col-span-12 sm:col-span-4">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-10 w-full rounded-md" />
+        </div>
+
+        {/* Notes */}
+        <div className="col-span-12">
+          <Skeleton className="mb-2 h-5 w-40" />
+          <Skeleton className="h-24 w-full rounded-md" />
+        </div>
+
+        {/* Buttons */}
+        <div className="col-span-12 mt-4 flex justify-end">
+          <Skeleton className="h-10 w-24 rounded-md" />
+          <Skeleton className="ml-4 h-10 w-24 rounded-md" />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 // ✅ Validation Schema
 const resellerSchema = z
   .object({
@@ -58,6 +128,12 @@ const AddResellerForm: React.FC = () => {
       confirmPassword: "",
     },
   })
+  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    setLoading(true)
+    const timer = setTimeout(() => setLoading(false), 500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const { identifier } = useParams({ strict: false })
 
@@ -72,7 +148,9 @@ const AddResellerForm: React.FC = () => {
       </PageHeader>
 
       <Main className="bg-white px-4 py-6 rounded-xl">
-        <Form {...form}>
+         {loading ? (
+          <AddResellerSkeleton />
+            ) : (<Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
             className="grid grid-cols-12 gap-6"
@@ -234,6 +312,7 @@ const AddResellerForm: React.FC = () => {
             </div>
           </form>
         </Form>
+      )}
       </Main>
     </>
   )

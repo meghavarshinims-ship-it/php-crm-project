@@ -15,7 +15,7 @@ export const useCompanies = (page: number, searchQuery: string) => {
 export const useDeleteCompanies = (setPage: (page: number) => void) => {
   const queryClient = useQueryClient()
   return useMutation<void, Error, number>({
-    mutationFn: async (id: number) => {
+    mutationFn: async () => {
       // await deleteCompany(id)
     },
     onSuccess: () => {
