@@ -7,9 +7,10 @@ use App\Models\Tenant\Contact;
 use App\Models\Tenant\Integration;
 use App\Models\Tenant\Employee;
 use App\Models\Tenant\LeadSource;
+use App\Models\Tenant\Tag;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-
+use OwenIt\Auditing\Models\Audit;
 class OutlookLeadService implements LeadServiceInterface
 {
     private $employeeId;
@@ -453,13 +454,17 @@ class OutlookLeadService implements LeadServiceInterface
                         $contactData[$field] = $contact->$field;
                     }
                 }
-                
+                $oldData = $contact->toArray();
                 $contact->update($contactData);
+                $contact->tags()->sync($contactData['tag_id']);
                 $action = 'updated';
+                $this->createAuditLog($contact, 'updated', $oldData, $contact->toArray());
             } else {
                 // Create new contact
                 $contact = Contact::create($contactData);
+                $contact->tags()->sync($contactData['tag_id']);
                 $action = 'created';
+                $this->createAuditLog($contact, 'created', [], $contact->toArray());
             }
 
             Log::info("Contact {$action} from Outlook lead", [
@@ -485,6 +490,7 @@ class OutlookLeadService implements LeadServiceInterface
     {
         // Get or create lead source
         $sourceId = $this->getOrCreateLeadSource($leadData['source']);
+        $tagId = $this->getOrCreateTag("Website Form");
         return [
             'first_name' => $leadData['name'],
             //'last_name' => $leadData['email'],
@@ -492,6 +498,7 @@ class OutlookLeadService implements LeadServiceInterface
             'phone' => $leadData['phone'],
             'source_id' => $sourceId,
             'source' => $leadData['source'],
+            'tag_id' => $tagId,
             'agent_id' => $leadData['agent_id'],
             'message' => $leadData['message'],
             'last_contacted_at' => now(),
@@ -515,6 +522,17 @@ class OutlookLeadService implements LeadServiceInterface
         }
 
         return $source->id;
+    }
+
+    private function getOrCreateTag($tagName){
+        $tag = Tag::where('name', $tagName)->first();
+        if (!$tag) {
+            $tag = Tag::create([
+                'name' => $tagName,
+                'record_status' => 1
+            ]);
+        }
+        return $tag->id;
     }
 
     private function findEmployeeWithOutlookIntegration()
@@ -573,5 +591,44 @@ class OutlookLeadService implements LeadServiceInterface
     public function processLead(array $leadData)
     {
         return $this->createOrUpdateContact($leadData);
+    }
+
+    protected function createAuditLog($auditable, $event, $oldValues = [], $newValues = [])
+    {
+        try {
+            // Get employee details for audit
+            $employee = Employee::find($this->employeeId);
+            
+            $auditData = [
+                'auditable_type' => get_class($auditable),
+                'auditable_id' => $auditable->id,
+                'event' => $event,
+                'user_type' => 'App\Models\Tenant\Employee',
+                'user_id' => $this->employeeId,
+                'old_values' => $oldValues,
+                'new_values' => $newValues,
+                'url' => 'cron-job',
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'Lead Fetch From Outlook',
+                'tags' => 'email-lead-import',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+
+            // Create audit record
+            Audit::create($auditData);
+
+            Log::debug('Audit log created for contact', [
+                'contact_id' => $auditable->id,
+                'event' => $event,
+                'employee_id' => $this->employeeId
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to create audit log', [
+                'error' => $e->getMessage(),
+                'contact_id' => $auditable->id ?? 'unknown'
+            ]);
+        }
     }
 }

@@ -23,7 +23,7 @@ return new class extends Migration
                 $table->enum('permission', ['view', 'edit', 'owner'])
                       ->default('view');
 
-                $table->boolean('record_status')->default(true);
+                //$table->boolean('record_status')->default(true);
 
                 $table->timestamps();
 
