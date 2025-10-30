@@ -95,6 +95,7 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
+use App\Http\Controllers\Api\EmailTemplateFolderController;
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -741,6 +742,8 @@ Route::prefix('v1')->group(function () {
 
         // Email Templates
         Route::apiResource('email-templates', EmailTemplatesController::class);
+
+        Route::apiResource('email-template-folders', EmailTemplateFolderController::class);
         // Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         // Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
@@ -876,7 +879,15 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
+        Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
+        Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::post('/twilio/sms-handler', function () {
+            return response('SMS received');
+        })->name('twilio.sms.handler');
 
+        Route::post('/twilio/voice-handler', function () {
+            return response('Voice call received');
+        })->name('twilio.voice.handler');
         // Lots
         Route::apiResource("lots", LotController::class);
         // Construction Tracking

@@ -1,12 +1,12 @@
 <?php
 
 namespace App\Http\Controllers\Api;
-
+use Illuminate\Support\Facades\Http;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
-
+use Twilio\Rest\Client;
 class TwilioSetupController extends Controller
 {
     public function getTwilioDetails(Request $request)
@@ -88,5 +88,95 @@ class TwilioSetupController extends Controller
             "code" => 404,
             "message" => "Twilio details not found",
         ]);
+    }
+
+    public function pullAvailablePhone(Request $request)
+    {
+        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+        $twilio_acc_details = json_decode($integration->value);
+        $page = $request->get('page', 0);
+        $pageSize = $request->get('limit', 10);
+        $country_name = $request->get('country_name', 'US');
+        if(!empty($twilio_acc_details)){
+            // $countriesByRegion = [
+            //     'Asia' => ['IN','SG','MY','TH','VN','PH','ID','JP','KR','CN','HK','TW'],
+            //     'MiddleEast' => ['AE','SA','QA','KW','BH','OM','JO','LB','EG','IL'],
+            //     'Europe' => ['GB','DE','FR','ES','IT','NL','BE','SE','NO','FI','CH','PL','PT','IE','GR','AT','CZ'],
+            //     'Americas' => ['US','CA','MX','BR','AR','CL','CO','PE'],
+            // ];
+            $twilio_country_list = ['IN','SG','MY','TH','VN','PH','ID','JP','KR','CN','HK','TW',
+            'AE','SA','QA','KW','BH','OM','JO','LB','EG','IL','GB','DE','FR','ES','IT',
+            'NL','BE','SE','NO','FI','CH','PL','PT','IE','GR','AT','CZ','US','CA','MX','BR','AR','CL','CO','PE'];
+            $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+            $account = $twilio->api->v2010->accounts($twilio_acc_details->TWILIO_SID)->fetch();
+            $avail_Phone_no = $twilio->availablePhoneNumbers($country_name)
+            ->local
+            ->read([
+                'smsEnabled' => true,
+                //'voiceEnabled' => true,
+                // 'areaCode' => '415', // optional
+            ], $pageSize, $page);
+            $phone_number = [];
+            $auth = base64_encode("$twilio_acc_details->TWILIO_SID:$twilio_acc_details->TWILIO_TOKEN");
+            // Use Laravel HTTP client for Pricing API
+            $response = Http::withHeaders([
+                'Authorization' => 'Basic ' . $auth,
+            ])->get("https://pricing.twilio.com/v1/PhoneNumbers/Countries/{$country_name}");
+            if ($response->successful()) {
+                $data = $response->json();
+                $phonePrices = $data['phone_number_prices'] ?? [];
+                $price_detail = [];
+                foreach($phonePrices as $k=>$v){
+                    $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>$v['current_price']);
+                }
+                foreach ($avail_Phone_no as $num) {
+                    $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
+                    "locality"=>$num->locality,"region"=>$num->region,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
+                    "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
+                    "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']);
+                }
+                return response()->json([
+                    "code" => 200,
+                    "message" => "Available Phone Numbers",
+                    "data"    => $phone_number
+                ]); 
+            }else{
+               return response()->json([
+                "code" => 404,
+                "message" => "Pricing information not found",
+            ]);  
+            }
+           
+        }else{
+           return response()->json([
+                "code" => 404,
+                "message" => "Twilio details not found",
+            ]); 
+        }
+    }
+    public function storeAdditionalNumber(Request $request)
+    {
+        try{
+            $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+            $twilio_acc_details = json_decode($integration->value);
+            $phone_no = $request->get('phone_no');
+            if(!empty($twilio_acc_details)){
+                $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+                $purchased = $twilio->incomingPhoneNumbers->create([
+                    'phoneNumber' => $phone_no,
+                    'smsUrl' => route('twilio.sms.handler'),
+                    'voiceUrl' => route('twilio.voice.handler'),
+                ]);
+               // dd($purchased);
+            }else{
+            return response()->json([
+                    "code" => 404,
+                    "message" => "Twilio details not found",
+                ]); 
+            }
+        }catch(\Exception $e){
+            dd($e->getMessage());
+        }
+        
     }
 }
