@@ -44,58 +44,50 @@ class StripePayment extends Model
     }
 
     /**
-     * Scope a query to only include completed payments.
+     * Scope a query to only include paid payments.
      */
-    public function scopeCompleted($query)
+    public function scopePaid($query)
     {
-        return $query->where('status', 'completed');
+        return $query->where('status', 'paid');
     }
 
     /**
-     * Scope a query to only include pending payments.
+     * Scope a query to only include unpaid payments.
      */
-    public function scopePending($query)
+    public function scopeUnpaid($query)
     {
-        return $query->where('status', 'pending');
+        return $query->where('status', 'unpaid');
     }
 
     /**
-     * Scope a query to only include failed payments.
+     * Scope a query to only include partially paid payments.
      */
-    public function scopeFailed($query)
+    public function scopePartiallyPaid($query)
     {
-        return $query->where('status', 'failed');
+        return $query->where('status', 'partially_paid');
     }
 
     /**
-     * Check if payment is completed.
+     * Check if payment is paid.
      */
-    public function isCompleted(): bool
+    public function isPaid(): bool
     {
-        return $this->status === 'completed';
+        return $this->status === 'paid';
     }
 
     /**
-     * Check if payment is pending.
+     * Check if payment is unpaid.
      */
-    public function isPending(): bool
+    public function isUnpaid(): bool
     {
-        return $this->status === 'pending';
+        return $this->status === 'unpaid';
     }
 
     /**
-     * Check if payment is failed.
+     * Check if payment is partially paid.
      */
-    public function isFailed(): bool
+    public function isPartiallyPaid(): bool
     {
-        return $this->status === 'failed';
-    }
-
-    /**
-     * Check if payment is refunded.
-     */
-    public function isRefunded(): bool
-    {
-        return $this->status === 'refunded';
+        return $this->status === 'partially_paid';
     }
 }

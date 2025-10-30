@@ -19,7 +19,7 @@ return new class extends Migration
             $table->enum('payment_method', ['cash', 'stripe', 'bank_transfer', 'check', 'paypal', 'other']);
             $table->date('payment_date');
             $table->string('transaction_id')->nullable();
-            $table->enum('status', ['pending', 'completed', 'failed', 'refunded'])->default('completed');
+            $table->enum('status', ['paid', 'unpaid', 'partially_paid']);
             $table->text('notes')->nullable();
             $table->timestamps();
             
