@@ -99,6 +99,7 @@ use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
 
 use App\Http\Controllers\Api\EmailTemplateFolderController;
+use App\Http\Controllers\Api\FacebookController;
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -107,7 +108,7 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
+//temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
     return 'Fetch leads executed successfully at ' . now();
@@ -222,6 +223,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
          Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);
             Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
             Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
             Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
@@ -1035,6 +1037,28 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
+// Facebook Integration Routes
+Route::prefix('facebook')->group(function () {
+    // Authentication
+    Route::get('/auth', [FacebookController::class, 'getAuthUrl']);
+    Route::get('/callback', [FacebookController::class, 'callback']);
+    
+    // Webhook (must be POST for Facebook)
+    Route::post('/webhook', [FacebookController::class, 'webhook'])->name('facebook.webhook');
+    
+    // Messaging
+    Route::post('/send-message', [FacebookController::class, 'sendMessage']);
+    
+    // Leads Management
+    Route::get('/leads', [FacebookController::class, 'getLeads']);
+    Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
+    
+    // Integration Management
+    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+});
+
+Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);
