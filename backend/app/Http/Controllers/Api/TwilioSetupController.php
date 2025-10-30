@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Twilio\Rest\Client;
+use App\Models\Country;
 class TwilioSetupController extends Controller
 {
     public function getTwilioDetails(Request $request)
@@ -92,18 +93,15 @@ class TwilioSetupController extends Controller
 
     public function pullAvailablePhone(Request $request)
     {
+        $country_id = $request->get('country_id', 212);
+        $countries = Country::select('iso_code')->where('id',$country_id)->orderBy('name')->first();
+        
         $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
         $twilio_acc_details = json_decode($integration->value);
         $page = $request->get('page', 0);
         $pageSize = $request->get('limit', 10);
-        $country_name = $request->get('country_name', 'US');
+        $country_name = $countries->iso_code;
         if(!empty($twilio_acc_details)){
-            // $countriesByRegion = [
-            //     'Asia' => ['IN','SG','MY','TH','VN','PH','ID','JP','KR','CN','HK','TW'],
-            //     'MiddleEast' => ['AE','SA','QA','KW','BH','OM','JO','LB','EG','IL'],
-            //     'Europe' => ['GB','DE','FR','ES','IT','NL','BE','SE','NO','FI','CH','PL','PT','IE','GR','AT','CZ'],
-            //     'Americas' => ['US','CA','MX','BR','AR','CL','CO','PE'],
-            // ];
             $twilio_country_list = ['IN','SG','MY','TH','VN','PH','ID','JP','KR','CN','HK','TW',
             'AE','SA','QA','KW','BH','OM','JO','LB','EG','IL','GB','DE','FR','ES','IT',
             'NL','BE','SE','NO','FI','CH','PL','PT','IE','GR','AT','CZ','US','CA','MX','BR','AR','CL','CO','PE'];
@@ -159,15 +157,62 @@ class TwilioSetupController extends Controller
         try{
             $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
             $twilio_acc_details = json_decode($integration->value);
-            $phone_no = $request->get('phone_no');
+            $available_phone_nos = isset($twilio_acc_details->available_no)?$twilio_acc_details->available_no:[];
+            $phone_l = $available_phone_nos;
+            if(is_object($available_phone_nos)){
+                $phone_l = (array)$phone_l;
+            }
+            $phone_no = trim($request->get('phone_no'));
             if(!empty($twilio_acc_details)){
                 $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+                // $purchased = $twilio->incomingPhoneNumbers->create([
+                //     'phoneNumber' => $phone_no,
+                //     'smsUrl' => route('twilio.sms.handler'),
+                //     'voiceUrl' => route('twilio.voice.handler'),
+                // ]);
                 $purchased = $twilio->incomingPhoneNumbers->create([
                     'phoneNumber' => $phone_no,
-                    'smsUrl' => route('twilio.sms.handler'),
-                    'voiceUrl' => route('twilio.voice.handler'),
+                    'smsUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/sms-handler',
+                    'voiceUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/voice-handler',
                 ]);
-               // dd($purchased);
+                $capabilities = (array) $purchased->capabilities;
+                if(count($phone_l)>0){
+                  foreach($phone_l as $pk=>$pv){
+                    if($pk=='sms'){
+                        if(in_array($phone_no,$pv)==false){
+                            if($purchased->capabilities->sms==true){
+                                $available_no = (array) $twilio_acc_details->available_no;
+                                $available_no['sms'][] = trim($phone_no);
+                                $twilio_acc_details->available_no = $available_no;
+                                
+                            }
+                        }
+                    }
+                    if($pk=='voice'){
+                        if(in_array($phone_no,$pv)==false){
+                            if($purchased->capabilities->voice==true){
+                                $available_no = (array) $twilio_acc_details->available_no;
+                                $available_no['voice'][] = trim($phone_no);
+                                $twilio_acc_details->available_no =  $available_no;
+                            }
+                        }
+                    }
+                  }
+                }else{
+                    $twilio_acc_details->available_no = [];
+                    if($purchased->capabilities->sms==true){
+                        $twilio_acc_details->available_no['sms'][] =  trim($phone_no);
+                     }
+                     if($purchased->capabilities->voice==true){
+                        $twilio_acc_details->available_no['voice'][] =  trim($phone_no);
+                    }
+                }
+                Integration::where("provider", Integration::PROVIDER_TWILIO)->where('id',$integration->id)->update(['value'=>json_encode($twilio_acc_details)]);
+                return response()->json([
+                    "code" => 200,
+                    "message" => "Phone no successfully added to your account",
+                    "data"    => $purchased->toArray()
+                ]); 
             }else{
             return response()->json([
                     "code" => 404,
@@ -175,8 +220,46 @@ class TwilioSetupController extends Controller
                 ]); 
             }
         }catch(\Exception $e){
+            return response()->json([
+                    "code" => 404,
+                    "message" => $e->getMessage(),
+                ]); 
+         
+        }catch (\Twilio\Exceptions\RestException $e) {
             dd($e->getMessage());
         }
         
+    }
+    public function getAllPhoneNo(Request $request)
+    {
+        $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+        $twilio_acc_details = json_decode($integration->value);
+        $twilio_phones = $twilio_acc_details->available_no;
+        $mobile_l = [];
+        $all_phone_nos = [];
+        if(!empty($twilio_acc_details)){
+            $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+            $numbers = $twilio->incomingPhoneNumbers->read([], 1000); // increase limit if needed
+            $available_numbers_in = [];
+            foreach ($numbers as $num) {
+                $available_numbers_in[] = $num->phoneNumber;
+            }
+            dd($available_numbers_in);
+            foreach($twilio_phones as $k=>$v){
+                foreach($v as $vk=>$vv){
+                    if(in_array($vv,$all_phone_nos)==false)
+                        $mobile_l[$vv] = array('enabled_apps'=>[$k]);
+                    else
+                        $mobile_l[$vv]['enabled_apps'][] = $k;
+                    $all_phone_nos[]=$vv;
+                }
+            }
+            return response()->json([
+                "code" => 200,
+                "message" => "Phone no successfully retrieved from your account",
+                "data"    => $mobile_l
+            ]); 
+        }  
+
     }
 }
