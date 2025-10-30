@@ -94,7 +94,7 @@ export default function SwitchTabs() {
         setTriggers((prev) =>
             prev.map((trigger) =>
                 trigger.id === triggerId
-                    ? { 
+                    ? {
                         ...trigger,
                         sequences: trigger.sequences.map((seq) =>
                             seq.id === seqId ? { ...seq, [field]: value } : seq
@@ -147,7 +147,7 @@ export default function SwitchTabs() {
                 // Else, add new sequence
                 const newSequence: any = {
                     order: insertIndex ?? t.sequences.length,
-                     title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
                     ...data, // ⬅ include all other data fields
                 };
 
@@ -281,24 +281,16 @@ export default function SwitchTabs() {
                                                             <span className="text-gray-700 text-sm font-medium">Wait for</span>
 
                                                             {/* Wait Duration */}
-                                                            <Select
-                                                                value={seq.waitDuration || "1"}
-                                                                onValueChange={(val) =>
-                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitDuration", val)
+                                                            <input
+                                                                type="text"
+                                                                value={seq.waitDuration ?? "1"} 
+                                                                onChange={(e) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitDuration", e.target.value)
                                                                 }
-                                                            >
-                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
-                                                                    <SelectValue placeholder="1" />
-                                                                </SelectTrigger>
-                                                                <SelectContent>
-                                                                    <SelectGroup>
-                                                                        <SelectItem value="1">1</SelectItem>
-                                                                        <SelectItem value="2">2</SelectItem>
-                                                                        <SelectItem value="3">3</SelectItem>
-                                                                        <SelectItem value="4">4</SelectItem>
-                                                                    </SelectGroup>
-                                                                </SelectContent>
-                                                            </Select>
+                                                                placeholder="Enter wait duration"
+                                                                className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            />
+
 
                                                             {/* Wait Unit */}
                                                             <Select
@@ -474,6 +466,7 @@ export default function SwitchTabs() {
 
                                     // ✅ Step 4: Collect all sequences from all triggers
                                     const allSequences = triggers.flatMap((trigger) => trigger.sequences);
+                                    console.log("allSequences=====",allSequences)
 
                                     // ✅ Step 5: Transform & sanitize sequence payloads
                                     const updatedSequences = allSequences.map((seq) => {
@@ -491,8 +484,8 @@ export default function SwitchTabs() {
                                             subject: seq.subject || null,
                                             content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
                                             step_type: seq.step_type || null,
-                                            wait_for: seq.wait_for || null,
-                                            wait_for_duration: seq.wait_for_duration || null,
+                                            wait_for: seq.waitUnit || "days",
+                                            wait_for_duration: seq.wait_for_duration || 1,
                                             execution_time: seq.execution_time || null,
                                         };
 
