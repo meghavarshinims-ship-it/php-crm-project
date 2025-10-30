@@ -20,7 +20,17 @@ class PiplineResource extends JsonResource
 
             "stages" => OpportunityStageResource::collection(
                  $this->stages->sortBy('order')->values()
-            )
+            ),
+            'shares' => $this->whenLoaded('shares', function () {
+                return $this->shares->map(function ($share) {
+                    return [
+                        'id'          => $share->id,
+                        'user_id'     => $share->user_id,
+                        'permission'  => $share->permission,
+                        'record_status' => $share->record_status,
+                    ];
+                });
+            })
         ];
     }
 }

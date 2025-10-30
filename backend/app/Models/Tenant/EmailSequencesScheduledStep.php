@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models\Tenant;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class EmailSequencesScheduledStep extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $table = 'email_scheduled_steps';
+    protected $connection = 'tenant'; 
+
+    protected $fillable = [
+        'scheduled_id',
+        'sequences_steps_id',
+        'step_order',
+        'execution_date',
+        'execution_time',
+        'record_status',
+        'created_by',
+        'created_ip',
+        'updated_by',
+        'updated_ip',
+        'deleted_by',
+        'deleted_ip',
+    ];
+
+    /**
+     * 🔗 Relation to parent Email Sequence (email_sequences)
+     */
+    public function sequence()
+    {
+        return $this->belongsTo(EmailSequence::class, 'scheduled_id');
+    }
+
+    /**
+     * 🔗 Relation to Step (email_templates_sequences)
+     */
+    public function step()
+    {
+        return $this->belongsTo(EmailTemplatesSequence::class, 'sequences_steps_id');
+    }
+}

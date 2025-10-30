@@ -28,6 +28,10 @@ export const getOpportunity = async (params: any) => {
   return data.data
 }
 
+export const sharePipeline = async (body: any) => {
+  const { data } = await axios.post(`/share-pipeline`, body)
+  return data
+}
 export const getOpportunityById = async (id: string | number) => {
   const { data } = await axios.get(`/opportunities/${id}`)
   return data.data
@@ -61,7 +65,10 @@ export const getStatuses = async () => {
   const { data } = await axios.get(`/opportunity-statuses`);
   return data.data;
 };
-
+export const searchopportunityEmployees = async (params?: { q?: string, pipeline_id?: number; is_active?: number }) => {
+  const { data } = await axios.get('/employee-pipeline', { params });
+  return data.data;
+};
 export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all") => {
   const { data } = await axios.get(`/opportunity-stages`, {
     params: { pipline_id: pipelineId, limit },

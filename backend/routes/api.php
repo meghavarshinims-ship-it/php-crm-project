@@ -95,7 +95,9 @@ use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
-
+use App\Http\Controllers\Api\EmailTemplateFolderController;
+use App\Http\Controllers\Api\FacebookController;
+use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -103,8 +105,14 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+//temporarily add lead-fetch cron in url for testing purpose
+Route::get('/fetch-leads', function () {
+    Artisan::call('leads:process');
+    return 'Fetch leads executed successfully at ' . now();
+});
 
 Route::prefix('v1')->group(function () {
+    
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
 
@@ -163,6 +171,7 @@ Route::prefix('v1')->group(function () {
          Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);
             Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
             Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
             Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
@@ -182,6 +191,10 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
         });
         // New email box routes
+        // Share Piplines
+        //----------------------------------
+        Route::post("share-pipeline", [PiplineController::class, "share"]);
+
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
@@ -244,7 +257,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
-
+        Route::get('employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class,'listEmployeesWithPipeline']);
        
 
         //Contacts Routes
@@ -498,7 +511,7 @@ Route::prefix('v1')->group(function () {
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
-
+       
         // Appointments
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
@@ -731,6 +744,8 @@ Route::prefix('v1')->group(function () {
 
         // Email Templates
         Route::apiResource('email-templates', EmailTemplatesController::class);
+
+        Route::apiResource('email-template-folders', EmailTemplateFolderController::class);
         // Route::post('/email-templates/{emailTemplate}/preview', [EmailTemplateController::class, 'preview']);
         // Route::get('/email-templates-categories', [EmailTemplateController::class, 'getCategories']);
 
@@ -866,7 +881,15 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
+        Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
+        Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::post('/twilio/sms-handler', function () {
+            return response('SMS received');
+        })->name('twilio.sms.handler');
 
+        Route::post('/twilio/voice-handler', function () {
+            return response('Voice call received');
+        })->name('twilio.voice.handler');
         // Lots
         Route::apiResource("lots", LotController::class);
         // Construction Tracking
@@ -961,6 +984,27 @@ Route::prefix('webhooks/twilio')->group(function () {
 Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
+
+// Facebook Integration Routes
+Route::prefix('facebook')->group(function () {
+    // Authentication
+    Route::get('/auth', [FacebookController::class, 'getAuthUrl']);
+    Route::get('/callback', [FacebookController::class, 'callback']);
+    
+    // Webhook (must be POST for Facebook)
+    Route::post('/webhook', [FacebookController::class, 'webhook'])->name('facebook.webhook');
+    
+    // Messaging
+    Route::post('/send-message', [FacebookController::class, 'sendMessage']);
+    
+    // Leads Management
+    Route::get('/leads', [FacebookController::class, 'getLeads']);
+    Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
+    
+    // Integration Management
+    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+});
 
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);

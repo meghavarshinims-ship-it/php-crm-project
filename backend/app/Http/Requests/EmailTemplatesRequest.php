@@ -26,7 +26,8 @@ class EmailTemplatesRequest extends FormRequest
             "name" => [
                 "required",
                 "max:150",
-                Rule::unique("tenant.email_templates", "name"),
+                Rule::unique("tenant.email_templates", "name")
+                    ->where("email_template_folder_id", $this->email_template_folder_id),
             ],
             'subject' => [
                 "required", 
@@ -35,7 +36,11 @@ class EmailTemplatesRequest extends FormRequest
             'html_content' => [
                 "required", 
                 "string"
-            ]
+            ],
+            "email_template_folder_id" => [
+                "required", 
+                Rule::exists("tenant.email_template_folders", "id")
+            ],
         ];
 
         if ($this->isMethod('POST')) {
@@ -50,6 +55,7 @@ class EmailTemplatesRequest extends FormRequest
             $rules['name'] = [
                 "required",
                 Rule::unique("tenant.email_templates", "name")
+                    ->where("email_template_folder_id", $this->email_template_folder_id)
                     ->ignore($this->route('email_template')->id),
             ];
         }

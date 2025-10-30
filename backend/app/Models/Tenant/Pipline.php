@@ -8,6 +8,7 @@ use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use OwenIt\Auditing\Auditable;
+use App\Models\Tenant\PipelineShare;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
 class Pipline extends Model implements AuditableContract
@@ -29,7 +30,10 @@ class Pipline extends Model implements AuditableContract
     {
         return $this->hasMany(OpportunityStage::class, "pipline_id");
     }
-
+    public function shares()
+    {
+        return $this->hasMany(PipelineShare::class, 'pipeline_id');
+    }
     public function resolveRouteBinding($value, $field = null)
     {
         // Switch connection dynamically if not already switched
