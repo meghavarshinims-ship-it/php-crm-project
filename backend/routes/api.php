@@ -147,6 +147,13 @@ Route::prefix('v1')->group(function () {
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
+
+    Route::get('/invoice/list', [InvoiceController::class, 'index']); 
+Route::post('/invoice/create', [InvoiceController::class, 'store']); 
+Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
+Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
+Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
+
 // Basic CRUD
 Route::get('/billings/list', [BillingController::class, 'index']); 
 Route::post('/billings/create', [BillingController::class, 'store']); 
@@ -154,11 +161,6 @@ Route::get('/billings/{id}', [BillingController::class, 'show']);
 Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
 Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
 
-Route::get('/invoice/list', [InvoiceController::class, 'index']); 
-Route::post('/invoice/create', [InvoiceController::class, 'store']); 
-Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
-Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
-Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
 
 // Form Data
 Route::get('/billings/add/data', [BillingController::class, 'add']); 
@@ -174,6 +176,11 @@ Route::get('/billings/options/months', [BillingController::class, 'getMonths']);
 
 // Tenant Info
 Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
+
+// Payment Routes (NEW - for existing invoices)
+Route::post('/invoices/{invoiceId}/payments', [BillingController::class, 'addPaymentToInvoice']);
+Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvoicePayments']);
+Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
 
 // Payment
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 

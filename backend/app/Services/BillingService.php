@@ -6,6 +6,7 @@ use App\Models\Billing;
 use App\Models\Invoice;
 use App\Models\StripeLog;
 use App\Models\Company;
+use App\Models\Employee;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\InvoiceMail;
@@ -18,7 +19,7 @@ class BillingService
     public function listBillings(Request $request)
     {
         $billings = Billing::with(['company' => function ($query) {
-            $query->select('id', 'name', 'email'); // Including company details like name and email
+            $query->select('id', 'name', 'email');
         }])
         ->when($request->search, function ($query, $search) {
             $query->where(function ($q) use ($search) {
@@ -59,14 +60,14 @@ class BillingService
                 'invoice_notes' => $billing->invoice_notes,
                 'created_at' => $billing->created_at,
                 'updated_at' => $billing->updated_at,
-                'company_name' => $billing->company->name ?? 'N/A', // Adding company name to the result
+                'company_name' => $billing->company->name ?? 'N/A',
             ];
         });
 
         return $billings;
     }
 
-    // Create a new billing record
+    // Create a new billing record with invoice
     public function createBilling(Request $request)
     {
         return DB::transaction(function () use ($request) {
@@ -92,6 +93,10 @@ class BillingService
                     'billing_due_days' => $data['billing_due_days'] ?? 1,
                     'tax_percentage' => $data['tax_percentage'] ?? 0.00,
                     'invoice_notes' => $data['invoice_notes'] ?? null,
+                    'dcshrm_share' => 0,
+                    'partner_share' => 0,
+                    'stop_generating_invoice' => 0,
+                    'deleted_id' => 0,
                 ];
 
                 \Log::info('Final billing data for creation:', $billingData);
@@ -101,9 +106,17 @@ class BillingService
 
                 \Log::info('Billing created successfully:', ['id' => $billing->id]);
 
+                // Create invoice for new billing
+                $invoice = $this->createInvoice($data, $company);
+
+                // Send invoice email
+                if ($invoice) {
+                    $this->sendInvoiceMail($invoice, $company, $data);
+                }
+
                 return [
-                    'billing' => $billing->load('company'), // Load the company details
-                    'invoice' => null // You can later create an invoice here if needed
+                    'billing' => $billing->load('company'),
+                    'invoice' => $invoice
                 ];
             } catch (\Exception $e) {
                 \Log::error('Billing creation failed: ' . $e->getMessage());
@@ -119,7 +132,7 @@ class BillingService
         return Billing::with('company')->findOrFail($id);
     }
 
-    // Update billing record
+    // Update billing record with conditional invoice creation
     public function updateBilling(Request $request, $id)
     {
         return DB::transaction(function () use ($request, $id) {
@@ -129,26 +142,47 @@ class BillingService
                 throw new \Exception("Billing record with ID {$id} not found.");
             }
 
+            // Store original values for comparison
             $originalCost = $billing->cost;
             $originalTax = $billing->tax_percentage;
-            $billing_type = $billing->billing_type;
-            $original_billing_frequency = $billing->billing_frequency;
+            $originalBillingType = $billing->billing_type;
+            $originalBillingFrequency = $billing->billing_frequency;
 
             $data = $request->validated();
 
-            $billing->update($data);
+            // Update billing data
+            $updateData = [
+                'company_id' => $data['company_id'],
+                'billing_frequency' => $data['billing_frequency'] ?? null,
+                'billing_type' => $data['billing_type'] ?? null,
+                'cost' => $data['cost'] ?? 0.00,
+                'billing_month' => $data['billing_month'] ?? 1,
+                'billing_date' => $data['billing_date'] ?? 1,
+                'billing_due_days' => $data['billing_due_days'] ?? 1,
+                'tax_percentage' => $data['tax_percentage'] ?? 0.00,
+                'invoice_notes' => $data['invoice_notes'] ?? null,
+            ];
+
+            $billing->update($updateData);
 
             $invoice = null;
 
-            // Optional invoice creation based on changes
+            // Create new invoice only if critical fields changed
             if (
-                $originalCost != $request->cost ||
-                $originalTax != ($request->tax_percentage ?? 0) ||
-                $billing_type !== $request->billing_type ||
-                $original_billing_frequency !== $request->billing_frequency
+                $originalCost != $data['cost'] ||
+                $originalTax != ($data['tax_percentage'] ?? 0) ||
+                $originalBillingType !== $data['billing_type'] ||
+                $originalBillingFrequency !== $data['billing_frequency']
             ) {
-                // Invoice creation logic can go here if needed
-                // $invoice = $this->createInvoice($data);
+                $company = Company::find($data['company_id']);
+                if ($company) {
+                    $invoice = $this->createInvoice($data, $company);
+                    
+                    // Send invoice email if new invoice created
+                    if ($invoice) {
+                        $this->sendInvoiceMail($invoice, $company, $data);
+                    }
+                }
             }
 
             return [
@@ -170,8 +204,7 @@ class BillingService
     public function getFormData()
     {
         // Get active companies for the dropdown
-       $companies = Company::orderBy('name', 'asc')
-        ->get(['name']); //
+        $companies = Company::orderBy('name', 'asc')->get(['id', 'name']);
 
         $billingFrequencyOptions = [
             ['value' => 'monthly', 'label' => 'Monthly'],
@@ -215,6 +248,85 @@ class BillingService
         return array_merge(['billing' => $billing], $formData);
     }
 
+    /**
+     * Add payment to existing invoice
+     */
+    public function addPaymentToInvoice(Request $request, $invoiceId)
+    {
+        try {
+            // Find the invoice
+            $invoice = Invoice::findOrFail($invoiceId);
+            
+            // Validate payment data
+            $validated = $request->validate([
+                'paid_amount' => 'required|numeric|min:0.01',
+                'payment_method' => 'required|string|in:cash,stripe,bank_transfer,check,card',
+                'payment_date' => 'required|date',
+                'transaction_id' => 'nullable|string',
+                'notes' => 'nullable|string'
+            ]);
+
+            // Process the payment
+            $paymentData = [
+                'paid_amount' => $validated['paid_amount'],
+                'payment_method' => $validated['payment_method'],
+                'payment_date' => $validated['payment_date'],
+                'transaction_id' => $validated['transaction_id'] ?? null,
+                'notes' => $validated['notes'] ?? null
+            ];
+
+            $updatedInvoice = $this->processPayment($invoice, $paymentData, []);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Payment added successfully',
+                'invoice' => $updatedInvoice,
+                'payment_details' => [
+                    'amount_paid' => $validated['paid_amount'],
+                    'total_paid' => $updatedInvoice->paid_amount,
+                    'remaining_balance' => $this->calculateRemainingBalance($updatedInvoice),
+                    'status' => $updatedInvoice->status
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'error' => $e->getMessage(),
+                'invoice_id' => $invoiceId
+            ], 500);
+        }
+    }
+
+/** ✅ Get invoice details with payment history */
+public function getInvoiceWithPayments($invoiceId)
+{
+    try {
+        $invoice = Invoice::with(['company', 'stripePayments'])->findOrFail($invoiceId);
+        
+        $taxAmount = $invoice->total_amount * ($invoice->tax_percentage / 100);
+        $grandTotal = $invoice->total_amount + $taxAmount;
+        $totalPaid = $invoice->calculateTotalPaid();
+        
+        return [
+            'invoice' => $invoice,
+            'calculations' => [
+                'subtotal' => $invoice->total_amount,
+                'tax_amount' => $taxAmount,
+                'grand_total' => $grandTotal,
+                'total_paid' => $totalPaid,
+                'remaining_balance' => $grandTotal - $totalPaid,
+                'invoice_status' => $invoice->status
+            ],
+            'payment_history' => $invoice->stripePayments ?? []
+        ];
+    } catch (\Exception $e) {
+        \Log::error("Failed to fetch invoice with payments: " . $e->getMessage());
+        throw $e;
+    }
+}
+
+    /** ✅ Create or update invoice based on billing data */
     private function createInvoice($data, $company)
     {
         $year = now()->year;
@@ -222,6 +334,7 @@ class BillingService
         $billingDate = str_pad($data['billing_date'], 2, '0', STR_PAD_LEFT);
         $billingMonth = str_pad($data['billing_month'], 2, '0', STR_PAD_LEFT);
 
+        // Calculate created date based on billing frequency
         $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$billingMonth-$billingDate");
 
         if ($data['billing_frequency'] === 'monthly') {
@@ -230,16 +343,19 @@ class BillingService
 
         $dueDate = (clone $createdDate)->addDays((int) $data['billing_due_days']);
 
-        $employeeCount = ($data['billing_type'] === 'employee')
-            ? max(1, $company->employee_count ?? 1)
-            : 1;
+        // Calculate employee count using the helper method
+        $employeeCount = 1;
+        if ($data['billing_type'] === 'employee') {
+            $employeeCount = $this->getEmployeeCount($data['company_id']);
+            \Log::info("Creating invoice - Company ID: {$data['company_id']}, Employee Count: {$employeeCount}");
+        }
 
         $baseCost = $data['cost'];
-        $totalCost = ($data['billing_type'] === 'employee')
-            ? $baseCost * $employeeCount
+        $totalCost = ($data['billing_type'] === 'employee') 
+            ? $baseCost * $employeeCount 
             : $baseCost;
 
-        // Existing unpaid invoice
+        // Check for existing unpaid invoice for this company and month
         $existingInvoice = Invoice::where('company_id', $data['company_id'])
             ->whereMonth('created_date', $createdDate->month)
             ->whereYear('created_date', $createdDate->year)
@@ -247,21 +363,36 @@ class BillingService
             ->first();
 
         if ($existingInvoice) {
-            $existingInvoice->update([
-                'due_date' => $dueDate->toDateString(),
-                'due_days' => (int) $data['billing_due_days'],
-                'total_amount' => $totalCost,
-                'tax_percentage' => $data['tax_percentage'] ?? 0,
-                'billing_frequency' => $data['billing_frequency'],
-                'billing_type' => $data['billing_type'],
-                'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
-                'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
-                'invoice_notes' => $data['invoice_notes'],
-            ]);
-            return $existingInvoice;
+            // Check if payment data is provided
+            $paymentData = $data['payment'] ?? null;
+            
+            if ($paymentData) {
+                // Process payment for existing invoice
+                return $this->processPayment($existingInvoice, $paymentData, $data);
+            } else {
+                // Update existing unpaid invoice without payment
+                $existingInvoice->update([
+                    'due_date' => $dueDate->toDateString(),
+                    'due_days' => (int) $data['billing_due_days'],
+                    'total_amount' => $totalCost,
+                    'tax_percentage' => $data['tax_percentage'] ?? 0,
+                    'billing_frequency' => $data['billing_frequency'],
+                    'billing_type' => $data['billing_type'],
+                    'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
+                    'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
+                    'invoice_notes' => $data['invoice_notes'],
+                    'updated_at' => now(),
+                ]);
+
+                return $existingInvoice;
+            }
         }
 
-        return Invoice::create([
+        // Check if payment data is provided for new invoice
+        $paymentData = $data['payment'] ?? null;
+        
+        // Create new invoice
+        $invoice = Invoice::create([
             'company_id' => $data['company_id'],
             'created_date' => $createdDate->toDateString(),
             'due_date' => $dueDate->toDateString(),
@@ -274,39 +405,186 @@ class BillingService
             'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
             'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
             'invoice_notes' => $data['invoice_notes'],
+            'paid_amount' => 0.00,
+            'payment_date' => null,
+            'payment_method' => null,
+            'status' => 'unpaid',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
+
+        // Process payment if provided for new invoice
+        if ($paymentData) {
+            return $this->processPayment($invoice, $paymentData, $data);
+        }
+
+        return $invoice;
     }
 
-    private function sendInvoiceMail($invoice, $company, $data, $dueDays, $invoiceNotes)
+    /** ✅ Process payment for invoice */
+    private function processPayment($invoice, $paymentData, $billingData)
     {
-        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-        $paidAmount = $invoice->paid_amount ?? 0.00;
+        try {
+            \Log::info("Processing payment for invoice ID: {$invoice->id}");
 
-        $invoiceMailData = [
-            'id' => $invoice->id,
-            'c_name' => $company->name ?? '',
-            'due_date' => $invoice->due_date ?? now()->addDays($dueDays)->toDateString(),
-            'created_date' => $invoice->created_date ?? now()->toDateString(),
-            'billing_type' => $invoice->billing_type,
-            'billing_frequency' => $invoice->billing_frequency,
-            'total_amount' => $invoice->total_amount,
-            'paid_amount' => $paidAmount,
-            'invoice_notes' => $invoiceNotes,
-            'tax_percentage' => $invoice->tax_percentage,
+            $paidAmount = floatval($paymentData['paid_amount'] ?? 0);
+            $paymentMethod = $paymentData['payment_method'] ?? 'cash';
+            $paymentDate = $paymentData['payment_date'] ?? now()->toDateString();
+            $transactionId = $paymentData['transaction_id'] ?? null;
+            $notes = $paymentData['notes'] ?? null;
+
+            // Validate payment amount
+            if ($paidAmount <= 0) {
+                throw new \Exception("Payment amount must be greater than 0");
+            }
+
+            // Calculate remaining amount
+            $totalAmount = floatval($invoice->total_amount);
+            $taxAmount = $totalAmount * (floatval($invoice->tax_percentage) / 100);
+            $grandTotal = $totalAmount + $taxAmount;
+            $previousPaid = floatval($invoice->paid_amount ?? 0);
+            $newTotalPaid = $previousPaid + $paidAmount;
+
+            // Update invoice with payment
+            $updateData = [
+                'paid_amount' => $newTotalPaid,
+                'payment_date' => $paymentDate,
+                'payment_method' => $paymentMethod,
+                'updated_at' => now(),
+            ];
+
+            // Add transaction ID if provided
+            if ($transactionId) {
+                $updateData['transaction_id'] = $transactionId;
+            }
+
+            // Update status based on payment
+            if ($newTotalPaid >= $grandTotal) {
+                $updateData['status'] = 'paid';
+            } elseif ($newTotalPaid > 0) {
+                $updateData['status'] = 'partially_paid';
+            } else {
+                $updateData['status'] = 'unpaid';
+            }
+
+            $invoice->update($updateData);
+
+            // Create payment record
+            $this->createPaymentRecord($invoice, $paymentData, $billingData);
+
+            \Log::info("Payment processed successfully for invoice ID: {$invoice->id}");
+            \Log::info("Amount paid: {$paidAmount}, Total paid: {$newTotalPaid}, Status: {$updateData['status']}");
+
+            return $invoice->fresh();
+
+        } catch (\Exception $e) {
+            \Log::error("Failed to process payment for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+            throw $e;
+        }
+    }
+/** ✅ Create payment record in database */
+private function createPaymentRecord($invoice, $paymentData, $billingData)
+{
+    try {
+        \Log::info("Creating payment record for invoice ID: {$invoice->id}");
+        \Log::info("Payment data:", $paymentData);
+
+        $payment = [
+            'invoice_id' => $invoice->id,
+            'company_id' => $invoice->company_id,
+            'amount' => floatval($paymentData['paid_amount'] ?? 0),
+            'payment_method' => $paymentData['payment_method'] ?? 'cash',
+            'payment_date' => $paymentData['payment_date'] ?? now()->toDateString(),
+            'transaction_id' => $paymentData['transaction_id'] ?? null,
+            'status' => 'completed',
+            'notes' => $paymentData['notes'] ?? null,
+            'created_at' => now(),
+            'updated_at' => now(),
         ];
 
-        Mail::to([$company->email ?? ''])->bcc(['vikas@skadits.com'])->send(
-            new InvoiceMail(
-                $invoiceMailData,
-                '',
-                $totalAmount,
-                $taxAmount,
-                $totalAmount,
-                $paidAmount,
-                'Trackforce Billing Invoice'
-            )
-        );
+        \Log::info("Final payment data to insert:", $payment);
+
+        // Insert into stripe_payments table
+        $stripePayment = \App\Models\StripePayment::create($payment);
+
+        \Log::info("Payment record created successfully. Payment ID: {$stripePayment->id}");
+        \Log::info("Payment record details:", $stripePayment->toArray());
+
+    } catch (\Exception $e) {
+        \Log::error("Failed to create payment record for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+        \Log::error("Stack trace: " . $e->getTraceAsString());
+    }
+}
+
+    /** ✅ Get employee count from employees table */
+    private function getEmployeeCount($companyId)
+    {
+        try {
+            $employeeCount = DB::table('employees')
+                ->where('company_id', $companyId)
+                ->where('status', 'active')
+                ->count();
+
+            \Log::info("Employee count for company {$companyId}: {$employeeCount}");
+
+            // Ensure at least 1 employee for billing calculation
+            return $employeeCount > 0 ? $employeeCount : 1;
+
+        } catch (\Exception $e) {
+            \Log::error("Failed to fetch employee count for company {$companyId}: " . $e->getMessage());
+            return 1; // Default to 1 if unable to fetch
+        }
+    }
+
+    /** ✅ Calculate remaining balance */
+    private function calculateRemainingBalance($invoice)
+    {
+        $totalAmount = floatval($invoice->total_amount);
+        $taxAmount = $totalAmount * (floatval($invoice->tax_percentage) / 100);
+        $grandTotal = $totalAmount + $taxAmount;
+        $paidAmount = floatval($invoice->paid_amount ?? 0);
+        
+        return max(0, $grandTotal - $paidAmount);
+    }
+
+    /** ✅ Send invoice email */
+    private function sendInvoiceMail($invoice, $company, $data)
+    {
+        try {
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+            $paidAmount = $invoice->paid_amount ?? 0.00;
+
+            $invoiceMailData = [
+                'id' => $invoice->id,
+                'c_name' => $company->name ?? '',
+                'due_date' => $invoice->due_date ?? now()->addDays($data['billing_due_days'])->toDateString(),
+                'created_date' => $invoice->created_date ?? now()->toDateString(),
+                'billing_type' => $invoice->billing_type,
+                'billing_frequency' => $invoice->billing_frequency,
+                'total_amount' => $invoice->total_amount,
+                'paid_amount' => $paidAmount,
+                'invoice_notes' => $data['invoice_notes'],
+                'tax_percentage' => $invoice->tax_percentage,
+            ];
+
+            Mail::to([$company->email ?? ''])->bcc(['vikas@skadits.com'])->send(
+                new InvoiceMail(
+                    $invoiceMailData,
+                    '',
+                    $totalAmount,
+                    $taxAmount,
+                    $totalAmount,
+                    $paidAmount,
+                    'Trackforce Billing Invoice'
+                )
+            );
+
+            \Log::info("Invoice email sent for invoice ID: {$invoice->id}");
+
+        } catch (\Exception $e) {
+            \Log::error("Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+        }
     }
 
     public function processStripeCheckout($invoiceId)

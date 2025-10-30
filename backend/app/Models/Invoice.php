@@ -4,9 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-Class Invoice extends Model
+class Invoice extends Model
 {
     use HasFactory;
 
@@ -46,9 +47,81 @@ Class Invoice extends Model
         'number_of_employees' => 'integer',
     ];
 
-    // Example relation: if you have a Company model
-    public function company()
+    // Company relationship
+    public function company(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Company::class, 'company_id');
+        return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    // Stripe Payments relationship - ADD THIS
+    public function stripePayments(): HasMany
+    {
+        return $this->hasMany(StripePayment::class, 'invoice_id');
+    }
+
+    // Payments relationship (alias for stripePayments)
+    public function payments(): HasMany
+    {
+        return $this->stripePayments();
+    }
+
+    /**
+     * Check if invoice is paid
+     */
+    public function isPaid(): bool
+    {
+        return $this->status === 'paid';
+    }
+
+    /**
+     * Check if invoice is partially paid
+     */
+    public function isPartiallyPaid(): bool
+    {
+        return $this->status === 'partially_paid';
+    }
+
+    /**
+     * Check if invoice is unpaid
+     */
+    public function isUnpaid(): bool
+    {
+        return $this->status === 'unpaid';
+    }
+
+    /**
+     * Calculate total paid amount from stripe payments
+     */
+    public function calculateTotalPaid(): float
+    {
+        return $this->stripePayments()->completed()->sum('amount');
+    }
+
+    /**
+     * Calculate remaining balance
+     */
+    public function calculateRemainingBalance(): float
+    {
+        $taxAmount = $this->total_amount * ($this->tax_percentage / 100);
+        $grandTotal = $this->total_amount + $taxAmount;
+        $totalPaid = $this->calculateTotalPaid();
+        
+        return max(0, $grandTotal - $totalPaid);
+    }
+
+    /**
+     * Get invoice status based on payments
+     */
+    public function getPaymentStatus(): string
+    {
+        $remainingBalance = $this->calculateRemainingBalance();
+        
+        if ($remainingBalance <= 0) {
+            return 'paid';
+        } elseif ($this->calculateTotalPaid() > 0) {
+            return 'partially_paid';
+        } else {
+            return 'unpaid';
+        }
     }
 }

@@ -128,4 +128,9 @@ class Billing extends Model
     {
         return $this->is_delete == 0;
     }
+     public function employee()
+    {
+        return $this->belongsTo(Employee::class);
+    }
+
 }

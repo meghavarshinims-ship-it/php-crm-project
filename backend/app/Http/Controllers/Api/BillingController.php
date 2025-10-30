@@ -34,33 +34,38 @@ class BillingController extends Controller
     }
 
     /** ✅ Store new billing with duplicate handling */
-    public function store(BillingRequest $request)
-    {
-        try {
-            $result = $this->billingService->createBilling($request);
-            
-            // Check if it's a duplicate response
-            if (isset($result['duplicate']) && $result['duplicate'] === true) {
-                return ApiResponse::error(
-                    $result['message'] ?? 'A billing record with these details already exists.',
-                    409, // HTTP Conflict status code for duplicates
-                    ['existing_billing' => $result['existing_billing'] ?? null]
-                );
-            }
-
-            // Success response
+public function store(BillingRequest $request)
+{
+    try {
+        $result = $this->billingService->createBilling($request);
+        
+        // Check if it's a duplicate response
+        if (isset($result['duplicate']) && $result['duplicate'] === true) {
             return ApiResponse::send(
                 fn() => $result,
-                ApiResponseMessage::BILLING_CREATED,
-                201
+                $result['message'] ?? 'A billing record with these details already exists.',
+                409,
+                false
             );
-            
-        } catch (\Exception $e) {
-            \Log::error('Billing creation failed in controller: ' . $e->getMessage());
-            return ApiResponse::error('Failed to create billing: ' . $e->getMessage(), 500);
         }
-    }
 
+        // Success response
+        return ApiResponse::send(
+            fn() => $result,
+            ApiResponseMessage::BILLING_CREATED,
+            201
+        );
+        
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to create billing: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+    
+}
     /** ✅ Show billing */
     public function show($id)
     {
@@ -137,6 +142,54 @@ class BillingController extends Controller
         });
     }
 
+ /** ✅ Add payment to existing invoice */
+public function addPaymentToInvoice(Request $request, $invoiceId)
+{
+    try {
+        $result = $this->billingService->addPaymentToInvoice($request, $invoiceId);
+        return $result;
+
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to add payment: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
+    /** ✅ Get invoice details with payments */
+    public function getInvoiceDetails($invoiceId)
+    {
+        try {
+            $result = $this->billingService->getInvoiceWithPayments($invoiceId);
+            return ApiResponse::send(fn() => $result);
+        } catch (\Exception $e) {
+            return ApiResponse::send(
+                fn() => ['error' => $e->getMessage()],
+                'Failed to fetch invoice details: ' . $e->getMessage(),
+                500,
+                false
+            );
+        }
+    }
+
+   /** ✅ Get invoice payment history */
+public function getInvoicePayments($invoiceId)
+{
+    return ApiResponse::send(function () use ($invoiceId) {
+        $payments = \App\Models\StripePayment::where('invoice_id', $invoiceId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return [
+            'payments' => $payments,
+            'total_payments' => $payments->where('status', 'completed')->sum('amount')
+        ];
+    });
+}
+
     /** ✅ Stripe checkout */
     public function showCheckout(Request $request)
     {
@@ -145,11 +198,21 @@ class BillingController extends Controller
             $invoice = Invoice::find($invoiceId);
 
             if (!$invoice) {
-                return ApiResponse::error('Invoice not found.', 404);
+                return ApiResponse::send(
+                    fn() => ['error' => 'Invoice not found'],
+                    'Invoice not found.',
+                    404,
+                    false
+                );
             }
 
             if ($invoice->status === 'paid') {
-                return ApiResponse::error('Invoice already paid.', 400);
+                return ApiResponse::send(
+                    fn() => ['error' => 'Invoice already paid'],
+                    'Invoice already paid.',
+                    400,
+                    false
+                );
             }
 
             $existingSession = StripeLog::where('invoice_id', $invoice->id)
@@ -158,7 +221,7 @@ class BillingController extends Controller
                 ->first();
 
             if ($existingSession && ($sessionUrl = $existingSession->response_payload['url'] ?? null)) {
-                return ApiResponse::success(['checkout_url' => $sessionUrl]);
+                return ApiResponse::send(fn() => ['checkout_url' => $sessionUrl]);
             }
 
             $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
@@ -192,10 +255,31 @@ class BillingController extends Controller
                 'response_payload' => $session->toArray(),
             ]);
 
-            return ApiResponse::success(['checkout_url' => $session->url]);
+            return ApiResponse::send(fn() => ['checkout_url' => $session->url]);
 
         } catch (\Exception $e) {
-            return ApiResponse::error($e->getMessage(), 500);
+            return ApiResponse::send(
+                fn() => ['error' => $e->getMessage()],
+                $e->getMessage(),
+                500,
+                false
+            );
+        }
+    }
+
+    /** ✅ Process Stripe checkout for existing invoice */
+    public function processStripeCheckout($invoiceId)
+    {
+        try {
+            $result = $this->billingService->processStripeCheckout($invoiceId);
+            return ApiResponse::send(fn() => $result);
+        } catch (\Exception $e) {
+            return ApiResponse::send(
+                fn() => ['error' => $e->getMessage()],
+                $e->getMessage(),
+                500,
+                false
+            );
         }
     }
 
@@ -203,7 +287,14 @@ class BillingController extends Controller
     public function handlePaymentSuccess(Request $request)
     {
         $sessionId = $request->get('session_id');
-        if (!$sessionId) return ApiResponse::error('Missing session_id', 400);
+        if (!$sessionId) {
+            return ApiResponse::send(
+                fn() => ['error' => 'Missing session_id'],
+                'Missing session_id',
+                400,
+                false
+            );
+        }
 
         Stripe::setApiKey(config('services.stripe.secret'));
         try {
@@ -228,13 +319,19 @@ class BillingController extends Controller
                 }
             }
 
-            return ApiResponse::success([
+            return ApiResponse::send(fn() => [
                 'status' => $status,
                 'invoice_id' => $log->invoice_id ?? null,
                 'session_id' => $sessionId,
             ]);
+
         } catch (\Exception $e) {
-            return ApiResponse::error('Could not verify payment', 500);
+            return ApiResponse::send(
+                fn() => ['error' => $e->getMessage()],
+                'Could not verify payment',
+                500,
+                false
+            );
         }
     }
 
@@ -245,8 +342,10 @@ class BillingController extends Controller
         if ($sessionId) {
             StripeLog::where('stripe_session_id', $sessionId)->update(['status' => 'failed']);
         }
-        return ApiResponse::success(['message' => 'Payment cancelled']);
+        return ApiResponse::send(fn() => ['message' => 'Payment cancelled']);
     }
+
+    // ========== INVOICE METHODS ==========
 
     /** ✅ Download invoice data */
     public function downloadPdf($invoiceId)
@@ -281,6 +380,72 @@ class BillingController extends Controller
         });
     }
 
+    /** ✅ Send invoice email */
+    public function sendInvoiceEmail($invoiceId)
+    {
+        return ApiResponse::send(function () use ($invoiceId) {
+            $invoice = Invoice::with('company')->find($invoiceId);
+            if (!$invoice) {
+                throw new \Exception('Invoice not found.');
+            }
+
+            $data = [
+                'billing_due_days' => $invoice->due_days,
+                'invoice_notes' => $invoice->invoice_notes
+            ];
+
+            // Use reflection to call the private method from service
+            $reflection = new \ReflectionClass($this->billingService);
+            $method = $reflection->getMethod('sendInvoiceMail');
+            $method->setAccessible(true);
+            $method->invoke($this->billingService, $invoice, $invoice->company, $data);
+
+            return ['message' => 'Invoice email sent successfully'];
+        });
+    }
+
+    // ========== OPTIONS METHODS ==========
+
+    /** ✅ Get billing frequency options */
+    public function getBillingFrequencyOptions()
+    {
+        return ApiResponse::send(fn() => [
+            ['value' => 'monthly', 'label' => 'Monthly'],
+            ['value' => 'quarterly', 'label' => 'Quarterly'],
+            ['value' => 'yearly', 'label' => 'Yearly'],
+        ]);
+    }
+
+    /** ✅ Get billing type options */
+    public function getBillingTypeOptions()
+    {
+        return ApiResponse::send(fn() => [
+            ['value' => 'flat', 'label' => 'Flat Rate'],
+            ['value' => 'employee', 'label' => 'Per Employee'],
+        ]);
+    }
+
+    /** ✅ Get months options */
+    public function getMonths()
+    {
+        return ApiResponse::send(fn() => [
+            ['value' => 1, 'label' => 'January'],
+            ['value' => 2, 'label' => 'February'],
+            ['value' => 3, 'label' => 'March'],
+            ['value' => 4, 'label' => 'April'],
+            ['value' => 5, 'label' => 'May'],
+            ['value' => 6, 'label' => 'June'],
+            ['value' => 7, 'label' => 'July'],
+            ['value' => 8, 'label' => 'August'],
+            ['value' => 9, 'label' => 'September'],
+            ['value' => 10, 'label' => 'October'],
+            ['value' => 11, 'label' => 'November'],
+            ['value' => 12, 'label' => 'December'],
+        ]);
+    }
+
+    // ========== UTILITY METHODS ==========
+
     /** ✅ Get company employee count */
     public function getCompanyEmployeeCount($companyId)
     {
@@ -294,6 +459,20 @@ class BillingController extends Controller
         });
     }
 
+    /** ✅ Get ordinal number */
+    public function ordinal($number)
+    {
+        if (($number / 10) % 10 != 1) {
+            return match ($number % 10) {
+                1 => $number . 'st',
+                2 => $number . 'nd',
+                3 => $number . 'rd',
+                default => $number . 'th',
+            };
+        }
+        return $number . 'th';
+    }
+
     /** ✅ Helpers */
     private function formatBillDate($billing)
     {
@@ -305,19 +484,6 @@ class BillingController extends Controller
         return ($billing->billing_month && $billing->billing_frequency !== 'monthly')
             ? "$day {$months[$billing->billing_month]}"
             : $day;
-    }
-
-    private function ordinal($num)
-    {
-        if (($num / 10) % 10 != 1) {
-            return match ($num % 10) {
-                1 => $num . 'st',
-                2 => $num . 'nd',
-                3 => $num . 'rd',
-                default => $num . 'th',
-            };
-        }
-        return $num . 'th';
     }
 
     private function getActionButtons($id)
@@ -337,38 +503,5 @@ class BillingController extends Controller
     {
         $company = DB::table('companies')->find($companyId);
         return $company->name ?? 'N/A';
-    }
-
-    // Private method to send invoice email
-    private function sendInvoiceMail($invoice, $company, $data, $dueDays, $invoiceNotes)
-    {
-        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-        $amountDue = $totalAmount;
-        $totalAmount = $totalAmount - $invoice->paid_amount;
-        $paidAmount = $invoice->paid_amount ?? 0.00;
-        
-        $invoiceMailData = [
-            'id' => $invoice->id,
-            'c_name' => $company->name ?? '',
-            'due_date' => $invoice->due_date ?? now()->addDays($dueDays)->toDateString(),
-            'created_date' => $invoice->created_date ?? now()->toDateString(),
-            'billing_type' => $invoice->billing_type,
-            'billing_frequency' => $invoice->billing_frequency,
-            'total_amount' => $invoice->total_amount,
-            'paid_amount' => 0.00,
-            'invoice_notes' => $invoiceNotes,
-            'tax_percentage' => $invoice->tax_percentage,
-        ];
-
-        Mail::to([$company->email ?? ''])->bcc(['vikas@skadits.com'])->send(new InvoiceMail(
-            $invoiceMailData,
-            '',
-            $totalAmount,
-            $taxAmount,
-            $totalAmount,
-            $paidAmount,
-            'Trackforce Billing Invoice',
-        ));
     }
 }

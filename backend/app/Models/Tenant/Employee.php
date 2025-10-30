@@ -169,4 +169,8 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
+        public function billings()
+    {
+        return $this->hasMany(Billing::class);
+    }
 }
