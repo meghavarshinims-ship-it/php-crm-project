@@ -96,6 +96,7 @@ use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
+use App\Http\Controllers\Api\InvoiceController;
 
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -145,6 +146,12 @@ Route::get('/billings/{id}', [BillingController::class, 'show']);
 Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
 Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
 
+Route::get('/invoice/list', [InvoiceController::class, 'index']); 
+Route::post('/invoice/create', [InvoiceController::class, 'store']); 
+Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
+Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
+Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
+
 // Form Data
 Route::get('/billings/add/data', [BillingController::class, 'add']); 
 Route::get('/billings/{id}/edit/data', [BillingController::class, 'edit']); 
@@ -173,16 +180,19 @@ Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::clas
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 
 
-Route::get('/resellers/list', [ResellerController::class, 'index']);
-Route::post('/resellers/create', [ResellerController::class, 'store']);
-Route::get('/resellers/{id}', [ResellerController::class, 'show']);
-Route::put('/resellers/update/{id}', [ResellerController::class, 'update']);
-Route::delete('/resellers/delete/{id}', [ResellerController::class, 'destroy']);
+    Route::post('/resellers/register', [ResellerController::class, 'register']);
+Route::get('resellers/list', [ResellerController::class, 'index']);
+Route::post('resellers/create', [ResellerController::class, 'store']);
+Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
 
-
+// Routes with ID parameters - use constraints
+Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
+Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
+Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
+Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::prefix('email-sequences')->group(function () {
+            Route::middleware('auth:sanctum')->group(function () {
+             Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);

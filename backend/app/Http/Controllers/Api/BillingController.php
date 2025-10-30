@@ -33,14 +33,32 @@ class BillingController extends Controller
         return ApiResponse::send(fn() => $this->billingService->listBillings($request));
     }
 
-    /** ✅ Store new billing */
+    /** ✅ Store new billing with duplicate handling */
     public function store(BillingRequest $request)
     {
-        return ApiResponse::send(
-            fn() => $this->billingService->createBilling($request),
-            ApiResponseMessage::BILLING_CREATED,
-            201
-        );
+        try {
+            $result = $this->billingService->createBilling($request);
+            
+            // Check if it's a duplicate response
+            if (isset($result['duplicate']) && $result['duplicate'] === true) {
+                return ApiResponse::error(
+                    $result['message'] ?? 'A billing record with these details already exists.',
+                    409, // HTTP Conflict status code for duplicates
+                    ['existing_billing' => $result['existing_billing'] ?? null]
+                );
+            }
+
+            // Success response
+            return ApiResponse::send(
+                fn() => $result,
+                ApiResponseMessage::BILLING_CREATED,
+                201
+            );
+            
+        } catch (\Exception $e) {
+            \Log::error('Billing creation failed in controller: ' . $e->getMessage());
+            return ApiResponse::error('Failed to create billing: ' . $e->getMessage(), 500);
+        }
     }
 
     /** ✅ Show billing */
@@ -320,7 +338,6 @@ class BillingController extends Controller
         $company = DB::table('companies')->find($companyId);
         return $company->name ?? 'N/A';
     }
-
 
     // Private method to send invoice email
     private function sendInvoiceMail($invoice, $company, $data, $dueDays, $invoiceNotes)
