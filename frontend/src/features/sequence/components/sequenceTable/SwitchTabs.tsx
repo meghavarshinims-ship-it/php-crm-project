@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@radix-ui/react-switch";
+import { sendSequence } from "@/api/sequenceApi";
 
 interface SequenceFormData {
     actionName: string;
@@ -302,17 +303,69 @@ export default function SwitchTabs() {
                     <div>
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto text-right"
-                            onClick={() => {
-                                const finalData = {
-                                    sequenceTitle,
-                                    triggers,
-                                };
-                                // eslint-disable-next-line no-console
-                                console.log("🧩 Final Workflow Data:", JSON.parse(JSON.stringify(finalData)));
+                            onClick={async () => {
+                                try {
+                                    const defaultSequenceData = {
+                                        name: null,
+                                        status: "active",
+                                        trigger_event: null,
+                                        total_enrolled: 0,
+                                        active_enrolled: 0,
+                                        emails_delivered: 0,
+                                        emails_opened: 0,
+                                        emails_clicked: 0,
+                                        emails_replied: 0,
+                                        emails_bounced: 0,
+
+                                        allow_reentry: false,
+                                        allow_multiple_opportunities: false,
+                                        stop_on_response: false,
+
+                                        timezone_id: 1,
+                                        specific_time: false,
+                                        start_time: "09:00",
+                                        end_time: "18:00",
+
+                                        include_sunday: false,
+                                        include_monday: true,
+                                        include_tuesday: true,
+                                        include_wednesday: true,
+                                        include_thursday: true,
+                                        include_friday: true,
+                                        include_saturday: false,
+
+                                        from_name: null,
+                                        from_email: null,
+                                        from_number: null,
+                                        mark_as_read: false,
+                                    };
+                                    console.log("triggers===",triggers)
+
+                                    // ✅ merge user input (like name or trigger_event)
+                                    const finalData = {
+                                        ...defaultSequenceData,
+                                        name: sequenceTitle, // your dynamic value
+                                        // trigger_event: triggers, // example
+                                    };
+
+                                    console.log("🧩 Final JSON Payload:", finalData);
+
+                                    // ✅ call API (send as JSON)
+                                    const response = await sendSequence(finalData);
+
+                                    console.log("✅ API Response:", response);
+                                    alert("Workflow saved successfully!");
+                                } catch (error) {
+                                    console.error("❌ Error saving workflow:", error);
+                                    alert("Failed to save workflow!");
+                                }
                             }}
                         >
                             Save Workflow
-                        </Button></div>
+                        </Button>
+
+
+                    </div>
                 </TabsContent>
                 <TabsContent value="settings">
                     <div className="flex flex-col gap-10 p-6">
