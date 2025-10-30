@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
+import { getAllTemplet } from "@/api/sequenceApi";
 
 // ✅ Keep SequenceFormData as your editable form model
 export interface SequenceFormData {
@@ -64,6 +65,8 @@ export default function AddSequence({
     const [errors, setErrors] = useState<Record<string, string>>({});
     const textRef = useRef<HTMLDivElement | null>(null);
     const [, setAttachedFileData] = useState<unknown[]>([]);
+    const [templates, setTemplates] = useState<{ id: number; template_name: string }[]>([]);
+    const [loadingTemplates, setLoadingTemplates] = useState<boolean>(true);
 
     const [formData, setFormData] = useState<SequenceFormData>({
         actionName: "",
@@ -113,6 +116,26 @@ export default function AddSequence({
         }
     }, [editData, open]);
 
+
+    useEffect(() => {
+        const fetchTemplates = async () => {
+            try {
+                const response = await getAllTemplet();
+                console.log("📨 Templates API Response:", response);
+
+                // ✅ Your API has `data.data`
+                setTemplates(response.data || []);
+            } catch (error) {
+                console.error("❌ Error fetching templates:", error);
+            } finally {
+                setLoadingTemplates(false);
+            }
+        };
+
+        fetchTemplates();
+    }, []);
+
+
     const handleChange = (field: keyof SequenceFormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -141,7 +164,7 @@ export default function AddSequence({
             ...formData, // keep camelCase for UI state
             system_type: "Automated",
             content_type: "Email",
-            template_type: formData.template ? "Existing Template" : "New Template",
+            template_type: formData.template ? "Manage Templates" : "New from Existing",
             template_id: formData.template ? 1 : null,
             sequences_id: Date.now(),
             action_name: formData.actionName,
@@ -377,19 +400,20 @@ export default function AddSequence({
                                         </SelectTrigger>
                                         <SelectContent className="z-111111">
                                             <SelectGroup>
-                                                <SelectItem value="1 Day">1 Day</SelectItem>
-                                                <SelectItem value="2 Days">2 Days</SelectItem>
-                                                <SelectItem value="3 Days">3 Days</SelectItem>
-                                                <SelectItem value="1 Week">1 Week</SelectItem>
+                                                <SelectItem value=" Day">1 Day</SelectItem>
+                                                {/* <SelectItem value="Days">2 Days</SelectItem>
+                                                <SelectItem value="3 Days">3 Days</SelectItem> */}
+                                                <SelectItem value="Week">1 Week</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
 
                                     {/* Wait Duration */}
-                                    <Select
+                                    {/* <Select
                                         value={formData.wait_for_duration || ""}
                                         onValueChange={(val) => handleChange("wait_for_duration", val)}
                                     >
+                                        <span className="text-gray-700 text-sm font-medium">Wait for</span>
                                         <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
         focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
                                             <SelectValue placeholder="Duration" />
@@ -402,7 +426,15 @@ export default function AddSequence({
                                                 <SelectItem value="72 Hours">72 Hours</SelectItem>
                                             </SelectGroup>
                                         </SelectContent>
-                                    </Select>
+                                    </Select> */}
+
+                                    <input
+                                        type="text"
+                                        value={formData.wait_for_duration ?? ""}   // ✅ null → ""
+                                        onChange={(e) => handleChange("wait_for_duration", e.target.value)}
+                                        placeholder="Enter wait duration"
+                                        className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
                                 </div>
 
                                 {/* Execution Time */}
@@ -429,28 +461,31 @@ export default function AddSequence({
                             </div>
 
                             {/* Templates */}
-                            <div>
-                                <Label className="text-sm font-medium mb-1 block">
-                                    Templates
-                                </Label>
-                                <Select
-                                    onValueChange={(val) =>
-                                        handleChange("template", val === "none" ? "" : val)
-                                    }
-                                    value={formData.template || "none"} // ✅ show current selection
-                                >
-                                    <SelectTrigger className="w-full bg-white border-gray-300">
-                                        <SelectValue placeholder="Select Template" />
-                                    </SelectTrigger>
-                                    <SelectContent className="z-111111">
-                                        <SelectGroup>
-                                            <SelectItem value="none">None</SelectItem>
-                                            <SelectItem value="thankyou">Thank You Email</SelectItem>
-                                            <SelectItem value="welcome">Welcome Email</SelectItem>
-                                        </SelectGroup>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                            <Select
+                                onValueChange={(val) =>
+                                    handleChange("template", val === "none" ? "" : val)
+                                }
+                                value={formData.template || "none"}
+                            >
+                                <SelectTrigger className="w-full bg-white border-gray-300">
+                                    <SelectValue
+                                        placeholder={loadingTemplates ? "Loading..." : "Select Template"}
+                                    />
+                                </SelectTrigger>
+
+                                <SelectContent className="z-111111">
+                                    <SelectGroup>
+                                        <SelectItem value="none">None</SelectItem>
+                                        {!loadingTemplates &&
+                                            templates.map((tpl) => (
+                                                <SelectItem key={tpl.id} value={tpl.template_name}>
+                                                    {tpl.template_name}
+                                                </SelectItem>
+                                            ))}
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+
 
                             {/* Template Preview OR Custom Textarea */}
                             {formData.template ? (

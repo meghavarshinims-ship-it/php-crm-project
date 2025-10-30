@@ -19,12 +19,20 @@ export const sendSequence = async (payload: any) => {
 
 
 export const sequenceSteps = async (payload: any) => {
-  const { data } = await axios.post("sequences-steps", payload, {
+  const { data } = await axios.post("email-sequences-steps", payload, {
     headers: {
       "Content-Type": "application/json",
     },
   });
   return data.data;
+};
+
+
+
+
+export const getAllTemplet = async () => {
+  const { data } = await axios.get(`email-templates-sequences/names`);
+  return data;
 };
 
 
