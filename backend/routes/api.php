@@ -871,7 +871,8 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
-
+        Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
+        Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
         // Lots
         Route::apiResource("lots", LotController::class);
         // Construction Tracking

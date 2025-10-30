@@ -11,28 +11,31 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pipeline_user', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('pipeline_id')
-                  ->constrained('pipelines')
-                  ->onDelete('cascade');
+        if (!Schema::hasTable('pipeline_user')) {
+            Schema::create('pipeline_user', function (Blueprint $table) {
+                $table->id();
 
-            $table->foreignId('user_id')
-                  ->constrained('users')
-                  ->onDelete('cascade');
+                // Just store the IDs (no foreign key enforcement)
+                $table->unsignedBigInteger('pipeline_id');
+                $table->unsignedBigInteger('user_id');
+                $table->unsignedBigInteger('added_by')->nullable();
 
-            $table->enum('permission', ['view', 'edit', 'owner'])
-                  ->default('view');
+                $table->enum('permission', ['view', 'edit', 'owner'])
+                      ->default('view');
 
-            $table->foreignId('added_by')
-                  ->nullable()
-                  ->constrained('users')
-                  ->nullOnDelete();
+                $table->boolean('record_status')->default(true);
 
-            $table->timestamps();
+                $table->timestamps();
 
-            $table->unique(['pipeline_id', 'user_id'], 'unique_pipeline_user');
-        });
+                // Unique constraint for combination
+                $table->unique(['pipeline_id', 'user_id'], 'unique_pipeline_user');
+
+                // Optional: add indexes for performance
+                $table->index('pipeline_id');
+                $table->index('user_id');
+                $table->index('added_by');
+            });
+        }
     }
 
     /**
