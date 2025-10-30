@@ -96,6 +96,7 @@ use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
+use App\Http\Controllers\Api\FacebookController;
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -982,6 +983,27 @@ Route::prefix('webhooks/twilio')->group(function () {
 Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
+
+// Facebook Integration Routes
+Route::prefix('facebook')->group(function () {
+    // Authentication
+    Route::get('/auth', [FacebookController::class, 'getAuthUrl']);
+    Route::get('/callback', [FacebookController::class, 'callback']);
+    
+    // Webhook (must be POST for Facebook)
+    Route::post('/webhook', [FacebookController::class, 'webhook'])->name('facebook.webhook');
+    
+    // Messaging
+    Route::post('/send-message', [FacebookController::class, 'sendMessage']);
+    
+    // Leads Management
+    Route::get('/leads', [FacebookController::class, 'getLeads']);
+    Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
+    
+    // Integration Management
+    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+});
 
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
