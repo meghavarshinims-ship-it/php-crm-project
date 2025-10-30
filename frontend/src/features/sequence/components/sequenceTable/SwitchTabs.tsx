@@ -494,7 +494,7 @@ export default function SwitchTabs() {
                                             subject: seq.subject || null,
                                             content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
                                             step_type: seq.step_type || null,
-                                            wait_for: seq.waitUnit || "days",
+                                            wait_for: seq.wait_for || "days",
                                             wait_for_duration: seq.wait_for_duration || 1,
                                             execution_time: seq.execution_time || null,
                                         };
