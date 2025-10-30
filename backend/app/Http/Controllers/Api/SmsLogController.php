@@ -47,7 +47,7 @@ class SmsLogController extends Controller
 
         // Build base filter (used for determining groups)
         $baseForGrouping = MessageLog::applyFilters($request->all())
-            ->where('direction', 'incoming')
+            //->where('direction', 'incoming')
             ->join('contacts', 'message_logs.loggable_id', '=', 'contacts.id')
             ->where('contacts.agent_id', $user->id)
             ->when($request->has('contact_id'), function ($q) use ($request) {
