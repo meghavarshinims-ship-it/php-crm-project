@@ -14,25 +14,44 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
+import { getAllTemplet } from "@/api/sequenceApi";
 
+// ✅ Keep SequenceFormData as your editable form model
 export interface SequenceFormData {
+    system_type?: string;
+    content_type?: string;
+    template_type?: string;
+    template_id?: number | null;
+    sequences_id?: number;
     actionName: string;
     fromName: string;
     fromEmail: string;
     cc?: string;
     bcc?: string;
     subject: string;
+    content_tags?: string;
+    step_type?: string;
+    wait_for?: string;
+    wait_for_duration?: string;
+    execution_time?: string;
     template?: string;
     customContent?: string;
     testEmail: string;
 }
 
+// ✅ FullSequenceData is the final backend submission object
+export interface FullSequenceData extends SequenceFormData {
+    action_name: string;
+    from_name: string;
+    from_email: string;
+    test_email: string;
+    sequences_id: number;
+}
+
 interface AddSequenceProps {
     open: boolean;
     onClose: (open: boolean) => void;
-    onSave?: (data: SequenceFormData) => void;
-
-    // 👇 Added for editing existing sequence
+    onSave?: (data: FullSequenceData) => void;
     editData?: Partial<SequenceFormData> | null;
 }
 
@@ -45,7 +64,9 @@ export default function AddSequence({
     const [activeField, setActiveField] = useState<"cc" | "bcc" | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const textRef = useRef<HTMLDivElement | null>(null);
-    const [setAttachedFileData] = useState<unknown[]>([]);
+    const [, setAttachedFileData] = useState<unknown[]>([]);
+    const [templates, setTemplates] = useState<{ id: number; template_name: string }[]>([]);
+    const [loadingTemplates, setLoadingTemplates] = useState<boolean>(true);
 
     const [formData, setFormData] = useState<SequenceFormData>({
         actionName: "",
@@ -57,6 +78,10 @@ export default function AddSequence({
         template: "",
         customContent: "",
         testEmail: "",
+        wait_for: "",
+        wait_for_duration: "",
+        execution_time: "",
+        step_type: "",
     });
 
     // ✅ Prefill when editData is passed (for Edit mode)
@@ -67,13 +92,10 @@ export default function AddSequence({
                 ...editData,
             }));
 
-            // Set activeField if cc/bcc exist
             if (editData.cc) setActiveField("cc");
             else if (editData.bcc) setActiveField("bcc");
             else setActiveField(null);
-        }
-        // ✅ Clear form when adding new sequence
-        else if (!editData && open) {
+        } else if (!editData && open) {
             setFormData({
                 actionName: "",
                 fromName: "",
@@ -84,11 +106,34 @@ export default function AddSequence({
                 template: "",
                 customContent: "",
                 testEmail: "",
+                wait_for: "",
+                wait_for_duration: "",
+                execution_time: "",
+                step_type: "",
             });
             setActiveField(null);
             setErrors({});
         }
     }, [editData, open]);
+
+
+    useEffect(() => {
+        const fetchTemplates = async () => {
+            try {
+                const response = await getAllTemplet();
+                console.log("📨 Templates API Response:", response);
+
+                // ✅ Your API has `data.data`
+                setTemplates(response.data || []);
+            } catch (error) {
+                console.error("❌ Error fetching templates:", error);
+            } finally {
+                setLoadingTemplates(false);
+            }
+        };
+
+        fetchTemplates();
+    }, []);
 
 
     const handleChange = (field: keyof SequenceFormData, value: string) => {
@@ -114,12 +159,26 @@ export default function AddSequence({
             return;
         }
 
+        // ✅ Build full backend-compatible object
+        const fullData: FullSequenceData = {
+            ...formData, // keep camelCase for UI state
+            system_type: "Automated",
+            content_type: "Email",
+            template_type: formData.template ? "Manage Templates" : "New from Existing",
+            template_id: formData.template ? 1 : null,
+            sequences_id: Date.now(),
+            action_name: formData.actionName,
+            from_name: formData.fromName,
+            from_email: formData.fromEmail,
+            content_tags: "{first_name}, {company_name}, {email}",
+            test_email: formData.testEmail,
+        };
+
         // eslint-disable-next-line no-console
-        console.log("🧩 Submitted Email Drawer Form Data:", formData);
+        console.log("🧩 Full Submitted Email Drawer Object:", fullData);
 
-        if (onSave) onSave(formData);
+        if (onSave) onSave(fullData);
 
-        // reset + close
         setFormData({
             actionName: "",
             fromName: "",
@@ -130,9 +189,14 @@ export default function AddSequence({
             template: "",
             customContent: "",
             testEmail: "",
+            wait_for: "",
+            wait_for_duration: "",
+            execution_time: "",
+            step_type: "",
         });
         onClose(false);
     };
+
 
     return (
         <Dialog.Root open={open} onOpenChange={onClose}>
@@ -292,29 +356,136 @@ export default function AddSequence({
                                 </p>
                             </div>
 
-                            {/* Templates */}
+                            {/* Step Type */}
                             <div>
                                 <Label className="text-sm font-medium mb-1 block">
-                                    Templates
+                                    Step Type <span className="text-red-500">*</span>
                                 </Label>
                                 <Select
-                                    onValueChange={(val) =>
-                                        handleChange("template", val === "none" ? "" : val)
-                                    }
-                                    value={formData.template || "none"} // ✅ show current selection
+                                    value={formData.step_type || ""}
+                                    onValueChange={(val) => handleChange("step_type", val)}
                                 >
                                     <SelectTrigger className="w-full bg-white border-gray-300">
-                                        <SelectValue placeholder="Select Template" />
+                                        <SelectValue placeholder="Select Step Type" />
                                     </SelectTrigger>
                                     <SelectContent className="z-111111">
                                         <SelectGroup>
-                                            <SelectItem value="none">None</SelectItem>
-                                            <SelectItem value="thankyou">Thank You Email</SelectItem>
-                                            <SelectItem value="welcome">Welcome Email</SelectItem>
+                                            <SelectItem value="Send Email">Send Email</SelectItem>
+                                            <SelectItem value="Wait for Condition">Wait for Condition</SelectItem>
+                                            <SelectItem value="Add Tag">Add Tag</SelectItem>
+                                            <SelectItem value="Remove Tag">Remove Tag</SelectItem>
+                                            <SelectItem value="Webhook">Trigger Webhook</SelectItem>
+                                            <SelectItem value="Stop Sequence">Stop Sequence</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
+                                <p className="text-xs text-gray-500 mt-1">
+                                    Choose what this step should do in your workflow sequence.
+                                </p>
                             </div>
+
+                            {/* Wait For & Execution Time */}
+                            <div className="w-full z-10">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-gray-700 text-sm font-medium">Wait for</span>
+
+                                    {/* Wait For */}
+                                    <Select
+                                        value={formData.wait_for || ""}
+                                        onValueChange={(val) => handleChange("wait_for", val)}
+                                    >
+                                        <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
+        focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
+                                            <SelectValue placeholder="Days" />
+                                        </SelectTrigger>
+                                        <SelectContent className="z-111111">
+                                            <SelectGroup>
+                                                <SelectItem value=" Day">1 Day</SelectItem>
+                                                {/* <SelectItem value="Days">2 Days</SelectItem>
+                                                <SelectItem value="3 Days">3 Days</SelectItem> */}
+                                                <SelectItem value="Week">1 Week</SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+
+                                    {/* Wait Duration */}
+                                    {/* <Select
+                                        value={formData.wait_for_duration || ""}
+                                        onValueChange={(val) => handleChange("wait_for_duration", val)}
+                                    >
+                                        <span className="text-gray-700 text-sm font-medium">Wait for</span>
+                                        <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
+        focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
+                                            <SelectValue placeholder="Duration" />
+                                        </SelectTrigger>
+                                        <SelectContent className="z-111111">
+                                            <SelectGroup>
+                                                <SelectItem value="12 Hours">12 Hours</SelectItem>
+                                                <SelectItem value="24 Hours">24 Hours</SelectItem>
+                                                <SelectItem value="48 Hours">48 Hours</SelectItem>
+                                                <SelectItem value="72 Hours">72 Hours</SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select> */}
+
+                                    <input
+                                        type="text"
+                                        value={formData.wait_for_duration ?? ""}   // ✅ null → ""
+                                        onChange={(e) => handleChange("wait_for_duration", e.target.value)}
+                                        placeholder="Enter wait duration"
+                                        className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+
+                                {/* Execution Time */}
+                                <div className="flex items-center gap-2">
+                                    <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+                                    <Select
+                                        value={formData.execution_time || ""}
+                                        onValueChange={(val) => handleChange("execution_time", val)}
+                                    >
+                                        <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
+        focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
+                                            <SelectValue placeholder="Time" />
+                                        </SelectTrigger>
+                                        <SelectContent className="z-111111">
+                                            <SelectGroup>
+                                                <SelectItem value="06:00">06:00</SelectItem>
+                                                <SelectItem value="07:00">07:00</SelectItem>
+                                                <SelectItem value="08:00">08:00</SelectItem>
+                                                <SelectItem value="09:30">09:30</SelectItem>
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+
+                            {/* Templates */}
+                            <Select
+                                onValueChange={(val) =>
+                                    handleChange("template", val === "none" ? "" : val)
+                                }
+                                value={formData.template || "none"}
+                            >
+                                <SelectTrigger className="w-full bg-white border-gray-300">
+                                    <SelectValue
+                                        placeholder={loadingTemplates ? "Loading..." : "Select Template"}
+                                    />
+                                </SelectTrigger>
+
+                                <SelectContent className="z-111111">
+                                    <SelectGroup>
+                                        <SelectItem value="none">None</SelectItem>
+                                        {!loadingTemplates &&
+                                            templates.map((tpl) => (
+                                                <SelectItem key={tpl.id} value={tpl.template_name}>
+                                                    {tpl.template_name}
+                                                </SelectItem>
+                                            ))}
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+
 
                             {/* Template Preview OR Custom Textarea */}
                             {formData.template ? (

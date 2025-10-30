@@ -6,4 +6,5 @@ interface LeadServiceInterface
 {
     public function fetchLeads();
     public function processLead(array $leadData);
+
 }
