@@ -78,7 +78,7 @@ function filterFields(data: any) {
     return data.filter((item: any) => !excludeKeys.includes(item.field));
 }
 
-export const ListView = ({ tabsValue }: any) => {
+export const ListView = ({ tabsValue, setViewValue }: any) => {
     const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunities = useOpportunitiesStore((state) => state.setOpportunities)
@@ -208,7 +208,7 @@ export const ListView = ({ tabsValue }: any) => {
                 (<>
                     <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                         <CardContent className="p-0">
-                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" />
+                            <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
                             {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                 <p className="text-sm mt-2">No opportunities found.</p>
                             </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
@@ -272,7 +272,7 @@ export const ListView = ({ tabsValue }: any) => {
                     <>
                         <Card className="w-full rounded-xl shadow-sm py-[-1px]">
                             <CardContent className="p-0">
-                                <TableToolbar selectedRowsData={selectedRows} type="pipeline" />
+                                <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
                                 {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     {/* <p className="text-sm mt-2">No pipeline found.</p> */}
 

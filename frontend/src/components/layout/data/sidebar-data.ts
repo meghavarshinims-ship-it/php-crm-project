@@ -53,7 +53,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: '',
+        title: 'MAIN MENU',
         items: [
           {
             title: 'Dashboard',
