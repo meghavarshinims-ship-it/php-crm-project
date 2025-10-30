@@ -1,17 +1,15 @@
-import React, { useState } from 'react'
-import { Search } from 'lucide-react'
-import { Input } from '@/components/ui/input'
+import React from "react"
+import { Search } from "lucide-react"
+import { Input } from "@/components/ui/input"
 
 type Props = {
   onSearch?: (query: string) => void
+  searchQuery?: string
 }
 
-const CompanyTableToolbar: React.FC<Props> = ({ onSearch }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-
+const CompanyTableToolbar: React.FC<Props> = ({ onSearch, searchQuery = "" }) => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
-    setSearchQuery(value)
     onSearch?.(value)
   }
 
