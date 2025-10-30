@@ -104,7 +104,7 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
+//temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
     return 'Fetch leads executed successfully at ' . now();
