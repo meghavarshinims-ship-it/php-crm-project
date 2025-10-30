@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\EmailTemplatesSequence;
 use App\Http\Requests\StoreEmailTemplatesSequenceRequest;
+use App\Models\Tenant\Email;
 use Illuminate\Http\Request;
  
 class EmailTemplatesSequenceController extends Controller
@@ -123,6 +124,23 @@ class EmailTemplatesSequenceController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Template permanently deleted.',
+        ]);
+    }
+
+    /**
+     * Get all active templates (only id and template_name)
+     */
+    public function getAllNames()
+    {
+        $templates = EmailTemplatesSequence::select('id', 'template_name')
+            ->whereNull('deleted_at')
+            ->orderBy('template_name')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template list fetched successfully.',
+            'data' => $templates,
         ]);
     }
 }
