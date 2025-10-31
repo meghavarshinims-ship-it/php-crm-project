@@ -9,10 +9,10 @@ export default function BusinessProfilePage() {
             <PageHeader>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-sm font-funnel lg:text-xl tracking-tight mt-1">
+                        <h2 className="text-sm lg:text-xl tracking-tight mt-1">
                             Company Profile Settings
                         </h2>
-                        <p className="hidden md:block font-funnel lg:text-md text-muted-foreground text-sm font-normal pt-1">
+                        <p className="hidden md:block lg:text-md text-muted-foreground text-sm font-normal pt-1">
                             Manage your Company profile information & settings
                         </p>
                     </div>
@@ -20,7 +20,7 @@ export default function BusinessProfilePage() {
 
             </PageHeader>
 
-            <Main className="pt-5">
+            <Main className="pt-5 bg-white">
                 <BusinessProfile />
             </Main>
         </EmployeesProvider>

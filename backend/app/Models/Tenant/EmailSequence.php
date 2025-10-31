@@ -5,7 +5,7 @@ namespace App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Timezone; 
+use App\Models\Timezone;
 use App\Builders\EmailSequenceBuilder;
 
 class EmailSequence extends Model
@@ -87,8 +87,19 @@ class EmailSequence extends Model
     {
         return $this->hasMany(EmailSequencesScheduled::class, 'sequences_id');
     }
-    public function sequencesstep(){
+    public function sequencesstep()
+    {
         return $this->hasMany(EmailSequencesStep::class, 'sequences_id');
     }
-    
+    public function scopeShowType($query, $type = 'full')
+    {
+        $query->withTrashed();
+        if (strtolower($type) === 'sequencetabel') {
+            return $query->select('id', 'name')
+                ->withBasicRelations()
+                ->active();
+        }
+        return $query->withTimezoneRelation()
+            ->withSequencesStepRelation();
+    }
 }

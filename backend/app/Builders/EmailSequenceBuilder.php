@@ -45,4 +45,30 @@ class EmailSequenceBuilder extends Builder
 
         return $this->paginate($limit);
     }
+    public function withBasicRelations()
+    {
+        return $this->with([
+            'schedules' => function ($query) {
+                $query->select('id', 'sequences_id');
+            },
+            'schedules.steps' => function ($query) {
+                $query->select(
+                    'id',
+                    'scheduled_id',
+                    'step_order',
+                    'execution_date',
+                    'execution_time',
+                    'email_sent',
+                    'updated_at',
+                    'sequences_steps_id'
+                );
+            },
+            'schedules.steps.sequenceStep' => function ($query) {
+                $query->select('id', 'template_id');
+            },
+            'schedules.steps.sequenceStep.template' => function ($query) {
+                $query->select('id', 'template_name');
+            },
+        ]);
+    }
 }

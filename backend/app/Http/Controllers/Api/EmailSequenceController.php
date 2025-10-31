@@ -61,35 +61,14 @@ class EmailSequenceController extends Controller
     /**
      * Show a specific sequence (with soft-deleted support).
      */
-    public function show($id)
+    public function show($id, $type = 'full')
     {
-        $sequence = EmailSequence::withTrashed()
-            ->withTimezoneRelation()
-            ->withSequencesStepRelation()
-            ->findOrFail($id);
-        return response()->json($sequence);
-    }
-    public function showSequence($id)
-    {
-        $sequence = EmailSequence::withTrashed()
-            ->select('id', 'name')
-            ->with([
-                'schedules' => function ($query) {
-                    $query->select('id', 'sequences_id');
-                },
-                'schedules.steps' => function ($query) {
-                    $query->select('id', 'scheduled_id', 'step_order', 'execution_date', 'execution_time', 'email_sent', 'updated_at', 'sequences_steps_id');
-                },
-                'schedules.steps.sequenceStep' => function ($query) {
-                    $query->select('id', 'template_id');
-                },
-                'schedules.steps.sequenceStep.template' => function ($query) {
-                    $query->select('id', 'template_name');
-                },
-            ])
-            ->active()
-            ->findOrFail($id);
-        return response()->json($sequence);
+        $sequence = EmailSequence::showType($type)->findOrFail($id);
+
+        return response()->json([
+            'type' => strtolower($type),
+            'data' => $sequence,
+        ]);
     }
 
     public function update(EmailSequenceRequest $request, $id)
