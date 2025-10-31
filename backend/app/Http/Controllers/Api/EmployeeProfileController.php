@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use App\Services\MasterEmployeeSyncService;
+use Illuminate\Support\Facades\Log;
 use App\Http\Requests\EmployeeProfileRequest;
 use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
@@ -12,6 +14,14 @@ use Illuminate\Support\Facades\Storage;
 
 class EmployeeProfileController extends Controller
 {
+    protected MasterEmployeeSyncService $masterSyncService;
+
+    public function __construct(
+        MasterEmployeeSyncService $masterSyncService
+    ) {
+        $this->masterSyncService = $masterSyncService;
+    }
+
     public function updateEmployeeProfile(EmployeeProfileRequest $request)
     {
         $tenantIdentifier = getCurrentTenant();
@@ -51,6 +61,17 @@ class EmployeeProfileController extends Controller
         $data = array_merge($data, $request->getProfilePayload());
 
         $employee->update($data);
+
+        // Sync to master database
+        try {
+            $this->masterSyncService->syncEmployeeToMaster($employee, 'update');
+        } catch (\Exception $e) {
+            Log::error('Failed to sync employee to master database on update', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage()
+            ]);
+            // Don't fail the request, just log the error
+        }
 
         $checkEmployee = (class_basename($employee) == class_basename(Employee::class));
 

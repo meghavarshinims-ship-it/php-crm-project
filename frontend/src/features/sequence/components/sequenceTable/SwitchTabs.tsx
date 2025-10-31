@@ -16,6 +16,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@radix-ui/react-switch";
+import { sendSequence, sequenceSteps } from "@/api/sequenceApi";
 
 interface SequenceFormData {
     actionName: string;
@@ -28,6 +29,31 @@ interface Sequence {
     type: string;
     subject?: string;
     order: number;
+    waitDuration?: string;
+    waitUnit?: string;
+    executionTime?: string;
+    actionName?: string;
+    fromName?: string;
+    fromEmail?: string;
+    cc?: string;
+    bcc?: string;
+    template?: string;
+    customContent?: string;
+    testEmail?: string;
+    wait_for?: string | null;
+    wait_for_duration?: string | null;
+    execution_time?: string | null;
+    step_type?: string | null;
+    system_type?: string | null;
+    content_type?: string | null;
+    template_type?: string | null;
+    template_id?: number | null;
+    sequences_id?: number | null;
+    action_name?: string | null;
+    from_name?: string | null;
+    from_email?: string | null;
+    content_tags?: string | null;
+    test_email?: string | null;
 }
 
 interface Trigger {
@@ -59,6 +85,25 @@ export default function SwitchTabs() {
             },
         ]);
     };
+    const handleSequenceWaitChange = (
+        triggerId: number,
+        seqId: number,
+        field: "waitDuration" | "waitUnit" | "executionTime",
+        value: string
+    ) => {
+        setTriggers((prev) =>
+            prev.map((trigger) =>
+                trigger.id === triggerId
+                    ? {
+                        ...trigger,
+                        sequences: trigger.sequences.map((seq) =>
+                            seq.id === seqId ? { ...seq, [field]: value } : seq
+                        ),
+                    }
+                    : trigger
+            )
+        );
+    };
 
     // ✅ Open Drawer for Add or Edit
     const handleOpenSequenceDrawer = (
@@ -78,6 +123,11 @@ export default function SwitchTabs() {
         data: SequenceFormData,
         insertIndex?: number
     ) => {
+        console.log("🔹 handleSaveSequence called with:");
+        console.log("triggerId:", triggerId);
+        console.log("data:", data);
+        console.log("insertIndex:", insertIndex);
+
         setTriggers((prev) =>
             prev.map((t) => {
                 if (t.id !== triggerId) return t;
@@ -88,19 +138,17 @@ export default function SwitchTabs() {
                         ...t,
                         sequences: t.sequences.map((seq) =>
                             seq.id === editSequence.id
-                                ? { ...seq, title: data.actionName, subject: data.subject }
+                                ? { ...seq, ...data } // merge updated data into sequence
                                 : seq
                         ),
                     };
                 }
 
                 // Else, add new sequence
-                const newSequence: Sequence = {
-                    id: Date.now(),
-                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
-                    type: "Email",
-                    subject: data.subject || "",
+                const newSequence: any = {
                     order: insertIndex ?? t.sequences.length,
+                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    ...data, // ⬅ include all other data fields
                 };
 
                 return {
@@ -117,6 +165,7 @@ export default function SwitchTabs() {
         setDrawerOpen(false);
         setEditSequence(null);
     };
+
 
     // ✅ Delete Sequence
     const handleDeleteSequence = (triggerId: number, seqId: number) => {
@@ -225,6 +274,79 @@ export default function SwitchTabs() {
                                                     key={seq.id}
                                                     className="flex flex-col items-center w-full"
                                                 >
+                                                    {/* WAIT STEP (below each sequence) */}
+                                                    <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-between items-center w-full mt-4 mb-3 z-10">
+                                                        {/* LEFT SIDE — Wait for X days/weeks */}
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-gray-700 text-sm font-medium">Wait for</span>
+
+                                                            {/* Wait Duration */}
+                                                            <input
+                                                                type="text"
+                                                                value={seq.waitDuration ?? "1"}
+                                                                onChange={(e) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitDuration", e.target.value)
+                                                                }
+                                                                placeholder="Enter wait duration"
+                                                                className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                            />
+
+
+                                                            {/* Wait Unit */}
+                                                            <Select
+                                                                value={seq.waitUnit || "days"}
+                                                                onValueChange={(val) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "waitUnit", val)
+                                                                }
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                    <SelectValue placeholder="Days" />
+                                                                </SelectTrigger>
+                                                                <SelectContent>
+                                                                    <SelectGroup>
+                                                                        <SelectItem value="Minutes">Minutes</SelectItem>
+                                                                        <SelectItem value="Hours">Hours</SelectItem>
+                                                                        <SelectItem value="Days">Days</SelectItem>
+                                                                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+
+                                                        {/* RIGHT SIDE — Execution Time */}
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+                                                            <Select
+                                                                value={seq.executionTime || ""}
+                                                                onValueChange={(val) =>
+                                                                    handleSequenceWaitChange(trigger.id, seq.id, "executionTime", val)
+                                                                }
+                                                            >
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                    <SelectValue placeholder="Time" />
+                                                                </SelectTrigger>
+                                                                <SelectContent className="max-h-[200px] overflow-y-auto">
+                                                                    <SelectGroup>
+                                                                        {Array.from({ length: 96 }).map((_, i) => {
+                                                                            const totalMinutes = i * 15;
+                                                                            const hours = Math.floor(totalMinutes / 60);
+                                                                            const minutes = totalMinutes % 60;
+                                                                            const time = `${hours.toString().padStart(2, "0")}:${minutes
+                                                                                .toString()
+                                                                                .padStart(2, "0")}`;
+                                                                            return (
+                                                                                <SelectItem key={time} value={time}>
+                                                                                    {time}
+                                                                                </SelectItem>
+                                                                            );
+                                                                        })}
+                                                                    </SelectGroup>
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+
+                                                    </div>
+
                                                     <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
                                                         <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
                                                             <span className="text-sm font-medium">
@@ -299,20 +421,125 @@ export default function SwitchTabs() {
                             )}
                         </div>
                     </div>
-                    <div>
+                    <div className="text-right">
                         <Button
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto text-right"
-                            onClick={() => {
-                                const finalData = {
-                                    sequenceTitle,
-                                    triggers,
-                                };
-                                // eslint-disable-next-line no-console
-                                console.log("🧩 Final Workflow Data:", JSON.parse(JSON.stringify(finalData)));
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
+                            onClick={async () => {
+                                try {
+                                    // ✅ Step 1: Prepare default workflow (sequence) data
+                                    const defaultSequenceData = {
+                                        name: null,
+                                        status: "active",
+                                        trigger_event: "lead contacted",
+                                        total_enrolled: 0,
+                                        active_enrolled: 0,
+                                        emails_delivered: 0,
+                                        emails_opened: 0,
+                                        emails_clicked: 0,
+                                        emails_replied: 0,
+                                        emails_bounced: 0,
+
+                                        allow_reentry: false,
+                                        allow_multiple_opportunities: false,
+                                        stop_on_response: false,
+
+                                        timezone_id: 1,
+                                        specific_time: false,
+                                        start_time: "09:00",
+                                        end_time: "18:00",
+
+                                        include_sunday: false,
+                                        include_monday: true,
+                                        include_tuesday: true,
+                                        include_wednesday: true,
+                                        include_thursday: true,
+                                        include_friday: true,
+                                        include_saturday: false,
+
+                                        from_name: null,
+                                        from_email: null,
+                                        from_number: null,
+                                        mark_as_read: false,
+                                    };
+
+                                    // ✅ Step 2: Merge dynamic title / user input
+                                    const finalData = {
+                                        ...defaultSequenceData,
+                                        name: sequenceTitle,
+                                    };
+
+                                    console.log("🧩 Final JSON Payload (Sequence):", finalData);
+
+                                    // ✅ Step 3: Create sequence record in backend
+                                    const response = await sendSequence(finalData);
+                                    console.log("✅ Sequence created:", response);
+
+                                    // ✅ Step 4: Collect all sequences from all triggers
+                                    const allSequences = triggers.flatMap((trigger) => trigger.sequences);
+                                    console.log("allSequences=====", allSequences)
+
+                                    // ✅ Step 5: Transform & sanitize sequence payloads
+                                    const updatedSequences = allSequences.map((seq) => {
+                                        const formattedSeq = {
+                                            system_type: seq.system_type || "Automated",
+                                            content_type: seq.content_type || "Email",
+                                            template_type: seq.template_type || "New Template",
+                                            template_id: seq.template_id ?? null,
+                                            sequences_id: response.id, // ✅ assign parent sequence id
+                                            action_name: seq.actionName || seq.action_name || null,
+                                            from_name: seq.fromName || seq.from_name || null,
+                                            from_email: seq.fromEmail || seq.from_email || null,
+                                            cc: seq.cc || null,
+                                            bcc: seq.bcc || null,
+                                            subject: seq.subject || null,
+                                            content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
+                                            step_type: seq.step_type || null,
+                                            wait_for: seq.wait_for || "days",
+                                            wait_for_duration: seq.wait_for_duration || 1,
+                                            execution_time: seq.execution_time || null,
+                                        };
+
+                                        // Replace empty strings with null
+                                        Object.keys(formattedSeq).forEach((key) => {
+                                            const typedKey = key as keyof typeof formattedSeq;
+                                            if (formattedSeq[typedKey] === "") {
+                                                formattedSeq[typedKey] = null as any;
+                                            }
+                                        });
+
+
+                                        return formattedSeq;
+                                    });
+
+                                    console.log("🧩 Formatted Sequences:", updatedSequences);
+
+                                    // ✅ Step 6: Save each sequence step via API
+                                    const results = await Promise.all(
+                                        updatedSequences.map(async (sequence) => {
+                                            try {
+                                                const result = await sequenceSteps(sequence);
+                                                console.log("📩 Sequence step saved:", result);
+                                                return result;
+                                            } catch (err) {
+                                                console.error("❌ Failed to save sequence step:", sequence, err);
+                                                return null;
+                                            }
+                                        })
+                                    );
+
+                                    console.log("✅ All Sequence Step Results:", results);
+                                    alert("Workflow & all sequences saved successfully!");
+                                } catch (error) {
+                                    console.error("❌ Error saving workflow:", error);
+                                    alert("Failed to save workflow!");
+                                }
                             }}
                         >
                             Save Workflow
-                        </Button></div>
+                        </Button>
+
+
+                    </div>
                 </TabsContent>
                 <TabsContent value="settings">
                     <div className="flex flex-col gap-10 p-6">

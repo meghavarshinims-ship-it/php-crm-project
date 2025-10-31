@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('pipeline_user', function (Blueprint $table) {
-            $table->boolean('record_status')
-                  ->default(true)
-                  ->after('added_by'); // place it after owner_id (optional)
+        Schema::table('email_scheduled_steps', function (Blueprint $table) {
+            $table->boolean('email_sent')
+                ->default(false)
+                ->comment('Indicates if the email was sent');
         });
     }
 
@@ -23,8 +23,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('pipeline_user', function (Blueprint $table) {
-            $table->dropColumn('record_status');
+        Schema::table('email_scheduled_steps', function (Blueprint $table) {
+            $table->dropColumn('email_sent');
         });
     }
 };
