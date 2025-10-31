@@ -105,10 +105,9 @@ class EmailSequenceService
                 $query->whereDate('step_order', 1);
             })
             ->get();
-
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
         if (!$employee || !$employee->email) {
-            return; // skip if employee data missing
+            return; 
         }
         foreach ($scheduledItems as $data) {
             $step = $data->steps
@@ -123,15 +122,18 @@ class EmailSequenceService
                 'content' => $template->content,
                 'from_email' => $sequenceStep->from_email,
                 'from_name' => $sequenceStep->from_name,
+                'cc_email' => $sequenceStep->cc_email,
+                'bcc_email' => $sequenceStep->bcc_email,
             ];
             $this->sendEmailToEmployee($companydata, $emailData, $employee);
-            $step->update(['email_sent' => true]);
+            $step->update(['email_sent' => true,'updated_at'=> Carbon::now('UTC')]);
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
             $completedSteps = $data->steps->where('email_sent', true)->count();
             $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
             $updateData = ['persentage_of_come' => $percentage];
+            $updateData['updated_at'] = Carbon::now('UTC');
             if ($percentage == 100) {
                 $updateData['status'] = 'closed';
             }
@@ -139,12 +141,22 @@ class EmailSequenceService
             $this->updateSequences($data->sequences_id);
         }
     }
-
     private function sendEmailToEmployee($company, $sequenceStep, $employee)
     {
-        Mail::to($employee->email)->send(
-            new EmployeeSequencesMail($company, $employee, $sequenceStep)
-        );
+        $ccEmails = !empty($sequenceStep->cc_email)
+            ? array_map('trim', explode(',', $sequenceStep->cc_email))
+            : [];
+        $bccEmails = !empty($sequenceStep->bcc_email)
+            ? array_map('trim', explode(',', $sequenceStep->bcc_email))
+            : [];
+        $mail = Mail::to($employee->email);
+        if (!empty($ccEmails)) {
+            $mail->cc(is_array($ccEmails) ? $ccEmails : explode(',', $ccEmails));
+        }
+        if (!empty($bccEmails)) {
+            $mail->bcc(is_array($bccEmails) ? $bccEmails : explode(',', $bccEmails));
+        }
+        $mail->send(new EmployeeSequencesMail($company, $employee, $sequenceStep));
     }
     private function updateSequences($Sequencesid)
     {
@@ -160,7 +172,7 @@ class EmailSequenceService
             'active_enrolled'  => $activeStepsCount,
         ]);
     }
-    public function CronsendEmail()
+    public function CronsendEmail($companydata)
     {
         $scheduledItems = EmailSequencesScheduled::with(['steps.sequenceStep.template'])
             ->where('status', 'opened')
@@ -171,21 +183,14 @@ class EmailSequenceService
             ->get();
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
-                ->where('sequenceStep.email_sent', false)
-                ->filter(function ($step) {
-                    return optional($step->sequenceStep)->execution_date == now()->toDateString();
-                });
+                ->where('sequenceStep.email_sent', false);
 
             if ($pendingSteps->isEmpty()) {
                 continue;
             }
-            $companydata = (object)[
-                'name' => 'Demo Company',
-                'email' => 'info@demo-company.com',
-            ];
             $employee = $this->getEmployeeData($data->trigger_for, $data->module_type, $data->module_id);
             if (!$employee || !$employee->email) {
-                continue; // skip if employee data missing
+                continue;
             }
             foreach ($pendingSteps as $step) {
                 $sequenceStep = $step->sequenceStep;
@@ -193,7 +198,6 @@ class EmailSequenceService
                     continue;
                 }
                 $template = $sequenceStep->template;
-
                 $emailData = (object)[
                     'subject'    => $template->subject ?? 'No Subject',
                     'content'    => $template->content ?? 'No Content',
@@ -201,7 +205,7 @@ class EmailSequenceService
                     'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
                 ];
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                $step->update(['email_sent' => true]);
+                $step->update(['email_sent' => true,'updated_at'=> Carbon::now('UTC')]);
             }
             $data->unsetRelation('steps');
             $data->load('steps');
@@ -209,6 +213,7 @@ class EmailSequenceService
             $completedSteps = $data->steps->where('email_sent', true)->count();
             $percentage = $totalSteps > 0 ? ($completedSteps / $totalSteps) * 100 : 0;
             $updateData = ['persentage_of_come' => $percentage];
+            $updateData['updated_at'] = Carbon::now('UTC');
             if ($percentage == 100) {
                 $updateData['status'] = 'closed';
             }
@@ -220,7 +225,7 @@ class EmailSequenceService
     {
         switch ($module_type) {
             case 'Contact':
-            case 'Add new Contact':
+            case 'contactCreated':
                 $contact = Contact::find($module_id);
                 if ($contact) {
                     return (object)[

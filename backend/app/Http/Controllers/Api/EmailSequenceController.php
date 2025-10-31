@@ -14,19 +14,19 @@ class EmailSequenceController extends Controller
     /**
      * Display all active sequences.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sequences = EmailSequence::with('timezone')
-            ->where('record_status', 1)
-            ->latest()
-            ->get();
-
+        $limit = $request->has('limit')
+            ? (int) $request->limit
+            : config('crm.limit', 10);
+        $filters = $request->only(['name', 'status']);
+        $sequences = EmailSequence::query()
+            ->withTimezoneRelation()
+            ->active()
+            ->applyFilters($filters)
+            ->paginateData($limit);
         return response()->json($sequences);
     }
-
-    /**
-     * Display all sequences including soft-deleted ones.
-     */
     public function all()
     {
         $sequences = EmailSequence::withTrashed()
@@ -61,18 +61,16 @@ class EmailSequenceController extends Controller
     /**
      * Show a specific sequence (with soft-deleted support).
      */
-    public function show($id)
+    public function show($id, $type = 'full')
     {
-        $sequence = EmailSequence::withTrashed()
-            ->with('timezone')
-            ->findOrFail($id);
+        $sequence = EmailSequence::showType($type)->findOrFail($id);
 
-        return response()->json($sequence);
+        return response()->json([
+            'type' => strtolower($type),
+            'data' => $sequence,
+        ]);
     }
 
-    /**
-     * Update an existing sequence.
-     */
     public function update(EmailSequenceRequest $request, $id)
     {
         $sequence = EmailSequence::findOrFail($id);

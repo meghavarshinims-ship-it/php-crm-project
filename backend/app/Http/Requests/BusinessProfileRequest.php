@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Employee;
+use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\TenantUser;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,7 @@ class BusinessProfileRequest extends FormRequest
     {
         $company = Company::first();
         $employee = Employee::first();
+        $masterCompany = $company?->masterCompany?->id;
 
         $rules = [
             "name" => ["nullable", "string"],
@@ -45,7 +47,43 @@ class BusinessProfileRequest extends FormRequest
 
             "first_name" => ["nullable", "string"],
             "last_name" => ["nullable", "string"],
-            "work_email" => ["nullable", "email:rfc,dns", Rule::unique("tenant.employees", "work_email")->ignore($employee->id)],
+            "work_email" => [
+                "nullable", 
+                "email:rfc,dns", 
+                Rule::unique("tenant.employees", "work_email")->ignore($employee->id),
+                function ($attribute, $value, $fail) use ($masterCompany) {
+                    // 1️⃣ Check in current tenant
+                    // $tenantEmployee = DB::connection('tenant')
+                    //     ->table('employees')
+                    //     ->where('work_email', $value)
+                    //     ->when($employeeId, fn($q) => $q->where('id', '!=', $employeeId))
+                    //     ->first();
+
+                    // if ($tenantEmployee) {
+                    //     $fail('This work email already exists in this tenant/company.');
+                    //     return;
+                    // }
+
+                    // 2️⃣ Check in master employees (cross-tenant)
+                    $masterEmployee = DB::connection('mysql')
+                        ->table('employees')
+                        ->where('work_email', $value)
+                        ->where("company_id", "!=", $masterCompany)
+                        ->first();
+
+                    if ($masterEmployee) {
+                        // Get the company name from master companies table
+                        $company = DB::connection('mysql')
+                            ->table('companies')
+                            ->where('id', $masterEmployee->company_id)
+                            ->first();
+
+                        $companyName = $company->name ?? $company->name ?? 'another company';
+
+                        $fail("This work email is already registered under Company: {$companyName}.");
+                    }
+                },
+            ],
             "job_title" => ["nullable", "string"],
             "mobile_no" => [ "nullable", "string"],
 

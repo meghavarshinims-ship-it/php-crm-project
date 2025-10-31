@@ -20,6 +20,10 @@ class EmailTemplateResource extends JsonResource
             "subject" => $this->subject,
             "html_content" => $this->html_content,
             "email_template_folder_id" => $this->email_template_folder_id,
+            "updated_at" => refactorDateTimezone($this->updated_at, "m/d/Y"),
+            "updated_by" => new EmployeeResource(
+                $this->createdBy
+            ),
             "emailTemplateFolder" => new EmailTemplateFolderResource(
                 $this->emailTemplateFolder
             ),
