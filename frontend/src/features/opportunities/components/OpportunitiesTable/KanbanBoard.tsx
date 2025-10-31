@@ -14,7 +14,7 @@ import BusinessName from '@/assets/Opportunity/businessName.svg'
 import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
 import { CirclePlus, PhoneIcon } from "lucide-react"
-import TableToolbar from "./TableToolbar"
+// import TableToolbar from "./TableToolbar"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
@@ -95,7 +95,7 @@ function DraggableCard({ deal/*, setOpenEditDialog*/ }: { deal: Deal; setOpenEdi
                                 <AvatarImage src={deal.avatar} />
                                 <AvatarFallback className={colorClasses[Math.floor(Math.random() * colorClasses.length)]}>{deal.opp_name.charAt(0)}</AvatarFallback>
                             </Avatar> */}
-                            <p className="font-medium text-lg">{deal.opp_name}</p>
+                            <p className="font-medium text-lg capitalize">{deal.opp_name}</p>
                         </div>
                         <div className="flex items-center gap-2">
                             <img src={BusinessName} alt="" />
@@ -323,7 +323,7 @@ export function KanbanBoardSkeleton() {
 }
 
 // Main Board
-export default function KanbanBoard({ type, data, setViewValue }: any) {
+export default function KanbanBoard({ data }: any) {
     const [loading, setLoading] = useState(true)
     const [openEditDialog, setOpenEditDialog] = useState(false)
     const [columns, setColumns] = useState<Column[]>([])
@@ -477,7 +477,7 @@ export default function KanbanBoard({ type, data, setViewValue }: any) {
 
     return (
         <div>
-            <TableToolbar selectedRowsData={{}} type={type} setViewValue={setViewValue} />
+            {/* <TableToolbar selectedRowsData={{}} type={type} setViewValue={setViewValue} /> */}
             {columns.length === 0 ? (
                 // Show this when no deals found
                 <div className="flex items-center justify-center h-40">

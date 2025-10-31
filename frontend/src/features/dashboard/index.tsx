@@ -750,7 +750,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {fromDateTR ? formatDate(fromDateTR) : ''}
 
@@ -777,7 +777,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {toDateTR ? formatDate(toDateTR) : ''}
                               </Button>
@@ -881,7 +881,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {fromDateSales ? formatDate(fromDateSales) : ''}
 
@@ -908,7 +908,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {toDateSales ? formatDate(toDateSales) : ''}
 

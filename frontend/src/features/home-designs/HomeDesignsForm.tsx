@@ -249,7 +249,7 @@ const InputWithLabel = ({
           }
         },
       })}
-      className={`font-funnel w-full outline-none ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
+      className={` w-full outline-none ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
     />
     {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>

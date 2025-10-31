@@ -16,6 +16,7 @@ import { AddOpportunityDialog } from './OpportunitiesTable/AddOpportunityDialog'
 import { Popover } from '@radix-ui/react-popover'
 import { PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import ExportImportDialog from '../dialogs/ExportImportDialog'
+import TableToolbar from './OpportunitiesTable/TableToolbar'
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -83,7 +84,8 @@ export default function OpportunitiesTable() {
     // const selectedFilters = useContactStore((state) => state.selectedFilters)
     // const selectedStatus = useContactStore((state) => state.selectedStatus)
     // const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
-    const [tabsValue, setTabsValue] = useState("opportunities")
+    const tabsValue = useOpportunitiesStore((state) => state.tabsValue)
+    const setTabsValue = useOpportunitiesStore((state) => state.setTabsValue)
     // const [viewValue, setViewValue] = useState("grid")
     const viewValue = useOpportunitiesStore((state) => state.viewValue)
     const setViewValue = useOpportunitiesStore((state) => state.setViewValue)
@@ -179,13 +181,13 @@ export default function OpportunitiesTable() {
         }
     }
     const handleImportExport = (mode: string) => {
-            if (mode === 'export') {
-               
-            } else {
-                setOpenImportExport(true)
-                setMode(mode)
-            }
+        if (mode === 'export') {
+
+        } else {
+            setOpenImportExport(true)
+            setMode(mode)
         }
+    }
     return (
         <>
             <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3'>
@@ -194,18 +196,19 @@ export default function OpportunitiesTable() {
                 {viewValue === "grid" ? (
                     <>
                         <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
-                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-4 border-gray-300 border bg-white'
+                            <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
                                 onClick={handleDirectExport}
                             >
                                 <Upload className="w-6 h-6 text-black" />
-                                <span>Export</span>
+                                {/* <span>Export</span> */}
                             </Button>
                             <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
                                 onClick={() => handleImportExport("import")}
 
                             >
                                 <Download className="w-6 h-6 text-black" />
-                                <span>Import</span>
+                                {/* <span>Import</span> */}
                             </Button>
                             {/* <ManageFieldsPanel type={type} /> */}
                             <FiltersPanel type={viewValue} data={opportunitiesData} />
@@ -262,6 +265,7 @@ export default function OpportunitiesTable() {
                     </>
                 ) : (
                     <div className="flex items-center gap-3 h-[-webkit-fill-available]">
+                        <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
                         <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
                             <Upload className="w-6 h-6 text-black" />
                         </Button>

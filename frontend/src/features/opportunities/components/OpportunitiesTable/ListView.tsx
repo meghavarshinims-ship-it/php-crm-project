@@ -87,7 +87,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-    const allSelected = opportunitiesData.length > 0 && opportunitiesData.every((d: any) => selectedRows[d.id])
+    const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
@@ -206,8 +206,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         <div className='relative'>
             {tabsValue === "opportunities" ?
                 (<>
-                    <Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                        <CardContent className="p-0">
+                    <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
+                        <CardContent className="pl-3 pr-0">
                             <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
                             {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                 <p className="text-sm mt-2">No opportunities found.</p>

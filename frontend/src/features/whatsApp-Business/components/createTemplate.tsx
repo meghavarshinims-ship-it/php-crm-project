@@ -390,7 +390,7 @@ export default function CreateTemplate(type: any) {
 
 
     return (
-        <div className="flex flex-col font-funnel min-h-screen bg-gray-50">
+        <div className="flex flex-col  min-h-screen bg-gray-50">
             {/* Top Navigation */}
             <div className="flex flex-col p-4 border-b bg-white">
                 <div className="mb-2">

@@ -148,7 +148,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   //   }
   // }, [business])
   return (
-    <Sidebar collapsible='icon' variant='floating' {...props}>
+    <Sidebar collapsible='icon' variant='floating' {...props} className='w-[200px]'>
       <SidebarHeader>
         <div className='flex items-center justify-between'>
           <Link to={`/${identifier}/` as any}>

@@ -189,7 +189,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     if (type === 'pipeline') {
         return (
             <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
-                <div className="flex items-center justify-between w-full">
+                <div className="flex items-center justify-between gap-4">
                     {/* <div className="flex items-center gap-2">
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
@@ -337,7 +337,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             </SelectContent>
                         </Select> */}
                         {/* <AddOpportunityDialog /> */}
-                        <Select
+                        {/* <Select
                             value={selectedPipeline?.toString() || ""}
                             onValueChange={(value) => {
                                 // setSelectedPipeline(value); // keep state in sync
@@ -362,7 +362,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                     )}
                                 </SelectGroup>
                             </SelectContent>
-                        </Select>
+                        </Select> */}
                         {/* <Button
                             variant="default"
                             size="icon"
@@ -395,7 +395,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             currentFieldsConfig={reorderedOpportunitiesTableHeaders}
                             onFieldsUpdate={updateFieldsConfiguration}
                         /> */}
-                        <SwitchView setViewValue={setViewValue} />
+                        {/* <SwitchView setViewValue={setViewValue} /> */}
                     </div>
                 </div>
                 {/* <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} /> */}
@@ -403,8 +403,8 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         )
     } else {
         return (
-            <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
-                <div className="flex items-center justify-between w-full">
+            <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
+                <div className="flex items-center justify-between w-full gap-3">
                     {/* <Select>
                         <SelectTrigger className="w-[220px] border-gray-300 border-1">
                             <SelectValue placeholder="Select Pipeline" />

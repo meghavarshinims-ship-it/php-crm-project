@@ -158,7 +158,7 @@ const FacebookConnect: React.FC = () => {
               <p className="text-sm mt-1 text-gray-600">Not Connected</p>
             </div>
             
-            <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
+            <p className="text-gray-600 text-sm leading-relaxed  text-center">
               Connect your Facebook with Arches CRM to sync and manage all pages and leads seamlessly.
             </p>
             

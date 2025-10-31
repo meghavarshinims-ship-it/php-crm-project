@@ -25,7 +25,7 @@ export function PageHeader({ children, showBackButton, backTo, hideSidebar }: Pa
   }
 
   return (
-    <Header fixed hideSidebar={hideSidebar} className="bg-[#F1F1F1] rounded-none">
+    <Header fixed hideSidebar={hideSidebar} className="bg-white rounded-none">
       <div className="flex items-center space-x-4">
         {showBackButton && (
           <Button

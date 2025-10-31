@@ -191,7 +191,7 @@ export function getSidebarData(identifier: any): SidebarData {
               //   : []),
 
               {
-                title: 'Company Setup',
+                title: 'Company',
                 url: `/${identifier}/company-profile`,
                 icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
@@ -216,13 +216,13 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.sites.view',
               },
               {
-                title: 'WhatsApp Setup',
+                title: 'WhatsApp',
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
               {
-                title: 'Calendar Master',
+                title: 'Calendar',
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',

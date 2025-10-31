@@ -62,9 +62,9 @@ export default function IntegrationCard({
 
                     {/* Title + Status */}
                     <div>
-                        <h2 className="text-xl font-semibold font-funnel">{name}</h2>
+                        <h2 className="text-xl font-semibold ">{name}</h2>
                         <p
-                            className={`text-sm mt-1 font-funnel ${getStatusColor()}`}
+                            className={`text-sm mt-1  ${getStatusColor()}`}
                         >
                             {isLoading
                                 ? "Checking status..."
@@ -82,10 +82,10 @@ export default function IntegrationCard({
                                     key={key}
                                     className="flex justify-between items-center"
                                 >
-                                    <span className="text-sm text-gray-600 font-funnel capitalize">
+                                    <span className="text-sm text-gray-600  capitalize">
                                         {key}:
                                     </span>
-                                    <span className="text-sm font-medium font-funnel">
+                                    <span className="text-sm font-medium ">
                                         {value}
                                     </span>
                                 </div>
@@ -94,14 +94,14 @@ export default function IntegrationCard({
                     )}
 
                     {/* Description */}
-                    <p className="text-gray-600 text-sm leading-relaxed font-funnel">
+                    <p className="text-gray-600 text-sm leading-relaxed ">
                         {description}
                     </p>
 
                     {/* Action Button */}
                     {permission.includes('settings.software_integration.add') && 
                     <Button
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${name === "Twilio"
+                        className={`w-full font-medium  py-2 rounded-xl ${name === "Twilio"
                                 ? "bg-blue-600 hover:bg-blue-700 text-white"
                                 : isConnected
                                     ? "bg-red-600 hover:bg-red-700 text-white"
@@ -116,7 +116,7 @@ export default function IntegrationCard({
 
                     {isConnected && expiryDate && (
                         <div className="w-full text-center">
-                            <p className="text-xs text-gray-500 font-funnel">
+                            <p className="text-xs text-gray-500 ">
                                 Token expires: {expiryDate}
                             </p>
                         </div>
