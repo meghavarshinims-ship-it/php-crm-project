@@ -55,7 +55,8 @@ class NotificationResource extends JsonResource
             'is_deleted' => (bool) $this->is_deleted,
             'is_email_sent' => (bool) $this->is_email_sent,
             'is_active' => (bool) $this->is_active,
-            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            //'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => refactorDateTimezoneHuman($this->created_at),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }
