@@ -547,13 +547,27 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
         return max(0, $grandTotal - $paidAmount);
     }
 
-    /** ✅ Send invoice email */
-    private function sendInvoiceMail($invoice, $company, $data)
+   /** ✅ Send invoice email with Stripe payment link for unpaid invoices */
+/** ✅ Send invoice email with Stripe payment link for unpaid invoices */
+ private function sendInvoiceMail($invoice, $company, $data)
     {
         try {
             $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
             $totalAmount = round($invoice->total_amount + $taxAmount, 2);
             $paidAmount = $invoice->paid_amount ?? 0.00;
+            
+            // Generate Stripe payment link if invoice is unpaid
+            $stripePaymentLink = null;
+            if ($invoice->status === 'unpaid' || $invoice->status === 'partially_paid') {
+                try {
+                    $stripeCheckoutResult = $this->processStripeCheckout($invoice->id);
+                    $stripePaymentLink = $stripeCheckoutResult['checkout_url'] ?? null;
+                    \Log::info("✅ Generated Stripe payment link for invoice ID: {$invoice->id}");
+                } catch (\Exception $e) {
+                    \Log::error("❌ Failed to generate Stripe payment link for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+                    $stripePaymentLink = null;
+                }
+            }
 
             $invoiceMailData = [
                 'id' => $invoice->id,
@@ -566,9 +580,12 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
                 'paid_amount' => $paidAmount,
                 'invoice_notes' => $data['invoice_notes'],
                 'tax_percentage' => $invoice->tax_percentage,
+                'stripe_payment_link' => $stripePaymentLink,
+                'status' => $invoice->status,
             ];
 
-            Mail::to([$company->email ?? ''])->bcc(['vikas@skadits.com'])->send(
+            // Send TO meghavarshini@skadits.com and BCC to test@gmail.com
+            Mail::to('meghavarshini@skadits.com')->bcc('test@gmail.com')->send(
                 new InvoiceMail(
                     $invoiceMailData,
                     '',
@@ -576,74 +593,78 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
                     $taxAmount,
                     $totalAmount,
                     $paidAmount,
-                    'Trackforce Billing Invoice'
+                    'Arches CRM Invoice'
                 )
             );
 
-            \Log::info("Invoice email sent for invoice ID: {$invoice->id}");
+            \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
+            \Log::info("📧 TO: meghavarshini@skadits.com, BCC: test@gmail.com");
+            \Log::info("💳 Stripe payment link: " . ($stripePaymentLink ? 'Included' : 'Not included'));
 
         } catch (\Exception $e) {
-            \Log::error("Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+            \Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+            throw $e;
         }
     }
 
+    /** ✅ Process Stripe checkout */
     public function processStripeCheckout($invoiceId)
     {
-        $invoice = Invoice::findOrFail($invoiceId);
+        try {
+            $invoice = Invoice::with('company')->findOrFail($invoiceId);
 
-        if ($invoice->status === 'paid') {
-            throw new \Exception('Invoice already paid.');
-        }
-
-        $existingSession = StripeLog::where('invoice_id', $invoice->id)
-            ->whereIn('status', ['created', 'pending'])
-            ->latest()
-            ->first();
-
-        if ($existingSession) {
-            $sessionUrl = $existingSession->response_payload['url'] ?? null;
-            if ($sessionUrl) {
-                return ['checkout_url' => $sessionUrl];
-            } else {
-                throw new \Exception('A payment session is already in progress');
+            if ($invoice->status === 'paid') {
+                throw new \Exception('Invoice already paid.');
             }
-        }
 
-        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-        $paidAmount = $invoice->paid_amount ?? 0.00;
-        $totalAmount -= $paidAmount;
-        $amountInCents = (int) round($totalAmount * 100);
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+            $paidAmount = $invoice->paid_amount ?? 0.00;
+            $amountDue = $totalAmount - $paidAmount;
+            
+            if ($amountDue <= 0) {
+                throw new \Exception('No amount due for this invoice.');
+            }
 
-        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+            $amountInCents = (int) round($amountDue * 100);
 
-        $payload = [
-            'payment_method_types' => ['card'],
-            'line_items' => [[
-                'price_data' => [
-                    'currency' => 'usd',
-                    'product_data' => [
-                        'name' => 'Invoice Payment #' . $invoice->id,
+            // Set Stripe API key
+            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+            $payload = [
+                'payment_method_types' => ['card'],
+                'line_items' => [[
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => [
+                            'name' => 'Invoice #' . $invoice->id . ' - ' . ($invoice->company->name ?? 'Company'),
+                            'description' => 'Payment for invoice dated ' . $invoice->created_date,
+                        ],
+                        'unit_amount' => $amountInCents,
                     ],
-                    'unit_amount' => $amountInCents,
+                    'quantity' => 1,
+                ]],
+                'mode' => 'payment',
+                'success_url' => config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
+                'metadata' => [
+                    'invoice_id' => $invoice->id,
+                    'company_id' => $invoice->company_id,
                 ],
-                'quantity' => 1,
-            ]],
-            'mode' => 'payment',
-            'success_url' => config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
-        ];
+                'customer_email' => $invoice->company->email ?? 'meghavarshini@skadits.com',
+            ];
 
-        $session = \Stripe\Checkout\Session::create($payload);
+            $session = \Stripe\Checkout\Session::create($payload);
 
-        StripeLog::create([
-            'invoice_id' => $invoice->id,
-            'stripe_session_id' => $session->id,
-            'status' => 'created',
-            'request_payload' => $payload,
-            'response_payload' => $session->toArray(),
-        ]);
+            \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
+            \Log::info("🔗 Session ID: {$session->id}");
+            \Log::info("💰 Amount Due: {$amountDue} USD");
 
-        return ['checkout_url' => $session->url];
+            return ['checkout_url' => $session->url];
+
+        } catch (\Exception $e) {
+            \Log::error("❌ Failed to create Stripe checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
+            throw $e;
+        }
     }
 }

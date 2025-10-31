@@ -64,7 +64,7 @@ public function store(BillingRequest $request)
             false
         );
     }
-    
+
 }
     /** ✅ Show billing */
     public function show($id)
@@ -190,82 +190,91 @@ public function getInvoicePayments($invoiceId)
     });
 }
 
-    /** ✅ Stripe checkout */
-    public function showCheckout(Request $request)
-    {
-        try {
-            $invoiceId = base64_decode($request->invoice);
-            $invoice = Invoice::find($invoiceId);
+/** ✅ Stripe checkout */
+/** ✅ Stripe checkout */
+public function showCheckout(Request $request)
+{
+    try {
+        $invoiceId = base64_decode($request->invoice);
+        $invoice = Invoice::find($invoiceId);
 
-            if (!$invoice) {
-                return ApiResponse::send(
-                    fn() => ['error' => 'Invoice not found'],
-                    'Invoice not found.',
-                    404,
-                    false
-                );
-            }
-
-            if ($invoice->status === 'paid') {
-                return ApiResponse::send(
-                    fn() => ['error' => 'Invoice already paid'],
-                    'Invoice already paid.',
-                    400,
-                    false
-                );
-            }
-
-            $existingSession = StripeLog::where('invoice_id', $invoice->id)
-                ->whereIn('status', ['created', 'pending'])
-                ->latest()
-                ->first();
-
-            if ($existingSession && ($sessionUrl = $existingSession->response_payload['url'] ?? null)) {
-                return ApiResponse::send(fn() => ['checkout_url' => $sessionUrl]);
-            }
-
-            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-            $totalAmount = round($invoice->total_amount + $taxAmount - ($invoice->paid_amount ?? 0), 2);
-            $amountInCents = (int) round($totalAmount * 100);
-
-            Stripe::setApiKey(config('services.stripe.secret'));
-
-            $payload = [
-                'payment_method_types' => ['card'],
-                'line_items' => [[
-                    'price_data' => [
-                        'currency' => 'usd',
-                        'product_data' => ['name' => 'Invoice #' . $invoice->id],
-                        'unit_amount' => $amountInCents,
-                    ],
-                    'quantity' => 1,
-                ]],
-                'mode' => 'payment',
-                'success_url' => config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
-            ];
-
-            $session = Session::create($payload);
-
-            StripeLog::create([
-                'invoice_id' => $invoice->id,
-                'stripe_session_id' => $session->id,
-                'status' => 'created',
-                'request_payload' => $payload,
-                'response_payload' => $session->toArray(),
-            ]);
-
-            return ApiResponse::send(fn() => ['checkout_url' => $session->url]);
-
-        } catch (\Exception $e) {
+        if (!$invoice) {
             return ApiResponse::send(
-                fn() => ['error' => $e->getMessage()],
-                $e->getMessage(),
-                500,
+                fn() => ['error' => 'Invoice not found'],
+                'Invoice not found.',
+                404,
                 false
             );
         }
+
+        if ($invoice->status === 'paid') {
+            return ApiResponse::send(
+                fn() => ['error' => 'Invoice already paid'],
+                'Invoice already paid.',
+                400,
+                false
+            );
+        }
+
+        $existingSession = StripeLog::where('invoice_id', $invoice->id)
+            ->whereIn('status', ['created', 'pending'])
+            ->latest()
+            ->first();
+
+        if ($existingSession && ($sessionUrl = $existingSession->response_payload['url'] ?? null)) {
+            return ApiResponse::send(fn() => ['checkout_url' => $sessionUrl]);
+        }
+
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = round($invoice->total_amount + $taxAmount - ($invoice->paid_amount ?? 0), 2);
+        $amountInCents = (int) round($totalAmount * 100);
+
+        Stripe::setApiKey(config('services.stripe.secret'));
+
+        // ✅ POINT TO FRONTEND SUCCESS PAGE
+        $successUrl = config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}';
+        $cancelUrl = config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}';
+
+        $payload = [
+            'payment_method_types' => ['card'],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => 'usd',
+                    'product_data' => [
+                        'name' => 'Invoice #' . $invoice->id,
+                        'description' => 'Payment for invoice #' . str_pad($invoice->id, 4, '0', STR_PAD_LEFT),
+                    ],
+                    'unit_amount' => $amountInCents,
+                ],
+                'quantity' => 1,
+            ]],
+            'mode' => 'payment',
+            'success_url' => $successUrl, // ✅ Points to frontend
+            'cancel_url' => $cancelUrl,   // ✅ Points to frontend
+            'customer_email' => $invoice->company->email ?? null,
+        ];
+
+        $session = Session::create($payload);
+
+        StripeLog::create([
+            'invoice_id' => $invoice->id,
+            'stripe_session_id' => $session->id,
+            'status' => 'created',
+            'request_payload' => $payload,
+            'response_payload' => $session->toArray(),
+        ]);
+
+        return ApiResponse::send(fn() => ['checkout_url' => $session->url]);
+
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            $e->getMessage(),
+            500,
+            false
+        );
     }
+}
 
     /** ✅ Process Stripe checkout for existing invoice */
     public function processStripeCheckout($invoiceId)
@@ -283,57 +292,84 @@ public function getInvoicePayments($invoiceId)
         }
     }
 
-    /** ✅ Handle Stripe success */
-    public function handlePaymentSuccess(Request $request)
-    {
-        $sessionId = $request->get('session_id');
-        if (!$sessionId) {
-            return ApiResponse::send(
-                fn() => ['error' => 'Missing session_id'],
-                'Missing session_id',
-                400,
-                false
-            );
-        }
-
-        Stripe::setApiKey(config('services.stripe.secret'));
-        try {
-            $session = Session::retrieve($sessionId);
-            $status = $session->payment_status === 'paid' ? 'succeeded' : 'failed';
-
-            $log = StripeLog::where('stripe_session_id', $sessionId)->first();
-            if ($log) {
-                $log->update(['status' => $status, 'response_payload' => $session->toArray()]);
-
-                if ($status === 'succeeded') {
-                    $invoice = Invoice::find($log->invoice_id);
-                    if ($invoice && $invoice->status !== 'paid') {
-                        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-                        $totalAmount = $invoice->total_amount + $taxAmount;
-                        $invoice->update([
-                            'status' => 'paid',
-                            'payment_date' => now(),
-                            'paid_amount' => $totalAmount,
-                        ]);
-                    }
-                }
-            }
-
-            return ApiResponse::send(fn() => [
-                'status' => $status,
-                'invoice_id' => $log->invoice_id ?? null,
-                'session_id' => $sessionId,
-            ]);
-
-        } catch (\Exception $e) {
-            return ApiResponse::send(
-                fn() => ['error' => $e->getMessage()],
-                'Could not verify payment',
-                500,
-                false
-            );
-        }
+/** ✅ Handle Stripe success */
+/** ✅ Handle Stripe success */
+public function handlePaymentSuccess(Request $request)
+{
+    $sessionId = $request->get('session_id');
+    
+    if (!$sessionId) {
+        // Redirect to frontend error page
+        $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Missing session ID');
+        return redirect()->away($errorUrl);
     }
+
+    \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+    
+    try {
+        // 1. Retrieve session from Stripe
+        $session = \Stripe\Checkout\Session::retrieve($sessionId);
+
+        // 2. Determine status
+        $paymentStatus = $session->payment_status === 'paid' ? 'succeeded' : 'failed';
+
+        // 3. Update StripeLog
+        $log = StripeLog::where('stripe_session_id', $sessionId)->first();
+
+        if (!$log) {
+            $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Payment session not found');
+            return redirect()->away($errorUrl);
+        }
+
+        $log->update([
+            'status' => $paymentStatus,
+            'response_payload' => $session->toJSON(),
+        ]);
+
+        // 4. Update related invoice if payment succeeded
+        if ($paymentStatus === 'succeeded') {
+            $invoice = Invoice::find($log->invoice_id);
+            
+            if ($invoice && $invoice->status !== 'paid') {
+                $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+                $totalAmount = $invoice->total_amount + $taxAmount;
+                
+                $invoice->update([
+                    'status' => 'paid',
+                    'payment_date' => now(),
+                    'paid_amount' => $totalAmount,
+                    'payment_method' => 'card',
+                ]);
+
+                // Create invoice payment record
+                InvoicePayment::create([
+                    'invoice_id' => $invoice->id,
+                    'payment_date' => now(),
+                    'payment_method' => 'card',
+                    'transaction_number' => $session->payment_intent,
+                    'paid_amount' => $totalAmount,
+                    'status' => 'paid',
+                    'notes' => 'Paid via Stripe',
+                ]);
+            }
+        }
+
+        // ✅ Redirect to React frontend success page with invoice data
+        $frontendUrl = env('FRONTEND_URL') . '/payment-success?' . http_build_query([
+
+            'invoice_id' => $log->invoice_id ?? null,
+        ]);
+
+        return redirect()->away($frontendUrl);
+
+    } catch (\Exception $e) {
+        \Log::error('Stripe payment success error: ' . $e->getMessage());
+        
+        // Redirect to frontend error page
+        $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Payment verification failed: ' . $e->getMessage());
+        return redirect()->away($errorUrl);
+    }
+}
 
     /** ✅ Handle payment cancel */
     public function handlePaymentCancel(Request $request)
@@ -425,6 +461,7 @@ public function getInvoicePayments($invoiceId)
         ]);
     }
 
+    
     /** ✅ Get months options */
     public function getMonths()
     {

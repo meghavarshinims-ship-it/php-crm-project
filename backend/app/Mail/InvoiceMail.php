@@ -25,18 +25,18 @@ class InvoiceMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $totalAmount,$paidAmount,$subjectLine = null)
-    {
-
-        $this->invoice = $invoice;
-        $this->addressLine = $addressLine;
-        $this->amountDue = $amountDue;
-        $this->taxAmount = $taxAmount;
-        $this->totalAmount = $totalAmount;
-        $this->subjectLine = $subjectLine ?? 'Your ' . config('app.name') . ' Invoice';
-        $this->paidAmount =  $paidAmount ?? 0; // Use paid_amount from invoice or default to 0
-    }
-
+ public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $totalAmount, $paidAmount, $subjectLine = null)
+{
+    $this->invoice = $invoice;
+    $this->addressLine = $addressLine;
+    $this->amountDue = $amountDue;
+    $this->taxAmount = $taxAmount;
+    $this->totalAmount = $totalAmount;
+    $this->subjectLine = $subjectLine ?? 'Your ' . config('app.name') . ' Invoice';
+    $this->paidAmount = $paidAmount ?? 0;
+    
+    // Now the invoice data includes stripe_payment_link and status
+}
     /**
      * Define the email subject and metadata.
      */

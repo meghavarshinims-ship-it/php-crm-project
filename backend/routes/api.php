@@ -190,6 +190,7 @@ Route::get('/billings/payment/cancel', [BillingController::class, 'handlePayment
 // Invoice
 Route::get('/billings/invoice/{invoiceId}/download', [BillingController::class, 'downloadPdf']); 
 Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::class, 'sendInvoiceEmail']); 
+Route::get('/billings/payment/verify', [BillingController::class, 'verifyPayment']);
 
 // Utility
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
