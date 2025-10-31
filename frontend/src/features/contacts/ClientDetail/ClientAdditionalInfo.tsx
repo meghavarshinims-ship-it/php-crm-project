@@ -669,7 +669,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         const payload: any = {
             type: "WHATSAPP",
             contact_id: contactId,
-            phone_no: contactData?.phone_no.replace(/\D/g, ""),
+            phone_no: contactData?.phone_no?.replace(/\D/g, ""),
             template_id: templateData.id,
             message: templateData.preview_text
         };
