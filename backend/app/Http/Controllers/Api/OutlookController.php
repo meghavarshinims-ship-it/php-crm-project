@@ -286,42 +286,42 @@ class OutlookController extends Controller
                 }
             }
 
-            // Contact::disableAuditing();
-            // $emailLog?->contact?->update([
-            //     "last_contacted_at" => now()
-            // ]);
-            // Contact::enableAuditing();
-
-            // Create in-app notification for assigned agent
+            // Create in-app notification for agent about incoming email reply
             try {
-                $assignedTo = $emailLog->agent_id;
                 $contact = $emailLog->contact;
-                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
-                if ($contactName === '') {
-                    $contactName = $contact->email ?? $contact->phone_no;
+                $contactName = '';
+                
+                if ($contact) {
+                    $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                }
+                
+                if (empty($contactName)) {
+                    $contactName = $contact->email ?? 'Unknown';
                 }
 
-                $preview = substr(trim(strip_tags($emailLog->body ?? '')), 0, 200);
+                $preview = \Illuminate\Support\Str::limit(strip_tags($emailLog->body ?? ''), 80);
                 $attachmentsCount = $emailLog->getMedia('attachments')->count() ?? 0;
 
-                $title = "Email reply from {$contactName}";
-                $descParts = [
-                    "Subject: " . ($emailLog->subject ?? '—'),
-                    "From: " . ($emailLog->from_email ?? '—'),
-                    "Preview: " . ($preview ?: '—')
-                ];
-                if ($attachmentsCount > 0) {
-                    $descParts[] = "Attachments: {$attachmentsCount}";
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "Email received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New email received";
                 }
 
                 \App\Models\Tenant\Notification::on('tenant')->create([
                     'title' => $title,
-                    'description' => implode(' | ', $descParts),
+                    'description' => $description,
                     'related_model' => 'EmailLog',
                     'related_model_id' => $emailLog->id,
                     'type' => 'in_app',
                     'created_by_user_id' => null,
-                    'assigned_to_user_id' => $assignedTo,
+                    'assigned_to_user_id' => $contact?->agent_id ?? $emailLog->agent_id,
                     'is_read' => false,
                     'is_email_sent' => false,
                     'is_active' => true,
@@ -329,7 +329,8 @@ class OutlookController extends Controller
             } catch (\Exception $e) {
                 Log::error('Failed to create notification for Outlook email reply', [
                     'error' => $e->getMessage(),
-                    'email_log_id' => $emailLog->id ?? null
+                    'email_log_id' => $emailLog->id ?? null,
+                    'contact_id' => $contact->id ?? null
                 ]);
             }
         }

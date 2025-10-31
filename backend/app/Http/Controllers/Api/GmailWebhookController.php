@@ -1046,35 +1046,37 @@ class GmailWebhookController extends Controller
                 $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
             }
 
-            // Create in-app notification for assigned agent (tenant connection)
+            // Create in-app notification for agent about incoming email reply
             try {
-                $assignedTo = $emailLog->agent_id;
+                $agent = $contact->agent ?? null;
                 $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
                 if ($contactName === '') {
-                    $contactName = $contact->email ?? $contact->phone_no;
+                    $contactName = $contact->email ?? $contact->phone_no ?? $fromEmail;
                 }
 
-                $preview = substr(trim(strip_tags($replyData['body'] ?? '')), 0, 200);
+                $preview = \Illuminate\Support\Str::limit(strip_tags($replyData['body'] ?? ''), 80);
                 $attachmentsCount = count($replyData['attachments'] ?? []);
 
-                $title = "Email reply from {$contactName}";
-                $descParts = [
-                    "Subject: " . ($replyData['subject'] ?? '—'),
-                    "From: " . ($replyData['from'] ?? '—'),
-                    "Preview: " . ($preview ?: '—')
-                ];
-                if ($attachmentsCount > 0) {
-                    $descParts[] = "Attachments: {$attachmentsCount}";
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "Email received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New email received";
                 }
 
                 \App\Models\Tenant\Notification::on('tenant')->create([
                     'title' => $title,
-                    'description' => implode(' | ', $descParts),
+                    'description' => $description,
                     'related_model' => 'EmailLog',
                     'related_model_id' => $emailLog->id,
                     'type' => 'in_app',
                     'created_by_user_id' => null,
-                    'assigned_to_user_id' => $assignedTo,
+                    'assigned_to_user_id' => $agent?->id ?? $emailLog->agent_id,
                     'is_read' => false,
                     'is_email_sent' => false,
                     'is_active' => true,
@@ -1082,7 +1084,8 @@ class GmailWebhookController extends Controller
             } catch (\Exception $e) {
                 Log::error('Failed to create notification for email reply', [
                     'error' => $e->getMessage(),
-                    'email_log_id' => $emailLog->id ?? null
+                    'email_log_id' => $emailLog->id ?? null,
+                    'contact_id' => $contact->id
                 ]);
             }
 
