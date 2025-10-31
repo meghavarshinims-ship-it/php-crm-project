@@ -14,19 +14,19 @@ class EmailSequenceController extends Controller
     /**
      * Display all active sequences.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sequences = EmailSequence::with('timezone')
-            ->where('record_status', 1)
-            ->latest()
-            ->get();
-
+        $limit = $request->has('limit')
+            ? (int) $request->limit
+            : config('crm.limit', 10);
+        $filters = $request->only(['name', 'status']);
+        $sequences = EmailSequence::query()
+            ->withTimezoneRelation()
+            ->active()
+            ->applyFilters($filters)
+            ->paginateData($limit);
         return response()->json($sequences);
     }
-
-    /**
-     * Display all sequences including soft-deleted ones.
-     */
     public function all()
     {
         $sequences = EmailSequence::withTrashed()
@@ -61,18 +61,60 @@ class EmailSequenceController extends Controller
     /**
      * Show a specific sequence (with soft-deleted support).
      */
-    public function show($id)
+    public function show($id, $type = 'full')
     {
-        $sequence = EmailSequence::withTrashed()
-            ->with('timezone')
-            ->findOrFail($id);
+        $sequence = EmailSequence::showType($type)->findOrFail($id);
+        if (!$sequence) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email sequence not found.'
+            ], 404);
+        }
+        $responseData = [
+            'type' => strtolower($type),
+            'data' => $sequence,
+            'success' => true,
+        ];
+        if (strtolower($type) === 'sequencestep') {
+            $treeSequences = collect($sequence->sequencesstep ?? [])->map(function ($step) {
+                return [
+                    'id' => $step['id'],
+                    'order' => $step['step_order'],
+                    'title' => $step['action_name'],
+                    'type' => strtolower($step['content_type'] ?? 'email'),
+                    'actionName' => $step['action_name'],
+                    'fromName' => $step['from_name'],
+                    'fromEmail' => $step['from_email'],
+                    'subject' => $step['subject'],
+                    'cc' => $step['cc'],
+                    'bcc' => $step['bcc'],
+                    'template' => $step['template_type'],
+                    'customContent' => $step['content_tags'],
+                    'testEmail' => 'test@example.com',
+                    'wait_for' => $step['wait_for'],
+                    'wait_for_duration' => $step['wait_for_duration'],
+                    'execution_time' => $step['execution_time'],
+                    'step_type' => $step['step_type'],
+                    'system_type' => $step['system_type'],
+                    'content_type' => $step['content_type'],
+                    'template_type' => $step['template_type'],
+                    'template_id' => $step['template_id'],
+                    'sequences_id' => $step['sequences_id'],
+                    'content_tags' => $step['content_tags'],
+                ];
+            })->values();
+            $treeData = [
+                'id' =>$sequence->id,
+                'name' => $sequence->name ?? 'Default Trigger',
+                'title' => $sequence->trigger_event ?? 'Default Trigger',
+                'sequences' => $treeSequences,
+            ];
 
-        return response()->json($sequence);
+            $responseData['tree_data'] = $treeData;
+        }
+        return response()->json($responseData);
     }
 
-    /**
-     * Update an existing sequence.
-     */
     public function update(EmailSequenceRequest $request, $id)
     {
         $sequence = EmailSequence::findOrFail($id);

@@ -196,8 +196,8 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
 
     return (
-        <div className='pl-3 pt-1'>
-            <div className='pl-3 pr-4 pt-3'>
+        <div className='pt-1'>
+            <div className='pr-4 pt-3'>
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                     <input
@@ -213,7 +213,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     />
                 </div>
             </div>
-            <div className="flex justify-between items-center w-full p-[12px] flex-col lg:flex-row gap-3 lg:gap-0">
+            <div className="flex justify-between items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 {/* Left: Search + Filters */}
                 <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
 

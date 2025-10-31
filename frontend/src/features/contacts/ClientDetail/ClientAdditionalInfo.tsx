@@ -673,7 +673,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
         const payload: any = {
             type: "WHATSAPP",
             contact_id: contactId,
-            phone_no: contactData?.phone_no.replace(/\D/g, ""),
+            phone_no: contactData?.phone_no?.replace(/\D/g, ""),
             template_id: templateData.id,
             message: templateData.preview_text
         };
@@ -2012,7 +2012,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
 
                 {/* Tabs Header Skeleton */}
@@ -2364,7 +2364,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);
