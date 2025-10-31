@@ -36,16 +36,16 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
       rd.agent?.first_name ??
       rd.agent?.firstName ??
       '';
-    const last =
-      rd.last_name ??
-      rd.lastName ??
-      rd.contact?.last_name ??
-      rd.contact?.lastName ??
-      rd.loggable?.last_name ??
-      rd.loggable?.lastName ??
-      rd.agent?.last_name ??
-      rd.agent?.lastName ??
-      '';
+    // const last =
+    //   rd.last_name ??
+    //   rd.lastName ??
+    //   rd.contact?.last_name ??
+    //   rd.contact?.lastName ??
+    //   rd.loggable?.last_name ??
+    //   rd.loggable?.lastName ??
+    //   rd.agent?.last_name ??
+    //   rd.agent?.lastName ??
+    //   '';
     let initials = (first) ? `${(first || '').charAt(0)}`: '';
 
     // fallback: try extract from title "to Name"
@@ -75,7 +75,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
     const type = (rd.type ?? rd.email_type ?? '').toString().toUpperCase();
 
     // common badge styles
-    const base = 'h-5 w-5 rounded-full flex items-center justify-center shadow-sm';
+    //const base = 'h-5 w-5 rounded-full flex items-center justify-center shadow-sm';
 
     if (type === 'WHATSAPP') {
       return (

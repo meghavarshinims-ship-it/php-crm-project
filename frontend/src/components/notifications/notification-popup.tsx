@@ -30,6 +30,8 @@ export function NotificationPopup() {
   const [open, setOpen] = React.useState(false);
   const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
+  const handleSetActiveTab = (value: string) => setActiveTab(value as 'all' | 'read');
+
   const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
     const { scrollTop, scrollHeight, clientHeight } = event.currentTarget;
     const isNearBottom = scrollHeight - scrollTop - clientHeight < 100;
@@ -70,7 +72,7 @@ export function NotificationPopup() {
           )}
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={handleSetActiveTab} className="w-full">
           <TabsList className="w-full rounded-none border-b h-auto p-0">
             <TabsTrigger
               value="all"
