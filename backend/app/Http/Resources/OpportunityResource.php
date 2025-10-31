@@ -122,6 +122,15 @@ class OpportunityResource extends JsonResource
                 ? refactorDateTimezone($this->last_status_changed_at, "m/d/Y")
                 : null,
 
+            // Formatted Dates (use helper for timezone-safe display)
+            "lost_at_formatted_date" => $this->lost_at
+                ? refactorDateTimezone($this->lost_at, "m/d/Y")
+                : null,
+
+            "won_at_formatted_date" => $this->won_at
+                ? refactorDateTimezone($this->won_at, "m/d/Y")
+                : null,
+
             "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
                 ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")
                 : null,
