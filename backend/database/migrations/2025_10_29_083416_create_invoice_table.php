@@ -27,6 +27,8 @@ return new class extends Migration {
             $table->integer('number_of_employees')->nullable();
             $table->text('invoice_notes')->nullable();
             $table->timestamps(); // created_at, updated_at DATETIME
+            $table->softDeletes(); // adds deleted_at column
+
         });
     }
 
