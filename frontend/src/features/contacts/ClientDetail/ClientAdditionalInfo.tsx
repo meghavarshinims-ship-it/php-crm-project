@@ -75,7 +75,7 @@ import EmptyNoEmail from "@/assets/Contact/1email.png"
 import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
 import EmptyNoTask from "@/assets/Contact/3notask.svg"
 import EmptyNoFile from "@/assets/Contact/5nofile.svg"
-
+import { useSearch } from "@tanstack/react-router";
 
 type CallRecord = {
     id: number;
@@ -615,6 +615,10 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
     const [attachmentFileTrigger, setAttachmentFileTrigger] = useState(false)
     const fileInputFromDeviceRef = useRef<HTMLInputElement | null>(null)
     const [attachments, setAttachments] = useState<File[]>([])
+
+    const sanitizedPhone = contactData?.phone_no?.replace(/\D/g, "") ?? "";
+    const plusPhone = sanitizedPhone ? `+${sanitizedPhone}` : "";
+
     // const [twilioStatus, setTwilioStatus] = useState(false);
     // const [twilioConfig, setTwilioConfig] = useState<any>({});
     const emojis = [
@@ -925,7 +929,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <div className="flex items-center gap-2">
                     <Avatar className="w-8 h-8">
                         <AvatarImage src={contactData?.profile} />
-                        <AvatarFallback>{contactData?.first_name.charAt(0)}</AvatarFallback>
+                        <AvatarFallback>{contactData?.first_name?.charAt(0) ?? '?'}</AvatarFallback>
                     </Avatar>
                     <span className="text-sm font-medium">{contactData?.first_name}</span>
                 </div>
@@ -937,18 +941,18 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-2 hover:text-gray-700 min-w-30 justify-between">
                                 <div className="flex items-center gap-1">
                                     <span>From: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig['whatsapp_from_number'] : twilioConfig['TWILIO_FROM'] && twilioConfig['TWILIO_FROM'].replace(/\D/g, "")}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? whatsAppConfig?.['whatsapp_from_number'] : (twilioConfig?.TWILIO_FROM ? twilioConfig.TWILIO_FROM.replace(/\D/g, "") : "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
                             {(isWhatsApp ? WHATSAPPfromNumbersArray : SMSfromNumbersArray).map((num) => (
                                 <span
-                                    key={num}
+                                    key={String(num)}
                                     onClick={() => { setFromPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
-                                    {num?.replace(/\D/g, "")}
+                                    {String(num || "").replace(/\D/g, "")}
                                 </span>
                             ))}
                         </PopoverContent>
@@ -960,14 +964,14 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? sanitizedPhone : (plusPhone || contactData?.phone_no || "")}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {([contactData?.phone_no?.replace(/\D/g, "")]).map((num) => (
+                            {([sanitizedPhone]).map((num) => (
                                 <span
-                                    key={num}
+                                    key={num || "no-number"}
                                     onClick={() => { setToPopOverOpen(false) }}
                                     className="text-sm cursor-pointer hover:text-muted-foreground border-b p-2"
                                 >
@@ -982,14 +986,11 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
             <div className={`flex-1 overflow-y-auto p-3 space-y-4 bg-white ${attachmentFileTrigger ? 'hidden' : ''}`} ref={containerRef}>
                 {messages.length === 0 ?
                     (
-                        // <img src={EmptyMsgState} alt="" className="mx-auto" />
                         <EmptyCardState
                             imageSrc={EmptyNoText}
                             title="No messages yet."
                             description="Start a new chat to stay connected."
-                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
                         />
-
                     ) :
                     (
                         <MessagesList
@@ -1004,9 +1005,8 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <MediaPreview setOpen={setAttachmentFileTrigger} setAttachments={setAttachments} attachments={attachments} callBack={handleSend} contactData={contactData} />
             ) :
                 <>
-                    {/* {!isWhatsApp || (true && isWhatsApp && contactData.dnd_whatsapp !== 1) ? ( */}
-                    {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData.dnd_whatsapp !== 1) ? (
-                        contactData.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
+                    {!isWhatsApp || (canSendCustomMessage && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
+                        contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
                             twilioStatus ? (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                     <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
@@ -1026,7 +1026,6 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                         variant="ghost"
                                                         onClick={() => {
                                                             handleEmojiClick(emoji);
-                                                            // setShowEmojiPicker(false);
                                                         }}
                                                     >
                                                         {emoji}
@@ -1039,7 +1038,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     <input
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no?.replace(/\D/g, ""))}
+                                        onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
                                         className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
                                         placeholder="Start typing..."
                                     />
@@ -1069,21 +1068,11 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                                     onChange={handleFileChange}
                                                     accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
                                                 />
-
-                                                {/* <div
-                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                                onClick={() => {
-                                                    console.log("Open media storage picker");
-                                                }}
-                                            >
-                                                <img src={uploadFromMediaIcon} alt="Upload From Media" />
-                                                <span className="text-xs font-semibold">Upload from Media Storage</span>
-                                            </div> */}
                                             </div>
                                         </PopoverContent>
                                     </Popover>}
 
-                                    <button onClick={() => handleSend("+" + contactData?.phone_no?.replace(/\D/g, ""))} disabled={input === ''}>
+                                    <button onClick={() => handleSend(plusPhone)} disabled={input === ''}>
                                         {loading ? (
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                         ) : (
@@ -1107,9 +1096,9 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 </div>
                             )
                     ) : (
-                        contactData.dnd_whatsapp === 1 ? (
+                        contactData?.dnd_whatsapp === 1 ? (
                             <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
-                            : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
+                            : contactData?.dnd_whatsapp === 0 && whatsAppStatus ? (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
                                     <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
                                         <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
@@ -2116,6 +2105,25 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         task: "",
         document: "",
     })
+    const searchParams = useSearch({ strict: false }) as { type?: string; id?: string };
+    useEffect(() => {
+        if (searchParams?.type && searchParams?.id) {
+            const messageType = searchParams.type.toLowerCase();
+            
+            // Set the active tab based on type
+            if (messageType === 'sms' || messageType === 'whatsapp') {
+                setActiveTab('chat');
+                // Set WhatsApp chat mode
+                if (messageType === 'whatsapp') {
+                    setShowWhatsAppChat(true);
+                } else {
+                    setShowWhatsAppChat(false);
+                }
+            } else if (messageType === 'email') {
+                setActiveTab('email');
+            }
+        }
+    }, [searchParams]);
     // const [twilioConfig, setTwilioConfig] = useState({
     //     TWILIO_SID: "",
     //     TWILIO_TOKEN: "",

@@ -2,13 +2,14 @@ import { cn } from '@/lib/utils';
 import type { Notification } from '@/api/notifications';
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-
+import React from 'react';
 interface NotificationItemProps {
   notification: Notification;
   onClick?: () => void;
 }
 
 export function NotificationItem({ notification, onClick }: NotificationItemProps) {
+  const [avatarError, setAvatarError] = React.useState(false);
 
   const getAvatar = () => {
     const rd: any = notification.related_data ?? {};
@@ -17,8 +18,8 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
     const image =
       rd.profile ||
       rd.profile_picture ||
-      rd.contact?.profile_picture ||
-      rd.loggable?.profile_picture ||
+      rd.contact?.profile ||
+      rd.loggable?.profile ||
       rd.loggable?.agent?.profile_picture ||
       rd.loggable?.loggable?.profile_picture ||
       rd.agent?.profile_picture ||
@@ -36,16 +37,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
       rd.agent?.first_name ??
       rd.agent?.firstName ??
       '';
-    // const last =
-    //   rd.last_name ??
-    //   rd.lastName ??
-    //   rd.contact?.last_name ??
-    //   rd.contact?.lastName ??
-    //   rd.loggable?.last_name ??
-    //   rd.loggable?.lastName ??
-    //   rd.agent?.last_name ??
-    //   rd.agent?.lastName ??
-    //   '';
+
     let initials = (first) ? `${(first || '').charAt(0)}`: '';
 
     // fallback: try extract from title "to Name"
@@ -59,12 +51,21 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
 
     if (!initials) initials = '?';
 
+    // Only show image if we have a valid URL AND it hasn't errored
+    const showImage = image && !avatarError;
+
     return (
-      <Avatar>
-        {image ? (
-          <AvatarImage src={image} />
-        ) : (
-          <AvatarFallback className="font-bold">{initials.toUpperCase()}</AvatarFallback>
+      <Avatar className="h-full w-full overflow-hidden rounded-full">
+        {showImage ? (
+          <AvatarImage 
+            src={image} 
+            alt={initials}
+            className="h-full w-full object-cover object-center rounded-full" 
+            onError={() => setAvatarError(true)}
+          />
+        ) : null}
+        {!showImage && (
+          <AvatarFallback className="font-medium text-sm">{initials.toUpperCase()}</AvatarFallback>
         )}
       </Avatar>
     );
@@ -186,15 +187,13 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
   return (
     <div
       className={cn(
-        'flex items-start gap-3 p-4 cursor-pointer hover:bg-muted/50 transition-colors border-b last:border-b-0',
+        'flex items-start gap-4 px-5 py-3 cursor-pointer hover:bg-muted/50 transition-colors border-b last:border-b-0',
         !notification.is_read && 'bg-muted/30'
       )}
       onClick={onClick}
     >
-      <div className="relative flex-shrink-0">
-        <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center">
-          {getAvatar()}
-        </div>
+      <div className="relative flex-shrink-0 h-10 w-10">
+        {getAvatar()}
         <div className="absolute -bottom-1 -right-1">
           {getChannelBadge()}
         </div>
