@@ -60,7 +60,7 @@ class ContactsController extends Controller
         $contact = Contact::createFromRequest($request);
 
         $contact = new ContactResource($contact);
-        $this->emailSequenceService->triggerWelcomeEmails('Add new Contact','Contact',$contact->id);
+        $this->emailSequenceService->triggerWelcomeEmails('contactCreated','Contact',$contact->id);
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }
