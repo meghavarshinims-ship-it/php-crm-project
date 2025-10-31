@@ -77,7 +77,7 @@ class EmailSequence extends Model
     {
         return $this->belongsTo(Timezone::class, 'timezone_id');
     }
-     public function schedules()
+    public function schedules()
     {
         return $this->hasMany(EmailSequencesScheduled::class, 'sequences_id');
     }
