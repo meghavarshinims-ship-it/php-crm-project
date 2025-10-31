@@ -108,7 +108,11 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: Emailsidebaricon,   
             permission: 'email.view',          
           },
-          
+          {
+            title: 'Email Marketing',
+            url: `/${identifier}/email-marketing`,
+            icon: Emailsidebaricon,   
+          },
           {
             title: 'Settings',
             icon: SettingsIcon,
