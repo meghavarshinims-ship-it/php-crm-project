@@ -220,7 +220,7 @@ export function AddFileForm({
                 handleChange('title', trimmed)
               }
             }}
-          className={`font-funnel w-full outline-none ${
+          className={` w-full outline-none ${
               errors.title ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''
             }`}
           />

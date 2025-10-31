@@ -708,7 +708,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Name'
                 {...register('communityName')}
-                className={`font-funnel w-full ${getErrorClass(errors, "communityName")}`}
+                className={` w-full ${getErrorClass(errors, "communityName")}`}
                 // onChange={preventLeadingSpace}
               />
               {errors.communityName && (
@@ -732,7 +732,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     e.preventDefault();
                   }
                 }}
-                className={`font-funnel w-full ${getErrorClass(errors, "startPrice")}`}
+                className={` w-full ${getErrorClass(errors, "startPrice")}`}
               />
 
               {errors.startPrice && (
@@ -753,7 +753,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                  
                 }}
               >
-                <SelectTrigger className='font-funnel mb-0 w-full'>
+                <SelectTrigger className=' mb-0 w-full'>
                   <SelectValue placeholder='Select Sales Agent' />
                 </SelectTrigger>
                 <SelectContent>
@@ -881,7 +881,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Address'
                 {...register('address')}
                 maxLength={500}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1013,7 +1013,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Zip Code'
                 {...register('zip_code')}
-                className='font-funnel w-full'
+                className=' w-full'
                 maxLength={10}
                onKeyDown={(e) => {
                   if (
@@ -1037,7 +1037,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Nearby Landmarks'
                 {...register('nearbyLandmarks')}
                 maxLength={150}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1053,7 +1053,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   const val = e.target.value.trim()
                   setValue('latitude', val === '' ? null : val)
                 }}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1069,7 +1069,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   const val = e.target.value.trim()
                   setValue('longitude', val === '' ? null : val)
                 }}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1091,7 +1091,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Amenities (separated by commas)'
                 {...register('amenities')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1100,7 +1100,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Education Zone'
                 {...register('educationZone')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1109,7 +1109,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Hospital'
                 {...register('hospital')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1118,7 +1118,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Supermarket'
                 {...register('supermarket')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1127,7 +1127,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 
                 placeholder='Enter Parks'
                 {...register('parks')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
           </div>
@@ -1184,7 +1184,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Slug'
                 {...register('slugCode')}
-                className='font-funnel w-full'
+                className=' w-full'
                 readOnly
               />
             </div>
@@ -1196,7 +1196,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
-                className={`font-funnel w-full ${getErrorClass(errors, "communityWebsite")}`}
+                className={` w-full ${getErrorClass(errors, "communityWebsite")}`}
                 
               />
               {errors.communityWebsite && (
@@ -1316,7 +1316,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             placeholder='Description'
             {...register('description')}
             maxLength={1000}
-            className='font-funnel w-full'
+            className=' w-full'
           />
         </div>
 

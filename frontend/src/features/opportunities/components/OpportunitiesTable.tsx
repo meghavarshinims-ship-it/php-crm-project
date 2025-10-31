@@ -1,11 +1,22 @@
 import { useEffect, useMemo, useState } from 'react'
 // import { Pipeline } from '@/types/opportunities'
 import SwitchTabs from './OpportunitiesTable/SwitchTabs'
-import SwitchView from './OpportunitiesTable/SwitchView'
+// import SwitchView from './OpportunitiesTable/SwitchView'
 import KanbanBoard from './OpportunitiesTable/KanbanBoard'
 import { ListView } from './OpportunitiesTable/ListView'
 import { getOpportunity, getPipelines } from '@/api/Opportunity'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+import { Button } from '@/components/ui/button'
+import { CirclePlus, Download, EllipsisVertical, Upload } from 'lucide-react'
+import { FiltersPanel } from './OpportunitiesTable/FiltersPanel'
+import { ManageFieldsPanel, useFieldsConfiguration } from './OpportunitiesTable/ManageFieldsPanel'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { toast } from 'sonner'
+import { AddOpportunityDialog } from './OpportunitiesTable/AddOpportunityDialog'
+import { Popover } from '@radix-ui/react-popover'
+import { PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import ExportImportDialog from '../dialogs/ExportImportDialog'
+import TableToolbar from './OpportunitiesTable/TableToolbar'
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -40,19 +51,20 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
     }
     return (
         <div className="flex gap-4 overflow-x-auto p-6">
-            {Array.from({ length: 3 }).map((_, colIdx) => (
+            {Array.from({ length: 1 }).map((_, colIdx) => (
                 <div
                     key={colIdx}
-                    className="w-72 flex-shrink-0 border rounded-xl bg-white shadow-sm p-4 animate-pulse"
+                    className="min-w-[340px] p-2 shadow-sm min-h-[836px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3"
                 >
                     {/* Column Header */}
-                    <div className="h-5 w-32 bg-gray-200 rounded mb-4" />
-                    {/* Deals */}
-                    <div className="space-y-3">
-                        {Array.from({ length: 4 }).map((_, i) => (
+                    <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-[#F9F9FF]" />
+
+                    {/* Cards */}
+                    <div className="flex flex-col gap-3 mt-3 justify-center items-center">
+                        {Array.from({ length: 1 }).map((_, i) => (
                             <div
                                 key={i}
-                                className="h-16 w-full bg-gray-200 rounded-md"
+                                className="shadow-none border-[1.5px] border-[#F4F3FF] hover:border-[#5D5BD4] w-[308px] bg-white py-3 rounded-md h-[191px]"
                             />
                         ))}
                     </div>
@@ -72,8 +84,11 @@ export default function OpportunitiesTable() {
     // const selectedFilters = useContactStore((state) => state.selectedFilters)
     // const selectedStatus = useContactStore((state) => state.selectedStatus)
     // const setSelectedRowsState = useContactStore((state) => state.setSelectedRows)
-    const [tabsValue, setTabsValue] = useState("opportunities")
-    const [viewValue, setViewValue] = useState("grid")
+    const tabsValue = useOpportunitiesStore((state) => state.tabsValue)
+    const setTabsValue = useOpportunitiesStore((state) => state.setTabsValue)
+    // const [viewValue, setViewValue] = useState("grid")
+    const viewValue = useOpportunitiesStore((state) => state.viewValue)
+    const setViewValue = useOpportunitiesStore((state) => state.setViewValue)
     // const [opportunitiesData, setOpportunitiesData] = useState([]);
     const opportunitiesData = useOpportunitiesStore((state) => state.opportunities)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
@@ -82,6 +97,16 @@ export default function OpportunitiesTable() {
     const isAnyThingChangedInOpportunities = useOpportunitiesStore((state) => state.isAnyThingChangedInOpportunities)
     const [loading, setLoading] = useState(true);
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false })
+    const { updateFieldsConfiguration } = useFieldsConfiguration()
+    const reorderedOpportunitiesTableHeaders = useOpportunitiesStore((state) => state.reorderedOpportunitiesTableHeaders)
+    const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
+    const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+    const [openImportExport, setOpenImportExport] = useState(false)
+    const [mode, setMode] = useState('add')
+    // const [isOpen, setIsOpen] = useState(false)
+
     const fetchData = async () => {
         try {
             setLoading(true);
@@ -106,11 +131,160 @@ export default function OpportunitiesTable() {
     useMemo(() => {
         fetchData();
     }, [isAnyThingChangedInOpportunities]);
+
+    const handleDirectExport = async () => {
+        try {
+            const data = opportunitiesData // this has your filtered results
+
+            if (!data || data.length === 0) {
+                toast.error('No opportunities to export', { duration: 3000 })
+                return
+            }
+
+            // Convert JSON → CSV
+            const headers = Object.keys(data[0])
+            const csvRows = []
+
+            // Add header row
+            csvRows.push(headers.join(','))
+
+            // Add data rows
+            for (const row of data) {
+                const values = headers.map((header) => {
+                    const val = row[header]
+                    // escape quotes and commas safely
+                    if (typeof val === 'string') {
+                        return `"${val.replace(/"/g, '""')}"`
+                    }
+                    return val
+                })
+                csvRows.push(values.join(','))
+            }
+
+            const csvString = csvRows.join('\n')
+
+            // Create blob and trigger download
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
+            const url = URL.createObjectURL(blob)
+            const link = document.createElement('a')
+            link.href = url
+            link.setAttribute('download', 'opportunities.csv')
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
+            URL.revokeObjectURL(url)
+
+            toast.success('Filtered opportunities exported as CSV', { duration: 3000 })
+        } catch (error) {
+            console.error(error)
+            toast.error('Failed to export filtered opportunities', { duration: 3000 })
+        }
+    }
+    const handleImportExport = (mode: string) => {
+        if (mode === 'export') {
+
+        } else {
+            setOpenImportExport(true)
+            setMode(mode)
+        }
+    }
     return (
         <>
-            <div className='flex justify-between items-end border-b border-gray-200 mb-4'>
+            <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
-                {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />}
+                {/* {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />} */}
+                {viewValue === "grid" ? (
+                    <>
+                        <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
+                            <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
+                                onClick={handleDirectExport}
+                            >
+                                <Upload className="w-6 h-6 text-black" />
+                                {/* <span>Export</span> */}
+                            </Button>
+                            <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
+                                onClick={() => handleImportExport("import")}
+
+                            >
+                                <Download className="w-6 h-6 text-black" />
+                                {/* <span>Import</span> */}
+                            </Button>
+                            {/* <ManageFieldsPanel type={type} /> */}
+                            <FiltersPanel type={viewValue} data={opportunitiesData} />
+                            <AddOpportunityDialog
+                                type={viewValue}
+                                pipeline={pipelineData.find((pipeline) => pipeline.id === selectedPipeline)}
+                                open={isAddDialogOpen}
+                                onOpenChange={setIsAddDialogOpen}
+                            />
+                        </div>
+                        <div className='sm:hidden flex items-center gap-3 h-[-webkit-fill-available]'>
+                            <Popover>
+                                <PopoverTrigger>
+                                    <EllipsisVertical className="w-5 h-5 text-black" />
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                                    {/* <div className="flex flex-col gap-2">
+                                        <div className='flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4'>
+                                            <ListFilter className="w-5 h-5 text-black" />
+                                            <PannelContent isOpen={isOpen} setIsOpen={setIsOpen} data={opportunitiesData} type={viewValue} />
+                                            <span className="text-md font-bold text-muted-foreground text-start">Filters</span>
+                                        </div>
+                                    </div> */}
+                                    <div className="flex flex-col gap-2">
+                                        <div
+                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                            onClick={() => { handleDirectExport() }}
+                                        >
+                                            <Upload className="w-5 h-5 text-black" />
+                                            <span className="text-md font-bold text-muted-foreground text-start">Export</span>
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                        <div
+                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                            onClick={() => { handleImportExport("import") }}
+                                        >
+                                            <Download className="w-5 h-5 text-black" />
+                                            <span className="text-md font-bold text-muted-foreground text-start">Import</span>
+                                        </div>
+                                    </div>
+                                    <div className='flex flex-col gap-2'>
+                                        <div
+                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                                        >
+                                            <CirclePlus className="h-5 w-5" />
+                                            <span className="text-md font-bold text-muted-foreground text-start">Add New</span>
+                                        </div>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+                    </>
+                ) : (
+                    <div className="flex items-center gap-3 h-[-webkit-fill-available]">
+                        <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
+                            <Upload className="w-6 h-6 text-black" />
+                        </Button>
+                        <FiltersPanel type={viewValue} data={opportunitiesData} />
+                        <ManageFieldsPanel
+                            currentFieldsConfig={reorderedOpportunitiesTableHeaders}
+                            onFieldsUpdate={updateFieldsConfiguration}
+                        />
+                        <Button
+                            variant="default"
+                            size="icon"
+                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                            className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
+                        >
+                            <CirclePlus className="h-4 w-4" />
+                        </Button>
+                    </div>
+                )}
+
             </div>
             {loading ? (
                 <OpportunitiesTableSkeleton viewValue={viewValue} />
@@ -119,6 +293,7 @@ export default function OpportunitiesTable() {
                     tabsValue={tabsValue}
                     opportunitiesData={opportunitiesData}
                     pipelineData={pipelineData}
+                    setViewValue={setViewValue}
                 />
             ) : (
                 <KanbanBoard
@@ -126,8 +301,10 @@ export default function OpportunitiesTable() {
                     data={tabsValue === "opportunities" ? opportunitiesData : pipelineData}
                     pipelineData={pipelineData}
                     opportunitiesData={opportunitiesData}
+                    setViewValue={setViewValue}
                 />
             )}
+            <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
         </>
     )
 }

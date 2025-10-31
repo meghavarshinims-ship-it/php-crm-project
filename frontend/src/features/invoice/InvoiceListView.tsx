@@ -125,7 +125,7 @@ const InvoiceListView: React.FC = () => {
 
   return (
     <>
-      <Card className="w-full rounded-xl bg-white py-0 shadow-sm">
+      <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
           <InvoiceSummaryCharts />
           <InvoiceTableToolbar onSearch={handleSearch} />

@@ -573,14 +573,14 @@ const handleSelectToSales = (date: Date | undefined) => {
   return (
     <>
       <div>
-        <Header>
+        <Header className="bg-white rounded-none border-b">
           <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
           <div className='ml-auto flex items-center space-x-4'>
              <NotificationPopup />
             <ProfileDropdown />
           </div>
         </Header>
-        <Main className='mx-2'>
+        <Main className='bg-white pl-4'>
           <div className='mb-5 flex items-start justify-between'>
             <div className='flex flex-col'>
               <p className='text-slate-500'>Welcome</p>
@@ -750,7 +750,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {fromDateTR ? formatDate(fromDateTR) : ''}
 
@@ -777,7 +777,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {toDateTR ? formatDate(toDateTR) : ''}
                               </Button>
@@ -881,7 +881,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {fromDateSales ? formatDate(fromDateSales) : ''}
 
@@ -908,7 +908,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                             <PopoverTrigger asChild>
                               <Button
                                 variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px]"
+                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
                               >
                                 {toDateSales ? formatDate(toDateSales) : ''}
 

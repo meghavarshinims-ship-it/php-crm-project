@@ -960,12 +960,12 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                             <button className="flex items-center gap-1 hover:text-gray-700 min-w-30 justify-between flex-wrap">
                                 <div className="flex items-center gap-1">
                                     <span>To: </span>
-                                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
                                 </div>
                             </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-40 flex flex-col gap-1">
-                            {([contactData?.phone_no.replace(/\D/g, "")]).map((num) => (
+                            {([contactData?.phone_no?.replace(/\D/g, "")]).map((num) => (
                                 <span
                                     key={num}
                                     onClick={() => { setToPopOverOpen(false) }}
@@ -1039,7 +1039,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                     <input
                                         value={input}
                                         onChange={(e) => setInput(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no.replace(/\D/g, ""))}
+                                        onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no?.replace(/\D/g, ""))}
                                         className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
                                         placeholder="Start typing..."
                                     />
@@ -1083,7 +1083,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         </PopoverContent>
                                     </Popover>}
 
-                                    <button onClick={() => handleSend("+" + contactData?.phone_no.replace(/\D/g, ""))} disabled={input === ''}>
+                                    <button onClick={() => handleSend("+" + contactData?.phone_no?.replace(/\D/g, ""))} disabled={input === ''}>
                                         {loading ? (
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                         ) : (
@@ -2023,7 +2023,7 @@ type IconConfig = {
 
 function ClientAdditionalInfoSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs defaultValue="call" className="flex flex-col gap-4 h-full">
 
                 {/* Tabs Header Skeleton */}
@@ -2356,7 +2356,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     }
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);

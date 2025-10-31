@@ -160,7 +160,7 @@ const fetchLots = async () => {
     <div className='bg-white py-4 px-0'> 
      <LotTableToolbar homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} filters={filters} setFilters={setFilters} />
       <h3 className='mt-0 mb-3 text-[16px] font-bold'>Lots</h3>
-      <Card className="w-full rounded-xl bg-white shadow-sm py-0">
+      <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
           {lotData.length === 0 ? (
             <p className="py-6 text-center text-gray-500">No data found</p>

@@ -40,6 +40,7 @@ import SoftwareIconSvg from '@/assets/Software.svg'
 import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 import EmailsidebariconSvg from '@/assets/EmailModule/emailSidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
+import QMIIconSvg from '@/assets/QMI.svg'
 
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
@@ -185,4 +186,7 @@ export const Emailsidebaricon: React.ElementType = (props: any) => (
 )
 export const Helpicon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={HelpIconSvg} {...props} />
+)
+export const QMIIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={QMIIconSvg} {...props} />
 )
