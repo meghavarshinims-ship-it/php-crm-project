@@ -47,4 +47,14 @@ export const getSequenceById = async (seqId?: number) => {
   return data.data;
 };
 
+export const updateEmailTable = async (emailId: number,payload:any) => {
+  const { data } = await axios.put(`email-sequences/${emailId}`,payload);
+  return data.data;
+};
+export const updateEmailSequenceStep= async (emailId: number,payload:any) => {
+  const { data } = await axios.put(`email-sequences-steps/${emailId}`,payload);
+  return data.data;
+};
+
+
 
