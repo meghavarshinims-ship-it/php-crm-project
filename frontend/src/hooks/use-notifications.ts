@@ -68,10 +68,10 @@ export function useNotifications() {
     mutationFn: markAllNotificationsAsRead,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast.success('All notifications marked as read');
+      toast.success('All notifications marked as read', { duration: 1500 });
     },
     onError: () => {
-      toast.error('Failed to mark all notifications as read');
+      toast.error('Failed to mark all notifications as read', { duration: 2000 });
     },
   });
 
