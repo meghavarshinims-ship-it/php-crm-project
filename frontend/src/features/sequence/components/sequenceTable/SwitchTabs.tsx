@@ -619,7 +619,7 @@ export default function SwitchTabs({ sequence }: any) {
                                     const results = await Promise.all(
                                         enrichedSequences.map(async (sequenceStep) => {
                                             try {
-                                                if (sequenceStep.id) {
+                                                if (sequence?.id) {
                                                     // update existing step
                                                     return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
                                                 } else {
