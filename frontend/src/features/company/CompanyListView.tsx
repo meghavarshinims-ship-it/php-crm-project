@@ -5,8 +5,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
 import { getCompanyColumns, Company } from "./components/CompanyColumns"
 import Pagination from "@/components/pagination/pagination"
-import { useCompanies, useDeleteCompanies } from "./hooks/useCompany"
+import { useCompanies, useDeleteCompany, } from "./hooks/useCompany"
 import CompanyTableToolbar from "./components/CompanyTableToolbar"
+import { useNavigate, useParams } from "@tanstack/react-router"
 
 // ✅ Define expected API response type
 interface CompanyListResponse {
@@ -50,6 +51,8 @@ const CompanyTableSkeleton: React.FC = () => (
 )
 
 const CompanyListView: React.FC = () => {
+  const navigate = useNavigate()
+  const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -64,13 +67,17 @@ const CompanyListView: React.FC = () => {
     isError: boolean
   }
 
-  const deleteCompany = useDeleteCompanies(setPage)
+  const deleteCompany = useDeleteCompany(setPage)
 
   // ✅ Handlers
   const handleSearch = useCallback((value: string) => {
     setSearchQuery(value)
     setPage(1)
   }, [])
+ // Handle add reseller
+  const handleAddCompany = useCallback(() => {
+    navigate({ to: `/${identifier}/company/add` })
+  }, [identifier, navigate])
 
   const handleDelete = useCallback(
     (id: number) => {
@@ -122,6 +129,7 @@ const CompanyListView: React.FC = () => {
           <CompanyTableToolbar
             onSearch={handleSearch}
             searchQuery={searchQuery}
+            onAddCompany={handleAddCompany}
           />
           {content}
         </CardContent>

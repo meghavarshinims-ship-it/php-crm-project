@@ -4,7 +4,7 @@ import { DollarSign, Wallet, CircleDollarSign, ArrowLeft, ArrowRight } from "luc
 const InvoiceSummary = () => {
   const stats = [
     {
-      title: "In Transit",
+      title: "Total Invoices",
       value: "$2,307.40",
       icon: (
         <div className="flex items-center">
@@ -35,7 +35,7 @@ const InvoiceSummary = () => {
       lastUpdate: "Jan 24",
     },
     {
-      title: "Total Overdue",
+      title: "Upcoming Due (Next 7 Days)",
       value: "$256.87",
       icon: <CircleDollarSign className="w-5 h-5 text-red-500" />,
       color: "text-red-500",

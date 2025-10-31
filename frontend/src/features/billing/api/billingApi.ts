@@ -52,6 +52,7 @@ export const getBills = async (page = 1 , searchQuery: string): Promise<BillingL
   const { data } = await axios.get("/billings/list", {
     params: { page, search: searchQuery },
   }) 
+  console.log('billing data', data)
   return data
 }
 

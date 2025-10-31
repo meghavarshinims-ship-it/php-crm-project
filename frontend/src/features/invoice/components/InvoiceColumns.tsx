@@ -23,7 +23,6 @@ import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 export interface Invoice {
   id: number
   client: string
-  type: string
   frequency: string
   total: string
   paid: string
@@ -109,11 +108,6 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     ),
   },
   {
-    accessorKey: "type",
-    header: () => <div className="w-32 font-semibold">Type</div>,
-    cell: ({ row }) => <div className="text-gray-600">{row.original.type}</div>,
-  },
-  {
     accessorKey: "frequency",
     header: ({column}) => (
        <Button
@@ -134,28 +128,28 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   },
   {
     accessorKey: "total",
-    header: () => <div className="w-28 font-semibold">$Total</div>,
+    header: () => <div className="w-15 font-semibold">$Total</div>,
     cell: ({ row }) => (
       <div className="font-semibold">{row.original.total}</div>
     ),
   },
   {
     accessorKey: "paid",
-    header: () => <div className="w-28 font-semibold">$Paid</div>,
+    header: () => <div className="w-15 font-semibold">$Paid</div>,
     cell: ({ row }) => (
       <div className="font-semibold text-green-600">{row.original.paid}</div>
     ),
   },
   {
     accessorKey: "due",
-    header: () => <div className="w-28 font-semibold">$Due</div>,
+    header: () => <div className="w-15 font-semibold">$Due</div>,
     cell: ({ row }) => (
       <div className="font-semibold text-red-600">{row.original.due}</div>
     ),
   },
   {
     accessorKey: "status",
-    header: () => <div className="w-24 font-semibold">Status</div>,
+    header: () => <div className="w-15 font-semibold">Status</div>,
     cell: ({ row }) => {
       const status = row.original.status as "Paid" | "Pending" | "Overdue"
 

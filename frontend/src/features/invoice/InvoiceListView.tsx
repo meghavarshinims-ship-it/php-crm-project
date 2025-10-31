@@ -51,7 +51,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 1,
           client: 'TechNova Solutions',
-          type: 'Software License',
           frequency: 'Monthly',
           total: '$2,500',
           paid: '$2,000',
@@ -65,7 +64,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 2,
           client: 'BuildSmart Contractors',
-          type: 'Maintenance',
           frequency: 'Quarterly',
           total: '$1,200',
           paid: '$1,200',
@@ -79,7 +77,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 3,
           client: 'GreenWorld Energy',
-          type: 'Consulting',
           frequency: 'Yearly',
           total: '$5,000',
           paid: '$3,000',
@@ -107,7 +104,7 @@ const InvoiceListView: React.FC = () => {
   // ✅ Filtered invoices
   const filteredInvoices = useMemo(() => {
     return invoices.filter((i) =>
-      [i.client, i.type, i.frequency, i.status]
+      [i.client,  i.frequency, i.status]
         .join(' ')
         .toLowerCase()
         .includes(search)
