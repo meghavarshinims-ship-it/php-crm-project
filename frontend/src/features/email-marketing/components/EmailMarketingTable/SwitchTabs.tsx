@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-// import TableFolderTemplates from './TableFolderTemplates';
 import TableTemplates from './TableTemplates';
+// import TableFolderTemplates from './TableFoldersTemplates';
 // import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator, } from "@/components/ui/breadcrumb"
 // import { Folder, List } from "lucide-react"
 
@@ -51,8 +51,10 @@ export default function SwitchTabsUI() {
                             </BreadcrumbList>
                         </Breadcrumb> */}
 
-                        {/* <TableFolderTemplates /> */}
                         <TableTemplates />
+
+
+                        {/* <TableFolderTemplates /> */}
 
                     </TabsContent>
                 </Tabs>

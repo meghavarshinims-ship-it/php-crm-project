@@ -5,9 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, } from "@/components/ui/dialog"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
+import { useEmailTemplateById } from "../../hooks/useEmailTemplates"
 
 // ===== Type =====
 export interface DocumentItem {
@@ -51,10 +49,14 @@ export const getDocumentColumns = (
             <div className="text-gray-600 font-semibold">
                 <div className="flex gap-2 items-center">
                     <Avatar>
-                        <AvatarImage src="https://github.com/shadcn.png" />
-                        <AvatarFallback>CN</AvatarFallback>
+                        <AvatarImage src={row.original.updated_by?.profile_picture || ''} />
+                        <AvatarFallback className="font-bold">
+                            {row.original.updated_by?.first_name
+                                ? row.original.updated_by?.first_name.charAt(0).toUpperCase()
+                                : "?"}
+                        </AvatarFallback>
                     </Avatar>
-                    <div>{row.original.updated_by.first_name}</div>
+                    <div>{row.original.updated_by?.first_name}</div>
                 </div>
             </div>
         ),
@@ -65,11 +67,12 @@ export const getDocumentColumns = (
         cell: ({ row }) => {
             const item = row.original
             const [openPreview, setOpenPreview] = useState(false)
-            const [openEdit, setOpenEdit] = useState(false)
-            const [htmlCode, setHtmlCode] = useState("<p>This is sample content.</p>")
-            const [templateName, setTemplateName] = useState(item.title)
+            // const [openEdit, setOpenEdit] = useState(false)
+            // const [setHtmlCode] = useState("<p>This is sample content.</p>")
+            // const [templateName, setTemplateName] = useState(item.title)
             const textRef = useRef<HTMLDivElement>(null)
-            const [subject, setSubject] = useState("")
+            const [selectedId, setSelectedId] = useState<number | null>(null)
+            const { data: templateData, isLoading: loadingTemplate } = useEmailTemplateById(selectedId ?? undefined, !!selectedId)
 
             return (
                 <>
@@ -88,6 +91,7 @@ export const getDocumentColumns = (
                                     className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
                                     onClick={(event) => {
                                         event.stopPropagation()
+                                        setSelectedId(item.id) // fetch this template
                                         setOpenPreview(true)
                                     }}
                                 >
@@ -98,10 +102,10 @@ export const getDocumentColumns = (
                                 {/* ===== Edit ===== */}
                                 <div
                                     className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                                    onClick={(event) => {
-                                        event.stopPropagation()
-                                        setOpenEdit(true)
-                                    }}
+                                    // onClick={(event) => {
+                                    //     event.stopPropagation()
+                                    //     setOpenEdit(true)
+                                    // }}
                                 >
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
                                     <span className="text-md text-muted-foreground font-medium">Edit</span>
@@ -124,25 +128,33 @@ export const getDocumentColumns = (
 
                     {/* ===== Preview Dialog ===== */}
                     <Dialog open={openPreview} onOpenChange={setOpenPreview}>
-                        <DialogContent className="w-[95vw] overflow-hidden rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px]">
-                            <div className="px-6 pt-6 pb-2">
-                                <DialogHeader>
-                                    <DialogTitle className="mb-2">Preview</DialogTitle>
-                                </DialogHeader>
-                                <div className="grid h-[450px] grid-rows-[auto,1fr,auto]">
-                                    <div className="grid gap-4 py-4 overflow-y-auto pr-2 pl-1">
+                        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+                            <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
+                                <div className="px-6 pt-6 pb-2">
+                                    <DialogHeader>
+                                        <DialogTitle className="mb-2">Preview</DialogTitle>
+                                    </DialogHeader>
+                                </div>
+                                <div className="pb-0 overflow-y-auto px-6">
+                                    <div className="grid gap-4 pb-4 overflow-y-auto pr-2 pl-1">
                                         <div className="border border-gray-300 rounded-md p-3">
-                                            <h2 className="text-lg font-semibold mb-3">
-                                                {templateName || "Untitled Template"}
-                                            </h2>
+                                            {/* <h2 className="text-lg font-semibold mb-3">
+                                                {loadingTemplate ? "Loading..." : templateData?.name || "Untitled Template"}
+                                            </h2> */}
                                             <div
                                                 ref={textRef}
                                                 className="w-full min-h-[16rem] font-mono outline-none text-gray-800"
-                                                dangerouslySetInnerHTML={{ __html: htmlCode }}
+                                                dangerouslySetInnerHTML={{
+                                                    __html: loadingTemplate
+                                                    ? "<p>Loading content...</p>"
+                                                    : templateData?.html_content || "<p>No content available</p>",
+                                                }}
                                             />
                                         </div>
                                     </div>
-                                    <DialogFooter className="mt-4">
+                                </div>
+                                <div className="bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row">
+                                    <DialogFooter className="flex  justify-end gap-2 pt-2">
                                         <Button variant="outline" onClick={() => setOpenPreview(false)}>
                                             Close
                                         </Button>
@@ -153,7 +165,7 @@ export const getDocumentColumns = (
                     </Dialog>
 
                     {/* ===== Edit Dialog ===== */}
-                    <Dialog open={openEdit} onOpenChange={setOpenEdit}>
+                    {/* <Dialog open={openEdit} onOpenChange={setOpenEdit}>
                         <DialogContent className="w-[95vw] overflow-hidden rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px]">
                             <div className="grid grid-rows-[auto,1fr,auto]">
                                 <div className="px-6 pt-6 pb-2">
@@ -161,9 +173,9 @@ export const getDocumentColumns = (
                                         <DialogTitle className="mb-2">Edit Template</DialogTitle>
                                     </DialogHeader>
 
-                                    <div className="border border-gray-300 rounded-md p-3">
+                                    <div className="border border-gray-300 rounded-md p-3"> */}
                                         {/* Template Name */}
-                                        <div className="mb-3">
+                                        {/* <div className="mb-3">
                                             <Label className="pb-2 gap-0" htmlFor="templateName">
                                                 Template Name <span className="text-red-500">*</span>
                                             </Label>
@@ -173,9 +185,9 @@ export const getDocumentColumns = (
                                                 value={templateName}
                                                 onChange={(e) => setTemplateName(e.target.value)}
                                             />
-                                        </div>
+                                        </div> */}
                                         {/* Subject */}
-                                        <div className="mb-3">
+                                        {/* <div className="mb-3">
                                             <Label className="pb-2 gap-0" htmlFor="subject">
                                                 Subject <span className="text-red-500">*</span>
                                             </Label>
@@ -185,9 +197,9 @@ export const getDocumentColumns = (
                                                 value={subject}
                                                 onChange={(e) => setSubject(e.target.value)}
                                             />
-                                        </div>
+                                        </div> */}
                                         {/* Editor */}
-                                        <div>
+                                        {/* <div>
                                             <Label className="pb-2" htmlFor="editor">
                                                 Main Content
                                             </Label>
@@ -208,7 +220,7 @@ export const getDocumentColumns = (
                                                 />
                                                 <TextEditorToolbar targetRef={textRef} />
                                             </div>
-                                        </div>
+                                        </div> */}
                                         {/* <input
                                         type="text"
                                         value={templateName}
@@ -225,7 +237,7 @@ export const getDocumentColumns = (
                                         dangerouslySetInnerHTML={{ __html: htmlCode }}
                                         onInput={(e) => setHtmlCode(e.currentTarget.innerHTML)}
                                         /> */}
-                                    </div>
+                                    {/* </div>
 
                                     <DialogFooter className="mt-4 flex gap-2">
                                         <Button
@@ -246,7 +258,7 @@ export const getDocumentColumns = (
                                 </div>
                             </div>
                         </DialogContent>
-                    </Dialog>
+                    </Dialog> */}
                 </>
             )
         },

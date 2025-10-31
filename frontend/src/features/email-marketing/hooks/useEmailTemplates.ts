@@ -8,6 +8,7 @@ import {
   createEmailFolder,
   EmailFolderListResponse,
   EmailFolderCreatePayload,
+  getEmailTemplateById
 } from "../api/EmailTemplatesApi"
 import { toast } from "@/lib/toast-utils"
 
@@ -16,6 +17,15 @@ export const useEmailTemplates = (page: number, searchQuery: string) => {
   return useQuery<EmailTemplateListResponse>({
     queryKey: ["email-templates", page, searchQuery],
     queryFn: () => getEmailTemplates(page, searchQuery),
+  })
+}
+
+// 🧩 Fetch single email template by ID
+export const useEmailTemplateById = (id?: number, enabled = true) => {
+  return useQuery({
+    queryKey: ["email-template", id],
+    queryFn: () => getEmailTemplateById(id!),
+    enabled: !!id && enabled, // only run if id is available
   })
 }
 
@@ -41,10 +51,10 @@ export const useCreateEmailTemplate = () => {
 }
 
 // 🧩 Fetch all folders
-export const useEmailFolders = () => {
+export const useEmailFolders = (page: number, searchQuery: string) => {
   return useQuery<EmailFolderListResponse>({
-    queryKey: ["email-folders"],
-    queryFn: getEmailFolders,
+    queryKey: ["email-folders", page, searchQuery],
+    queryFn: () => getEmailFolders(page, searchQuery), // ✅ FIXED
   })
 }
 

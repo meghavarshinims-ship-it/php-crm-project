@@ -19,6 +19,12 @@ export interface EmailTemplateCreatePayload {
   email_template_folder_id?: string
 }
 
+// ✅ Get single email template by ID
+export const getEmailTemplateById = async (id: number): Promise<EmailTemplate> => {
+  const { data } = await axios.get(`/email-templates/${id}`)
+  return data
+}
+
 // 🧩 Pagination metadata
 export interface Meta {
   current_page: number
@@ -71,8 +77,8 @@ export const createEmailTemplate = async (
 export interface EmailFolder {
   id: number
   name: string
-  created_at?: string
   updated_at?: string
+  updated_by?: string
 }
 
 // 🧩 Payload for creating a folder
@@ -88,8 +94,19 @@ export interface EmailFolderListResponse {
 }
 
 // ✅ Get all folders
-export const getEmailFolders = async (): Promise<EmailFolderListResponse> => {
-  const { data } = await axios.get("/email-folders")
+// export const getEmailFolders = async (): Promise<EmailFolderListResponse> => {
+//   const { data } = await axios.get("/email-template-folders")
+//   console.log("Fetched email folders:", data)
+//   return data
+// }
+
+export const getEmailFolders = async (
+  page = 1,
+  searchQuery = ""
+): Promise<EmailFolderListResponse> => {
+  const { data } = await axios.get("/email-template-folders", {
+    params: { page, search: searchQuery },
+  })
   console.log("Fetched email folders:", data)
   return data
 }
