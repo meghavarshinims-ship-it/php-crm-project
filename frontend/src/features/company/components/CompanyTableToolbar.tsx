@@ -40,7 +40,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
   }
 
   return (
-    <div className='flex w-full items-center justify-between bg-white p-4 border-b'>
+    <div className='flex w-full items-center justify-between bg-white p-4'>
       {/* Search box */}
       <div className='relative w-full sm:w-[300px]'>
         <Search className='absolute top-2.5 left-2 h-4 w-4 text-gray-400' />

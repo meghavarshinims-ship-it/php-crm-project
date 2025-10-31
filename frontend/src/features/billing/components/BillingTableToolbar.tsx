@@ -25,7 +25,7 @@ const BillingTableToolbar: React.FC<Props> = ({
  
 
   return (
-    <div className="flex w-full items-center justify-between bg-white p-4 border-b">
+    <div className="flex w-full items-center justify-between bg-white p-4">
       <div className="relative w-full sm:w-[300px]">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
