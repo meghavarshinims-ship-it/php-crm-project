@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-notifications';
 import { NotificationItem } from './notification-item';
+import { useParams } from '@tanstack/react-router';
 
 export function NotificationPopup() {
   const {
@@ -37,8 +38,53 @@ export function NotificationPopup() {
     }
   };
 
-  const handleNotificationClick = (id: number) => {
-    markAsRead(id);
+  const { identifier } = useParams({ strict: false });
+
+  // Redirect to contact edit page and mark notification read
+  const handleNotificationClick = (notification: any) => {
+    try {
+      // mark notification as read on the server
+      markAsRead(notification.id);
+
+      // close popup
+      setOpen(false);
+
+      const rd = notification.related_data ?? {};
+      const relatedModel = notification.related_model ?? '';
+
+      // Determine message type based on related_model
+      let type = '';
+      let contactId = null;
+      let relatedId = null;
+
+      if (relatedModel === 'EmailLog') {
+        // Email notification
+        type = 'email';
+        contactId = rd.contact?.id ?? rd.contact_id ?? null;
+        relatedId = rd.id ?? notification.related_model_id ?? null;
+      } else if (relatedModel === 'MessageLog') {
+        // SMS or WhatsApp - check type in related_data
+        const messageType = (rd.type ?? '').toUpperCase();
+        type = messageType === 'WHATSAPP' ? 'whatsapp' : 'sms';
+        contactId = rd.loggable?.id ?? rd.loggable_id ?? null;
+        relatedId = rd.id ?? notification.related_model_id ?? null;
+      } else {
+        // Fallback for other notification types - just close popup
+        return;
+      }
+
+      if (!contactId || !relatedId) {
+        // fallback: nothing to redirect to
+        return;
+      }
+
+      // navigate
+      window.location.href = `/${identifier}/contacts/edit/${contactId}?type=${encodeURIComponent(type)}&id=${encodeURIComponent(relatedId)}`;
+    } catch (err) {
+      // ensure popup still closes on error
+      setOpen(false);
+      console.error('Failed to handle notification click', err);
+    }
   };
 
   return (
@@ -119,7 +165,7 @@ export function NotificationPopup() {
                     <NotificationItem
                       key={notification.id}
                       notification={notification}
-                      onClick={() => handleNotificationClick(notification.id)}
+                      onClick={() => handleNotificationClick(notification)}
                     />
                   ))}
                   {isLoading && (
@@ -162,7 +208,7 @@ export function NotificationPopup() {
                       <NotificationItem
                         key={notification.id}
                         notification={notification}
-                        onClick={() => handleNotificationClick(notification.id)}
+                        onClick={() => handleNotificationClick(notification)}
                       />
                     ))}
                   {isLoading && (
