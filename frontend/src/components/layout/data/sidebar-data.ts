@@ -176,6 +176,36 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
+            title: 'Reports',
+            icon: SurveyLinkIcon,
+            items: [
+              {
+                title: 'Lead Conversion',
+                url: `/${identifier}/lead-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Sales Month Report',
+                url: `/${identifier}/sales-month-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Lost Deals Report',
+                url: `/${identifier}/lostDealsReport`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Contact to Opportunity Conversion Report',
+                url: `/${identifier}/opportunity-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+            ],
+          },
+          {
             title: 'Settings',
             icon: SettingsIcon,
             items: [
