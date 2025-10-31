@@ -10,7 +10,7 @@ import {
 import { toast } from '@/lib/toast-utils'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-// import { ProfileDropdown } from '@/components/profile-dropdown'
+import { ProfileDropdown } from '@/components/profile-dropdown'
 import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
@@ -64,7 +64,7 @@ import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
-
+import { NotificationPopup } from "@/components/notifications/notification-popup"
 
 interface CalendarFormValues {
   type: string;
@@ -576,7 +576,8 @@ const handleSelectToSales = (date: Date | undefined) => {
         <Header className="bg-white rounded-none border-b">
           <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
           <div className='ml-auto flex items-center space-x-4'>
-            {/* <ProfileDropdown /> */}
+             <NotificationPopup />
+            <ProfileDropdown />
           </div>
         </Header>
         <Main className='bg-white pl-4'>

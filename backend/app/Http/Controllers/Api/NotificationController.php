@@ -13,12 +13,41 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $limit = $request->get('limit', 15);
+        $user = $request->user();
 
-        $notifications = Notification::query()
-            ->applyFilters($request->all())
-            ->paginateData($limit);
+        try {
+            // Only fetch active notifications that belong to the logged in user
+            $query = Notification::query()
+                ->where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                    ->orWhere('created_by_user_id', $user->id);
+                })
+                ->applyFilters($request->all());
 
-        return apiResponse(200, 'Notifications fetched successfully', NotificationResource::collection($notifications));
+            // compute total unread for the logged in user
+            $totalUnread = Notification::query()
+                ->where('is_active', true)
+                ->where('is_read', false)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                      ->orWhere('created_by_user_id', $user->id);
+                })
+                ->count();
+
+            $notifications = $query
+                ->orderBy('created_at', 'desc')
+                ->paginateData($limit);
+
+            return apiResponse(200, 'Notifications fetched successfully', NotificationResource::collection($notifications), ['total_unread' => $totalUnread]);
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed fetching notifications', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id ?? null,
+            ]);
+
+            return apiResponse(500, 'Failed to fetch notifications');
+        }
     }
 
     public function store(NotificationRequest $request)
@@ -66,5 +95,27 @@ class NotificationController extends Controller
     {
         $notification->delete();
         return apiResponse(200, 'Notification deleted');
+    }
+    public function markAllAsRead(Request $request)
+    {
+        $user = $request->user();
+
+        try {
+            Notification::where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('assigned_to_user_id', $user->id)
+                      ->orWhere('created_by_user_id', $user->id);
+                })
+                ->update(['is_read' => true]);
+
+            return apiResponse(200, 'All notifications marked as read');
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to mark all notifications read', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id ?? null,
+            ]);
+
+            return apiResponse(500, 'Failed to mark notifications as read');
+        }
     }
 }
