@@ -1,0 +1,106 @@
+import * as React from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  getNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  type Notification,
+} from '@/api/notifications';
+import { toast } from 'sonner';
+
+export function useNotifications() {
+  const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = React.useState<'all' | 'read'>('all');
+  const [page, setPage] = React.useState(1);
+  const [allNotifications, setAllNotifications] = React.useState<Notification[]>([]);
+
+  const isReadFilter = activeTab === 'read' ? 1 : undefined;
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['notifications', page, isReadFilter],
+    queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined }),
+    refetchInterval: 30000
+  });
+
+  // Whenever tab changes reset paging and ensure fresh fetch
+  React.useEffect(() => {
+    setPage(1);
+    setAllNotifications([]);
+    // invalidate queries that start with 'notifications' so a fresh query runs immediately
+    queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    // also trigger refetch for the current key
+    refetch();
+  }, [activeTab, queryClient, refetch]);
+
+  React.useEffect(() => {
+    if (data?.data) {
+      if (page === 1) {
+        setAllNotifications(data.data);
+      } else {
+        setAllNotifications((prev) => {
+          // Append new page items while avoiding duplicates
+          const existingIds = new Set(prev.map((n) => n.id));
+          const itemsToAdd = data.data.filter((n) => !existingIds.has(n.id));
+          return [...prev, ...itemsToAdd];
+        });
+      }
+    }
+  }, [data, page]);
+
+  React.useEffect(() => {
+    // when activeTab switches, ensure page resets to 1 and we clear accumulated notifications
+    if (page !== 1) {
+      setPage(1);
+    }
+  }, [activeTab]); // keep this in case external calls change activeTab
+
+  const unreadCount = data?.meta?.total_unread ?? 0;
+  const hasMore = data ? data.meta.current_page < data.meta.last_page : false;
+
+  const markAsReadMutation = useMutation({
+    mutationFn: markNotificationAsRead,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+
+  const markAllAsReadMutation = useMutation({
+    mutationFn: markAllNotificationsAsRead,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      toast.success('All notifications marked as read');
+    },
+    onError: () => {
+      toast.error('Failed to mark all notifications as read');
+    },
+  });
+
+  const loadMore = React.useCallback(() => {
+    if (hasMore && !isLoading) {
+      setPage((prev) => prev + 1);
+    }
+  }, [hasMore, isLoading]);
+
+  const markAsRead = React.useCallback(
+    (id: number) => {
+      markAsReadMutation.mutate(id);
+    },
+    [markAsReadMutation]
+  );
+
+  const markAllAsRead = React.useCallback(() => {
+    markAllAsReadMutation.mutate();
+  }, [markAllAsReadMutation]);
+
+  return {
+    notifications: allNotifications,
+    unreadCount,
+    isLoading,
+    hasMore,
+    activeTab,
+    setActiveTab,
+    loadMore,
+    markAsRead,
+    markAllAsRead,
+  };
+}

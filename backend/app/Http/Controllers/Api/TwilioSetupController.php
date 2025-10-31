@@ -97,6 +97,12 @@ class TwilioSetupController extends Controller
              $country_id = $request->get('country_id', 212);
             $countries = Country::select('iso_code')->where('id',$country_id)->orderBy('name')->first();
             $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+            if(empty($integration)){
+                return response()->json([
+                    "code" => 404,
+                    "message" => "Please connect Twilio",
+                ]);
+            }
             $twilio_acc_details = json_decode($integration->value);
             $page = $request->get('page', 0);
             $pageSize = $request->get('limit', 10);
@@ -249,10 +255,9 @@ class TwilioSetupController extends Controller
             foreach ($numbers as $num) {
                 $available_numbers_in[] = $num->phoneNumber;
             }
-            dd($available_numbers_in);
             foreach($twilio_phones as $k=>$v){
                 foreach($v as $vk=>$vv){
-                    if(in_array($vv,$all_phone_nos)==false)
+                    if((in_array($vv,$all_phone_nos)==false)&&(in_array(trim('+'.$k),$available_numbers_in)))
                         $mobile_l[$vv] = array('enabled_apps'=>[$k]);
                     else
                         $mobile_l[$vv]['enabled_apps'][] = $k;
