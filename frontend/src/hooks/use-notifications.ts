@@ -10,11 +10,11 @@ import { toast } from 'sonner';
 
 export function useNotifications() {
   const queryClient = useQueryClient();
-  const [activeTab, setActiveTab] = React.useState<'all' | 'read'>('all');
+  const [activeTab, setActiveTab] = React.useState<'all' | 'unread'>('all');
   const [page, setPage] = React.useState(1);
   const [allNotifications, setAllNotifications] = React.useState<Notification[]>([]);
 
-  const isReadFilter = activeTab === 'read' ? 1 : undefined;
+  const isReadFilter = activeTab === 'unread' ? 0 : undefined;
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['notifications', page, isReadFilter],
