@@ -14,19 +14,19 @@ class EmailSequenceController extends Controller
     /**
      * Display all active sequences.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sequences = EmailSequence::with('timezone')
-            ->where('record_status', 1)
-            ->latest()
-            ->get();
-
+        $limit = $request->has('limit')
+            ? (int) $request->limit
+            : config('crm.limit', 10);
+        $filters = $request->only(['name', 'status']);
+        $sequences = EmailSequence::query()
+            ->withTimezoneRelation()
+            ->active()
+            ->applyFilters($filters)
+            ->paginateData($limit);
         return response()->json($sequences);
     }
-
-    /**
-     * Display all sequences including soft-deleted ones.
-     */
     public function all()
     {
         $sequences = EmailSequence::withTrashed()
@@ -64,36 +64,34 @@ class EmailSequenceController extends Controller
     public function show($id)
     {
         $sequence = EmailSequence::withTrashed()
-            ->with('timezone')
+            ->withTimezoneRelation()
+            ->withSequencesStepRelation()
             ->findOrFail($id);
-
         return response()->json($sequence);
     }
     public function showSequence($id)
     {
         $sequence = EmailSequence::withTrashed()
-        ->select('id', 'name')
-        ->with([
-            'schedules' => function ($query) {
-                $query->select('id', 'sequences_id');
-            },
-            'schedules.steps' => function ($query) {
-                $query->select('id', 'scheduled_id','step_order','execution_date','execution_time','email_sent','updated_at', 'sequences_steps_id');
-            },
-            'schedules.steps.sequenceStep' => function ($query) {
-                $query->select('id', 'template_id');
-            },
-            'schedules.steps.sequenceStep.template' => function ($query) {
-                $query->select('id', 'template_name');
-            },
-        ])
-        ->findOrFail($id);
+            ->select('id', 'name')
+            ->with([
+                'schedules' => function ($query) {
+                    $query->select('id', 'sequences_id');
+                },
+                'schedules.steps' => function ($query) {
+                    $query->select('id', 'scheduled_id', 'step_order', 'execution_date', 'execution_time', 'email_sent', 'updated_at', 'sequences_steps_id');
+                },
+                'schedules.steps.sequenceStep' => function ($query) {
+                    $query->select('id', 'template_id');
+                },
+                'schedules.steps.sequenceStep.template' => function ($query) {
+                    $query->select('id', 'template_name');
+                },
+            ])
+            ->active()
+            ->findOrFail($id);
         return response()->json($sequence);
     }
 
-    /**
-     * Update an existing sequence.
-     */
     public function update(EmailSequenceRequest $request, $id)
     {
         $sequence = EmailSequence::findOrFail($id);
