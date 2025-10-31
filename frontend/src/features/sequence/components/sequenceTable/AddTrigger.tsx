@@ -1,6 +1,5 @@
 // src/components/AddTrigger.tsx
 import * as Dialog from "@radix-ui/react-dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
