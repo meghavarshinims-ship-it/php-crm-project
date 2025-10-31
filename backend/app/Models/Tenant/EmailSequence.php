@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Timezone; 
+use App\Builders\EmailSequenceBuilder;
 
 class EmailSequence extends Model
 {
@@ -73,6 +74,11 @@ class EmailSequence extends Model
         'deleted_at',
     ];
 
+    public function newEloquentBuilder($query)
+    {
+        return new EmailSequenceBuilder($query);
+    }
+
     public function timezone()
     {
         return $this->belongsTo(Timezone::class, 'timezone_id');
@@ -81,4 +87,8 @@ class EmailSequence extends Model
     {
         return $this->hasMany(EmailSequencesScheduled::class, 'sequences_id');
     }
+    public function sequencesstep(){
+        return $this->hasMany(EmailSequencesStep::class, 'sequences_id');
+    }
+    
 }
