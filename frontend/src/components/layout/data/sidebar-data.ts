@@ -24,6 +24,7 @@ import {
   WhatsAppBusinessIcon,
   Emailsidebaricon,
   Helpicon,
+  QMIIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -112,7 +113,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: '',
+        title: 'MAIN MENU',
         items: [
           {
             title: 'Dashboard',
@@ -169,15 +170,45 @@ export function getSidebarData(identifier: any): SidebarData {
           // permission: 'tickets.view',
           // },
           {
+            title: 'Email Marketing',
+            url: `/${identifier}/email-marketing`,
+            icon: Emailsidebaricon,
+          },
+          {
             title: 'Email',
             url: `/${identifier}/email`,
             icon: Emailsidebaricon,
             permission: 'email.view',
           },
           {
-            title: 'Email Marketing',
-            url: `/${identifier}/email-marketing`,
-            icon: Emailsidebaricon,   
+            title: 'Reports',
+            icon: SurveyLinkIcon,
+            items: [
+              {
+                title: 'Lead Conversion',
+                url: `/${identifier}/lead-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Sales Month Report',
+                url: `/${identifier}/sales-month-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Lost Deals Report',
+                url: `/${identifier}/lostDealsReport`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Contact to Opportunity Conversion Report',
+                url: `/${identifier}/opportunity-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+            ],
           },
           {
             title: 'Settings',
@@ -196,7 +227,7 @@ export function getSidebarData(identifier: any): SidebarData {
               //   : []),
 
               {
-                title: 'Company Setup',
+                title: 'Company',
                 url: `/${identifier}/company-profile`,
                 icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
@@ -226,13 +257,13 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: PhoneIcon,
               },
               {
-                title: 'WhatsApp Setup',
+                title: 'WhatsApp',
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
               {
-                title: 'Calendar Master',
+                title: 'Calendar',
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
@@ -283,7 +314,7 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon,
+          icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',
         },
         {

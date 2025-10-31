@@ -97,6 +97,8 @@ use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Report\ReportController;
+
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -156,19 +158,24 @@ Route::prefix('v1')->group(function () {
 
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        // New email box routes
+        Route::prefix('reports')->group(function () {
+            Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
+            Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
+            Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+        });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
-            Route::get('/{id}', [EmailSequenceController::class, 'show']);
+            Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
         });
-
-         Route::prefix('email-templates-sequences')->group(function () {
+        Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
             Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);

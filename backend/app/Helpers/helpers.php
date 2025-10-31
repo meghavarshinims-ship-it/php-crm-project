@@ -647,6 +647,34 @@ function refactorDateTimezone($date, $format)
 
     return $carbon->timezone($timezone)->format($format);
 }
+function refactorDateTimezoneHuman($date, $format = 'human')
+{
+    if (empty($date)) {
+        return null;
+    }
+
+    $timezone = getUserOrCompanyTimezone();
+
+    // Normalize to Carbon without mutating original
+    if ($date instanceof Carbon) {
+        $carbon = $date->copy();
+    } elseif ($date instanceof \DateTimeInterface) {
+        $carbon = Carbon::instance($date);
+    } else {
+        $carbon = Carbon::parse($date);
+    }
+
+    $carbon->setTimezone($timezone);
+
+    // Human friendly relative time (e.g., "2 days ago", "5 minutes ago")
+    if (in_array(strtolower((string)$format), ['human', 'relative', 'diff', 'ago'])) {
+        return $carbon->diffForHumans(); // e.g. "1 hour ago"
+    }
+
+    // Backward compatible: when a concrete PHP date format is provided
+    return $carbon->format($format);
+}
+
 
 function getUserOrCompanyTimezone()
 {

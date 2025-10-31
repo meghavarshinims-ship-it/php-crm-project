@@ -1,5 +1,5 @@
 // src/components/SwitchTabs.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@radix-ui/react-switch";
-import { createTemplete, sendSequence, sequenceSteps } from "@/api/sequenceApi";
+import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable } from "@/api/sequenceApi";
+import { toast } from "@/lib/toast-utils";
 
 interface SequenceFormData {
     actionName: string;
@@ -59,11 +60,10 @@ interface Sequence {
 interface Trigger {
     id: number;
     name: string;
-    type: string;
     sequences: Sequence[];
 }
 
-export default function SwitchTabs() {
+export default function SwitchTabs({ sequence }: any) {
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [triggerModalOpen, setTriggerModalOpen] = useState(false);
@@ -72,15 +72,92 @@ export default function SwitchTabs() {
     const [editSequence, setEditSequence] = useState<Sequence | null>(null);
     const [triggers, setTriggers] = useState<Trigger[]>([]);
     const [sequenceTitle, setSequenceTitle] = useState("");
+    useEffect(() => {
+        const fetchSequence = async () => {
+            if (!sequence?.id) {
+                console.warn("⚠️ No sequence ID found, skipping API call...");
+                setSequenceTitle("Untitled Workflow");
+                return;
+            }
+
+            try {
+                console.log("📡 Fetching sequence from backend...");
+                const response = await getSequenceById(sequence.id);
+                console.log("✅ Sequence fetched:", response);
+
+                if (response) {
+                    // 🧠 Transform backend → frontend structure
+                    const mappedTriggers = [
+                        {
+                            id: response.id,
+                            name: response.trigger_event || "Default Trigger",
+                            sequences: (response.sequencesstep || []).map((step: any, index: number) => {
+                                // 🕐 Normalize execution_time format (HH:mm:ss → HH:mm)
+                                const formattedExecutionTime = step.execution_time
+                                    ? step.execution_time.slice(0, 5) // e.g. "00:45:00" → "00:45"
+                                    : "";
+
+                                return {
+                                    id: step.id,
+                                    order: step.step_order ?? index,
+                                    action_name: step.actionName || `Step ${index + 1}`,
+                                    type: step.content_type?.toLowerCase() || "email",
+                                    fromName: step.from_name || "",
+                                    fromEmail: step.from_email || "",
+                                    subject: step.subject || "",
+                                    cc: step.cc || "",
+                                    bcc: step.bcc || "",
+                                    template: step.template_type || "",
+                                    customContent: "",
+                                    testEmail: "",
+                                    wait_for: step.wait_for || "",
+                                    wait_for_duration: step.wait_for_duration || "",
+                                    execution_time: formattedExecutionTime, // ✅ use formatted value
+                                    step_type: step.step_type || "",
+                                    system_type: step.system_type || "",
+                                    content_type: step.content_type || "",
+                                    template_type: step.template_type || "",
+                                    template_id: step.template_id || null,
+                                    sequences_id: step.sequences_id || null,
+                                    content_tags: step.content_tags || "",
+                                };
+                            }),
+                        },
+                    ];
+
+
+                    setSequenceTitle(response.name || "Untitled Workflow");
+                    setTriggers(mappedTriggers);
+                } else {
+                    console.warn("⚠️ Empty API response, using defaults...");
+                    setSequenceTitle("Untitled Workflow");
+
+                }
+            } catch (error) {
+                console.error("❌ Error fetching sequence:", error);
+                setSequenceTitle("Untitled Workflow");
+
+            }
+        };
+
+        fetchSequence();
+    }, [sequence?.id]);
+
+
+
+
+
+
+
+
 
     // ✅ Add Trigger
-    const handleAddTrigger = (newTrigger: { name: string; type: string }) => {
+    const handleAddTrigger = (newTrigger: { name: string }) => {
         setTriggers((prev) => [
             ...prev,
             {
                 id: Date.now(),
                 name: newTrigger.name,
-                type: newTrigger.type,
                 sequences: [],
             },
         ]);
@@ -121,56 +198,61 @@ export default function SwitchTabs() {
 
     // ✅ Save or Update Sequence
     const handleSaveSequence = (
-        triggerId: number,
-        data: SequenceFormData,
-        insertIndex?: number
-    ) => {
-        // console.log("🔹 handleSaveSequence called with:");
-        // console.log("triggerId:", triggerId);
-        // console.log("data:", data);
-        // console.log("insertIndex:", insertIndex);
+  triggerId: number | null,
+  data: SequenceFormData,
+  insertIndex?: number,
+  editSequenceId?: number | null
+) => {
+  console.log("🔹 handleSaveSequence called with:");
+  console.log("triggerId:", triggerId);
+  console.log("data:", data);
+  console.log("insertIndex:", insertIndex);
+  console.log("editSequenceId:", editSequenceId);
 
-        setTriggers((prev) =>
-            prev.map((t) => {
-                if (t.id !== triggerId) return t;
+  setTriggers((prev): Trigger[] => {
+  if (editSequenceId) {
+    return prev.map((t) => ({
+      ...t,
+      sequences: t.sequences.map((seq) =>
+        seq.id === editSequenceId ? { ...seq, ...data } : seq
+      ),
+    }));
+  }
 
-                // If editing existing sequence
-                if (editSequence) {
-                    return {
-                        ...t,
-                        sequences: t.sequences.map((seq) =>
-                            seq.id === editSequence.id
-                                ? { ...seq, ...data } // merge updated data into sequence
-                                : seq
-                        ),
-                    };
-                }
+  if (!triggerId) return prev;
 
-                // Else, add new sequence
-                const newSequence: any = {
-                    order: insertIndex ?? t.sequences.length,
-                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
-                    ...data, // ⬅ include all other data fields
-                };
+  return prev.map((t) => {
+    if (t.id !== triggerId) return t;
 
-                return {
-                    ...t,
-                    sequences: [
-                        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
-                        newSequence,
-                        ...t.sequences.slice(insertIndex ?? t.sequences.length),
-                    ],
-                };
-            })
-        );
+    const newSequence = {
+      id: Date.now(),
+      order: insertIndex ?? t.sequences.length,
+      title: data.actionName || `Stage ${t.sequences.length + 1}`,
+      ...data,
+    } as Sequence;
 
-        setDrawerOpen(false);
-        setEditSequence(null);
+    return {
+      ...t,
+      sequences: [
+        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
+        newSequence,
+        ...t.sequences.slice(insertIndex ?? t.sequences.length),
+      ],
     };
+  });
+});
+
+
+  // ✅ Close drawer and reset editing state
+  setDrawerOpen(false);
+  setEditSequence(null);
+};
+
 
 
     // ✅ Delete Sequence
     const handleDeleteSequence = (triggerId: number, seqId: number) => {
+
         setTriggers((prev) =>
             prev.map((t) =>
                 t.id === triggerId
@@ -205,7 +287,7 @@ export default function SwitchTabs() {
                     <div>
                         <div className="bg-white z-10 w-full mt-3 mb-4">
                             <Label
-                                className="block text-sm font-medium mb-1 font-funnel"
+                                className="block text-sm font-medium mb-1 "
                                 htmlFor="seqTitle"
                             >
                                 Sequence Title
@@ -252,9 +334,9 @@ export default function SwitchTabs() {
                                             <h3 className="text-base font-semibold text-blue-600 mb-2 leading-none">
                                                 {trigger.name}
                                             </h3>
-                                            <p className="text-sm text-gray-600 mb-0">
+                                            {/* <p className="text-sm text-gray-600 mb-0">
                                                 {trigger.type.replace(/([A-Z])/g, " $1")}
-                                            </p>
+                                            </p> */}
                                         </div>
 
                                         {/* Sequences under Trigger */}
@@ -355,7 +437,7 @@ export default function SwitchTabs() {
                                                     <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
                                                         <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
                                                             <span className="text-sm font-medium">
-                                                                {seq.title}: {seq.type}
+                                                                {seq.action_name}: {seq.type}
                                                             </span>
 
                                                             {/* Action Select */}
@@ -416,7 +498,6 @@ export default function SwitchTabs() {
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
                             onClick={async () => {
                                 try {
-                                    // ✅ Step 1: Prepare default workflow (sequence) data
                                     const defaultSequenceData = {
                                         name: null,
                                         status: "active",
@@ -452,28 +533,37 @@ export default function SwitchTabs() {
                                         mark_as_read: false,
                                     };
 
-                                    // ✅ Step 2: Merge dynamic title / user input
                                     const finalData = {
                                         ...defaultSequenceData,
                                         name: sequenceTitle,
+                                        trigger_event: triggers[0].name,
                                     };
 
                                     console.log("🧩 Final JSON Payload (Sequence):", finalData);
 
-                                    // ✅ Step 3: Create sequence record in backend
-                                    const response = await sendSequence(finalData);
+                                    let response;
 
-                                    // ✅ Step 4: Collect all sequences from all triggers
+                                    // ✅ STEP 1: Update or Create Main Sequence
+                                    if (sequence?.id) {
+                                        console.log("🛠 Updating existing sequence...");
+                                        await updateEmailTable(sequence.id, finalData);
+                                        response = { id: sequence.id };
+                                    } else {
+                                        console.log("🆕 Creating new sequence...");
+                                        response = await sendSequence(finalData);
+                                    }
+
+                                    // ✅ STEP 2: Prepare all steps
                                     const allSequences = triggers.flatMap((trigger) => trigger.sequences);
 
-                                    // ✅ Step 5: Transform & sanitize sequence payloads
                                     const updatedSequences = allSequences.map((seq) => {
                                         const formattedSeq = {
+                                            id: seq.id ?? null, // ✅ keep id for update case
                                             system_type: seq.system_type || "Automated",
                                             content_type: seq.content_type || "Email",
                                             template_type: seq.template_type || "New Template",
                                             template_id: seq.template_id ?? null,
-                                            sequences_id: response.id, // ✅ assign parent sequence id
+                                            sequences_id: response.id,
                                             action_name: seq.actionName || seq.action_name || null,
                                             from_name: seq.fromName || seq.from_name || null,
                                             from_email: seq.fromEmail || seq.from_email || null,
@@ -485,78 +575,74 @@ export default function SwitchTabs() {
                                             wait_for: seq.wait_for || "days",
                                             wait_for_duration: seq.wait_for_duration || 1,
                                             execution_time: seq.execution_time || null,
-                                            customContent: seq.customContent || "", // Include custom email content
+                                            customContent: seq.customContent || "",
                                         };
 
-                                        // Replace empty strings with null
-                                        Object.keys(formattedSeq).forEach((key) => {
-                                            const typedKey = key as keyof typeof formattedSeq;
-                                            if (formattedSeq[typedKey] === "") {
-                                                formattedSeq[typedKey] = null as any;
+                                        // sanitize empty strings → null
+                                        (Object.keys(formattedSeq) as Array<keyof typeof formattedSeq>).forEach((key) => {
+                                            const value = formattedSeq[key];
+                                            if (value === "") {
+                                                (formattedSeq as Record<string, unknown>)[key as string] = null;
                                             }
                                         });
 
                                         return formattedSeq;
                                     });
 
-                                    console.log("🧩 Formatted Sequences (Before Template Creation):", updatedSequences);
-
-                                    // ✅ Step 6: Ensure templates are created for sequences without template_id
+                                    // ✅ STEP 3: Ensure templates exist
                                     const enrichedSequences = await Promise.all(
                                         updatedSequences.map(async (seq) => {
                                             if (!seq.template_id) {
                                                 try {
-                                                    console.log("🪄 Creating template for:", seq.subject);
-
                                                     const newTemplatePayload = {
                                                         template_name: seq.action_name,
                                                         subject: seq.subject || "No Subject",
                                                         content: seq.customContent || "",
-                                                        folder:"Public Template"
+                                                        folder: "Public Template",
                                                     };
 
                                                     const newTemplate = await createTemplete(newTemplatePayload);
                                                     console.log("✅ Template created:", newTemplate);
-
                                                     return { ...seq, template_id: newTemplate.id };
                                                 } catch (err) {
                                                     console.error("❌ Failed to create template:", err);
-                                                    return seq; // keep original seq if template creation fails
+                                                    return seq;
                                                 }
                                             }
-                                            return seq; // already has template_id
+                                            return seq;
                                         })
                                     );
 
-                                    console.log("🧩 Enriched Sequences (with template IDs):", enrichedSequences);
+                                    console.log("🧩 Enriched Sequences:", enrichedSequences);
 
-                                    // ✅ Step 7: Save each sequence step via API
+                                    // ✅ STEP 4: Save or update each sequence step
                                     const results = await Promise.all(
-                                        enrichedSequences.map(async (sequence) => {
+                                        enrichedSequences.map(async (sequenceStep) => {
                                             try {
-                                                const result = await sequenceSteps(sequence);
-                                                console.log("📩 Sequence step saved:", result);
-                                                return result;
+                                                if (sequence?.id) {
+                                                    // update existing step
+                                                    return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
+                                                } else {
+                                                    // create new step
+                                                    return await sequenceSteps(sequenceStep);
+                                                }
                                             } catch (err) {
-                                                console.error("❌ Failed to save sequence step:", sequence, err);
+                                                console.error("❌ Failed to save sequence step:", err);
                                                 return null;
                                             }
                                         })
                                     );
 
                                     console.log("✅ All Sequence Step Results:", results);
-                                    alert("Workflow & all sequences saved successfully!");
+                                    toast.success(`Workflow ${sequence?.id ? "updated" : "created"} successfully!`);
                                 } catch (error) {
                                     console.error("❌ Error saving workflow:", error);
                                     alert("Failed to save workflow!");
                                 }
                             }}
                         >
-                            Save Workflow
+                            {sequence?.id ? "Update Workflow" : "Save Workflow"}
                         </Button>
-
-
-
                     </div>
                 </TabsContent>
                 <TabsContent value="settings">
@@ -730,17 +816,72 @@ export default function SwitchTabs() {
                 onSave={handleAddTrigger}
             />
 
+
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
+
                 <AddSequence
                     open={drawerOpen}
                     onClose={setDrawerOpen}
-                    onSave={(data) => handleSaveSequence(activeTriggerId, data, insertPosition ?? undefined)}
-                    editData={editSequence ? {
-                        actionName: editSequence.title,
-                        subject: editSequence.subject,
-                    } : null}
+                    onSave={(data) =>
+                       handleSaveSequence(
+  activeTriggerId ?? null, // can be null when editing
+  data,
+  insertPosition ?? undefined,
+  editSequence?.id ?? null
+)
+                    }
+                    editData={
+                        editSequence
+                            ? {
+                                ...editSequence,
+
+                                // 🧩 Normalize null/undefined values to empty strings
+                                system_type: editSequence.system_type ?? "",
+                                content_type: editSequence.content_type ?? "",
+                                template_type: editSequence.template_type ?? "",
+                                template_id: editSequence.template_id ?? null,
+                                sequences_id: editSequence.sequences_id ?? undefined,
+                                actionName: editSequence.actionName ?? "",
+                                fromName: editSequence.fromName ?? "",
+                                fromEmail: editSequence.fromEmail ?? "",
+                                cc: editSequence.cc ?? "",
+                                bcc: editSequence.bcc ?? "",
+                                subject: editSequence.subject ?? "",
+                                content_tags: editSequence.content_tags ?? "",
+                                step_type: editSequence.step_type ?? "",
+                                wait_for: editSequence.wait_for ?? "",
+                                wait_for_duration: editSequence.wait_for_duration ?? "",
+                                execution_time: editSequence.execution_time ?? "",
+                                template: editSequence.template ?? "",
+                                customContent: editSequence.customContent ?? "",
+                                testEmail: editSequence.testEmail ?? "",
+                            }
+                            : {
+                                // 🧠 Default empty data for new sequences
+                                system_type: "",
+                                content_type: "",
+                                template_type: "",
+                                template_id: null,
+                                sequences_id: undefined,
+                                actionName: "",
+                                fromName: "",
+                                fromEmail: "",
+                                cc: "",
+                                bcc: "",
+                                subject: "",
+                                content_tags: "",
+                                step_type: "",
+                                wait_for: "",
+                                wait_for_duration: "",
+                                execution_time: "",
+                                template: "",
+                                customContent: "",
+                                testEmail: "",
+                            }
+                    }
                 />
+
             )}
         </div>
     );

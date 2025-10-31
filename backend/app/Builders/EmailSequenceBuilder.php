@@ -47,27 +47,31 @@ class EmailSequenceBuilder extends Builder
     }
     public function withBasicRelations()
     {
+
         return $this->with([
             'schedules' => function ($query) {
-                $query->select('id', 'sequences_id');
-            },
-            'schedules.steps' => function ($query) {
-                $query->select(
-                    'id',
-                    'scheduled_id',
-                    'step_order',
-                    'execution_date',
-                    'execution_time',
-                    'email_sent',
-                    'updated_at',
-                    'sequences_steps_id'
-                );
-            },
-            'schedules.steps.sequenceStep' => function ($query) {
-                $query->select('id', 'template_id');
-            },
-            'schedules.steps.sequenceStep.template' => function ($query) {
-                $query->select('id', 'template_name');
+                $query->select('id', 'sequences_id', 'module_type', 'module_id', 'trigger_for')
+                    ->with([
+                        'contact' => function ($contactQuery) {
+                            $contactQuery->select('id','first_name', 'last_name', 'email');
+                        },
+                        'steps' => function ($stepQuery) {
+                            $stepQuery->select(
+                                'id',
+                                'scheduled_id',
+                                'step_order',
+                                'execution_date',
+                                'execution_time',
+                                'email_sent',
+                                'updated_at',
+                                'sequences_steps_id'
+                            )
+                                ->with([
+                                    'sequenceStep:id,template_id',
+                                    'sequenceStep.template:id,template_name',
+                                ]);
+                        },
+                    ]);
             },
         ]);
     }

@@ -109,7 +109,7 @@ export const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left ${error ? "border-destructive focus:border-destructive" : "border-input"
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left bg-white ${error ? "border-destructive focus:border-destructive" : "border-input"
                     }`}
                 >
                   <span
@@ -133,7 +133,7 @@ export const MultiSelectField = ({
                   <>
                     <div
                       ref={dropdownRef}
-                      className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto"
+                      className="absolute z-10 mt-1 w-full bg-background border rounded-md shadow-lg max-h-60 overflow-y-auto bg-white"
                     >
                       {options.length === 0 ? (
                         <div className="px-4 py-2 text-muted-foreground text-sm">

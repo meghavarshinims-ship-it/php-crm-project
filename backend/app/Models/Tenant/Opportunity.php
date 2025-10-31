@@ -36,15 +36,15 @@ class Opportunity extends Model implements HasMedia, AuditableContract
 
     public static function booted()
     {
-        static::creating(function ($opportunity) {
+        static::created(function ($opportunity) {
             $opportunity->last_status_changed_at = now();
 
-            if ($opportunity->opportunityStatus->status === 'Won') {
+            if ($opportunity?->opportunityStatus?->status === 'Won') {
                 $opportunity->won_at = now();
                 $opportunity->lost_at = null;
             }
 
-            if ($opportunity->opportunityStatus->status === 'Lost') {
+            if ($opportunity?->opportunityStatus?->status === 'Lost') {
                 $opportunity->lost_at = now();
                 $opportunity->won_at = null;
             }

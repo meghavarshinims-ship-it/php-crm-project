@@ -161,7 +161,7 @@ class TwilioSetupController extends Controller
                     $phonePrices = $data['phone_number_prices'] ?? [];
                     $price_detail = [];
                     foreach($phonePrices as $k=>$v){
-                        $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>$v['current_price']);
+                        $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>'$ '.$v['current_price']);
                     }
                     foreach ($avail_Phone_no as $num) {
                         $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,

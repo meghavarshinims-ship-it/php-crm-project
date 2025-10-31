@@ -99,7 +99,9 @@ class EmailSequence extends Model
                 ->withBasicRelations()
                 ->active();
         }
-        return $query->withTimezoneRelation()
-            ->withSequencesStepRelation();
+        if (strtolower($type) === 'sequencestep') {
+            
+            return $query->withSequencesStepRelation();
+        }
     }
 }

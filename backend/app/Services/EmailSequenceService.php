@@ -17,13 +17,14 @@ class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
+        
         $this->emailsequencesscheduled($model, $model_type, $model_id);
         $this->sendEmail($model, $model_type, $model_id);
     }
     private function emailsequencesscheduled($model, $model_type, $model_id)
     {
         $sequence = EmailSequence::select('id')
-            ->where('record_status', 1)
+            ->active()
             ->where('trigger_event', $model)
             ->get();
         foreach ($sequence as $seq) {
@@ -102,19 +103,26 @@ class EmailSequenceService
             ->where('module_id', $model_id)
             ->whereHas('steps.sequenceStep', function ($query) {
                 $query->where('email_sent', false);
-                $query->whereDate('step_order', 1);
+                //$query->whereDate('step_order', 1);
             })
+            ->limit(1)
             ->get();
+
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
+      
         if (!$employee || !$employee->email) {
+          
             return; 
         }
+       
         foreach ($scheduledItems as $data) {
             $step = $data->steps
                 ->where('sequenceStep.email_sent', false)
-                ->where('sequenceStep.step_order', 1)
+                //->where('sequenceStep.step_order', 1)
                 ->first();
+               
             if (!$step || !$step->sequenceStep || !$step->sequenceStep->template) continue;
+
             $sequenceStep = $step->sequenceStep;
             $template = $sequenceStep->template;
             $emailData = (object)[
@@ -125,6 +133,7 @@ class EmailSequenceService
                 'cc_email' => $sequenceStep->cc_email,
                 'bcc_email' => $sequenceStep->bcc_email,
             ];
+            
             $this->sendEmailToEmployee($companydata, $emailData, $employee);
             $step->update(['email_sent' => true,'updated_at'=> Carbon::now('UTC')]);
             $data->unsetRelation('steps');
@@ -143,6 +152,7 @@ class EmailSequenceService
     }
     private function sendEmailToEmployee($company, $sequenceStep, $employee)
     {
+       
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
             : [];
@@ -157,6 +167,7 @@ class EmailSequenceService
             $mail->bcc(is_array($bccEmails) ? $bccEmails : explode(',', $bccEmails));
         }
         $mail->send(new EmployeeSequencesMail($company, $employee, $sequenceStep));
+       
     }
     private function updateSequences($Sequencesid)
     {
