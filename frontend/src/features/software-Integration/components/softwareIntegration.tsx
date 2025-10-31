@@ -431,7 +431,7 @@ export function TwilioConnect() {
                 credentials={{
                     account: "Twilio",
                     quality: (
-                        <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor("GREEN")}`}>
+                        <span className={`text-xs px-2 py-1 rounded-full  ${getQualityRatingColor("GREEN")}`}>
                             GREEN
                         </span>
                     ),
@@ -502,7 +502,7 @@ export function OpenAIConnect() {
                 credentials={{
                     account: "OpenAI",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full font-funnel text-green-600 bg-green-100">
+                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
                             ACTIVE
                         </span>
                     ),
@@ -581,7 +581,7 @@ export function GeminiConnect() {
                 credentials={{
                     account: "Gemini",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full font-funnel text-green-600 bg-green-100">
+                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
                             ACTIVE
                         </span>
                     ),
@@ -653,7 +653,7 @@ export function SendGridConnect() {
         credentials={{
           account: "SendGrid SMTP",
           quality: (
-            <span className="text-xs px-2 py-1 rounded-full font-funnel bg-green-100 text-green-700">
+            <span className="text-xs px-2 py-1 rounded-full  bg-green-100 text-green-700">
               ACTIVE
             </span>
           ),

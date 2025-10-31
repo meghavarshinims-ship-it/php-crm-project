@@ -12,15 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('pipeline_user', function (Blueprint $table) {
-            $table->boolean('record_status')
-                  ->default(true)
-                  ->after('added_by'); // place it after owner_id (optional)
+            $table->tinyInteger('record_status')->default(1)->after('permission');
         });
     }
-
-    /**
-     * Reverse the migrations.
-     */
+ 
     public function down(): void
     {
         Schema::table('pipeline_user', function (Blueprint $table) {

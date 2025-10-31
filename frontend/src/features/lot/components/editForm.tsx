@@ -520,7 +520,7 @@ const fetchAgents = async (search = '') => {
                         const value = e.target.value.replace(/^\s+/, '');
                         field.onChange(value);
                       }}
-                    className={`font-funnel w-full outline-none ${
+                    className={` w-full outline-none ${
                       form.formState.errors.lot_number
                         ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                         : ""
@@ -631,7 +631,7 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className={`font-funnel w-full outline-none ${
+                      className={` w-full outline-none ${
                         form.formState.errors.base_price
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
@@ -826,7 +826,7 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className={`font-funnel w-full outline-none ${
+                      className={` w-full outline-none ${
                         form.formState.errors.lot_size
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
@@ -857,7 +857,7 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className={`font-funnel w-full outline-none ${
+                      className={` w-full outline-none ${
                         form.formState.errors.bedrooms
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
@@ -888,7 +888,7 @@ const fetchAgents = async (search = '') => {
                  <>
                   <Input
                     {...field}
-                    className={`font-funnel w-full outline-none ${
+                    className={` w-full outline-none ${
                       form.formState.errors.bathrooms
                         ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                         : ""
@@ -919,7 +919,7 @@ const fetchAgents = async (search = '') => {
                    <>
                       <Input
                         {...field}
-                        className={`font-funnel w-full outline-none ${
+                        className={` w-full outline-none ${
                           form.formState.errors.garage_capacity
                             ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                             : ""
@@ -992,7 +992,7 @@ const fetchAgents = async (search = '') => {
                 control={form.control}
                 render={({ field }) => (
                   <Input
-                    className='font-funnel w-full'
+                    className=' w-full'
                     {...field}
                     placeholder='Enter Street Address'
                     maxLength={500}
@@ -1077,7 +1077,7 @@ const fetchAgents = async (search = '') => {
                 render={({ field }) => (
                   <Input
                     {...field}
-                    className='font-funnel w-full'
+                    className=' w-full'
                     placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
                     onChange={(e) => {
                       const value = e.target.value.replace(/^\s+/, '');
@@ -1101,7 +1101,7 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                      className={`font-funnel w-full outline-none ${
+                      className={` w-full outline-none ${
                         form.formState.errors.virtual_tour_url
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
@@ -1135,7 +1135,7 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                     className={`font-funnel w-full outline-none ${
+                     className={` w-full outline-none ${
                         form.formState.errors.video_url
                           ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
                           : ""
@@ -1174,7 +1174,7 @@ const fetchAgents = async (search = '') => {
                   <Textarea
                     {...field}
                     maxLength={2000}
-                    className='font-funnel w-full'
+                    className=' w-full'
                     placeholder='Enter Marketing Description'
                     onChange={(e) => {
                       const value = e.target.value.replace(/^\s+/, '');

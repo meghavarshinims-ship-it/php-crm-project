@@ -75,7 +75,7 @@ function TemplateListSkeleton() {
     return (
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {[...Array(6)].map((_, i) => (
-                <Card key={i} className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm">
+                <Card key={i} className="flex flex-col  justify-between border rounded-xl shadow-sm">
                     <CardHeader>
                         <Skeleton className="h-6 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
@@ -522,9 +522,9 @@ export const WhatsAppBusiness = () => {
             <div className="border-b bg-white p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="">
-                        <h1 className="text-md font-funnel font-semibold">{accountName}</h1>
+                        <h1 className="text-md  font-semibold">{accountName}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
-                            <span className="font-medium text-sm font-funnel">Account Status</span>
+                            <span className="font-medium text-sm ">Account Status</span>
                             <Badge
                                 variant="secondary"
                                 className={`${metaStatus === 'ACTIVE' ? 'text-green-700 bg-green-100' :
@@ -535,7 +535,7 @@ export const WhatsAppBusiness = () => {
                             >
                                 ✓ {metaStatus}
                             </Badge>
-                            <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
+                            <span className="font-medium text-sm ">Meta Business Verification</span>
                             <Badge
                                 variant="secondary"
                                 className={`${verificationStatus === "verified" || verificationStatus === "approved"
@@ -552,7 +552,7 @@ export const WhatsAppBusiness = () => {
                     {/* Updated message analytics display */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full md:w-auto">
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
-                            <p className="text-xs text-muted-foreground font-funnel">
+                            <p className="text-xs text-muted-foreground ">
                                 Total Messages Sent (last 7 days)
                             </p>
                             {analyticsLoading ? (
@@ -564,7 +564,7 @@ export const WhatsAppBusiness = () => {
                             )}
                         </div>
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
-                            <p className="text-xs text-muted-foreground font-funnel">
+                            <p className="text-xs text-muted-foreground ">
                                 Total Messages Delivered (last 7 days)
                             </p>
                             {analyticsLoading ? (
@@ -593,16 +593,16 @@ export const WhatsAppBusiness = () => {
                                 data-[state=active]:after:left-0 
                                 data-[state=active]:after:h-[2px] 
                                 data-[state=active]:after:w-full 
-                                data-[state=active]:after:bg-blue-600 font-funnel"
+                                data-[state=active]:after:bg-blue-600 "
                         >
                             Numbers
                         </TabsTrigger>
                         <TabsTrigger
                             value="templates"
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel"
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 "
                         >
                             Templates
-                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600">
+                            <span className="ml-1 rounded bg-blue-50  px-2 py-0.5 text-xs text-blue-600">
                                 {templates.length} Templates
                             </span>
                         </TabsTrigger>
@@ -627,7 +627,7 @@ export const WhatsAppBusiness = () => {
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
                                 <Button
-                                    className="bg-gray-600 hover:bg-gray-700 text-white font-funnel"
+                                    className="bg-gray-600 hover:bg-gray-700 text-white "
                                     onClick={handleSyncTemplates}
                                     disabled={templatesLoading}
                                 >
@@ -635,7 +635,7 @@ export const WhatsAppBusiness = () => {
                                     {templatesLoading ? 'Syncing...' : 'Sync Templates From Facebook'}
                                 </Button>
                                 <Button
-                                    className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
+                                    className="bg-[#373DC0] hover:bg-blue-600 text-white "
                                     onClick={handleCreateTemplate}
                                 >
                                     <span className="mr-1">＋</span> Create Template
@@ -656,7 +656,7 @@ export const WhatsAppBusiness = () => {
                                 {templates.map((tpl, idx) => (
                                     <Card
                                         key={idx}
-                                        className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
+                                        className="flex flex-col  justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
                                     >
                                         <CardHeader className="relative">
                                             <div className="flex justify-between items-start">
@@ -703,7 +703,7 @@ export const WhatsAppBusiness = () => {
                                         </CardHeader>
                                         <CardContent className="-translate-y-5 flex-1">
                                             <span
-                                                className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
+                                                className={`inline-flex items-center rounded-md text-xs font-medium  p-2 mb-2 
                                                            ${tpl.status === "APPROVED"
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}

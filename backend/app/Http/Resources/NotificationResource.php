@@ -17,8 +17,25 @@ class NotificationResource extends JsonResource
             if (class_exists($modelClass)) {
                 $relatedInstance = $modelClass::find($this->related_model_id);
 
+                // if ($relatedInstance) {
+                //     $relatedData = $relatedInstance;
+                // }
                 if ($relatedInstance) {
-                    $relatedData = $relatedInstance;
+                    // Use specific resource wrappers when available to enable lazy loading / relations formatting
+                    switch ($this->related_model) {
+                        case 'CalendarAppointment':
+                            $relatedData = CalendarAppointmentResource::make($relatedInstance);
+                            break;
+                        case 'MessageLog':
+                            $relatedData = MessageLogResource::make($relatedInstance);
+                            break;
+                        case 'EmailLog':
+                            $relatedData = EmailLogResource::make($relatedInstance);
+                            break;
+                        default:
+                            $relatedData = $relatedInstance;
+                            break;
+                    }
                 }
             }
         }

@@ -109,11 +109,11 @@ function SortableList({
                             className="
                               w-5 h-5 rounded border-[1.5px] border-gray-300 bg-white
                               shadow-none appearance-none cursor-pointer
-                              checked:bg-[#EEF0FE] checked:border-[var(--crm-btn-color)]
+                              checked:bg-[#EEF0FE] checked:border-(--crm-btn-color)
                               relative
                               after:content-['✓'] after:absolute after:inset-0
                               after:flex after:items-center after:justify-center
-                              after:text-[12px] after:font-bold after:text-[var(--crm-btn-color)]
+                              after:text-[12px] after:font-bold after:text-(--crm-btn-color)
                               checked:after:opacity-100 after:opacity-0
                             "
                         />
@@ -295,22 +295,22 @@ export function ManageFieldsPanel({
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`} onClick={() => setIsOpen(true)}>
-                <Settings className="w-[24px] h-[24px] text-black" />
+            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border bg-white`} onClick={() => setIsOpen(true)}>
+                <Settings className="w-6 h-6 text-black" />
                 {type === "grid" ? "Manage Fields" : ""}
             </Button>
 
             {/* Overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-black/40 z-[90]"
+                    className="fixed inset-0 bg-black/40 z-90"
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
             {/* Side Panel */}
             <div
-                className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
+                className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-100 
                 ${isOpen ? "translate-x-0" : "translate-x-full"}`}
             >
                 {/* Header */}
@@ -419,10 +419,10 @@ export function ManageFieldsPanel({
                                 "Updated On ",
                             ]
                         })
-                    }} className="w-[155px] h-[48px]">
+                    }} className="w-[155px] h-12">
                         Cancel
                     </Button>
-                    <Button className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]" onClick={handleApply}>
+                    <Button className="w-[155px] h-12 bg-(--crm-btn-color) hover:bg-(--crm-btnHover-color)" onClick={handleApply}>
                         Apply
                     </Button>
                 </div>

@@ -16,6 +16,7 @@ import {
   ManageHomeDesignIcon,
   SurveyLinkIcon,
   TicketIcon,
+  PhoneIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
@@ -23,6 +24,7 @@ import {
   WhatsAppBusinessIcon,
   Emailsidebaricon,
   Helpicon,
+  QMIIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -118,7 +120,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: '',
+        title: 'MAIN MENU',
         items: [
           {
             title: 'Dashboard',
@@ -163,7 +165,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
-            title: 'Sequence',
+            title: 'Automation',
             url: `/${identifier}/sequence`,
             icon: SurveyLinkIcon,
             permission: 'employees.view',
@@ -197,7 +199,7 @@ export function getSidebarData(identifier: any): SidebarData {
               //   : []),
 
               {
-                title: 'Company Setup',
+                title: 'Company',
                 url: `/${identifier}/company-profile`,
                 icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
@@ -222,13 +224,18 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.sites.view',
               },
               {
-                title: 'WhatsApp Setup',
+                title: 'Phone',
+                url: `/${identifier}/phone`,
+                icon: PhoneIcon,
+              },
+              {
+                title: 'WhatsApp',
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
               {
-                title: 'Calendar Master',
+                title: 'Calendar',
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
@@ -279,7 +286,7 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon,
+          icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',
         },
         {

@@ -9,12 +9,12 @@ export default function SequenceList() {
 
   return (
     <>
-      <PageHeader>Sequence Table</PageHeader>
+      <PageHeader>Automation</PageHeader>
 
       <Main>
         {/* 🔘 Create Sequence Button */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">Sequences</h2>
+          <h2 className="text-lg font-semibold">Workflow List</h2>
 
           <button
             onClick={() => setShowSequenceTable(!showSequenceTable)}

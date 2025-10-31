@@ -75,7 +75,7 @@ export const FormDatePicker: React.FC<FormDatePickerProps> = ({
                     placeholder={placeholder}
                     readOnly
                     onClick={() => setOpen(true)}
-                    className="font-funnel w-full cursor-pointer"
+                    className=" w-full cursor-pointer"
                   />
                   <CalendarIcon
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"

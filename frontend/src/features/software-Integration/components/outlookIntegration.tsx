@@ -151,13 +151,13 @@ export default function OutlookIntegration() {
                     </div>
 
                     <div>
-                        <h2 className="text-xl font-semibold font-funnel">{title}</h2>
-                        <p className={`text-sm mt-1 font-funnel ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
+                        <h2 className="text-xl font-semibold ">{title}</h2>
+                        <p className={`text-sm mt-1  ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
                             {loading ? 'Checking status...' :
                                 outlookStatus?.id ? 'Connected' : 'Not Connected'}
                         </p>
                         {/*employeeName && (
-                            <p className="text-xs text-gray-500 font-funnel mt-1">
+                            <p className="text-xs text-gray-500  mt-1">
                                 Employee: {employeeName}
                             </p>
                         )*/}
@@ -166,19 +166,19 @@ export default function OutlookIntegration() {
                     {/*outlookStatus?.id  && (
                         <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
                             <div className="flex justify-between items-center">
-                                <span className="text-sm text-gray-600 font-funnel">Email:</span>
-                                <span className="text-sm font-medium font-funnel truncate ml-2">{email}</span>
+                                <span className="text-sm text-gray-600 ">Email:</span>
+                                <span className="text-sm font-medium  truncate ml-2">{email}</span>
                             </div>
                             {connectedAt && (
                                 <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 font-funnel">Connected:</span>
-                                    <span className="text-sm font-medium font-funnel">{formatConnectedDate(connectedAt)}</span>
+                                    <span className="text-sm text-gray-600 ">Connected:</span>
+                                    <span className="text-sm font-medium ">{formatConnectedDate(connectedAt)}</span>
                                 </div>
                             )}
                             {webhookStatus && (
                                 <div className="flex justify-between items-center">
-                                    <span className="text-sm text-gray-600 font-funnel">Webhook:</span>
-                                    <span className={`text-sm font-medium font-funnel ${
+                                    <span className="text-sm text-gray-600 ">Webhook:</span>
+                                    <span className={`text-sm font-medium  ${
                                         webhookStatus === 'active' ? 'text-green-600' : 'text-red-600'
                                     }`}>
                                         {webhookStatus}
@@ -188,7 +188,7 @@ export default function OutlookIntegration() {
                         </div>
                     )*/}
 
-                    <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
+                    <p className="text-gray-600 text-sm leading-relaxed  text-center">
                         {outlookStatus?.id
                             ? `Your ${title} account is connected and ready to sync emails.`
                             : description
@@ -196,7 +196,7 @@ export default function OutlookIntegration() {
                     </p>
                     {permission.includes('settings.software_integration.add') && 
                     <Button
-                        className={`w-full font-medium font-funnel py-2 rounded-xl ${
+                        className={`w-full font-medium  py-2 rounded-xl ${
                             outlookStatus?.id
                                 ? 'bg-red-600 hover:bg-red-700 text-white'
                                 : 'bg-blue-600 hover:bg-blue-700 text-white'

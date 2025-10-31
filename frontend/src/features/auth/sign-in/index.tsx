@@ -39,7 +39,7 @@ export default function SignIn() {
 
 
         <div className="w-full">
-          <Card className="shadow-none border-0 bg-none p-0 gap-0">
+          <Card className="shadow-none border-0 bg-none p-0 gap-0 bg-[#F1F1F1]">
             <CardHeader className="text-center">
               {/* <CardTitle className="text-2xl font-bold tracking-tight">
                 Sign In

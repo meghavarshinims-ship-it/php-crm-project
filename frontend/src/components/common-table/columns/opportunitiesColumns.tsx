@@ -438,7 +438,7 @@ export const getPipelineColumns = ({
                             </AvatarFallback>
                         </Avatar>
                         <div className="w-full">
-                            <div className="font-bold capitalize ">{pipeline.name}</div>
+                            <div className="font-semibold capitalize">{pipeline.name}</div>
                             {/* <div className="text-muted-foreground text-sm break-all">
                                 {opportunity.email}
                             </div> */}

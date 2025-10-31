@@ -7,13 +7,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
+  // SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
+// import { ProfileDropdown } from '../profile-dropdown';
 import { setFavicon } from '@/utils/setFavicon';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
@@ -68,7 +70,7 @@ export default function BusinessLogo({
       {/* 🟡 Show Skeleton while image is loading */}
       {showSkeleton && (
         <Skeleton
-          className={`${state === "collapsed" ? "h-[40px] w-[40px]" : "h-[60px] w-[180px]"} rounded-md`}
+          className={`${state === "collapsed" ? "h-10 w-10" : "h-[60px] w-[180px]"} rounded-md`}
         />
       )}
 
@@ -146,16 +148,17 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   //   }
   // }, [business])
   return (
-    <Sidebar collapsible='icon' variant='floating' {...props}>
+    <Sidebar collapsible='icon' variant='floating' {...props} className='w-[200px]'>
       <SidebarHeader>
-        <div className='items-center justify-center'>
+        <div className='flex items-center justify-between'>
           <Link to={`/${identifier}/` as any}>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
-              <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
+              <div className='bg-background flex h-32 w-full items-center justify-between overflow-hidden rounded-md m-2'>
                 <BusinessLogo businessLogo={businessLogo} state={state} />
               </div>
             </div>
           </Link>
+          {state === 'expanded' && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -163,7 +166,9 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <NavGroup {...props} />
         ))}
       </SidebarContent>
-      <SidebarFooter>{/* <NavUser /> */}</SidebarFooter>
+      {/* <SidebarFooter>
+        {state === 'expanded' && <ProfileDropdown />}
+      </SidebarFooter> */}
       <SidebarRail />
     </Sidebar>
   )
