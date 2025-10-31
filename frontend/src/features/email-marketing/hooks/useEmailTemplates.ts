@@ -23,9 +23,9 @@ export const useEmailTemplates = (page: number, searchQuery: string) => {
 // 🧩 Fetch single email template by ID
 export const useEmailTemplateById = (id?: number, enabled = true) => {
   return useQuery({
-    queryKey: ["email-template", id],
+    queryKey: ["email-templates", id],
     queryFn: () => getEmailTemplateById(id!),
-    enabled: !!id && enabled, // only run if id is available
+    enabled: !!id && enabled,
   })
 }
 

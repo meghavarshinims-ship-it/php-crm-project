@@ -34,6 +34,7 @@ import {
 import { cn } from "@/lib/utils"
 import FroalaEditorWrapper from "./FroalaEditorComponent"
 import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
+import { useEmailFolders } from "../../hooks/useEmailTemplates"
 
 // ✅ Variable token mapping
 const TEMPLATE_VARIABLES: Record<string, string> = {
@@ -63,6 +64,7 @@ export default function TemplateSelect() {
   const subjectRef = useRef<HTMLInputElement | null>(null) // ✅ Added for cursor tracking
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const createTemplate = useCreateEmailTemplate()
+  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
 
   // ✅ Core Validation Function
   const validateForm = () => {
@@ -112,7 +114,7 @@ export default function TemplateSelect() {
     // ✅ Call POST API
     try {
       await createTemplate.mutateAsync(payload)
-      alert("✅ Template saved successfully!")
+      // alert("✅ Template saved successfully!")
       setOpenNew(false)
     } catch (error) {
       console.error("❌ Failed to create template:", error)
@@ -212,8 +214,21 @@ export default function TemplateSelect() {
                             </SelectTrigger>
                             <SelectContent> 
                               <SelectGroup>
-                                <SelectItem value="1">folder-1</SelectItem>
-                                <SelectItem value="2">Welcome</SelectItem>
+                                {foldersLoading ? (
+                                  <SelectItem value="loading" disabled>
+                                    Loading folders...
+                                  </SelectItem>
+                                ) : foldersData?.data?.length ? (
+                                  foldersData.data.map((folder) => (
+                                    <SelectItem key={folder.id} value={String(folder.id)}>
+                                      {folder.name}
+                                    </SelectItem>
+                                  ))
+                                ) : (
+                                  <SelectItem value="empty" disabled>
+                                    No folders found
+                                  </SelectItem>
+                                )}
                               </SelectGroup>
                             </SelectContent>
                           </Select>
