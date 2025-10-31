@@ -32,8 +32,9 @@ import { Label } from "@/components/ui/label";
 import { getCountries } from "@/api/contact";
 import { getUserLocation } from "@/api/Employee";
 import { getAvailableNumbers } from "@/api/availablePhoneNo";
-
-
+import {smsIcom} from "@/assets/assets/phoneNumber/chatting.svg";
+import {mmsIcom} from "@/assets/assets/phoneNumber/phone-call.svg";
+import {callIcom} from "@/assets/assets/phoneNumber/mms.svg";
 export default function BuyNumberDialog({
   children,
 }: {
@@ -47,11 +48,7 @@ export default function BuyNumberDialog({
   if (val !== selectedCountry) {
     setSelectedCountry(val);
 
-    alert(
-      `Country changed to: ${
-        countryOptions.find((c) => c.value === val)?.label || "Unknown"
-      }`
-    );
+   
 
     try {
       const res = await getAvailableNumbers(val);
@@ -185,13 +182,13 @@ export default function BuyNumberDialog({
           <TableCell className="w-28 text-center">
             <div className="flex items-center justify-center">
               <div className="w-6 h-6 bg-green-100 rounded flex items-center justify-center">
-                <svg
+                {/* <svg
                   className="w-3 h-3 text-green-600"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
                   <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836..." />
-                </svg>
+                </svg> */}
               </div>
             </div>
           </TableCell>
