@@ -31,15 +31,17 @@ public function listResellers(Request $request)
     // 🧾 Format data for API list with new key names
     return $resellers->map(function ($reseller) {
         return [
-            'Reseller Name' => $reseller->name,
-            'No of Companies' => $reseller->companies_count ?? 0,
-            'Email' => $reseller->email,
-            'Mobile Number' => $reseller->phone_number,
+            'id' => $reseller->id, // ✅ Added ID here
+            'name' => $reseller->name,
+            'no_of_companies' => $reseller->companies_count ?? 0,
+            'email' => $reseller->email,
+            'phone_number' => $reseller->phone_number,
             'reseller_logo' => $reseller->reseller_logo_url,
             'created_at' => optional($reseller->created_at)->format('Y-m-d'),
         ];
     });
 }
+
 
     /** ✅ Show single reseller with companies count */
     public function showReseller($id)
