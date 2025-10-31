@@ -97,6 +97,8 @@ use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Report\ReportController;
+
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -157,6 +159,11 @@ Route::prefix('v1')->group(function () {
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         // New email box routes
+        Route::prefix('reports')->group(function () {
+            Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
+            Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
+            Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+        });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
