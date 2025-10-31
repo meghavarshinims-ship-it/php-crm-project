@@ -25,9 +25,6 @@ import { Label } from "@/components/ui/label";
 import { getCountries } from "@/api/contact";
 import { getUserLocation } from "@/api/Employee";
 import { getAvailableNumbers } from "@/api/availablePhoneNo";
-import SmsIcon from "@/assets/phoneNumber/chatting.svg";
-import MmsIcon from "@/assets/phoneNumber/phone-call.svg";
-import CallIcon from "@/assets/phoneNumber/mms.svg"; 
 // Searchable Select
 import {
   Command,
