@@ -1,5 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
+import { Mail, MailOpen, Plus } from "lucide-react";
+
 
 type Email = {
   id: number;
@@ -46,7 +48,7 @@ export default function EmailStatustab({
               data-[state=active]:border-blue-600 
               data-[state=active]:bg-[#F9F9FF]"
           >
-            All
+            <Mail className="w-4 h-4" />All
           </TabsTrigger>
 
           <TabsTrigger
@@ -57,21 +59,23 @@ export default function EmailStatustab({
               data-[state=active]:border-blue-600 
               data-[state=active]:bg-[#F9F9FF]"
           >
-            Unread
+            <MailOpen className="w-4 h-4" />Unread
           </TabsTrigger>
 
           {/* 📝 Compose button (not a tab anymore) */}
           <button
             type="button"
             onClick={() => setShowCompose(true)}
-            className="w-full mt-0 bg-[var(--crm-btn-color)] text-white py-2 rounded-none hover:bg-[var(--crm-btnHover-color)] flex items-center justify-center font-medium"
+            className="w-full mt-0 py-2 rounded-md font-medium flex items-center justify-center gap-2
+                    border border-blue-500 text-blue-600 bg-transparent
+                    hover:bg-blue-50 active:bg-blue-100
+                    focus:ring-2 focus:ring-blue-300 focus:outline-none"
           >
-            <img
-              alt="AddIcon"
-              src="/images/Employee/AddIcon.svg"
-              className="w-5 h-5 mr-2"
-            />
-            Compose
+            <div className="relative">
+              <Mail className="w-5 h-5" />
+              <Plus className="w-3 h-3 absolute -top-1 -right-1 bg-white rounded-full" />
+            </div>
+            <span>Compose</span>
           </button>
         </TabsList>
 

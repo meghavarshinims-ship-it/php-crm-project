@@ -18,13 +18,10 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     <div
       key={email.id}
       onClick={() => setSelectedEmail(email)}
-      className={`p-2 cursor-pointer border border-gray-200 rounded-lg opacity-100 
-        flex flex-col gap-1
-        hover:bg-gray-50
-        mb-[8px] last:mb-0
-        ml-[10px] mr-[10px]
-
-        ${bgColor}
+      className={`p-2 cursor-pointer border rounded-lg flex flex-col gap-1 mb-[8px] last:mb-0 ml-[10px] mr-[10px] transition-colors
+      ${bgColor === email.id
+      ? "border-blue-500 bg-blue-50" 
+      : "border-gray-200 hover:border-blue-500"}
       `}
     >
       <div className="flex items-center">

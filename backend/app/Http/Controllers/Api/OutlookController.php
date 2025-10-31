@@ -200,11 +200,22 @@ class OutlookController extends Controller
 
             $parent = null;
 
+            // ✅ Fallback: if inReplyTo missing, try to find parent by same thread_id (conversationId)
+            if (empty($inReplyToId) && !empty($conversationId)) {
+                $parent = EmailLog::where('thread_id', $conversationId)
+                    ->where('status', EmailLog::STATUS_SENT)
+                    ->latest('id')
+                    ->first();
+                if ($parent) {
+                    $inReplyToId = $parent->message_id;
+                }
+            }
+    
             if ($inReplyToId) {
                 // ✅ First priority: match by inReplyTo (internetMessageId)
                 $parent = EmailLog::where('message_id', $inReplyToId)->first();
             }
-
+    
             if (!$parent && $conversationId) {
                 // ✅ Second priority: match by conversationId but only SENT emails
                 $parent = EmailLog::where('thread_id', $conversationId)
@@ -240,8 +251,9 @@ class OutlookController extends Controller
                     'subject'     => $message['subject'] ?? null,
                     'body'        => $message['body']['content'] ?? null,
                     'thread_id'   => $message['conversationId'] ?? null,
-                    'in_reply_to' => $message['inReplyTo'] ?? null,
+                    'in_reply_to'  => $message['inReplyTo'] ?? $inReplyToId ?? null,
                     'provider'    => 'outlook',
+                    'references' => $message['id'] ?? null,
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),
