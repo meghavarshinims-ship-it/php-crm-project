@@ -14,6 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import { useCreateEmailFolder } from "../../hooks/useEmailTemplates"
 
 interface TableToolbarProps {
     search: string
@@ -26,6 +27,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
     const [open, setOpen] = useState(false)
     const [folderName, setFolderName] = useState("")
     const [errors, setErrors] = useState<Record<string, string>>({})
+    const { mutate: createFolder } = useCreateEmailFolder()
 
     // ✅ Field-specific live validation
     const handleFieldChange = (field: string, value: string) => {
@@ -61,14 +63,21 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
         e.preventDefault()
 
         if (!folderName.trim()) {
-            setErrors({ folderName: "Folder Name is required" })
-            return
+        setErrors({ folderName: "Folder Name is required" })
+        return
         }
 
-        console.log("✅ Folder saved:", folderName)
-        setFolderName("")
-        setErrors({})
-        setOpen(false)
+        // ✅ Call API (no UI change)
+        createFolder(
+        { name: folderName },
+        {
+            onSuccess: () => {
+            console.log("✅ Folder created:", folderName)
+            resetForm()
+            setOpen(false)
+            },
+        }
+        )
     }
 
 

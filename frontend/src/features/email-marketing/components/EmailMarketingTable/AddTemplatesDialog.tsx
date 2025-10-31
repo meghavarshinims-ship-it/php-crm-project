@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
 import FroalaEditorWrapper from "./FroalaEditorComponent"
+import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
 
 // ✅ Variable token mapping
 const TEMPLATE_VARIABLES: Record<string, string> = {
@@ -61,6 +62,7 @@ export default function TemplateSelect() {
   const textRef = useRef<HTMLDivElement | null>(null)
   const subjectRef = useRef<HTMLInputElement | null>(null) // ✅ Added for cursor tracking
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const createTemplate = useCreateEmailTemplate()
 
   // ✅ Core Validation Function
   const validateForm = () => {
@@ -96,10 +98,26 @@ export default function TemplateSelect() {
     })
   }
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) return
-    alert("✅ Template saved successfully!")
-    setOpenNew(false)
+
+    // Build payload for API
+    const payload = {
+      name: templateName,
+      subject: subject,
+      html_content: htmlCode,
+      email_template_folder_id: folder,
+    }
+
+    // ✅ Call POST API
+    try {
+      await createTemplate.mutateAsync(payload)
+      alert("✅ Template saved successfully!")
+      setOpenNew(false)
+    } catch (error) {
+      console.error("❌ Failed to create template:", error)
+      alert("Failed to save template. Please try again.")
+    }
   }
 
   const handleSavePreview = () => {
@@ -194,10 +212,8 @@ export default function TemplateSelect() {
                             </SelectTrigger>
                             <SelectContent> 
                               <SelectGroup>
-                                <SelectItem value="Appointment confirmed">Appointment confirmed</SelectItem>
-                                <SelectItem value="Email Template Edit">Email Template Edit</SelectItem>
-                                <SelectItem value="Project Kickoff Reminder">Project Kickoff Reminder</SelectItem>
-                                <SelectItem value="Status Update Needed">Status Update Needed</SelectItem>
+                                <SelectItem value="1">folder-1</SelectItem>
+                                <SelectItem value="2">Welcome</SelectItem>
                               </SelectGroup>
                             </SelectContent>
                           </Select>

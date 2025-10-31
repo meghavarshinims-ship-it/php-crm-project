@@ -1,6 +1,6 @@
 import { useState, useRef } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
-import { MoreVertical, Trash2, PencilLine, Eye, Folder } from "lucide-react"
+import { MoreVertical, Trash2, PencilLine, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, } from "@/components/ui/dialog"
@@ -13,8 +13,12 @@ import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichText
 export interface DocumentItem {
     id: number
     title: string
-    updatedOn: string
-    updatedBy: string
+    name: string
+    updated_at: string
+    updated_by: {
+        first_name: string
+        profile_picture?: string
+    }
 }
 
 // ===== Main Component =====
@@ -22,26 +26,26 @@ export const getDocumentColumns = (
     onDelete?: (id: number) => void
 ): ColumnDef<DocumentItem, any>[] => [
     {
-        accessorKey: "title",
+        accessorKey: "name",
         header: () => <div className="font-semibold">Title</div>,
         cell: ({ row }) => (
             <div className="font-semibold text-gray-700">
                 <div className="flex gap-2 items-center">
-                    <Folder className="h-4 w-4" />
-                    {row.original.title}
+                    <PencilLine className="h-4 w-4" />
+                    {row.original.name}
                 </div>
             </div>
         ),
     },
     {
-        accessorKey: "updatedOn",
+        accessorKey: "updated_at",
         header: () => <div className="font-semibold">Updated On</div>,
         cell: ({ row }) => (
-            <div className="text-gray-600 font-semibold">{row.original.updatedOn}</div>
+            <div className="text-gray-600 font-semibold">{row.original.updated_at}</div>
         ),
     },
     {
-        accessorKey: "updatedBy",
+        accessorKey: "updated_by.first_name",
         header: () => <div className="font-semibold">Updated By</div>,
         cell: ({ row }) => (
             <div className="text-gray-600 font-semibold">
@@ -50,7 +54,7 @@ export const getDocumentColumns = (
                         <AvatarImage src="https://github.com/shadcn.png" />
                         <AvatarFallback>CN</AvatarFallback>
                     </Avatar>
-                    <div>{row.original.updatedBy}</div>
+                    <div>{row.original.updated_by.first_name}</div>
                 </div>
             </div>
         ),

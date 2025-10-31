@@ -1,86 +1,82 @@
-import React, { useEffect, useState, useCallback } from 'react'
-import { ColumnDef } from '@tanstack/react-table'
-import { Card } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { CommonTable } from '@/components/common-table/CommonTable'
-import Pagination from '@/components/pagination/pagination'
-import { getDocumentColumns, DocumentItem } from './EmailTemplatesColumns'
-import TableToolbar from './TableToolbar'
+"use client"
+
+import React, { useState, useCallback, useMemo } from "react"
+import { ColumnDef } from "@tanstack/react-table"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { CommonTable } from "@/components/common-table/CommonTable"
+import Pagination from "@/components/pagination/pagination"
+import { getDocumentColumns, DocumentItem } from "./EmailTemplatesColumns"
+import TableToolbar from "./TableToolbar"
+import { useEmailTemplates } from "../../hooks/useEmailTemplates"
+
 
 const DocumentListView: React.FC = () => {
-    const [loading, setLoading] = useState(true)
-    const [documents, setDocuments] = useState<DocumentItem[]>([])
-    const [search, setSearch] = useState('')
-    const [page, setPage] = useState(1)
-    const [perPage] = useState(10)
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState("")
+ 
+  // 🧩 Fetch email templates from backend
+  const { data, isLoading, isError } = useEmailTemplates(page, search)
 
-    useEffect(() => {
-        setLoading(true)
-        const timeout = setTimeout(() => {
-        const staticData: DocumentItem[] = [
-            { id: 1, title: 'Meeting Agenda Draft', updatedOn: '27/01/2024', updatedBy: 'Daniel Cruz' },
-            { id: 2, title: 'Feedback Requested', updatedOn: '12/09/2025', updatedBy: 'Sofia Dimitriou' },
-            { id: 3, title: 'Deadline Sequence', updatedOn: '28/05/2025', updatedBy: 'Lucas Andrade' },
-        ]
-        setDocuments(staticData)
-        setLoading(false)
-        }, 600)
-        return () => clearTimeout(timeout)
-    }, [])
+  const handleSearch = useCallback((query: string) => {
+    setSearch(query.toLowerCase())
+    setPage(1)
+  }, [])
 
-    const handleDelete = useCallback((id: number) => {
-        setDocuments((prev) => prev.filter((d) => d.id !== id))
-    }, [])
+  const handleAdd = () => {
+    alert("Add new email template")
+  }
 
-    const handleSearch = useCallback((query: string) => {
-        setSearch(query.toLowerCase())
-    }, [])
+  // 🧾 Extract data from API response
+  const templates = data?.data || []
+  const total = data?.meta?.total || 0
+  const perPage = data?.meta?.per_page || 10
+  const lastPage = data?.meta?.last_page || 1
 
-    const handleAdd = () => {
-        alert('Add new document')
-    }
+  // 📊 Columns
+  const documentColumns = useMemo(
+    () => getDocumentColumns() as ColumnDef<DocumentItem, any>[],
+    []
+  )
 
-    const filteredDocuments = documents.filter(
-        (d) =>
-        d.title.toLowerCase().includes(search) ||
-        d.updatedBy.toLowerCase().includes(search)
-    )
-
-    const paginatedData = filteredDocuments.slice((page - 1) * perPage, page * perPage)
-    const documentColumns = React.useMemo(
-        () => getDocumentColumns(handleDelete) as ColumnDef<DocumentItem, any>[],
-        [handleDelete]
-    )
-
-    return (
+  return (
     <>
-        {/* 🔍 Toolbar (Search + Add button) */}
-        <TableToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} />
+      {/* 🔍 Toolbar (Search + Add button) */}
+      <TableToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} />
 
-        {/* 🧾 Table */}
-        {loading ? (
-            <div className="p-6">
-                <Skeleton className="h-40 w-full" />
-            </div>
-        ) : filteredDocuments.length === 0 ? (
-            <Card>
-                <p className="py-6 text-center text-gray-500">No document records found</p>
-            </Card>
-        ) : (
-            <div className='pl-0 lg:pl-3 pr-0 md:pr-4 pt-3'>
-                <CommonTable columns={documentColumns} data={paginatedData} disableRowClick />
-            </div>
-        )}
+      {/* 🧾 Table */}
+      {isLoading ? (
+        <div className="p-6">
+          <Skeleton className="h-40 w-full" />
+        </div>
+      ) : isError ? (
+        <Card>
+          <p className="py-6 text-center text-red-500">
+            Failed to load email templates. Please try again.
+          </p>
+        </Card>
+      ) : templates.length === 0 ? (
+        <Card className="ml-3 mr-4 mt-3">
+          <p className="py-6 text-center text-gray-500">
+            No email templates found
+          </p>
+        </Card>
+      ) : (
+        <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
+          <CommonTable columns={documentColumns} data={templates} disableRowClick />
+        </div>
+      )}
 
-        {filteredDocuments.length > 0 && (
-            <Pagination
-                page={page}
-                total={filteredDocuments.length}
-                pageSize={perPage}
-                lastSize={Math.ceil(filteredDocuments.length / perPage)}
-                onPageChange={setPage}
-            />
-        )}
+      {/* 📄 Pagination */}
+      {templates.length > 0 && (
+        <Pagination
+          page={page}
+          total={total}
+          pageSize={perPage}
+          lastSize={lastPage}
+          onPageChange={setPage}
+        />
+      )}
     </>
   )
 }
