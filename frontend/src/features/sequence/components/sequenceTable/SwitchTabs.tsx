@@ -1,5 +1,5 @@
 // src/components/SwitchTabs.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@radix-ui/react-switch";
-import { createTemplete, sendSequence, sequenceSteps } from "@/api/sequenceApi";
+import { createTemplete, getSequenceById, sendSequence, sequenceSteps } from "@/api/sequenceApi";
+import { toast } from "@/lib/toast-utils";
 
 interface SequenceFormData {
     actionName: string;
@@ -59,11 +60,10 @@ interface Sequence {
 interface Trigger {
     id: number;
     name: string;
-    type: string;
     sequences: Sequence[];
 }
 
-export default function SwitchTabs() {
+export default function SwitchTabs({ sequence }: any) {
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [triggerModalOpen, setTriggerModalOpen] = useState(false);
@@ -73,14 +73,94 @@ export default function SwitchTabs() {
     const [triggers, setTriggers] = useState<Trigger[]>([]);
     const [sequenceTitle, setSequenceTitle] = useState("");
 
+    console.log("sequence======", sequence)
+    useEffect(() => {
+        const fetchSequence = async () => {
+            if (!sequence?.id) {
+                console.warn("⚠️ No sequence ID found, skipping API call...");
+                setSequenceTitle("Untitled Workflow");
+                return;
+            }
+
+            try {
+                console.log("📡 Fetching sequence from backend...");
+                const response = await getSequenceById(sequence.id);
+                console.log("✅ Sequence fetched:", response);
+
+                if (response) {
+                    // 🧠 Transform backend → frontend structure
+                    const mappedTriggers = [
+                        {
+                            id: response.id,
+                            name: response.trigger_event || "Default Trigger",
+                            sequences: (response.sequencesstep || []).map((step: any, index: number) => {
+                                // 🕐 Normalize execution_time format (HH:mm:ss → HH:mm)
+                                const formattedExecutionTime = step.execution_time
+                                    ? step.execution_time.slice(0, 5) // e.g. "00:45:00" → "00:45"
+                                    : "";
+
+                                return {
+                                    id: step.id,
+                                    order: step.step_order ?? index,
+                                    title: step.subject || `Step ${index + 1}`,
+                                    type: step.content_type?.toLowerCase() || "email",
+                                    actionName: step.action_name || "",
+                                    fromName: step.from_name || "",
+                                    fromEmail: step.from_email || "",
+                                    subject: step.subject || "",
+                                    cc: step.cc || "",
+                                    bcc: step.bcc || "",
+                                    template: step.template_type || "",
+                                    customContent: "",
+                                    testEmail: "",
+                                    wait_for: step.wait_for || "",
+                                    wait_for_duration: step.wait_for_duration || "",
+                                    execution_time: formattedExecutionTime, // ✅ use formatted value
+                                    step_type: step.step_type || "",
+                                    system_type: step.system_type || "",
+                                    content_type: step.content_type || "",
+                                    template_type: step.template_type || "",
+                                    template_id: step.template_id || null,
+                                    sequences_id: step.sequences_id || null,
+                                    content_tags: step.content_tags || "",
+                                };
+                            }),
+                        },
+                    ];
+
+
+                    setSequenceTitle(response.name || "Untitled Workflow");
+                    setTriggers(mappedTriggers);
+                } else {
+                    console.warn("⚠️ Empty API response, using defaults...");
+                    setSequenceTitle("Untitled Workflow");
+
+                }
+            } catch (error) {
+                console.error("❌ Error fetching sequence:", error);
+                setSequenceTitle("Untitled Workflow");
+
+            }
+        };
+
+        fetchSequence();
+    }, [sequence?.id]);
+
+
+
+
+
+
+
+
+
     // ✅ Add Trigger
-    const handleAddTrigger = (newTrigger: { name: string; type: string }) => {
+    const handleAddTrigger = (newTrigger: { name: string }) => {
         setTriggers((prev) => [
             ...prev,
             {
                 id: Date.now(),
                 name: newTrigger.name,
-                type: newTrigger.type,
                 sequences: [],
             },
         ]);
@@ -125,10 +205,10 @@ export default function SwitchTabs() {
         data: SequenceFormData,
         insertIndex?: number
     ) => {
-        // console.log("🔹 handleSaveSequence called with:");
-        // console.log("triggerId:", triggerId);
-        // console.log("data:", data);
-        // console.log("insertIndex:", insertIndex);
+        console.log("🔹 handleSaveSequence called with:");
+        console.log("triggerId:", triggerId);
+        console.log("data:", data);
+        console.log("insertIndex:", insertIndex);
 
         setTriggers((prev) =>
             prev.map((t) => {
@@ -171,6 +251,7 @@ export default function SwitchTabs() {
 
     // ✅ Delete Sequence
     const handleDeleteSequence = (triggerId: number, seqId: number) => {
+
         setTriggers((prev) =>
             prev.map((t) =>
                 t.id === triggerId
@@ -252,9 +333,9 @@ export default function SwitchTabs() {
                                             <h3 className="text-base font-semibold text-blue-600 mb-2 leading-none">
                                                 {trigger.name}
                                             </h3>
-                                            <p className="text-sm text-gray-600 mb-0">
+                                            {/* <p className="text-sm text-gray-600 mb-0">
                                                 {trigger.type.replace(/([A-Z])/g, " $1")}
-                                            </p>
+                                            </p> */}
                                         </div>
 
                                         {/* Sequences under Trigger */}
@@ -451,11 +532,14 @@ export default function SwitchTabs() {
                                         from_number: null,
                                         mark_as_read: false,
                                     };
+                                    console.log("defaultSequenceData=======", triggers)
 
                                     // ✅ Step 2: Merge dynamic title / user input
                                     const finalData = {
                                         ...defaultSequenceData,
                                         name: sequenceTitle,
+                                        trigger_event: triggers[0].name
+
                                     };
 
                                     console.log("🧩 Final JSON Payload (Sequence):", finalData);
@@ -465,6 +549,8 @@ export default function SwitchTabs() {
 
                                     // ✅ Step 4: Collect all sequences from all triggers
                                     const allSequences = triggers.flatMap((trigger) => trigger.sequences);
+                                    console.log("triggers=====", triggers[0].name)
+
 
                                     // ✅ Step 5: Transform & sanitize sequence payloads
                                     const updatedSequences = allSequences.map((seq) => {
@@ -499,20 +585,18 @@ export default function SwitchTabs() {
                                         return formattedSeq;
                                     });
 
-                                    console.log("🧩 Formatted Sequences (Before Template Creation):", updatedSequences);
 
                                     // ✅ Step 6: Ensure templates are created for sequences without template_id
                                     const enrichedSequences = await Promise.all(
                                         updatedSequences.map(async (seq) => {
                                             if (!seq.template_id) {
                                                 try {
-                                                    console.log("🪄 Creating template for:", seq.subject);
 
                                                     const newTemplatePayload = {
                                                         template_name: seq.action_name,
                                                         subject: seq.subject || "No Subject",
                                                         content: seq.customContent || "",
-                                                        folder:"Public Template"
+                                                        folder: "Public Template"
                                                     };
 
                                                     const newTemplate = await createTemplete(newTemplatePayload);
@@ -545,7 +629,8 @@ export default function SwitchTabs() {
                                     );
 
                                     console.log("✅ All Sequence Step Results:", results);
-                                    alert("Workflow & all sequences saved successfully!");
+                                    // alert("Workflow & all sequences saved successfully!");
+                                    toast.success("Email sequences saved successfully!")
                                 } catch (error) {
                                     console.error("❌ Error saving workflow:", error);
                                     alert("Failed to save workflow!");
@@ -730,17 +815,67 @@ export default function SwitchTabs() {
                 onSave={handleAddTrigger}
             />
 
+
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
+
                 <AddSequence
-                    open={drawerOpen}
-                    onClose={setDrawerOpen}
-                    onSave={(data) => handleSaveSequence(activeTriggerId, data, insertPosition ?? undefined)}
-                    editData={editSequence ? {
-                        actionName: editSequence.title,
-                        subject: editSequence.subject,
-                    } : null}
-                />
+  open={drawerOpen}
+  onClose={setDrawerOpen}
+  onSave={(data) =>
+    handleSaveSequence(activeTriggerId, data, insertPosition ?? undefined)
+  }
+  editData={
+    editSequence
+      ? {
+          ...editSequence,
+
+          // 🧩 Normalize null/undefined values to empty strings
+          system_type: editSequence.system_type ?? "",
+          content_type: editSequence.content_type ?? "",
+          template_type: editSequence.template_type ?? "",
+          template_id: editSequence.template_id ?? null,
+          sequences_id: editSequence.sequences_id ?? undefined,
+          actionName: editSequence.actionName ?? "",
+          fromName: editSequence.fromName ?? "",
+          fromEmail: editSequence.fromEmail ?? "",
+          cc: editSequence.cc ?? "",
+          bcc: editSequence.bcc ?? "",
+          subject: editSequence.subject ?? "",
+          content_tags: editSequence.content_tags ?? "",
+          step_type: editSequence.step_type ?? "",
+          wait_for: editSequence.wait_for ?? "",
+          wait_for_duration: editSequence.wait_for_duration ?? "",
+          execution_time: editSequence.execution_time ?? "",
+          template: editSequence.template ?? "",
+          customContent: editSequence.customContent ?? "",
+          testEmail: editSequence.testEmail ?? "",
+        }
+      : {
+          // 🧠 Default empty data for new sequences
+          system_type: "",
+          content_type: "",
+          template_type: "",
+          template_id: null,
+          sequences_id: undefined,
+          actionName: "",
+          fromName: "",
+          fromEmail: "",
+          cc: "",
+          bcc: "",
+          subject: "",
+          content_tags: "",
+          step_type: "",
+          wait_for: "",
+          wait_for_duration: "",
+          execution_time: "",
+          template: "",
+          customContent: "",
+          testEmail: "",
+        }
+  }
+/>
+
             )}
         </div>
     );
