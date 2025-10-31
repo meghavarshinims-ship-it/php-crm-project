@@ -14,6 +14,8 @@ use App\Models\Billing;
 use App\Models\Invoice;
 use App\Models\StripeLog;
 use Carbon\Carbon;
+use App\Models\StripePayment; // ✅ ADD THIS IMPORT
+
 use Illuminate\Support\Facades\Mail;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
@@ -191,7 +193,7 @@ public function getInvoicePayments($invoiceId)
 }
 
 /** ✅ Stripe checkout */
-/** ✅ Stripe checkout */
+/** ✅ Stripe checkout with partial payment support */
 public function showCheckout(Request $request)
 {
     try {
@@ -217,7 +219,7 @@ public function showCheckout(Request $request)
         }
 
         $existingSession = StripeLog::where('invoice_id', $invoice->id)
-            ->whereIn('status', ['created', 'pending'])
+            ->whereIn('status', ['paid', 'partially_paid']) // Updated status check
             ->latest()
             ->first();
 
@@ -225,14 +227,26 @@ public function showCheckout(Request $request)
             return ApiResponse::send(fn() => ['checkout_url' => $sessionUrl]);
         }
 
+        // Calculate amount due (total - already paid)
         $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-        $totalAmount = round($invoice->total_amount + $taxAmount - ($invoice->paid_amount ?? 0), 2);
-        $amountInCents = (int) round($totalAmount * 100);
+        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+        $paidAmount = $invoice->paid_amount ?? 0;
+        $amountDue = $totalAmount - $paidAmount;
+
+        if ($amountDue <= 0) {
+            return ApiResponse::send(
+                fn() => ['error' => 'No amount due'],
+                'Invoice already fully paid.',
+                400,
+                false
+            );
+        }
+
+        $amountInCents = (int) round($amountDue * 100);
 
         Stripe::setApiKey(config('services.stripe.secret'));
 
-        // ✅ POINT TO FRONTEND SUCCESS PAGE
-        $successUrl = config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}';
+        $successUrl = config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}';
         $cancelUrl = config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}';
 
         $payload = [
@@ -241,7 +255,7 @@ public function showCheckout(Request $request)
                 'price_data' => [
                     'currency' => 'usd',
                     'product_data' => [
-                        'name' => 'Invoice #' . $invoice->id,
+                        'name' => 'Invoice #' . str_pad($invoice->id, 4, '0', STR_PAD_LEFT),
                         'description' => 'Payment for invoice #' . str_pad($invoice->id, 4, '0', STR_PAD_LEFT),
                     ],
                     'unit_amount' => $amountInCents,
@@ -249,9 +263,13 @@ public function showCheckout(Request $request)
                 'quantity' => 1,
             ]],
             'mode' => 'payment',
-            'success_url' => $successUrl, // ✅ Points to frontend
-            'cancel_url' => $cancelUrl,   // ✅ Points to frontend
+            'success_url' => $successUrl,
+            'cancel_url' => $cancelUrl,
             'customer_email' => $invoice->company->email ?? null,
+            'metadata' => [
+                'invoice_id' => $invoice->id,
+                'company_id' => $invoice->company_id,
+            ],
         ];
 
         $session = Session::create($payload);
@@ -259,7 +277,7 @@ public function showCheckout(Request $request)
         StripeLog::create([
             'invoice_id' => $invoice->id,
             'stripe_session_id' => $session->id,
-            'status' => 'created',
+            'status' => 'unpaid', // Initial status
             'request_payload' => $payload,
             'response_payload' => $session->toArray(),
         ]);
@@ -292,14 +310,13 @@ public function showCheckout(Request $request)
         }
     }
 
-/** ✅ Handle Stripe success */
-/** ✅ Handle Stripe success */
+/** ✅ Handle Stripe success - Store payment and update invoice */
+/** ✅ Handle Stripe success - Store payment and update invoice */
 public function handlePaymentSuccess(Request $request)
 {
     $sessionId = $request->get('session_id');
     
     if (!$sessionId) {
-        // Redirect to frontend error page
         $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Missing session ID');
         return redirect()->away($errorUrl);
     }
@@ -307,70 +324,191 @@ public function handlePaymentSuccess(Request $request)
     \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
     
     try {
-        // 1. Retrieve session from Stripe
+        DB::beginTransaction();
+
+        // 1. Retrieve session and payment intent from Stripe
         $session = \Stripe\Checkout\Session::retrieve($sessionId);
-
-        // 2. Determine status
-        $paymentStatus = $session->payment_status === 'paid' ? 'succeeded' : 'failed';
-
-        // 3. Update StripeLog
+        $paymentIntent = \Stripe\PaymentIntent::retrieve($session->payment_intent);
+        
+        // 2. Get the Stripe log entry
         $log = StripeLog::where('stripe_session_id', $sessionId)->first();
 
         if (!$log) {
-            $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Payment session not found');
-            return redirect()->away($errorUrl);
+            throw new \Exception('Payment session not found');
         }
 
-        $log->update([
-            'status' => $paymentStatus,
-            'response_payload' => $session->toJSON(),
+        $invoice = Invoice::with('company')->find($log->invoice_id);
+        if (!$invoice) {
+            throw new \Exception('Invoice not found');
+        }
+
+        // 3. Check payment status - FIXED: Use 'succeeded' for Stripe status
+        $paymentStatus = $paymentIntent->status;
+        
+        // 4. Create StripePayment record regardless of status (success or failure)
+        $stripePayment = StripePayment::create([
+            'invoice_id' => $invoice->id,
+            'company_id' => $invoice->company_id,
+            'amount' => $session->amount_total / 100, // Convert from cents to dollars
+            'payment_method' => 'card',
+            'payment_date' => now(),
+            'transaction_id' => $paymentIntent->id, // ✅ Always store transaction ID
+            'status' => $paymentStatus === 'succeeded' ? 'paid' : 'failed', // Set status based on payment result
+            'notes' => $paymentStatus === 'succeeded' 
+                ? 'Paid via Stripe Checkout - Session: ' . $sessionId
+                : 'Payment failed - Status: ' . $paymentStatus . ' - Session: ' . $sessionId,
         ]);
 
-        // 4. Update related invoice if payment succeeded
+        $invoiceStatus = null;
+        $newPaymentAmount = 0;
+        $newPaidAmount = 0;
+
+        // 5. Only update invoice if payment succeeded - FIXED: Use 'succeeded' for Stripe
         if ($paymentStatus === 'succeeded') {
-            $invoice = Invoice::find($log->invoice_id);
-            
-            if ($invoice && $invoice->status !== 'paid') {
-                $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-                $totalAmount = $invoice->total_amount + $taxAmount;
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = $invoice->total_amount + $taxAmount;
+            $previousPaidAmount = $invoice->paid_amount ?? 0;
+            $newPaymentAmount = $session->amount_total / 100;
+
+            // Update invoice to paid status if not already paid
+            if ($invoice) {
+                $newPaidAmount = $previousPaidAmount + $newPaymentAmount;
                 
+                // Determine invoice status - FIXED: Use 'paid' for invoice status
+                if ($newPaidAmount >= $totalAmount) {
+                    $invoiceStatus = 'paid';
+                } elseif ($newPaidAmount > 0) {
+                    $invoiceStatus = 'partially_paid';
+                } else {
+                    $invoiceStatus = 'unpaid';
+                }
+                
+                // Update invoice
                 $invoice->update([
-                    'status' => 'paid',
-                    'payment_date' => now(),
-                    'paid_amount' => $totalAmount,
+                    'status' => $invoiceStatus,
+                    'payment_date' => $invoiceStatus === 'paid' ? now() : null,
+                    'paid_amount' => $newPaidAmount,
                     'payment_method' => 'card',
                 ]);
+            }
 
-                // Create invoice payment record
-                InvoicePayment::create([
+            // Create invoice payment record if the model exists
+            if (class_exists('App\Models\InvoicePayment')) {
+                \App\Models\InvoicePayment::create([
                     'invoice_id' => $invoice->id,
                     'payment_date' => now(),
                     'payment_method' => 'card',
-                    'transaction_number' => $session->payment_intent,
-                    'paid_amount' => $totalAmount,
+                    'transaction_number' => $paymentIntent->id,
+                    'paid_amount' => $newPaymentAmount,
                     'status' => 'paid',
-                    'notes' => 'Paid via Stripe',
+                    'notes' => 'Paid via Stripe Checkout',
                 ]);
             }
         }
 
-        // ✅ Redirect to React frontend success page with invoice data
-        $frontendUrl = env('FRONTEND_URL') . '/payment-success?' . http_build_query([
-
-            'invoice_id' => $log->invoice_id ?? null,
+        // 6. Update StripeLog status (always update regardless of payment status)
+        $logStatus = $paymentStatus === 'succeeded' ? $invoiceStatus : 'failed';
+        $log->update([
+            'status' => $logStatus,
+            'response_payload' => array_merge($session->toArray(), [
+                'payment_intent' => $paymentIntent->toArray(),
+                'payment_status' => $paymentStatus,
+                'stripe_payment_id' => $stripePayment->id
+            ]),
         ]);
 
-        return redirect()->away($frontendUrl);
+        DB::commit();
+
+        // 7. ✅ Send success email if payment succeeded - FIXED: Use 'succeeded' for Stripe
+        if ($paymentStatus === 'succeeded') {
+            try {
+                $this->sendPaymentSuccessEmail($invoice, $stripePayment, $newPaymentAmount);
+                \Log::info('✅ Payment success email sent for invoice #' . $invoice->id);
+            } catch (\Exception $emailException) {
+                \Log::error('❌ Failed to send payment success email: ' . $emailException->getMessage());
+            }
+        }
+
+        // 8. Redirect based on payment status
+        if ($paymentStatus === 'succeeded') {
+            $frontendUrl = config('app.frontend_url') . '/payment-success?' . http_build_query([
+                'invoice_id' => $invoice->id,
+                'session_id' => $sessionId,
+                'payment_id' => $stripePayment->id,
+                'status' => $invoiceStatus ?? $invoice->status,
+                'amount_paid' => $newPaymentAmount,
+                'total_paid' => $newPaidAmount,
+                'payment_status' => 'paid' // FIXED: Use 'paid' for frontend
+            ]);
+
+            return redirect()->away($frontendUrl);
+        } else {
+            $errorUrl = config('app.frontend_url') . '/payment/error?' . http_build_query([
+                'message' => 'Payment failed with status: ' . $paymentStatus,
+                'session_id' => $sessionId,
+                'payment_id' => $stripePayment->id,
+                'invoice_id' => $invoice->id
+            ]);
+
+            return redirect()->away($errorUrl);
+        }
 
     } catch (\Exception $e) {
-        \Log::error('Stripe payment success error: ' . $e->getMessage());
+        DB::rollBack();
         
-        // Redirect to frontend error page
-        $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Payment verification failed: ' . $e->getMessage());
+        \Log::error('Stripe payment processing error: ' . $e->getMessage());
+        
+        try {
+            if (isset($sessionId)) {
+                StripeLog::where('stripe_session_id', $sessionId)->update(['status' => 'failed']);
+            }
+        } catch (\Exception $logException) {
+            \Log::error('Failed to update StripeLog: ' . $logException->getMessage());
+        }
+        
+        $errorUrl = config('app.frontend_url') . '/payment/error?message=' . urlencode('Payment processing failed: ' . $e->getMessage());
         return redirect()->away($errorUrl);
     }
 }
 
+/** ✅ Send payment success email */
+private function sendPaymentSuccessEmail($invoice, $stripePayment, $amountPaid)
+{
+    try {
+        $company = $invoice->company;
+        
+        // Calculate amounts
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = $invoice->total_amount + $taxAmount;
+        $remainingBalance = $totalAmount - $invoice->paid_amount;
+
+        // Prepare email data
+        $mailData = [
+            'company_name' => $company->name ?? 'N/A',
+            'invoice_id' => str_pad($invoice->id, 4, '0', STR_PAD_LEFT),
+            'invoice_date' => $invoice->created_date ? Carbon::parse($invoice->created_date)->format('F j, Y') : 'N/A',
+            'payment_date' => now()->format('F j, Y'),
+            'transaction_id' => $stripePayment->transaction_id,
+            'amount_paid' => number_format($amountPaid, 2),
+            'total_paid' => number_format($invoice->paid_amount, 2),
+            'total_amount' => number_format($totalAmount, 2),
+            'remaining_balance' => number_format($remainingBalance, 2),
+            'payment_method' => 'Credit Card (Stripe)',
+            'invoice_status' => $invoice->status,
+            'is_fully_paid' => $remainingBalance <= 0,
+        ];
+
+        // Send email to your address instead of company email
+        Mail::to('meghavarshini@skadits.com')
+            ->send(new \App\Mail\PaymentSuccessMail($mailData));
+
+        \Log::info('Payment success email sent to: meghavarshini@skadits.com');
+
+    } catch (\Exception $e) {
+        \Log::error('Error sending payment success email: ' . $e->getMessage());
+        throw $e; // Re-throw to be handled by caller
+    }
+}
     /** ✅ Handle payment cancel */
     public function handlePaymentCancel(Request $request)
     {
@@ -541,4 +679,275 @@ public function handlePaymentSuccess(Request $request)
         $company = DB::table('companies')->find($companyId);
         return $company->name ?? 'N/A';
     }
+
+public function testPaymentSuccess(Request $request, $invoiceId)
+{
+    try {
+        DB::beginTransaction();
+
+        $invoice = Invoice::with('company')->find($invoiceId);
+        if (!$invoice) {
+            return ApiResponse::send(
+                fn() => ['error' => 'Invoice not found'],
+                'Invoice not found.',
+                404,
+                false
+            );
+        }
+
+        // Get test amount from request or use a default
+        $testAmount = $request->amount ?? ($invoice->total_amount * 0.5);
+
+        // Calculate amounts with proper precision
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+        $previousPaidAmount = $invoice->paid_amount ?? 0;
+        $newPaymentAmount = round($testAmount, 2);
+
+        // Create StripePayment record
+        $stripePayment = StripePayment::create([
+            'invoice_id' => $invoice->id,
+            'company_id' => $invoice->company_id,
+            'amount' => $newPaymentAmount,
+            'payment_method' => 'card',
+            'payment_date' => now(),
+            'transaction_id' => 'test_txn_' . uniqid(),
+            'status' => 'paid',
+            'notes' => 'Test payment via API',
+        ]);
+
+        // Update invoice payment details
+        $newPaidAmount = round($previousPaidAmount + $newPaymentAmount, 2);
+        
+        // Determine invoice status
+        $remainingBalance = round($totalAmount - $newPaidAmount, 2);
+        
+        if ($remainingBalance <= 0.01) {
+            $invoiceStatus = 'paid';
+        } elseif ($newPaidAmount > 0) {
+            $invoiceStatus = 'partially_paid';
+        } else {
+            $invoiceStatus = 'unpaid';
+        }
+        
+        // Update invoice
+        $updateData = [
+            'status' => $invoiceStatus,
+            'paid_amount' => $newPaidAmount,
+            'payment_method' => 'card',
+        ];
+        
+        if ($invoiceStatus === 'paid') {
+            $updateData['payment_date'] = now();
+        }
+
+        $invoice->update($updateData);
+
+        // Create test StripeLog entry
+        $stripeLog = StripeLog::create([
+            'invoice_id' => $invoice->id,
+            'stripe_session_id' => 'test_session_' . uniqid(),
+            'status' => $invoiceStatus,
+            'request_payload' => ['test_mode' => true],
+            'response_payload' => [
+                'test_payment' => true,
+                'amount_paid' => $newPaymentAmount,
+                'invoice_status' => $invoiceStatus
+            ],
+        ]);
+
+        DB::commit();
+
+        // ✅ SEND PAYMENT SUCCESS EMAIL
+        $emailSent = false;
+        $emailError = null;
+        
+        try {
+            $this->sendPaymentSuccessEmail($invoice, $stripePayment, $newPaymentAmount);
+            $emailSent = true;
+            \Log::info('✅ Test payment success email sent to: meghavarshini@skadits.com');
+        } catch (\Exception $emailException) {
+            $emailError = $emailException->getMessage();
+            \Log::error('❌ Failed to send test payment email: ' . $emailError);
+        }
+
+        // Refresh to get actual data
+        $invoice->refresh();
+
+        return ApiResponse::send(
+            fn() => [
+                'message' => 'Test payment processed successfully',
+                'payment_id' => $stripePayment->id,
+                'invoice_id' => $invoice->id,
+                'invoice_status' => $invoice->status,
+                'amount_paid' => $newPaymentAmount,
+                'total_paid' => $invoice->paid_amount,
+                'total_amount' => $totalAmount,
+                'remaining_balance' => $remainingBalance,
+                'stripe_log_id' => $stripeLog->id,
+                'email_sent' => $emailSent,
+                'email_error' => $emailError,
+                'sent_to' => 'meghavarshini@skadits.com',
+                'debug' => [
+                    'calculated_total' => $totalAmount,
+                    'calculated_paid' => $newPaidAmount,
+                    'actual_paid' => $invoice->paid_amount,
+                    'balance_check' => $remainingBalance
+                ]
+            ],
+            $emailSent ? 'Test payment completed successfully - Email sent!' : 'Test payment completed but email failed'
+        );
+
+    } catch (\Exception $e) {
+        DB::rollBack();
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Test payment failed: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+/** ✅ TEST ENDPOINT: Test payment success email */
+public function testPaymentEmailAdvanced(Request $request, $invoiceId = null)
+{
+    try {
+        // If no invoice ID provided, create a mock one
+        if (!$invoiceId) {
+            return $this->testWithMockData($request);
+        }
+
+        $invoice = Invoice::with('company')->find($invoiceId);
+        if (!$invoice) {
+            return ApiResponse::send(
+                fn() => ['error' => 'Invoice not found'],
+                'Invoice not found.',
+                404,
+                false
+            );
+        }
+
+        $amount = $request->amount ?? 100.00;
+        
+        // Create mock payment
+        $stripePayment = new StripePayment([
+            'transaction_id' => 'test_txn_' . uniqid(),
+            'amount' => $amount,
+            'payment_method' => 'card',
+            'status' => 'paid',
+            'created_at' => now()
+        ]);
+
+        // Test email
+        $this->sendPaymentSuccessEmail($invoice, $stripePayment, $amount);
+
+        return ApiResponse::send(
+            fn() => [
+                'message' => 'Payment success email sent successfully',
+                'sent_to' => 'meghavarshini@skadits.com',
+                'invoice_id' => $invoice->id,
+                'company_name' => $invoice->company->name ?? 'Test Company',
+                'amount_paid' => $amount,
+                'transaction_id' => $stripePayment->transaction_id,
+                'timestamp' => now()->toDateTimeString()
+            ],
+            'Test email sent successfully'
+        );
+
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()],
+            'Failed to send test email: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
+private function testWithMockData($request)
+{
+    $amount = $request->amount ?? 200.00;
+    
+    // Create mock invoice
+    $invoice = new Invoice([
+        'id' => 999,
+        'total_amount' => $amount,
+        'tax_percentage' => 10,
+        'paid_amount' => $amount,
+        'status' => 'paid',
+        'created_date' => now(),
+        'company_id' => 1
+    ]);
+    
+    // Create mock company relationship
+    $invoice->setRelation('company', (object)[
+        'name' => 'Test Company Inc.',
+        'email' => 'test@company.com'
+    ]);
+
+    // Create mock payment
+    $stripePayment = new StripePayment([
+        'transaction_id' => 'mock_txn_' . uniqid(),
+        'amount' => $amount,
+        'payment_method' => 'card',
+        'status' => 'paid'
+    ]);
+
+    // Test email
+    $this->sendPaymentSuccessEmail($invoice, $stripePayment, $amount);
+
+    return ApiResponse::send(
+        fn() => [
+            'message' => 'Mock payment email sent successfully',
+            'sent_to' => 'meghavarshini@skadits.com',
+            'company_name' => 'Test Company Inc.',
+            'amount_paid' => $amount,
+            'transaction_id' => $stripePayment->transaction_id,
+            'note' => 'This was a test with mock data'
+        ],
+        'Mock test email sent successfully'
+    );
+}
+
+/** ✅ TEST ENDPOINT: Get payment details for verification */
+public function getPaymentVerification($invoiceId)
+{
+    return ApiResponse::send(function () use ($invoiceId) {
+        $invoice = Invoice::find($invoiceId);
+        if (!$invoice) {
+            throw new \Exception('Invoice not found');
+        }
+
+        $stripePayments = StripePayment::where('invoice_id', $invoiceId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $totalPayments = $stripePayments->where('status', 'paid')->sum('amount');
+        
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = $invoice->total_amount + $taxAmount;
+        $remainingBalance = $totalAmount - $totalPayments;
+
+        return [
+            'invoice' => [
+                'id' => $invoice->id,
+                'status' => $invoice->status,
+                'total_amount' => $invoice->total_amount,
+                'tax_percentage' => $invoice->tax_percentage,
+                'tax_amount' => $taxAmount,
+                'total_invoice_amount' => $totalAmount,
+                'paid_amount' => $invoice->paid_amount,
+                'payment_date' => $invoice->payment_date,
+                'payment_method' => $invoice->payment_method,
+            ],
+            'stripe_payments' => $stripePayments,
+            'summary' => [
+                'total_payments' => $totalPayments,
+                'remaining_balance' => $remainingBalance,
+                'is_fully_paid' => $remainingBalance <= 0,
+                'payment_count' => $stripePayments->count()
+            ]
+        ];
+    });
+}
 }

@@ -645,7 +645,7 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
                     'quantity' => 1,
                 ]],
                 'mode' => 'payment',
-                'success_url' => config('app.frontend_url') . '/payment/success?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
                 'metadata' => [
                     'invoice_id' => $invoice->id,

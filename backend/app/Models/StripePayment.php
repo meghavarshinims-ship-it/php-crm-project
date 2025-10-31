@@ -16,7 +16,7 @@ class StripePayment extends Model
         'payment_method',
         'payment_date',
         'transaction_id',
-        'status',
+        'status', // paid, unpaid, partially_paid
         'notes'
     ];
 

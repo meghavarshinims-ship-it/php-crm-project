@@ -195,6 +195,10 @@ Route::get('/billings/payment/verify', [BillingController::class, 'verifyPayment
 // Utility
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 
+// Payment testing routes
+Route::post('/billing/test-payment/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
+Route::get('/billing/payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
+
 
     Route::post('/resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
