@@ -9,14 +9,14 @@ export default function userRole() {
             <PageHeader>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-sm font-funnel lg:text-xl tracking-tight mt-1">
+                        <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
                             User
                         </h2>
                     </div>
                 </div>
             </PageHeader>
 
-            <Main className="pt-5">
+            <Main className="pt-5 bg-white">
                 <UserRole />
             </Main>
         </EmployeesProvider>

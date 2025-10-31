@@ -23,7 +23,7 @@ class EmailSequenceService
     private function emailsequencesscheduled($model, $model_type, $model_id)
     {
         $sequence = EmailSequence::select('id')
-            ->where('record_status', 1)
+            ->active()
             ->where('trigger_event', $model)
             ->get();
         foreach ($sequence as $seq) {

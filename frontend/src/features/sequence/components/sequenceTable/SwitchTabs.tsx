@@ -302,7 +302,7 @@ export default function SwitchTabs({ sequence }: any) {
                     <div>
                         <div className="bg-white z-10 w-full mt-3 mb-4">
                             <Label
-                                className="block text-sm font-medium mb-1 font-funnel"
+                                className="block text-sm font-medium mb-1 "
                                 htmlFor="seqTitle"
                             >
                                 Sequence Title

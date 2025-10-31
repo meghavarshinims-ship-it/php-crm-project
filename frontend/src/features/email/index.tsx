@@ -110,7 +110,7 @@ const Email: FC = () => {
   return (
     <>
       <PageHeader>Email</PageHeader>
-      <Main>
+      <Main className="bg-white">
         <div className="flex flex-col h-screen bg-gray-50">
           {/* Main Layout */}
           <div className="flex flex-1 overflow-hidden">

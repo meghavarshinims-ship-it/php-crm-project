@@ -110,13 +110,46 @@ class TwilioSetupController extends Controller
             if(!empty($twilio_acc_details)){
                 $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
                 $account = $twilio->api->v2010->accounts($twilio_acc_details->TWILIO_SID)->fetch();
-                $avail_Phone_no = $twilio->availablePhoneNumbers($country_name)
-                ->local
-                ->read([
-                    'smsEnabled' => true,
-                    //'voiceEnabled' => true,
-                    // 'areaCode' => '415', // optional
-                ], $pageSize, $page);
+                // $avail_Phone_no = $twilio->availablePhoneNumbers($country_name)
+                // ->local
+                // ->read([
+                //     'smsEnabled' => true,
+                    
+                // ], $pageSize, $page);
+
+                $availableNumbers = [];
+
+                // Helper function to safely fetch type
+                $fetchType = function($type) use ($twilio, $country_name, $pageSize, $page) {
+                    try {
+                        $ph_type = $type=='Toll Free'?'tollFree':$type;
+                        $numbers = $twilio->availablePhoneNumbers($country_name)
+                                    ->$ph_type
+                                    ->read(['smsEnabled' => true], $pageSize, $page);
+                         return array_map(function ($num) use ($type) {
+                            return (object) [
+                                'phoneNumber'   => $num->phoneNumber ?? null,
+                                'friendlyName'  => $num->friendlyName ?? null,
+                                'isoCountry'    => $num->isoCountry ?? null,
+                                'region'        => $num->region ?? null,
+                                'locality'      => $num->locality ?? null,
+                                'type'          => $type,
+                                'capabilities'  => $num->capabilities ?? [],
+                                'postalCode'    => $num->postalCode ?? null,
+                                'addressRequirements'=> $num->addressRequirements ?? 'none'
+                            ];
+                        }, $numbers);
+                    } catch (\Exception $e) {
+                        // Type not available for this country
+                        return [];
+                    }
+                };
+
+                $local = $fetchType('local');
+                $mobile = $fetchType('mobile');
+                $tollFree = $fetchType('Toll Free');
+                $avail_Phone_no = array_merge($local, $mobile, $tollFree);
+                
                 $phone_number = [];
                 $auth = base64_encode("$twilio_acc_details->TWILIO_SID:$twilio_acc_details->TWILIO_TOKEN");
                 // Use Laravel HTTP client for Pricing API
@@ -128,13 +161,13 @@ class TwilioSetupController extends Controller
                     $phonePrices = $data['phone_number_prices'] ?? [];
                     $price_detail = [];
                     foreach($phonePrices as $k=>$v){
-                        $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>$v['current_price']);
+                        $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>'$ '.$v['current_price']);
                     }
                     foreach ($avail_Phone_no as $num) {
                         $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
                         "locality"=>$num->locality,"region"=>$num->region,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
                         "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
-                        "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']);
+                        "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']['current_price'],'type'=>$num->type,'addressRequirements'=>$num->addressRequirements);
                     }
                     return response()->json([
                         "code" => 200,
