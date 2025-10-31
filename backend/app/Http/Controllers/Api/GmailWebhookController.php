@@ -1032,12 +1032,6 @@ class GmailWebhookController extends Controller
                 'is_read' => false
             ]);
 
-            // Contact::disableAuditing();
-            //     $emailLog?->contact?->update([
-            //         "last_contacted_at" => now()
-            //     ]);
-            // Contact::enableAuditing();
-
             // Store attachments using addMedia
             if (!empty($replyData['attachments'])) {
                 $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
@@ -1050,6 +1044,49 @@ class GmailWebhookController extends Controller
             // Mark original email as having replies if found
             if ($originalEmail) {
                 $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
+            }
+
+            // Create in-app notification for agent about incoming email reply
+            try {
+                $agent = $contact->agent ?? null;
+                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                if ($contactName === '') {
+                    $contactName = $contact->email ?? $contact->phone_no ?? $fromEmail;
+                }
+
+                $preview = \Illuminate\Support\Str::limit(strip_tags($replyData['body'] ?? ''), 80);
+                $attachmentsCount = count($replyData['attachments'] ?? []);
+
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "Email received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New email received";
+                }
+
+                \App\Models\Tenant\Notification::on('tenant')->create([
+                    'title' => $title,
+                    'description' => $description,
+                    'related_model' => 'EmailLog',
+                    'related_model_id' => $emailLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $agent?->id ?? $emailLog->agent_id,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for email reply', [
+                    'error' => $e->getMessage(),
+                    'email_log_id' => $emailLog->id ?? null,
+                    'contact_id' => $contact->id
+                ]);
             }
 
             Log::info('Email reply stored successfully in database', [

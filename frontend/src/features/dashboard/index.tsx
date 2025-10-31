@@ -64,7 +64,7 @@ import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconPipeline from "@/assets/dashboard_emptypipeline.svg"
 import showEmptyIconLeadSource from "@/assets/dashboard-emptyleadsource.svg"
 // import { checkCanSendCustomMessage } from "@/api/contact";
-
+import { NotificationPopup } from "@/components/notifications/notification-popup"
 
 interface CalendarFormValues {
   type: string;
@@ -576,6 +576,7 @@ const handleSelectToSales = (date: Date | undefined) => {
         <Header>
           <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
           <div className='ml-auto flex items-center space-x-4'>
+             <NotificationPopup />
             <ProfileDropdown />
           </div>
         </Header>

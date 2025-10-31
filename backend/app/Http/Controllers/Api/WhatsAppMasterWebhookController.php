@@ -117,7 +117,7 @@ class WhatsAppMasterWebhookController extends Controller
      */
     private function processWebhookEntry(array $entry, int $entryIndex = 0): void
     {
-        // Extract business account ID to find the correct tenant
+        // Extract business account ID to find the correct tenant(s)
         $businessAccountId = $entry['id'] ?? null;
         
         if (!$businessAccountId) {
@@ -128,21 +128,22 @@ class WhatsAppMasterWebhookController extends Controller
             return;
         }
 
-        // Find tenant by business account ID
-        $company = $this->findTenantByBusinessAccountId($businessAccountId);
+        // ✅ Find ALL tenants using this business account ID (not just first())
+        $companies = $this->findTenantByBusinessAccountId($businessAccountId);
         
-        if (!$company) {
-            Log::warning('No tenant found for business account ID', [
+        if ($companies->isEmpty()) {
+            Log::warning('No tenants found for business account ID', [
                 'business_account_id' => $businessAccountId,
                 'entry_index' => $entryIndex
             ]);
             return;
         }
 
-        Log::info('Found tenant for webhook processing', [
+        // ✅ Log all found tenants
+        Log::info('Found tenant(s) for webhook processing', [
             'business_account_id' => $businessAccountId,
-            'tenant' => $company->identifier,
-            'company_id' => $company->id,
+            'tenant_count' => $companies->count(),
+            'tenants' => $companies->pluck('identifier')->toArray(),
             'entry_index' => $entryIndex
         ]);
 
@@ -154,29 +155,51 @@ class WhatsAppMasterWebhookController extends Controller
             return;
         }
 
+        // ✅ Process each change for ALL tenants that share this WhatsApp business ID
         foreach ($entry['changes'] as $changeIndex => $change) {
             try {
-                Log::info('Processing change', [
-                    'tenant' => $company->identifier,
+                Log::info('Processing change for multiple tenants', [
+                    'tenant_count' => $companies->count(),
                     'change_index' => $changeIndex,
                     'field' => $change['field'] ?? 'unknown',
                     'has_value' => isset($change['value'])
                 ]);
 
-                if ($change['field'] === 'messages') {
-                    $this->processMessageChangeForTenant($change['value'], $company, $changeIndex);
-                } elseif ($change['field'] === 'message_template_status_update') {
-                    $this->processTemplateStatusUpdateForTenant($change['value'], $company);
-                } else {
-                    Log::info('Unhandled webhook field type', [
-                        'tenant' => $company->identifier,
-                        'field' => $change['field'],
-                        'change_index' => $changeIndex
-                    ]);
+                // ✅ Process for each tenant
+                foreach ($companies as $company) {
+                    try {
+                        Log::info('Processing change for tenant', [
+                            'tenant' => $company->identifier,
+                            'company_id' => $company->id,
+                            'change_index' => $changeIndex,
+                            'field' => $change['field'] ?? 'unknown'
+                        ]);
+
+                        if ($change['field'] === 'messages') {
+                            $this->processMessageChangeForTenant($change['value'], $company, $changeIndex);
+                        } elseif ($change['field'] === 'message_template_status_update') {
+                            $this->processTemplateStatusUpdateForTenant($change['value'], $company);
+                        } else {
+                            Log::info('Unhandled webhook field type', [
+                                'tenant' => $company->identifier,
+                                'field' => $change['field'],
+                                'change_index' => $changeIndex
+                            ]);
+                        }
+                    } catch (\Exception $e) {
+                        // Log error but continue processing for other tenants
+                        Log::error('Error processing change for individual tenant', [
+                            'tenant' => $company->identifier,
+                            'company_id' => $company->id,
+                            'change_index' => $changeIndex,
+                            'field' => $change['field'] ?? 'unknown',
+                            'error' => $e->getMessage()
+                        ]);
+                    }
                 }
             } catch (\Exception $e) {
                 Log::error('Error processing individual change', [
-                    'tenant' => $company->identifier,
+                    'business_account_id' => $businessAccountId,
                     'change_index' => $changeIndex,
                     'field' => $change['field'] ?? 'unknown',
                     'error' => $e->getMessage()
@@ -608,6 +631,40 @@ class WhatsAppMasterWebhookController extends Controller
                         'tags' => null,
                         "contact_id" => $contact->id
                     ]);
+
+                    // Create notification for placeholder failed delivery
+                    /*try {
+                        $agent = $contact->agent ?? null;
+                        $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                        if ($contactName === '') {
+                            $contactName = $contact->phone_no;
+                        }
+
+                        $title = "WhatsApp delivery failed for {$contactName}";
+                        $descParts = [
+                            "To: " . ($contact->phone_no ?? '—'),
+                            "Error: " . ($userFriendlyMessage ?? 'Delivery failed')
+                        ];
+
+                        \App\Models\Tenant\Notification::create([
+                            'title' => $title,
+                            'description' => implode(' | ', $descParts),
+                            'related_model' => 'MessageLog',
+                            'related_model_id' => $messageLog->id,
+                            'type' => 'in_app',
+                            'created_by_user_id' => null,
+                            'assigned_to_user_id' => $agent?->id ?? null,
+                            'is_read' => false,
+                            'is_email_sent' => false,
+                            'is_active' => true,
+                        ]);
+                    } catch (\Exception $e) {
+                        Log::error('Failed to create notification for failed WhatsApp delivery placeholder', [
+                            'error' => $e->getMessage(),
+                            'message_log_id' => $messageLog->id ?? null,
+                            'contact_id' => $contact->id
+                        ]);
+                    }*/
                     
                     Log::info('Created placeholder message log for failed delivery', [
                         'tenant' => $company->identifier,
@@ -747,11 +804,32 @@ class WhatsAppMasterWebhookController extends Controller
             return;
         }
 
-        // Find tenant and process
-        $company = $this->findTenantByBusinessAccountId($businessAccountId);
+        // ✅ Find ALL tenants with this business account ID (not just first one)
+        $companies = $this->findTenantByBusinessAccountId($businessAccountId);
         
-        if ($company) {
-            $this->processMessageChangeForTenant($value, $company);
+        if ($companies->isEmpty()) {
+            Log::warning('No tenants found for business account ID in legacy processMessageChange', [
+                'business_account_id' => $businessAccountId
+            ]);
+            return;
+        }
+
+        // ✅ Process for ALL tenants
+        foreach ($companies as $company) {
+            try {
+                Log::info('Processing message change for tenant (legacy path)', [
+                    'tenant' => $company->identifier,
+                    'business_account_id' => $businessAccountId
+                ]);
+                
+                $this->processMessageChangeForTenant($value, $company);
+            } catch (\Exception $e) {
+                Log::error('Error processing message change for individual tenant (legacy path)', [
+                    'tenant' => $company->identifier,
+                    'business_account_id' => $businessAccountId,
+                    'error' => $e->getMessage()
+                ]);
+            }
         }
     }
 
@@ -764,7 +842,7 @@ class WhatsAppMasterWebhookController extends Controller
         $messageText = '';
         $messageType = $message['type'] ?? 'unknown';
         $attachments = [];
-        $isMediaDownloadFailed = false; // ✅ Track if media download failed
+        $isMediaDownloadFailed = false;
 
         // Extract message content and attachments based on type
         switch ($messageType) {
@@ -773,50 +851,45 @@ class WhatsAppMasterWebhookController extends Controller
                 break;
             case 'image':
                 $attachments = $this->processWhatsAppMedia($message['image'], 'image', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['image']['caption'] ?? '[Image]';
                 }
                 break;
             case 'video':
                 $attachments = $this->processWhatsAppMedia($message['video'], 'video', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['video']['caption'] ?? '[Video]';
                 }
                 break;
             case 'audio':
                 $attachments = $this->processWhatsAppMedia($message['audio'], 'audio', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = '[Audio message]';
                 }
                 break;
             case 'document':
                 $attachments = $this->processWhatsAppMedia($message['document'], 'document', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = $message['document']['caption'] ?? '[Document]';
                 }
                 break;
             case 'sticker':
                 $attachments = $this->processWhatsAppMedia($message['sticker'], 'sticker', $company);
-                // ✅ Check if media download failed
                 if (!empty($attachments) && ($attachments[0]['download_failed'] ?? false)) {
                     $isMediaDownloadFailed = true;
-                    $messageText = $attachments[0]['content']; // Use the error message as the main message
+                    $messageText = $attachments[0]['content'];
                 } else {
                     $messageText = '[Sticker]';
                 }
@@ -833,7 +906,7 @@ class WhatsAppMasterWebhookController extends Controller
             'text' => substr($messageText, 0, 100) . (strlen($messageText) > 100 ? '...' : ''),
             'message_id' => $message['id'] ?? 'unknown',
             'has_attachments' => !empty($attachments),
-            'media_download_failed' => $isMediaDownloadFailed // ✅ Log media download status
+            'media_download_failed' => $isMediaDownloadFailed
         ]);
 
         // Find contact in tenant database
@@ -847,12 +920,12 @@ class WhatsAppMasterWebhookController extends Controller
             ]);
         } else {
             MessageLog::disableAuditing();
-            // Create message log entry with safe attachment mapping
+            // Create message log entry
             $messageLog = $contact->messageLogs()->create([
                 'type' => \App\Models\Tenant\MessageLog::TYPE_WHATSAPP,
                 'to' => $contact->phone_no,
-                'message' => $messageText, // ✅ This now contains the error message if media download failed
-                'status' => !$isMediaDownloadFailed, // ✅ Mark as failed if media couldn't be downloaded
+                'message' => $messageText,
+                'status' => !$isMediaDownloadFailed,
                 'response' => json_encode([
                     'whatsapp_message_id' => $message['id'] ?? '',
                     'from' => $phoneNumber,
@@ -861,7 +934,7 @@ class WhatsAppMasterWebhookController extends Controller
                     'processed_at' => now()->toISOString(),
                     'processed_by' => 'webhook',
                     'business_account_id' => $company->whatsapp_business_id,
-                    'media_download_failed' => $isMediaDownloadFailed, // ✅ Store media download status
+                    'media_download_failed' => $isMediaDownloadFailed,
                     'attachments' => array_map(function($att) {
                         return [
                             'type' => $att['type'] ?? 'unknown',
@@ -869,7 +942,7 @@ class WhatsAppMasterWebhookController extends Controller
                             'filename' => $att['original_filename'] ?? $att['stored_filename'] ?? 'unknown_file',
                             'size' => $att['size'] ?? 0,
                             'media_id' => $att['media_id'] ?? null,
-                            'download_failed' => $att['download_failed'] ?? false, // ✅ Include download failure flag
+                            'download_failed' => $att['download_failed'] ?? false,
                             'error_reason' => $att['error_reason'] ?? null
                         ];
                     }, $attachments)
@@ -887,10 +960,10 @@ class WhatsAppMasterWebhookController extends Controller
                 'auditable_type' => get_class($messageLog),
                 'event' => "created",
                 'old_values' => null,
-                'new_values'    => [
-                    'type'      => $messageLog->type,
-                    'to'        => $messageLog->to,
-                    'message'   => $messageLog->message,
+                'new_values' => [
+                    'type' => $messageLog->type,
+                    'to' => $messageLog->to,
+                    'message' => $messageLog->message,
                     'direction' => $messageLog->direction,
                 ],
                 'url' => request()->fullUrl(),
@@ -900,9 +973,52 @@ class WhatsAppMasterWebhookController extends Controller
                 "contact_id" => $contact->id
             ]);
 
-            // ✅ Store attachments ONLY if download was successful
+            // Store attachments ONLY if download was successful
             if (!empty($attachments) && !$isMediaDownloadFailed) {
                 $this->storeWhatsAppAttachments($messageLog, $attachments);
+            }
+
+            // Create in-app notification for agent about incoming WhatsApp message
+            try {
+                $agent = $contact->agent ?? null;
+                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                if ($contactName === '') {
+                    $contactName = $contact->phone_no;
+                }
+
+                $preview = \Illuminate\Support\Str::limit($messageText ?? '', 80);
+                $attachmentsCount = $messageLog->getMedia('attachments')->count() ?? 0;
+
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "WhatsApp received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New message received";
+                }
+
+                \App\Models\Tenant\Notification::create([
+                    'title' => $title,
+                    'description' => $description,
+                    'related_model' => 'MessageLog',
+                    'related_model_id' => $messageLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $agent?->id ?? null,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for incoming WhatsApp message', [
+                    'error' => $e->getMessage(),
+                    'message_log_id' => $messageLog->id ?? null,
+                    'contact_id' => $contact->id
+                ]);
             }
 
             // Update contact last contacted
@@ -1326,10 +1442,20 @@ class WhatsAppMasterWebhookController extends Controller
     /**
      * Find tenant by WhatsApp business account ID
      */
-    private function findTenantByBusinessAccountId(string $businessAccountId): ?Company
+    private function findTenantByBusinessAccountId(string $businessAccountId)
     {
-        // Query master database to find company with this business account ID
-        return Company::where('whatsapp_business_id', $businessAccountId)->first();
+        // Query master database to find ALL companies with this business account ID
+        $companies = Company::where('whatsapp_business_id', $businessAccountId)->get();
+
+        if ($companies->count() > 1) {
+            Log::warning('Multiple tenants sharing same WhatsApp Business Account ID', [
+                'business_account_id' => $businessAccountId,
+                'tenant_count' => $companies->count(),
+                'tenants' => $companies->pluck('identifier')->toArray()
+            ]);
+        }
+
+        return $companies;
     }
 
     /**

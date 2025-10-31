@@ -333,7 +333,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const handleAddNote = async () => {
-        const note = textRef.current?.textContent || ''
+        const note = textRef.current?.innerHTML || ''
         setLoading(true)
         try {
             const formData = new FormData()
@@ -348,7 +348,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
-                textRef.current.textContent = "";
+                textRef.current.innerHTML = "";
                 setAttachedFileData([])
             }
         } catch (error) {
@@ -366,7 +366,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                     ref={textRef}
                     contentEditable
                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.textContent || "")
+                        setBodyText(e.currentTarget.innerHTML || "")
                     }
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
@@ -644,8 +644,8 @@ export function TimePicker({
                                             key={hour}
                                             onClick={() => setSelectedHour(hour)}
                                             className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedHour === hour
-                                                    ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
-                                                    : 'text-gray-700'
+                                                ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+                                                : 'text-gray-700'
                                                 }`}
                                         >
                                             {hour}
@@ -663,8 +663,8 @@ export function TimePicker({
                                             key={minute}
                                             onClick={() => setSelectedMinute(minute)}
                                             className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedMinute === minute
-                                                    ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
-                                                    : 'text-gray-700'
+                                                ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+                                                : 'text-gray-700'
                                                 }`}
                                         >
                                             {minute}
@@ -917,10 +917,10 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             <div className="flex items-center w-full gap-2">
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
-                label="Start Time"
-                value={taskReq.slot.start_time}
-                onChange={(e) => {setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } }))}}
-            />
+                    label="Start Time"
+                    value={taskReq.slot.start_time}
+                    onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
+                />
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
@@ -1068,54 +1068,101 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
     //     simulateProgress()
     // }
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFiles = e.target.files ? Array.from(e.target.files) : []
-        if (!selectedFiles.length) return
+    const ALLOWED_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.svg', '.pdf', '.doc', '.docx', '.zip', '.csv'];
+    const MAX_FILE_SIZE_MB = 250;
+    const MAX_FILES = 10;
 
-        if (selectedFiles.length >= 10) {
-            toast.error("You can upload a maximum of 10 files", { duration: 3000 })
+    // Helper function to check file extension
+    const isAllowedFileType = (fileName: string): boolean => {
+        const extension = fileName.toLowerCase().slice(fileName.lastIndexOf('.'));
+        return ALLOWED_EXTENSIONS.includes(extension);
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFiles = e.target.files ? Array.from(e.target.files) : [];
+        if (!selectedFiles.length) return;
+
+        if (selectedFiles.length >= MAX_FILES) {
+            toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 });
         }
 
         setFiles((prev) => {
-            if (prev.length >= 10) {
-                toast.error("You can upload a maximum of 10 files", { duration: 3000 })
-                return prev
+            if (prev.length >= MAX_FILES) {
+                toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 });
+                return prev;
             }
 
-            const remainingSlots = 10 - prev.length
+            const remainingSlots = MAX_FILES - prev.length;
             const allowedFiles = selectedFiles.slice(0, remainingSlots).map((file) => {
-                const isTooLarge = file.size / 1024 / 1024 > 250 // 250 MB limit
-                if (isTooLarge) {
-                    toast.error(`"${file.name}" exceeds 250 MB limit`, { duration: 4000 })
-                    setDisabled(true)
-                    // Add a custom property to mark it invalid
-                    return Object.assign(file, { invalid: true })
+                // Check file type
+                if (!isAllowedFileType(file.name)) {
+                    toast.error(
+                        `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+                        { duration: 4000 }
+                    );
+                    setDisabled(true);
+                    return Object.assign(file, { invalid: true });
                 }
-                return file
-            })
 
-            // Merge and remove invalid files from actual upload list, but keep them in UI for indication
-            return [...prev, ...allowedFiles]
-        })
+                // Check file size
+                const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB;
+                if (isTooLarge) {
+                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 });
+                    setDisabled(true);
+                    return Object.assign(file, { invalid: true });
+                }
 
-        simulateProgress()
-    }
+                return file;
+            });
 
+            return [...prev, ...allowedFiles];
+        });
 
+        simulateProgress();
+    };
 
     const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
-        e.preventDefault()
-        setIsDragging(false)
-        const droppedFiles = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : []
-        if (droppedFiles.length) {
-            setFiles((prev) => [...prev, ...droppedFiles])
-            simulateProgress()
-        }
-    }
+        e.preventDefault();
+        setIsDragging(false);
+        const droppedFiles = e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
 
-    // const handleRemoveFile = (fileToRemove: File) => {
-    //     setFiles((prev) => prev.filter((f) => f !== fileToRemove))
-    // }
+        if (!droppedFiles.length) return;
+
+        setFiles((prev) => {
+            if (prev.length >= MAX_FILES) {
+                toast.error(`You can upload a maximum of ${MAX_FILES} files`, { duration: 3000 });
+                return prev;
+            }
+
+            const remainingSlots = MAX_FILES - prev.length;
+            const allowedFiles = droppedFiles.slice(0, remainingSlots).map((file) => {
+                // Check file type
+                if (!isAllowedFileType(file.name)) {
+                    toast.error(
+                        `"${file.name}" is not supported. Allowed formats: ${ALLOWED_EXTENSIONS.join(', ')}`,
+                        { duration: 4000 }
+                    );
+                    setDisabled(true);
+                    return Object.assign(file, { invalid: true });
+                }
+
+                // Check file size
+                const isTooLarge = file.size / 1024 / 1024 > MAX_FILE_SIZE_MB;
+                if (isTooLarge) {
+                    toast.error(`"${file.name}" exceeds ${MAX_FILE_SIZE_MB} MB limit`, { duration: 4000 });
+                    setDisabled(true);
+                    return Object.assign(file, { invalid: true });
+                }
+
+                return file;
+            });
+
+            return [...prev, ...allowedFiles];
+        });
+
+        simulateProgress();
+    };
+
     const handleRemoveFile = (fileToRemove: File & { invalid?: boolean }) => {
         setFiles((prev) => {
             const updatedFiles = prev.filter((f) => f !== fileToRemove)
@@ -1192,7 +1239,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                         Browse files
                     </Button>
                     <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                        Only support .jpg, .png, .svg, .pdf, .doc, .docx and .zip files
+                        Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
                     </p>
                     <input
                         id="fileInput"
@@ -1221,28 +1268,6 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                                 </div>
                             </div>
                         ) : (
-                            // files.map((file) => (
-                            //     <div
-                            //         key={file.name + file.size}
-                            //         className="flex items-center justify-between p-3 border rounded-lg bg-white shadow-sm"
-                            //     >
-                            //         <div className="flex items-center gap-3">
-                            //             <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
-                            //             <div>
-                            //                 <p className="font-medium text-sm">{file.name}</p>
-                            //                 <p className="text-xs text-gray-500">
-                            //                     {(file.size / 1024 / 1024).toFixed(2)} MB
-                            //                 </p>
-                            //             </div>
-                            //         </div>
-                            //         <button
-                            //             onClick={() => handleRemoveFile(file)}
-                            //             className="text-gray-400 hover:text-red-500"
-                            //         >
-                            //             <Trash2 className="w-4 h-4" />
-                            //         </button>
-                            //     </div>
-                            // ))
                             files.map((file: any) => (
                                 <div
                                     key={file.name + file.size}
@@ -1263,7 +1288,8 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                                                     }`}
                                             >
                                                 {(file.size / 1024 / 1024).toFixed(2)} MB
-                                                {file.invalid && ' — exceeds 250 MB limit'}
+                                                {file.invalid && (file.size / 1024 / 1024) > 250 && ' — exceeds 250 MB limit'}
+                                                {file.invalid && ' — file formate is not supported'}
                                             </p>
                                         </div>
                                     </div>
@@ -1277,7 +1303,6 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
                                     </button>
                                 </div>
                             ))
-
                         )}
                     </div>
                 )}

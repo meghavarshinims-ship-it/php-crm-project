@@ -7,6 +7,7 @@ import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
+import FacebookConnect from './components/Facebook'
 
 export default function softwareIntegrationPage() {
     const role = usePermissionStore((state) => state.role);
@@ -28,7 +29,7 @@ export default function softwareIntegrationPage() {
                         
                         <>
                             <TwilioConnect />
-                            <SendGridConnect />
+                            
                             <SoftwareIntegration />
                             <OpenAIConnect />
                             <GeminiConnect />
@@ -36,7 +37,8 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    
+                    <FacebookConnect />
+                    <SendGridConnect />
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     
                 </Main>

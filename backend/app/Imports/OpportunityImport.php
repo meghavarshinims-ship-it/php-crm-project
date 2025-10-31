@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -37,7 +37,6 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
     protected $job;
     protected $company;
 
-    /** ✅ FIXED — only one constructor */
     public function __construct($job, $company)
     {
         $this->job = $job;
@@ -49,92 +48,148 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
         $agent = Employee::on('tenant')->find($this->job->user_id);
 
         foreach ($rows as $row) {
-
             /** -----------------------------
-             * Opportunity CREATION
+             * CONTACT CREATION
              * ----------------------------- */
             $contact = Contact::on('tenant')->where('email', $row['contact_email'])->first();
+
             if (!$contact) {
                 $contact = Contact::on('tenant')->create([
-                    'first_name'     => $row['contact_first_name'],
-                    'email'          => $row['contact_email'],
-                    'phone_no'       => $row['contact_phone'] !== '-' ? $this->formatPhone($row['contact_phone']) : null,
-                    'last_name'      => $row['contact_last_name'] !== '-' ? $row['contact_last_name'] : null,
-                    'business_name'  => $row['contact_business_name'] !== '-' ? $row['contact_business_name'] : null,
-                    'business_email' => $row['contact_additional_email'] !== '-' ? $row['contact_additional_email'] : null,
-                    'home_phone_no'  => $row['contact_additional_phone'] !== '-' ? $this->formatPhone($row['contact_additional_phone']) : null,
-                    'home_budget'    => $row['contact_project_budget'] !== '' ? $row['contact_project_budget'] : null,
-                    'job_title'      => $row['contact_job_title'] !== '' ? $row['contact_job_title'] : null,
-                    'gender'         => $row['contact_gender'] !== '' ? $row['contact_gender'] : null,
+                    'first_name'     => trim($row['contact_first_name']),
+                    'last_name'      => $row['contact_last_name'] ?? null,
+                    'email'          => trim($row['contact_email']),
+                    'phone_no'       => $this->formatPhone($row['contact_primary_number'] ?? null),
+                    'business_name'  => $row['contact_business_name'] ?? null,
+                    'business_email' => $row['contact_additional_email'] ?? null,
+                    'home_phone_no'  => $this->formatPhone($row['contact_additional_phone'] ?? null),
+                    'home_budget'    => $row['contact_project_budget'] ?? null,
+                    'job_title'      => $row['contact_job_title'] ?? null,
+                    'gender'         => $row['contact_gender'] ?? null,
                     'agent_id'       => $agent->id,
+                    'owner_id'       => $agent->id,
+                    'agent_assign_date' => now(),
                 ]);
 
                 // Attach contact tags
-                if (!empty($row['contact_tags']) && $row['contact_tags'] !== '-') {
+                if (!empty($row['tags']) && $row['tags'] !== '-') {
                     $tagIds = [];
-                    foreach (explode(',', $row['contact_tags']) as $tagName) {
-                        $tag = Tag::on('tenant')->firstOrCreate(['name' => trim($tagName)]);
-                        $tagIds[] = $tag->id;
+                    foreach (explode(',', $row['tags']) as $tagName) {
+                        $tagName = trim($tagName);
+                        if (!empty($tagName)) {
+                            $tag = Tag::on('tenant')->firstOrCreate(['name' => $tagName]);
+                            $tagIds[] = $tag->id;
+                        }
                     }
-                    $contact->tags()->sync($tagIds);
+                    if (!empty($tagIds)) {
+                        $contact->tags()->sync($tagIds);
+                    }
                 }
             }
 
             /** -----------------------------
              * OWNER
              * ----------------------------- */
-            $owner =  $agent;
+            $owner = $agent;
 
             /** -----------------------------
-             * FOLLOWERS (multi-select)
+             * FOLLOWER CREATION
              * ----------------------------- */
             $followerIds = [];
 
-            if (!empty($row['follower_email']) && $row['follower_email'] !== '-') {
-                $emails = array_map('trim', explode(',', $row['follower_email']));
+            if (!empty($row['follower_primary_email']) && $row['follower_primary_email'] !== '-') {
+                $emails = array_map('trim', explode(',', $row['follower_primary_email']));
+
                 foreach ($emails as $email) {
+                    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                        Log::warning('Invalid follower email format', ['email' => $email]);
+                        continue;
+                    }
+
                     $follower = Employee::on('tenant')->where('work_email', $email)->first();
-                    if ($follower) {
+
+                    if (!$follower) {
                         $role = Role::on('tenant')->where('slug', 'general_user')->first();
                         if (!$role) {
                             $role = DB::connection('tenant')->table('roles')->where('name', 'General User')->first();
                         }
 
+                        if (!$role) {
+                            Log::error('General user role not found for follower creation', ['email' => $email]);
+                            continue;
+                        }
 
-                        $token = Str::random(64);
-                        $hashedToken = Hash::make($token);
-                        $lastEmployee = Employee::on('tenant')->orderByDesc('id')->first();
-                        $nextId = ($lastEmployee ? $lastEmployee->id + 1 : 1);
-                        $follower = Employee::on('tenant')->create([
-                            'employee_id' => 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT),
-                            'username'    => $email,
-                            'first_name'  => $row['follower_first_name'] ?? null,
-                            'last_name'   => $row['follower_last_name'] ?? null,
-                            'work_email'  => $email,
-                            'mobile_no'   => $row['follower_mobile_no'] ?? null,
-                            'role_id'     => $role->id ?? null,
-                            'password_setup_token' => $token,
-                            'job_title'   => $row['follower_job_title'] ?? null,
-                        ]);
+                        try {
+                            $tempPassword = Str::random(12);
+                            $token = Str::random(64);
+                            $hashedToken = Hash::make($token);
 
-                        $frontendUrl = config('app.frontend_url');
-                        DB::table('password_reset_tokens')->updateOrInsert(
-                            ['email' => $email],
-                            [
-                                'token' => $hashedToken,
-                                'created_at' => Carbon::now(),
-                            ]
-                        );
+                            $lastEmployee = Employee::on('tenant')->lockForUpdate()->orderByDesc('id')->first();
+                            $nextId = ($lastEmployee ? $lastEmployee->id + 1 : 1);
 
-                        $this->createDefaultCalendar($follower, $this->company->identifier, $this->company->timezone_id);
+                            $follower = Employee::on('tenant')->create([
+                                'employee_id'          => 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT),
+                                'username'             => $row['follower_user_name'] ?? $email,
+                                'first_name'           => $row['follower_first_name'] ?? 'User',
+                                'last_name'            => $row['follower_last_name'] ?? null,
+                                'work_email'           => $email,
+                                'mobile_no'            => $row['follower_primary_number'] ?? null,
+                                'role_id'              => $role->id,
+                                'password'             => Hash::make($tempPassword),
+                                'password_setup_token' => $token,
+                                'job_title'            => $row['follower_job_title'] ?? null,
+                            ]);
 
-                        $resetUrl = "{$frontendUrl}/reset-password?token={$token}&email=" . urlencode($follower->work_email);
-                        Notification::route('mail', $follower->work_email)
-                            ->notify(new SendEmployeeSetPasswordNotification($resetUrl, $follower->first_name));
-                        app(MasterEmployeeSyncService::class)->syncEmployeeToMaster($follower, 'create');
+                            // Password reset token
+                            $frontendUrl = config('app.frontend_url');
+                            DB::table('password_reset_tokens')->updateOrInsert(
+                                ['email' => $email],
+                                [
+                                    'token'      => $hashedToken,
+                                    'created_at' => Carbon::now(),
+                                ]
+                            );
+
+                            // Default calendar
+                            $this->createDefaultCalendar(
+                                $follower,
+                                $this->company->identifier,
+                                $this->company->timezone_id
+                            );
+
+                            // Send set-password email
+                            try {
+                                $resetUrl = "{$frontendUrl}/reset-password?token={$token}&email=" . urlencode($follower->work_email);
+                                Notification::route('mail', $follower->work_email)
+                                    ->notify(new SendEmployeeSetPasswordNotification($resetUrl, $follower->first_name));
+                            } catch (\Exception $e) {
+                                Log::error('Failed to send employee notification', [
+                                    'employee_id' => $follower->id,
+                                    'email' => $email,
+                                    'error' => $e->getMessage(),
+                                ]);
+                            }
+
+                            // Sync with master
+                            try {
+                                app(MasterEmployeeSyncService::class)->syncEmployeeToMaster($follower, 'create');
+                            } catch (\Exception $e) {
+                                Log::error('Failed to sync employee to master', [
+                                    'employee_id' => $follower->id,
+                                    'error' => $e->getMessage(),
+                                ]);
+                            }
+                        } catch (\Exception $e) {
+                            Log::error('Failed to create follower employee', [
+                                'email' => $email,
+                                'error' => $e->getMessage(),
+                            ]);
+                            continue;
+                        }
                     }
 
-                    $followerIds[] = $follower->id;
+                    if ($follower && $follower->id) {
+                        $followerIds[] = $follower->id;
+                    }
                 }
             }
 
@@ -152,8 +207,14 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
             );
 
             $status = OpportunityStatus::on('tenant')->firstOrCreate(['status' => $row['status']]);
-
-            $source = LeadSource::on('tenant')->firstOrCreate(['name' => $row['source_name']]);
+            $source = LeadSource::on('tenant')->firstOrCreate(['name' => $row['source']]);
+            /** -----------------------------
+             * INDUSTRY TYPE
+             * ----------------------------- */
+            $industryType = null;
+            if (!empty($row['industry_type']) && $row['industry_type'] !== '-') {
+                $industryType = IndustryType::on('tenant')->firstOrCreate(['name' => $row['industry_type']]);
+            }
 
             /** -----------------------------
              * TAGS
@@ -167,34 +228,23 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
             }
 
             /** -----------------------------
-             * INDUSTRY TYPE
-             * ----------------------------- */
-            $industryType = null;
-            if (!empty($row['industry_type']) && $row['industry_type'] !== '-') {
-                $industryType = IndustryType::on('tenant')->firstOrCreate(['name' => $row['industry_type']]);
-            }
-
-            /** -----------------------------
              * OPPORTUNITY CREATION
              * ----------------------------- */
             $opportunity = Opportunity::on('tenant')->create([
                 'contact_id'              => $contact->id,
                 'email'                   => $contact->email,
-                'phone_no'                => $row['contact_phone'] !== '-' ? $this->formatPhone($row['contact_phone']) : null,
+                'phone_no'                => $this->formatPhone($row['contact_primary_number']),
                 'opportunity_name'        => $row['opportunity_name'],
                 'opportunity_stage_id'    => $stage->id,
                 'opportunity_status_id'   => $status->id,
-                'opportunity_value'       => $row['opportunity_value'] ?? null,
+                'opportunity_value'       => $row['value'] ?? null,
                 'owner_id'                => $owner->id,
                 'employee_id'             => null,
-                'business_name'           => $row['business_name'] !== '-' ? $row['business_name'] : null,
+                'business_name'           => $row['business_name'] ?? null,
                 'opportunity_source'      => $source->name,
                 'source_id'               => $source->id,
                 'order'                   => $row['order'] ?? null,
-                'won_at'                  => $row['won_at'] ?? null,
-                'lose_at'                 => $row['lose_at'] ?? null,
-                'is_opportunity_converted'=> $row['is_opportunity_converted'] ?? 0,
-                'pipline_id'             => $pipeline->id,
+                'pipline_id'              => $pipeline->id,
                 'industry_type_id'        => $industryType?->id,
             ]);
 
@@ -211,20 +261,25 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
     {
         return is_numeric($value)
             ? number_format($value, 0, '', '')
-            : trim((string) $value);
+            : trim((string)$value);
     }
 
     public function rules(): array
     {
-        /** ✅ FIXED — consistent tenant connection in validation rules */
         return [
-           '*.opportunity_name' => ['required', 'max:100'],
+            '*.opportunity_name' => ['required', 'string', 'max:100'],
+            '*.contact_email' => ['required', 'email', 'max:255'],
+            '*.pipeline' => ['required', 'string', 'max:100'],
+            '*.stage' => ['required', 'string', 'max:100'],
+            '*.status' => ['required', 'string', 'max:100'],
+            '*.source' => ['required', 'string', 'max:100'],
+            '*.follower_primary_email' => ['nullable', 'email', 'max:255'],
+            '*.value' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 
     private function createDefaultCalendar($employee, $identifier, $timezone_id)
     {
-        /** ✅ FIXED — timezone fallback logic */
         $timezone = $employee->timezone_id ?: $timezone_id;
 
         $firstName = strtolower(trim($employee->first_name ?? ''));

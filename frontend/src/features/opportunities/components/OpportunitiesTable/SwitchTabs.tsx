@@ -4,7 +4,7 @@ import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValue: (value: string) => void, setViewValue: (value: string) => void }) {
     const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
- 
+
 
     return (
         <Tabs defaultValue="opportunities" className="w-full">
@@ -16,7 +16,7 @@ export default function SwitchTabs({ setTabsValue, setViewValue }: { setTabsValu
             data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     onClick={() => { setTabsValue("opportunities"); setViewValue("grid"); setSelectedPipeline(pipelineData?.[0]?.id?.toString() || "") }}
                 >
-                    Opportunities
+                    Opportunity
                 </TabsTrigger>
                 <TabsTrigger
                     value="pipeline"

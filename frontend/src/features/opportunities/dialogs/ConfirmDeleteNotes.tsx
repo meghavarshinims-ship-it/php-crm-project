@@ -49,9 +49,9 @@ const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId, refreshData }: Props
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Delete Notes</DialogTitle>
+                    <DialogTitle>Delete Note</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to delete this Notes?
+                        Are you sure you want to delete this Note?
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>

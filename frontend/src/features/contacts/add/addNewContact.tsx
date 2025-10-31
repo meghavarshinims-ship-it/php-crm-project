@@ -59,6 +59,40 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
 }) => {
   const { control } = useFormContext()
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  // Detect user's country from IP first
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipapi.co/json/')
+        const data = await resp.json()
+        if (data?.country_code) {
+          const detected = String(data.country_code).toLowerCase()
+          setDefaultCountry(detected || 'in')
+          if (data?.country_calling_code) {
+            const dial = String(data.country_calling_code).replace('+', '')
+            onCountryCodeChange?.(dial)
+          }
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [onCountryCodeChange])
+
+  // Fallback: getUserLocation from backend if available
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      if (res?.country?.phone_code) {
+        onCountryCodeChange?.(String(res.country.phone_code))
+      }
+      if (res?.country?.iso2) {
+        setDefaultCountry(res.country.iso2.toLowerCase())
+      }
+    })
+  }, [onCountryCodeChange])
 
   return (
     <div className='relative mb-4 w-full gap-2'>
@@ -84,12 +118,12 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           <>
             <div>
               <PhoneInput
-                country={'in'}
-                value={field.value}
-                onChange={(value, data) => {
-                  field.onChange(value)
-                  if (onCountryCodeChange) {
-                    onCountryCodeChange((data as any)?.dialCode || '')
+                country={defaultCountry}
+                value={field.value || ''}
+                onChange={(phone: string, data: any) => {
+                  field.onChange(phone)
+                  if (data?.dialCode) {
+                    onCountryCodeChange?.(data.dialCode)
                   }
                 }}
                 inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
@@ -312,62 +346,6 @@ function AddContact(): React.ReactElement {
       fileInputRef.current.value = ''
     }
   }
-
-  useEffect(() => {
-    const fetchStaticOptions = async () => {
-      try {
-        const [
-          countriesRes,
-          // statesRes,
-          priceRangeRes,
-          // communitiesRes,
-          // regionsRes,
-          tagsRes,
-          // homeDesignsRes,
-          // realtorsRes,
-          relationshipsRes,
-        ] = await Promise.all([
-          getCountries(),
-          // getStatesByCountry(1),
-          getPriceRanges(),
-          // getCommunities(),
-          // getRegions(),
-          getTags(),
-          // getHomeDesigns(),
-          // getRealtors(),
-          getRelationships(),
-        ])
-        setCountries(
-          countriesRes.map((c: Option) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-        )
-        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setPriceRanges(
-          priceRangeRes.map((p: Option) => ({
-            label: p.range || '',
-            value: String(p.id),
-          }))
-        )
-        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(
-          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        )
-        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
-        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
-      } catch (err) {
-        console.error('Failed to load form options:', err)
-      }
-    }
-
-    fetchStaticOptions()
-  }, [])
-
   // Dynamic: States by Country
   useEffect(() => {
     if (!selectedCountryId) {
@@ -437,6 +415,57 @@ function AddContact(): React.ReactElement {
         console.error('Failed to fetch employees', error)
       }
     }
+    const fetchStaticOptions = async () => {
+      try {
+        const [
+          countriesRes,
+          // statesRes,
+          priceRangeRes,
+          // communitiesRes,
+          // regionsRes,
+          tagsRes,
+          // homeDesignsRes,
+          // realtorsRes,
+          relationshipsRes,
+        ] = await Promise.all([
+          getCountries(),
+          // getStatesByCountry(1),
+          getPriceRanges(),
+          // getCommunities(),
+          // getRegions(),
+          getTags(),
+          // getHomeDesigns(),
+          // getRealtors(),
+          getRelationships(),
+        ])
+        setCountries(
+          countriesRes.map((c: Option) => ({
+            label: c.name,
+            value: String(c.id),
+          }))
+        )
+        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+        setPriceRanges(
+          priceRangeRes.map((p: Option) => ({
+            label: p.range || '',
+            value: String(p.id),
+          }))
+        )
+        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setTagsOptions(
+          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        )
+        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setRelationshipOptions(
+          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        )
+      } catch (err) {
+        console.error('Failed to load form options:', err)
+      }
+    }
+    fetchStaticOptions()
     fetchEmployees()
   }, [])
 
@@ -512,16 +541,16 @@ function AddContact(): React.ReactElement {
 
       // Secondary Contact
       if (data.secondaryFirstName)
-        formData.append('secondaryContact[first_name]', data.secondaryFirstName)
+        formData.append('secondary_contacts[first_name]', data.secondaryFirstName)
       if (data.secondaryLastName)
-        formData.append('secondaryContact[last_name]', data.secondaryLastName)
+        formData.append('secondary_contacts[last_name]', data.secondaryLastName)
       if (data.secondaryEmail)
-        formData.append('secondaryContact[email]', data.secondaryEmail)
+        formData.append('secondary_contacts[email]', data.secondaryEmail)
       if (data.secondaryPhone)
-        formData.append('secondaryContact[mobile_no]', data.secondaryPhone)
+        formData.append('secondary_contacts[mobile_no]', data.secondaryPhone)
       if (data.secondaryRelationship)
         formData.append(
-          'secondaryContact[relationship]',
+          'secondary_contacts[relationship]',
           data.secondaryRelationship
         )
 

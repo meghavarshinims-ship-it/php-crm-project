@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter, useSearch } from '@tanstack/react-router'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -35,15 +35,9 @@ export default function MediaStorage() {
   } = useMediaStorage()
   const [createFolderOpen, setCreateFolderOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>()
-  const { prevPageToken, reset } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
+  const { prevPageToken } = useSearch({
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
   })
-
-  useEffect(() => {
-    if (storage?.provider === STORAGE_PROVIDERS.NONE && !reset) {
-      handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)
-    }
-  }, [storage, reset])
 
   if (isLoading || files.isLoading) {
     return (
@@ -198,15 +192,14 @@ export default function MediaStorage() {
             perPage={files.data.per_page}
             onPageChange={(token) => {
               router.navigate({
-                to: '/$identifier/media-storage',
+                to: '/$identifier/media-storage/$storage/$',
                 //@ts-ignore
                 search: (old) => ({
                   page: old?.page,
                   per_page: old?.per_page,
                   search: old?.search,
-                  sort_by: old?.sort_by,
-                  sort_direction: old?.sort_direction,
-                  folder: old?.folder,
+                  sort_by: old?.sortBy,
+                  sort_direction: old?.sortDirection,
                   pageToken: token,
                   prevPageToken: old?.pageToken || -1,
                 }),
@@ -214,15 +207,14 @@ export default function MediaStorage() {
             }}
             onPerPageChange={(perPage) => {
               router.navigate({
-                to: '/$identifier/media-storage',
+                to: '/$identifier/media-storage/$storage/$',
                 //@ts-ignore
                 search: (old) => ({
                   page: old?.page,
                   per_page: perPage,
                   search: old?.search,
-                  sort_by: old?.sort_by,
-                  sort_direction: old?.sort_direction,
-                  folder: old?.folder,
+                  sort_by: old?.sortBy,
+                  sort_direction: old?.sortDirection,
                 }),
               })
             }}

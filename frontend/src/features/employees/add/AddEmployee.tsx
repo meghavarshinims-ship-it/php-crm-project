@@ -261,6 +261,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
   const [userCountry, setUserCountry] = useState('');
   const [userTimezone, setUserTimezone] = useState('');
+  const [passwordTouched, setPasswordTouched] = useState(false)
   console.log("usertimezoneee=====>>>", userTimezone);
 
   console.log("userCountryyy=====>", userCountry);
@@ -753,50 +754,119 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     ) {
       error = 'Please enter a valid email address.'
     }
+    // if (field === 'password') {
+    //   if (!value.trim()) {
+    //     setErrors((prev) => ({ ...prev, password: 'Password is required.' }))
+    //     return false
+    //   }
+
+    //   if (!/[A-Z]/.test(value)) {
+    //     setErrors((prev) => ({
+    //       ...prev,
+    //       password: 'Include at least one uppercase letter.',
+    //     }))
+    //     return false
+    //   }
+    //   if (!/[a-z]/.test(value)) {
+    //     setErrors((prev) => ({
+    //       ...prev,
+    //       password: 'Include at least one lowercase letter.',
+    //     }))
+    //     return false
+    //   }
+    //   if (!/\d/.test(value)) {
+    //     setErrors((prev) => ({
+    //       ...prev,
+    //       password: 'Include at least one number.',
+    //     }))
+    //     return false
+    //   }
+    //   if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(value)) {
+    //     setErrors((prev) => ({
+    //       ...prev,
+    //       password: 'Include at least one special character.',
+    //     }))
+    //     return false
+    //   }
+    //   if (value.length < 8) {
+    //     setErrors((prev) => ({
+    //       ...prev,
+    //       password: 'Password must be at least 8 characters long.',
+    //     }))
+    //     return false
+    //   }
+    //   setErrors((prev) => ({ ...prev, password: '' }))
+    //   return true
+    // }
+
     if (field === 'password') {
-      if (!value.trim()) {
-        setErrors((prev) => ({ ...prev, password: 'Password is required.' }))
-        return false
+        const trimmedValue = value.trim()
+
+        // Prevent spaces
+        if (/\s/.test(value)) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Spaces are not allowed in password.',
+          }))
+          return false
+        }
+
+        //  Only show "required" if truly empty
+        if (trimmedValue === '') {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password is required.',
+          }))
+          return false
+        }
+
+        // Length check
+        if (trimmedValue.length < 8) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password must be at least 8 characters long.',
+          }))
+          return false
+        }
+
+        // Pattern checks
+        if (!/[A-Z]/.test(trimmedValue)) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password must include at least one uppercase letter.',
+          }))
+          return false
+        }
+
+        if (!/[a-z]/.test(trimmedValue)) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password must include at least one lowercase letter.',
+          }))
+          return false
+        }
+
+        if (!/\d/.test(trimmedValue)) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password must include at least one number.',
+          }))
+          return false
+        }
+
+        if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(trimmedValue)) {
+          setErrors((prev) => ({
+            ...prev,
+            password: 'Password must include at least one special character.',
+          }))
+          return false
+        }
+
+        //  All checks passed
+        setErrors((prev) => ({ ...prev, password: '' }))
+        return true
       }
 
-      if (!/[A-Z]/.test(value)) {
-        setErrors((prev) => ({
-          ...prev,
-          password: 'Include at least one uppercase letter.',
-        }))
-        return false
-      }
-      if (!/[a-z]/.test(value)) {
-        setErrors((prev) => ({
-          ...prev,
-          password: 'Include at least one lowercase letter.',
-        }))
-        return false
-      }
-      if (!/\d/.test(value)) {
-        setErrors((prev) => ({
-          ...prev,
-          password: 'Include at least one number.',
-        }))
-        return false
-      }
-      if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(value)) {
-        setErrors((prev) => ({
-          ...prev,
-          password: 'Include at least one special character.',
-        }))
-        return false
-      }
-      if (value.length < 8) {
-        setErrors((prev) => ({
-          ...prev,
-          password: 'Password must be at least 8 characters long.',
-        }))
-        return false
-      }
-      setErrors((prev) => ({ ...prev, password: '' }))
-      return true
-    }
 
     if ((field.endsWith('mobile_no') || field === 'work_phone_no') && value) {
       const numericLength = value.replace(/\D/g, '').length
@@ -821,6 +891,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     return !error
   }
 
+    useEffect(() => {
+    //  Run validation only when password actually has a value
+    if (formData.password && formData.password.trim() !== '') {
+      validateField('password', formData.password)
+    }
+  }, [formData.password])
   const validateForm = (): boolean => {
     let isValid = true
     const newErrors: Record<string, string> = {}
@@ -1378,9 +1454,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
           <div className='space-y-2'>
             <div className='flex items-center gap-1'>
-              <Label>Password
-              {type != 'edit' && <span className='text-destructive'>*</span>}</Label>
+              <Label>
+                Password
+                {type !== 'edit' && <span className='text-destructive'>*</span>}
+              </Label>
             </div>
+
             <div className='relative'>
               <Input
                 type={showPassword ? 'text' : 'password'}
@@ -1388,15 +1467,28 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 value={formData.password}
                 onChange={(e) => {
                   const val = e.target.value
+
+                  // Prevent space typing
+                  if (val.includes(' ')) return
+
                   handleChange('password', val)
-                  if (type != 'edit') {
+                  setPasswordTouched(true) //  mark as touched when typing
+
+                  //  Run validation always for add; only when touched for edit
+                  if (type !== 'edit' || (type === 'edit' && val.trim() !== '')) {
                     validateField('password', val)
+                  } else {
+                    // If password field cleared again on edit, remove error
+                    setErrors((prev) => ({ ...prev, password: '' }))
                   }
                 }}
-                aria-invalid={type != 'edit' && !!errors.password}
+                onKeyDown={(e) => {
+                  if (e.key === ' ') e.preventDefault() // block spacebar
+                }}
+                aria-invalid={!!errors.password}
                 aria-describedby='password-error'
-                required={type != 'edit'}
-                autoComplete={type != 'edit' ? 'off' : 'new-password'}
+                required={type !== 'edit'}
+                autoComplete='off'
               />
 
               <button
@@ -1409,7 +1501,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </button>
             </div>
 
-            {type != 'edit' && errors.password && (
+            {/*  Only show error when touched or in add mode */}
+            {((type !== 'edit') || passwordTouched) && errors.password && (
               <p
                 id='password-error'
                 className='text-destructive mt-1 flex items-center gap-1 text-xs'
@@ -1419,6 +1512,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </p>
             )}
           </div>
+
         </div>
       </section>
 

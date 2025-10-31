@@ -1,5 +1,7 @@
 import { Command } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
+import { useSurveyURL } from '@/hooks/useSurveyURL'
+import { useTicketsURL } from '@/hooks/useTicketsURL'
 import {
   CalendarIcon,
   DashboardIcon,
@@ -14,27 +16,85 @@ import {
   ManageHomeDesignIcon,
   SurveyLinkIcon,
   TicketIcon,
+  PhoneIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
-  Helpicon
+  Helpicon,
 } from '@/components/icons/custom-icons'
+import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
+import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 import { type SidebarData } from '../types'
-import { useSurveyURL } from '@/hooks/useSurveyURL'
-import { useTicketsURL } from '@/hooks/useTicketsURL'
+
+//import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
   const surveyURL = useSurveyURL()
   const ticketsURL = useTicketsURL()
+  const { data } = useDriveStatus()
+
+  const provider =
+    data?.connected && data?.provider === STORAGE_PROVIDERS.GOOGLE_DRIVE
+      ? STORAGE_PROVIDERS.GOOGLE_DRIVE.toLowerCase().replace('_', '-')
+      : STORAGE_PROVIDERS.FILESENTRY.toLowerCase()
+  console.log('@sidebar-provider:', provider)
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
     if (!perm) return true // if no permission required
     return user?.permissions?.includes(perm)
+  }
+
+  if (user?.is_master_admin || company?.crm_type === 'admin') {
+    return {
+      user: {
+        name: user?.name || 'Admin',
+        email: user?.email || '',
+        avatar: '/avatars/shadcn.jpg',
+      },
+      teams: [
+        {
+          name: 'Arches CRM',
+          logo: Command,
+          plan: 'Vite + ShadcnUI',
+        },
+      ],
+      navGroups: [
+        {
+          title: '',
+          items: [
+            {
+              title: 'Company',
+              url: `/${identifier}/company`,
+              icon: BusinessProfileIcon,
+              permission: 'company.view',
+            },
+            {
+              title: 'Billing',
+              url: `/${identifier}/billing`,
+              icon: SoftwareIcon,
+              permission: 'billing.view',
+            },
+            {
+              title: 'Invoice',
+              url: `/${identifier}/invoice`,
+              icon: SurveyLinkIcon,
+              permission: 'invoice.view',
+            },
+            {
+              title: 'Reseller',
+              url: `/${identifier}/reseller`,
+              icon: BusinessProfileIcon,
+              permission: 'reseller.view',
+            },
+          ],
+        },
+      ],
+    }
   }
 
   const obj: any = {
@@ -58,31 +118,31 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Dashboard',
             url: `/${identifier}`,
             icon: DashboardIcon,
-            permission: 'dashboard.view',    
+            permission: 'dashboard.view',
           },
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
             icon: ContactIcon,
-            permission: 'contacts.view',           
+            permission: 'contacts.view',
           },
           {
             title: 'Opportunity',
             url: `/${identifier}/opportunities`,
-            icon: OpportunityIcon,  
-            permission: 'opportunities.view',             
+            icon: OpportunityIcon,
+            permission: 'opportunities.view',
           },
           {
             title: 'Calendar',
             url: `/${identifier}/calendar-view`,
-            icon: CalendarIcon, 
-            permission: 'calendar.view',           
+            icon: CalendarIcon,
+            permission: 'calendar.view',
           },
           {
             title: 'Media Storage',
-            url: `/${identifier}/media-storage`,
-            icon: MediaStorageIcon,    
-            permission: 'media_storage.view',           
+            url: `/${identifier}/media-storage/${provider}/`,
+            icon: MediaStorageIcon,
+            permission: 'media_storage.view',
           },
           {
             title: 'Employee',
@@ -94,7 +154,13 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Survey',
             url: surveyURL || `/${identifier}/coming-soon?page=survey`,
             icon: SurveyLinkIcon,
-            permission: 'survey.view',            
+            permission: 'survey.view',
+          },
+          {
+            title: 'Automation',
+            url: `/${identifier}/sequence`,
+            icon: SurveyLinkIcon,
+            permission: 'employees.view',
           },
           // {
           // title: 'Tickets',
@@ -105,8 +171,8 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Email',
             url: `/${identifier}/email`,
-            icon: Emailsidebaricon,   
-            permission: 'email.view',          
+            icon: Emailsidebaricon,
+            permission: 'email.view',
           },
           {
             title: 'Email Marketing',
@@ -123,8 +189,8 @@ export function getSidebarData(identifier: any): SidebarData {
               //       {
               //         title: 'Company Setup',
               //         url: `/${identifier}/company-profile`,
-              //         icon: BusinessProfileIcon, 
-              //         permission: 'settings.business_profile.view',                       
+              //         icon: BusinessProfileIcon,
+              //         permission: 'settings.business_profile.view',
               //       },
               //     ]
               //   : []),
@@ -132,39 +198,44 @@ export function getSidebarData(identifier: any): SidebarData {
               {
                 title: 'Company Setup',
                 url: `/${identifier}/company-profile`,
-                icon: BusinessProfileIcon, 
-                permission: 'settings.business_profile.view',                       
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
               },
               {
                 title: 'User Role',
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
-                permission:'settings.user_role.view',
+                permission: 'settings.user_role.view',
               },
               {
                 title: 'Integrations',
                 url: `/${identifier}/integrations`,
-                icon: SoftwareIcon, 
-                permission: 'settings.software_integration.view',                  
+                icon: SoftwareIcon,
+                permission: 'settings.software_integration.view',
               },
               {
                 title: 'Sites',
                 url: `/${identifier}/Sites`,
-                icon: SitesIcon,   
-                permission: 'settings.sites.view',               
+                icon: SitesIcon,
+                permission: 'settings.sites.view',
+              },
+              {
+                title: 'Phone',
+                url: `/${identifier}/phone`,
+                icon: PhoneIcon,
               },
               {
                 title: 'WhatsApp Setup',
                 url: `/${identifier}/whatsapp-setup`,
-                icon: WhatsAppBusinessIcon,  
-                permission: 'settings.whatsapp_setup.view',                 
+                icon: WhatsAppBusinessIcon,
+                permission: 'settings.whatsapp_setup.view',
               },
               {
                 title: 'Calendar Master',
                 url: `/${identifier}/calendar`,
-                icon: CalendarIcon,     
-                permission: 'settings.calendar_master.view',           
+                icon: CalendarIcon,
+                permission: 'settings.calendar_master.view',
               },
             ],
           },
@@ -178,8 +249,8 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: TicketIcon,
                 permission: 'help.bug_reporting.view',
               },
-            ]
-          }
+            ],
+          },
         ],
       },
     ],
@@ -194,65 +265,66 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'Community',
           url: `/${identifier}/community`,
-          icon: CommunityIcon, 
-          permission: 'home_builders.community.view',           
+          icon: CommunityIcon,
+          permission: 'home_builders.community.view',
         },
         {
           title: 'Home Designs',
           url: `/${identifier}/home-designs`,
-          icon: ManageHomeDesignIcon,  
-          permission: 'home_builders.home_designs.view',           
+          icon: ManageHomeDesignIcon,
+          permission: 'home_builders.home_designs.view',
         },
-       /* {
-          title: 'Model Homes',
-          url: `/${identifier}/model-homes`,
-          icon: HomeSvgIcon,     
-          permission: 'home_builders.model_homes.view',      
-        },*/
+        /* {
+           title: 'Model Homes',
+           url: `/${identifier}/model-homes`,
+           icon: HomeSvgIcon,     
+           permission: 'home_builders.model_homes.view',      
+         },*/
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon, 
-          permission: 'home_builders.qmi_brochure.view',             
+          icon: ManageHomeDesignIcon,
+          permission: 'home_builders.qmi_brochure.view',
         },
-         {
+        {
           title: 'Builder Options',
           url: `/${identifier}/builder-options`,
-          icon: SettingsIcon, 
-          permission: 'home_builders.settings.view',             
+          icon: SettingsIcon,
+          permission: 'home_builders.settings.view',
         },
       ],
     })
   }
 
-type NavItem = {
-  title: string
-  url?: string
-  icon?: any
-  permission?: string
-  items?: NavItem[]
-}
+  type NavItem = {
+    title: string
+    url?: string
+    icon?: any
+    permission?: string
+    items?: NavItem[]
+  }
 
-const filterByPermission = (items: NavItem[]): NavItem[] => {
-  return items
-    .map((item) => {
-      const filteredChildren = item.items ? filterByPermission(item.items) : undefined
-      const hasChildVisible = filteredChildren && filteredChildren.length > 0
-      const canShowSelf = hasPermission(item.permission)
+  const filterByPermission = (items: NavItem[]): NavItem[] => {
+    return items
+      .map((item) => {
+        const filteredChildren = item.items
+          ? filterByPermission(item.items)
+          : undefined
+        const hasChildVisible = filteredChildren && filteredChildren.length > 0
+        const canShowSelf = hasPermission(item.permission)
 
-      if (canShowSelf && (!item.items || hasChildVisible)) {
-        return { ...item, items: filteredChildren }
-      }
-      return null
-    })
-    .filter((item) => item !== null)
-}
+        if (canShowSelf && (!item.items || hasChildVisible)) {
+          return { ...item, items: filteredChildren }
+        }
+        return null
+      })
+      .filter((item) => item !== null)
+  }
 
+  obj.navGroups = obj.navGroups.map((group: any) => ({
+    ...group,
+    items: filterByPermission(group.items),
+  }))
 
-obj.navGroups = obj.navGroups.map((group: any) => ({
-  ...group,
-  items: filterByPermission(group.items),
-}))
-
-return obj
+  return obj
 }

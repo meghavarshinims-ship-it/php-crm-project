@@ -2,27 +2,24 @@
 
 namespace App\Models\Tenant;
 
+use App\Builders\EmailTemplateBuilder;
+use App\Http\Requests\EmailTemplatesRequest;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Arr;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class EmailTemplate extends Model
+class EmailTemplate extends Model implements HasMedia
 {
-    use HasFactory;
-
+    use HasFactory, InteractsWithMedia;
 
     protected $connection = 'tenant';
 
-    protected $fillable = [
-        'name',
-        'subject',
-        'html_content',
-        'text_content',
-        'variables',
-        'category',
-        'is_active',
-        'created_by'
+    protected $guarded = [
+        'id'
     ];
 
     protected $casts = [
@@ -30,15 +27,57 @@ class EmailTemplate extends Model
         'is_active' => 'boolean',
     ];
 
+    public function resolveRouteBinding($value, $field = null)
+    {
+        // Switch connection dynamically if not already switched
+        $this->setConnection('tenant');
+
+        return $this->where($field ?? $this->getRouteKeyName(), $value)->firstOrFail();
+    }
+
+    public function newEloquentBuilder($builder)
+    {
+        return new EmailTemplateBuilder($builder);
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('attachments');
+    }
+
+    public function getAttachmentsAttribute()
+    {
+        $data = $this->getMedia('attachments');
+
+        $attachments = [];
+
+        foreach ($data as $key => $attachment) {
+            $attachments[$key]['id'] = $attachment->id;
+            $attachments[$key]['type'] = $attachment->mime_type;
+            $attachments[$key]['file_name'] = $attachment->file_name;
+            $attachments[$key]['name'] = $attachment->name;
+            $attachments[$key]['order_column'] = $attachment->order_column;
+            $attachments[$key]['url'] = $attachment->getUrl();
+        }
+
+        return array_values(Arr::sort($attachments, function ($value) {
+            return $value['order_column'];
+        }));
+    }
 
     public function campaigns(): HasMany
     {
         return $this->hasMany(EmailCampaign::class, 'template_id');
     }
 
+    public function emailTemplateFolder()
+    {
+        return $this->belongsTo(EmailTemplateFolder::class, 'email_template_folder_id');
+    }
+
     public function createdBy(): BelongsTo
     {
-        return $this->belongsTo(TenantUser::class, 'created_by');
+        return $this->belongsTo(Employee::class, 'created_by');
     }
 
     public function header()
@@ -152,5 +191,33 @@ class EmailTemplate extends Model
             ?? env('DEFAULT_TENANT');
         
         return route('email.unsubscribe', ['recipient' => $recipientId]) . '?tenantname=' . $tenantIdentifier;
+    }
+
+    public static function createFromRequest(EmailTemplatesRequest $request)
+    {
+        $emailTemplate = self::create($request->getEmaiLtemplatePayload());
+
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $emailTemplate->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
+        }
+
+        return $emailTemplate;
+    }
+
+    public function updateFromRequest(EmailTemplatesRequest $request)
+    {
+        $this->update($request->getEmaiLtemplatePayload());
+
+        if ($request->hasFile('attachments') && is_array($request->attachments)) {
+            foreach ($request->attachments as $key => $attachment) {
+                $this->addMedia($attachment)
+                    ->toMediaCollection('attachments');
+            }
+        }
+
+        return $this;
     }
 }

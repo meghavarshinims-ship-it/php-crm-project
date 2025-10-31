@@ -2,23 +2,98 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Tenant\Company; // ✅ Master company model (not tenant)
+use App\Models\Company as MasterCompany;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\CompanyRegistrationRequest;
 use App\Services\TenantService;
-use App\Jobs\SendCompanyRegistrationWelcomeJob;
-use Illuminate\Http\JsonResponse;
+use App\Services\CompanyService;
 use Exception;
+use Illuminate\Http\JsonResponse;
 use App\Models\Timezone;
-
+use App\Jobs\SendCompanyRegistrationWelcomeJob;
 class CompanyController extends Controller
 {
     protected TenantService $tenantService;
+    protected CompanyService $companyService;
 
-    public function __construct(TenantService $tenantService)
+    public function __construct(TenantService $tenantService, CompanyService $companyService)
     {
         $this->tenantService = $tenantService;
+        $this->companyService = $companyService;
     }
+
+    /**
+     * ✅ List all companies from the master DB
+     */
+public function list(Request $request): JsonResponse
+{
+    try {
+        // Query companies from master DB with employee count
+        $companies = \DB::table('companies as c')
+            ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->select(
+                'c.id',
+                'c.name',
+                'c.email',
+                'c.contact_person',
+                'c.phone',
+                'c.reseller_id',
+                'c.package',
+                'c.status', // add status column
+                \DB::raw('COUNT(e.id) as employee_count')
+            )
+             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
+            ->when($request->get('search'), function ($q, $search) {
+                $q->where('c.name', 'like', "%{$search}%")
+                  ->orWhere('c.email', 'like', "%{$search}%")
+                  ->orWhere('c.contact_person', 'like', "%{$search}%")
+                  ->orWhere('c.reseller_id', 'like', "%{$search}%");
+            })
+            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package', 'c.status')
+            ->orderBy('c.created_at', 'desc')
+            ->paginate($request->get('per_page', 15));
+
+        $data = $companies->getCollection()->map(function ($company) {
+            return [
+                'Company Id'   => $company->id,
+                'Company Email'  => $company->email,
+                'Contact Person' => $company->contact_person,
+                'Mobile Number'  => $company->phone,
+                'Reseller Name'  => $company->reseller_id,
+                'Package'        => $company->package,
+                'User Count'     => $company->employee_count,
+                'Status'         => $company->status, // display status
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Companies retrieved successfully',
+            'data'    => $data,
+            'meta'    => [
+                'current_page' => $companies->currentPage(),
+                'last_page'    => $companies->lastPage(),
+                'per_page'     => $companies->perPage(),
+                'total'        => $companies->total(),
+            ],
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch companies',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
+
+
+
+
+
+
 
     public function register(CompanyRegistrationRequest $request): JsonResponse
     {
@@ -37,8 +112,7 @@ class CompanyController extends Controller
             // Handle localhost or LAN IPs
             if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
                 // Get your public IP for accurate location
-                $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');
-                if ($ipResponse->ok()) {
+              $ipResponse = \Illuminate\Support\Facades\Http::withoutVerifying()->timeout(5)->get('https://api.ipify.org?format=json');                if ($ipResponse->ok()) {
                     $ip = $ipResponse->json()['ip'] ?? $ip;
                 } else {
                     // fallback to machine’s LAN IP
@@ -109,4 +183,32 @@ class CompanyController extends Controller
             'identifier' => $identifier
         ]);
     }
+
+
+  public function updateStatus($id, $status)
+{
+    try {
+        $company = MasterCompany::find($id);
+        if (!$company) {
+        
+            return apiResponse(404, "Company not found");
+        }
+
+        // Map 'block' to 'suspended' for backward compatibility
+        $status = ($status === 'block') ? 'suspended' : $status;
+
+        $allowed = ['active', 'inactive', 'suspended'];
+        if (!in_array($status, $allowed)) {
+            return apiResponse(400, "Invalid status. Allowed: active, inactive, suspended");
+        }
+
+        $company->status = $status;
+        $company->save();
+
+        return apiResponse(200, "Company status updated successfully", new CompanyRegistrationResource($company));
+    } catch (\Exception $e) {
+        return apiResponse(500, "Failed to update company status: " . $e->getMessage());
+    }
+}
+
 }

@@ -1,10 +1,22 @@
 import axios from 'axios'
+import type { Opportunity } from "@/types/opportunities"
 // const API_URL = import.meta.env.VITE_API_BASE_URL + '/v1'
 
 // export const getOpportunity = async () => {
 //   const { data } = await axios.get(`/opportunities`);
 //   return data.data;
 // }
+export const getOpportunityData = async (
+  params?: Record<string, string | number | boolean> | URLSearchParams
+): Promise<Opportunity[]> => {
+  const { data } = await axios.get<{ data: Opportunity[] }>("/opportunities", {
+    headers: {
+      "Content-Type": "application/json",
+    },
+    params,
+  })
+  return data.data
+}
 
 export const getOpportunity = async (params: any) => {
   const { data } = await axios.get(`/opportunities`, {
@@ -16,6 +28,10 @@ export const getOpportunity = async (params: any) => {
   return data.data
 }
 
+export const sharePipeline = async (body: any) => {
+  const { data } = await axios.post(`/share-pipeline`, body)
+  return data
+}
 export const getOpportunityById = async (id: string | number) => {
   const { data } = await axios.get(`/opportunities/${id}`)
   return data.data
@@ -35,6 +51,11 @@ export const getContactById = async (id: number) => {
 };
 
 
+export const uploadOpportunity = async (formData: FormData) => {
+  const { data } = await axios.post(`/import-opportunities`, formData)
+  return data
+}
+
 export const createOpportunity = async (opportunityData: any) => {
   const { data } = await axios.post(`/opportunities`, opportunityData);
   return data.data;
@@ -44,7 +65,10 @@ export const getStatuses = async () => {
   const { data } = await axios.get(`/opportunity-statuses`);
   return data.data;
 };
-
+export const searchopportunityEmployees = async (params?: { q?: string, pipeline_id?: number; is_active?: number }) => {
+  const { data } = await axios.get('/employee-pipeline', { params });
+  return data.data;
+};
 export const getOpportunityStages = async (pipelineId: number, limit: number | "all" = "all") => {
   const { data } = await axios.get(`/opportunity-stages`, {
     params: { pipline_id: pipelineId, limit },
