@@ -50,7 +50,7 @@ export function CalendarSidebar({
   }
 
   return (
-    <div className='bg-background h-full'>
+    <div className='bg-white h-full'>
       {/* Tab Headers */}
       <div className='border-border flex border-b'>
         <button

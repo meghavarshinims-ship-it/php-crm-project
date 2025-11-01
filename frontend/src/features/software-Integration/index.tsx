@@ -7,6 +7,7 @@ import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
+import FacebookConnect from './components/Facebook'
 
 export default function softwareIntegrationPage() {
     const role = usePermissionStore((state) => state.role);
@@ -17,13 +18,13 @@ export default function softwareIntegrationPage() {
                 <PageHeader>
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div>
-                            <h2 className="text-sm font-funnel lg:text-xl tracking-tight mt-1">
+                            <h2 className="text-sm  lg:text-xl tracking-tight mt-1">
                                 Software Integration
                             </h2>
                         </div>
                     </div>
                 </PageHeader>
-                <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+                <Main className="pt-5 grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 bg-white">
                     {["super_admin", "administrator"].includes(role.slug) && (
                         
                         <>
@@ -36,6 +37,7 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
+                    <FacebookConnect />
                     <SendGridConnect />
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                     

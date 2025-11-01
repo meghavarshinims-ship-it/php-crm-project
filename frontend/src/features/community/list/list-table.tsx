@@ -29,7 +29,7 @@ export default function CommunityListTable({
   return (
 
     <>
-   <Card className="w-full rounded-xl bg-white shadow-sm py-0">
+   <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
           <CardContent className="p-0">
             {communities.length === 0 ? (
               <p className="py-6 text-center text-gray-500">No data found</p>

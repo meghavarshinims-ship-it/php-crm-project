@@ -1,7 +1,8 @@
 import React from 'react'
 import { cn } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { SidebarTrigger, useSidebar } from '../ui/sidebar'
+// import { SidebarTrigger } from '@/components/ui/sidebar'
 
 interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
   fixed?: boolean
@@ -29,11 +30,12 @@ export const Header = ({
     // Clean up the event listener on unmount
     return () => document.removeEventListener('scroll', onScroll)
   }, [])
+  const { state } = useSidebar()
 
   return (
     <header
       className={cn(
-        'bg-background flex h-16 items-center gap-3 p-4 sm:gap-4 headerShadow',
+        'flex h-16 items-center gap-3 p-4 sm:gap-4 headerShadow rounded-none',
         fixed && 'header-fixed peer/header fixed z-50 w-[inherit] rounded-md',
         offset > 10 && fixed ? 'shadow-sm' : 'shadow-sm',
         className
@@ -42,8 +44,8 @@ export const Header = ({
     >
       {!hideSidebar && (
         <>
-          <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />
-          <Separator orientation='vertical' className='h-6' />
+          {state === "collapsed" && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
+          {state === "collapsed" && <Separator orientation='vertical' className='h-6' />}
         </>
       )}
       {children}

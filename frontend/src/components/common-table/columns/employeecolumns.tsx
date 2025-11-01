@@ -212,7 +212,7 @@ export const getEmployeeColumns = ({
 //                                 <div className="flex flex-col gap-2 w-full">
 //                                     {permission.includes('employees.edit') && 
 //                                     <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
+//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
 //                                         onClick={onEdit}
 //                                     >
 //                                         <img src={EditIcon} alt="editIcon" />
@@ -361,7 +361,7 @@ export const getEmployeeColumns = ({
                     <div className="flex flex-col gap-2 w-full">
                         {canEdit && (
                         <button
-                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
+                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
                             onClick={onEdit}
                         >
                             <img src={EditIcon} alt="editIcon" />

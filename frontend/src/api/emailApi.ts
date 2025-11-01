@@ -75,5 +75,13 @@ export const composeEmail = async (formData: FormData) => {
   return data.data;
 };
 
+// Chat Api
+export const getListMessage = async (): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`);
+    return data.data;
+};
 
-
+export const getSmsType = async (id: number) => {
+    const { data } = await axios.get(`/smsthread/${id}?type=WHATSAPP`);
+    return data.data;
+};

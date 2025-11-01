@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
-
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -215,6 +214,18 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     formData.append("attachments[]", file);
                 })
             }
+            if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
+            if (taskReq.slot.start_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.start_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.slot.end_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.end_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
+            if (taskReq.status.length > 0) formData.append('status', taskReq.status)
+
             await addTask(formData)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
@@ -323,6 +334,34 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     label="Start Time"
                     value={taskReq.slot.start_time}
                     onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
+                />
+            </div>
+            <div>
+                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <SearchableSelect
+                    value={taskReq.assigned_to}
+                    onValueChange={(value) =>
+                        setTaskReq((prev) => ({ ...prev, assigned_to: value }))
+                    }
+                    placeholder='Select Employee...'
+                    searchPlaceholder='Search employee...'
+                    emptyMessage='No employees found.'
+                    className={cn(
+                        'w-full',
+                    )}
+                    onSearch={async (value) => {
+                        setTeamMemberSearch(value)
+                        return []
+                    }}
+                    searchResults={[
+                        { label: "Unassigned", value: "unassigned" },
+                        ...(teamMembersResponse?.data?.map((el) => ({
+                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`,
+                            value: el.id?.toString(),
+                        })) ?? []),
+                    ]}
+                    isLoading={teamMemberLoading}
+                    debounceMs={300}
                 />
             </div>
             <div>

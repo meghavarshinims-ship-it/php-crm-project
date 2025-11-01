@@ -13,6 +13,8 @@ use App\Models\Tenant\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Models\Tenant\Notification;
+use Illuminate\Support\Str;
 
 class EmailLogController extends Controller
 {
@@ -263,12 +265,61 @@ class EmailLogController extends Controller
      */
     public function store(EmailLogRequest $request)
     {
-        $emailLog = EmailLog::createFromRequest($request);
+        // create model first so we can reference relations when creating notification
+        $emailLogModel = EmailLog::createFromRequest($request);
 
-        $emailLog = new EmailLogResource($emailLog);
+        // Create notification for agent about the sent email
+        /*try {
+            $contact = $emailLogModel->contact;
+            $agent = $contact->agent ?? null;
 
+            $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+            if ($contactName === '') {
+                $contactName = $contact->email ?? $contact->phone_no;
+            }
+
+            $preview = Str::limit($emailLogModel->body ?? '', 140);
+            $attachmentsCount = 0;
+            if ($request->hasFile('attachments')) {
+                $attachments = $request->file('attachments');
+                $attachmentsCount = is_array($attachments) ? count($attachments) : 1;
+            }
+
+            $title = "Email sent to {$contactName}";
+            $descParts = [
+                "Subject: " . ($emailLogModel->subject ?? '—'),
+                "To: " . ($contact->email ?? '—'),
+                "Preview: " . ($preview ?: '—')
+            ];
+            if ($attachmentsCount > 0) {
+                $descParts[] = "Attachments: {$attachmentsCount}";
+            }
+
+            Notification::create([
+                'title'               => $title,
+                'description'         => implode(' | ', $descParts),
+                'related_model'       => 'EmailLog',
+                'related_model_id'    => $emailLogModel->id,
+                'type'                => 'in_app',
+                'created_by_user_id'  => $request->user()?->id ?? null,
+                'assigned_to_user_id' => $agent?->id ?? null,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to create email notification', [
+                'error' => $e->getMessage(),
+                'email_log_id' => $emailLogModel->id ?? null,
+            ]);
+        }*/
+
+        // convert to resource for response
+        $emailLog = new EmailLogResource($emailLogModel);
+
+        // update contact last_contacted_at (preserve auditing behaviour)
         Contact::disableAuditing();
-            $emailLog?->contact?->update([
+            $emailLogModel?->contact?->update([
                 "last_contacted_at" => now()
             ]);
         Contact::enableAuditing();

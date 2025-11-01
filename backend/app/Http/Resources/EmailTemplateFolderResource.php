@@ -17,7 +17,10 @@ class EmailTemplateFolderResource extends JsonResource
         return [
             "id" => $this->id,
             "name" => $this->name,
-            "created_by" => $this->created_by,
+            "updated_at" => refactorDateTimezone($this->updated_at, "m/d/Y"),
+            "updated_by" => new EmployeeResource(
+                $this->createdBy
+            ),
         ];
     }
 }

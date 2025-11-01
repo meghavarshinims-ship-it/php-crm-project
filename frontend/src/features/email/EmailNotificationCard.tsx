@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const getTextFromHtml = (html: string) => {
@@ -5,6 +6,12 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     const doc = parser.parseFromString(html || "", "text/html");
     return doc.body.textContent || "";
   };
+
+  const fallBackColorClasses = [
+    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+    'bg-[#FAFAFF] text-[#5925DC]',
+    'bg-[#FFFAF5] text-[#C4320A]',
+  ]
 
   // Determine background color based on read/unread and selection
   const bgColor =
@@ -18,36 +25,41 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     <div
       key={email.id}
       onClick={() => setSelectedEmail(email)}
-      className={`p-2 cursor-pointer border border-gray-200 rounded-lg opacity-100 
-        flex flex-col gap-1
-        hover:bg-gray-50
-        mb-[8px] last:mb-0
-        ml-[10px] mr-[10px]
-
-        ${bgColor}
+      className={`p-2 cursor-pointer border rounded-lg flex flex-col gap-1 mb-[8px] last:mb-0 ml-[10px] mr-[10px] transition-colors
+      ${bgColor === email.id
+          ? "border-blue-500 bg-blue-50"
+          : "border-gray-200 hover:border-blue-500"}
+      ${email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
       `}
     >
       <div className="flex items-center">
         {/* Email header */}
         <div className="w-full">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center">
-              <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
-                {email.profile ? (
-                  <img
-                    src={email.profile}
-                    alt={email.senderEmail || "avatar"}
-                    className="w-full h-full object-cover"
-                  />
+          <div className={`flex justify-between items-center ${email.is_read ? "font-semibold" : "font-normal"}`}>
+            <div className="flex items-center gap-2">
+              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+                {email?.contact?.profile ? (
+                  // <img
+                  //   src={email?.contact?.profile}
+                  //   alt={email.senderEmail || "avatar"}
+                  //   className="w-full h-full object-cover"
+                  // />
+                  <Avatar className='w-10 h-10'>
+                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover" />
+                    {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                    <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                      {email.contact?.first_name?.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
                 ) : (
                   <span className="text-sm">
-                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
+                    {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
                   </span>
                 )}
               </span>
 
-              <span className="font-semibold ml-[5px]">
-                {email.to_email || email.senderEmail}
+              <span className="ml-[5px]">
+                {email.contact?.first_name || email.senderEmail}
               </span>
 
               <span className={`ml-1 cursor-pointer text-yellow-500`}>
@@ -81,8 +93,8 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       </div>
 
       {/* Subject and body */}
-      <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
-        <h3 className="font-semibold text-gray-900 truncate">
+      <div className={`gap-2 items-center pl-[53px] overflow-hidden whitespace-nowrap ${email.is_read ? "font-semibold" : "font-normal"}`}>
+        <h3 className="text-gray-900 truncate">
           {email.subject || "No Subject"}
         </h3>
         <ul className="list-none list-inside text-sm text-gray-600">

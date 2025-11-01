@@ -80,7 +80,7 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
       email.to_email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       getTextFromHtml(email.body).toLowerCase().includes(searchTerm.toLowerCase())
   );
-
+  
   return (
     <div className="divide-y border border-gray-100 rounded-lg overflow-hidden">
       {filteredEmails.length > 0 ? (

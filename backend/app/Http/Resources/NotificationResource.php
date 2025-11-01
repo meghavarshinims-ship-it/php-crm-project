@@ -17,8 +17,25 @@ class NotificationResource extends JsonResource
             if (class_exists($modelClass)) {
                 $relatedInstance = $modelClass::find($this->related_model_id);
 
+                // if ($relatedInstance) {
+                //     $relatedData = $relatedInstance;
+                // }
                 if ($relatedInstance) {
-                    $relatedData = $relatedInstance;
+                    // Use specific resource wrappers when available to enable lazy loading / relations formatting
+                    switch ($this->related_model) {
+                        case 'CalendarAppointment':
+                            $relatedData = CalendarAppointmentResource::make($relatedInstance);
+                            break;
+                        case 'MessageLog':
+                            $relatedData = MessageLogResource::make($relatedInstance);
+                            break;
+                        case 'EmailLog':
+                            $relatedData = EmailLogResource::make($relatedInstance);
+                            break;
+                        default:
+                            $relatedData = $relatedInstance;
+                            break;
+                    }
                 }
             }
         }
@@ -38,7 +55,8 @@ class NotificationResource extends JsonResource
             'is_deleted' => (bool) $this->is_deleted,
             'is_email_sent' => (bool) $this->is_email_sent,
             'is_active' => (bool) $this->is_active,
-            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            //'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'created_at' => refactorDateTimezoneHuman($this->created_at),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }
