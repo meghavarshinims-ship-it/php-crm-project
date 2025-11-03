@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('folder')->default('Public Template')->comment('Folder type (e.g. Public Template, Private Template)');
             $table->string('subject')->comment('Email subject line');
             $table->longText('content')->nullable()->comment('Email body HTML/content');
-            $table->defaultAuditColumns(); // Custom macro for created_by, modified_by, timestamps, etc.
+            $table->defaultAuditColumns();  
         });
     }
 

@@ -2959,9 +2959,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          $
-          {industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}
-          `
+          {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
         {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
@@ -3088,7 +3086,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full justify-between'
+                  className='w-full justify-between bg-white'
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0

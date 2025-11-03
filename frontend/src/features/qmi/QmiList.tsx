@@ -239,7 +239,7 @@ const QmiListView: React.FC = () => {
 
   return (
     <>
-      <Card className='w-full rounded-xl bg-white py-0 pt-1 shadow-sm'>
+      <Card className='w-full rounded-none shadow-none border-none bg-white py-0 pt-1'>
         <CardContent className='p-0'>
           <QmiTableToolbar
             onApplyFilter={handleFiltersChange}

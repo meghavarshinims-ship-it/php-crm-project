@@ -1,6 +1,5 @@
 // src/components/AddTrigger.tsx
 import * as Dialog from "@radix-ui/react-dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
@@ -17,19 +16,19 @@ import { useState } from "react";
 interface AddTriggerProps {
     open: boolean;
     onClose: (open: boolean) => void;
-    onSave: (trigger: { name: string; type: string }) => void;
+    onSave: (trigger: { name: string }) => void;
 }
 
 export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
     const [triggerName, setTriggerName] = useState("");
-    const [triggerType, setTriggerType] = useState("");
+    // const [triggerType, setTriggerType] = useState("");
 
     const handleSave = () => {
-        if (triggerName && triggerType) {
-            onSave({ name: triggerName, type: triggerType });
+        if (triggerName) {
+            onSave({ name: triggerName });
             onClose(false);
             setTriggerName("");
-            setTriggerType("");
+            // setTriggerType("");
         }
     };
 
@@ -63,7 +62,7 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
                             <Label className="text-sm font-medium mb-1 block">
                                 Choose a Workflow Trigger
                             </Label>
-                            <Select onValueChange={setTriggerType}>
+                            <Select onValueChange={setTriggerName}>
                                 <SelectTrigger className="w-full bg-white border-gray-300">
                                     <SelectValue placeholder="Select Trigger Type" />
                                 </SelectTrigger>
@@ -72,18 +71,18 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
                                         <SelectItem value="contactCreated">
                                             Contact Created
                                         </SelectItem>
-                                        <SelectItem value="appointmentBooked">
+                                        {/* <SelectItem value="appointmentBooked">
                                             Appointment Booked
                                         </SelectItem>
                                         <SelectItem value="formSubmitted">
                                             Form Submitted
-                                        </SelectItem>
+                                        </SelectItem> */}
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div>
+                        {/* <div>
                             <Label className="text-sm font-medium mb-1 block">
                                 Workflow Trigger Name
                             </Label>
@@ -93,7 +92,7 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
                                 value={triggerName}
                                 onChange={(e) => setTriggerName(e.target.value)}
                             />
-                        </div>
+                        </div> */}
                     </form>
 
                     {/* FOOTER */}

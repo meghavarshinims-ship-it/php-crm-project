@@ -16,6 +16,7 @@ import {
   ManageHomeDesignIcon,
   SurveyLinkIcon,
   TicketIcon,
+  PhoneIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
@@ -23,6 +24,7 @@ import {
   WhatsAppBusinessIcon,
   Emailsidebaricon,
   Helpicon,
+  QMIIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -49,52 +51,59 @@ export function getSidebarData(identifier: any): SidebarData {
   }
 
   if (user?.is_master_admin || company?.crm_type === 'admin') {
-    return {
-      user: {
-        name: user?.name || 'Admin',
-        email: user?.email || '',
-        avatar: '/avatars/shadcn.jpg',
+  return {
+    user: {
+      name: user?.name || 'Admin',
+      email: user?.email || '',
+      avatar: '/avatars/shadcn.jpg',
+    },
+    teams: [
+      {
+        name: 'Arches CRM',
+        logo: Command,
+        plan: 'Vite + ShadcnUI',
       },
-      teams: [
-        {
-          name: 'Arches CRM',
-          logo: Command,
-          plan: 'Vite + ShadcnUI',
-        },
-      ],
-      navGroups: [
-        {
-          title: '',
-          items: [
-            {
-              title: 'Company',
-              url: `/${identifier}/company`,
-              icon: BusinessProfileIcon,
-              permission: 'company.view',
-            },
-            {
-              title: 'Billing',
-              url: `/${identifier}/billing`,
-              icon: SoftwareIcon,
-              permission: 'billing.view',
-            },
-            {
-              title: 'Invoice',
-              url: `/${identifier}/invoice`,
-              icon: SurveyLinkIcon,
-              permission: 'invoice.view',
-            },
-            {
-              title: 'Reseller',
-              url: `/${identifier}/reseller`,
-              icon: BusinessProfileIcon,
-              permission: 'reseller.view',
-            },
-          ],
-        },
-      ],
-    }
+    ],
+    navGroups: [
+      {
+        title: '',
+        items: [
+          {
+            title: 'Client Settings',
+            icon: SettingsIcon, // you can replace with a settings or folder icon
+            items: [
+              {
+                title: 'Companies',
+                url: `/${identifier}/company`,
+                icon: ManageHomeDesignIcon,
+                permission: 'company.view',
+              },
+              {
+                title: 'Reseller',
+                url: `/${identifier}/reseller`,
+                icon: BusinessProfileIcon,
+                permission: 'reseller.view',
+              },
+            ],
+          },
+          {
+            title: 'Billing',
+            url: `/${identifier}/billing`,
+            icon: SoftwareIcon,
+            permission: 'billing.view',
+          },
+          {
+            title: 'Invoice',
+            url: `/${identifier}/invoice`,
+            icon: SurveyLinkIcon,
+            permission: 'invoice.view',
+          },
+        ],
+      },
+    ],
   }
+}
+
 
   const obj: any = {
     user: {
@@ -111,7 +120,7 @@ export function getSidebarData(identifier: any): SidebarData {
     ],
     navGroups: [
       {
-        title: '',
+        title: 'MAIN MENU',
         items: [
           {
             title: 'Dashboard',
@@ -156,7 +165,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
-            title: 'Sequence',
+            title: 'Automation',
             url: `/${identifier}/sequence`,
             icon: SurveyLinkIcon,
             permission: 'employees.view',
@@ -172,6 +181,36 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/email`,
             icon: Emailsidebaricon,
             permission: 'email.view',
+          },
+          {
+            title: 'Reports',
+            icon: SurveyLinkIcon,
+            items: [
+              {
+                title: 'Lead Conversion',
+                url: `/${identifier}/lead-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Sales Month Report',
+                url: `/${identifier}/sales-month-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Lost Deals Report',
+                url: `/${identifier}/lostDealsReport`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+              {
+                title: 'Contact to Opportunity Conversion Report',
+                url: `/${identifier}/opportunity-conversion-report`,
+                icon: BusinessProfileIcon,
+                permission: 'settings.business_profile.view',
+              },
+            ],
           },
           {
             title: 'Settings',
@@ -190,7 +229,7 @@ export function getSidebarData(identifier: any): SidebarData {
               //   : []),
 
               {
-                title: 'Company Setup',
+                title: 'Company',
                 url: `/${identifier}/company-profile`,
                 icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
@@ -215,13 +254,18 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.sites.view',
               },
               {
-                title: 'WhatsApp Setup',
+                title: 'Phone',
+                url: `/${identifier}/phone`,
+                icon: PhoneIcon,
+              },
+              {
+                title: 'WhatsApp',
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
               {
-                title: 'Calendar Master',
+                title: 'Calendar',
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
@@ -272,7 +316,7 @@ export function getSidebarData(identifier: any): SidebarData {
         {
           title: 'QMI Brochure',
           url: `/${identifier}/qmi`,
-          icon: ManageHomeDesignIcon,
+          icon: QMIIcon, 
           permission: 'home_builders.qmi_brochure.view',
         },
         {

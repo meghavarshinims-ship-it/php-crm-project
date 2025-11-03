@@ -1,31 +1,90 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Search } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 
 type Props = {
   onSearch?: (query: string) => void
+  searchQuery?: string
+  onPackageFilter?: (value: string) => void
+  packageFilter?: string
+  onAddCompany?: () => void
 }
 
-const CompanyTableToolbar: React.FC<Props> = ({ onSearch }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-
+const CompanyTableToolbar: React.FC<Props> = ({
+  onSearch,
+  searchQuery = '',
+  onPackageFilter,
+  packageFilter = '',
+  onAddCompany,
+}) => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setSearchQuery(value)
-    onSearch?.(value)
+    onSearch?.(e.target.value)
+  }
+
+  const handlePackageChange = (value: string) => {
+    onPackageFilter?.(value)
   }
 
   return (
-    <div className="flex w-full items-center bg-white p-4">
-      <div className="relative w-full sm:w-[300px]">
-        <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
+    <div className='flex w-full items-center justify-between bg-white p-4'>
+      {/* Search box */}
+      <div className='relative w-full sm:w-[300px]'>
+        <Search className='absolute top-2.5 left-2 h-4 w-4 text-gray-400' />
         <Input
-          type="text"
-          placeholder="Search company..."
+          type='text'
+          placeholder='Search company...'
           value={searchQuery}
           onChange={handleSearchChange}
-          className="pl-8"
+          className='pl-8'
         />
+      </div>
+      <div className='flex gap-2'>
+        <div className='w-full sm:w-[200px]'>
+          <Select value={packageFilter} onValueChange={handlePackageChange}>
+            <SelectTrigger className='w-full'>
+              <SelectValue placeholder='Filter by Package' />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value='all'>All Packages</SelectItem>
+              <SelectItem value='basic'>Basic</SelectItem>
+              <SelectItem value='standard'>Standard</SelectItem>
+              <SelectItem value='premium'>Premium</SelectItem>
+              <SelectItem value='enterprise'>Enterprise</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className='flex items-center gap-2'>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={onAddCompany}
+                  className='rounded-lg bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
+                  variant='default'
+                >
+                  <img src='/images/Employee/AddIcon.svg' alt='Add company' />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side='top' align='center'>
+                <p>Add Company</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
     </div>
   )

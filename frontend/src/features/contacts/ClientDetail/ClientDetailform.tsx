@@ -569,7 +569,7 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
 
 function ClientDetailSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             {/* Header */}
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
                 {/* Avatar */}
@@ -1232,8 +1232,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <Tooltip key={i}>
                                 <TooltipTrigger asChild>
                                     <div
-                                        className="bg-[#F9F9FF] rounded-md cursor-pointer flex justify-center items-center"
-                                        style={{ width: '40px', height: '40px' }} // Fixed size for grid items
+                                        className="brounded-md cursor-pointer flex justify-center items-center"
+                                        style={{ width: '60px', height: '60px' }} // Fixed size for grid items
                                         onClick={() => {
                                             switch (Icon) {
                                                 case MessageSquareMore:
@@ -1266,7 +1266,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                                 className="w-4 h-4 cursor-pointer"
                                             />
                                         ) : (
-                                            <Icon className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]" />
+                                            <Icon className="w-4 h-4 cursor-pointer text-[#505050]" />
                                         )}
                                     </div>
                                 </TooltipTrigger>
@@ -1309,7 +1309,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+            <p className='px-4 py-4 font-semibold text-lg'>Contact Information</p>
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
                     <Avatar className='w-12 h-12'>

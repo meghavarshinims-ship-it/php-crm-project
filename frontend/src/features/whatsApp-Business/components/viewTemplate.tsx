@@ -166,7 +166,7 @@ export default function ViewTemplate(type: any) {
   }
 
   return (
-    <div className='font-funnel space-y-4 p-2 sm:p-4 lg:p-1'>
+    <div className=' space-y-4 p-2 sm:p-4 lg:p-1'>
       {/* Back Button */}
       <div className='mt-2'>
         <Button
@@ -205,7 +205,7 @@ export default function ViewTemplate(type: any) {
           <div className='flex items-center gap-2'>
             <span className='font-medium'>{name}</span>
             <span
-              className={`font-funnel inline-flex items-center rounded-md p-2 text-xs font-medium ${
+              className={` inline-flex items-center rounded-md p-2 text-xs font-medium ${
                 templateStatus === 'APPROVED'
                   ? 'bg-green-100 text-green-900'
                   : 'bg-red-100 text-red-600'

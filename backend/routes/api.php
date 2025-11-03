@@ -99,6 +99,9 @@ use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\InvoiceController;
 
 use App\Http\Controllers\Api\EmailTemplateFolderController;
+use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Report\ReportController;
+
 use Illuminate\Support\Facades\Artisan;
 Route::get('/test', function (Request $request) {
     return response()->json([
@@ -107,7 +110,7 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
+//temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
     return 'Fetch leads executed successfully at ' . now();
@@ -222,22 +225,28 @@ Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->wher
 Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
-            Route::middleware('auth:sanctum')->group(function () {
-             Route::prefix('email-sequences')->group(function () {
+    Route::middleware('auth:sanctum')->group(function () {
+        // New email box routes
+        Route::prefix('reports')->group(function () {
+            Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
+            Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
+            Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+        });
+        Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
-            Route::get('/{id}', [EmailSequenceController::class, 'show']);
+            Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
         });
-
-         Route::prefix('email-templates-sequences')->group(function () {
+        Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);
             Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
             Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
             Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
@@ -422,6 +431,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
 
             // Delete notification (hard delete)
             Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+
+            Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
 
         // Audit Logs
@@ -949,6 +960,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
         Route::post('/twilio/sms-handler', function () {
             return response('SMS received');
         })->name('twilio.sms.handler');
@@ -1051,6 +1063,28 @@ Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
 
+// Facebook Integration Routes
+Route::prefix('facebook')->group(function () {
+    // Authentication
+    Route::get('/auth', [FacebookController::class, 'getAuthUrl']);
+    Route::get('/callback', [FacebookController::class, 'callback']);
+    
+    // Webhook (must be POST for Facebook)
+    Route::post('/webhook', [FacebookController::class, 'webhook'])->name('facebook.webhook');
+    
+    // Messaging
+    Route::post('/send-message', [FacebookController::class, 'sendMessage']);
+    
+    // Leads Management
+    Route::get('/leads', [FacebookController::class, 'getLeads']);
+    Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
+    
+    // Integration Management
+    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+});
+
+Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
 Route::get('/sales-reps', [DropdownController::class, 'salesReps']);

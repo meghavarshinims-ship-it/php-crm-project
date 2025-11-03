@@ -1,96 +1,73 @@
-import React from "react"
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card } from "@/components/ui/card"
+import { DollarSign, Wallet, CircleDollarSign, ArrowLeft, ArrowRight } from "lucide-react"
 
-const COLORS = ["#ef4444", "#1e293b", "#facc15", "#22c55e"]
-
-const dummyData = {
-  payments: [
-    { name: "Received", value: 1220 },
-    { name: "Outstanding", value: 13220 },
-  ],
-  methods: [
-    { name: "Bank Transfer", value: 500 },
-    { name: "Cheque", value: 500 },
-    { name: "Stripe", value: 22000 },
-  ],
-  status: [
-    { name: "Paid", value: 1200 },
-    { name: "Partial", value: 500 },
-    { name: "Unpaid", value: 800 },
-  ],
-  type: [
-    { name: "Employee", value: 1000 },
-    { name: "Fixed", value: 700 },
-  ],
-}
-
-const InvoiceSummaryCharts: React.FC = () => {
-  const renderLegend = (data: { name: string; value: number }[]) => (
-    <div className="mt-3 text-xs space-y-1">
-      {data.map((item, index) => (
-        <div key={item.name} className="flex items-center gap-2">
-          <span
-            className="inline-block w-3 h-3 rounded-full"
-            style={{ backgroundColor: COLORS[index % COLORS.length] }}
-          ></span>
-          <span>
-            ${item.value}{" "}
-            <span className="font-medium text-gray-700">{item.name}</span>
-          </span>
+const InvoiceSummary = () => {
+  const stats = [
+    {
+      title: "Total Invoices",
+      value: "$2,307.40",
+      icon: (
+        <div className="flex items-center">
+          <DollarSign className="w-5 h-5 text-green-600" />
+          <ArrowLeft className="w-4 h-4 text-green-600 ml-[-5px]" />
         </div>
-      ))}
-    </div>
-  )
-
-  const renderPieChart = (title: string, data: { name: string; value: number }[]) => (
-    <Card className="w-full sm:w-[200px] md:w-[220px] shadow-none border-0">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-sm font-medium text-center">{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col items-center justify-center">
-        <ResponsiveContainer width="100%" height={160}>
-          <PieChart>
-            <Pie
-              data={data}
-              innerRadius={45}
-              outerRadius={65}
-              dataKey="value"
-              nameKey="name"
-              paddingAngle={3}
-            >
-              {data.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(value) => [`$${value}`, "Amount"]}
-              contentStyle={{
-                fontSize: "12px",
-                borderRadius: "8px",
-              }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        {renderLegend(data)}
-      </CardContent>
-    </Card>
-  )
+      ),
+      color: "text-green-600",
+      lastUpdate: "Jan 24",
+    },
+    {
+      title: "Total Paid",
+      value: "$34,307.40",
+      icon: (
+        <div className="flex items-center">
+          <DollarSign className="w-5 h-5 text-blue-600" />
+          <ArrowRight className="w-4 h-4 text-blue-600 ml-[-5px]" />
+        </div>
+      ),
+      color: "text-blue-600",
+      lastUpdate: "Jan 24",
+    },
+    {
+      title: "Total Unpaid",
+      value: "$34,307.40",
+      icon: <Wallet className="w-5 h-5 text-amber-500" />,
+      color: "text-amber-500",
+      lastUpdate: "Jan 24",
+    },
+    {
+      title: "Upcoming Due (Next 7 Days)",
+      value: "$256.87",
+      icon: <CircleDollarSign className="w-5 h-5 text-red-500" />,
+      color: "text-red-500",
+      lastUpdate: "Jan 24",
+    },
+  ]
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {renderPieChart("Payments", dummyData.payments)}
-      {renderPieChart("Methods", dummyData.methods)}
-      {renderPieChart("Status", dummyData.status)}
-      {renderPieChart("Type", dummyData.type)}
+    <div className="flex flex-col gap-4">
+      {/* Summary Card Row */}
+      <Card className="w-full rounded-lg border border-gray-200 shadow-sm bg-white py-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-200">
+          {stats.map((item, index) => (
+            <div key={index} className="py-3 px-5 flex flex-col">
+              <div className="flex items-center gap-2 mb-3">
+                {item.icon}
+                <span className="text-sm font-medium text-gray-600">
+                  {item.title}
+                </span>
+              </div>
+              <p className="text-2xl font-semibold text-gray-900">
+                {item.value}
+              </p>
+              <p className="text-xs text-gray-500 mt-2 font-semibold">
+                Last update: {item.lastUpdate}
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   )
 }
 
-export default InvoiceSummaryCharts
+export default InvoiceSummary
