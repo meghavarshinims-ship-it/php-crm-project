@@ -1,0 +1,271 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectGroup,
+} from "@/components/ui/select"
+import { Separator } from "@radix-ui/react-separator"
+import { Braces } from "lucide-react"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Command,
+  CommandGroup,
+  CommandItem,
+} from "@/components/ui/command"
+import { cn } from "@/lib/utils"
+import FroalaEditorWrapper from "./FroalaEditorComponent"
+import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
+
+interface EditTemplateDialogProps {
+  open: boolean
+  onClose: () => void
+  templateId: number | null
+}
+
+const TEMPLATE_VARIABLES: Record<string, string> = {
+  contact_id: "{{Contact.id}}",
+  contact_name: "{{Contact.name}}",
+  email: "{{Contact.email}}",
+  phone_number: "{{Contact.phone}}",
+}
+
+const OPTIONS = [
+  { label: "Contact ID", value: "contact_id" },
+  { label: "Contact Name", value: "contact_name" },
+  { label: "Email", value: "email" },
+  { label: "Phone Number", value: "phone_number" },
+]
+
+export default function EditTemplateDialog({
+  open,
+  onClose,
+  templateId,
+}: EditTemplateDialogProps) {
+  const { data: templateData, isLoading } = useEmailTemplateById(templateId ?? undefined, !!templateId)
+  const updateTemplate = useUpdateEmailTemplate()
+  const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
+
+  const [templateName, setTemplateName] = useState("")
+  const [subject, setSubject] = useState("")
+  const [folder, setFolder] = useState("")
+  const [htmlCode, setHtmlCode] = useState("")
+  const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  const [openVariables, setOpenVariables] = useState(false)
+  const subjectRef = useRef<HTMLInputElement | null>(null)
+
+  // ✅ Prefill data when fetched
+  useEffect(() => {
+    if (templateData) {
+      setTemplateName(templateData.name || "")
+      setSubject(templateData.subject || "")
+      setHtmlCode(templateData.html_content || "")
+      setFolder(templateData.email_template_folder_id?.toString() || "")
+    }
+  }, [templateData])
+
+  // ✅ Form validation
+  const validateForm = () => {
+    const newErrors: { [key: string]: string } = {}
+    if (!templateName.trim()) newErrors.templateName = "Template Name is required"
+    if (!subject.trim()) newErrors.subject = "Subject is required"
+    if (!folder.trim()) newErrors.folder = "Folder is required"
+    if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  // ✅ Field update
+  const handleFieldChange = (field: string, value: string) => {
+    if (field === "templateName") setTemplateName(value)
+    if (field === "subject") setSubject(value)
+    if (field === "htmlCode") setHtmlCode(value)
+    if (field === "folder") setFolder(value)
+
+    setErrors((prev) => {
+      const updated = { ...prev }
+      if (value.trim()) delete updated[field]
+      return updated
+    })
+  }
+
+  // ✅ Update handler
+  const handleUpdate = async () => {
+    if (!validateForm() || !templateId) return
+
+    const payload = {
+      name: templateName,
+      subject,
+      html_content: htmlCode,
+      email_template_folder_id: folder,
+    }
+
+    try {
+      await updateTemplate.mutateAsync({ id: templateId, payload })
+      onClose()
+    } catch (error) {
+      console.error("❌ Update failed:", error)
+      alert("Failed to update template.")
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onClose}>
+      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+        <div className="grid h-[95vh] md:h-[560px] xl:h-[75vh] grid-rows-[auto,1fr,auto]">
+          <div className="px-6 pt-6 pb-2">
+            <DialogHeader className="mb-4 text-left">
+              <DialogTitle>Edit Email Template</DialogTitle>
+            </DialogHeader>
+          </div>
+
+          <Separator className="bg-gray-300 h-[1px]" />
+
+          {isLoading ? (
+            <div className="p-6">Loading template data...</div>
+          ) : (
+            <div className="pt-4 pb-0 overflow-y-auto px-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
+                <div className="pb-3">
+                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500">*</span></Label>
+                  <Input
+                    id="templateName"
+                    placeholder="Enter template name"
+                    value={templateName}
+                    onChange={(e) => handleFieldChange("templateName", e.target.value)}
+                    className={cn(errors.templateName && "border-red-500")}
+                  />
+                  {errors.templateName && (
+                    <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
+                  )}
+                </div>
+
+                <div className="pb-3">
+                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500">*</span></Label>
+                  <Select
+                    value={folder}
+                    onValueChange={(value) => handleFieldChange("folder", value)}
+                  >
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
+                      <SelectValue placeholder="Select a folder" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {foldersLoading ? (
+                          <SelectItem value="loading" disabled>Loading folders...</SelectItem>
+                        ) : foldersData?.data?.length ? (
+                          foldersData.data.map((f) => (
+                            <SelectItem key={f.id} value={String(f.id)}>
+                              {f.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="empty" disabled>No folders found</SelectItem>
+                        )}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {errors.folder && <p className="text-xs text-red-500 mt-1">{errors.folder}</p>}
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-2 pb-3 items-center">
+                <div className="w-full">
+                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500">*</span></Label>
+                  <Input
+                    id="subject"
+                    ref={subjectRef}
+                    placeholder="Enter subject"
+                    value={subject}
+                    onChange={(e) => handleFieldChange("subject", e.target.value)}
+                    className={cn(errors.subject && "border-red-500")}
+                  />
+                  {errors.subject && <p className="text-xs text-red-500 mt-1">{errors.subject}</p>}
+                </div>
+
+                {/* Variable selector */}
+                <div>
+                  <Label>&nbsp;</Label>
+                  <Popover open={openVariables} onOpenChange={setOpenVariables}>
+                    <PopoverTrigger asChild>
+                      <Button size="icon" variant="outline" className="mt-auto mb-[2px]">
+                        <Braces className="h-4 w-4" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[220px] p-0">
+                      <Command>
+                        <CommandGroup heading="Basic Attributes">
+                          <hr className="pb-2" />
+                          {OPTIONS.map((opt) => (
+                            <CommandItem
+                              key={opt.value}
+                              onSelect={() => {
+                                const token = TEMPLATE_VARIABLES[opt.value]
+                                if (token) {
+                                  handleFieldChange(
+                                    "subject",
+                                    subject ? subject + " " + token : token
+                                  )
+                                }
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <span>{opt.label}</span>
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500">*</span></Label>
+                <FroalaEditorWrapper
+                  value={htmlCode}
+                  onChange={(val) => handleFieldChange("htmlCode", val)}
+                  placeholder="Enter description"
+                  error={!!errors.htmlCode}
+                />
+                {errors.htmlCode && (
+                  <p className="text-xs text-red-500 mt-1">{errors.htmlCode}</p>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="bg-background flex w-full justify-end gap-2 px-6 py-2">
+            <DialogFooter className="flex justify-end gap-2 pt-2">
+              <Button variant="default" onClick={handleUpdate}>
+                Update
+              </Button>
+              <Button variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
+            </DialogFooter>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

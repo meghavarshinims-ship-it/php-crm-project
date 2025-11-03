@@ -10,8 +10,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
+  DialogClose,
 } from "@/components/ui/dialog"
-import { useEmailTemplateById } from "../../hooks/useEmailTemplates"
+import { useEmailTemplateById, useDeleteEmailTemplate } from "../../hooks/useEmailTemplates"
+import EditTemplateDialog from "./EditTemplateDialog"
 
 export interface DocumentItem {
   id: number
@@ -30,43 +33,51 @@ interface ActionMenuProps {
   onEdit?: (item: DocumentItem) => void
 }
 
-export function ActionMenu({ item, onDelete, onEdit }: ActionMenuProps) {
+export function ActionMenu({ item }: ActionMenuProps) {
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [openPreview, setOpenPreview] = useState(false)
+  const [openEditDialog, setOpenEditDialog] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
-
-  // ✅ Fetch data only when selectedId is set
-  //const { data: templateData, isLoading } = useEmailTemplateById(selectedId ?? undefined, !!selectedId)
+  const [mode, setMode] = useState<"preview" | "edit" | null>(null)
+  const { mutate: deleteTemplate, isPending } = useDeleteEmailTemplate()
   const { data: templateData, isLoading } = useEmailTemplateById(selectedId ?? undefined, !!selectedId)
   const textRef = useRef<HTMLDivElement>(null)
 
-  
-
-  // ✅ Automatically open dialog when data is ready
+  // ✅ Only open Preview automatically when mode === "preview"
   useEffect(() => {
-    if (templateData && selectedId) {
+    if (templateData && selectedId && mode === "preview") {
       setOpenPreview(true)
     }
-  }, [templateData, selectedId])
+  }, [templateData, selectedId, mode])
 
   const handlePreview = (e: React.MouseEvent) => {
     e.stopPropagation()
-    setSelectedId(item.id) // 👈 This triggers the API call
+    setMode("preview")
+    setSelectedId(item.id)
   }
 
   const handleEdit = (e: React.MouseEvent) => {
     e.stopPropagation()
-    onEdit?.(item)
+    setMode("edit")
+    setSelectedId(item.id)
+    setOpenEditDialog(true)
   }
 
-  const handleDelete = (e: React.MouseEvent) => {
+  const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation()
-    onDelete?.(item.id)
+    setOpenDeleteDialog(true)
   }
 
-  console.log("ID:", templateData)
+  const confirmDelete = () => {
+    if (item?.id) {
+      deleteTemplate(item.id)
+      setOpenDeleteDialog(false)
+    }
+  }
 
   return (
     <>
+      {/* ===== Action Menu Popover ===== */}
       <Popover>
         <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
           <Button size="icon" variant="ghost">
@@ -97,7 +108,7 @@ export function ActionMenu({ item, onDelete, onEdit }: ActionMenuProps) {
             {/* ===== Delete ===== */}
             <button
               className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4 text-red-500"
-              onClick={handleDelete}
+              onClick={handleDeleteClick}
             >
               <Trash2 className="w-5 h-5" />
               <span className="text-md font-medium">Delete</span>
@@ -107,7 +118,16 @@ export function ActionMenu({ item, onDelete, onEdit }: ActionMenuProps) {
       </Popover>
 
       {/* ===== Preview Dialog ===== */}
-      <Dialog open={openPreview} onOpenChange={setOpenPreview}>
+      <Dialog
+        open={openPreview}
+        onOpenChange={(isOpen) => {
+          setOpenPreview(isOpen)
+          if (!isOpen) {
+            setSelectedId(null)
+            setMode(null)
+          }
+        }}
+      >
         <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
           <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[90vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
             <div className="px-6 pt-6 pb-2">
@@ -141,13 +161,13 @@ export function ActionMenu({ item, onDelete, onEdit }: ActionMenuProps) {
                 )}
               </div>
             </div>
-
             <DialogFooter className="flex justify-end gap-2 pt-2 px-6 pb-4">
               <Button
                 variant="outline"
                 onClick={() => {
                   setOpenPreview(false)
-                  setSelectedId(null) // reset state
+                  setSelectedId(null)
+                  setMode(null)
                 }}
               >
                 Close
@@ -156,6 +176,45 @@ export function ActionMenu({ item, onDelete, onEdit }: ActionMenuProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* ===== Delete Confirmation Dialog ===== */}
+      <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Delete Template</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete <strong>{item.name}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button
+              onClick={confirmDelete}
+              disabled={isPending}
+              variant="destructive"
+            >
+              {isPending ? "Deleting..." : "Yes, Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===== Edit Template Dialog ===== */}
+      <EditTemplateDialog
+        open={openEditDialog}
+        onClose={() => {
+          setOpenEditDialog(false)
+          setSelectedId(null)
+          setMode(null)
+        }}
+        templateId={selectedId}
+      />
+
     </>
   )
 }

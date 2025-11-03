@@ -19,6 +19,22 @@ export interface EmailTemplateCreatePayload {
   email_template_folder_id?: string
 }
 
+// ✅ Update an existing email template
+export interface EmailTemplateUpdatePayload {
+  name: string
+  subject: string
+  html_content: string
+  email_template_folder_id?: string
+}
+
+export const updateEmailTemplate = async (
+  id: number,
+  payload: EmailTemplateUpdatePayload
+): Promise<EmailTemplate> => {
+  const { data } = await axios.put(`/email-templates/${id}`, payload)
+  return data
+}
+
 export const getEmailTemplateById = async (id: number): Promise<EmailTemplate> => {
   const { data } = await axios.get(`/email-templates/${id}`)
   console.log("List Template ID:", data)
@@ -69,6 +85,12 @@ export const createEmailTemplate = async (
   return data
 }
 
+// ✅ Delete an email template by ID
+export const deleteEmailTemplate = async (id: number): Promise<void> => {
+  const { data } = await axios.delete(`/email-templates/${id}`)
+  return data
+}
+
 // 🧩 ------------------------------
 // 🧩 Folder API (Added Below)
 // 🧩 ------------------------------
@@ -112,4 +134,23 @@ export const createEmailFolder = async (
 ): Promise<EmailFolder> => {
   const { data } = await axios.post("/email-template-folders", payload)
   return data
+}
+
+// ✅ Delete an email folder by ID
+export const deleteEmailFolder = async (id: number): Promise<void> => {
+  const { data } = await axios.delete(`/email-template-folders/${id}`)
+  return data
+}
+
+// ✅ Get folder by ID
+export const getEmailFolderById = async (id: number): Promise<EmailFolder> => {
+  const { data } = await axios.get(`/email-template-folders/${id}`)
+  console.log("Fetched folder by ID:", data)
+  return data.data // 👈 adjust based on backend response
+}
+
+// 🧩 Update email folder
+export const updateEmailFolder = async (id: number, payload: { name: string }) => {
+  const response = await axios.put(`/email-template-folders/${id}`, payload)
+  return response.data
 }

@@ -18,7 +18,8 @@ export interface DocumentFolderItem {
 
 // ===== Main Component =====
 export const getDocumentColumns = (
-    onDelete?: (id: number) => void
+    onDelete?: (id: number) => void,
+    onEdit?: (id: number) => void // ✅ added onEdit callback
 ): ColumnDef<DocumentFolderItem, any>[] => [
     {
         accessorKey: "name",
@@ -80,7 +81,7 @@ export const getDocumentColumns = (
                                     className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
                                     onClick={(event) => {
                                         event.stopPropagation()
-                                    
+                                        onEdit?.(item.id) // ✅ trigger edit
                                     }}
                                 >
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
@@ -101,8 +102,6 @@ export const getDocumentColumns = (
                             </div>
                         </PopoverContent>
                     </Popover>
-
-                    
                 </>
             )
         },
