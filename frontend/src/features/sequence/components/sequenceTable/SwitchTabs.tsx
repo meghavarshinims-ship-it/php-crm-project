@@ -861,7 +861,7 @@ export default function SwitchTabs({ sequence }: any) {
                                 execution_time: editSequence.execution_time ?? "",
                                 template: editSequence.template ?? "",
                                 customContent: editSequence.customContent ?? "",
-                                testEmail: editSequence.testEmail ?? "",
+                                // testEmail: editSequence.testEmail ?? "",
                             }
                             : {
                                 // 🧠 Default empty data for new sequences
@@ -883,7 +883,7 @@ export default function SwitchTabs({ sequence }: any) {
                                 execution_time: "",
                                 template: "",
                                 customContent: "",
-                                testEmail: "",
+                                // testEmail: "",
                             }
                     }
                 />
