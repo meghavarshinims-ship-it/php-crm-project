@@ -63,7 +63,6 @@ export const getDocumentColumns = (
         header: () => <div className="font-semibold">Action</div>,
         cell: ({ row }) => {
             const item = row.original
-
             return (
                 <>
                     {/* ===== Action Menu ===== */}
@@ -85,7 +84,7 @@ export const getDocumentColumns = (
                                     }}
                                 >
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-md text-muted-foreground font-medium">Edit</span>
+                                    <span className="text-md text-muted-foreground font-medium">Rename</span>
                                 </div>
 
                                 {/* ===== Delete ===== */}
