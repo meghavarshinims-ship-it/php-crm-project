@@ -17,7 +17,7 @@ class EmailSequenceBuilder extends Builder
     }
     public function withSequencesStepRelation()
     {
-        return $this->with('sequencesstep');
+        return $this->with('sequencesstep.template');
     }
 
     public function applyFilters(array $filters)
