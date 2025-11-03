@@ -149,7 +149,6 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
         setLoading(true)
         deleteResellerMutation.mutate(reseller.id, {
           onSuccess: () => {
-            toast.success('Reseller deleted successfully')
             setDeleteDialog(false)
             setLoading(false)
           },
