@@ -113,12 +113,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
   };
 
   const getTimeAgo = () => {
-    // try {
-    //   return formatDistanceToNow(new Date(notification.created_at), { addSuffix: true });
-    // } catch {
-    //   return notification.created_at;
-    // }
-    return notification.created_at;
+       return notification.created_at;
   };
 
   const stripHtml = (html: string) => {

@@ -55,6 +55,7 @@ interface Sequence {
     from_email?: string | null;
     content_tags?: string | null;
     test_email?: string | null;
+    step_order?: number; 
 }
 
 interface Trigger {
@@ -120,6 +121,8 @@ export default function SwitchTabs({ sequence }: any) {
                                     template_id: step.template_id || null,
                                     sequences_id: step.sequences_id || null,
                                     content_tags: step.content_tags || "",
+                                    step_order:step.step_order|| null
+
                                 };
                             }),
                         },
@@ -198,55 +201,56 @@ export default function SwitchTabs({ sequence }: any) {
 
     // ✅ Save or Update Sequence
     const handleSaveSequence = (
-  triggerId: number | null,
-  data: SequenceFormData,
-  insertIndex?: number,
-  editSequenceId?: number | null
-) => {
-  console.log("🔹 handleSaveSequence called with:");
-  console.log("triggerId:", triggerId);
-  console.log("data:", data);
-  console.log("insertIndex:", insertIndex);
-  console.log("editSequenceId:", editSequenceId);
+        triggerId: number | null,
+        data: SequenceFormData,
+        insertIndex?: number,
+        editSequenceId?: number | null
+    ) => {
+        console.log("🔹 handleSaveSequence called with:");
+        console.log("triggerId:", triggerId);
+        console.log("data:", data);
+        console.log("insertIndex:", insertIndex);
+        console.log("editSequenceId:", editSequenceId);
 
-  setTriggers((prev): Trigger[] => {
-  if (editSequenceId) {
-    return prev.map((t) => ({
-      ...t,
-      sequences: t.sequences.map((seq) =>
-        seq.id === editSequenceId ? { ...seq, ...data } : seq
-      ),
-    }));
-  }
+        setTriggers((prev): Trigger[] => {
+            if (editSequenceId) {
+                return prev.map((t) => ({
+                    ...t,
+                    sequences: t.sequences.map((seq) =>
+                        seq.id === editSequenceId ? { ...seq, ...data } : seq
+                    ),
+                }));
+            }
 
-  if (!triggerId) return prev;
+            if (!triggerId) return prev;
 
-  return prev.map((t) => {
-    if (t.id !== triggerId) return t;
+            return prev.map((t) => {
+                if (t.id !== triggerId) return t;
 
-    const newSequence = {
-      id: Date.now(),
-      order: insertIndex ?? t.sequences.length,
-      title: data.actionName || `Stage ${t.sequences.length + 1}`,
-      ...data,
-    } as Sequence;
+                const newSequence = {
+                    // id: Date.now(),
+                    order: insertIndex ?? t.sequences.length,
+                    title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    ...data,
 
-    return {
-      ...t,
-      sequences: [
-        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
-        newSequence,
-        ...t.sequences.slice(insertIndex ?? t.sequences.length),
-      ],
+                } as Sequence;
+
+                return {
+                    ...t,
+                    sequences: [
+                        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
+                        newSequence,
+                        ...t.sequences.slice(insertIndex ?? t.sequences.length),
+                    ],
+                };
+            });
+        });
+
+
+        // ✅ Close drawer and reset editing state
+        setDrawerOpen(false);
+        setEditSequence(null);
     };
-  });
-});
-
-
-  // ✅ Close drawer and reset editing state
-  setDrawerOpen(false);
-  setEditSequence(null);
-};
 
 
 
@@ -576,6 +580,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             wait_for_duration: seq.wait_for_duration || 1,
                                             execution_time: seq.execution_time || null,
                                             customContent: seq.customContent || "",
+                                            step_order:seq.step_order|| null
                                         };
 
                                         // sanitize empty strings → null
@@ -588,6 +593,7 @@ export default function SwitchTabs({ sequence }: any) {
 
                                         return formattedSeq;
                                     });
+
 
                                     // ✅ STEP 3: Ensure templates exist
                                     const enrichedSequences = await Promise.all(
@@ -824,12 +830,12 @@ export default function SwitchTabs({ sequence }: any) {
                     open={drawerOpen}
                     onClose={setDrawerOpen}
                     onSave={(data) =>
-                       handleSaveSequence(
-  activeTriggerId ?? null, // can be null when editing
-  data,
-  insertPosition ?? undefined,
-  editSequence?.id ?? null
-)
+                        handleSaveSequence(
+                            activeTriggerId ?? null, // can be null when editing
+                            data,
+                            insertPosition ?? undefined,
+                            editSequence?.id ?? null
+                        )
                     }
                     editData={
                         editSequence
