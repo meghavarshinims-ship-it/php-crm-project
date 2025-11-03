@@ -5,7 +5,7 @@ import { CommonTable } from '@/components/common-table/CommonTable'
 import Pagination from '@/components/pagination/pagination'
 import { getInvoiceColumns, type Invoice } from './components/InvoiceColumns'
 import InvoiceTableToolbar from './components/InvoiceTableToolbar'
-import InvoiceSummaryCharts from './components/InvoiceSummaryCharts'
+import InvoiceSummary from './components/InvoiceSummaryCharts'
 
 // ✅ Skeleton while loading
 const InvoiceTableSkeleton: React.FC = () => (
@@ -51,7 +51,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 1,
           client: 'TechNova Solutions',
-          type: 'Software License',
           frequency: 'Monthly',
           total: '$2,500',
           paid: '$2,000',
@@ -65,7 +64,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 2,
           client: 'BuildSmart Contractors',
-          type: 'Maintenance',
           frequency: 'Quarterly',
           total: '$1,200',
           paid: '$1,200',
@@ -79,7 +77,6 @@ const InvoiceListView: React.FC = () => {
         {
           id: 3,
           client: 'GreenWorld Energy',
-          type: 'Consulting',
           frequency: 'Yearly',
           total: '$5,000',
           paid: '$3,000',
@@ -107,7 +104,7 @@ const InvoiceListView: React.FC = () => {
   // ✅ Filtered invoices
   const filteredInvoices = useMemo(() => {
     return invoices.filter((i) =>
-      [i.client, i.type, i.frequency, i.status]
+      [i.client,  i.frequency, i.status]
         .join(' ')
         .toLowerCase()
         .includes(search)
@@ -125,9 +122,11 @@ const InvoiceListView: React.FC = () => {
 
   return (
     <>
-      <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
+      <div className='w-full mb-5'>
+        <InvoiceSummary />
+      </div>
+      <Card className="w-full rounded-xl bg-white py-0 shadow-sm">
         <CardContent className="p-0">
-          <InvoiceSummaryCharts />
           <InvoiceTableToolbar onSearch={handleSearch} />
           {loading ? (
             <InvoiceTableSkeleton />

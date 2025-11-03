@@ -45,7 +45,7 @@ public function list(Request $request): JsonResponse
                 'c.status', // add status column
                 \DB::raw('COUNT(e.id) as employee_count')
             )
-             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
+            ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
             ->when($request->get('search'), function ($q, $search) {
                 $q->where('c.name', 'like', "%{$search}%")
                   ->orWhere('c.email', 'like', "%{$search}%")
@@ -90,6 +90,38 @@ public function list(Request $request): JsonResponse
 }
 
 
+public function delete($id): JsonResponse
+{
+    try {
+        $company = MasterCompany::with('database')->find($id);
+
+        if (!$company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found',
+            ], 404);
+        }
+
+        // Soft delete the company
+        $company->delete();
+
+
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Company deleted successfully (soft deleted)',
+        ]);
+
+    } catch (Exception $e) {
+        \Log::error('Company delete failed', ['error' => $e->getMessage()]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete company',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
 
 
 
