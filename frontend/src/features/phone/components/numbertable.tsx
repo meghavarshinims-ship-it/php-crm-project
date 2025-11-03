@@ -1,5 +1,6 @@
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import BuyNumberDialog from "./BuyNumberDialog";
 import { useEffect, useState } from "react";
-import { getOrganisationNumbers } from "@/api/availablePhoneNo";
+import { getOrganisationNumbers, deletePhoneNumber } from "@/api/availablePhoneNo";
 import chattingIcon from "@/assets/phoneNumber/chatting.svg";
 import mmsIcon from "@/assets/phoneNumber/mms.svg";
 import callIcon from "@/assets/phoneNumber/phone-call.svg";
@@ -44,41 +45,22 @@ interface NumberItem {
   enabledApps: "";
 }
 
-
-// const data: NumberItem[] = [
-//   {
-//     id: 1,
-//     flagUrl: "https://flagcdn.com/w40/ae.png",
-//     number: "+971 52 534 2803",
-//     country: "United Arab Emirates",
-//     name: "SKAD IT SOLUTIONS LLC",
-//     approvalStatus: "Approved",
-//     status: "Active",
-//     enabledApps: ""
-//   },
-//   {
-//     id: 2,
-//     flagUrl: "https://flagcdn.com/w40/us.png",
-//     number: "+1 555 894 1145",
-//     country: "United States",
-//     name: "SKAD IT SOLUTIONS LLC",
-//     approvalStatus: "Approved",
-//     status: "Inactive",
-//     enabledApps: ""
-//   },
-// ];
-
 export function NumbersTable() {
   const [data, setData] = useState<NumberItem[]>([]);
   const [openDelete, setOpenDelete] = useState(false);
-
+  const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
+   const [loading, setLoading] = useState(true);
   // ✅ Make fetchNumbers reusable
   const fetchNumbers = async () => {
     try {
+      setLoading(true);
       const res:any = await getOrganisationNumbers();
       setData(res || []);
     } catch (error) {
+      setLoading(false);
       console.error("Failed to load numbers:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -86,11 +68,63 @@ export function NumbersTable() {
   useEffect(() => {
     fetchNumbers();
   }, []);
-
+  
   // ✅ Called from BuyNumberDialog
   const handleReload = async () => {
     await fetchNumbers();
   };
+  if (loading) {
+    return (
+      <div className="rounded-lg border bg-white shadow-sm">
+        <div className="flex items-center justify-between px-4 py-3">
+          <Skeleton className="h-10 w-36" /> {/* Fake "Add number" button */}
+        </div>
+
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-[#F3F4F8]">
+              <TableHead>Numbers</TableHead>
+              <TableHead>Friendly Name</TableHead>
+              <TableHead>Capabilities</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
+            {[...Array(5)].map((_, i) => (
+              <TableRow key={i}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-5 h-5 rounded-full" />
+                    <div>
+                      <Skeleton className="h-4 w-24 mb-2" />
+                      <Skeleton className="h-3 w-16" />
+                    </div>
+                  </div>
+                </TableCell>
+
+                <TableCell>
+                  <Skeleton className="h-4 w-32" />
+                </TableCell>
+
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Skeleton className="h-4 w-4 rounded-full" />
+                    <Skeleton className="h-4 w-4 rounded-full" />
+                    <Skeleton className="h-4 w-4 rounded-full" />
+                  </div>
+                </TableCell>
+
+                <TableCell>
+                  <Skeleton className="h-4 w-8 ml-4" />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
   return (
     <div className="rounded-lg border bg-white shadow-sm">
       {/* Header */}
@@ -161,6 +195,7 @@ export function NumbersTable() {
                     <DropdownMenuItem
                       onClick={(event) => {
                         event.stopPropagation();
+                        setSelectedNumber(item.phoneNumber);
                         setOpenDelete(true);
                       }}
                       className="text-destructive"
@@ -177,42 +212,26 @@ export function NumbersTable() {
       </Table>
 
       {/* ✅ Delete Confirmation Dialog */}
-      <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
+      <DeleteConfirmDialog open={openDelete} number={selectedNumber}
+        onDeleted={fetchNumbers} setOpen={setOpenDelete} />
     </div>
   );
 }
 
-const DeleteConfirmDialog = ({ open, setOpen }: any) => {
+const DeleteConfirmDialog = ({ open, setOpen, number, onDeleted }: any) => {
     const [loading, setLoading] = useState(false)
-    // const selectedContacts = useContactStore((state) => state.selectedRows)
-    // const deleteSingleRow = useContactStore((state) => state.deleteSingleRow)
-    // const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    // const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    
     const handleDelete = async () => {
          setLoading(true)
+         
         try {
-            //let ids = [];
-            // if (deleteSingleRow) {
-            //     ids = [deleteSingleRow]
-            // } else {
-            //     ids = selectedContacts.map(contact => contact.id)
-            // }
-            // await deleteContacts({ ids })
-            // // console.log("Deleted successfully")
-
-            // ids.forEach(id => useContactStore.getState().removeContact(id))
-            // useContactStore.getState().setSelectedRows([])
-
-            // toast.success('Contacts deleted successfully!', { duration: 3000 })
-            // setOpen(false)
-            // setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+          await deletePhoneNumber(number); 
+          onDeleted?.(); // refresh the table
+          setOpen(false);
+          
         } catch (error) {
             console.error("Failed to delete Phone number", error)
-            //toast.error("Failed to delete contacts. Please try again.", { duration: 3000 })
         } finally {
             setLoading(false)
-           // useContactStore.getState().setDeleteSingleRow(null)
         }
     }
 

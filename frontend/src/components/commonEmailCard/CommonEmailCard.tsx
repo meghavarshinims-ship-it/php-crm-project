@@ -88,14 +88,14 @@ const CommonEmailCard = forwardRef<HTMLDivElement, EmailCardProps>(
                 <div className="flex gap-2">
                     <Avatar className="w-6 h-6">
                         <AvatarImage src={email.avatar} />
-                        <AvatarFallback className={`font-bold text-xs`}>
+                        <AvatarFallback className={`font-bold text-xs capitalize`}>
                             {email.author?.charAt(0)}
                         </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col" ref={ref || emailCardRef}>
                         <div>
-                            <span className="font-extrabold pr-3">{email.author}</span>
-                            <span className="text-gray-500 font-semibold border-l-3 pl-1"> {email.email}</span>
+                            <span className="font-extrabold pr-3 capitalize">{email.author}</span>
+                            <span className="text-gray-500 font-semibold border-l-3 pl-1"> {email.emails?.to}</span>
                         </div>
 
                         <div className="flex items-center gap-2">

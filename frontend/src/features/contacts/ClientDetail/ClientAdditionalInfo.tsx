@@ -1219,7 +1219,8 @@ const normalizeFileUrl = (url: string) => {
 function formatEmail(email: any) {
     return {
         id: String(email.id),
-        author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
+        // author: `${email.contact?.first_name || ""} ${email.contact?.last_name || ""}`.trim(),
+        author: `${email.to_email.split('@')[0]}`.trim(),
         avatar: email.contact?.profile || "",
         subject: email.subject,
         content: email.body,
@@ -1289,12 +1290,95 @@ const handlePrint = (printContent: any) => {
 }
 
 
+export interface EmailThreadProps {
+    email: any;
+    handlePrint: (email: any) => void;
+    downloadFile: (file: any) => void;
+    emailCardRef?: React.RefObject<HTMLDivElement | null>;
+    level?: number; // Track nesting level for indentation
+}
+
+export const EmailThread: React.FC<EmailThreadProps> = ({
+    email,
+    handlePrint,
+    downloadFile,
+    emailCardRef,
+    level = 0
+}) => {
+    const [openReply, setOpenReply] = useState(false);
+
+    // Calculate left margin based on nesting level
+    const marginLeft = level > 0 ? `${level * 10}px` : '0px';
+
+    return (
+        <div style={{ marginLeft }}>
+            <CommonEmailCard
+                email={email}
+                handlePrint={handlePrint}
+                downloadFile={downloadFile}
+                emailCardRef={level === 0 ? emailCardRef : undefined}
+                open={openReply}
+                setOpen={setOpenReply}
+            />
+
+            {!openReply && level > 0 && (
+                <Button
+                    variant="ghost"
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        setOpenReply(true);
+                    }}
+                    className="w-auto border border-gray-300 ml-10 mt-[-5px]"
+                >
+                    <img
+                        src={blackReplayIcon}
+                        alt="Reply"
+                        className="w-4 h-4"
+                    />
+                    Reply
+                </Button>
+            )}
+
+            {openReply && (
+                <div className="px-4 pb-4">
+                    <ReplyEditor
+                        open={openReply}
+                        setOpen={setOpenReply}
+                        mailId={email.id}
+                        email={email}
+                    />
+                </div>
+            )}
+
+            {/* Recursively render nested replies */}
+            {email?.replies?.length > 0 && (
+                <div className="px-3 py-3">
+                    {level === 0 && (
+                        <hr className="border-gray-300 border-b-1 w-full mb-2" />
+                    )}
+                    {email.replies.map((reply: any, index: number) => (
+                        <React.Fragment key={reply.id || index}>
+                            <EmailThread
+                                email={reply}
+                                handlePrint={handlePrint}
+                                downloadFile={downloadFile}
+                                level={level + 1}
+                            />
+                        </React.Fragment>
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
+
 function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) => void }) {
     const [expanded, setExpanded] = useState(false);
-    const emailCardRef = useRef<HTMLDivElement>(null);
+    const emailCardRef = useRef<HTMLDivElement | null>(null);
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const [openReply, setOpenReply] = useState(false)
+    // const [openReply, setOpenReply] = useState(false)
     const handleEmailStar = async (id: any, isStarred: number) => {
         try {
             await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
@@ -1308,9 +1392,9 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
 
 
 
-    const handleReplayPopOver = () => {
-        setOpenReply(!openReply)
-    }
+    // const handleReplayPopOver = () => {
+    //     setOpenReply(!openReply)
+    // }
 
 
 
@@ -1404,7 +1488,7 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                     </button>
                 </div>
 
-                {expanded && (
+                {/* {expanded && (
                     <>
                         <CommonEmailCard
                             email={email}
@@ -1418,9 +1502,6 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                                 <hr className="border-gray-300 border-b-1 w-full mb-2" />
                                 {email.replies.map((reply: any, index: number) => (
                                     <>
-                                        <div>
-
-                                        </div>
                                         <CommonEmailCard
                                             key={index}
                                             email={reply}
@@ -1455,7 +1536,13 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
                             </div>
                         )}
                     </>
-                )}
+                )} */}
+                <EmailThread
+                    email={email}
+                    handlePrint={handlePrint}
+                    downloadFile={downloadFile}
+                    emailCardRef={emailCardRef}
+                />
                 {/* {openReply && (
                     <div className="px-4 pb-4">
                         <ReplyEditor open={openReply} setOpen={setOpenReply} mailId={email.email} email={email} />
@@ -2109,7 +2196,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     useEffect(() => {
         if (searchParams?.type && searchParams?.id) {
             const messageType = searchParams.type.toLowerCase();
-            
+
             // Set the active tab based on type
             if (messageType === 'sms' || messageType === 'whatsapp') {
                 setActiveTab('chat');
