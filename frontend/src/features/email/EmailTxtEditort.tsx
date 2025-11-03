@@ -1,3 +1,5 @@
+import { AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar } from "@radix-ui/react-avatar";
 import React from "react";
 
 export type Attachment = {
@@ -118,6 +120,11 @@ export type Email = {
 interface EmailViewerProps {
   selectedEmail: any; // 👈 single email, not array
 }
+const fallBackColorClasses = [
+  'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+  'bg-[#FAFAFF] text-[#5925DC]',
+  'bg-[#FFFAF5] text-[#C4320A]',
+]
 
 const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
   return (
@@ -125,16 +132,23 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
       {/* Subject */}
       <h1 className="text-lg font-semibold mb-6">{selectedEmail.subject}</h1>
 
-      <div className="border border-border-gray-custom p-4 rounded-lg">
+      <div className="">
         {/* Sender */}
         <div className="flex items-center mb-6 justify-between">
           <div className="flex items-center">
             {selectedEmail.contact?.profile ? (
-              <img
-                src={selectedEmail.contact.profile}
-                alt={selectedEmail.contact.first_name || "User"}
-                className="w-12 h-12 rounded-full mr-4 object-cover"
-              />
+              // <img
+              //   src={selectedEmail.contact.profile}
+              //   alt={selectedEmail.contact.first_name || "User"}
+              //   className="w-12 h-12 rounded-full mr-4 object-cover"
+              // />
+              <Avatar className='w-12 h-12 rounded-full mr-4 object-cover'>
+                <AvatarImage src={selectedEmail?.contact?.profile} className="w-full h-full object-cover" />
+                {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                  {selectedEmail.contact.first_name?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
             ) : (
               <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-semibold mr-4">
                 {selectedEmail.contact?.first_name?.[0]?.toUpperCase() || "U"}
@@ -159,9 +173,9 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
 
           <div className="ml-auto text-xs text-gray-400">
             {selectedEmail.inbox_formatted_received_at
-              ? selectedEmail.inbox_formatted_received_at.split(" ")[1] // "01/10/2025"
+              ? selectedEmail.inbox_formatted_received_at // "01/10/2025"
               : selectedEmail.inbox_formatted_sent_at
-                ? selectedEmail.inbox_formatted_sent_at.split(" ")[1] // fallback if received_at is null
+                ? selectedEmail.inbox_formatted_sent_at // fallback if received_at is null
                 : ""}
           </div>
         </div>

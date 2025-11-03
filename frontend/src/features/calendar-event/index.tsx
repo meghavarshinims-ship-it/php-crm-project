@@ -51,7 +51,7 @@ export default function CalendarView() {
   return (
     <>
       <PageHeader>Calendar</PageHeader>
-      <Main>
+      <Main className='bg-white pl-4'>
         <CalendarHeader
           currentView={currentView}
           onViewChange={setCurrentView}

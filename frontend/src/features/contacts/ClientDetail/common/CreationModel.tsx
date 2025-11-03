@@ -803,6 +803,17 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                     formData.append("attachments[]", file)
                 })
             }
+            if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
+            if (taskReq.slot.start_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.start_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.slot.end_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.end_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
+            if (taskReq.status.length > 0) formData.append('status', taskReq.status)
 
             await addTask(formData)
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)

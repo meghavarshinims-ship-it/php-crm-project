@@ -37,7 +37,7 @@ const apiKeyMap: Record<string, string> = {
     // "Updated On": "updated_at",
 }
 
-const buildApiParams = (filters: { [key: string]: string[] }) => {
+export const buildApiParams = (filters: { [key: string]: string[] }) => {
     const params: Record<string, string | string[]> = {}
 
     Object.entries(filters).forEach(([label, values]) => {
@@ -52,7 +52,7 @@ const buildApiParams = (filters: { [key: string]: string[] }) => {
     return params
 }
 
-const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any) => {
+export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any) => {
     const params = buildApiParams(filters)
     try {
         const data = await getOpportunity(params)
@@ -75,7 +75,7 @@ const getDefinedValues = (option: any) => {
     }
 }
 
-function MultiSelect({
+export function MultiSelect({
     label,
     options,
     selected,
@@ -149,11 +149,119 @@ function MultiSelect({
     )
 }
 
-export function FiltersPanel({ type, data }: any) {
-    const [isOpen, setIsOpen] = useState(false)
+export function PannelContent({ isOpen, setIsOpen, data}: any) {
     const [selectedFilters, setSelectedFilters] = useState<{ [key: string]: string[] }>({})
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const { owners, statuses, sources } = useFiltersData()
+     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
+        // Owner: (d) => d.owner,
+        // Followers: (d) => d.follower,
+        // Status: (d) => d.opportunityStatus,
+        // "Opportunity Source": (d) => d.opportunity_source,
+        "Opportunity Value": (d) => d.opportunity_value,
+        // "Last Stage Change Date": (d) => d.last_stage_changed_at_formatted_date,
+        // "Last Status Change Date": (d) => d.last_status_changed_at_formatted_date,
+        // "Opportunity Won On": (d) => d.won_at,
+        // "Opportunity Lost On": (d) => d.lost_at,
+        // "Created On": (d) => d.created_at,
+        // "Updated On": (d) => d.updated_at,
+    }
+    return (
+        <div
+            className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
+        ${isOpen ? "translate-x-0" : "translate-x-full"}`}
+        >
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b">
+                <h2 className="text-lg font-semibold">Filters</h2>
+                <button onClick={() => setIsOpen(false)}>
+                    <X className="h-5 w-5" />
+                </button>
+            </div>
+
+            {/* Scrollable Content */}
+            <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
+                <MultiSelect
+                    label="Owner"
+                    options={owners}
+                    selected={selectedFilters.Owner ?? []}
+                    onChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
+                />
+                <MultiSelect
+                    label="Follower"
+                    options={owners}
+                    selected={selectedFilters.Followers ?? []}
+                    onChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
+                />
+                <MultiSelect
+                    label="Status"
+                    options={statuses}
+                    selected={selectedFilters.Status ?? []}
+                    onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
+                />
+                <MultiSelect
+                    label="Opportunity Source"
+                    options={sources}
+                    selected={selectedFilters['Opportunity Source'] ?? []}
+                    onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
+                />
+                {Object.entries(filterConfig).map(([label, accessor]) => {
+                    let allValues: string[] = []
+
+                    if (label === "Owner") {
+                        allValues = owners
+                    } else {
+                        allValues = Array.from(
+                            new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
+                        ) as string[]
+                    }
+
+                    return (
+                        <MultiSelect
+                            key={label}
+                            label={label}
+                            options={allValues}
+                            selected={selectedFilters[label] ?? []}
+                            onChange={(val) =>
+                                setSelectedFilters((prev) => ({ ...prev, [label]: val }))
+                            }
+                        />
+                    )
+                })}
+            </div>
+            <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
+            </div>
+
+            {/* Footer */}
+            <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
+                <Button
+                    variant="outline"
+                    onClick={() => {
+                        handleFilterChange({}, setOpportunitiesData)
+                        setSelectedFilters({})
+                    }}
+                    className="w-[155px] h-[48px]"
+                >
+                    Reset
+                </Button>
+                <Button
+                    onClick={() => {
+                        handleFilterChange(selectedFilters, setOpportunitiesData)
+                        setIsOpen(false)
+                    }}
+                    disabled={Object.keys(selectedFilters).length === 0}
+                    className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                >
+                    Apply
+                </Button>
+            </div>
+        </div>
+    )
+}
+
+export function FiltersPanel({ type, data }: any) {
+    const [isOpen, setIsOpen] = useState(false)
+    
     // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state
     // const [owners, setOwners] = useState<string[]>([])
@@ -172,19 +280,6 @@ export function FiltersPanel({ type, data }: any) {
     // }, [])
 
     // mapping filters → data fields
-    const filterConfig: Record<string, (item: any) => string | null | undefined> = {
-        // Owner: (d) => d.owner,
-        // Followers: (d) => d.follower,
-        // Status: (d) => d.opportunityStatus,
-        // "Opportunity Source": (d) => d.opportunity_source,
-        "Opportunity Value": (d) => d.opportunity_value,
-        // "Last Stage Change Date": (d) => d.last_stage_changed_at_formatted_date,
-        // "Last Status Change Date": (d) => d.last_status_changed_at_formatted_date,
-        // "Opportunity Won On": (d) => d.won_at,
-        // "Opportunity Lost On": (d) => d.lost_at,
-        // "Created On": (d) => d.created_at,
-        // "Updated On": (d) => d.updated_at,
-    }
 
     return (
         <>
@@ -192,11 +287,11 @@ export function FiltersPanel({ type, data }: any) {
             <Button
                 variant="outline"
                 size="icon"
-                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border-1`}
+                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-2 border-gray-300 border bg-white`}
                 onClick={() => setIsOpen(true)}
             >
                 <ListFilter className="w-[24px] h-[24px] text-black" />
-                {type === "grid" && <span>Filters</span>}
+                {/* {type === "grid" && <span>Filters</span>} */}
             </Button>
 
             {/* Overlay */}
@@ -208,95 +303,7 @@ export function FiltersPanel({ type, data }: any) {
             )}
 
             {/* Side Panel */}
-            <div
-                className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
-        ${isOpen ? "translate-x-0" : "translate-x-full"}`}
-            >
-                {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b">
-                    <h2 className="text-lg font-semibold">Filters</h2>
-                    <button onClick={() => setIsOpen(false)}>
-                        <X className="h-5 w-5" />
-                    </button>
-                </div>
-
-                {/* Scrollable Content */}
-                <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
-                    <MultiSelect
-                        label="Owner"
-                        options={owners}
-                        selected={selectedFilters.Owner ?? []}
-                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
-                    />
-                    <MultiSelect
-                        label="Follower"
-                        options={owners}
-                        selected={selectedFilters.Followers ?? []}
-                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
-                    />
-                    <MultiSelect
-                        label="Status"
-                        options={statuses}
-                        selected={selectedFilters.Status ?? []}
-                        onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
-                    />
-                    <MultiSelect
-                        label="Opportunity Source"
-                        options={sources}
-                        selected={selectedFilters['Opportunity Source'] ?? []}
-                        onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
-                    />
-                    {Object.entries(filterConfig).map(([label, accessor]) => {
-                        let allValues: string[] = []
-
-                        if (label === "Owner") {
-                            allValues = owners
-                        } else {
-                            allValues = Array.from(
-                                new Set(data.map(accessor).filter((v: any) => v != null && v !== ""))
-                            ) as string[]
-                        }
-
-                        return (
-                            <MultiSelect
-                                key={label}
-                                label={label}
-                                options={allValues}
-                                selected={selectedFilters[label] ?? []}
-                                onChange={(val) =>
-                                    setSelectedFilters((prev) => ({ ...prev, [label]: val }))
-                                }
-                            />
-                        )
-                    })}
-                </div>
-                <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
-                </div>
-
-                {/* Footer */}
-                <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
-                    <Button
-                        variant="outline"
-                        onClick={() => {
-                            handleFilterChange({}, setOpportunitiesData)
-                            setSelectedFilters({})
-                        }}
-                        className="w-[155px] h-[48px]"
-                    >
-                        Reset
-                    </Button>
-                    <Button
-                        onClick={() => {
-                            handleFilterChange(selectedFilters, setOpportunitiesData)
-                            setIsOpen(false)
-                        }}
-                        disabled={Object.keys(selectedFilters).length === 0}
-                        className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
-                    >
-                        Apply
-                    </Button>
-                </div>
-            </div>
+            <PannelContent isOpen={isOpen} setIsOpen={setIsOpen} data={data} />
         </>
     )
 }

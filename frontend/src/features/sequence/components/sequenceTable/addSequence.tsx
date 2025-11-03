@@ -341,7 +341,7 @@ export default function AddSequence({
                                 </Label>
                                 <Input
                                     type="text"
-                                    placeholder="Thank You!"
+                                    placeholder="Subject"
                                     value={formData.subject}
                                     onChange={(e) => handleChange("subject", e.target.value)}
                                     className="w-full"
@@ -372,11 +372,11 @@ export default function AddSequence({
                                     <SelectContent className="z-111111">
                                         <SelectGroup>
                                             <SelectItem value="Send Email">Send Email</SelectItem>
-                                            <SelectItem value="Wait for Condition">Wait for Condition</SelectItem>
+                                            {/* <SelectItem value="Wait for Condition">Wait for Condition</SelectItem>
                                             <SelectItem value="Add Tag">Add Tag</SelectItem>
                                             <SelectItem value="Remove Tag">Remove Tag</SelectItem>
                                             <SelectItem value="Webhook">Trigger Webhook</SelectItem>
-                                            <SelectItem value="Stop Sequence">Stop Sequence</SelectItem>
+                                            <SelectItem value="Stop Sequence">Stop Sequence</SelectItem> */}
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>

@@ -465,13 +465,13 @@ export function AddOpportunityDialog({
               className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
             >
               <CirclePlus className='h-4 w-4' />
-              {type === 'grid' ? 'Add Opportunity' : ''}
+              {type === 'grid' ? 'Add' : ''}
             </Button>
           )}
         </DialogTrigger>
       )}
 
-      <DialogContent className='w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[600px] md:w-[720px] lg:w-[960px] xl:w-[1040px]'>
+      <DialogContent className='w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[600px] md:w-[720px] lg:w-[960px] xl:w-[1040px] bg-white'>
         <div className='grid h-[95vh] grid-rows-[auto,1fr,auto]'>
           <div className='px-6 pt-6 pb-2'>
             <DialogHeader className='items-start'>
@@ -840,7 +840,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between overflow-x-auto overflow-y-hidden'
+                        className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white'
                       >
                         {!formData.followers ||
                         formData.followers.length === 0 ? (
@@ -946,7 +946,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between'
+                        className='w-full justify-between bg-white'
                       >
                         {formData.tags.length === 0 ? (
                           <span className='text-slate-500'>Select Tags</span>
@@ -1035,7 +1035,7 @@ export function AddOpportunityDialog({
             </section>
           </div>
 
-          <div className='bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
+          <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
             <DialogClose asChild>
               <Button
                 variant='outline'

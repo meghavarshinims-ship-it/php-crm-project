@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class OutlookController extends Controller
 {
@@ -199,11 +200,22 @@ class OutlookController extends Controller
 
             $parent = null;
 
+            // ✅ Fallback: if inReplyTo missing, try to find parent by same thread_id (conversationId)
+            if (empty($inReplyToId) && !empty($conversationId)) {
+                $parent = EmailLog::where('thread_id', $conversationId)
+                    ->where('status', EmailLog::STATUS_SENT)
+                    ->latest('id')
+                    ->first();
+                if ($parent) {
+                    $inReplyToId = $parent->message_id;
+                }
+            }
+    
             if ($inReplyToId) {
                 // ✅ First priority: match by inReplyTo (internetMessageId)
                 $parent = EmailLog::where('message_id', $inReplyToId)->first();
             }
-
+    
             if (!$parent && $conversationId) {
                 // ✅ Second priority: match by conversationId but only SENT emails
                 $parent = EmailLog::where('thread_id', $conversationId)
@@ -239,8 +251,9 @@ class OutlookController extends Controller
                     'subject'     => $message['subject'] ?? null,
                     'body'        => $message['body']['content'] ?? null,
                     'thread_id'   => $message['conversationId'] ?? null,
-                    'in_reply_to' => $message['inReplyTo'] ?? null,
+                    'in_reply_to'  => $message['inReplyTo'] ?? $inReplyToId ?? null,
                     'provider'    => 'outlook',
+                    'references' => $message['id'] ?? null,
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),
@@ -285,11 +298,53 @@ class OutlookController extends Controller
                 }
             }
 
-            // Contact::disableAuditing();
-            // $emailLog?->contact?->update([
-            //     "last_contacted_at" => now()
-            // ]);
-            // Contact::enableAuditing();
+            // Create in-app notification for agent about incoming email reply
+            try {
+                $contact = $emailLog->contact;
+                $contactName = '';
+                
+                if ($contact) {
+                    $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                }
+                
+                if (empty($contactName)) {
+                    $contactName = $contact->email ?? 'Unknown';
+                }
+
+                $preview = \Illuminate\Support\Str::limit(strip_tags($emailLog->body ?? ''), 80);
+                $attachmentsCount = $emailLog->getMedia('attachments')->count() ?? 0;
+
+                // Title remains unchanged (contact name is used in frontend directly)
+                $title = "Email received from {$contactName}";
+                
+                // Description: show message preview or attachment info only
+                if (!empty($preview)) {
+                    $description = $preview;
+                } elseif ($attachmentsCount > 0) {
+                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                } else {
+                    $description = "New email received";
+                }
+
+                \App\Models\Tenant\Notification::on('tenant')->create([
+                    'title' => $title,
+                    'description' => $description,
+                    'related_model' => 'EmailLog',
+                    'related_model_id' => $emailLog->id,
+                    'type' => 'in_app',
+                    'created_by_user_id' => null,
+                    'assigned_to_user_id' => $contact?->agent_id ?? $emailLog->agent_id,
+                    'is_read' => false,
+                    'is_email_sent' => false,
+                    'is_active' => true,
+                ]);
+            } catch (\Exception $e) {
+                Log::error('Failed to create notification for Outlook email reply', [
+                    'error' => $e->getMessage(),
+                    'email_log_id' => $emailLog->id ?? null,
+                    'contact_id' => $contact->id ?? null
+                ]);
+            }
         }
 
         return response()->json(['message' => 'Webhook processed']);
