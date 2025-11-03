@@ -76,7 +76,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full flex justify-between text-muted-foreground"
+                className="w-full flex justify-between text-muted-foreground bg-white"
                 onClick={() => setOpen(!open)}
             >
                 {selectedEmail || "To"}
