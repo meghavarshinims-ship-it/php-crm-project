@@ -266,7 +266,7 @@ export default function SwitchTabs({ sequence }: any) {
     const handleOpenSequenceDrawer = (
         triggerId: number,
         insertIndex?: number,
-        seqToEdit?: Sequence
+        seqToEdit?: Sequence | null 
     ) => {
         setActiveTriggerId(triggerId);
         setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
@@ -427,7 +427,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             {/* Add button before first sequence */}
                                             <div className="w-full flex justify-center mb-5 mt-5">
                                                 <button
-                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0)}
+                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0,null)}
                                                     className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
                                                 >
                                                     <span className="text-lg font-semibold text-gray-600">+</span>
@@ -643,7 +643,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             template_type: seq.template_type || "New Template",
                                             template_id: seq.template_id ?? null,
                                             sequences_id: response.id,
-                                            action_name: seq.actionName || seq.action_name || null,
+                                            action_name: seq.action_name || seq.action_name || null,
                                             from_name: seq.fromName || seq.from_name || null,
                                             from_email: seq.fromEmail || seq.from_email || null,
                                             cc: seq.cc || null,
@@ -999,67 +999,46 @@ export default function SwitchTabs({ sequence }: any) {
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
 
-                <AddSequence
-                    open={drawerOpen}
-                    onClose={setDrawerOpen}
-                    onSave={(data) =>
-                        handleSaveSequence(
-                            activeTriggerId ?? null, // can be null when editing
-                            data,
-                            insertPosition ?? undefined,
-                            editSequence?.id ?? null
-                        )
-                    }
-                    editData={
-                        editSequence
-                            ? {
-                                ...editSequence,
+               <AddSequence
+  open={drawerOpen}
+  onClose={setDrawerOpen}
+  onSave={(data) =>
+    handleSaveSequence(
+      activeTriggerId ?? null,
+      data,
+      insertPosition ?? undefined,
+      editSequence?.id ?? null
+    )
+  }
+  editData={
+    editSequence
+      ? {
+          ...editSequence,
+          // 🧩 Normalize null/undefined values to empty strings
+          system_type: editSequence.system_type ?? "",
+          content_type: editSequence.content_type ?? "",
+          template_type: editSequence.template_type ?? "",
+          template_id: editSequence.template_id ?? null,
+          sequences_id: editSequence.sequences_id ?? undefined,
+          actionName: editSequence.actionName ?? "",
+          fromName: editSequence.fromName ?? "",
+          fromEmail: editSequence.fromEmail ?? "",
+          cc: editSequence.cc ?? "",
+          bcc: editSequence.bcc ?? "",
+          subject: editSequence.subject ?? "",
+          content_tags: editSequence.content_tags ?? "",
+          step_type: editSequence.step_type ?? "",
+          wait_for: editSequence.wait_for ?? "",
+          wait_for_duration: editSequence.wait_for_duration ?? "",
+          execution_time: editSequence.execution_time ?? "",
+          template: editSequence.template ?? "",
+          customContent: editSequence.customContent ?? "",
+          // testEmail: editSequence.testEmail ?? "",
+        }
+      : null // ✅ when no edit sequence, send null
+  }
+/>
 
-                                // 🧩 Normalize null/undefined values to empty strings
-                                system_type: editSequence.system_type ?? "",
-                                content_type: editSequence.content_type ?? "",
-                                template_type: editSequence.template_type ?? "",
-                                template_id: editSequence.template_id ?? null,
-                                sequences_id: editSequence.sequences_id ?? undefined,
-                                actionName: editSequence.actionName ?? "",
-                                fromName: editSequence.fromName ?? "",
-                                fromEmail: editSequence.fromEmail ?? "",
-                                cc: editSequence.cc ?? "",
-                                bcc: editSequence.bcc ?? "",
-                                subject: editSequence.subject ?? "",
-                                content_tags: editSequence.content_tags ?? "",
-                                step_type: editSequence.step_type ?? "",
-                                wait_for: editSequence.wait_for ?? "",
-                                wait_for_duration: editSequence.wait_for_duration ?? "",
-                                execution_time: editSequence.execution_time ?? "",
-                                template: editSequence.template ?? "",
-                                customContent: editSequence.customContent ?? "",
-                                // testEmail: editSequence.testEmail ?? "",
-                            }
-                            : {
-                                // 🧠 Default empty data for new sequences
-                                system_type: "",
-                                content_type: "",
-                                template_type: "",
-                                template_id: null,
-                                sequences_id: undefined,
-                                actionName: "",
-                                fromName: "",
-                                fromEmail: "",
-                                cc: "",
-                                bcc: "",
-                                subject: "",
-                                content_tags: "",
-                                step_type: "",
-                                wait_for: "",
-                                wait_for_duration: "",
-                                execution_time: "",
-                                template: "",
-                                customContent: "",
-                                // testEmail: "",
-                            }
-                    }
-                />
 
             )}
         </div>
