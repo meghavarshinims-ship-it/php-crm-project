@@ -101,6 +101,7 @@ class EmailSequenceController extends Controller
                     'template_id' => $step['template_id'],
                     'sequences_id' => $step['sequences_id'],
                     'content_tags' => $step['content_tags'],
+                    'step_order' => $step['step_order'],
                 ];
             })->values();
             $treeData = [
