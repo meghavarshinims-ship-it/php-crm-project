@@ -60,4 +60,19 @@ export const purchasePhoneNumber = async (phone_no: any) => {
     console.error("Error fetching available numbers", error);
     throw error;
   }
+
+  
+}
+
+export const deletePhoneNumber = async (phone_no: any) => {
+  try {
+    const response = await axios.delete("/delete-selected-phone", {
+      params: { phone_no: phone_no || "" },
+    });
+
+    return response?.data || [];
+  } catch (error) {
+    console.error("Error fetching available numbers", error);
+    throw error;
+  }
 }
