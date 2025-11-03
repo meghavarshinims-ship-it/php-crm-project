@@ -10,10 +10,7 @@ use App\Models\Tenant\Contact;
 
 class ReportController extends Controller
 {
-    /**
-     * 📊 1️⃣ Salesperson Performance Report
-     * Shows each salesperson’s total opportunities, deals won, value, etc.
-     */
+
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
@@ -58,9 +55,6 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * 📉 2️⃣ Lost Opportunities Report
-     */
     public function getLostOpportunities(Request $request)
     {
         $request->validate([
@@ -104,9 +98,6 @@ class ReportController extends Controller
         ]);
     }
 
-    /**
-     * 💼 3️⃣ Contacts & Opportunities Summary Report
-     */
     public function getContactsAndOpportunities(Request $request)
     {
         $request->validate([
@@ -125,19 +116,19 @@ class ReportController extends Controller
             ->withCount([
                 'opportunities as Opportunities' => function ($query) use ($from, $to, $owners) {
                     $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                          ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners));
+                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners));
                 },
                 'opportunities as Deals_Won' => function ($query) use ($from, $to, $owners) {
                     $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                          ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
-                          ->whereNotNull('won_at');
+                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
+                        ->whereNotNull('won_at');
                 },
             ])
             ->withSum([
                 'opportunities as Revenue' => function ($query) use ($from, $to, $owners) {
                     $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                          ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
-                          ->whereNotNull('won_at');
+                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
+                        ->whereNotNull('won_at');
                 },
             ], 'opportunity_value')
             ->select('source', DB::raw('COUNT(DISTINCT id) as Total_Leads'))
@@ -154,6 +145,63 @@ class ReportController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Contacts and opportunities report fetched successfully.',
+            'data' => $results,
+        ]);
+    }
+    public function getContactConversionReport(Request $request)
+    {
+        $request->validate([
+            'from' => 'required|date',
+            'to' => 'required|date',
+            'sources' => 'array|nullable',
+            'ownerIds' => 'array|nullable',
+            'status' => 'nullable|string|in:All,Converted,Not Converted',
+        ]);
+
+        $from = $request->from;
+        $to = $request->to;
+        $sources = $request->sources ?? [];
+        $owners = $request->ownerIds ?? [];
+        $status = $request->status ?? 'All';
+
+        $results = Contact::query()
+            ->select([
+                'contacts.first_name as Contact_Name',
+                'contacts.source as Source',
+                'contacts.created_at as Contact_Date',
+                DB::raw('COUNT(opportunities.id) as Opportunities'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
+                DB::raw("
+                CASE 
+                    WHEN COUNT(opportunities.id) > 0 THEN 'Converted'
+                    ELSE 'Not Converted'
+                END as Conversion_Status
+            ")
+            ])
+            ->leftJoin('opportunities', function ($join) use ($owners) {
+                $join->on('opportunities.contact_id', '=', 'contacts.id');
+                if (!empty($owners)) {
+                    $join->whereIn('opportunities.owner_id', $owners);
+                }
+            })
+            ->whereBetween('contacts.created_at', [$from, $to])
+            ->when(!empty($sources), function ($query) use ($sources) {
+                $query->whereIn('contacts.source', $sources);
+            })
+            ->groupBy('contacts.first_name', 'contacts.source', 'contacts.created_at')
+            ->when($status !== 'All', function ($query) use ($status) {
+                if ($status === 'Converted') {
+                    $query->havingRaw('COUNT(opportunities.id) > 0');
+                } elseif ($status === 'Not Converted') {
+                    $query->havingRaw('COUNT(opportunities.id) = 0');
+                }
+            })
+            ->orderByDesc('contacts.created_at')
+            ->get();
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Contacts conversion report fetched successfully.',
             'data' => $results,
         ]);
     }

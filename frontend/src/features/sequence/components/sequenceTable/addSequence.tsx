@@ -36,7 +36,9 @@ export interface SequenceFormData {
     execution_time?: string;
     template?: string;
     customContent?: string;
-    testEmail: string;
+    // testEmail: string;
+    step_order?: number;
+     finalText?: string;
 }
 
 // ✅ FullSequenceData is the final backend submission object
@@ -44,7 +46,7 @@ export interface FullSequenceData extends SequenceFormData {
     action_name: string;
     from_name: string;
     from_email: string;
-    test_email: string;
+    // test_email: string;
     sequences_id: number;
 }
 
@@ -77,11 +79,13 @@ export default function AddSequence({
         bcc: "",
         template: "",
         customContent: "",
-        testEmail: "",
+        // testEmail: "",
         wait_for: "",
         wait_for_duration: "",
         execution_time: "",
         step_type: "",
+        step_order: 1,
+        
     });
 
     // ✅ Prefill when editData is passed (for Edit mode)
@@ -97,6 +101,7 @@ export default function AddSequence({
             else setActiveField(null);
         } else if (!editData && open) {
             setFormData({
+
                 actionName: "",
                 fromName: "",
                 fromEmail: "",
@@ -105,11 +110,13 @@ export default function AddSequence({
                 bcc: "",
                 template: "",
                 customContent: "",
-                testEmail: "",
+                // testEmail: "",
                 wait_for: "",
                 wait_for_duration: "",
                 execution_time: "",
                 step_type: "",
+                
+
             });
             setActiveField(null);
             setErrors({});
@@ -146,8 +153,8 @@ export default function AddSequence({
         if (!formData.actionName.trim())
             newErrors.actionName = "Action name is required";
         if (!formData.subject.trim()) newErrors.subject = "Subject is required";
-        if (!formData.testEmail.trim())
-            newErrors.testEmail = "Test email is required";
+        // if (!formData.testEmail.trim())
+        //     newErrors.testEmail = "Test email is required";
         return newErrors;
     };
 
@@ -158,12 +165,15 @@ export default function AddSequence({
             setErrors(newErrors);
             return;
         }
-        console.log("formData=====",formData)
-
+         const finalContent =
+    formData.template && formData.template !== "none"
+      ? formData.template
+      : formData.customContent;
         // ✅ Build full backend-compatible object
         const fullData: FullSequenceData = {
             ...formData, // keep camelCase for UI state
             system_type: "Automated",
+            step_order: formData.step_order ?? 1,
             content_type: "Email",
             template_type: formData.template ? "Manage Templates" : "New from Existing",
             template_id: formData.template ? 1 : null,
@@ -172,7 +182,8 @@ export default function AddSequence({
             from_name: formData.fromName,
             from_email: formData.fromEmail,
             content_tags: "{first_name}, {company_name}, {email}",
-            test_email: formData.testEmail,
+            // test_email: formData.testEmail,
+            finalText: finalContent,
         };
 
         // eslint-disable-next-line no-console
@@ -189,11 +200,12 @@ export default function AddSequence({
             bcc: "",
             template: "",
             customContent: "",
-            testEmail: "",
+            // testEmail: "",
             wait_for: "",
             wait_for_duration: "",
             execution_time: "",
             step_type: "",
+            step_order: (formData.step_order ?? 0) + 1,
         });
         onClose(false);
     };
@@ -412,7 +424,7 @@ export default function AddSequence({
                                     <input
                                         type="text"
                                         value={formData.wait_for_duration ?? ""}   // ✅ null → ""
-                                         onChange={(e) => handleChange("wait_for_duration", e.target.value)}
+                                        onChange={(e) => handleChange("wait_for_duration", e.target.value)}
                                         placeholder="Enter wait duration"
                                         className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     />
@@ -423,7 +435,7 @@ export default function AddSequence({
                                     <span className="text-gray-700 text-sm font-medium">Execution Time</span>
                                     <Select
                                         value={formData.execution_time || ""}
-                                         onValueChange={(val) => handleChange("execution_time", val)}
+                                        onValueChange={(val) => handleChange("execution_time", val)}
                                     >
                                         <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
       focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
@@ -481,6 +493,7 @@ export default function AddSequence({
 
                             {/* Template Preview OR Custom Textarea */}
                             {formData.template ? (
+                                // ✅ Template Preview
                                 <div className="border rounded-md p-4 bg-gray-50">
                                     <img
                                         src="https://i.ibb.co/fQvJvCJ/email-template-preview.png"
@@ -490,48 +503,43 @@ export default function AddSequence({
                                     <div className="text-xs text-gray-600">
                                         <p>
                                             Created On:{" "}
-                                            <span className="font-medium">
-                                                November 26, 2024 11:09 PM
-                                            </span>
+                                            <span className="font-medium">November 26, 2024 11:09 PM</span>
                                         </p>
                                         <p>
                                             Updated On:{" "}
-                                            <span className="font-medium">
-                                                November 26, 2024 11:36 PM
-                                            </span>
+                                            <span className="font-medium">November 26, 2024 11:36 PM</span>
                                         </p>
                                     </div>
                                 </div>
                             ) : (
+                                // ✅ Custom Email Entry
                                 <div>
                                     <Label className="text-sm font-medium mb-1 block">
                                         Custom Email Content
                                     </Label>
-                                    <TextEditorToolbar
-                                        targetRef={textRef}
-                                        setFile={setAttachedFileData}
-                                    />
+                                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
                                     <div
                                         ref={textRef}
                                         contentEditable
+                                        dir="ltr"
                                         suppressContentEditableWarning
-                                        onInput={(e) =>
-                                            handleChange(
-                                                "customContent",
-                                                (e.target as HTMLDivElement).innerHTML
-                                            )
-                                        }
-                                        className="w-full border border-gray-300 rounded-md p-3 text-sm min-h-[200px] bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                        dangerouslySetInnerHTML={{
-                                            __html: formData.customContent || "",
+                                        onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
+                                        style={{
+                                            border: "1px solid #ccc",
+                                            padding: "10px",
+                                            minHeight: "60px",
+                                            direction: "ltr",
+                                            unicodeBidi: "plaintext",
+                                            textAlign: "left",
                                         }}
                                     />
                                 </div>
                             )}
 
+
                             {/* Test Email */}
-                            <div className="flex flex-col gap-2">
+                            {/* <div className="flex flex-col gap-2">
                                 <Label className="text-sm font-medium mb-1 block">
                                     Test Emails <span className="text-red-500">*</span>
                                 </Label>
@@ -558,7 +566,7 @@ export default function AddSequence({
                                         {errors.testEmail}
                                     </p>
                                 )}
-                            </div>
+                            </div> */}
                         </div>
 
                         {/* Footer */}
@@ -577,7 +585,7 @@ export default function AddSequence({
                                     type="submit"
                                     className="bg-blue-600 text-white hover:bg-blue-700"
                                 >
-                                    {editData ? "Update Action" : "Save Action"}
+                                    {"Save Action"}
                                 </Button>
                             </div>
                         </div>

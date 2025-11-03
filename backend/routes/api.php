@@ -963,6 +963,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
         Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
+       
+        Route::delete("delete-selected-phone", [TwilioSetupController::class, 'releaseBySid']);
         Route::post('/twilio/sms-handler', function () {
             return response('SMS received');
         })->name('twilio.sms.handler');
