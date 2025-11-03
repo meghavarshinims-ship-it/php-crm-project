@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { X, ShoppingBag, Filter, RefreshCcw, Lock, ChevronDown, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from 'sonner'
 import {
   Table,
   TableBody,
@@ -24,10 +25,10 @@ import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { getCountries } from "@/api/contact";
 import { getUserLocation } from "@/api/Employee";
-import { getAvailableNumbers } from "@/api/availablePhoneNo";
-import SmsIcon from "@/assets/phoneNumber/chatting.svg";
-import MmsIcon from "@/assets/phoneNumber/phone-call.svg";
-import CallIcon from "@/assets/phoneNumber/mms.svg"; 
+import { getAvailableNumbers, purchasePhoneNumber } from "@/api/availablePhoneNo";
+import chattingIcon from "@/assets/phoneNumber/chatting.svg";
+import mmsIcon from "@/assets/phoneNumber/mms.svg";
+import callIcon from "@/assets/phoneNumber/phone-call.svg";
 // Searchable Select
 import {
   Command,
@@ -45,15 +46,33 @@ import { cn } from "@/lib/utils";
  
 export default function BuyNumberDialog({
   children,
+  onSuccess, // ✅ add this prop
 }: {
   children: React.ReactNode;
+  onSuccess?: () => void; // ✅ optional callback prop
 }) {
   const [selected, setSelected] = useState("");
-  const [countryOptions, setCountryOptions] = useState<{ label: string; value: string }[]>([]);
-  const [selectedCountry, setSelectedCountry] = useState<string>("");
-  const [openCountrySelect, setOpenCountrySelect] = useState(false);
+  const [, setSelectedPhone] = useState<string>("");
   const [numbers, setNumbers] = useState([]);
- 
+  const [open, setOpen] = useState(false);
+  const [openCountrySelect, setOpenCountrySelect] = useState(false);
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const [countryOptions, setCountryOptions] = useState<{ label: string; value: string }[]>([]);
+  const handleProceedToBuy = async () => {
+    if (!selected) return;
+    setSelectedPhone(selected);
+    try {
+      const res = await purchasePhoneNumber(selected);
+      toast.success(res.message, { duration: 3000 });
+      setOpen(false);
+
+      // ✅ Trigger table reload from parent
+      onSuccess?.();
+    } catch (err) {
+      console.error("Failed to load numbers:", err);
+    }
+  };
+
   const handleCountryChange = async (val: string) => {
     if (val !== selectedCountry) {
       setSelectedCountry(val);
@@ -89,7 +108,7 @@ export default function BuyNumberDialog({
   }, []);
  
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
  
       <DialogContent className="max-w-4xl sm:max-w-4xl rounded-lg p-0 overflow-hidden">
@@ -139,47 +158,42 @@ export default function BuyNumberDialog({
                 </PopoverTrigger>
  
                 <PopoverContent className="p-0 w-64">
-  <Command className="rounded-lg border shadow-md">
-    <CommandInput
-      placeholder="Search country..."
-      className="h-9"
-    />
-    <CommandEmpty>No country found.</CommandEmpty>
- 
-    {/* Set fixed height + scrollable list */}
-    <div className="max-h-60 overflow-y-auto">
-      <CommandGroup>
-        {countryOptions.map((country) => (
-          <CommandItem
-            key={country.value}
-            value={country.label}
-            onSelect={() => {
-              handleCountryChange(country.value);
-              setOpenCountrySelect(false);
-            }}
-            className="cursor-pointer"
-          >
-            <Check
-              className={cn(
-                "mr-2 h-4 w-4",
-                selectedCountry === country.value ? "opacity-100" : "opacity-0"
-              )}
-            />
-            {country.label}
-          </CommandItem>
-        ))}
-      </CommandGroup>
-    </div>
-  </Command>
-</PopoverContent>
+                <Command className="rounded-lg border shadow-md">
+                  <CommandInput
+                    placeholder="Search country..."
+                    className="h-9"
+                  />
+                  <CommandEmpty>No country found.</CommandEmpty>
+              
+                  {/* Set fixed height + scrollable list */}
+                  <div className="max-h-60 overflow-y-auto">
+                    <CommandGroup>
+                      {countryOptions.map((country) => (
+                        <CommandItem
+                          key={country.value}
+                          value={country.label}
+                          onSelect={() => {
+                            handleCountryChange(country.value);
+                            setOpenCountrySelect(false);
+                          }}
+                          className="cursor-pointer"
+                        >
+                          <Check
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              selectedCountry === country.value ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                          {country.label}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </div>
+                </Command>
+              </PopoverContent>
               </Popover>
  
-              <Button variant="outline" className="gap-2 bg-white">
-                <Filter className="h-4 w-4" /> Filter
-              </Button>
-              <Button className="gap-2 bg-blue-600 hover:bg-blue-700 text-white">
-                <RefreshCcw className="h-4 w-4" /> Refresh Results
-              </Button>
+           
             </div>
           </div>
  
@@ -190,66 +204,66 @@ export default function BuyNumberDialog({
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
                   <TableHead className="w-10"></TableHead>
                   <TableHead className="w-44 font-semibold">Numbers</TableHead>
-                  <TableHead className="w-28 font-semibold text-center">Capabilities</TableHead>
+                  <TableHead className="w-28 font-semibold text-left">Capabilities</TableHead>
                   <TableHead className="w-24 font-semibold text-center">Type</TableHead>
                   <TableHead className="w-24 font-semibold text-center">Monthly Price</TableHead>
                 </TableRow>
               </TableHeader>
  
               <TableBody>
-  {numbers.length === 0 ? (
-    <TableRow>
-      <TableCell
-        colSpan={5}
-        className="text-center py-10 text-muted-foreground"
-      >
-        No numbers found
-      </TableCell>
-    </TableRow>
-  ) : (
-    numbers.map((item: any) => {
-      const isSelected = selected === item.phoneNumber;
-      return (
-        <TableRow
-          key={item.phoneNumber}
-          className={`cursor-pointer ${isSelected ? "bg-muted/50" : ""}`}
-          onClick={() => setSelected(item.phoneNumber)}
-        >
-          <TableCell className="w-10">
-            <input
-              type="radio"
-              name="number"
-              value={item.phoneNumber}
-              checked={isSelected}
-              onChange={() => setSelected(item.phoneNumber)}
-              className="h-4 w-4"
-            />
-          </TableCell>
- 
-          <TableCell className="w-44 whitespace-nowrap">
-            {item.phoneNumber}
-          </TableCell>
- 
-          <TableCell className="w-28 text-center">
-            {/* {item.sms && <SmsIcon  />}
-            {item.mms && <MmsIcon />}
-            {item.voice && <CallIcon />} */}
-          </TableCell>
- 
-          <TableCell className="w-24 text-center">
-            <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-              {item.type}
-            </span>
-          </TableCell>
- 
-          <TableCell className="w-24 text-center font-semibold whitespace-nowrap">
-            {item.price}
-          </TableCell>
-        </TableRow>
-      );
-    })
-  )}
-</TableBody>
+                {numbers.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={5}
+                      className="text-center py-10 text-muted-foreground"
+                    >
+                      No numbers found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  numbers.map((item: any) => {
+                    const isSelected = selected === item.phoneNumber;
+                    return (
+                      <TableRow
+                        key={item.phoneNumber}
+                        className={`cursor-pointer ${isSelected ? "bg-muted/50" : ""}`}
+                        onClick={() => setSelected(item.phoneNumber)}
+                      >
+                        <TableCell className="w-10">
+                          <input
+                            type="radio"
+                            name="number"
+                            value={item.phoneNumber}
+                            checked={isSelected}
+                            onChange={() => setSelected(item.phoneNumber)}
+                            className="h-4 w-4"
+                          />
+                        </TableCell>
+              
+                        <TableCell className="w-44 whitespace-nowrap">
+                          {item.phoneNumber}
+                        </TableCell>
+              
+                        <TableCell className="w-28 text-center flex gap-2">
+                          {item.sms && <img src={chattingIcon} alt="SMS" className="w-4 h-4" />}
+                          {item.mms && <img src={mmsIcon} alt="MMS" className="w-4 h-4" />}
+                          {item.voice && <img src={callIcon} alt="Voice" className="w-4 h-4" />}
+                        </TableCell>
+              
+                        <TableCell className="w-24 text-center">
+                          <span className="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                            {item.type}
+                          </span>
+                        </TableCell>
+              
+                        <TableCell className="w-24 text-center font-semibold whitespace-nowrap">
+                          {item.price}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
             </Table>
           </div>
         </div>
@@ -258,7 +272,7 @@ export default function BuyNumberDialog({
         <DialogFooter className="px-6 py-4 border-t sticky bottom-0 bg-white flex items-center justify-between sm:justify-between">
           <div className="text-sm text-muted-foreground"></div>
           <Button
-            disabled={!selected}
+            disabled={!selected} onClick={() => handleProceedToBuy()}
             className="gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300"
           >
             <ShoppingBag className="h-4 w-4" /> Proceed to Buy
@@ -269,4 +283,7 @@ export default function BuyNumberDialog({
   );
 }
  
+
+
  
+
