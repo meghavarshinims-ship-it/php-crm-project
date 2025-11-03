@@ -8,39 +8,36 @@ class BillingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Allow all authenticated users, adjust as needed
+        return true;
     }
 
     public function rules(): array
     {
-        $billingId = $this->route('id') ?? null;
-
         return [
-            'company_type' => 'required|string|max:255',
-            'company' => 'required|string|max:255',
-            'billing_frequency' => 'required|string|in:Daily,Weekly,Monthly,Quarterly,Yearly', // adjust your allowed frequencies
-            'billing_type' => 'required|string|max:255',
-            'billing_type_cost' => 'required|numeric|min:0',
-            'billing_generation_date' => 'required|date',
-            'payment_due_days' => 'required|integer|min:0',
+            'company_id' => 'required|exists:companies,id',
+            'billing_frequency' => 'nullable|in:monthly,quarterly,yearly',
+            'billing_type' => 'nullable|in:flat,employee',
+            'cost' => 'required|numeric|min:0',
+            'billing_month' => 'nullable|integer|between:1,12',
+            'billing_date' => 'nullable|integer|between:1,31',
+            'billing_due_days' => 'nullable|integer|min:1',
             'tax_percentage' => 'required|numeric|min:0|max:100',
-            'total_amount' => 'required|numeric|min:0',
-            'invoice_notes' => 'nullable|string|max:2000',
+            'invoice_notes' => 'nullable|string',
         ];
     }
 
-    public function messages(): array
+
+    public function messages()
     {
         return [
-            'company_type.required' => 'Company type is required',
-            'company.required' => 'Company is required',
+            'company_id.required' => 'Company selection is required',
+            'company_id.exists' => 'Selected company does not exist',
             'billing_frequency.required' => 'Billing frequency is required',
             'billing_type.required' => 'Billing type is required',
-            'billing_type_cost.required' => 'Billing cost is required',
-            'billing_generation_date.required' => 'Billing generation date is required',
-            'payment_due_days.required' => 'Payment due days are required',
-            'tax_percentage.required' => 'Tax percentage is required',
-            'total_amount.required' => 'Total amount is required',
+            'cost.required' => 'Cost is required',
+            'cost.numeric' => 'Cost must be a number',
+            'billing_month.required' => 'Billing month is required',
+            'billing_date.required' => 'Billing date is required',
         ];
     }
 }

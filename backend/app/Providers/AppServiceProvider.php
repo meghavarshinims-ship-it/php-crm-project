@@ -11,6 +11,8 @@ use App\Models\Tenant\Lot;
 use App\Observers\LotObserver;
 use Spatie\MediaLibrary\Support\PathGenerator\PathGenerator;
 use App\MediaLibrary\PathGenerator\TenantPathGenerator;
+use App\Services\Contracts\InvoiceServiceInterface;
+use App\Services\InvoiceService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+            $this->app->bind(InvoiceServiceInterface::class, InvoiceService::class);
         //
     }
 

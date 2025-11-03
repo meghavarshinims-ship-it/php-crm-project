@@ -4,6 +4,12 @@ use App\Mail\CompanyRegistrationWelcomeMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use App\Models\Invoice;
+use App\Models\Company;
+use App\Models\StripePayment;
+use App\Services\BillingService;
+use App\Http\Controllers\Api\BillingController;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -151,4 +157,108 @@ Route::middleware([\App\Http\Middleware\IdentifyTenant::class])->group(function 
 
     // SendGrid inbound parse webhook
     Route::post('/webhooks/sendgrid/inbound', [App\Http\Controllers\Api\SendGridWebhookController::class, 'handleInboundEmail']);
+
+
+// Test Stripe installation
+// Test Stripe installation
+Route::get('/test-stripe-install', function () {
+    try {
+        if (class_exists('Stripe\Stripe')) {
+            $version = \Stripe\Stripe::VERSION;
+            return "✅ Stripe PHP SDK v{$version} is installed and working!";
+        } else {
+            return '❌ Stripe PHP SDK is NOT installed.';
+        }
+    } catch (\Exception $e) {
+        return '❌ Error: ' . $e->getMessage();
+    }
+});
+
+// Test invoice email with Stripe payment link
+Route::get('/test-invoice-email', function () {
+    try {
+        // Get first unpaid invoice or create one for testing
+        $invoice = \App\Models\Invoice::with('company')
+            ->whereIn('status', ['unpaid', 'partially_paid'])
+            ->first();
+
+        if (!$invoice) {
+            // Create a test invoice if none exists
+            $company = \App\Models\Company::first();
+            if (!$company) {
+                return '❌ No company found! Please create a company first.';
+            }
+
+            $invoice = \App\Models\Invoice::create([
+                'company_id' => $company->id,
+                'total_amount' => 150.00,
+                'paid_amount' => 0.00,
+                'created_date' => now()->toDateString(),
+                'due_date' => now()->addDays(15)->toDateString(),
+                'due_days' => 15,
+                'status' => 'unpaid',
+                'tax_percentage' => 10.00,
+                'billing_frequency' => 'monthly',
+                'billing_type' => 'flat',
+                'invoice_notes' => 'Test invoice for email testing',
+            ]);
+            
+            $invoice->load('company');
+        }
+
+        $billingService = app(\App\Services\BillingService::class);
+        
+        // Use reflection to call private method
+        $reflection = new \ReflectionClass($billingService);
+        $method = $reflection->getMethod('sendInvoiceMail');
+        $method->setAccessible(true);
+        
+        $data = [
+            'billing_due_days' => $invoice->due_days,
+            'invoice_notes' => $invoice->invoice_notes
+        ];
+        
+        $method->invoke($billingService, $invoice, $invoice->company, $data);
+        
+        return '✅ Invoice email sent successfully to: meghavarshini@skadits.com for Invoice #' . $invoice->id . 
+               ' - Check your email and Laravel logs! Stripe payment link should be included.';
+
+    } catch (\Exception $e) {
+        return '❌ Error: ' . $e->getMessage();
+    }
+});
+
+// Test Stripe payment link generation
+Route::get('/test-stripe-link', function () {
+    try {
+        $invoice = \App\Models\Invoice::with('company')
+            ->whereIn('status', ['unpaid', 'partially_paid'])
+            ->first();
+
+        if (!$invoice) {
+            return '❌ No unpaid invoices found! Run /test-invoice-email first to create one.';
+        }
+
+        $billingService = app(\App\Services\BillingService::class);
+        $result = $billingService->processStripeCheckout($invoice->id);
+        
+        \Log::info("Redirecting to Stripe checkout for invoice #{$invoice->id}");
+        return redirect($result['checkout_url']);
+
+    } catch (\Exception $e) {
+        return '❌ Stripe Error: ' . $e->getMessage();
+    }
+});
+
+// ✅ TEST Payment Success API (with email)
+Route::get('/test-payment-success/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
+
+// ✅ TEST Payment Email API
+Route::get('/test-payment-email/{invoiceId?}', [BillingController::class, 'testPaymentEmailAdvanced']);
+
+// ✅ TEST Payment Verification API
+Route::get('/test-payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
+
+// ✅ Handle actual payment success
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
 });

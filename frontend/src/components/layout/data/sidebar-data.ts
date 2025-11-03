@@ -51,52 +51,59 @@ export function getSidebarData(identifier: any): SidebarData {
   }
 
   if (user?.is_master_admin || company?.crm_type === 'admin') {
-    return {
-      user: {
-        name: user?.name || 'Admin',
-        email: user?.email || '',
-        avatar: '/avatars/shadcn.jpg',
+  return {
+    user: {
+      name: user?.name || 'Admin',
+      email: user?.email || '',
+      avatar: '/avatars/shadcn.jpg',
+    },
+    teams: [
+      {
+        name: 'Arches CRM',
+        logo: Command,
+        plan: 'Vite + ShadcnUI',
       },
-      teams: [
-        {
-          name: 'Arches CRM',
-          logo: Command,
-          plan: 'Vite + ShadcnUI',
-        },
-      ],
-      navGroups: [
-        {
-          title: '',
-          items: [
-            {
-              title: 'Company',
-              url: `/${identifier}/company`,
-              icon: BusinessProfileIcon,
-              permission: 'company.view',
-            },
-            {
-              title: 'Billing',
-              url: `/${identifier}/billing`,
-              icon: SoftwareIcon,
-              permission: 'billing.view',
-            },
-            {
-              title: 'Invoice',
-              url: `/${identifier}/invoice`,
-              icon: SurveyLinkIcon,
-              permission: 'invoice.view',
-            },
-            {
-              title: 'Reseller',
-              url: `/${identifier}/reseller`,
-              icon: BusinessProfileIcon,
-              permission: 'reseller.view',
-            },
-          ],
-        },
-      ],
-    }
+    ],
+    navGroups: [
+      {
+        title: '',
+        items: [
+          {
+            title: 'Client Settings',
+            icon: SettingsIcon, // you can replace with a settings or folder icon
+            items: [
+              {
+                title: 'Companies',
+                url: `/${identifier}/company`,
+                icon: ManageHomeDesignIcon,
+                permission: 'company.view',
+              },
+              {
+                title: 'Reseller',
+                url: `/${identifier}/reseller`,
+                icon: BusinessProfileIcon,
+                permission: 'reseller.view',
+              },
+            ],
+          },
+          {
+            title: 'Billing',
+            url: `/${identifier}/billing`,
+            icon: SoftwareIcon,
+            permission: 'billing.view',
+          },
+          {
+            title: 'Invoice',
+            url: `/${identifier}/invoice`,
+            icon: SurveyLinkIcon,
+            permission: 'invoice.view',
+          },
+        ],
+      },
+    ],
   }
+}
+
 
   const obj: any = {
     user: {
@@ -119,6 +126,12 @@ export function getSidebarData(identifier: any): SidebarData {
             title: 'Dashboard',
             url: `/${identifier}`,
             icon: DashboardIcon,
+            permission: 'dashboard.view',
+          },
+          {
+            title: 'Companies',
+            url: `/${identifier}/company`,
+            icon: ManageHomeDesignIcon,
             permission: 'dashboard.view',
           },
           {
