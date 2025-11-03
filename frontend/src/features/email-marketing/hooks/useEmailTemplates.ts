@@ -8,8 +8,15 @@ import {
   createEmailFolder,
   EmailFolderListResponse,
   EmailFolderCreatePayload,
-  getEmailTemplateById
+  getEmailTemplateById,
+  deleteEmailTemplate,
+  deleteEmailFolder,
+  updateEmailTemplate,
+  EmailTemplateUpdatePayload,
+  getEmailFolderById,
+  updateEmailFolder
 } from "../api/EmailTemplatesApi"
+
 import { toast } from "@/lib/toast-utils"
 
 // 🧩 Fetch email template list (paginated + search)
@@ -29,6 +36,27 @@ export const useEmailTemplateById = (id?: number, enabled = true) => {
   })
 }
 
+// 🧩 Update email template
+export const useUpdateEmailTemplate = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: EmailTemplateUpdatePayload }) =>
+      updateEmailTemplate(id, payload),
+    onSuccess: () => {
+      const id = toast.success("Email template updated successfully")
+      queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to update email template:", error)
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to update template. Please try again."
+      )
+    },
+  })
+}
+
 // 🧩 Create new email template
 export const useCreateEmailTemplate = () => {
   const queryClient = useQueryClient()
@@ -45,6 +73,27 @@ export const useCreateEmailTemplate = () => {
       toast.error(
         error?.response?.data?.message ||
           "Failed to create email template. Please try again."
+      )
+    },
+  })
+}
+
+// 🧩 Delete email template
+export const useDeleteEmailTemplate = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteEmailTemplate(id),
+    onSuccess: () => {
+      const id = toast.success("Email template deleted successfully")
+      // ✅ Refresh template list
+      queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to delete email template:", error)
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to delete email template. Please try again."
       )
     },
   })
@@ -74,6 +123,57 @@ export const useCreateEmailFolder = () => {
       toast.error(
         error?.response?.data?.message ||
           "Failed to create folder. Please try again."
+      )
+    },
+  })
+}
+
+// 🧩 Delete email folder
+export const useDeleteEmailFolder = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => deleteEmailFolder(id),
+    onSuccess: () => {
+      const id = toast.success("Folder deleted successfully")
+      // ✅ Refresh the folder list
+      queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to delete folder:", error)
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to delete folder. Please try again."
+      )
+    },
+  })
+}
+
+// 🧩 Fetch single folder by ID
+export const useEmailFolderById = (id?: number, enabled = true) => {
+  return useQuery({
+    queryKey: ["email-folder", id],
+    queryFn: () => getEmailFolderById(id!),
+    enabled: !!id && enabled,
+  })
+}
+
+// 🧩 Update email folder
+export const useUpdateEmailFolder = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, payload }: { id: number; payload: { name: string } }) =>
+      updateEmailFolder(id, payload),
+    onSuccess: () => {
+      const id = toast.success("Folder renamed successfully")
+      queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to rename folder:", error)
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to rename folder. Please try again."
       )
     },
   })
