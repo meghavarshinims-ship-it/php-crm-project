@@ -38,6 +38,7 @@ export interface SequenceFormData {
     customContent?: string;
     testEmail: string;
     step_order?: number;
+     finalText?: string;
 }
 
 // ✅ FullSequenceData is the final backend submission object
@@ -84,6 +85,7 @@ export default function AddSequence({
         execution_time: "",
         step_type: "",
         step_order: 1,
+        
     });
 
     // ✅ Prefill when editData is passed (for Edit mode)
@@ -113,6 +115,7 @@ export default function AddSequence({
                 wait_for_duration: "",
                 execution_time: "",
                 step_type: "",
+                
 
             });
             setActiveField(null);
@@ -162,6 +165,10 @@ export default function AddSequence({
             setErrors(newErrors);
             return;
         }
+         const finalContent =
+    formData.template && formData.template !== "none"
+      ? formData.template
+      : formData.customContent;
         // ✅ Build full backend-compatible object
         const fullData: FullSequenceData = {
             ...formData, // keep camelCase for UI state
@@ -176,6 +183,7 @@ export default function AddSequence({
             from_email: formData.fromEmail,
             content_tags: "{first_name}, {company_name}, {email}",
             test_email: formData.testEmail,
+            finalText: finalContent,
         };
 
         // eslint-disable-next-line no-console
@@ -485,6 +493,7 @@ export default function AddSequence({
 
                             {/* Template Preview OR Custom Textarea */}
                             {formData.template ? (
+                                // ✅ Template Preview
                                 <div className="border rounded-md p-4 bg-gray-50">
                                     <img
                                         src="https://i.ibb.co/fQvJvCJ/email-template-preview.png"
@@ -494,31 +503,28 @@ export default function AddSequence({
                                     <div className="text-xs text-gray-600">
                                         <p>
                                             Created On:{" "}
-                                            <span className="font-medium">
-                                                November 26, 2024 11:09 PM
-                                            </span>
+                                            <span className="font-medium">November 26, 2024 11:09 PM</span>
                                         </p>
                                         <p>
                                             Updated On:{" "}
-                                            <span className="font-medium">
-                                                November 26, 2024 11:36 PM
-                                            </span>
+                                            <span className="font-medium">November 26, 2024 11:36 PM</span>
                                         </p>
                                     </div>
                                 </div>
                             ) : (
+                                // ✅ Custom Email Entry
                                 <div>
                                     <Label className="text-sm font-medium mb-1 block">
                                         Custom Email Content
                                     </Label>
-                                    <TextEditorToolbar
-                                        targetRef={textRef}
-                                        setFile={setAttachedFileData}
-                                    />
+                                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
                                     <div
+                                        ref={textRef}
                                         contentEditable
                                         dir="ltr"
+                                        suppressContentEditableWarning
+                                        onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
                                         style={{
                                             border: "1px solid #ccc",
                                             padding: "10px",
@@ -528,9 +534,9 @@ export default function AddSequence({
                                             textAlign: "left",
                                         }}
                                     />
-
                                 </div>
                             )}
+
 
                             {/* Test Email */}
                             <div className="flex flex-col gap-2">
