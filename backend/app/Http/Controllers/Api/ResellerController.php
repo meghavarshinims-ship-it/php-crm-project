@@ -48,12 +48,7 @@ class ResellerController extends Controller
     'database_name' => $result['company']->database_name, // Add database_name to response
     'reseller_id' => $result['company']->reseller_id,
 ],
-                'user' => [
-                    'id' => $result['user']->id,
-                    'name' => $result['user']->name,
-                    'email' => $result['user']->email,
-                    'role' => $result['user']->role,
-                ],
+             
                 'employee' => $result['employee']
             ]
         ], 201);
@@ -98,12 +93,7 @@ public function store(ResellerRequest $request)
     'database_name' => $result['company']->database_name, // Add database_name to response
     'reseller_id' => $result['company']->reseller_id,
 ],
-                'user' => [
-                    'id' => $result['user']->id,
-                    'name' => $result['user']->name,
-                    'email' => $result['user']->email,
-                    'role' => $result['user']->role,
-                ],
+              
                 'employee' => $result['employee']
             ]
         ], 201);
