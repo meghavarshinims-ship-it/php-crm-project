@@ -5,9 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
 
 class Company extends Model
 {
+        use SoftDeletes; // ✅ Enables soft deletes
+
     protected $connection = 'mysql';
 
     protected $guarded = [
@@ -21,7 +25,9 @@ class Company extends Model
     protected $appends = [
         'logo',
     ];
-
+   protected $dates = [
+        'deleted_at', // ✅ Tell Eloquent to treat deleted_at as a Carbon date
+    ];
     /**
      * Get the full identifier URL
      */
