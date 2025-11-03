@@ -90,6 +90,38 @@ public function list(Request $request): JsonResponse
 }
 
 
+public function delete($id): JsonResponse
+{
+    try {
+        $company = MasterCompany::with('database')->find($id);
+
+        if (!$company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found',
+            ], 404);
+        }
+
+        // Soft delete the company
+        $company->delete();
+
+
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Company deleted successfully (soft deleted)',
+        ]);
+
+    } catch (Exception $e) {
+        \Log::error('Company delete failed', ['error' => $e->getMessage()]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to delete company',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
 
 
 

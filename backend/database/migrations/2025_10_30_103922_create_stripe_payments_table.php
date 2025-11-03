@@ -16,15 +16,17 @@ return new class extends Migration
             $table->foreignId('invoice_id')->constrained()->onDelete('cascade');
             $table->foreignId('company_id')->constrained()->onDelete('cascade');
             $table->decimal('amount', 10, 2);
-            $table->enum('payment_method', ['cash', 'stripe', 'bank_transfer', 'check', 'paypal', 'other']);
+            $table->string('payment_method', 50); // REMOVE ->change()
             $table->date('payment_date');
             $table->string('transaction_id')->nullable();
-            $table->enum('status', ['paid', 'unpaid', 'partially_paid']);
+            $table->enum('status', ['paid', 'unpaid', 'partially_paid', 'failed']); // Added 'failed'
             $table->text('notes')->nullable();
+            $table->string('stripe_session_id')->nullable(); // Add this for tracking
             $table->timestamps();
             
             $table->index(['invoice_id', 'company_id']);
             $table->index('payment_date');
+            $table->index('stripe_session_id');
         });
     }
 

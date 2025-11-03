@@ -139,6 +139,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
+
 
 
     // Authentication
@@ -187,18 +189,34 @@ Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetail
 
 // Payment
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
-Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']); 
-Route::get('/billings/payment/cancel', [BillingController::class, 'handlePaymentCancel']); 
+// Send invoice email with payment link
+Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testInvoiceEmail']);
+
+// Handle payment success (after Stripe checkout)
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+
+// Stripe checkout
+Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
+Route::get('/billings/payment/cancel', [BillingController::class, 'handleaymentCancel']); 
+Route::get('/billings/payment/test-direct', [BillingController::class, 'testPaymentDirect']);
+//Route::get('/test-invoice-email/{invoiceId?}', [BillingController::class, 'testInvoiceEmailWithStripe']);
+
+
 
 // Invoice
 Route::get('/billings/invoice/{invoiceId}/download', [BillingController::class, 'downloadPdf']); 
 Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::class, 'sendInvoiceEmail']); 
+Route::get('/billings/payment/verify', [BillingController::class, 'verifyPayment']);
 
 // Utility
 Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 
+// Payment testing routes
+Route::post('/billing/test-payment/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
+Route::get('/billing/payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
 
-    Route::post('/resellers/register', [ResellerController::class, 'register']);
+// routes/api.php
+Route::post('resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
 Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
