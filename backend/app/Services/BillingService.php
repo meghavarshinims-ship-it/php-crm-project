@@ -698,85 +698,64 @@ private function sendInvoiceMail($invoice, $company, $data)
     }
 }
 
-/** ✅ Process Stripe checkout */
-/** ✅ Process Stripe checkout */
-public function processStripeCheckout($invoiceId)
-{
-    try {
-        $invoice = Invoice::with('company')->findOrFail($invoiceId);
+    /** ✅ Process Stripe checkout */
+    public function processStripeCheckout($invoiceId)
+    {
+        try {
+            $invoice = Invoice::with('company')->findOrFail($invoiceId);
 
-        \Log::info("🔍 Checking invoice for Stripe checkout:", [
-            'invoice_id' => $invoice->id,
-            'current_status' => $invoice->status,
-            'total_amount' => $invoice->total_amount,
-            'paid_amount' => $invoice->paid_amount,
-            'tax_percentage' => $invoice->tax_percentage
-        ]);
+            if ($invoice->status === 'paid') {
+                throw new \Exception('Invoice already paid.');
+            }
 
-        // Calculate amounts
-        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-        $paidAmount = $invoice->paid_amount ?? 0.00;
-        $amountDue = $totalAmount - $paidAmount;
+            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+            $paidAmount = $invoice->paid_amount ?? 0.00;
+            $amountDue = $totalAmount - $paidAmount;
+            
+            if ($amountDue <= 0) {
+                throw new \Exception('No amount due for this invoice.');
+            }
 
-        \Log::info("💰 Amount calculations:", [
-            'tax_amount' => $taxAmount,
-            'total_amount' => $totalAmount,
-            'paid_amount' => $paidAmount,
-            'amount_due' => $amountDue
-        ]);
+            $amountInCents = (int) round($amountDue * 100);
 
-        // Allow payment even if invoice is marked as paid (for testing)
-        if ($amountDue <= 0) {
-            \Log::warning("⚠️ No amount due, but allowing payment for testing. Invoice ID: {$invoice->id}");
-            // For testing purposes, set a minimum amount
-            $amountDue = 1.00; // $1 for testing
-        }
+            // Set Stripe API key
+            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
 
-        $amountInCents = (int) round($amountDue * 100);
-
-        \Log::info("💵 Final amount for Stripe:", [
-            'amount_due_usd' => $amountDue,
-            'amount_in_cents' => $amountInCents
-        ]);
-
-        // Set Stripe API key
-        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
-
-        $payload = [
-            'payment_method_types' => ['card'],
-            'line_items' => [[
-                'price_data' => [
-                    'currency' => 'usd',
-                    'product_data' => [
-                        'name' => 'Invoice #' . $invoice->id . ' - ' . ($invoice->company->name ?? 'Company'),
-                        'description' => 'Payment for invoice dated ' . $invoice->created_date,
+            $payload = [
+                'payment_method_types' => ['card'],
+                'line_items' => [[
+                    'price_data' => [
+                        'currency' => 'usd',
+                        'product_data' => [
+                            'name' => 'Invoice #' . $invoice->id . ' - ' . ($invoice->company->name ?? 'Company'),
+                            'description' => 'Payment for invoice dated ' . $invoice->created_date,
+                        ],
+                        'unit_amount' => $amountInCents,
                     ],
-                    'unit_amount' => $amountInCents,
+                    'quantity' => 1,
+                ]],
+                'mode' => 'payment',
+                'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
+                'metadata' => [
+                    'invoice_id' => $invoice->id,
+                    'company_id' => $invoice->company_id,
                 ],
-                'quantity' => 1,
-            ]],
-            'mode' => 'payment',
-            'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
-            'metadata' => [
-                'invoice_id' => $invoice->id,
-                'company_id' => $invoice->company_id,
-            ],
-            'customer_email' => $invoice->company->email ?? 'meghavarshini@skadits.com',
-        ];
+                'customer_email' => $invoice->company->email ?? 'meghavarshini@skadits.com',
+            ];
 
-        $session = \Stripe\Checkout\Session::create($payload);
+            $session = \Stripe\Checkout\Session::create($payload);
 
-        \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
-        \Log::info("🔗 Session ID: {$session->id}");
-        \Log::info("💰 Amount Due: {$amountDue} USD");
+            \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
+            \Log::info("🔗 Session ID: {$session->id}");
+            \Log::info("💰 Amount Due: {$amountDue} USD");
 
-        return ['checkout_url' => $session->url];
+            return ['checkout_url' => $session->url];
 
-    } catch (\Exception $e) {
-        \Log::error("❌ Failed to create Stripe checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
-        throw $e;
+        } catch (\Exception $e) {
+            \Log::error("❌ Failed to create Stripe checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
+            throw $e;
+        }
     }
-}
 }
