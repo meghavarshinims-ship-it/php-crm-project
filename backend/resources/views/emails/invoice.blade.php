@@ -38,51 +38,33 @@
                             <p style="margin:10px 0; text-align:center;">Please find your invoice details below. Thank you for your business!</p>
 
                             <!-- Invoice Details Box -->
-                            <table width="100%" cellpadding="20" cellspacing="0" border="0" style="background-color:#f8fafc; border-radius:8px; margin:15px 0; border:1px solid #e5e7eb;">
-                                <tr>
-                                    <td style="font-size:14px; color:#333;">
-                                        <!-- Invoice Header -->
-                                        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
-                                            <tr>
-                                                <td width="50%" style="vertical-align:top;">
-                                                    <p style="margin:0 0 10px 0; font-weight:600;">Bill To:</p>
-                                                    <p style="margin:0; color:#666;">{!! $addressLine ?? '' !!}</p>
-                                                </td>
-                                                <td width="50%" style="vertical-align:top; text-align:right;">
-                                                    <p style="margin:0 0 5px 0;"><strong>Invoice Date:</strong> {{ isset($invoice['created_date']) ? date('m/d/Y', strtotime($invoice['created_date'])) : '--/--/----' }}</p>
-                                                    <p style="margin:0 0 5px 0;"><strong>Invoice #:</strong> #{{ str_pad($invoice['id'] ?? '', 4, '0', STR_PAD_LEFT) }}</p>
-                                                    <p style="margin:0 0 5px 0;"><strong>Due Date:</strong> {{ isset($invoice['due_date']) ? date('M d, Y', strtotime($invoice['due_date'])) : '--/--/----' }}</p>
-                                                    @if (!empty($invoice['payment_date']))
-                                                    <p style="margin:0;"><strong>Pay Date:</strong> {{ isset($invoice['payment_date']) ? date('m/d/Y', strtotime($invoice['payment_date'])) : '--/--/----' }}</p>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </table>
-
-                                        <!-- Amount Due Section -->
-                                        <table width="100%" cellpadding="15" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:6px; margin:15px 0; border:1px solid #e5e7eb;">
-                                            <tr>
-                                                <td width="60%" style="vertical-align:middle;">
-                                                    <p style="margin:0 0 5px 0; color:#666; font-size:14px;">Amount Due</p>
-                                                    <p style="margin:0; font-size:28px; font-weight:700; color:#1e66e9;">${{ number_format($amountDue ?? 0, 2) }}</p>
-                                                    <p style="margin:5px 0 0 0; color:#666; font-size:12px;">Due Date: {{ isset($invoice['due_date']) ? date('M d, Y', strtotime($invoice['due_date'])) : '--/--/----' }}</p>
-                                                </td>
-                                                <td width="40%" style="vertical-align:middle; text-align:center;">
-                                                    @if(isset($invoice['stripe_payment_link']) && $invoice['stripe_payment_link'])
-                                                    <a href="{{ $invoice['stripe_payment_link'] }}" 
-                                                       style="background: #1e66e9; color: #fff; text-decoration: none; padding: 15px 25px; border-radius: 6px; font-weight: 500; font-size: 14px; box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25); display: inline-block;"
-                                                       target="_blank">
-                                                       Pay Now
-                                                    </a>
-                                                    @else
-                                                    <a href="{{ url('invoice-payment?invoice=' . base64_encode($invoice['id'] ?? '')) }}" 
-                                                       style="background: #1e66e9; color: #fff; text-decoration: none; padding: 15px 25px; border-radius: 6px; font-weight: 500; font-size: 14px; box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25); display: inline-block;">
-                                                       Pay Now
-                                                    </a>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        </table>
+             <!-- Amount Due Section -->
+<table width="100%" cellpadding="15" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:6px; margin:15px 0; border:1px solid #e5e7eb;">
+    <tr>
+        <td width="60%" style="vertical-align:middle;">
+            <p style="margin:0 0 5px 0; color:#666; font-size:14px;">Amount Due</p>
+            <p style="margin:0; font-size:28px; font-weight:700; color:#1e66e9;">${{ number_format($amountDue ?? 0, 2) }}</p>
+            <p style="margin:5px 0 0 0; color:#666; font-size:12px;">Due Date: {{ isset($invoice['due_date']) ? date('M d, Y', strtotime($invoice['due_date'])) : '--/--/----' }}</p>
+        </td>
+        <td width="40%" style="vertical-align:middle; text-align:center;">
+            @if(!empty($stripePaymentLink))
+                <a href="{{ $stripePaymentLink }}" 
+                   style="background-color: #007bff; color: white; padding: 12px 24px; 
+                          text-decoration: none; border-radius: 4px; font-size: 16px;
+                          display: inline-block;">
+                    Pay Now
+                </a>
+                <p style="margin:10px 0 0 0; color:#666; font-size:12px;">
+                    Secure payment via Stripe
+                </p>
+            @else
+                <p style="margin:0; color:#666; font-size:14px;">
+                    Please contact us for payment instructions.
+                </p>
+            @endif
+        </td>
+    </tr>
+</table>
 
                                         <!-- Billing Details Table -->
                                         <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0;">

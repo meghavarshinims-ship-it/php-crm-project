@@ -184,8 +184,19 @@ Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetail
 
 // Payment
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
-Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']); 
-Route::get('/billings/payment/cancel', [BillingController::class, 'handlePaymentCancel']); 
+// Send invoice email with payment link
+Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testInvoiceEmail']);
+
+// Handle payment success (after Stripe checkout)
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+
+// Stripe checkout
+Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
+Route::get('/billings/payment/cancel', [BillingController::class, 'handleaymentCancel']); 
+Route::get('/billings/payment/test-direct', [BillingController::class, 'testPaymentDirect']);
+//Route::get('/test-invoice-email/{invoiceId?}', [BillingController::class, 'testInvoiceEmailWithStripe']);
+
+
 
 // Invoice
 Route::get('/billings/invoice/{invoiceId}/download', [BillingController::class, 'downloadPdf']); 

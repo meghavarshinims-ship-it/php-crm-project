@@ -67,91 +67,22 @@ class BillingService
         return $billings;
     }
 
-    // Create a new billing record with invoice
-    public function createBilling(Request $request)
-    {
-        return DB::transaction(function () use ($request) {
-            try {
-                $data = $request->validated();
-
-                \Log::info('Billing creation data:', $data);
-
-                // Fetch company by company_id
-                $company = Company::find($data['company_id']);
-                if (!$company) {
-                    throw new \Exception("Company not found");
-                }
-
-                // Prepare billing data
-                $billingData = [
-                    'company_id' => $data['company_id'],
-                    'billing_frequency' => $data['billing_frequency'] ?? null,
-                    'billing_type' => $data['billing_type'] ?? null,
-                    'cost' => $data['cost'] ?? 0.00,
-                    'billing_month' => $data['billing_month'] ?? 1,
-                    'billing_date' => $data['billing_date'] ?? 1,
-                    'billing_due_days' => $data['billing_due_days'] ?? 1,
-                    'tax_percentage' => $data['tax_percentage'] ?? 0.00,
-                    'invoice_notes' => $data['invoice_notes'] ?? null,
-                    'dcshrm_share' => 0,
-                    'partner_share' => 0,
-                    'stop_generating_invoice' => 0,
-                    'deleted_id' => 0,
-                ];
-
-                \Log::info('Final billing data for creation:', $billingData);
-
-                // Create the billing record
-                $billing = Billing::create($billingData);
-
-                \Log::info('Billing created successfully:', ['id' => $billing->id]);
-
-                // Create invoice for new billing
-                $invoice = $this->createInvoice($data, $company);
-
-                // Send invoice email
-                if ($invoice) {
-                    $this->sendInvoiceMail($invoice, $company, $data);
-                }
-
-                return [
-                    'billing' => $billing->load('company'),
-                    'invoice' => $invoice
-                ];
-            } catch (\Exception $e) {
-                \Log::error('Billing creation failed: ' . $e->getMessage());
-                \Log::error('Stack trace: ' . $e->getTraceAsString());
-                throw new \Exception("Failed to create billing: " . $e->getMessage());
-            }
-        });
-    }
-
-    // Show a specific billing entry
-    public function showBilling($id)
-    {
-        return Billing::with('company')->findOrFail($id);
-    }
-
-    // Update billing record with conditional invoice creation
-    public function updateBilling(Request $request, $id)
-    {
-        return DB::transaction(function () use ($request, $id) {
-            try {
-                $billing = Billing::findOrFail($id);
-            } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-                throw new \Exception("Billing record with ID {$id} not found.");
-            }
-
-            // Store original values for comparison
-            $originalCost = $billing->cost;
-            $originalTax = $billing->tax_percentage;
-            $originalBillingType = $billing->billing_type;
-            $originalBillingFrequency = $billing->billing_frequency;
-
+public function createBilling(Request $request)
+{
+    return DB::transaction(function () use ($request) {
+        try {
             $data = $request->validated();
 
-            // Update billing data
-            $updateData = [
+            \Log::info('Billing creation data:', $data);
+
+            // Fetch company by company_id
+            $company = Company::find($data['company_id']);
+            if (!$company) {
+                throw new \Exception("Company not found");
+            }
+
+            // Prepare billing data
+            $billingData = [
                 'company_id' => $data['company_id'],
                 'billing_frequency' => $data['billing_frequency'] ?? null,
                 'billing_type' => $data['billing_type'] ?? null,
@@ -161,37 +92,140 @@ class BillingService
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
                 'invoice_notes' => $data['invoice_notes'] ?? null,
+                'dcshrm_share' => 0,
+                'partner_share' => 0,
+                'stop_generating_invoice' => 0,
+                'deleted_id' => 0,
             ];
 
-            $billing->update($updateData);
+            \Log::info('Final billing data for creation:', $billingData);
 
-            $invoice = null;
+            // Create the billing record
+            $billing = Billing::create($billingData);
 
-            // Create new invoice only if critical fields changed
-            if (
-                $originalCost != $data['cost'] ||
-                $originalTax != ($data['tax_percentage'] ?? 0) ||
-                $originalBillingType !== $data['billing_type'] ||
-                $originalBillingFrequency !== $data['billing_frequency']
-            ) {
-                $company = Company::find($data['company_id']);
-                if ($company) {
-                    $invoice = $this->createInvoice($data, $company);
-                    
-                    // Send invoice email if new invoice created
-                    if ($invoice) {
-                        $this->sendInvoiceMail($invoice, $company, $data);
-                    }
-                }
+            \Log::info('Billing created successfully:', ['id' => $billing->id]);
+
+            // Create invoice for new billing
+            $invoice = $this->createInvoice($data, $company);
+
+            // ✅ Generate Stripe payment link BEFORE sending email
+            $stripeLink = null;
+            try {
+                $stripeResult = $this->processStripeCheckout($invoice->id);
+                $stripeLink = $stripeResult['checkout_url'] ?? null;
+                \Log::info("🔄 Stripe link generated for new invoice:", [
+                    'stripe_link' => $stripeLink,
+                    'invoice_id' => $invoice->id
+                ]);
+            } catch (\Exception $e) {
+                \Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
+            }
+
+            // Add Stripe link to data for email
+            $emailData = array_merge($data, [
+                'stripe_payment_link' => $stripeLink
+            ]);
+
+            // Send invoice email
+            if ($invoice) {
+                $this->sendInvoiceMail($invoice, $company, $emailData);
             }
 
             return [
-                'billing' => $billing,
-                'invoice_updated' => !is_null($invoice)
+                'billing' => $billing->load('company'),
+                'invoice' => $invoice,
+                'stripe_payment_link' => $stripeLink
             ];
-        });
+        } catch (\Exception $e) {
+            \Log::error('Billing creation failed: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            throw new \Exception("Failed to create billing: " . $e->getMessage());
+        }
+    });
+}
+
+    // Show a specific billing entry
+    public function showBilling($id)
+    {
+        return Billing::with('company')->findOrFail($id);
     }
 
+public function updateBilling(Request $request, $id)
+{
+    return DB::transaction(function () use ($request, $id) {
+        try {
+            $billing = Billing::findOrFail($id);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            throw new \Exception("Billing record with ID {$id} not found.");
+        }
+
+        // Store original values for comparison
+        $originalCost = $billing->cost;
+        $originalTax = $billing->tax_percentage;
+        $originalBillingType = $billing->billing_type;
+        $originalBillingFrequency = $billing->billing_frequency;
+
+        $data = $request->validated();
+
+        // Update billing data
+        $updateData = [
+            'company_id' => $data['company_id'],
+            'billing_frequency' => $data['billing_frequency'] ?? null,
+            'billing_type' => $data['billing_type'] ?? null,
+            'cost' => $data['cost'] ?? 0.00,
+            'billing_month' => $data['billing_month'] ?? 1,
+            'billing_date' => $data['billing_date'] ?? 1,
+            'billing_due_days' => $data['billing_due_days'] ?? 1,
+            'tax_percentage' => $data['tax_percentage'] ?? 0.00,
+            'invoice_notes' => $data['invoice_notes'] ?? null,
+        ];
+
+        $billing->update($updateData);
+
+        $invoice = null;
+
+        // Create new invoice only if critical fields changed
+        if (
+            $originalCost != $data['cost'] ||
+            $originalTax != ($data['tax_percentage'] ?? 0) ||
+            $originalBillingType !== $data['billing_type'] ||
+            $originalBillingFrequency !== $data['billing_frequency']
+        ) {
+            $company = Company::find($data['company_id']);
+            if ($company) {
+                $invoice = $this->createInvoice($data, $company);
+                
+                // ✅ Generate Stripe payment link for updated invoice
+                $stripeLink = null;
+                try {
+                    $stripeResult = $this->processStripeCheckout($invoice->id);
+                    $stripeLink = $stripeResult['checkout_url'] ?? null;
+                    \Log::info("🔄 Stripe link generated for updated invoice:", [
+                        'stripe_link' => $stripeLink,
+                        'invoice_id' => $invoice->id
+                    ]);
+                } catch (\Exception $e) {
+                    \Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
+                }
+
+                // Add Stripe link to data for email
+                $emailData = array_merge($data, [
+                    'stripe_payment_link' => $stripeLink
+                ]);
+                
+                // Send invoice email if new invoice created
+                if ($invoice) {
+                    $this->sendInvoiceMail($invoice, $company, $emailData);
+                }
+            }
+        }
+
+        return [
+            'billing' => $billing,
+            'invoice_updated' => !is_null($invoice)
+        ];
+    });
+}
     // Delete a billing record
     public function deleteBilling($id)
     {
@@ -546,125 +580,203 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
         
         return max(0, $grandTotal - $paidAmount);
     }
+    // Add this public method to your BillingService
+public function testSendInvoiceWithStripe($invoiceId)
+{
+    try {
+        $invoice = Invoice::with('company')->findOrFail($invoiceId);
+        
+        // Generate Stripe payment link
+        $stripeLink = $this->processStripeCheckout($invoice->id);
+        
+        \Log::info("🔄 testSendInvoiceWithStripe - Generated Stripe Link:", [
+            'stripe_link' => $stripeLink['checkout_url'] ?? null,
+            'invoice_id' => $invoice->id
+        ]);
 
-   /** ✅ Send invoice email with Stripe payment link for unpaid invoices */
-/** ✅ Send invoice email with Stripe payment link for unpaid invoices */
- private function sendInvoiceMail($invoice, $company, $data)
-    {
-        try {
-            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-            $paidAmount = $invoice->paid_amount ?? 0.00;
-            
-            // Generate Stripe payment link if invoice is unpaid
-            $stripePaymentLink = null;
-            if ($invoice->status === 'unpaid' || $invoice->status === 'partially_paid') {
-                try {
-                    $stripeCheckoutResult = $this->processStripeCheckout($invoice->id);
-                    $stripePaymentLink = $stripeCheckoutResult['checkout_url'] ?? null;
-                    \Log::info("✅ Generated Stripe payment link for invoice ID: {$invoice->id}");
-                } catch (\Exception $e) {
-                    \Log::error("❌ Failed to generate Stripe payment link for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
-                    $stripePaymentLink = null;
-                }
-            }
+        $data = [
+            'billing_due_days' => $invoice->due_days,
+            'invoice_notes' => $invoice->invoice_notes,
+            'stripe_payment_link' => $stripeLink['checkout_url'] ?? null
+        ];
 
-            $invoiceMailData = [
-                'id' => $invoice->id,
-                'c_name' => $company->name ?? '',
-                'due_date' => $invoice->due_date ?? now()->addDays($data['billing_due_days'])->toDateString(),
-                'created_date' => $invoice->created_date ?? now()->toDateString(),
-                'billing_type' => $invoice->billing_type,
-                'billing_frequency' => $invoice->billing_frequency,
-                'total_amount' => $invoice->total_amount,
-                'paid_amount' => $paidAmount,
-                'invoice_notes' => $data['invoice_notes'],
-                'tax_percentage' => $invoice->tax_percentage,
-                'stripe_payment_link' => $stripePaymentLink,
-                'status' => $invoice->status,
-            ];
+        // Call the private method directly
+        $this->sendInvoiceMail($invoice, $invoice->company, $data);
 
-            // Send TO meghavarshini@skadits.com and BCC to test@gmail.com
-            Mail::to('meghavarshini@skadits.com')->bcc('test@gmail.com')->send(
-                new InvoiceMail(
-                    $invoiceMailData,
-                    '',
-                    $totalAmount,
-                    $taxAmount,
-                    $totalAmount,
-                    $paidAmount,
-                    'Arches CRM Invoice'
-                )
-            );
+        return [
+            'success' => true,
+            'message' => 'Invoice email sent successfully with Stripe link',
+            'stripe_link' => $stripeLink['checkout_url'] ?? null
+        ];
 
-            \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
-            \Log::info("📧 TO: meghavarshini@skadits.com, BCC: test@gmail.com");
-            \Log::info("💳 Stripe payment link: " . ($stripePaymentLink ? 'Included' : 'Not included'));
-
-        } catch (\Exception $e) {
-            \Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
-            throw $e;
-        }
+    } catch (\Exception $e) {
+        \Log::error("testSendInvoiceWithStripe Error: " . $e->getMessage());
+        throw $e;
     }
+}
+private function sendInvoiceMail($invoice, $company, $data)
+{
+    try {
+        // ✅ DEBUG: Check what data is actually received
+        \Log::info("📥 sendInvoiceMail RECEIVED data:", [
+            'received_stripe_payment_link' => $data['stripe_payment_link'] ?? 'NOT SET',
+            'all_data_keys' => array_keys($data),
+            'invoice_id' => $invoice->id
+        ]);
 
-    /** ✅ Process Stripe checkout */
-    public function processStripeCheckout($invoiceId)
-    {
-        try {
-            $invoice = Invoice::with('company')->findOrFail($invoiceId);
-
-            if ($invoice->status === 'paid') {
-                throw new \Exception('Invoice already paid.');
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+        $paidAmount = $invoice->paid_amount ?? 0.00;
+        $amountDue = $totalAmount - $paidAmount;
+        
+        // ✅ Get the Stripe payment link from data - FIXED LOGIC
+        $stripePaymentLink = $data['stripe_payment_link'] ?? null;
+        
+        // ✅ If stripe_payment_link is not in data, generate it
+        if (!$stripePaymentLink) {
+            \Log::info("🔄 Generating Stripe payment link for invoice ID: {$invoice->id}");
+            try {
+                $stripeResult = $this->processStripeCheckout($invoice->id);
+                $stripePaymentLink = $stripeResult['checkout_url'] ?? null;
+                \Log::info("🔄 Generated Stripe Link:", [
+                    'stripe_link' => $stripePaymentLink,
+                    'invoice_id' => $invoice->id
+                ]);
+            } catch (\Exception $e) {
+                \Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
+                $stripePaymentLink = null;
             }
+        }
 
-            $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
-            $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-            $paidAmount = $invoice->paid_amount ?? 0.00;
-            $amountDue = $totalAmount - $paidAmount;
-            
-            if ($amountDue <= 0) {
-                throw new \Exception('No amount due for this invoice.');
-            }
+        \Log::info("💰 Stripe Payment Link in sendInvoiceMail:", [
+            'stripe_payment_link' => $stripePaymentLink,
+            'invoice_id' => $invoice->id
+        ]);
 
-            $amountInCents = (int) round($amountDue * 100);
+        $invoiceMailData = [
+            'id' => $invoice->id,
+            'c_name' => $company->name ?? '',
+            'due_date' => $invoice->due_date ?? now()->addDays($data['billing_due_days'])->toDateString(),
+            'created_date' => $invoice->created_date ?? now()->toDateString(),
+            'billing_type' => $invoice->billing_type,
+            'billing_frequency' => $invoice->billing_frequency,
+            'total_amount' => $invoice->total_amount,
+            'paid_amount' => $paidAmount,
+            'invoice_notes' => $data['invoice_notes'] ?? '',
+            'tax_percentage' => $invoice->tax_percentage,
+            'stripe_payment_link' => $stripePaymentLink, // ✅ This is crucial
+            'status' => $invoice->status,
+        ];
 
-            // Set Stripe API key
-            \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+        \Log::info("📧 Final email data being sent:", [
+            'stripe_payment_link_in_mail_data' => $invoiceMailData['stripe_payment_link'],
+            'invoice_id' => $invoice->id
+        ]);
 
-            $payload = [
-                'payment_method_types' => ['card'],
-                'line_items' => [[
-                    'price_data' => [
-                        'currency' => 'usd',
-                        'product_data' => [
-                            'name' => 'Invoice #' . $invoice->id . ' - ' . ($invoice->company->name ?? 'Company'),
-                            'description' => 'Payment for invoice dated ' . $invoice->created_date,
-                        ],
-                        'unit_amount' => $amountInCents,
+        // Create and send email
+        $invoiceMail = new InvoiceMail(
+            $invoiceMailData,           // $invoice parameter
+            '',                         // $addressLine parameter  
+            $amountDue,                 // $amountDue parameter
+            $taxAmount,                 // $taxAmount parameter
+            $totalAmount,               // $totalAmount parameter
+            $paidAmount,                // $paidAmount parameter
+            'Arches CRM Invoice'        // $subjectLine parameter
+        );
+
+        // Send email
+        Mail::to('meghavarshini@skadits.com')
+            ->bcc('test@gmail.com')
+            ->send($invoiceMail);
+
+        \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
+        \Log::info("💳 Stripe payment link in email: " . ($stripePaymentLink ? '✅ INCLUDED' : '❌ NOT INCLUDED'));
+
+    } catch (\Exception $e) {
+        \Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+        throw $e;
+    }
+}
+
+/** ✅ Process Stripe checkout */
+/** ✅ Process Stripe checkout */
+public function processStripeCheckout($invoiceId)
+{
+    try {
+        $invoice = Invoice::with('company')->findOrFail($invoiceId);
+
+        \Log::info("🔍 Checking invoice for Stripe checkout:", [
+            'invoice_id' => $invoice->id,
+            'current_status' => $invoice->status,
+            'total_amount' => $invoice->total_amount,
+            'paid_amount' => $invoice->paid_amount,
+            'tax_percentage' => $invoice->tax_percentage
+        ]);
+
+        // Calculate amounts
+        $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+        $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+        $paidAmount = $invoice->paid_amount ?? 0.00;
+        $amountDue = $totalAmount - $paidAmount;
+
+        \Log::info("💰 Amount calculations:", [
+            'tax_amount' => $taxAmount,
+            'total_amount' => $totalAmount,
+            'paid_amount' => $paidAmount,
+            'amount_due' => $amountDue
+        ]);
+
+        // Allow payment even if invoice is marked as paid (for testing)
+        if ($amountDue <= 0) {
+            \Log::warning("⚠️ No amount due, but allowing payment for testing. Invoice ID: {$invoice->id}");
+            // For testing purposes, set a minimum amount
+            $amountDue = 1.00; // $1 for testing
+        }
+
+        $amountInCents = (int) round($amountDue * 100);
+
+        \Log::info("💵 Final amount for Stripe:", [
+            'amount_due_usd' => $amountDue,
+            'amount_in_cents' => $amountInCents
+        ]);
+
+        // Set Stripe API key
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+
+        $payload = [
+            'payment_method_types' => ['card'],
+            'line_items' => [[
+                'price_data' => [
+                    'currency' => 'usd',
+                    'product_data' => [
+                        'name' => 'Invoice #' . $invoice->id . ' - ' . ($invoice->company->name ?? 'Company'),
+                        'description' => 'Payment for invoice dated ' . $invoice->created_date,
                     ],
-                    'quantity' => 1,
-                ]],
-                'mode' => 'payment',
-                'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
-                'metadata' => [
-                    'invoice_id' => $invoice->id,
-                    'company_id' => $invoice->company_id,
+                    'unit_amount' => $amountInCents,
                 ],
-                'customer_email' => $invoice->company->email ?? 'meghavarshini@skadits.com',
-            ];
+                'quantity' => 1,
+            ]],
+            'mode' => 'payment',
+            'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+            'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
+            'metadata' => [
+                'invoice_id' => $invoice->id,
+                'company_id' => $invoice->company_id,
+            ],
+            'customer_email' => $invoice->company->email ?? 'meghavarshini@skadits.com',
+        ];
 
-            $session = \Stripe\Checkout\Session::create($payload);
+        $session = \Stripe\Checkout\Session::create($payload);
 
-            \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
-            \Log::info("🔗 Session ID: {$session->id}");
-            \Log::info("💰 Amount Due: {$amountDue} USD");
+        \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
+        \Log::info("🔗 Session ID: {$session->id}");
+        \Log::info("💰 Amount Due: {$amountDue} USD");
 
-            return ['checkout_url' => $session->url];
+        return ['checkout_url' => $session->url];
 
-        } catch (\Exception $e) {
-            \Log::error("❌ Failed to create Stripe checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
-            throw $e;
-        }
+    } catch (\Exception $e) {
+        \Log::error("❌ Failed to create Stripe checkout for invoice ID: {$invoiceId}. Error: " . $e->getMessage());
+        throw $e;
     }
+}
 }

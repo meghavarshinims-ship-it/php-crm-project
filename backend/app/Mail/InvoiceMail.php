@@ -20,12 +20,13 @@ class InvoiceMail extends Mailable
     public $taxAmount;
     public $totalAmount;
     public $subjectLine; 
-    public $paidAmount = 0; // Default to 0 if not set
+    public $paidAmount = 0;
+    public $stripePaymentLink;
 
     /**
      * Create a new message instance.
      */
- public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $totalAmount, $paidAmount, $subjectLine = null)
+public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $totalAmount, $paidAmount, $subjectLine = null)
 {
     $this->invoice = $invoice;
     $this->addressLine = $addressLine;
@@ -35,7 +36,16 @@ class InvoiceMail extends Mailable
     $this->subjectLine = $subjectLine ?? 'Your ' . config('app.name') . ' Invoice';
     $this->paidAmount = $paidAmount ?? 0;
     
-    // Now the invoice data includes stripe_payment_link and status
+    // ✅ CRITICAL: Ensure stripe_payment_link is properly set
+    $this->stripePaymentLink = $invoice['stripe_payment_link'] ?? null;
+    
+    // ✅ DEBUG: Log what we're receiving
+    \Log::info("🎯 InvoiceMail Constructor - Final Check:", [
+        'stripe_payment_link_received' => $invoice['stripe_payment_link'] ?? 'NOT FOUND',
+        'stripe_payment_link_set' => $this->stripePaymentLink,
+        'invoice_id' => $invoice['id'] ?? 'unknown',
+        'all_invoice_keys' => array_keys($invoice)
+    ]);
 }
     /**
      * Define the email subject and metadata.
@@ -52,6 +62,11 @@ class InvoiceMail extends Mailable
      */
     public function content(): Content
     {
+        \Log::info("📧 InvoiceMail Content - Stripe Link for view:", [
+            'stripe_payment_link' => $this->stripePaymentLink,
+            'invoice_id' => $this->invoice['id'] ?? 'unknown'
+        ]);
+
         return new Content(
             view: 'emails.invoice',
             with: [
@@ -61,7 +76,7 @@ class InvoiceMail extends Mailable
                 'taxAmount' => $this->taxAmount,
                 'totalAmount' => $this->totalAmount,
                 'paidAmount' => $this->paidAmount,
-                
+                'stripePaymentLink' => $this->stripePaymentLink, // ✅ This passes to view
             ],
         );
     }
@@ -84,7 +99,7 @@ class InvoiceMail extends Mailable
         // Generate PDF using mPDF
         $mpdf = new Mpdf();
         $mpdf->WriteHTML($html);
-        $pdfContent = $mpdf->Output('', 'S'); // Return as string (S = string)
+        $pdfContent = $mpdf->Output('', 'S');
 
         // Return the PDF as an in-memory attachment
         return [
