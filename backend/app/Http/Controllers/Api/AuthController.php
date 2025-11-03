@@ -159,8 +159,8 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Super Admin login successful',
             'data' => [
                 'is_master_admin'=>true,
-                'reseller_id'=> false,
                 'user' => [
+                    'reseller_id'=> false,
                     'id' => 0,
                     'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
                     'email' => env('MASTER_ADMIN_EMAIL', ''),

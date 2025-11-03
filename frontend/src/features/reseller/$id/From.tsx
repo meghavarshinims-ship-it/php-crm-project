@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useParams } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { Eye, EyeOff } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Form,
   FormField,
@@ -17,14 +17,13 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PageHeader } from '@/components/ui/page-header'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
-import { useCreateReseller, useUpdateReseller, useReseller } from '../hooks/useReseller'
+import {
+  useCreateReseller,
+  useUpdateReseller,
+  useReseller,
+} from '../hooks/useReseller'
 
 // ==========================
 // Skeleton Loader
@@ -33,16 +32,12 @@ export function AddResellerSkeleton() {
   return (
     <Card className='w-full rounded-xl bg-white shadow-sm'>
       <CardContent className='grid grid-cols-12 gap-6 space-y-6 p-6'>
-        {[...Array(9)].map((_, i) => (
+        {[...Array(8)].map((_, i) => (
           <div key={i} className='col-span-12 sm:col-span-4'>
             <Skeleton className='mb-2 h-5 w-40' />
             <Skeleton className='h-10 w-full rounded-md' />
           </div>
         ))}
-        <div className='col-span-12 mt-4 flex justify-end'>
-          <Skeleton className='h-10 w-24 rounded-md' />
-          <Skeleton className='ml-4 h-10 w-24 rounded-md' />
-        </div>
       </CardContent>
     </Card>
   )
@@ -66,21 +61,13 @@ const resellerSchema = z
       .string()
       .nonempty('Email is required')
       .email('Invalid email address'),
-    logo: z
-      .any()
-      .refine((file) => !file || file.length === 1, 'Reseller logo is required')
-      .optional(),
-    password: z.string().min(6, 'Password must be at least 6 characters long').optional(),
+    password: z.string().optional(),
     confirmPassword: z.string().optional(),
-    companies: z.array(z.string()).min(1, 'Select at least one company'),
   })
-  .refine(
-    (data) => !data.password || data.password === data.confirmPassword,
-    {
-      message: 'Passwords do not match',
-      path: ['confirmPassword'],
-    }
-  )
+  .refine((data) => !data.password || data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
 
 type ResellerFormValues = z.infer<typeof resellerSchema>
 
@@ -88,9 +75,9 @@ type ResellerFormValues = z.infer<typeof resellerSchema>
 // Add/Edit Reseller Form
 // ==========================
 const AddResellerForm: React.FC = () => {
-  const { id, identifier } = useParams({ strict: false })
+  const { identifier, id } = useParams({ strict: false })
   const resellerId = id && id !== 'add' ? Number(id) : null
-
+  const navigate = useNavigate()
   const form = useForm<ResellerFormValues>({
     resolver: zodResolver(resellerSchema),
     defaultValues: {
@@ -100,24 +87,23 @@ const AddResellerForm: React.FC = () => {
       email: '',
       password: '',
       confirmPassword: '',
-      companies: [],
     },
   })
 
   const [loading, setLoading] = useState(false)
   const createMutation = useCreateReseller()
   const updateMutation = useUpdateReseller()
-  const { data: resellerData, isLoading: isFetching } = useReseller(resellerId || 0)
+  const { data: resellerData, isLoading: isFetching } = useReseller(
+    resellerId || 0
+  )
 
-  // Load reseller data if editing
   useEffect(() => {
     if (resellerId && resellerData) {
       form.reset({
         resellerName: resellerData.name || '',
         contactPerson: resellerData.contact_person || '',
-        phone: resellerData.phone_number || '',
+        phone: resellerData.phone || '',
         email: resellerData.email || '',
-        companies: [], // Replace with fetched company data if needed
       })
     }
   }, [resellerId, resellerData, form])
@@ -128,31 +114,38 @@ const AddResellerForm: React.FC = () => {
     return () => clearTimeout(timer)
   }, [])
 
-  // ✅ Submit Handler
   const onSubmit = async (data: ResellerFormValues) => {
     const formData = new FormData()
     formData.append('name', data.resellerName)
     formData.append('contact_person', data.contactPerson)
-    formData.append('phone_number', data.phone)
+    formData.append('phone', data.phone)
     formData.append('email', data.email)
-    if (data.logo?.[0]) formData.append('reseller_logo', data.logo[0])
     if (data.password) {
       formData.append('password', data.password)
       formData.append('password_confirmation', data.confirmPassword || '')
     }
-    formData.append('employee_id', 're003')
 
     try {
       if (resellerId) {
+        formData.append('_method', 'PUT')
         await updateMutation.mutateAsync({ id: resellerId, reseller: formData })
-        toast.success('Reseller updated successfully!')
       } else {
         await createMutation.mutateAsync(formData)
-        toast.success('Reseller created successfully!')
       }
       form.reset()
+      navigate({ to: `/${identifier}/reseller` })
     } catch (error: any) {
-      toast.error(error?.response?.data?.message || 'Operation failed.')
+      const apiErrors = error?.response?.data?.errors
+      const message = error?.response?.data?.message || 'Operation failed.'
+      toast.error(message)
+      if (apiErrors) {
+        Object.entries(apiErrors).forEach(([field, messages]) => {
+          form.setError(field as keyof ResellerFormValues, {
+            type: 'manual',
+            message: Array.isArray(messages) ? messages[0] : String(messages),
+          })
+        })
+      }
     }
   }
 
@@ -163,7 +156,7 @@ const AddResellerForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo={`/${identifier}/reseller`}>
+      <PageHeader showBackButton backTo='/reseller'>
         <p className='text-lg font-semibold'>
           {resellerId ? 'Edit Reseller' : 'Add Reseller'}
         </p>
@@ -178,80 +171,6 @@ const AddResellerForm: React.FC = () => {
               onSubmit={form.handleSubmit(onSubmit)}
               className='grid grid-cols-12 gap-6'
             >
-              {/* Companies (Hidden) */}
-              <div className='col-span-12 sm:col-span-4 hidden'>
-                <FormField
-                  control={form.control}
-                  name='companies'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        Companies <span className='text-red-500'>*</span>
-                      </FormLabel>
-                      <FormControl>
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant='outline'
-                              role='combobox'
-                              className='max-h-[80px] w-full justify-between overflow-y-auto py-0'
-                            >
-                              {field.value?.length > 0 ? (
-                                <div className='flex flex-wrap gap-1'>
-                                  {field.value.map((val: string) => (
-                                    <span
-                                      key={val}
-                                      className='rounded-md bg-gray-100 px-2 py-0.5 text-sm'
-                                    >
-                                      {val}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className='text-muted-foreground'>
-                                  Select companies
-                                </span>
-                              )}
-                            </Button>
-                          </PopoverTrigger>
-
-                          <PopoverContent className='w-[var(--radix-popover-trigger-width)] p-2'>
-                            <div className='flex flex-col space-y-1'>
-                              {[
-                                'Company A',
-                                'Company B',
-                                'Company C',
-                                'Company D',
-                              ].map((company) => (
-                                <label
-                                  key={company}
-                                  className='flex cursor-pointer items-center space-x-2 rounded-md px-2 py-1 hover:bg-gray-100'
-                                >
-                                  <Checkbox
-                                    checked={field.value?.includes(company)}
-                                    onCheckedChange={(checked) => {
-                                      const updated = checked
-                                        ? [...(field.value || []), company]
-                                        : field.value?.filter(
-                                            (v: string) => v !== company
-                                          )
-                                      field.onChange(updated)
-                                    }}
-                                  />
-                                  <span className='text-sm'>{company}</span>
-                                </label>
-                              ))}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {/* Reseller Name */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -270,7 +189,6 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              {/* Contact Person */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -281,7 +199,7 @@ const AddResellerForm: React.FC = () => {
                         Contact Person <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter contact person name' {...field} />
+                        <Input placeholder='Enter contact person' {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -289,7 +207,6 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              {/* Phone Number */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -300,7 +217,12 @@ const AddResellerForm: React.FC = () => {
                         Phone Number <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input type='tel' maxLength={20} placeholder='Enter phone number' {...field} />
+                        <Input
+                          type='tel'
+                          maxLength={15}
+                          placeholder='Enter phone number'
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -308,7 +230,6 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              {/* Email */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -319,29 +240,10 @@ const AddResellerForm: React.FC = () => {
                         Email <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input type='email' placeholder='Enter email address' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              {/* Reseller Logo */}
-              <div className='col-span-12 sm:col-span-4'>
-                <FormField
-                  control={form.control}
-                  name='logo'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        Reseller Logo <span className='text-red-500'>*</span>
-                      </FormLabel>
-                      <FormControl>
                         <Input
-                          type='file'
-                          accept='image/png, image/jpeg'
-                          onChange={(e) => field.onChange(e.target.files)}
+                          type='email'
+                          placeholder='Enter email address'
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage />
@@ -350,48 +252,97 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
-              {/* Passwords (only for Add) */}
               {!resellerId && (
                 <>
+                  {/* Password Field */}
                   <div className='col-span-12 sm:col-span-4'>
                     <FormField
                       control={form.control}
                       name='password'
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Password <span className='text-red-500'>*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input type='password' placeholder='Enter password' {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+                      render={({ field }) => {
+                        const [showPassword, setShowPassword] =
+                          React.useState(false)
+                        return (
+                          <FormItem>
+                            <FormLabel>
+                              Password <span className='text-red-500'>*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <div className='relative'>
+                                <Input
+                                  type={showPassword ? 'text' : 'password'}
+                                  placeholder='Enter password'
+                                  {...field}
+                                />
+                                <button
+                                  type='button'
+                                  onClick={() =>
+                                    setShowPassword((prev) => !prev)
+                                  }
+                                  className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                                >
+                                  {showPassword ? (
+                                    <EyeOff className='h-5 w-5' />
+                                  ) : (
+                                    <Eye className='h-5 w-5' />
+                                  )}
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )
+                      }}
                     />
                   </div>
 
+                  {/* Confirm Password Field */}
                   <div className='col-span-12 sm:col-span-4'>
                     <FormField
                       control={form.control}
                       name='confirmPassword'
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Confirm Password <span className='text-red-500'>*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Input type='password' placeholder='Confirm password' {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+                      render={({ field }) => {
+                        const [showConfirmPassword, setShowConfirmPassword] =
+                          React.useState(false)
+                        return (
+                          <FormItem>
+                            <FormLabel>
+                              Confirm Password{' '}
+                              <span className='text-red-500'>*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <div className='relative'>
+                                <Input
+                                  type={
+                                    showConfirmPassword ? 'text' : 'password'
+                                  }
+                                  placeholder='Confirm password'
+                                  {...field}
+                                />
+                                <button
+                                  type='button'
+                                  onClick={() =>
+                                    setShowConfirmPassword((prev) => !prev)
+                                  }
+                                  className='absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 hover:text-gray-700'
+                                >
+                                  {showConfirmPassword ? (
+                                    <EyeOff className='h-5 w-5' />
+                                  ) : (
+                                    <Eye className='h-5 w-5' />
+                                  )}
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )
+                      }}
                     />
                   </div>
                 </>
               )}
 
-              {/* Submit Buttons */}
               <div className='col-span-12 mt-4 flex justify-end gap-3'>
                 <Button
                   type='reset'
@@ -404,8 +355,8 @@ const AddResellerForm: React.FC = () => {
                   {isSubmitting
                     ? 'Submitting...'
                     : resellerId
-                    ? 'Update'
-                    : 'Submit'}
+                      ? 'Update'
+                      : 'Submit'}
                 </Button>
               </div>
             </form>

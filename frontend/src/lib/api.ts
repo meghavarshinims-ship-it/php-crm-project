@@ -18,6 +18,7 @@ export interface User {
   role: any
   permissions: string[]
   is_master_admin?: boolean
+  reseller_id: boolean
 }
 
 export interface Company {
