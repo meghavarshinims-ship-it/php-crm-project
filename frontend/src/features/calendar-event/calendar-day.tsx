@@ -126,7 +126,7 @@ const Event = ({
 
   const handleDelete = async () => {
     if (!selectedEvent) return
-    await mutateAsync(selectedEvent?.id)
+    await mutateAsync(selectedEvent?.id as any)
     setDeleteConfirmOpen(false)
     setOpen(false)
     setSelectedEvent(null)
