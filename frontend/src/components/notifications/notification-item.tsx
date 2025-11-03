@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 import type { Notification } from '@/api/notifications';
-import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import React from 'react';
 interface NotificationItemProps {
