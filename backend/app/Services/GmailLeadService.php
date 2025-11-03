@@ -172,16 +172,19 @@ class GmailLeadService implements LeadServiceInterface
         $headerEmail = trim($matches[2] ?? '');
     
         // Use extracted data or fallback to header data
-        $name = $extractedData['name'] ?? $headerName ?: 'Unknown';
+        //$name = $extractedData['name'] ?? $headerName ?: 'Unknown';
+        $name = $extractedData['name'] ?? null;
         $email = $extractedData['email'] ?? $headerEmail;
     
         // Clean name
-        $name = preg_replace('/\s+/', ' ', $name);
-        $name = trim($name, ' "\'');
+        if($name){
+            $name = preg_replace('/\s+/', ' ', $name);
+            $name = trim($name, ' "\'');
+        }
     
         return [
-            'name' => $name,
-            'email' => $email,
+            'name' => $name ?? null,
+            'email' => $extractedData['email'] ?? null,
             'phone' => $extractedData['phone'] ?? null,
             'company' => $extractedData['company'] ?? null,
             'message' => $body,

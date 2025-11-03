@@ -184,7 +184,7 @@ export default function SwitchTabs({ sequence }: any) {
                                     cc: step.cc || "",
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
-                                    customContent: "",
+                                    customContent: step.customContent ||null,
                                     testEmail: "",
                                     wait_for: step.wait_for || "",
                                     wait_for_duration: step.wait_for_duration || "",
@@ -1034,7 +1034,7 @@ export default function SwitchTabs({ sequence }: any) {
                                 execution_time: editSequence.execution_time ?? "",
                                 template: editSequence.template ?? "",
                                 customContent: editSequence.customContent ?? "",
-                                testEmail: editSequence.testEmail ?? "",
+                                // testEmail: editSequence.testEmail ?? "",
                             }
                             : {
                                 // 🧠 Default empty data for new sequences
@@ -1056,7 +1056,7 @@ export default function SwitchTabs({ sequence }: any) {
                                 execution_time: "",
                                 template: "",
                                 customContent: "",
-                                testEmail: "",
+                                // testEmail: "",
                             }
                     }
                 />
