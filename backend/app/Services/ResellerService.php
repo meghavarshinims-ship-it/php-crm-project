@@ -4,16 +4,18 @@ namespace App\Services;
 
 use App\Models\Reseller;
 use App\Models\User;
+use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Exception;
 
 class ResellerService
 {
     /** ✅ Register reseller with complete setup */
-    public function registerReseller(Request $request): array
+     public function registerReseller(Request $request): array
     {
         return DB::transaction(function () use ($request) {
             try {
@@ -44,19 +46,38 @@ class ResellerService
                 // Create reseller
                 $reseller = Reseller::create($data);
 
+                // Generate company data with all required fields
+                $companyName = $request->name . ' Company';
+                $identifier = $this->generateCompanyIdentifier($request->name);
+                
+                $companyData = [
+                    'name' => $companyName,
+                    'email' => $request->email,
+                    'phone' => $request->phone,
+                    'reseller_id' => $reseller->id,
+                    'identifier' => $identifier,
+                    'slug' => $this->generateCompanySlug($companyName),
+                    'database_name' => $this->generateDatabaseName($identifier), // Add database_name field
+                    'is_active' => 1,
+                    'created_by' => 1, // or auth()->id() if available
+                ];
+
+                // Create company for the reseller
+                $company = Company::create($companyData);
+
                 // Create user account with company_id and proper role
                 $user = User::create([
                     'name' => $data['contact_person'],
                     'email' => $data['email'],
                     'password' => $data['password'],
-                    'role' => 'admin', // Use 'admin' role from allowed enum values
-                    'company_id' => 1, // Master company ID
-                    'is_active' => 1,  // Make sure user is active
+                    'role' => 'admin',
+                    'company_id' => $company->id, // Use the new company ID
+                    'is_active' => 1,
                 ]);
 
-                // Prepare employee data with reseller_id
+                // Prepare employee data with reseller_id and company_id
                 $employeeData = [
-                    'company_id' => 1,
+                    'company_id' => $company->id, // Use the new company ID
                     'tenant_employee_id' => 0,
                     'username' => $data['employee_id'],
                     'first_name' => $data['contact_person'],
@@ -67,7 +88,7 @@ class ResellerService
                     'created_at' => now(),
                     'updated_at' => now(),
                     'employee_id' => $data['employee_id'],
-                    'reseller_id' => $reseller->id, // Add reseller_id to employee
+                    'reseller_id' => $reseller->id,
                 ];
 
                 // Insert into employees table
@@ -75,9 +96,10 @@ class ResellerService
 
                 return [
                     'reseller' => $reseller,
+                    'company' => $company,
                     'user' => $user,
                     'employee' => (object)$employeeData,
-                    'message' => 'Reseller registered successfully'
+                    'message' => 'Reseller registered successfully with company'
                 ];
 
             } catch (Exception $e) {
@@ -86,7 +108,61 @@ class ResellerService
         });
     }
 
-    /** ✅ Create reseller (admin method) */
+   /** ✅ Generate unique company identifier */
+    private function generateCompanyIdentifier(string $companyName): string
+    {
+        // Generate identifier from company name (e.g., "John Doe Reseller" -> "johndoe")
+        $identifier = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $companyName));
+        
+        // Check if identifier already exists and make it unique
+        $baseIdentifier = $identifier;
+        $counter = 1;
+        
+        while (Company::where('identifier', $identifier)->exists()) {
+            $identifier = $baseIdentifier . $counter;
+            $counter++;
+        }
+        
+        return $identifier;
+    }
+
+    /** ✅ Generate unique company slug */
+    private function generateCompanySlug(string $companyName): string
+    {
+        // Generate slug from company name (e.g., "John Doe Reseller Company" -> "john-doe-reseller-company")
+        $slug = Str::slug($companyName);
+        
+        // Check if slug already exists and make it unique
+        $baseSlug = $slug;
+        $counter = 1;
+        
+        while (Company::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+        
+        return $slug;
+    }
+
+    /** ✅ Generate database name */
+    private function generateDatabaseName(string $identifier): string
+    {
+        // Generate database name based on identifier (e.g., "tenant_johndoe")
+        $dbName = 'tenant_' . $identifier;
+        
+        // Check if database name already exists and make it unique
+        $baseDbName = $dbName;
+        $counter = 1;
+        
+        while (Company::where('database_name', $dbName)->exists()) {
+            $dbName = $baseDbName . '_' . $counter;
+            $counter++;
+        }
+        
+        return $dbName;
+    }
+
+    /** ✅ Create reseller (admin method) with company */
     public function createReseller(Request $request): array
     {
         return DB::transaction(function () use ($request) {
@@ -117,19 +193,38 @@ class ResellerService
             // Create reseller
             $reseller = Reseller::create($data);
 
+            // Generate company data with all required fields
+            $companyName = $request->name . ' Company';
+            $identifier = $this->generateCompanyIdentifier($request->name);
+            
+            $companyData = [
+                'name' => $companyName,
+                'email' => $request->email,
+                'phone' => $request->phone_number ?? $request->phone,
+                'reseller_id' => $reseller->id,
+                'identifier' => $identifier,
+                'slug' => $this->generateCompanySlug($companyName),
+                'database_name' => $this->generateDatabaseName($identifier), // Add database_name field
+                'is_active' => 1,
+                'created_by' => 1, // or auth()->id() if available
+            ];
+
+            // Create company for the reseller
+            $company = Company::create($companyData);
+
             // Create user account with company_id and proper role
             $user = User::create([
                 'name' => $data['contact_person'],
                 'email' => $data['email'],
                 'password' => $data['password'],
-                'role' => 'admin', // Use 'admin' role from allowed enum values
-                'company_id' => 1,
+                'role' => 'admin',
+                'company_id' => $company->id, // Use the new company ID
                 'is_active' => 1,
             ]);
 
-            // Prepare employee data with reseller_id
+            // Prepare employee data with reseller_id and company_id
             $employeeData = [
-                'company_id' => 1,
+                'company_id' => $company->id, // Use the new company ID
                 'tenant_employee_id' => 0,
                 'username' => $data['employee_id'],
                 'first_name' => $data['contact_person'],
@@ -140,7 +235,7 @@ class ResellerService
                 'created_at' => now(),
                 'updated_at' => now(),
                 'employee_id' => $data['employee_id'],
-                'reseller_id' => $reseller->id, // Add reseller_id to employee
+                'reseller_id' => $reseller->id,
             ];
 
             // Insert into employees table
@@ -148,12 +243,16 @@ class ResellerService
 
             return [
                 'reseller' => $reseller,
+                'company' => $company,
                 'user' => $user,
                 'employee' => $employeeData,
-                'message' => 'Reseller created successfully'
+                'message' => 'Reseller created successfully with company'
             ];
         });
     }
+
+    // ... keep other methods the same ...
+
 
     /** ✅ List all resellers with company count */
     public function listResellers(Request $request)
