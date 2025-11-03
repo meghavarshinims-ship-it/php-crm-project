@@ -9,7 +9,7 @@ import {
   DialogTrigger,
   DialogClose,
 } from "@/components/ui/dialog";
-import { X, ShoppingBag, Filter, RefreshCcw, Lock, ChevronDown, Check } from "lucide-react";
+import { X, ShoppingBag, Lock, ChevronDown, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from 'sonner'
 import {

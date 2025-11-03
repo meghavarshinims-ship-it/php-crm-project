@@ -36,14 +36,25 @@ export const createTemplete = async (payload: any) => {
   return data.data;
 };
 
-
-
-
-
-
 export const getAllTemplet = async () => {
   const { data } = await axios.get(`email-templates-sequences/names`);
   return data;
 };
+
+export const getSequenceById = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`);
+  return data.data;
+};
+
+export const updateEmailTable = async (emailId: number,payload:any) => {
+  const { data } = await axios.put(`email-sequences/${emailId}`,payload);
+  return data.data;
+};
+export const updateEmailSequenceStep= async (emailId: number,payload:any) => {
+  const { data } = await axios.put(`email-sequences-steps/${emailId}`,payload);
+  return data.data;
+};
+
 
 

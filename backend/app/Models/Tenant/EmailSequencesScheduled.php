@@ -37,6 +37,15 @@ class EmailSequencesScheduled extends Model
     {
         return $this->hasMany(EmailSequencesScheduledStep::class, 'scheduled_id');
     }
-
-    
+    public function contact()
+    {
+        return $this->belongsTo(Contact::class, 'module_id');
+    }
+    public function relatedModule()
+    {
+        return match ($this->module_type) {
+            'Contact' => $this->contact(),
+            default   => null,
+        };
+    }
 }

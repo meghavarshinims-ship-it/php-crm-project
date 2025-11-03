@@ -75,7 +75,7 @@ export function NumbersTable() {
   // ✅ Make fetchNumbers reusable
   const fetchNumbers = async () => {
     try {
-      const res = await getOrganisationNumbers();
+      const res:any = await getOrganisationNumbers();
       setData(res || []);
     } catch (error) {
       console.error("Failed to load numbers:", error);
@@ -182,7 +182,7 @@ export function NumbersTable() {
   );
 }
 
-const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
+const DeleteConfirmDialog = ({ open, setOpen }: any) => {
     const [loading, setLoading] = useState(false)
     // const selectedContacts = useContactStore((state) => state.selectedRows)
     // const deleteSingleRow = useContactStore((state) => state.deleteSingleRow)
@@ -192,7 +192,7 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
     const handleDelete = async () => {
          setLoading(true)
         try {
-            let ids = [];
+            //let ids = [];
             // if (deleteSingleRow) {
             //     ids = [deleteSingleRow]
             // } else {

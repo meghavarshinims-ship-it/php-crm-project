@@ -5,12 +5,13 @@ import {
   flexRender,
   ColumnDef,
 } from "@tanstack/react-table";
-import { getAllsequence } from "@/api/sequenceApi"; // ✅ import API function
+import { getAllsequence } from "@/api/sequenceApi";
+import SwitchTabs from "./components/sequenceTable/SwitchTabs";
 
 export interface Sequence {
   id: number;
-  title?: string;  // optional
-  name?: string;   // optional — for backend fallback
+  title?: string;
+  name?: string;
   totalEnrolled: number;
   activeEnrolled: number;
   delivered: number;
@@ -23,91 +24,17 @@ export interface Sequence {
   bounced: string;
 }
 
-// ✅ Table Columns
-const columns: ColumnDef<Sequence>[] = [
-  {
-    accessorFn: (row) => row.title ?? row.name, // ✅ now both are valid
-    id: "title",
-    header: "Title",
-    cell: ({ row }) => (
-      <span className="font-medium text-blue-600">
-        {row.original.title ?? row.original.name}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "totalEnrolled",
-    header: "Total Enrolled",
-  },
-  {
-    accessorKey: "activeEnrolled",
-    header: "Active Enrolled",
-  },
-  {
-    accessorKey: "delivered",
-    header: "Delivered",
-  },
-  {
-    accessorKey: "Opened",
-    header: "Opened",
-  },
-  {
-    accessorKey: "Clicked",
-    header: "Clicked",
-  },
-  {
-    accessorKey: "Replied",
-    header: "Replied",
-  },
-  {
-    accessorKey: "bounced",
-    header: "Bounced",
-  },
-  {
-    accessorKey: "lastUpdated",
-    header: "Last Updated",
-  },
-  {
-    accessorKey: "Owner",
-    header: "Owner",
-    cell: (info) => (
-      <div className="flex items-center justify-center gap-2">
-        <div className="bg-orange-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-semibold">
-          {info.getValue<string>()?.charAt(0).toUpperCase()}
-        </div>
-        <span>{info.getValue<string>()}</span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-    cell: (info) => (
-      <span
-        className={`px-2 py-1 rounded-md text-sm ${
-          info.getValue<string>()?.toLowerCase() === "published"
-            ? "bg-green-100 text-green-700"
-            : "bg-gray-100 text-gray-600"
-        }`}
-      >
-        {info.getValue<string>()}
-      </span>
-    ),
-  },
-];
-
-
 export default function SequenceList() {
   const [data, setData] = useState<Sequence[]>([]);
   const [loading, setLoading] = useState(true);
+  const [view, setView] = useState<"list" | "switchTabs">("list");
+  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(null);
 
   useEffect(() => {
     const fetchSequences = async () => {
       try {
         const apiData = await getAllsequence();
-        console.log("apiData=======",apiData)
 
-        // 🧠 Normalize backend keys to match table expectations
         const normalized = apiData.map((item: any) => ({
           id: item.id ?? 0,
           title: item.title ?? item.name ?? "Untitled",
@@ -134,6 +61,36 @@ export default function SequenceList() {
     fetchSequences();
   }, []);
 
+  // ✅ Define columns *inside* the component
+  const columns: ColumnDef<Sequence>[] = [
+    {
+      accessorFn: (row) => row.title ?? row.name,
+      id: "title",
+      header: "Title",
+      cell: ({ row }) => (
+        <span
+          className="font-medium text-blue-600 cursor-pointer hover:underline"
+          onClick={() => {
+            // ✅ On click — show SwitchTabs
+            setSelectedSequence(row.original);
+            setView("switchTabs");
+          }}
+        >
+          {row.original.title ?? row.original.name}
+        </span>
+      ),
+    },
+    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
+    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
+    { accessorKey: "delivered", header: "Delivered" },
+    { accessorKey: "Opened", header: "Opened" },
+    { accessorKey: "Clicked", header: "Clicked" },
+    { accessorKey: "Replied", header: "Replied" },
+    { accessorKey: "bounced", header: "Bounced" },
+    { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "status", header: "Status" },
+  ];
+
   const table = useReactTable({
     data,
     columns,
@@ -141,6 +98,19 @@ export default function SequenceList() {
   });
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
+
+  // ✅ Switch between List and SwitchTabs
+  if (view === "switchTabs" && selectedSequence) {
+    return (
+      <SwitchTabs
+        sequence={selectedSequence}
+        onBack={() => {
+          setView("list");
+          setSelectedSequence(null);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="p-4">

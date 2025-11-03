@@ -49,7 +49,8 @@ class GmailLeadService implements LeadServiceInterface
             Log::info('Starting Gmail lead fetch', ['employee_id' => $this->employeeId]);
 
             // Search for unread emails that might be leads
-            $searchQuery = 'is:unread (subject:"contact" OR subject:"lead" OR subject:"inquiry" OR subject:"form" OR subject:"quote" OR subject:"request")';
+            //$searchQuery = 'is:unread (subject:"contact" OR subject:"lead" OR subject:"inquiry" OR subject:"form" OR subject:"quote" OR subject:"request")';
+            $searchQuery = 'is:unread';
             
             $messagesResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->accessToken,

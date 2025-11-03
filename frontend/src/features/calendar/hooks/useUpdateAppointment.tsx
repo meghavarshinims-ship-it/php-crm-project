@@ -1,9 +1,9 @@
 import { useMutation } from '@tanstack/react-query'
-import { Appointment, updateAppointment } from '../api/update-appointment'
+//import { Appointment, updateAppointment } from '../api/update-appointment'
 
 export const useUpdateAppointment = () => {
-  return useMutation({
-    mutationFn: (payload: Appointment) => updateAppointment(payload),
-    onSuccess: () => {},
-  })
+   return useMutation({
+  //   mutationFn: (payload: Appointment) => updateAppointment(payload),
+  //   onSuccess: () => {},
+   })
 }

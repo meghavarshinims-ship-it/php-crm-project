@@ -54,7 +54,7 @@ class OutlookLeadService implements LeadServiceInterface
                 'Content-Type' => 'application/json',
             ])->get('https://graph.microsoft.com/v1.0/me/messages', [
                 '$filter' => "isRead eq false",
-                '$search' => '"contact" OR "lead" OR "inquiry" OR "form" OR "quote" OR "request"',
+                //'$search' => '"contact" OR "lead" OR "inquiry" OR "form" OR "quote" OR "request"',
                 '$select' => 'id,subject,from,body,receivedDateTime',
                 '$top' => 50,
             ]);

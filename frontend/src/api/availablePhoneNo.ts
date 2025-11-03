@@ -30,7 +30,7 @@ export const getOrganisationNumbers = async () => {
      const rawData = response.data?.data || {};
 
     // Convert object into array for easier mapping in React
-    const formattedData = Object.entries(rawData).map(([number, info]) => ({
+    const formattedData = Object.entries(rawData).map(([number, info]:any) => ({
       id: number.startsWith('+') ? number : `+${number}`, // normalize
       flagUrl: info.flagUrl,
       phoneNumber: number.startsWith('+') ? number : `+${number}`,
