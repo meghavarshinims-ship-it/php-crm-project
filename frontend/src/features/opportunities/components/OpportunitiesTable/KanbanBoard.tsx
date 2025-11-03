@@ -461,6 +461,10 @@ export default function KanbanBoard({ data }: any) {
             delete properData.tags;
             properData.followers = draggedOppData.followers.map((f: any) => f.id);
 
+            if (properData.attachments.length > 0) {
+                delete properData.attachments;
+            }
+
             await updateOpportunity(Number(dealId), properData);
             toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
 

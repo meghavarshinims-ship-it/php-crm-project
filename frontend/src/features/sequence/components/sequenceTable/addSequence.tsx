@@ -341,7 +341,7 @@ export default function AddSequence({
                                 </Label>
                                 <Input
                                     type="text"
-                                    placeholder="Thank You!"
+                                    placeholder="Subject"
                                     value={formData.subject}
                                     onChange={(e) => handleChange("subject", e.target.value)}
                                     className="w-full"

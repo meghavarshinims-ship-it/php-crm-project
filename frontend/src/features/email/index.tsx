@@ -47,7 +47,7 @@ const Email: FC = () => {
   const [message, setMessage] = useState('')
   const [smsId, setSmsId] = useState<number | null>(null)
   const [smsData, setSmsData] = useState<any[]>([])
-  const [ imgError, setImgError ] = useState (false)
+  const [imgError, setImgError] = useState(false)
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -120,22 +120,22 @@ const Email: FC = () => {
       prev.map((c: any) =>
         c.id === activeChat.id
           ? {
-              ...c,
-              messages: [...c.messages, newMsg],
-              lastMessage: newMsg.text,
-              time: 'Now',
-            }
+            ...c,
+            messages: [...c.messages, newMsg],
+            lastMessage: newMsg.text,
+            time: 'Now',
+          }
           : c
       )
     )
     setActiveChat((prev) =>
       prev
         ? {
-            ...prev,
-            messages: [...prev.messages, newMsg],
-            lastMessage: newMsg.text,
-            time: 'Now',
-          }
+          ...prev,
+          messages: [...prev.messages, newMsg],
+          lastMessage: newMsg.text,
+          time: 'Now',
+        }
         : prev
     )
     setMessage('')
@@ -220,32 +220,33 @@ const Email: FC = () => {
             className='flex flex-1 flex-col'
           >
             {/* Main Tabs Header */}
-            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pt-4 pb-2'>
-              <TabsList className='flex w-[395px] translate-x-4 justify-between rounded-lg bg-gray-100 p-1'>
-                <TabsTrigger
-                  value='email'
-                  className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
-                >
-                  <Mail className='h-4 w-4' />
-                  Email
-                </TabsTrigger>
-                <TabsTrigger
-                  value='chat'
-                  className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
-                >
-                  <MessageCircle className='h-4 w-4' />
-                  Chat
-                </TabsTrigger>
-              </TabsList>
+            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pb-2'>
+
 
               {/* Email Tab Content */}
               <TabsContent
                 value='email'
                 className='m-0 flex flex-1 overflow-hidden'
               >
-                <div className='flex flex-1 overflow-hidden'>
-                  {/* Sidebar */}
-                  <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white'>
+                <div className='px-3'>
+                  <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
+                    <TabsTrigger
+                      value='email'
+                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                    >
+                      <Mail className='h-4 w-4' />
+                      Email
+                    </TabsTrigger>
+                    <TabsTrigger
+                      value='chat'
+                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                    >
+                      <MessageCircle className='h-4 w-4' />
+                      Chat
+                    </TabsTrigger>
+                  </TabsList>
+
+                  <div className='flex w-[428px] flex-col bg-white'>
                     <Tabs
                       defaultValue='inbox'
                       value={emailSubTab}
@@ -275,7 +276,7 @@ const Email: FC = () => {
 
                       {/* Search + Compose */}
                       {permission.includes('email.add') && (
-                        <div className='px-4 pt-3'>
+                        <div className='pt-3'>
                           <EmailSearch
                             searchTerm={searchTerm}
                             setSearchTerm={setSearchTerm}
@@ -305,15 +306,18 @@ const Email: FC = () => {
                       </div>
                     </Tabs>
                   </div>
+                </div>
+                <div className='flex flex-1 overflow-hidden'>
+                  {/* Sidebar */}
 
                   {/* Right Section - Email Content */}
                   <div className='relative flex-1 overflow-y-auto bg-gray-50'>
                     {showCompose ? (
-                      <div className='mx-auto max-w-4xl p-6'>
+                      <div className='w-full'>
                         <ComposeEmail onClose={() => setShowCompose(false)} />
                       </div>
                     ) : selectedEmail ? (
-                      <div className='mx-auto max-w-4xl p-6'>
+                      <div className='w-full'>
                         <EmailViewer selectedEmail={selectedEmail} />
                       </div>
                     ) : (
@@ -349,9 +353,8 @@ const Email: FC = () => {
                         <div
                           key={chat.id}
                           onClick={() => setActiveChat(chat)}
-                          className={`flex cursor-pointer items-center gap-3 p-4 hover:bg-gray-100 ${
-                            activeChat?.id === chat.id ? 'bg-gray-100' : ''
-                          }`}
+                          className={`flex cursor-pointer items-center gap-3 p-4 hover:bg-gray-100 ${activeChat?.id === chat.id ? 'bg-gray-100' : ''
+                            }`}
                         >
                           <div className='relative h-10 w-10'>
                             <Avatar className="h-10 w-10 r-10">
@@ -397,8 +400,8 @@ const Email: FC = () => {
                               {/* {chat.message} */}
                               {chat.message
                                 ? chat.message.split(" ").length > 50
-                                ? chat.message.split(" ").slice(0, 50).join(" ") + "..."
-                                : chat.message
+                                  ? chat.message.split(" ").slice(0, 50).join(" ") + "..."
+                                  : chat.message
                                 : ""
                               }
                             </p>
@@ -417,9 +420,9 @@ const Email: FC = () => {
                           {/* Left side — profile + name */}
                           <div className="flex items-center gap-3">
                             <Avatar className="h-8 w-8 rounded-full">
-                              <AvatarImage src={activeChat?.loggable?.profile} alt={activeChat?.loggable?.first_name|| 'User'} />
+                              <AvatarImage src={activeChat?.loggable?.profile} alt={activeChat?.loggable?.first_name || 'User'} />
                               <AvatarFallback>
-                                {activeChat?.loggable.first_name? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
+                                {activeChat?.loggable.first_name ? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
                               </AvatarFallback>
                             </Avatar>
                             <div className='translate-y-[-4px] translate-x-[-10px]'>
@@ -458,11 +461,10 @@ const Email: FC = () => {
 
                             return all.map((msg: any, i: number) => {
                               const isOutgoing = msg.direction === 'outgoing'
-                              const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${
-                                isOutgoing
-                                  ? 'bg-indigo-600 text-white'
-                                  : 'bg-white border border-gray-200'
-                              }`
+                              const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-white border border-gray-200'
+                                }`
                               let content: React.ReactNode
                               if (
                                 msg.is_template_message &&
