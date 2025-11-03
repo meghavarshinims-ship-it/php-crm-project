@@ -37,6 +37,7 @@ export interface SequenceFormData {
     template?: string;
     customContent?: string;
     testEmail: string;
+    step_order?: number;
 }
 
 // ✅ FullSequenceData is the final backend submission object
@@ -82,6 +83,7 @@ export default function AddSequence({
         wait_for_duration: "",
         execution_time: "",
         step_type: "",
+        step_order: 1,
     });
 
     // ✅ Prefill when editData is passed (for Edit mode)
@@ -97,6 +99,7 @@ export default function AddSequence({
             else setActiveField(null);
         } else if (!editData && open) {
             setFormData({
+
                 actionName: "",
                 fromName: "",
                 fromEmail: "",
@@ -110,6 +113,7 @@ export default function AddSequence({
                 wait_for_duration: "",
                 execution_time: "",
                 step_type: "",
+
             });
             setActiveField(null);
             setErrors({});
@@ -158,12 +162,11 @@ export default function AddSequence({
             setErrors(newErrors);
             return;
         }
-        console.log("formData=====",formData)
-
         // ✅ Build full backend-compatible object
         const fullData: FullSequenceData = {
             ...formData, // keep camelCase for UI state
             system_type: "Automated",
+            step_order: formData.step_order ?? 1,
             content_type: "Email",
             template_type: formData.template ? "Manage Templates" : "New from Existing",
             template_id: formData.template ? 1 : null,
@@ -194,6 +197,7 @@ export default function AddSequence({
             wait_for_duration: "",
             execution_time: "",
             step_type: "",
+            step_order: (formData.step_order ?? 0) + 1,
         });
         onClose(false);
     };
@@ -412,7 +416,7 @@ export default function AddSequence({
                                     <input
                                         type="text"
                                         value={formData.wait_for_duration ?? ""}   // ✅ null → ""
-                                         onChange={(e) => handleChange("wait_for_duration", e.target.value)}
+                                        onChange={(e) => handleChange("wait_for_duration", e.target.value)}
                                         placeholder="Enter wait duration"
                                         className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
                                     />
@@ -423,7 +427,7 @@ export default function AddSequence({
                                     <span className="text-gray-700 text-sm font-medium">Execution Time</span>
                                     <Select
                                         value={formData.execution_time || ""}
-                                         onValueChange={(val) => handleChange("execution_time", val)}
+                                        onValueChange={(val) => handleChange("execution_time", val)}
                                     >
                                         <SelectTrigger className="w-[auto] shadow-none bg-gray-100 text-black border-white hover:bg-gray-200 
       focus:ring-0 focus:outline-none focus:border-white flex items-center justify-between pr-2">
@@ -513,20 +517,18 @@ export default function AddSequence({
                                     />
 
                                     <div
-                                        ref={textRef}
                                         contentEditable
-                                        suppressContentEditableWarning
-                                        onInput={(e) =>
-                                            handleChange(
-                                                "customContent",
-                                                (e.target as HTMLDivElement).innerHTML
-                                            )
-                                        }
-                                        className="w-full border border-gray-300 rounded-md p-3 text-sm min-h-[200px] bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                        dangerouslySetInnerHTML={{
-                                            __html: formData.customContent || "",
+                                        dir="ltr"
+                                        style={{
+                                            border: "1px solid #ccc",
+                                            padding: "10px",
+                                            minHeight: "60px",
+                                            direction: "ltr",
+                                            unicodeBidi: "plaintext",
+                                            textAlign: "left",
                                         }}
                                     />
+
                                 </div>
                             )}
 
@@ -577,7 +579,7 @@ export default function AddSequence({
                                     type="submit"
                                     className="bg-blue-600 text-white hover:bg-blue-700"
                                 >
-                                    {editData ? "Update Action" : "Save Action"}
+                                    {"Save Action"}
                                 </Button>
                             </div>
                         </div>
