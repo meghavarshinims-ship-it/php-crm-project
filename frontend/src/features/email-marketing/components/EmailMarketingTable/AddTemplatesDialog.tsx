@@ -122,11 +122,11 @@ export default function TemplateSelect() {
     }
   }
 
-  const handleSavePreview = () => {
-    if (!validateForm()) return
-    setOpenNew(false)
-    setOpenPreview(true)
-  }
+  // const handleSavePreview = () => {
+  //   if (!validateForm()) return
+  //   setOpenNew(false)
+  //   setOpenPreview(true)
+  // }
 
   const resetForm = () => {
     setTemplateName("")
@@ -329,12 +329,12 @@ export default function TemplateSelect() {
                         <Button variant="default" onClick={handleSave}>
                         Save
                         </Button>
-                        <Button
+                        {/* <Button
                             variant="outline"
                             onClick={handleSavePreview}
                         >
                         Save & Preview
-                        </Button>
+                        </Button> */}
                         <Button variant="outline" onClick={() => setOpenNew(false)}>
                         Cancel
                         </Button>

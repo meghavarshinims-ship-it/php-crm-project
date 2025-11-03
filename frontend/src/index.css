@@ -231,8 +231,6 @@ input[type=number] {
 .react-tel-input .form-control {
     width: 100% !important;
 }
-.focus-visible:border-ring {
-  &:focus-visible {
-    border-color: var(--ring);
-  }
+.border-ring:focus-visible {
+  border-color: var(--ring);
 }

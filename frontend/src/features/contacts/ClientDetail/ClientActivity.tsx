@@ -315,7 +315,7 @@ function AppointmentsCards({ contactId }: any) {
 function RecentActivitiesSkeleton() {
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-[#F1F1F1] shadow-none border-none'
+      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
@@ -394,7 +394,7 @@ function RecentActivities({ contactId }: any) {
   }
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg p-4 bg-[#F1F1F1] shadow-none border-none'
+      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg p-4 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',

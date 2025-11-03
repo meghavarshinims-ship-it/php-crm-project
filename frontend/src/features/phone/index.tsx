@@ -17,7 +17,7 @@ export default function Phone() {
             </PageHeader>
             
             <Main className='pt-4 pl-2 pr-1 lg:pl-0 lg:pr-2 h-screen bg-white'>
-                <NumbersTable/>
+                <NumbersTable />
             </Main>
         </EmployeesProvider>
     )

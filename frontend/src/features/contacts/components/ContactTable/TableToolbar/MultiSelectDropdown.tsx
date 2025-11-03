@@ -121,7 +121,7 @@ export function MultiSelectDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className={`${widthClass ?? 'w-[160px]'} justify-between border-[1.5px] border-gray-300`}
+          className={`${widthClass ?? 'w-[160px]'} justify-between border-[1.5px] border-gray-300 bg-white`}
           style={{ borderRadius: '5px' }}
           disabled={disableBtn}
         >

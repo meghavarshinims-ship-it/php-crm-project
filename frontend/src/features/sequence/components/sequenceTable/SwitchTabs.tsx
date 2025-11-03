@@ -15,9 +15,14 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Switch } from "@radix-ui/react-switch";
 import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
+import { Switch } from "@/components/ui/switch";
+import { Toggle } from "@/components/ui/toggle";
+import { Check, Clock } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { format } from "date-fns";
+import React from "react";
 
 interface SequenceFormData {
     actionName: string;
@@ -55,13 +60,61 @@ interface Sequence {
     from_email?: string | null;
     content_tags?: string | null;
     test_email?: string | null;
-    step_order?: number; 
+    step_order?: number;
 }
 
 interface Trigger {
     id: number;
     name: string;
     sequences: Sequence[];
+}
+
+interface TimePickerProps {
+    label?: string;
+    value: Date;
+    onChange: (value: Date) => void;
+}
+
+export function TimePicker({ label, value, onChange }: TimePickerProps) {
+    const [selectedTime, setSelectedTime] = React.useState<Date>(value ?? new Date());
+
+    const handleTimeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const [hours, minutes] = event.target.value.split(":");
+        const updatedDate = new Date(selectedTime);
+        updatedDate.setHours(Number(hours));
+        updatedDate.setMinutes(Number(minutes));
+        setSelectedTime(updatedDate);
+        onChange(updatedDate);
+    };
+
+    return (
+        <div className="flex flex-col gap-1">
+            {label && (
+                <Label className="text-sm font-medium text-gray-700">{label}</Label>
+            )}
+
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        className="w-[140px] justify-between text-left font-normal"
+                    >
+                        <span>{format(selectedTime, "hh:mm a")}</span>
+                        <Clock className="h-4 w-4 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+
+                <PopoverContent className="w-auto p-2" align="start">
+                    <input
+                        type="time"
+                        className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={format(selectedTime, "HH:mm")}
+                        onChange={handleTimeChange}
+                    />
+                </PopoverContent>
+            </Popover>
+        </div>
+    );
 }
 
 export default function SwitchTabs({ sequence }: any) {
@@ -73,6 +126,28 @@ export default function SwitchTabs({ sequence }: any) {
     const [editSequence, setEditSequence] = useState<Sequence | null>(null);
     const [triggers, setTriggers] = useState<Trigger[]>([]);
     const [sequenceTitle, setSequenceTitle] = useState("");
+    const [allowReentry, setAllowReentry] = useState(true);
+    const [allowMultiple, setAllowMultiple] = useState(true);
+    const [allowStopResponse, setAllowStopResponse] = useState(true);
+    const [allowSpecificTime, setAllowSpecificTime] = useState(true);
+    const [allowMarkAsRead, setAllowMarkAsRead] = useState(true);
+    const [selectedDays, setSelectedDays] = useState(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
+
+    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    const toggleDay = (day: string) => {
+        setSelectedDays((prev: string[]) =>
+            prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+        );
+    };
+
+    const [taskReq, setTaskReq] = useState({
+        slot: {
+            start_time: new Date(),
+            end_time: new Date(),
+        },
+    });
+
     useEffect(() => {
         const fetchSequence = async () => {
             if (!sequence?.id) {
@@ -109,7 +184,7 @@ export default function SwitchTabs({ sequence }: any) {
                                     cc: step.cc || "",
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
-                                    customContent: "",
+                                    customContent: step.customContent ||null,
                                     testEmail: "",
                                     wait_for: step.wait_for || "",
                                     wait_for_duration: step.wait_for_duration || "",
@@ -121,7 +196,7 @@ export default function SwitchTabs({ sequence }: any) {
                                     template_id: step.template_id || null,
                                     sequences_id: step.sequences_id || null,
                                     content_tags: step.content_tags || "",
-                                    step_order:step.step_order|| null
+                                    step_order: step.step_order || null
 
                                 };
                             }),
@@ -191,7 +266,7 @@ export default function SwitchTabs({ sequence }: any) {
     const handleOpenSequenceDrawer = (
         triggerId: number,
         insertIndex?: number,
-        seqToEdit?: Sequence
+        seqToEdit?: Sequence | null 
     ) => {
         setActiveTriggerId(triggerId);
         setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
@@ -352,7 +427,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             {/* Add button before first sequence */}
                                             <div className="w-full flex justify-center mb-5 mt-5">
                                                 <button
-                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0)}
+                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0,null)}
                                                     className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
                                                 >
                                                     <span className="text-lg font-semibold text-gray-600">+</span>
@@ -568,7 +643,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             template_type: seq.template_type || "New Template",
                                             template_id: seq.template_id ?? null,
                                             sequences_id: response.id,
-                                            action_name: seq.actionName || seq.action_name || null,
+                                            action_name: seq.action_name || seq.action_name || null,
                                             from_name: seq.fromName || seq.from_name || null,
                                             from_email: seq.fromEmail || seq.from_email || null,
                                             cc: seq.cc || null,
@@ -580,7 +655,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             wait_for_duration: seq.wait_for_duration || 1,
                                             execution_time: seq.execution_time || null,
                                             customContent: seq.customContent || "",
-                                            step_order:seq.step_order|| null
+                                            step_order: seq.step_order || null
                                         };
 
                                         // sanitize empty strings → null
@@ -652,14 +727,20 @@ export default function SwitchTabs({ sequence }: any) {
                     </div>
                 </TabsContent>
                 <TabsContent value="settings">
-                    <div className="flex flex-col gap-10 p-6">
+                    <div className="flex flex-col gap-10 py-3 px-1">
                         {/* CONTACT SECTION */}
                         <section className="flex flex-col gap-6">
                             <h2 className="text-lg font-semibold text-gray-800">Contact</h2>
 
                             {/* Allow Re-entry */}
                             <div className="flex items-start gap-3">
-                                <Switch id="allow-reentry" defaultChecked />
+                                <Switch id="allow-reentry"
+                                    checked={allowReentry}
+                                    onCheckedChange={setAllowReentry}
+                                    className={`${allowReentry
+                                        ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+                                        : "!bg-gray-400"
+                                        }`} />
                                 <div>
                                     <Label htmlFor="allow-reentry" className="text-sm font-medium text-gray-800">
                                         Allow re-entry
@@ -677,7 +758,13 @@ export default function SwitchTabs({ sequence }: any) {
 
                             {/* Allow Multiple Opportunities */}
                             <div className="flex items-start gap-3">
-                                <Switch id="allow-multiple" defaultChecked />
+                                <Switch id="allow-multiple"
+                                    checked={allowMultiple}
+                                    onCheckedChange={setAllowMultiple}
+                                    className={`${allowMultiple
+                                        ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+                                        : "!bg-gray-400"
+                                        }`} />
                                 <div>
                                     <Label htmlFor="allow-multiple" className="text-sm font-medium text-gray-800">
                                         Allow multiple Opportunities
@@ -695,7 +782,13 @@ export default function SwitchTabs({ sequence }: any) {
 
                             {/* Stop on Response */}
                             <div className="flex items-start gap-3">
-                                <Switch id="stop-response" />
+                                <Switch id="stop-response"
+                                    checked={allowStopResponse}
+                                    onCheckedChange={setAllowStopResponse}
+                                    className={`${allowStopResponse
+                                        ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+                                        : "!bg-gray-400"
+                                        }`} />
                                 <div>
                                     <Label htmlFor="stop-response" className="text-sm font-medium text-gray-800">
                                         Stop on response
@@ -717,16 +810,14 @@ export default function SwitchTabs({ sequence }: any) {
                             {/* Timezone */}
                             <div>
                                 <Label className="text-sm font-medium text-gray-800 block mb-1">Timezone</Label>
-                                <Select defaultValue="account">
+                                <Select defaultValue="accountTime">
                                     <SelectTrigger className="w-[260px] bg-white border-gray-300">
                                         <SelectValue placeholder="Account Timezone" />
                                     </SelectTrigger>
                                     <SelectContent className="z-[2000]">
                                         <SelectGroup>
-                                            <SelectItem value="account">Account Timezone</SelectItem>
-                                            <SelectItem value="est">Eastern Time (EST)</SelectItem>
-                                            <SelectItem value="pst">Pacific Time (PST)</SelectItem>
-                                            <SelectItem value="gmt">GMT</SelectItem>
+                                            <SelectItem value="accountTime">Account Timezone</SelectItem>
+                                            <SelectItem value="contactTime">Contact Timezone</SelectItem>
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -741,20 +832,96 @@ export default function SwitchTabs({ sequence }: any) {
                             {/* Time Window */}
                             <div>
                                 <Label className="text-sm font-medium text-gray-800 block mb-2">Time Window</Label>
-                                <div className="flex items-center gap-2">
-                                    <Switch id="specific-time" />
-                                    <Label htmlFor="specific-time" className="text-sm text-gray-700">
-                                        Specific Time
-                                    </Label>
+                                <div className="flex gap-2">
+                                    <Switch id="specific-time"
+                                        checked={allowSpecificTime}
+                                        onCheckedChange={setAllowSpecificTime}
+                                        className={`${allowSpecificTime
+                                            ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+                                            : "!bg-gray-400"
+                                            }`} />
+                                    <div>
+                                        <Label htmlFor="specific-time" className="text-sm text-gray-700">
+                                            Specific Time
+                                        </Label>
+                                        <p className="text-sm text-gray-600 mt-1">
+                                            Restrict actions from being sent outside the window you define.{" "}
+                                            <a href="#" className="text-blue-600 hover:underline">
+                                                Learn More
+                                            </a>
+                                        </p>
+                                    </div>
                                 </div>
-                                <p className="text-sm text-gray-600 mt-1">
-                                    Restrict actions from being sent outside the window you define.{" "}
-                                    <a href="#" className="text-blue-600 hover:underline">
-                                        Learn More
-                                    </a>
-                                </p>
                             </div>
 
+
+                            {allowSpecificTime && (
+                                <div>
+                                    <div className="flex gap-6 mb-3">
+                                        <TimePicker
+                                            label="Start Time"
+                                            value={taskReq.slot.start_time}
+                                            onChange={(e) =>
+                                                setTaskReq((prev) => ({
+                                                    ...prev,
+                                                    slot: { start_time: e, end_time: e },
+                                                }))
+                                            }
+                                        />
+                                        <TimePicker
+                                            label="End Time"
+                                            value={taskReq.slot.end_time}
+                                            onChange={(e) =>
+                                                setTaskReq((prev) => ({
+                                                    ...prev,
+                                                    slot: { ...prev.slot, end_time: e },
+                                                }))
+                                            }
+                                        />
+                                    </div>
+                                    <Label className="block text-sm font-medium mb-2 text-gray-800">
+                                        Include Days
+                                    </Label>
+                                    <div className="flex flex-wrap gap-3">
+                                        {days.map((day) => {
+                                            const isSelected = selectedDays.includes(day);
+                                            return (
+                                                <Toggle
+                                                    key={day}
+                                                    pressed={isSelected}
+                                                    onPressedChange={() => toggleDay(day)}
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className={`
+                                                        flex items-center gap-2 rounded-md px-3 py-2 border text-sm font-medium
+                                                        transition-all duration-200
+                                                        ${isSelected
+                                                            ? "bg-blue-50 border-blue-500 text-blue-700"
+                                                            : "bg-white border-gray-300 text-gray-800 hover:bg-gray-50"}
+                                                    `}
+                                                >
+                                                    <span
+                                                        className={`flex items-center justify-center h-4 w-4 rounded border ${isSelected
+                                                            ? "border-blue-500 bg-blue-100"
+                                                            : "border-gray-300 bg-white"
+                                                            }`}
+                                                    >
+                                                        {isSelected && <Check className="h-3 w-3 text-blue-500" />}
+                                                    </span>
+                                                    {day}
+                                                </Toggle>
+                                            );
+                                        })}
+                                    </div>
+                                    <p className="text-sm text-gray-600 mt-2">
+                                        Execute actions if the current time falls in this window, else wait until the next window to execute the action. Wait steps can schedule for outside of the window, but the
+                                        next action will only fire inside of it.{" "}
+                                        <a href="#" className="text-blue-600 hover:underline">
+                                            Learn More
+                                        </a>
+                                    </p>
+                                </div>
+                            )}
                             {/* Sender Details */}
                             <div>
                                 <Label className="text-sm font-medium text-gray-800 block mb-2">Sender Details</Label>
@@ -797,7 +964,13 @@ export default function SwitchTabs({ sequence }: any) {
 
                             {/* Conversations */}
                             <div className="flex items-start gap-3">
-                                <Switch id="mark-read" />
+                                <Switch id="mark-read"
+                                    checked={allowMarkAsRead}
+                                    onCheckedChange={setAllowMarkAsRead}
+                                    className={`${allowMarkAsRead
+                                        ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+                                        : "!bg-gray-400"
+                                        }`} />
                                 <div>
                                     <Label htmlFor="mark-read" className="text-sm font-medium text-gray-800">
                                         Mark as read
@@ -826,67 +999,46 @@ export default function SwitchTabs({ sequence }: any) {
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
 
-                <AddSequence
-                    open={drawerOpen}
-                    onClose={setDrawerOpen}
-                    onSave={(data) =>
-                        handleSaveSequence(
-                            activeTriggerId ?? null, // can be null when editing
-                            data,
-                            insertPosition ?? undefined,
-                            editSequence?.id ?? null
-                        )
-                    }
-                    editData={
-                        editSequence
-                            ? {
-                                ...editSequence,
+               <AddSequence
+  open={drawerOpen}
+  onClose={setDrawerOpen}
+  onSave={(data) =>
+    handleSaveSequence(
+      activeTriggerId ?? null,
+      data,
+      insertPosition ?? undefined,
+      editSequence?.id ?? null
+    )
+  }
+  editData={
+    editSequence
+      ? {
+          ...editSequence,
+          // 🧩 Normalize null/undefined values to empty strings
+          system_type: editSequence.system_type ?? "",
+          content_type: editSequence.content_type ?? "",
+          template_type: editSequence.template_type ?? "",
+          template_id: editSequence.template_id ?? null,
+          sequences_id: editSequence.sequences_id ?? undefined,
+          actionName: editSequence.actionName ?? "",
+          fromName: editSequence.fromName ?? "",
+          fromEmail: editSequence.fromEmail ?? "",
+          cc: editSequence.cc ?? "",
+          bcc: editSequence.bcc ?? "",
+          subject: editSequence.subject ?? "",
+          content_tags: editSequence.content_tags ?? "",
+          step_type: editSequence.step_type ?? "",
+          wait_for: editSequence.wait_for ?? "",
+          wait_for_duration: editSequence.wait_for_duration ?? "",
+          execution_time: editSequence.execution_time ?? "",
+          template: editSequence.template ?? "",
+          customContent: editSequence.customContent ?? "",
+          // testEmail: editSequence.testEmail ?? "",
+        }
+      : null // ✅ when no edit sequence, send null
+  }
+/>
 
-                                // 🧩 Normalize null/undefined values to empty strings
-                                system_type: editSequence.system_type ?? "",
-                                content_type: editSequence.content_type ?? "",
-                                template_type: editSequence.template_type ?? "",
-                                template_id: editSequence.template_id ?? null,
-                                sequences_id: editSequence.sequences_id ?? undefined,
-                                actionName: editSequence.actionName ?? "",
-                                fromName: editSequence.fromName ?? "",
-                                fromEmail: editSequence.fromEmail ?? "",
-                                cc: editSequence.cc ?? "",
-                                bcc: editSequence.bcc ?? "",
-                                subject: editSequence.subject ?? "",
-                                content_tags: editSequence.content_tags ?? "",
-                                step_type: editSequence.step_type ?? "",
-                                wait_for: editSequence.wait_for ?? "",
-                                wait_for_duration: editSequence.wait_for_duration ?? "",
-                                execution_time: editSequence.execution_time ?? "",
-                                template: editSequence.template ?? "",
-                                customContent: editSequence.customContent ?? "",
-                                testEmail: editSequence.testEmail ?? "",
-                            }
-                            : {
-                                // 🧠 Default empty data for new sequences
-                                system_type: "",
-                                content_type: "",
-                                template_type: "",
-                                template_id: null,
-                                sequences_id: undefined,
-                                actionName: "",
-                                fromName: "",
-                                fromEmail: "",
-                                cc: "",
-                                bcc: "",
-                                subject: "",
-                                content_tags: "",
-                                step_type: "",
-                                wait_for: "",
-                                wait_for_duration: "",
-                                execution_time: "",
-                                template: "",
-                                customContent: "",
-                                testEmail: "",
-                            }
-                    }
-                />
 
             )}
         </div>

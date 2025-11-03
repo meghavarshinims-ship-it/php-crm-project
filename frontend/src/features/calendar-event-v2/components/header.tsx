@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Bell, Settings, Menu } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 interface HeaderProps {

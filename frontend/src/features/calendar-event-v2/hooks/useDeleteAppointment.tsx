@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { deleteAppointment } from '../api/delete-appointment'
+import { deleteAppointment } from '../../calendar-event/api/delete-appointment'
 
 export const useDeleteAppointment = () => {
   const queryClient = useQueryClient()
