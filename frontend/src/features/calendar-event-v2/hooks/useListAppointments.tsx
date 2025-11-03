@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { listAppointments } from '@/features/calendar-event/api/list-appointments'
+import { listRawAppointments } from '../api/list-appointments'
 
 export const useListAppointments = (params: {
   calendar_id?: string
@@ -7,8 +7,9 @@ export const useListAppointments = (params: {
   start_date?: string
   end_date?: string
 }) => {
+  console.log(`@appointment-params`, params)
   return useQuery({
     queryKey: ['list-appointments', params],
-    queryFn: () => listAppointments(params),
+    queryFn: () => listRawAppointments(params),
   })
 }
