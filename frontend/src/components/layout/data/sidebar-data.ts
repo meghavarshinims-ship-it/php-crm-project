@@ -170,6 +170,11 @@ export function getSidebarData(identifier: any): SidebarData {
           // permission: 'tickets.view',
           // },
           {
+            title: 'Email Marketing',
+            url: `/${identifier}/email-marketing`,
+            icon: Emailsidebaricon,
+          },
+          {
             title: 'Email',
             url: `/${identifier}/email`,
             icon: Emailsidebaricon,

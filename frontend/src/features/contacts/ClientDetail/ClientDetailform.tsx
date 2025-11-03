@@ -316,7 +316,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                     <Button
                                         variant="outline"
                                         className={cn(
-                                            'w-full pl-3 text-left font-normal',
+                                            'w-full pl-3 text-left font-normal bg-white',
                                             !dateValue && 'text-muted-foreground'
                                         )}
                                     >
@@ -425,7 +425,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                         type="button"
                                         variant="outline"
                                         role="combobox"
-                                        className="w-full justify-between"
+                                        className="w-full justify-between bg-white"
                                     >
                                         {getDisplayText()}
                                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -1375,7 +1375,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 onToggle={() => setCollapsedAll(!collapsedAll)}
                 className="h-screen overflow-auto"
             > */}
-            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b ">
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b ">
                 {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
                     <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
                         {Icon === Folder ? (

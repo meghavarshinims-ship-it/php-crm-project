@@ -11,13 +11,13 @@ use App\Models\Tenant\Contact;
 use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Mail\EmployeeSequencesMail;
-
+use App\Models\Tenant\Note;
 
 class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
-        
+
         $this->emailsequencesscheduled($model, $model_type, $model_id);
         $this->sendEmail($model, $model_type, $model_id);
     }
@@ -103,39 +103,32 @@ class EmailSequenceService
             ->where('module_id', $model_id)
             ->whereHas('steps.sequenceStep', function ($query) {
                 $query->where('email_sent', false);
-                //$query->whereDate('step_order', 1);
+                $query->whereDate('step_order', 1);
             })
-            ->limit(1)
             ->get();
-
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
-      
         if (!$employee || !$employee->email) {
-          
-            return; 
+            return;
         }
-       
         foreach ($scheduledItems as $data) {
             $step = $data->steps
-                ->where('sequenceStep.email_sent', false)
-                //->where('sequenceStep.step_order', 1)
-                ->first();
-               
+            ->where('sequenceStep.email_sent', false)
+            ->where('sequenceStep.step_order', 1)
+            ->first();
             if (!$step || !$step->sequenceStep || !$step->sequenceStep->template) continue;
-
             $sequenceStep = $step->sequenceStep;
             $template = $sequenceStep->template;
+            
             $emailData = (object)[
                 'subject' => $template->subject,
                 'content' => $template->content,
                 'from_email' => $sequenceStep->from_email,
                 'from_name' => $sequenceStep->from_name,
-                'cc_email' => $sequenceStep->cc_email,
-                'bcc_email' => $sequenceStep->bcc_email,
+                'cc_email' => $sequenceStep->cc,
+                'bcc_email' => $sequenceStep->bcc,
             ];
-            
             $this->sendEmailToEmployee($companydata, $emailData, $employee);
-            $step->update(['email_sent' => true,'updated_at'=> Carbon::now('UTC')]);
+            $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
             $data->unsetRelation('steps');
             $data->load('steps');
             $totalSteps = $data->steps->count();
@@ -151,8 +144,7 @@ class EmailSequenceService
         }
     }
     private function sendEmailToEmployee($company, $sequenceStep, $employee)
-    {
-       
+    {        
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
             : [];
@@ -167,7 +159,6 @@ class EmailSequenceService
             $mail->bcc(is_array($bccEmails) ? $bccEmails : explode(',', $bccEmails));
         }
         $mail->send(new EmployeeSequencesMail($company, $employee, $sequenceStep));
-       
     }
     private function updateSequences($Sequencesid)
     {
@@ -216,7 +207,7 @@ class EmailSequenceService
                     'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
                 ];
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                $step->update(['email_sent' => true,'updated_at'=> Carbon::now('UTC')]);
+                $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
             }
             $data->unsetRelation('steps');
             $data->load('steps');
@@ -238,6 +229,26 @@ class EmailSequenceService
             case 'Contact':
             case 'contactCreated':
                 $contact = Contact::find($module_id);
+                if ($contact) {
+                    return (object)[
+                        'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
+                        'email' => $contact->email,
+                    ];
+                }
+                break;
+            case 'Notes':
+            case 'NotesCreated':
+                $note = Note::find($module_id);
+                $contact = null;
+                if ($note->contact_id) {
+                    $contact = Contact::find($note->contact_id);
+                }                
+                // elseif ($note->opportunity_id) {
+                //     $opportunity = Opportunity::find($note->opportunity_id);
+                //     if ($opportunity && $opportunity->contact_id) {
+                //         $contact = Contact::find($opportunity->contact_id);
+                //     }
+                // }
                 if ($contact) {
                     return (object)[
                         'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
