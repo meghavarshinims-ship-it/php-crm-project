@@ -56,3 +56,55 @@ export const getUserLocation = async () => {
   return data.data;
 };
 
+export const uploadEmployees = async (payload: any) => {
+  const { data } = await axios.post(`/import-employees`, payload);
+  return data;
+};
+
+export const getEmployeesDefaultCalendar = async (id: any) => {
+  const { data } = await axios.get(`/employees/${id}/default-calendar`);
+  return data.data;
+};
+
+export const getEmployeesByPage = async (
+  page: number,
+  params?: { q?: string; is_active?: number }
+): Promise<any[]> => {
+  const queryParams = new URLSearchParams();
+  queryParams.append('page', page.toString());
+
+  if (params?.q) {
+    queryParams.append('q', params.q);
+  }
+
+  if (params?.is_active !== undefined) {
+    queryParams.append('is_active', params.is_active.toString());
+  }
+
+  const { data } = await axios.get(`/employees?${queryParams.toString()}`);
+  return data.data;
+};
+
+export const getEmployeesMetaData = async (
+  params?: { q?: string; is_active?: number }
+) => {
+  const queryParams = new URLSearchParams();
+
+  if (params?.q) {
+    queryParams.append('q', params.q);
+  }
+
+  if (params?.is_active !== undefined) {
+    queryParams.append('is_active', params.is_active.toString());
+  }
+
+  const url = params && (params.q || params.is_active !== undefined)
+    ? `/employees?${queryParams.toString()}`
+    : '/employees';
+
+  const { data } = await axios.get<{ meta: any; links: any }>(url);
+  return {
+    meta: data.meta,
+    links: data.links,
+  };
+};

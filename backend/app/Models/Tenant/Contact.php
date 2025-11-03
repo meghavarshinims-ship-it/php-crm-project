@@ -98,6 +98,8 @@ class Contact extends Model implements HasMedia, AuditableContract
                     ->where('contact_id', $contact->id)
                     ->update(['deleted_at' => now()]);
             }
+
+            $contact->opportunities()->delete();
         });
     }
 

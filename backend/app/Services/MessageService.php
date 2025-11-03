@@ -813,7 +813,8 @@ class MessageService
             $messageLog = $contact->messageLogs()->create([
                 'type' => MessageLog::TYPE_WHATSAPP,
                 'to' => $phoneNo,
-                'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                //'message' => "Template: {$template->name}" . (!empty($parameters) ? " | Params: " . json_encode($parameters) : ""),
+                'message' => "Template: {$template->name}",
                 'status' => $response->successful(),
                 'response' => json_encode($response->json()),
                 'direction' => 'outgoing',
@@ -1215,6 +1216,7 @@ class MessageService
         $lastIncomingMessage = $contact->messageLogs()
             ->where('type', MessageLog::TYPE_WHATSAPP)
             ->where('direction', 'incoming')
+            ->where('to', $contact->phone_no)
             ->where('created_at', '>=', now()->subHours(24))
             ->orderBy('created_at', 'desc')
             ->first();

@@ -1,3 +1,4 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const getTextFromHtml = (html: string) => {
@@ -5,6 +6,12 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     const doc = parser.parseFromString(html || "", "text/html");
     return doc.body.textContent || "";
   };
+
+  const fallBackColorClasses = [
+    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+    'bg-[#FAFAFF] text-[#5925DC]',
+    'bg-[#FFFAF5] text-[#C4320A]',
+  ]
 
   // Determine background color based on read/unread and selection
   const bgColor =
@@ -18,36 +25,41 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
     <div
       key={email.id}
       onClick={() => setSelectedEmail(email)}
-      className={`p-2 cursor-pointer border border-gray-200 rounded-lg opacity-100 
-        flex flex-col gap-1
-        hover:bg-gray-50
-        mb-[8px] last:mb-0
-        ml-[10px] mr-[10px]
-
-        ${bgColor}
+      className={`p-2 cursor-pointer border rounded-lg flex flex-col gap-1 mb-[8px] last:mb-0 ml-[10px] mr-[10px] transition-colors
+      ${bgColor === email.id
+          ? "border-blue-500 bg-blue-50"
+          : "border-gray-200 hover:border-blue-500"}
+      ${email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
       `}
     >
       <div className="flex items-center">
         {/* Email header */}
         <div className="w-full">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center">
-              <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
-                {email.profile ? (
-                  <img
-                    src={email.profile}
-                    alt={email.senderEmail || "avatar"}
-                    className="w-full h-full object-cover"
-                  />
+          <div className={`flex justify-between items-center ${email.is_read ? "font-semibold" : "font-normal"}`}>
+            <div className="flex items-center gap-2">
+              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+                {email?.contact?.profile ? (
+                  // <img
+                  //   src={email?.contact?.profile}
+                  //   alt={email.senderEmail || "avatar"}
+                  //   className="w-full h-full object-cover"
+                  // />
+                  <Avatar className='w-10 h-10'>
+                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover" />
+                    {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                    <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                      {email.contact?.first_name?.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
                 ) : (
                   <span className="text-sm">
-                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
+                    {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
                   </span>
                 )}
               </span>
 
-              <span className="font-semibold ml-[5px]">
-                {email.to_email || email.senderEmail}
+              <span className="ml-[5px]">
+                {email.contact?.first_name || email.senderEmail}
               </span>
 
               <span className={`ml-1 cursor-pointer text-yellow-500`}>
@@ -55,7 +67,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
               </span>
 
               {/* Email read/unread icon */}
-              <span className="ml-2">
+              {/* <span className="ml-2">
                 {email.is_read ? (
                   // Read (opened envelope icon)
                   <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#6B7280" viewBox="0 0 24 24">
@@ -65,7 +77,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                   // Unread (closed envelope icon)
                   <svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" fill="#6B7280" viewBox="0 0 24 24" width="18" height="18"><path d="m22.613,8.367L15.311,1.372c-.884-.884-2.06-1.372-3.311-1.372s-2.427.487-3.303,1.364L1.387,8.367c-.882.844-1.387,2.029-1.387,3.249v7.884c0,2.481,2.019,4.5,4.5,4.5h15c2.481,0,4.5-2.019,4.5-4.5v-7.884c0-1.22-.505-2.405-1.387-3.249Zm-20.535.722l7.318-7.01c.695-.695,1.62-1.079,2.604-1.079s1.908.383,2.611,1.086l7.311,7.003c.075.072.146.147.214.225l-7.661,7.661c-1.322,1.322-3.627,1.322-4.949,0L1.864,9.314c.068-.078.139-.153.214-.225Zm20.922,10.411c0,1.93-1.57,3.5-3.5,3.5H4.5c-1.93,0-3.5-1.57-3.5-3.5v-7.884c0-.499.109-.991.312-1.441l7.507,7.507c.85.85,1.979,1.318,3.182,1.318s2.332-.468,3.182-1.318l7.507-7.507c.203.45.312.941.312,1.441v7.884Z" /></svg>
                 )}
-              </span>
+              </span> */}
             </div>
 
             {/* Time */}
@@ -81,8 +93,8 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       </div>
 
       {/* Subject and body */}
-      <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
-        <h3 className="font-semibold text-gray-900 truncate">
+      <div className={`gap-2 items-center pl-[53px] overflow-hidden whitespace-nowrap ${email.is_read ? "font-semibold" : "font-normal"}`}>
+        <h3 className="text-gray-900 truncate">
           {email.subject || "No Subject"}
         </h3>
         <ul className="list-none list-inside text-sm text-gray-600">

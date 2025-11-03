@@ -32,7 +32,7 @@ export default function ForgotPassword() {
           <ForgotPasswordForm />
         </CardContent>
         <CardFooter className='px-0'>
-          <p className='text-muted-foreground text-center text-sm'>
+          <p className='text-muted-foreground text-center text-sm hidden'>
             Don't have an account?{' '}
             <Link
               to={`/${identifier}/sign-up` as any}

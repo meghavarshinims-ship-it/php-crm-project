@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
+import React from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
-import './nav-grp.css'
 import {
   Collapsible,
   CollapsibleContent,
@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/collapsible'
 import {
   SidebarGroup,
+  SidebarGroupLabel,
   // SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
@@ -27,14 +28,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu'
+import './nav-grp.css'
 import { NavCollapsible, NavItem, NavLink, type NavGroup } from './types'
 
-export function NavGroup({ items }: NavGroup) {
+export function NavGroup({ items, title }: NavGroup) {
   const { state } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
   return (
     <SidebarGroup>
-      {/* <SidebarGroupLabel>{title}</SidebarGroupLabel> */}
+      <SidebarGroupLabel className='text-[#B6B6B6]'>{title}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => {
           const key = `${item.title}-${item.url}`
@@ -67,13 +69,21 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
         isActive={checkIsActive(href, item)}
         tooltip={item.title}
       >
-        <Link target={`${item.title === "Survey" ? "_blank" : "_self"}`} to={item.url} onClick={() => setOpenMobile(false)}
-          className={`${checkIsActive(href, item)
-              ? "active-btn-left"
-              : "border-l-4 border-transparent m-0 rounded-none py-5 hover:text-[var(--crm-btn-hover)] hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE]"
-            }`}        >
+        <Link
+          target={`${item.title === 'Survey' || item.title === 'Tickets' ? '_blank' : '_self'}`}
+          to={item.url}
+          onClick={() => setOpenMobile(false)}
+          // className={`${
+          //   checkIsActive(href, item)
+          //     ? 'active-btn-left'
+          //     : 'm-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-hover)]'
+          // }`}
+          className={`'m-0 rounded-none border-l-4 border-transparent py-5 hover:bg-white'`}
+        >
           {item.icon && <item.icon />}
-          <span className='text-muted-foreground py-4 hover:text-[var(--crm-btn-color)]'>{item.title}</span>
+          <span className='text-black py-4'>
+            {item.title}
+          </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link>
         {/* <Link
@@ -87,11 +97,56 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
           </span>
           {item.badge && <NavBadge>{item.badge}</NavBadge>}
         </Link> */}
-
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
 }
+
+// const SidebarMenuCollapsible = ({
+//   item,
+//   href,
+// }: {
+//   item: NavCollapsible
+//   href: string
+// }) => {
+//   const { setOpenMobile } = useSidebar()
+//   return (
+//     <Collapsible
+//       asChild
+//       defaultOpen={checkIsActive(href, item, true)}
+//       className='group/collapsible'
+//     >
+//       <SidebarMenuItem>
+//         <CollapsibleTrigger asChild>
+//           <SidebarMenuButton tooltip={item.title}>
+//             {item.icon && <item.icon />}
+//             <span className='text-muted-foreground'>{item.title}</span>
+//             {item.badge && <NavBadge>{item.badge}</NavBadge>}
+//             <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
+//           </SidebarMenuButton>
+//         </CollapsibleTrigger>
+//         <CollapsibleContent className='CollapsibleContent'>
+//           <SidebarMenuSub>
+//             {item.items.map((subItem) => (
+//               <SidebarMenuSubItem key={subItem.title}>
+//                 <SidebarMenuSubButton
+//                   asChild
+//                   isActive={checkIsActive(href, subItem)}
+//                 >
+//                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}>
+//                     {subItem.icon && <subItem.icon />}
+//                     <span className='text-muted-foreground'>{subItem.title}</span>
+//                     {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
+//                   </Link>
+//                 </SidebarMenuSubButton>
+//               </SidebarMenuSubItem>
+//             ))}
+//           </SidebarMenuSub>
+//         </CollapsibleContent>
+//       </SidebarMenuItem>
+//     </Collapsible>
+//   )
+// }
 
 const SidebarMenuCollapsible = ({
   item,
@@ -101,19 +156,25 @@ const SidebarMenuCollapsible = ({
   href: string
 }) => {
   const { setOpenMobile } = useSidebar()
+  const ref = React.useRef<HTMLLIElement>(null)
+  const [open, setOpen] = React.useState(false)
+  React.useEffect(() => {
+    if (open && ref.current) {
+      const timeout = setTimeout(() => {
+        ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 150) // match collapsible animation
+      return () => clearTimeout(timeout)
+    }
+  }, [open])
   return (
-    <Collapsible
-      asChild
-      defaultOpen={checkIsActive(href, item, true)}
-      className='group/collapsible'
-    >
-      <SidebarMenuItem>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <SidebarMenuItem ref={ref}>
         <CollapsibleTrigger asChild>
-          <SidebarMenuButton tooltip={item.title}>
+          <SidebarMenuButton tooltip={item.title} className=''>
             {item.icon && <item.icon />}
-            <span className='text-muted-foreground'>{item.title}</span>
+            <span className='text-black'>{item.title}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
-            <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
+            {/* <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' /> */}
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent className='CollapsibleContent'>
@@ -126,7 +187,9 @@ const SidebarMenuCollapsible = ({
                 >
                   <Link to={subItem.url} onClick={() => setOpenMobile(false)}>
                     {subItem.icon && <subItem.icon />}
-                    <span className='text-muted-foreground'>{subItem.title}</span>
+                    <span className='text-black'>
+                      {subItem.title}
+                    </span>
                     {subItem.badge && <NavBadge>{subItem.badge}</NavBadge>}
                   </Link>
                 </SidebarMenuSubButton>
@@ -146,16 +209,18 @@ const SidebarMenuCollapsedDropdown = ({
   item: NavCollapsible
   href: string
 }) => {
+  const { state } = useSidebar()
   return (
     <SidebarMenuItem>
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
+        <DropdownMenuTrigger asChild className='rounded-none flex items-center gap-2'>
           <SidebarMenuButton
             tooltip={item.title}
             isActive={checkIsActive(href, item)}
+            className='ml-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4'
           >
             {item.icon && <item.icon />}
-            <span className='text-muted-foreground'>{item.title}</span>
+            {state === 'expanded' && <span className='text-black'>{item.title}</span>}
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
             <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
@@ -186,6 +251,7 @@ const SidebarMenuCollapsedDropdown = ({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  href.split('/')[2] === item.url?.split('/')[2] ? mainNav = true : mainNav = false
   return (
     href === item.url || // /endpint?search=param
     href.split('?')[0] === item.url || // endpoint

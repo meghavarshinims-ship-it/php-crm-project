@@ -17,9 +17,11 @@ export interface User {
   email: string
   role: any
   permissions: string[]
+  is_master_admin?: boolean
 }
 
 export interface Company {
+  logo(arg0: string, logo: any): unknown;
   id: number
   name: string
   identifier: string
@@ -110,9 +112,9 @@ axios.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Token expired or invalid - clear auth data
-      // localStorage.removeItem('auth_token')
-      // localStorage.removeItem('user_data')
-      // localStorage.removeItem('company_data')
+      localStorage.removeItem('auth_token')
+      localStorage.removeItem('user_data')
+      localStorage.removeItem('company_data')
     }
 
     return Promise.reject(error)
@@ -138,6 +140,19 @@ export const api = {
     // Register new company and user
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('/companies/register', data),
+
+     // Forgot password
+    forgotPassword: (data: { work_email: string }): Promise<AxiosResponse> =>
+      axios.post('/forgot-password', data),
+    
+    // Reset password
+    resetPassword: (data: {
+      token: string;
+      work_email: string;
+      password: string;
+      password_confirmation: string;
+    }): Promise<AxiosResponse> => axios.post('/reset-password', data),
+    
   },
 
   // Company endpoints
@@ -172,8 +187,8 @@ export function handleApiError(error: any): string {
     case 401:
       return data?.message || 'Invalid credentials. Please check your email and password.'
 
-    case 403:
-      return 'You do not have permission to perform this action.'
+    // case 403:
+    //   return 'You do not have permission to perform this action.'
 
     case 404:
       return 'The requested resource was not found.'

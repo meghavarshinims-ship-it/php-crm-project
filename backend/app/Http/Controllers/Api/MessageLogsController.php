@@ -17,6 +17,8 @@ use App\Services\MessageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Models\Tenant\WhatsAppTemplate;
+use App\Models\Tenant\Notification;
+use Illuminate\Support\Str;
 
 class MessageLogsController extends Controller
 {
@@ -131,6 +133,55 @@ class MessageLogsController extends Controller
             );
         }
 
+         // Create a concise, informative in-app notification for the agent
+        /*try {
+            $agent = $contact->agent ?? null;
+            $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+            if ($contactName === '') {
+                $contactName = $contact->phone_no;
+            }
+
+            $typeLabel = strtoupper($validated['type']) === MessageLog::TYPE_WHATSAPP ? 'WhatsApp' : strtoupper($validated['type']);
+
+            if (isset($template) && $template instanceof WhatsAppTemplate) {
+                $title = "{$typeLabel} template sent to {$contactName}";
+                $descParts = [
+                    "Template: {$template->name}",
+                    "To: {$validated['phone_no']}",
+                    'Parameters: ' . (is_array($templateParameters) ? implode(', ', $templateParameters) : ($templateParameters ?? '—'))
+                ];
+            } else {
+                $preview = Str::limit($validated['message'] ?? ($attachments ? '[Media]' : ''), 140);
+                $title = "{$typeLabel} sent to {$contactName}";
+                $descParts = [
+                    "To: {$validated['phone_no']}",
+                    "Message: {$preview}"
+                ];
+                if (!empty($attachments)) {
+                    $descParts[] = 'Attachments: ' . count($attachments);
+                }
+            }
+
+            Notification::create([
+                'title'               => $title,
+                'description'         => implode(' | ', $descParts),
+                'related_model'       => 'MessageLog',
+                'related_model_id'    => $log->id ?? null,
+                'type'                => 'in_app',
+                'created_by_user_id'  => $request->user()?->id ?? null,
+                'assigned_to_user_id' => $contact?->id ?? null,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to create message notification', [
+                'error' => $e->getMessage(),
+                'contact_id' => $contact->id,
+                'log_id' => $log->id ?? null,
+            ]);
+        }*/
+
         if ($log->status == false) {
             $statusCode = 500;
             $message = "Failed to send message";
@@ -222,7 +273,7 @@ class MessageLogsController extends Controller
         $company = Company::where('twilio_number', $toNumber)->first();
 
         if (!$company) {
-            // ✅ Fallback to 'skad' if not found
+            // Fallback to 'skad' if not found
             $company = Company::where('identifier', 'skad')->first();
 
             if (!$company) {
@@ -255,26 +306,22 @@ class MessageLogsController extends Controller
         ]);
         MessageLog::enableAuditing();
 
-        // Contact::disableAuditing();
-        //     $contact?->update([
-        //         "last_contacted_at" => now()
-        //     ]);
-        // Contact::enableAuditing();
-
         if ($numMedia > 0) {
             for ($i = 0; $i < $numMedia; $i++) {
                 $mediaUrl = $request->input("MediaUrl{$i}");
                 $mediaType = $request->input("MediaContentType{$i}");
 
-                // Option A: Save as attachment (Spatie Media Library)
-                $log->addMediaFromUrl($mediaUrl)->usingFileName(
-                    "inbound_" . time() . "_{$i}." . explode('/', $mediaType)[1]
-                )->toMediaCollection('attachments');
-
-                // Option B (optional): Store raw URLs in DB
-                // $log->update([
-                //     'attachments' => json_encode([$mediaUrl, $mediaType])
-                // ]);
+                try {
+                    $log->addMediaFromUrl($mediaUrl)->usingFileName(
+                        "inbound_" . time() . "_{$i}." . (explode('/', $mediaType)[1] ?? 'bin')
+                    )->toMediaCollection('attachments');
+                } catch (\Exception $e) {
+                    \Log::error('Failed saving inbound SMS media', [
+                        'error' => $e->getMessage(),
+                        'media_url' => $mediaUrl,
+                        'message_log_id' => $log->id
+                    ]);
+                }
             }
         }
 
@@ -299,6 +346,49 @@ class MessageLogsController extends Controller
             'tags' => null,
             "contact_id" => $contact->id
         ]);
+
+        // Create in-app notification for agent assigned to contact
+        try {
+            $agent = $contact->agent ?? null;
+            $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+            if ($contactName === '') {
+                $contactName = $contact->phone_no;
+            }
+
+            $preview = \Illuminate\Support\Str::limit($body ?? '', 80);
+            $attachmentsCount = $log->getMedia('attachments')->count() ?? 0;
+
+            // Title remains unchanged (contact name is used in frontend directly)
+            $title = "SMS received from {$contactName}";
+            
+            // Description: show message preview or attachment info only
+            if (!empty($preview)) {
+                $description = $preview;
+            } elseif ($attachmentsCount > 0) {
+                $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+            } else {
+                $description = "New message received";
+            }
+
+            Notification::create([
+                'title'               => $title,
+                'description'         => $description,
+                'related_model'       => 'MessageLog',
+                'related_model_id'    => $log->id,
+                'type'                => 'in_app',
+                'created_by_user_id'  => null,
+                'assigned_to_user_id' => $agent?->id ?? $user->id ?? null,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Failed to create notification for inbound SMS', [
+                'error' => $e->getMessage(),
+                'message_log_id' => $log->id ?? null,
+                'contact_id' => $contact->id
+            ]);
+        }
 
         return response('OK', 200);
     }

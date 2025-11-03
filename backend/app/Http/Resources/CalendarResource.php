@@ -63,6 +63,7 @@ class CalendarResource extends JsonResource
             'created_at'       => $this->created_at,
             "date_updated" => $this->updated_at ? $this->updated_at->format('F d, Y') : null,
             'team_member'      => new EmployeeResource($this->whenLoaded('teamMember')),
+            'is_employee_default_calendar' => $this->is_employee_default_calendar,
         ];
     }
 

@@ -1,207 +1,562 @@
-import { FC, useState, useEffect } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import EmailSearch from "./EmailSearch";
-import EmailStatustab from "./EmailStatustab";
-import ComposeEmail from "./ComposeEmail";
-import EmailViewer from "./EmailTxtEditort";
-import SentEmailViewer from "./sentemailcard";
+import { FC, useState, useEffect } from 'react'
+import { Mail, MessageCircle, Search } from 'lucide-react'
 import {
   getInboxEmail,
   sentEmail,
   markAsReadEmail,
   markAsUnReadEmail,
-} from "@/api/emailApi";
-import { PageHeader } from "@/components/ui/page-header";
-import { Main } from "@/components/layout/main";
-import { usePermissionStore } from "@/stores/permissionStore";
+  ThreadEmail,
+  getSmsType,
+  getListMessage,
+} from '@/api/emailApi'
+import { usePermissionStore } from '@/stores/permissionStore'
+import { PageHeader } from '@/components/ui/page-header'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Main } from '@/components/layout/main'
+import ComposeEmail from './ComposeEmail'
+import EmailSearch from './EmailSearch'
+import EmailStatustab from './EmailStatustab'
+import EmailViewer from './EmailTxtEditort'
+import SentEmailViewer from './sentemailcard'
+import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 
 type Email = {
-  id: number;
-  sender: string;
-  senderEmail: string;
-  recipientName: string;
-  subject: string;
-  body: string;
-  time: string;
-  attachments?: { name: string; size: string }[];
-  senderAvatar: string;
-  starred?: boolean;
-  is_read: boolean;
-};
+  id: number
+  sender: string
+  senderEmail: string
+  recipientName: string
+  subject: string
+  body: string
+  time: string
+  attachments?: { name: string; size: string }[]
+  senderAvatar: string
+  starred?: boolean
+  is_read: boolean
+}
 
 const Email: FC = () => {
-  const [inboxEmails, setInboxEmails] = useState<Email[]>([]);
-  const [sentEmails, setSentEmails] = useState<Email[]>([]);
-  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isComposing, setIsComposing] = useState(false);
-  const [activeTab, setActiveTab] = useState<"inbox" | "sent">("inbox");
+  const [inboxEmails, setInboxEmails] = useState<Email[]>([])
+  const [sentEmails, setSentEmails] = useState<Email[]>([])
+  const [selectedEmail, setSelectedEmail] = useState<Email | null>(null)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [activeTab, setActiveTab] = useState<'email' | 'chat'>('email')
+  const [emailSubTab, setEmailSubTab] = useState<'inbox' | 'sent'>('inbox')
+  const [showCompose, setShowCompose] = useState(false)
+  const [chatDetails, setchatDetails] = useState([] as any)
+  const [activeChat, setActiveChat] = useState<Chat | null>(null)
+  const [message, setMessage] = useState('')
+  const [smsId, setSmsId] = useState<number | null>(null)
+  const [smsData, setSmsData] = useState<any[]>([])
+  const [imgError, setImgError] = useState(false)
+
+  type ChatMessage = { text: string; fromMe?: boolean }
+  type Chat = {
+    to: any
+    id: any
+    name: string
+    avatar: string
+    time: string
+    lastMessage: string
+    messages: ChatMessage[]
+    loggable: any
+  }
 
   useEffect(() => {
-    let isMounted = true;
+    if (activeChat?.id != null) {
+      const id =
+        typeof activeChat.id === 'number'
+          ? activeChat.id
+          : Number(activeChat.id)
+      setSmsId(Number.isNaN(id) ? null : id)
+    } else {
+      setSmsId(null)
+    }
+  }, [activeChat])
 
-    const fetchEmails = async () => {
-      try {
-        const [inboxData, sentData] = await Promise.all([
-          getInboxEmail(),
-          sentEmail(),
-        ]);
-        if (isMounted) {
-          setInboxEmails(inboxData);
-          setSentEmails(sentData);
+  useEffect(() => {
+    if (activeTab === 'chat') {
+      getListMessage().then((res) => {
+        setchatDetails(res)
+      })
+    } else if (activeTab === 'email') {
+      const fetchEmails = async () => {
+        try {
+          const [inboxData, sentData] = await Promise.all([
+            getInboxEmail(),
+            sentEmail(),
+          ])
+          setInboxEmails(inboxData)
+          setSentEmails(sentData)
+        } catch (err) {
+          console.error('Error fetching emails:', err)
         }
-      } catch (err) {
-        console.error("Error fetching emails:", err);
       }
-    };
 
-    fetchEmails();
-    const intervalId = setInterval(fetchEmails, 3000);
+      fetchEmails()
+    }
+  }, [activeTab])
+
+  useEffect(() => {
+    if (smsId == null) return
+    let mounted = true
+    getSmsType(smsId)
+      .then((emp) => {
+        if (!mounted) return
+        setSmsData(Array.isArray(emp) ? emp : [emp])
+      })
+      .catch((err) => {
+        if (!mounted) return
+        console.error('Failed to fetch SMS type:', err)
+      })
     return () => {
-      isMounted = false;
-      clearInterval(intervalId);
-    };
-  }, []);
+      mounted = false
+    }
+  }, [smsId])
+
+  const handleSend = () => {
+    if (!activeChat || !message.trim()) return
+    const newMsg: ChatMessage = { text: message.trim(), fromMe: true }
+    setchatDetails((prev: any) =>
+      prev.map((c: any) =>
+        c.id === activeChat.id
+          ? {
+            ...c,
+            messages: [...c.messages, newMsg],
+            lastMessage: newMsg.text,
+            time: 'Now',
+          }
+          : c
+      )
+    )
+    setActiveChat((prev) =>
+      prev
+        ? {
+          ...prev,
+          messages: [...prev.messages, newMsg],
+          lastMessage: newMsg.text,
+          time: 'Now',
+        }
+        : prev
+    )
+    setMessage('')
+  }
+
+  // Email type stage
+  const permission = usePermissionStore((state) => state.permissions)
+
+  // useEffect(() => {
+  //   let isMounted = true;
+
+  //   const fetchEmails = async () => {
+  //     try {
+  //       const [inboxData, sentData] = await Promise.all([
+  //         getInboxEmail(),
+  //         sentEmail(),
+  //       ]);
+  //       if (isMounted) {
+  //         setInboxEmails(inboxData);
+  //         setSentEmails(sentData);
+  //       }
+  //     } catch (err) {
+  //       console.error("Error fetching emails:", err);
+  //     }
+  //   };
+
+  //   fetchEmails();
+  //   // const intervalId = setInterval(fetchEmails, 3000);
+  //   return () => {
+  //     isMounted = false;
+  //     // clearInterval(intervalId);
+  //   };
+  // }, [activeTab === 'email']);
 
   const filterEmails = (emails: Email[]) =>
     emails.filter(
       (e) =>
         e.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
         e.body.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    )
 
-  const filteredInbox = filterEmails(inboxEmails);
-  const filteredSent = filterEmails(sentEmails);
+  const filteredInbox = filterEmails(inboxEmails)
+  const filteredSent = filterEmails(sentEmails)
 
-  const handleSelectEmail = async (email: any) => {
-    setSelectedEmail(email);
-    setIsComposing(false);
+  const handleSelectEmail = async (email: Email | null) => {
+    // 👇 Close compose when opening any email
+    setShowCompose(false)
+
+    if (!email) return
     try {
+      const threadResponse = await ThreadEmail(email.id)
+      // 🔹 Set the selected email with full thread data
+      setSelectedEmail(threadResponse)
       if (!email.is_read) {
-        await markAsReadEmail(email.id);
+        await markAsReadEmail(email.id)
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: true } : e))
-        );
+        )
       } else {
-        await markAsUnReadEmail(email.id);
+        await markAsUnReadEmail(email.id)
         setInboxEmails((prev) =>
           prev.map((e) => (e.id === email.id ? { ...e, is_read: false } : e))
-        );
+        )
       }
     } catch (err) {
-      console.error("Failed to update read/unread state:", err);
+      console.error('Failed to update read/unread state:', err)
     }
-  };
-const permission = usePermissionStore((state) => state.permissions);
+  }
+
   return (
     <>
       <PageHeader>Email</PageHeader>
       <Main>
-        <div className="flex flex-col h-screen bg-gray-50">
-          {/* Main Layout */}
-          <div className="flex flex-1 overflow-hidden">
-            {/* Sidebar */}
-            <div className="w-[428px] bg-white border-r border-gray-200 flex flex-col">
-              <Tabs
-                defaultValue="inbox"
-                value={activeTab}
-                onValueChange={(val) => {
-                  setActiveTab(val as "inbox" | "sent");
-                  setSelectedEmail(null);
-                  setIsComposing(false);
-                }}
-                className="flex flex-col h-full"
+        <div className='flex flex-col'>
+          <Tabs
+            defaultValue='email'
+            value={activeTab}
+            onValueChange={(val) => {
+              setActiveTab(val as 'email' | 'chat')
+              setSelectedEmail(null)
+            }}
+            className='flex flex-1 flex-col'
+          >
+            {/* Main Tabs Header */}
+            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pb-2'>
+
+
+              {/* Email Tab Content */}
+              <TabsContent
+                value='email'
+                className='m-0 flex flex-1 overflow-hidden'
               >
-                {/* Tabs Header */}
-                <div className="sticky top-0 z-20 bg-white border-b border-gray-200 px-4 pt-4 pb-2">
-                  <TabsList className="w-full flex justify-between bg-gray-100 rounded-lg p-1">
+                <div className='px-3'>
+                  <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
                     <TabsTrigger
-                      value="inbox"
-                      className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                      value='email'
+                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
-                      Inbox
+                      <Mail className='h-4 w-4' />
+                      Email
                     </TabsTrigger>
                     <TabsTrigger
-                      value="sent"
-                      className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                      value='chat'
+                      className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
-                      Sent
+                      <MessageCircle className='h-4 w-4' />
+                      Chat
                     </TabsTrigger>
                   </TabsList>
-                </div>
 
-                {/* Search + Compose */}
-
-              {permission.includes('email.add') && 
-                <div className="px-4 pt-3">
-                  <EmailSearch
-                    searchTerm={searchTerm}
-                    setSearchTerm={setSearchTerm}
-                  />
-                  <button
-                    onClick={() => {
-                      setIsComposing(true);
-                      setSelectedEmail(null);
-                    }}
-                    className="w-full mt-4 bg-[var(--crm-btn-color)] text-white py-2 rounded-lg hover:bg-[var(--crm-btnHover-color)] flex items-center justify-center"
-                  >
-                    <img
-                      alt="AddIcon"
-                      src="/images/Employee/AddIcon.svg"
-                      className="w-5 h-5 mr-2"
-                    />
-                    Compose
-                  </button>
-                </div>
-}
-
-
-
-
-                {/* Email List */}
-                <div className="flex-1 mt-3">
-                  {activeTab === "inbox" ? (
-                    <EmailStatustab
-                      emails={filteredInbox}
-                      selectedEmail={selectedEmail}
-                      setSelectedEmail={handleSelectEmail}
-                    />
-                  ) : (
-                    <SentEmailViewer
-                      sentEmails={filteredSent}
-                      setSentEmails={setSentEmails}
-                      setSelectedEmail={(email: Email) => {
-                        setSelectedEmail(email);
-                        setIsComposing(false);
+                  <div className='flex w-[428px] flex-col bg-white'>
+                    <Tabs
+                      defaultValue='inbox'
+                      value={emailSubTab}
+                      onValueChange={(val) => {
+                        setEmailSubTab(val as 'inbox' | 'sent')
+                        setSelectedEmail(null)
                       }}
-                      searchTerm={searchTerm}
-                    />
-                  )}
-                </div>
-              </Tabs>
-            </div>
+                      className='flex h-full flex-col'
+                    >
+                      {/* Email Sub Tabs Header */}
+                      {/* <div className="sticky top-0 z-10 bg-white border-b border-gray-200 px-4 pt-4 pb-2">
+                        <TabsList className="w-full flex justify-between bg-gray-100 rounded-lg p-1">
+                          <TabsTrigger
+                            value="inbox"
+                            className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                          >
+                            Inbox
+                          </TabsTrigger>
+                          <TabsTrigger
+                            value="sent"
+                            className="flex-1 text-center py-2 rounded-md text-gray-700 font-medium data-[state=active]:bg-[var(--crm-btn-color)] data-[state=active]:text-white"
+                          >
+                            Sent
+                          </TabsTrigger>
+                        </TabsList>
+                      </div> */}
 
-            {/* Right Section */}
-            <div className="flex-1 bg-gray-50 p-6 overflow-y-auto">
-              {isComposing ? (
-                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
-                  <ComposeEmail onClose={() => setIsComposing(false)} />
+                      {/* Search + Compose */}
+                      {permission.includes('email.add') && (
+                        <div className='pt-3'>
+                          <EmailSearch
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                          />
+                        </div>
+                      )}
+
+                      {/* Email List */}
+                      <div className='mt-3 flex-1 overflow-auto'>
+                        {emailSubTab === 'inbox' ? (
+                          <EmailStatustab
+                            emails={filteredInbox}
+                            selectedEmail={selectedEmail}
+                            setSelectedEmail={handleSelectEmail}
+                            setShowCompose={setShowCompose}
+                          />
+                        ) : (
+                          <SentEmailViewer
+                            sentEmails={filteredSent}
+                            setSentEmails={setSentEmails}
+                            setSelectedEmail={(email: Email) =>
+                              setSelectedEmail(email)
+                            }
+                            searchTerm={searchTerm}
+                          />
+                        )}
+                      </div>
+                    </Tabs>
+                  </div>
                 </div>
-              ) : selectedEmail ? (
-                <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-md p-6">
-                  <EmailViewer selectedEmail={selectedEmail} />
+                <div className='flex flex-1 overflow-hidden'>
+                  {/* Sidebar */}
+
+                  {/* Right Section - Email Content */}
+                  <div className='relative flex-1 overflow-y-auto bg-gray-50'>
+                    {showCompose ? (
+                      <div className='w-full'>
+                        <ComposeEmail onClose={() => setShowCompose(false)} />
+                      </div>
+                    ) : selectedEmail ? (
+                      <div className='w-full'>
+                        <EmailViewer selectedEmail={selectedEmail} />
+                      </div>
+                    ) : (
+                      <div className='flex h-full items-center justify-center text-base text-gray-400'>
+                        Select an email to view its content
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-400 text-base">
-                  Select an email to view its content
+              </TabsContent>
+
+              {/* Chat Tab Content */}
+              <TabsContent value='chat' className='m-0 flex-1 p-0'>
+                <div className='flex flex-1 overflow-hidden'>
+                  {/* Sidebar - Left Content */}
+                  <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white max-h-[550px]'>
+                    {/* Header - Fixed */}
+                    <div className="shrink-0 border-b border-gray-200 p-4">
+                      <div className="relative"> {/* <-- make parent relative */}
+                        <input
+                          type="text"
+                          placeholder="Search or start new chat"
+                          className="w-full rounded-lg border border-gray-300 px-3 py-2 pr-10 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                        />
+                        <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
+                      </div>
+                    </div>
+                    <div className='max-h-[900px] flex-1 overflow-y-auto'>
+                      <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
+                        <h4 className="text-sm font-funnel text-gray-600">All Chats</h4>
+                      </div>
+                      {chatDetails.map((chat: any) => (
+                        <div
+                          key={chat.id}
+                          onClick={() => setActiveChat(chat)}
+                          className={`flex cursor-pointer items-center gap-3 p-4 hover:bg-gray-100 ${activeChat?.id === chat.id ? 'bg-gray-100' : ''
+                            }`}
+                        >
+                          <div className='relative h-10 w-10'>
+                            <Avatar className="h-10 w-10 r-10">
+                              {!imgError ? (
+                                <AvatarImage
+                                  src={activeChat?.loggable?.profile}
+                                  alt={chat.loggable?.first_name || 'User'}
+                                  className='rounded-3xl'
+                                  onError={() => setImgError(true)} // Trigger fallback if image fails
+                                />
+                              ) : (
+                                <AvatarFallback>
+                                  {chat.loggable?.first_name ? chat.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
+                            {chat.type === 'SMS' && (
+                              <img
+                                src='/src/assets/messageicon.png'
+                                alt='Message Icon'
+                                className='absolute right-0 bottom-0 h-4 w-4'
+                              />
+                            )}
+                            {chat.type === 'WHATSAPP' && (
+                              <img
+                                src='/src/assets/WhatsAppIcon.png'
+                                alt='WhatsApp Icon'
+                                className='absolute right-0 bottom-0 h-4 w-4'
+                              />
+                            )}
+                          </div>
+
+                          <div className='flex-1'>
+                            <div className='flex items-center justify-between'>
+                              <span className='text-sm font-medium text-gray-800'>
+                                {chat?.loggable?.first_name}
+                              </span>
+                              <span className='text-xs text-gray-400'>
+                                {chat?.formatted_created_at}
+                              </span>
+                            </div>
+                            <p className='text-xs text-gray-500'>
+                              {/* {chat.message} */}
+                              {chat.message
+                                ? chat.message.split(" ").length > 50
+                                  ? chat.message.split(" ").slice(0, 50).join(" ") + "..."
+                                  : chat.message
+                                : ""
+                              }
+                            </p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Chat Area - Right Content */}
+                  <div className='flex flex-1 flex-col bg-gray-50'>
+                    {activeChat ? (
+                      <div className='flex h-full flex-col'>
+                        {/* Chat Header - Fixed */}
+                        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white p-4 shadow-sm">
+                          {/* Left side — profile + name */}
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-8 w-8 rounded-full">
+                              <AvatarImage src={activeChat?.loggable?.profile} alt={activeChat?.loggable?.first_name || 'User'} />
+                              <AvatarFallback>
+                                {activeChat?.loggable.first_name ? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className='translate-y-[-4px] translate-x-[-10px]'>
+                              <p className="font-medium text-gray-800">
+                                {activeChat?.loggable?.first_name || 'Unknown User'}
+                              </p>
+                            </div>
+                          </div>
+
+                          {/* Right side — From / To details */}
+                          <div className="flex items-center gap-4 text-sm text-gray-600">
+                            <div className="flex flex-col items-start">
+                              <span className="font-medium text-gray-500">To:</span>
+                              <span className="font-semibold text-gray-800">
+                                {activeChat?.to}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        {/* Messages - Scrollable */}
+                        <div className='flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[420px]'>
+                          {(() => {
+                            const chatMsgs = Array.isArray(activeChat?.messages)
+                              ? activeChat!.messages
+                              : []
+                            const extra = smsData || []
+                            const all = [...chatMsgs, ...extra]
+
+                            if (all.length === 0) {
+                              return (
+                                <div className='py-8 text-center text-gray-500'>
+                                  No messages yet. Start a conversation!
+                                </div>
+                              )
+                            }
+
+                            return all.map((msg: any, i: number) => {
+                              const isOutgoing = msg.direction === 'outgoing'
+                              const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
+                                ? 'bg-indigo-600 text-white'
+                                : 'bg-white border border-gray-200'
+                                }`
+                              let content: React.ReactNode
+                              if (
+                                msg.is_template_message &&
+                                msg.template_data?.components
+                              ) {
+                                const parts = msg.template_data.components
+                                  .filter((comp: any) =>
+                                    [
+                                      'HEADER',
+                                      'BODY',
+                                      'FOOTER',
+                                      'BUTTON',
+                                    ].includes(comp.type)
+                                  )
+                                  .map((comp: any, idx: number) => {
+                                    if (comp.type === 'HEADER' && comp.format === 'IMAGE' && comp.example.header_handle) {
+                                      return (
+                                        <img
+                                          key={idx}
+                                          src={comp.example.header_handle}
+                                          alt="Header"
+                                          className="w-full h-78 rounded-lg "
+                                        />
+                                      )
+                                    } else if (comp.text) {
+                                      return (
+                                        <p
+                                          key={idx}
+                                          className="whitespace-pre-wrap text-sm"
+                                          dangerouslySetInnerHTML={{ __html: comp.text }}
+                                        ></p>
+                                      )
+                                    }
+                                    return null
+                                  })
+                                content = (
+                                  <div className='space-y-1'>{parts}</div>
+                                )
+                              } else {
+                                content =
+                                  msg.message ??
+                                  msg.text ??
+                                  msg.body ??
+                                  JSON.stringify(msg)
+                              }
+
+                              return (
+                                <div
+                                  key={msg.id ?? i}
+                                  className={`flex ${isOutgoing ? 'justify-end' : 'justify-start'}`}
+                                >
+                                  <div className={baseClass}>{content}</div>
+                                </div>
+                              )
+                            })
+                          })()}
+                        </div>
+
+                        {/* Input Box - Fixed at bottom */}
+                        <div className='sticky bottom-0 z-10 flex shrink-0 items-center gap-2 border-t bg-white p-4'>
+                          <input
+                            type='text'
+                            placeholder='Type a message...'
+                            className='flex-1 rounded-full border bg-gray-100 border-gray-300 px-4 py-2 text-sm focus:ring-1 focus:ring-indigo-500 focus:outline-none'
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                            onKeyPress={(e) =>
+                              e.key === 'Enter' && handleSend()
+                            }
+                          />
+                          <button
+                            onClick={handleSend}
+                            className='rounded-full bg-indigo-600 p-2 text-white hover:bg-indigo-700'
+                          >
+                            ➤
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className='flex h-full items-center justify-center text-base text-gray-400'>
+                        Select a chat to view its content
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
+              </TabsContent>
             </div>
-          </div>
+          </Tabs>
         </div>
       </Main>
     </>
-  );
-};
+  )
+}
 
-export default Email;
+export default Email

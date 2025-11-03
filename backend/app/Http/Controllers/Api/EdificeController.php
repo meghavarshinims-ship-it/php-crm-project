@@ -16,7 +16,7 @@ class EdificeController extends Controller
      */
     private function getEdificeAuthUrl()
     {
-        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.net'));
+        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.com'));
         $endpoint = config('services.edifice.auth_endpoint', env('EDIFICE_AUTH_ENDPOINT', '/ajax/ajax-auth.php'));
         
         return rtrim($baseUrl, '/') . $endpoint;
@@ -27,7 +27,7 @@ class EdificeController extends Controller
      */
     private function getEdificeDashboardUrl()
     {
-        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.net'));
+        $baseUrl = config('services.edifice.base_url', env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.com'));
         $endpoint = config('services.edifice.dashboard_endpoint', env('EDIFICE_DASHBOARD_ENDPOINT', '/sso/index.php'));
         
         return rtrim($baseUrl, '/') . $endpoint;

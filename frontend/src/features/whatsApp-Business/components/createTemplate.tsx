@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
+// import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -11,8 +11,10 @@ import { updateTemplateById, getAllWhatsappTemplatesPost, getEditTemplateById } 
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useParams } from "@tanstack/react-router"
+import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
 
 export default function CreateTemplate(type: any) {
+    const textRef = useRef<HTMLDivElement | null>(null)
     let params: any;
     let templateId: any;
     if (type?.type === "edit") {
@@ -21,6 +23,7 @@ export default function CreateTemplate(type: any) {
     }
     const [showHeader, setShowHeader] = useState(true)
     const [headerText, setHeaderText] = useState("")
+    const [titleText, setTitleText] = useState("")
     const [bodyText, setBodyText] = useState("")
     const [footerText, setFooterText] = useState("")
     const [files, setFiles] = useState<File[]>([])
@@ -34,6 +37,36 @@ export default function CreateTemplate(type: any) {
     const [imageUrl, setImageUrl] = useState("");
     const [videoUrl, setVideoUrl] = useState("");
     const [documentUrl, setDocumentUrl] = useState("");
+
+    const extractApiErrorMessage = (resOrErr: any): string => {
+        const data = resOrErr?.data ?? resOrErr?.response?.data ?? resOrErr;
+
+        // Laravel validation errors: { code:422, data: { errors: { field: ["msg"] } } }
+        const errors = data?.errors ?? data?.data?.errors;
+        if (errors && typeof errors === "object") {
+            const firstKey = Object.keys(errors)[0];
+            const firstVal = errors[firstKey];
+            if (Array.isArray(firstVal) && firstVal.length) return String(firstVal[0]);
+            if (typeof firstVal === "string") return firstVal;
+        }
+
+        // WhatsApp error shapes
+        const wa =
+            data?.error?.error_user_msg ||
+            data?.error?.message ||
+            data?.data?.error?.error_user_msg ||
+            data?.data?.error?.message ||
+            data?.data?.error?.error?.error_user_msg ||
+            data?.data?.error?.error?.message;
+        if (typeof wa === "string" && wa.trim()) return wa;
+
+        // Generic message fields
+        const msg = data?.message || resOrErr?.message;
+        if (typeof msg === "string" && msg.trim()) return msg;
+
+        const status = resOrErr?.status || resOrErr?.response?.status;
+        return status ? `Request failed with status ${status}` : "Failed to save template";
+    };
 
     const validateForm = () => {
         let newErrors: { [key: string]: string } = {}
@@ -141,9 +174,10 @@ export default function CreateTemplate(type: any) {
             const templateName =
                 activeTab === "location"
                     ? `${form.name.toLowerCase().replace(/\s+/g, "_")}`
-                    : `${headerText.toLowerCase().replace(/\s+/g, "_")}`;
+                    : `${titleText.toLowerCase().replace(/\s+/g, "_")}`;
             let headerComponent: any = null;
             let bodyComponent: any = null;
+            
             if (activeTab === "text" || activeTab === "location") {
                 if (activeTab === "text") {
                     headerComponent = {
@@ -178,16 +212,19 @@ export default function CreateTemplate(type: any) {
                         }
                     };
                 }
+                
                 const components: any[] = [
                     headerComponent,
                     bodyComponent,
                 ];
+                
                 if (typeof footerText === "string" && footerText.trim() !== "") {
                     components.push({
                         type: "FOOTER",
                         text: footerText.trim(),
                     });
                 }
+                
                 if (typeof buttonText === "string" && buttonText.trim() !== "" && buttonLink.trim() !== "") {
                     components.push({
                         type: "BUTTONS",
@@ -200,37 +237,38 @@ export default function CreateTemplate(type: any) {
                         ],
                     });
                 }
-                let messageTemplate: any = {};
-                messageTemplate = {
+                
+                let messageTemplate: any = {
                     name: templateName,
                     language: "en_US",
                     category: "MARKETING",
                     components: components,
                 };
-                let updated;
+                
+                let result;
                 if (templateId) {
-                    updated = await updateTemplateById(templateId, messageTemplate, "json");
-                    if (updated) {
-                        toast.success("Template Created", { duration: 3000 });
-                        window.history.back();
-                        setLoading(false);
-                        return
-                    }
-                    else {
-                        setLoading(false);
-                    }
+                    result = await updateTemplateById(templateId, messageTemplate, "json");
+                } else {
+                    result = await getAllWhatsappTemplatesPost(messageTemplate, "json");
                 }
-                else {
-                    updated = await getAllWhatsappTemplatesPost(messageTemplate, "json");
-                    if (updated) {
-                        toast.success("Template Created", { duration: 3000 });
-                        window.history.back();
-                        setLoading(false);
-                        return
+                
+                // ✅ Enhanced error handling
+                if (result && result.success !== false) {
+                    toast.success(templateId ? "Template Updated Successfully" : "Template Created Successfully", { duration: 3000 });
+                    window.history.back();
+                    setLoading(false);
+                    return;
+                } else {
+                    // Always show error from data.error if present
+                    let errorMessage = "Failed to save template";
+                    if (result?.data?.error) {
+                        errorMessage = result.data.error;
+                    } else if (result?.message) {
+                        errorMessage = result.message;
                     }
-                    else {
-                        setLoading(false);
-                    }
+                    toast.error(errorMessage, { duration: 5000 });
+                    setLoading(false);
+                    return;
                 }
             }
             else if (["image", "video", "document"].includes(activeTab)) {
@@ -240,37 +278,51 @@ export default function CreateTemplate(type: any) {
                 formData.append("category", "MARKETING");
                 formData.append("components[0][type]", "HEADER");
                 formData.append("components[0][format]", activeTab.toUpperCase());
+                
                 files.forEach((file, index) => {
                     formData.append(`components[0][example][header_handle][${index}]`, file);
                 });
+                
                 formData.append("components[1][type]", "BODY");
                 formData.append("components[1][text]", bodyText);
+                
                 let compIndex = 2;
                 if (footerText?.trim()) {
                     formData.append(`components[${compIndex}][type]`, "FOOTER");
                     formData.append(`components[${compIndex}][text]`, footerText);
                     compIndex++;
                 }
+                
                 if (buttonText?.trim() && buttonLink?.trim()) {
                     formData.append(`components[${compIndex}][type]`, "BUTTONS");
                     formData.append(`components[${compIndex}][buttons][0][type]`, "URL");
                     formData.append(`components[${compIndex}][buttons][0][text]`, buttonText);
                     formData.append(`components[${compIndex}][buttons][0][url]`, buttonLink);
                 }
+                
+                let result;
                 if (templateId) {
-                    await updateTemplateById(templateId, formData, "form-data");
-                    setLoading(false);
-                    toast.success("Template Created", { duration: 3000 });
-                    return
+                    result = await updateTemplateById(templateId, formData, "form-data");
+                } else {
+                    result = await getAllWhatsappTemplatesPost(formData, "form-data");
                 }
-                else {
-                    await getAllWhatsappTemplatesPost(formData, "form-data");
+                
+                // ✅ Enhanced error handling for media templates
+                if (result && result.success !== false) {
+                toast.success(templateId ? "Template Updated Successfully" : "Template Created Successfully", { duration: 3000 });
+                    window.history.back();
                     setLoading(false);
-                    toast.success("Template Created", { duration: 3000 });
-                    return
+                    return;
+                } else {
+                    const errorMessage = extractApiErrorMessage(result);
+                    toast.error(errorMessage, { duration: 5000 });
+                    setLoading(false);
+                    return;
                 }
             }
-        } finally {
+        } catch (error: any) {
+            console.error("Error creating/updating template:", error);
+            toast.error(extractApiErrorMessage(error), { duration: 5000 });
             setLoading(false);
         }
     };
@@ -279,6 +331,9 @@ export default function CreateTemplate(type: any) {
             setShowInputs(true)
             getEditTemplateById(templateId)
                 .then((emp) => {
+                    if(emp.name){
+                        setTitleText(emp.name)
+                    }
                     emp.components.map((component: any) => {
                         if (component.type === "HEADER") {
                             if (component.format === "LOCATION") {
@@ -327,9 +382,15 @@ export default function CreateTemplate(type: any) {
         }
     }, [templateId])
 
+    useEffect(() => {
+        if (textRef.current && textRef.current.innerHTML !== bodyText) {
+        textRef.current.innerHTML = bodyText || "";
+        }
+    }, [bodyText]);
+
 
     return (
-        <div className="flex flex-col font-funnel min-h-screen bg-gray-50">
+        <div className="flex flex-col  min-h-screen bg-gray-50">
             {/* Top Navigation */}
             <div className="flex flex-col p-4 border-b bg-white">
                 <div className="mb-2">
@@ -486,6 +547,19 @@ export default function CreateTemplate(type: any) {
                             )}
                         </Tabs>
                     </div>
+                    <div className="space-y-2">
+                        <Label>Title</Label>
+                        <Input
+                            placeholder="Enter the title"
+                            value={titleText}
+                            onChange={(e) => {
+                                setTitleText(e.target.value);
+                                if (errors.titleText && e.target.value.trim() !== "") {
+                                    setErrors((prev) => ({ ...prev, titleText: "" }));
+                                }
+                            }}
+                        />
+                    </div>
                     {showHeader && activeTab !== "location" && activeTab !== "document" && activeTab !== "image" && activeTab !== "video" &&
                         (
                             <div className="space-y-2">
@@ -508,7 +582,7 @@ export default function CreateTemplate(type: any) {
                         )}
                     <div className="space-y-2">
                         <Label>Body Text <span className="text-red-500">*</span></Label>
-                        <Textarea
+                        {/* <Textarea
                             placeholder="Enter the body text"
                             value={bodyText}
                             onChange={(e) => {
@@ -518,7 +592,34 @@ export default function CreateTemplate(type: any) {
                                 }
                             }}
                             className={`${errors.bodyText ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : ''}`}
-                        />
+                        /> */}
+
+                        <div className='mt-4 rounded-md border border-gray-300 p-2'>
+                                <div
+                                      ref={textRef}
+                                      contentEditable
+                                      onInput={(e) => {
+                                            const value = (e.target as HTMLDivElement).innerHTML;
+                                            setBodyText(value);
+                                            if (errors.bodyText && value.trim() !== "") {
+                                                setErrors((prev) => ({ ...prev, bodyText: "" }));
+                                            }
+                                      }}
+                                      className='empty:before:text-muted-foreground max-h-[300px] min-h-[100px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]'
+                                      suppressContentEditableWarning
+                                    //   aria-disabled={!isCalendarSelected}
+                                      data-placeholder='Body Text'
+                                      onPaste={(e) => {
+                                        e.preventDefault()
+                                        const text = e.clipboardData.getData('text/plain')
+                                        document.execCommand('insertText', false, text)
+                                      }}
+                                ></div>
+                                    <TextEditorToolbar targetRef={textRef} disabled={false}
+                                        // onContentChange={handleContentChange}
+                                        // setFile={setFile}
+                                        showAttachmentButton={false} />
+                        </div>
                         {errors.bodyText && <p className="text-red-500 text-sm">{errors.bodyText}</p>}
                     </div>
                     <div className="space-y-2">
@@ -582,11 +683,12 @@ export default function CreateTemplate(type: any) {
                             {loading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Updating...
+                                    {templateId ? "Updating..." : "Creating..."}
                                 </>
                             ) : (
-                                'Update Template'
-                            )}</Button>
+                                templateId ? 'Update Template' : 'Create Template'
+                            )}
+                        </Button>
                     </div>
                 </div>
                 {/* Right Preview Section */}
@@ -594,8 +696,9 @@ export default function CreateTemplate(type: any) {
                     <div className="space-y-6">
                         {activeTab === "text" && (
                             <Card className="p-4">
-                                <h3 className="font-medium">{headerText}</h3>
-                                <p className="text-sm text-gray-600">{bodyText}</p>
+                                <h2 className="font-medium">{titleText}</h2>
+                                <p className="font-medium">{headerText}</p>
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">
@@ -756,9 +859,10 @@ export default function CreateTemplate(type: any) {
                                         </>
                                     )}
                                 </div>
-
-                                <h3 className="font-medium ps-2">{headerText}</h3>
-                                <p className="text-sm text-gray-600 ps-2">{bodyText}</p>
+                                <h2 className="font-medium ps-2">{titleText}</h2>
+                                <p className="font-medium ps-2">{headerText}</p>
+                                {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 ps-2">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">
@@ -784,9 +888,11 @@ export default function CreateTemplate(type: any) {
                                     src={`https://www.google.com/maps?q=${form.latitude},${form.longitude}&hl=es;z=14&output=embed`}
                                     allowFullScreen
                                 />
+                                <h2 className="font-medium">{titleText}</h2>
                                 <h3 className="font-medium">{form.name || "Location Name"}</h3>
                                 <p className="text-sm text-gray-600 -translate-y-5 transition">{form.address || "Location Address"}</p>
-                                <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p>
+                                {/* <p className="text-sm text-gray-600 -translate-y-3 transition">{bodyText}</p> */}
+                                <p className="text-sn text-gray-600 whitespace-pre-wrap break-words" dangerouslySetInnerHTML={{ __html: bodyText }}></p>
                                 <p className="text-sm text-gray-600 -translate-y-2 transition">{footerText}</p>
                                 {buttonText && buttonLink && (
                                     <div className="mt-3 ps-1">

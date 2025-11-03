@@ -18,9 +18,12 @@ class ContactService
      */
     public function listContacts(Request $request)
     {
-        return Contact::with(['tags', 'employees', 'secondaryContacts', 'notes'])
-            ->orderBy('id', 'desc')
-            ->paginate($request->get('per_page', Pagination::PER_PAGE));
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        $query = Contact::with(['tags', 'employees', 'secondaryContacts', 'notes'])
+            ->orderBy('id', 'desc');
+
+        return $query->paginateData($limit);
     }
 
     /**

@@ -11,7 +11,9 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from 'sonner';
 import { Upload, Trash2 } from "lucide-react"
 import PhoneInput from 'react-phone-input-2'
+import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
+import { getUserLocation } from '@/api/Employee';
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -22,7 +24,7 @@ const MyProfile = () => {
     const [emailError, setEmailError] = useState("");
 
     const [phoneError, setPhoneError] = useState(false);
-    const [telephoneError, setTelePhoneError] = useState(false);
+    // const [telephoneError, setTelePhoneError] = useState(false);
     const [toggleSignatureEnabled, setToggleSignatureEnabled] = useState<boolean>(false);
     const [toggleIncludeSignatureEnabled, setToggleIncludeSignatureEnabled] = useState<boolean>(false);
     const [languages, setLanguages] = useState<language[]>([]);
@@ -33,21 +35,24 @@ const MyProfile = () => {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [signature, setSignature] = useState("");
-    const [errors, setErrors] = useState<{ firstName?: string; lastName?: string }>({});
+    const [attachements, setAttachements] = useState<{ file: File | null; preview: string | null } | null>(null);
+    console.log(attachements);
+    const [errors, setErrors] = useState<{ firstName?: string; lastName?: string; email?: string; currentPassword?: string; newPassword?: string }>({});
     const { user } = useAuth()
     const [loading, setLoading] = useState(false)
-    const [isFocusedFname, setIsFocusedFname] = useState(false);
-    const [isFocusedLname, setIsFocusedLname] = useState(false);
-    const [isFocusedEmail, setIsFocusedEmail] = useState(false);
-    const [isFocusedMobile, setIsFocusedMobile] = useState(false);
-    const [isFocusedPhone, setIsFocusedPhone] = useState(false);
-    const [isFocusedCalendar, setIsFocusedCalendar] = useState(false);
-    const [isFocusedLanguage, setIsFocusedLanguage] = useState(false);
-    const [isFocusedTimezone, setIsFocusedTimezone] = useState(false);
-    const [isFocusedCurrentPassword, setIsFocusedCurrentPassword] = useState(false);
-    const [isFocusedPassword, setIsFocusedPassword] = useState(false);
-    const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
+    // const [isFocusedFname, setIsFocusedFname] = useState(false);
+    // const [isFocusedLname, setIsFocusedLname] = useState(false);
+    // const [isFocusedEmail, setIsFocusedEmail] = useState(false);
+    // const [isFocusedMobile, setIsFocusedMobile] = useState(false);
+    // const [isFocusedPhone, setIsFocusedPhone] = useState(false);
+    // const [isFocusedCalendar, setIsFocusedCalendar] = useState(false);
+    // const [isFocusedLanguage, setIsFocusedLanguage] = useState(false);
+    // const [isFocusedTimezone, setIsFocusedTimezone] = useState(false);
+    // const [isFocusedCurrentPassword, setIsFocusedCurrentPassword] = useState(false);
+    // const [isFocusedPassword, setIsFocusedPassword] = useState(false);
+    // const [isFocusedConfirmpassword, setIsFocusedConfirmpassword] = useState(false);
     const [timeZones, setTimeZones] = useState<any[]>([]);
+    const [time,setTime] = useState('');
     const [selectedTimeZone, setSelectedTimeZone] = useState<string>("");
     const [passwordError, setPasswordError] = useState('')
     const [confirmPasswordError, setConfirmPasswordError] = useState('')
@@ -66,6 +71,8 @@ const MyProfile = () => {
     const calendarDropdownRef = useRef<HTMLDivElement>(null);
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
+    const [attachedFileData, setAttachedFileData] = useState<any[]>([])
+    
 
 
 
@@ -119,7 +126,7 @@ const MyProfile = () => {
     };
 
     const handleTimezoneFocus = () => {
-        setIsFocusedTimezone(true);
+        // setIsFocusedTimezone(true);
         setIsTimezoneDropdownOpen(true);
         setFilteredTimeZones(timeZones);
     };
@@ -151,7 +158,7 @@ const MyProfile = () => {
     };
 
     const handleLanguageFocus = () => {
-        setIsFocusedLanguage(true);
+        // setIsFocusedLanguage(true);
         setIsLanguageDropdownOpen(true);
         setFilteredLanguages(languages);
     };
@@ -176,7 +183,7 @@ const MyProfile = () => {
     };
 
     const handleCalendarFocus = () => {
-        setIsFocusedCalendar(true);
+        // setIsFocusedCalendar(true);
         setIsCalendarDropdownOpen(true);
         setFilteredCalendars(calendars);
     };
@@ -203,6 +210,7 @@ const MyProfile = () => {
         setSelectedTimeZoneName(user_details?.timezone?.name ? String(user_details?.timezone?.name) : "");
         setSignature(user_details?.signature_description || "");
         setToggleSignatureEnabled(user_details?.is_signature_enabled || false);
+        setAttachements(user_details?.signature || "")
         setSelectedCalendar({
             id: user_details?.calendar_id ? Number(user_details?.calendar_id) : 0,
             name: user_details?.preferred_calendar || "Default Calendar",
@@ -219,6 +227,13 @@ const MyProfile = () => {
             getLoginEmployee().then((res) => {
                 if (res && res.id) {
                     onUserDetails(res);
+
+                    if (res.profile_picture) {
+                        localStorage.setItem("profile_picture", res.profile_picture);
+
+                        // (Optional) also notify other components:
+                        window.dispatchEvent(new Event("profile-updated"));
+                    }
                     if (selectedImage?.preview) {
                         setShowFallback(false);
                     }
@@ -300,16 +315,29 @@ const MyProfile = () => {
         }
 
         if (!validateEmail(email)) {
-            setEmailError("Email id is required");
+            // setEmailError(" is required");
+            toast.error("Email id is required", { duration: 3000 });
         } else {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
         const isLastNameValid = validateField("lastName", lastName);
         if (!isFirstNameValid || !isLastNameValid) {
-            setLoading(false);
+            toast.error("First name and last name are required", { duration: 3000 });
             return;
         }
+
+        // if(!validatePassword(newPassword)){
+        //     toast.error("password neee ", { duration: 3000 });
+        // }
+
+        // if (newPassword && !currentPassword) {
+        //     toast.error("Current password is required to set a new password.", { duration: 3000 });
+        //     setLoading(false);
+        //     return;
+        // }
+
+
 
         // const phoneDigits = phone.replace(/\D/g, '');
         // if (phoneDigits.length > 0 && phoneDigits.length !== 15) {
@@ -338,13 +366,13 @@ const MyProfile = () => {
         } else {
             setPhoneError(false)
         }
-        if (telephone?.trim()) {
-            setTelePhoneError(false)
-        } else if (!phoneRegex.test(telephone)) {
-            setTelePhoneError(true)
-        } else {
-            setTelePhoneError(false)
-        }
+        // if (telephone?.trim()) {
+        //     setTelePhoneError(false)
+        // } else if (!phoneRegex.test(telephone)) {
+        //     setTelePhoneError(true)
+        // } else {
+        //     setTelePhoneError(false)
+        // }
 
         const formData = new FormData();
 
@@ -397,6 +425,15 @@ const MyProfile = () => {
         formData.append("include_signature_in_replies", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_include_signature_enabled", toggleIncludeSignatureEnabled ? "1" : "0");
         formData.append("is_signature_quoted", toggleIncludeSignatureEnabled ? "1" : "0");
+        // formData.append("signature", signature);
+        // if (attachements?.file) {
+        //     formData.append("signature", attachements.file);
+        //     formData.append("remove_signature", "0");
+        // } else if (!selectedImage) {
+        //     formData.append("remove_signature", "1");
+        // } else {
+        //     formData.append("remove_signature", "0");
+        // }
 
 
         try {
@@ -416,10 +453,14 @@ const MyProfile = () => {
 
         } catch (err: any) {
             const message = err?.response?.data?.message;
-
-            if (message?.toLowerCase().includes("email")) {
+            toast.error(message, { duration: 3000 });
+            if (message?.toLowerCase().includes("current password")) {
                 toast.error(message, { duration: 3000 });
-                setEmailError(message);
+                setErrors((prev) => ({ ...prev, currentPassword: message }));
+            }
+            if (message?.toLowerCase().includes("password")) {
+                toast.error(message, { duration: 3000 });
+                setErrors((prev) => ({ ...prev, newPassword: message }));
             }
         }
         finally {
@@ -452,7 +493,7 @@ const MyProfile = () => {
 
         // ✅ Validate file type
         if (!allowedTypes.includes(file.type)) {
-            toast.error("Only JPG or PNGfiles are allowed.", { duration: 3000 });
+            toast.error("Only JPG or PNG files are allowed.", { duration: 3000 });
             event.target.value = ""; // reset the input
             return;
         }
@@ -573,6 +614,18 @@ const MyProfile = () => {
         setErrors(newErrors);
     };
 
+    useEffect(()=>{
+        getUserLocation().then ((res)=>{
+            setTime(res.timezone.name)
+        })
+    })
+
+    useEffect(() => {
+        if (textRef.current && textRef.current.innerHTML !== signature) {
+            textRef.current.innerHTML = signature || "";
+        }
+    }, [signature]);
+
     return (
         <>
             <div className="p-4 sm:p-6">
@@ -605,15 +658,19 @@ const MyProfile = () => {
 
                     <div className="flex flex-col space-y-3 ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
-                            <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
+                            <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
                                 Upload <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                            <Button onClick={handleRemove} className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
-                                Remove <Trash2 className="h-4 w-4" />
-                            </Button>
+                    <Button onClick={handleRemove}
+                        disabled={
+                            (!selectedImage?.preview && !profileData?.company?.logo)
+                        }
+                        className="bg-light hover:bg-[#CBD5E1]  text-dark border border-2px-dark">
+                            Remove <Trash2 className="h-4 w-4" />
+                        </Button>
                         </div>
-                        <p className="text-xs text-[#64748B] font-funnel">We support PNGs, JPEGs and GIFs under 2MB</p>
+                        <p className="text-xs text-[#64748B] ">We support PNGs and JPEGs under 2MB</p>
                     </div>
                 </div>
 
@@ -621,8 +678,7 @@ const MyProfile = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">                    {/* First Name */}
                     <div className="w-full">
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedFname ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={'block text-sm font-medium mb-1 '}
                         >
                             First Name<span className='text-destructive'>*</span>
                         </label>
@@ -630,7 +686,7 @@ const MyProfile = () => {
                             placeholder="Enter First name"
                             className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs font-funnel !placeholder:text-xs
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                             value={firstName}
                             maxLength={50}
@@ -644,27 +700,26 @@ const MyProfile = () => {
                             }}
                             onBlur={() => {
                                 validateFieldName("firstName", firstName);
-                                setIsFocusedFname(false);
+                                // setIsFocusedFname(false);
                             }}
-                            onFocus={() => setIsFocusedFname(true)}
+                            // onFocus={() => setIsFocusedFname(true)}
                         />
 
                         {errors.firstName && (
-                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.firstName}</p>
+                            <p className="text-red-500 text-xs mt-1 ">{errors.firstName}</p>
                         )}
                     </div>
 
                     {/* Last Name */}
                     <div className="w-full">
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLname ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Last Name<span className='text-destructive'>*</span>
                         </label>
                         <Input
                             placeholder="Enter Last name"
-                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 font-funnel
+                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 
                 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                 focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
                             value={lastName}
@@ -679,13 +734,13 @@ const MyProfile = () => {
                             }}
                             onBlur={() => {
                                 validateFieldName("lastName", lastName);
-                                setIsFocusedLname(false);
+                               
                             }}
-                            onFocus={() => setIsFocusedLname(true)}
+                            
 
                         />
                         {errors.lastName && (
-                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.lastName}</p>
+                            <p className="text-red-500 text-xs mt-1 ">{errors.lastName}</p>
                         )}
                     </div>
                 </div>
@@ -693,7 +748,7 @@ const MyProfile = () => {
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
 
                 {/* Accordion: Account Details */}
-                <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
+                <h2 className='block text-md  font-medium text-[#030712]'>Account Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
                     {/* Email */}
@@ -701,8 +756,7 @@ const MyProfile = () => {
                     <div className="mt-0">
                         {/* <label className="block text-xs font-medium text-[#030712] mb-1">Email</label> */}
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedEmail ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Email<span className='text-destructive'>*</span>
                         </label>
@@ -711,23 +765,18 @@ const MyProfile = () => {
                             placeholder="Enter Email"
                             value={email}
                             onChange={handleEmailChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg border font-funnel border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-lg border  border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : "border-[#CBD5E1]"}`}
-                            onBlur={() => {
-                                setIsFocusedEmail(false);
-                            }}
-                            onFocus={() => setIsFocusedEmail(true)}
-
+                            
                         />
-                        {emailError && <p className="text-xs font-funnel text-red-500 mt-1">{emailError}</p>}
+                        {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
                     </div>
 
                     {/* Phone */}
                     <div>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedMobile ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Mobile Number
                         </label>
@@ -738,8 +787,9 @@ const MyProfile = () => {
                                 onChange={(_, __, ___, formattedValue) => {
                                     setPhone(formattedValue)
                                 }}
-                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
-                                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                            focus-visible:bg-blue-50'
+                                buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white '
                                 dropdownClass='overflow-auto top-8'
                                 inputStyle={{ width: '100% !important' }}
                                 containerClass='w-full'
@@ -749,23 +799,18 @@ const MyProfile = () => {
                                     placeholder: 'Enter Phone Number',
                                     autoFocus: false,
                                 }}
-                                enableSearch
-                                onBlur={() => {
-                                    setIsFocusedMobile(false);
-                                }}
-                                onFocus={() => setIsFocusedMobile(true)}
+                                enableSearch                               
                             />
                         </div>
                         {phoneError && (
-                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
+                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
                         )}
                     </div>
 
                     {/* Telephone */}
                     <div>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedPhone ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Telephone Number
                         </label>
@@ -774,7 +819,7 @@ const MyProfile = () => {
                             placeholder="Enter Telephone Number"
                             value={telephone}
                             onChange={handleTelephoneChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-lg  border border-gray-300 py-4.5
                                         focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                                         focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
                                 }`}
@@ -790,7 +835,8 @@ const MyProfile = () => {
                             onChange={(_, __, ___, formattedValue) => {
                                 settelePhone(formattedValue)
                             }}
-                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
+                                        focus-visible:bg-blue-50'
                             buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                             dropdownClass='overflow-auto top-8'
                             inputStyle={{ width: '100% !important' }}
@@ -802,25 +848,20 @@ const MyProfile = () => {
                                 autoFocus: false,
                             }}
                             enableSearch
-                            onBlur={() => {
-                                setIsFocusedPhone(false);
-                            }}
-                            onFocus={() => setIsFocusedPhone(true)}
                         />
-                        {telephoneError && (
-                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
-                        )}
+                        {/* {telephoneError && (
+                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
+                        )} */}
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Language and Date */}
-                <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
+                <h2 className='block text-md font-medium  text-[#030712]'>Language and Event Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
                     <div className="relative mb-3" ref={calendarDropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCalendar ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Calendar
                         </label>
@@ -831,9 +872,6 @@ const MyProfile = () => {
                                 value={selectedCalendarName}
                                 onChange={(e) => handleCalendarSearch(e.target.value)}
                                 onFocus={handleCalendarFocus}
-                                onBlur={() => {
-                                    setIsFocusedCalendar(false)
-                                }}
                                 autoComplete="off"
                                 className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
@@ -883,8 +921,7 @@ const MyProfile = () => {
 
                     <div className="relative" ref={languageDropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedLanguage ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Platform Language
                         </label>
@@ -895,9 +932,6 @@ const MyProfile = () => {
                                 value={selectedLanguageName}
                                 onChange={(e) => handleLanguageSearch(e.target.value)}
                                 onFocus={handleLanguageFocus}
-                                onBlur={() => {
-                                    setIsFocusedLanguage(false)
-                                }}
                                 autoComplete="off"
                                 className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
@@ -947,25 +981,22 @@ const MyProfile = () => {
 
                     <div className="relative" ref={dropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel ${isFocusedTimezone ? "text-blue-500" : "text-[#030712]"
-                                }`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Time Zone
                         </label>
 
                         <div className="relative">
                             <Input
-                                placeholder="Search or select Time Zone"
+                                placeholder={time ? time : 'Search or select Time Zone'}
                                 value={selectedTimeZoneName}
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
-                                onBlur={() => {
-                                    setIsFocusedTimezone(false)
-                                }}
                                 autoComplete="off"
-                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className={`w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                                             focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs 
+                                            ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                             />
 
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -982,7 +1013,7 @@ const MyProfile = () => {
                             </div>
 
                             {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
                                         filteredTimeZones.map((tz) => (
                                             <div
@@ -1006,7 +1037,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Password */}
-                <h2 className='block text-base font-medium font-funnel text-[#030712]'>Account Security</h2>
+                <h2 className='block text-base font-medium  text-[#030712]'>Account Security</h2>
                 <Separator className="my-4" />
                 <div className="mt-4">
                     {/* Password fields in a grid */}
@@ -1014,8 +1045,7 @@ const MyProfile = () => {
                         {/* Current Password */}
                         <div className="relative">
                             <label
-                                className={`block text-sm font-medium mb-1 font-funnel ${isFocusedCurrentPassword ? "text-blue-500" : "text-[#030712]"
-                                    }`}
+                                className={`block text-sm font-medium mb-1 `}
                             >
                                 Current password
                             </label>
@@ -1029,18 +1059,21 @@ const MyProfile = () => {
                                     className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 pr-10 py-4.5
                                         focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                                         focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
-                                    onBlur={() => setIsFocusedCurrentPassword(false)}
-                                    onFocus={() => setIsFocusedCurrentPassword(true)}
+                                 
                                 />
+                                {errors.currentPassword && (
+                                    <p className="text-red-500 text-xs mt-1 ">{errors.currentPassword}</p>
+                                )}
                                 <button
                                     type="button"
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center z-10"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? (
-                                        <EyeOff className="w-4 h-4 text-[#64748B]" />
-                                    ) : (
                                         <Eye className="w-4 h-4 text-[#64748B]" />
+                                        
+                                    ) : (
+                                        <EyeOff className="w-4 h-4 text-[#64748B]" />
                                     )}
                                 </button>
                             </div>
@@ -1049,8 +1082,7 @@ const MyProfile = () => {
                         {/* New Password */}
                         <div className='relative'>
                             <label
-                                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedPassword ? 'text-blue-500' : 'text-[#030712]'
-                                    }`}
+                                className={` mb-1 block text-sm font-medium`}
                             >
                                 New Password
                             </label>
@@ -1060,9 +1092,8 @@ const MyProfile = () => {
                                     placeholder='Enter new password'
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
-                                    className={`pr-10 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
-                                    onBlur={() => setIsFocusedPassword(false)}
-                                    onFocus={() => setIsFocusedPassword(true)}
+                                    className={`pr-10  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
+                                   
                                 />
                                 <button
                                     type='button'
@@ -1070,12 +1101,15 @@ const MyProfile = () => {
                                     onClick={() => setShowNewPassword(!showNewPassword)}
                                 >
                                     {showNewPassword ? (
-                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
-                                    ) : (
                                         <Eye className='h-4 w-4 text-[#64748B]' />
+                                    ) : (
+                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
                                     )}
                                 </button>
                                 {/* Password strength indicator */}
+                                {errors.newPassword && (
+                                    <p className="text-red-500 text-xs mt-1 ">{errors.newPassword}</p>
+                                )}
                                 {newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
                                         <div
@@ -1108,7 +1142,7 @@ const MyProfile = () => {
 
                             {/* Single Password Error Message */}
                             {passwordError && (
-                                <p className='font-funnel mt-2 flex items-start text-xs text-red-500'>
+                                <p className=' mt-2 flex items-start text-xs text-red-500'>
                                     <span className='mr-1'>•</span>
                                     {passwordError}
                                 </p>
@@ -1118,8 +1152,7 @@ const MyProfile = () => {
                         {/* Confirm Password */}
                         <div className='relative'>
                             <label
-                                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedConfirmpassword ? 'text-blue-500' : 'text-[#030712]'
-                                    }`}
+                                className={` mb-1 block text-sm font-medium`}
                             >
                                 Confirm password
                             </label>
@@ -1129,9 +1162,8 @@ const MyProfile = () => {
                                     placeholder='Confirm new password'
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                    className={`pr-12 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
-                                    onBlur={() => setIsFocusedConfirmpassword(false)}
-                                    onFocus={() => setIsFocusedConfirmpassword(true)}
+                                    className={`pr-12  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                  
                                 />
                                 <button
                                     type='button'
@@ -1139,9 +1171,9 @@ const MyProfile = () => {
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                                 >
                                     {showConfirmPassword ? (
-                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
+                                        <Eye className='h-4 w-4 text-[#64748B]' />                                        
                                     ) : (
-                                        <Eye className='h-4 w-4 text-[#64748B]' />
+                                        <EyeOff className='h-4 w-4 text-[#64748B]' />
                                     )}
                                 </button>
 
@@ -1159,14 +1191,14 @@ const MyProfile = () => {
 
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
-                                <p className={`font-funnel mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
+                                <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
                                     {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'}
                                 </p>
                             )}
 
                             {/* Confirm Password Error Message */}
                             {confirmPasswordError && newPassword.length > 0 && (
-                                <p className='font-funnel mt-2 text-xs text-red-500'>
+                                <p className=' mt-2 text-xs text-red-500'>
                                     {confirmPasswordError}
                                 </p>
                             )}
@@ -1175,7 +1207,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Signature */}
-                <h2 className='block text-md font-medium font-funnel text-[#030712] '>Signature</h2>
+                <h2 className='block text-md font-medium  text-[#030712] '>Signature</h2>
                 <Separator className="my-6" />
                 <div className="mt-4 space-y-4 ">
                     <div className="flex items-center space-x-3">
@@ -1187,7 +1219,7 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs font-funnel text-[#030712]">Enable signature in all outgoing messages</span>
+                        <span className="text-xs  text-[#030712]">Enable signature in all outgoing messages</span>
                     </div>
                     <div
                         className="border border-gray-300
@@ -1199,12 +1231,13 @@ const MyProfile = () => {
                             onChange={(e) => setSignature(e.target.value)}
                             contentEditable
                             suppressContentEditableWarning
-                            className="w-full min-h-[8rem] p-2 font-funnel outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
+                            className="w-full min-h-[8rem] p-2  outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
                             data-placeholder="Enter Description"
                         />
 
                         <TextEditorToolbar targetRef={textRef} /> */}
 
+                         {/* Attachments Preview */}
                         <div
                             ref={textRef}
                             contentEditable
@@ -1221,8 +1254,31 @@ const MyProfile = () => {
                                 document.execCommand("insertText", false, text);
                             }}
                         ></div>
+                         <div className="mt-2 flex flex-wrap gap-2">
+                            {attachedFileData.map((file, index) => (
+                            <div
+                                key={index}
+                                className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
+                            >
+                                <span className="truncate max-w-[150px]">{file.name}</span>
+                                <span className="text-gray-500 text-xs">
+                                ({Math.round(file.size / 1024)} KB)
+                                </span>
+                                <button
+                                onClick={() =>
+                                    setAttachedFileData((prev) =>
+                                    prev.filter((_, i) => i !== index)
+                                    )
+                                }
+                                className="ml-1 text-gray-500 hover:text-red-500"
+                                >
+                                ✕
+                                </button>
+                            </div>
+                            ))}
+                        </div>
                         {/* <TextEditorToolbar targetRef={textRef} /> */}
-                        <TextEditorToolbar targetRef={textRef} />
+                        <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData}/>
                     </div>
 
 
@@ -1235,14 +1291,14 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs font-funnel text-[#030712]">Include this signature before quoted text in replies</span>
+                        <span className="text-xs  text-[#030712]">Include this signature before quoted text in replies</span>
                     </div>
                 </div>
             </div>
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white font-funnel px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
+                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

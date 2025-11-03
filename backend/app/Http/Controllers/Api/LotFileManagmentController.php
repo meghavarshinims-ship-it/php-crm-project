@@ -204,7 +204,8 @@ class LotFileManagmentController extends Controller
     public function update(Request $request, Lot $lot, $fileId)
     {
         $media = $lot->files()->findOrFail($fileId);
-
+        $oldCategory = $media->getCustomProperty('category');
+        
         $request->validate([
             'title' => 'sometimes|string',
             'category' => 'sometimes|string',
@@ -213,145 +214,190 @@ class LotFileManagmentController extends Controller
             'files' => 'nullable|array',
             'files.*' => 'file|max:10240',
         ]);
-
-        // Store old category before potential update
-        $oldCategory = $media->getCustomProperty('category');
-        $newCategory = $request->has('category') ? $request->category : $oldCategory;
-
-        // Handle file upload
+    
+        // If file replaced
         if ($request->hasFile('files') && count($request->file('files')) > 0) {
             $file = $request->file('files')[0];
             $media->delete();
             $media = $lot->addMedia($file)->toMediaCollection('lot_image');
             
-            // Re-set the old properties since they were deleted with the media
-            if ($request->has('title'))
-                $media->setCustomProperty('title', $request->title);
-            if ($request->has('category'))
-                $media->setCustomProperty('category', $request->category);
-            if ($request->has('is_online'))
-                $media->setCustomProperty('is_online', $request->is_online);
+            // Restore properties after file replacement
+            $media->setCustomProperty('title', $request->title ?? $media->getCustomProperty('title'));
+            $media->setCustomProperty('category', $request->category ?? $oldCategory);
+            $media->setCustomProperty('is_online', $request->is_online ?? $media->getCustomProperty('is_online'));
+            $media->setCustomProperty('sort_order', $request->sort_order ?? $media->getCustomProperty('sort_order'));
         }
-
-        // Update custom properties
-        if ($request->has('title'))
-            $media->setCustomProperty('title', $request->title);
-        if ($request->has('category'))
-            $media->setCustomProperty('category', $request->category);
-        if ($request->has('is_online'))
-            $media->setCustomProperty('is_online', $request->is_online);
-
-        // Handle category change and sort order update
-        $categoryChanged = $request->has('category') && $oldCategory != $newCategory;
-        $sortOrderChanged = $request->filled('sort_order');
-
-        if ($categoryChanged || $sortOrderChanged) {
-            $newSort = $request->filled('sort_order') ? max(1, (int) $request->sort_order) : $this->getNextSortOrder($lot, $newCategory);
-
-            // If category changed, reorder both old and new categories
-            if ($categoryChanged) {
-                // Reorder OLD category (remove current file)
-                $this->reorderCategoryFiles($lot, $oldCategory);
-                
-                // Reorder NEW category (add current file with new sort order)
-                $this->reorderCategoryFiles($lot, $newCategory, $media->id, $newSort);
-            } 
-            // If only sort order changed within same category
-            else {
-                $this->reorderCategoryFiles($lot, $newCategory, $media->id, $newSort);
+    
+        // Store whether category is being changed
+        $isCategoryChanged = $request->has('category') && $request->category != $oldCategory;
+        $newCategory = $request->has('category') ? $request->category : $oldCategory;
+    
+        // Update basic properties
+        if ($request->has('title')) $media->setCustomProperty('title', $request->title);
+        if ($request->has('is_online')) $media->setCustomProperty('is_online', $request->is_online);
+        $newPosition="";
+        // Handle category change
+        if ($isCategoryChanged) {
+            // Remove from old category and reorder it
+            $this->removeFileAndReorderCategory($lot, $oldCategory, $media->id);
+            
+            // Update the category property
+            $media->setCustomProperty('category', $newCategory);
+            
+            // Handle sort order for new category
+            if ($request->filled('sort_order')) {
+                $maxSort = $this->getMaxSortOrder($lot, $newCategory);
+                $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
+                $newPosition = $this->insertFileIntoCategory($lot, $newCategory, $media->id, $newSort);
+            } else {
+                // Add to end of new category
+                $lastSort = $this->getLastSortOrder($lot, $newCategory);
+                $media->setCustomProperty('sort_order', $lastSort + 1);
             }
-
-            $media->setCustomProperty('sort_order', $newSort);
         }
-
+        // Handle sort order change within same category
+        else if ($request->filled('sort_order')) {
+            $maxSort = $this->getMaxSortOrder($lot, $oldCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort);
+            $currentSort = (int) $media->getCustomProperty('sort_order');
+            
+            // Only reorder if sort order actually changed
+            if ($newSort != $currentSort) {
+                $this->reorderCategoryWithFile($lot, $oldCategory, $media->id, $newSort);
+            }
+        }
+        if($newPosition){
+            $media->setCustomProperty('sort_order', $newPosition);
+        }
         $media->save();
-
-        $fileData = [
-            'id' => $media->id,
-            'title' => $media->getCustomProperty('title'),
-            'category' => $media->getCustomProperty('category'),
-            'sort_order' => $media->getCustomProperty('sort_order'),
-            'is_online' => $media->getCustomProperty('is_online'),
-            'file_name' => $media->file_name,
-            'file_url' => $media->getUrl(),
-            'created_at' => $media->created_at,
-            'updated_at' => $media->updated_at,
-        ];
-
-        return apiResponse(200, "Lot File updated successfully", $fileData);
+    
+        return apiResponse(200, "Lot File updated successfully", $media);
     }
-
-    /**
-     * Reorder files in a category with proper sequential numbering
-     */
-    private function reorderCategoryFiles(Lot $lot, $category, $includeFileId = null, $includeFileSort = null)
+    
+    // Helper method to reorder category with file at new position (same category)
+    private function reorderCategoryWithFile(Lot $lot, $category, $fileId, $newPosition)
     {
-        // Get all files in the category, including the file being moved if specified
-        $files = $lot->files()
+        // Get all files in the category including the one we're moving
+        $allFiles = $lot->files()
             ->where('custom_properties->category', $category)
             ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
             ->get();
-
-        // If we're including a specific file with a specific sort order
-        if ($includeFileId && $includeFileSort !== null) {
-            // Remove the file from its current position and reinsert at new position
-            $files = $files->filter(function ($file) use ($includeFileId) {
-                return $file->id != $includeFileId;
-            });
-        }
-
-        // Re-index all files with sequential order starting from 1
-        $currentSort = 1;
-        foreach ($files as $file) {
-            // If we reached the position where the included file should be inserted
-            if ($includeFileSort !== null && $currentSort == $includeFileSort) {
-                $currentSort++; // Skip this position for the included file
+    
+        // Remove the file we're moving from the collection
+        $otherFiles = $allFiles->filter(function ($file) use ($fileId) {
+            return $file->id != $fileId;
+        });
+    
+        $maxPosition = $otherFiles->count() + 1;
+        $newPosition = min($newPosition, $maxPosition);
+    
+        $current = 1;
+        foreach ($otherFiles as $file) {
+            if ($current == $newPosition) {
+                $current++; // Make space for the moved file
             }
-            
-            $file->setCustomProperty('sort_order', $currentSort);
+            $file->setCustomProperty('sort_order', $current);
             $file->save();
-            $currentSort++;
+            $current++;
         }
-
-        // If we have an included file, set its sort order
-        if ($includeFileId && $includeFileSort !== null) {
-            $includedFile = $lot->files()->find($includeFileId);
-            if ($includedFile) {
-                // If the requested sort is larger than total files + 1, set to last position
-                $finalSort = $includeFileSort;
-                $totalFiles = $files->count() + 1; // +1 for the included file
-                if ($includeFileSort > $totalFiles) {
-                    $finalSort = $totalFiles;
-                }
-                
-                $includedFile->setCustomProperty('sort_order', $finalSort);
-                $includedFile->save();
-            }
+    
+        // Update the target file
+        $targetFile = $lot->files()->find($fileId);
+        if ($targetFile) {
+            $targetFile->setCustomProperty('sort_order', $newPosition);
+            $targetFile->save();
         }
     }
-
-    /**
-     * Get the next available sort order for a new file in a category
-     */
-    private function getNextSortOrder(Lot $lot, $category)
+    
+    // Helper method to remove a file from category and reorder the remaining files
+    private function removeFileAndReorderCategory(Lot $lot, $category, $fileId)
     {
-        $maxSort = $lot->files()
+        $files = $lot->files()
             ->where('custom_properties->category', $category)
-            ->max('custom_properties->sort_order');
-
-        return $maxSort ? $maxSort + 1 : 1;
+            ->where('id', '!=', $fileId)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
+    
+        $current = 1;
+        foreach ($files as $file) {
+            $file->setCustomProperty('sort_order', $current);
+            $file->save();
+            $current++;
+        }
     }
+    
+    // Helper method to insert a file into a category at specific position
+    private function insertFileIntoCategory(Lot $lot, $category, $fileId, $newPosition)
+    {
+        $files = $lot->files()
+            ->where('custom_properties->category', $category)
+            ->where('id', '!=', $fileId)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
+    
+        $maxPosition = $files->count() + 1;
+        $newPosition = min($newPosition, $maxPosition);
+    
+        $current = 1;
+        foreach ($files as $file) {
+            if ($current == $newPosition) {
+                $current++; // Skip the position where new file will be inserted
+            }
+            $file->setCustomProperty('sort_order', $current);
+            $file->save();
+            $current++;
+        }
+    
+        // Update the target file's sort order
+        $targetFile = $lot->files()->find($fileId);
+        if ($targetFile) {
+            $targetFile->setCustomProperty('sort_order', $newPosition);
+            $targetFile->save();
+        }
+        return $newPosition;
+    }
+    
+    // Helper method to get the last sort order in a category
+    private function getLastSortOrder(Lot $lot, $category)
+    {
+        $lastFile = $lot->files()
+            ->where('custom_properties->category', $category)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED) DESC")
+            ->first();
+    
+        return $lastFile ? (int) $lastFile->getCustomProperty('sort_order') : 0;
+    }
+    
+    // Helper method to get the maximum possible sort order in a category (total files count)
+    private function getMaxSortOrder(Lot $lot, $category)
+    {
+        return $lot->files()
+            ->where('custom_properties->category', $category)
+            ->count();
+    }    
 
+    // Delete file
     public function destroy(Lot $lot, $fileId)
     {
         $media = $lot->files()->findOrFail($fileId);
         $category = $media->getCustomProperty('category');
+        $sortOrder = $media->getCustomProperty('sort_order');
         $media->delete();
 
-        // Reorder remaining files in the category
-        $this->reorderCategoryFiles($lot, $category);
+        // Rearrange sort order for remaining
+        $siblings = $lot->files()
+            ->where('custom_properties->category', $category)
+            ->orderByRaw("CAST(json_unquote(json_extract(custom_properties, '$.sort_order')) AS UNSIGNED)")
+            ->get();
 
-        return apiResponse(204, "Lot File deleted successfully");
+        $current = 1;
+        foreach ($siblings as $sibling) {
+            $sibling->setCustomProperty('sort_order', $current);
+            $sibling->save();
+            $current++;
+        }
+
+        return apiResponse(204, "Lot File deleted successfully", $media);
     }
 
     public function toggleOnline(Request $request, Lot $lot, $fileId)
@@ -383,30 +429,38 @@ class LotFileManagmentController extends Controller
     {
         $request->validate([
             'sort_order' => 'required|integer|min:1',
+            'category' => 'sometimes|string',
         ]);
-
+    
         $media = $lot->files()->findOrFail($fileId);
-        $category = $media->getCustomProperty('category');
-        $newSort = max(1, (int) $request->sort_order);
-
-        // Use the centralized reordering method
-        $this->reorderCategoryFiles($lot, $category, $media->id, $newSort);
-
-        // Refresh the media instance to get updated data
-        $media = $lot->files()->find($fileId);
-
-        $fileData = [
-            'id' => $media->id,
-            'title' => $media->getCustomProperty('title'),
-            'category' => $media->getCustomProperty('category'),
-            'sort_order' => $media->getCustomProperty('sort_order'),
-            'is_online' => $media->getCustomProperty('is_online'),
-            'file_name' => $media->file_name,
-            'file_url' => $media->getUrl(),
-            'created_at' => $media->created_at,
-            'updated_at' => $media->updated_at,
-        ];
-
-        return apiResponse(200, "File Order sorted successfully", $fileData);
+        $oldCategory = $media->getCustomProperty('category');
+        $currentSort = (int) $media->getCustomProperty('sort_order');
+    
+        // Handle category change if provided
+        if ($request->has('category') && $request->category != $oldCategory) {
+            $newCategory = $request->category;
+            $maxSort = $this->getMaxSortOrder($lot, $newCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort + 1);
+            
+            // Remove from old category and reorder it
+            $this->removeFileAndReorderCategory($lot, $oldCategory, $media->id);
+            
+            // Update category and insert into new category
+            $media->setCustomProperty('category', $newCategory);
+            $this->insertFileIntoCategory($lot, $newCategory, $media->id, $newSort);
+        } else {
+            // Same category - validate sort order doesn't exceed max
+            $maxSort = $this->getMaxSortOrder($lot, $oldCategory);
+            $newSort = min(max(1, (int) $request->sort_order), $maxSort);
+            
+            // Only reorder if sort order actually changed
+            if ($newSort != $currentSort) {
+                $this->reorderCategoryWithFile($lot, $oldCategory, $media->id, $newSort);
+            }
+        }
+    
+        $media->save();
+    
+        return apiResponse(200, "File Order sorted successfully", $media);
     }
 }

@@ -1,6 +1,6 @@
 @component('mail::message')
 
-# 🎉 Welcome to {{ $company->name }}!
+# Welcome to {{ $company->name }}!
 
 Hello **{{ $user->name }}**,
 
@@ -21,7 +21,7 @@ Access Dashboard
 @endcomponent
 
 @component('mail::panel')
-### 📋 Your Dashboard Link
+### Your Dashboard Link
 
 You can also copy and bookmark this link for easy access:
 

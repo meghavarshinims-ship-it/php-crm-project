@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef,useMemo } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
@@ -85,7 +85,19 @@ interface HomeDesign {
 
 
 const schema = z.object({
-  lot_number: z.string().optional(),
+  lot_number: z
+  .string({
+    required_error: "Lot number is required",
+  })
+  .trim() // removes leading/trailing spaces before validation
+  .min(1, { message: "Lot number is required" }) // no empty string
+  .max(10, { message: "Lot number must be at most 10 characters" })
+  .refine((val) => !/^0+(\.0+)?$/.test(val), {
+    message: "Lot number cannot be zero",
+  })
+  .refine((val) => !/\s/.test(val), {
+    message: "Lot number cannot contain spaces",
+  }),
   community_id: z.number().optional(),
   community_name: z.string().optional(),
   home_design_id: z.string().optional(),
@@ -126,7 +138,7 @@ const schema = z.object({
     .refine((val) => !val || /^[0-9]*\.?[0-9]+$/.test(val), {
       message: 'Base price must be a valid number',
     }),
-  sales_agent_id: z.string().optional(),
+  sales_agent_id: z.string().nullable().optional(),
   contract_date: z.any().optional(),
   closing_date: z.any().optional(),
   is_qmi: z.coerce.number().optional(),
@@ -217,6 +229,9 @@ const EditForm: React.FC = () => {
   const [agents, setAgents] = useState<Option[]>([])
   const [searchAgent, setAgentSearch] = useState('')
    const [searchAgentChanged, setSearchAgentChanged] = useState(false)
+  const [searchHomeDesign, setSearchHomeDesign] = useState('')
+
+
 
    const userInteractedRef = useRef(false);
 
@@ -259,7 +274,7 @@ const EditForm: React.FC = () => {
 
     try {
       await updateLot(id, payload)
-      toast.success('Lot information updated successfully!', { duration: 3000 })
+      toast.success('Lot updated successfully', { duration: 3000 })
       navigate({ to: `/${identifier}/community/${community_id}?tab=lot` })
     } catch (err:any) {
       
@@ -298,7 +313,7 @@ useEffect(() => {
 
       // Format and set Home Designs
       const formattedHomeDesigns = [
-        { label: 'Choose Home Design', value: null },
+        { label: 'Select Home Design', value: null },
         ...homeDesignData.map((item: any) => ({
           label: item.name,
           value: String(item.id),
@@ -318,17 +333,14 @@ useEffect(() => {
       setHomeDesignOptionsStories(formattedStories)
 
       // Format and set Lot Status
-      const formattedLotStatus = [
-        { label: 'Choose Status', value: null },
-        ...lotStatusData.map((item: any) => ({
-          label: item.name,
-          value: String(item.id),
-        })),
-      ]
+      const formattedLotStatus = lotStatusData.map((item: any) => ({
+  label: item.name,
+  value: String(item.id),
+}));
       setLotStatusOptions(formattedLotStatus)
 
         setAgents([
-        { label: 'Choose Sales Agent', value: null },
+        { label: 'Select Sales Agent', value: null },
         ...agentsData.map((item: any) => ({
           label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
           value: String(item.id),
@@ -459,7 +471,7 @@ const fetchAgents = async (search = '') => {
   try {
     const data = await getSalesAgent(search)
     setAgents([
-      { label: 'Choose Sales Agent', value: null },
+      { label: 'Select Sales Agent', value: null },
       ...data.map((item: any) => ({
         label: `${item.first_name}${item.last_name ? ' ' + item.last_name : ''}`,
         value: String(item.id),
@@ -470,7 +482,11 @@ const fetchAgents = async (search = '') => {
   }
 }
 
-
+  const filteredHomeOptions = useMemo(() => {
+    return homeDesignOptions.filter(option =>
+      option.label.toLowerCase().includes(searchHomeDesign.trim().toLowerCase())
+    )
+  }, [homeDesignOptions, searchHomeDesign])
 
   //  if (loadingStatic) return <FormSkeleton />
   
@@ -500,12 +516,25 @@ const fetchAgents = async (search = '') => {
                   <Input
                     {...field}
                     placeholder='Enter Lot No.'
-                    
-                    className="font-funnel w-full"
+                     onChange={(e) => {
+                        const value = e.target.value.replace(/^\s+/, '');
+                        field.onChange(value);
+                      }}
+                    className={` w-full outline-none ${
+                      form.formState.errors.lot_number
+                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                        : ""
+                    }`}
                   />
                 )}
               />
             </FormControl>
+              {form.formState.errors.lot_number && (
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                                    <AlertCircle className='h-4 w-4' />
+                    {form.formState.errors.lot_number.message}
+                  </p>
+                )}
           </FormItem>
         </div>
 
@@ -558,14 +587,31 @@ const fetchAgents = async (search = '') => {
                   }}
                   >
                     <SelectTrigger className='w-[100%]'>
-                      <SelectValue placeholder='Choose Home Design' />
+                      <SelectValue placeholder='Select Home Design' />
                     </SelectTrigger>
                     <SelectContent>
-                      {homeDesignOptions?.map((option) => (
+                          <div className='p-2'>
+                        <input
+                          placeholder='Search Home Designs...'
+                          value={searchHomeDesign}
+                          onChange={(e) =>  setSearchHomeDesign(e.target.value) }
+                           className='w-full rounded border p-1 text-sm'
+                        />
+                      </div>
+
+
+                      {  filteredHomeOptions.length > 0 ? (
+                      filteredHomeOptions?.map((option:any) => (
                         <SelectItem key={option.value} value={option.value}>
                           {option.label}
                         </SelectItem>
-                      ))}
+                      ))
+                            ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
+
                     </SelectContent>
                   </Select>
                 )}
@@ -585,7 +631,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                      className={` w-full outline-none ${
+                        form.formState.errors.base_price
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       onKeyDown={(e) => {
                         if (['e', 'E', '+', '-',].includes(e.key)) {
@@ -661,20 +711,19 @@ const fetchAgents = async (search = '') => {
                     value={field.value || ''}
                   >
                     <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Choose Sales Agent' />
+                      <SelectValue placeholder='Select Sales Agent' />
                     </SelectTrigger>
 
                     <SelectContent>
-                      {/* Search input inside dropdown */}
                       <div className='p-2'>
-                        <Input
+                        <input
                           placeholder='Search Agents...'
                           value={searchAgent}
                           onChange={(e) => {
                             setAgentSearch(e.target.value)
                             setSearchAgentChanged(true)}
                           }
-                          className='mb-2 w-full'
+                           className='w-full rounded border p-1 text-sm'
                         />
                       </div>
 
@@ -743,7 +792,7 @@ const fetchAgents = async (search = '') => {
 
 
             <div className="col-span-12">
-          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attribute</h2>
+          <h2 className="text-md font-semibold text-[#111322] my-3">Lot Attributes</h2>
           <Separator />
         </div>
 
@@ -777,7 +826,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className='font-funnel w-full'
+                      className={` w-full outline-none ${
+                        form.formState.errors.lot_size
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       placeholder='Enter Square Footage'
                     />
@@ -804,7 +857,11 @@ const fetchAgents = async (search = '') => {
                    <>
                     <Input
                       {...field}
-                      className='font-funnel w-full'
+                      className={` w-full outline-none ${
+                        form.formState.errors.bedrooms
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       type='number'
                       placeholder='Enter Bedrooms'
                     />
@@ -831,7 +888,11 @@ const fetchAgents = async (search = '') => {
                  <>
                   <Input
                     {...field}
-                    className='font-funnel w-full'
+                    className={` w-full outline-none ${
+                      form.formState.errors.bathrooms
+                        ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                        : ""
+                    }`}
                     type='number'
                     placeholder='Enter Bathrooms'
                   />
@@ -858,7 +919,11 @@ const fetchAgents = async (search = '') => {
                    <>
                       <Input
                         {...field}
-                        className='font-funnel w-full'
+                        className={` w-full outline-none ${
+                          form.formState.errors.garage_capacity
+                            ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                            : ""
+                        }`}
                         type='number'
                         placeholder='Enter Garage Capacity'
                       />
@@ -927,7 +992,7 @@ const fetchAgents = async (search = '') => {
                 control={form.control}
                 render={({ field }) => (
                   <Input
-                    className='font-funnel w-full'
+                    className=' w-full'
                     {...field}
                     placeholder='Enter Street Address'
                     maxLength={500}
@@ -1012,7 +1077,7 @@ const fetchAgents = async (search = '') => {
                 render={({ field }) => (
                   <Input
                     {...field}
-                    className='font-funnel w-full'
+                    className=' w-full'
                     placeholder='Mon - 10 AM to 4 PM, Tue - 10 AM to 4 PM'
                     onChange={(e) => {
                       const value = e.target.value.replace(/^\s+/, '');
@@ -1036,7 +1101,11 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                      className={` w-full outline-none ${
+                        form.formState.errors.virtual_tour_url
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       placeholder="Paste the Virtual Tour URL"
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
@@ -1066,7 +1135,11 @@ const fetchAgents = async (search = '') => {
                   <>
                     <Input
                       {...field}
-                      className="font-funnel w-full"
+                     className={` w-full outline-none ${
+                        form.formState.errors.video_url
+                          ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20"
+                          : ""
+                      }`}
                       placeholder="Paste the video URL"
                       onChange={(e) => {
                         const value = e.target.value.replace(/^\s+/, '');
@@ -1101,7 +1174,7 @@ const fetchAgents = async (search = '') => {
                   <Textarea
                     {...field}
                     maxLength={2000}
-                    className='font-funnel w-full'
+                    className=' w-full'
                     placeholder='Enter Marketing Description'
                     onChange={(e) => {
                       const value = e.target.value.replace(/^\s+/, '');

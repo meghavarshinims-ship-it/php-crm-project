@@ -30,6 +30,8 @@ import Sites from '@/assets/sites.svg'
 import { SvgIconWrapper } from './svg-icon-wrapper'
 import ModelHomesMenuIcon from '@/assets/ModelHomes/ModelHomesMenuIcon.svg'
 import SurveyIcon from '@/assets/SurveyIcon.svg'
+import TicketIconSvg from '@/assets/Tickets.svg'
+import PhoneIconSvg from '@/assets/phone_number.svg'
 import EmployeeIcon from '@/assets/EmployeeSideBarIcon.svg'
 import UserRoleIconSvg from '@/assets/UserRoleIcon.svg'
 import HomeBuilderSvg from '@/assets/HomeBuilderIcon.svg'
@@ -37,6 +39,8 @@ import BusinessProfileSvg from '@/assets/BusinessProfile.svg'
 import SoftwareIconSvg from '@/assets/Software.svg'
 import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 import EmailsidebariconSvg from '@/assets/EmailModule/emailSidebarIcon.svg'
+import HelpIconSvg from '@/assets/HelpIcon.svg'
+import QMIIconSvg from '@/assets/QMI.svg'
 
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
@@ -148,7 +152,12 @@ export const UserSettingIcon: React.ElementType = (props: any) => (
 export const SurveyLinkIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={SurveyIcon} {...props} />
 )
-
+export const TicketIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={TicketIconSvg} {...props} />
+)
+export const PhoneIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={PhoneIconSvg} {...props} />
+)
 export const EmployeeSideBarIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmployeeIcon} {...props} />
 )
@@ -174,4 +183,10 @@ export const WhatsAppBusinessIcon: React.ElementType = (props: any) => (
 )
 export const Emailsidebaricon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmailsidebariconSvg} {...props} />
+)
+export const Helpicon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={HelpIconSvg} {...props} />
+)
+export const QMIIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={QMIIconSvg} {...props} />
 )

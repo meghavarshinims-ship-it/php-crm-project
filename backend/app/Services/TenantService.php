@@ -112,7 +112,7 @@ class TenantService
         try {
             $payload = [
                 'company_name' => $company->name,
-                'domain_name'  => $company->identifier,
+                'domain_name'  => preg_replace('/[^a-zA-Z]/', '', $company->identifier),
                 'email'        => $company->email,
                 'page'         => 'account',
                 'authKey'      => env('GOTINCITE_AUTH_KEY'),
@@ -134,6 +134,7 @@ class TenantService
                 return [
                     'company_id' => $response->json('company.company_id'),
                     'apikey'     => $response->json('company.apikey'),
+                    'identifier' => preg_replace('/[^a-zA-Z]/', '', $company->identifier)
                 ];
             }
 
@@ -205,7 +206,7 @@ class TenantService
                 $company->gotincite_company_id = $gotincite['company_id'];
                 $company->gotincite_apikey     = $gotincite['apikey'];
                 $company->gotincite_email      = $companyData['email'];
-                $company->gotincite_username   = $identifier;
+                $company->gotincite_username   = $gotincite['identifier'];
                 $company->save();
             }
 
@@ -546,17 +547,63 @@ class TenantService
         return $identifier;
     }
 
+    // protected function generateDatabaseName(string $identifier): string
+    // {
+    //     if ($this->isProduction) {
+    //         // For production, use shorter names due to cPanel limits
+    //         // The prefix will be added automatically by cPanel
+    //         $cleanName = str_replace('-', '_', $identifier);
+    //         return 'tenant_' . $cleanName;
+    //     } else {
+    //         // For local, use the original naming
+    //         return 'archescrm_tenent_' . str_replace('-', '_', $identifier);
+    //     }
+    // }
     protected function generateDatabaseName(string $identifier): string
     {
-        if ($this->isProduction) {
-            // For production, use shorter names due to cPanel limits
-            // The prefix will be added automatically by cPanel
-            $cleanName = str_replace('-', '_', $identifier);
-            return 'tenant_' . $cleanName;
-        } else {
-            // For local, use the original naming
-            return 'archescrm_tenent_' . str_replace('-', '_', $identifier);
+        // MySQL max database name length is 64 bytes — reserve space for prefix and optional suffix
+        $maxLength = 64;
+
+        // Keep existing prefixes for backwards compatibility
+        $prefix = $this->isProduction ? 'tenant_' : 'archescrm_tenent_';
+
+        // Normalize identifier: lowercase, replace dashes with underscores, remove invalid chars and collapse underscores
+        $clean = strtolower($identifier);
+        $clean = str_replace('-', '_', $clean);
+        $clean = preg_replace('/[^a-z0-9_]/', '_', $clean);
+        $clean = preg_replace('/_+/', '_', $clean);
+        $clean = trim($clean, '_');
+
+        if (empty($clean)) {
+            $clean = 'db';
         }
+
+        // Calculate available length for the cleaned identifier portion
+        $available = $maxLength - strlen($prefix);
+        if ($available < 8) {
+            // Fallback: ensure we always have some room for a sensible name
+            $available = 8;
+        }
+
+        // Truncate to available length
+        $base = substr($clean, 0, $available);
+
+        $candidate = $prefix . $base;
+
+        // Ensure uniqueness in master DB (add numeric suffix if needed) while keeping within max length
+        $counter = 1;
+        while (\App\Models\CompanyDatabase::where('database_name', $candidate)->exists()) {
+            $suffix = '_' . $counter;
+            $trimmedBase = substr($base, 0, $available - strlen($suffix));
+            $candidate = $prefix . $trimmedBase . $suffix;
+            $counter++;
+            // safety: prevent infinite loop (very unlikely)
+            if ($counter > 1000) {
+                break;
+            }
+        }
+
+        return $candidate;
     }
 
     /**

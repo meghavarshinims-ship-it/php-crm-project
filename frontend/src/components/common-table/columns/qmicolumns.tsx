@@ -1,12 +1,17 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import type { QmiLot as BaseQmiLot } from '@/types/qmi'
-import { Eye, Mail } from 'lucide-react'
-// Added Mail import
-import { downloadQmiPdf } from '@/api/QMI'
+import { Eye, Loader2, Mail } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { formatFloatValue } from '@/utils/numberFormat'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { MailDialog } from '@/features/qmi/components/MailDialog'
+import { useState } from 'react'
 
 export interface Employee {
   id: number
@@ -29,11 +34,15 @@ interface GetQmiColumnsProps {
     qmiId: number,
     newStatus: 'Available' | 'Sold'
   ) => void
+  loadingStates: Record<number, boolean>
+  setLoadingState: (id: number, loading: boolean) => void
 }
 
 export const getQmiColumns = ({
   selectedRows,
   toggleRow,
+  loadingStates,
+  setLoadingState,
 }: GetQmiColumnsProps): ColumnDef<QmiLot, any>[] => [
   {
     accessorKey: 'community.name',
@@ -84,7 +93,7 @@ export const getQmiColumns = ({
     header: () => <div className='w-[60px] font-semibold'>Sq Feet</div>,
     cell: ({ row }) => {
       const lotSize = row.original.lot_size
-      console.log(lotSize)
+
       const formattedSize =
         lotSize != '' &&
         lotSize != null &&
@@ -98,7 +107,7 @@ export const getQmiColumns = ({
   },
   {
     accessorKey: 'total_price',
-    header: () => <div className='w-[130px] font-semibold'>Price</div>,
+    header: () => <div className='w-[80px] font-semibold'>Price</div>,
     cell: ({ row }) => {
       const price = row.original.base_price
       return (
@@ -134,58 +143,67 @@ export const getQmiColumns = ({
     },
     size: 100,
   },
-  // In qmicolumns.tsx - Fix the action cell
   {
     id: 'action',
     header: () => <div className='font-semibold'>Action</div>,
     cell: ({ row }: { row: { original: QmiLot } }) => {
       const qmi = row.original
-
+      const isLoading = loadingStates?.[qmi.id] || false
+      const [mailOpen, setMailOpen] = useState(false)
       const openPdf = async (e: React.MouseEvent) => {
         e.stopPropagation()
+        if (isLoading) return
+
         try {
-          console.log('Downloading PDF for lot:', qmi.id)
+          setLoadingState(qmi.id, true)
+
+          // Use dynamic import
+          const { downloadQmiPdf } = await import('@/api/QMI')
           const pdfBlob = await downloadQmiPdf(qmi.id)
           const blobUrl = URL.createObjectURL(pdfBlob)
 
           // Open in new tab
           window.open(blobUrl, '_blank')
-
-          // Also create download link
-          const link = document.createElement('a')
-          link.href = blobUrl
-          link.download = `QMI-${qmi.community?.name}-${qmi.lot_number || qmi.id}.pdf`
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-
-          // Clean up
-          setTimeout(() => {
-            URL.revokeObjectURL(blobUrl)
-          }, 1000)
         } catch (error) {
           console.error('Error downloading PDF:', error)
           toast.error('Failed to generate PDF. Please try again.', {
             duration: 3000,
           })
+        } finally {
+          setLoadingState(qmi.id, false)
         }
       }
 
       return (
-        <div className='flex items-center gap-3'>
-          <button onClick={openPdf} className='' title='View PDF'>
-            <Eye className='h-5 w-5' />
-          </button>
-          {/* Email icon - uses individual lot PDFs (generatePdfForEmail) */}
-          <MailDialog
-            qmiLot={qmi}
-            trigger={
-              <button className='flex items-center' title='Send Email'>
-                <Mail className='h-5 w-5' />
-              </button>
-            }
-          />
-        </div>
+        <><TooltipProvider>
+          <div className='flex items-center gap-3'>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button onClick={openPdf} className='' disabled={isLoading}>
+                  {isLoading ? (
+                    <Loader2 className='h-5 w-5 animate-spin' />
+                  ) : (
+                    <Eye className='h-5 w-5' />
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>View PDF</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  className='flex items-center'
+                  onClick={() => setMailOpen(true)}
+                >
+                  <Mail className='h-5 w-5' />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Send Mail</TooltipContent>
+            </Tooltip>
+          </div>
+        </TooltipProvider>
+          <MailDialog qmiLot={qmi} open={mailOpen} onOpenChange={setMailOpen}/>
+        </>
       )
     },
   },

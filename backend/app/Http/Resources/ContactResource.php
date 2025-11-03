@@ -38,7 +38,11 @@ class ContactResource extends JsonResource
             "lease_through" => $this->lease_through,
             "description" => $this->description,
             "home_type" => $this->home_type,
-            "social_reference_id" => $this->social_reference_id,
+            // "social_reference_id" => $this->social_reference_id,
+            "social_reference" => $this->social_reference,
+            "business_name" => $this->business_name,
+            "industry" => $this->industry,
+            "company_size" => $this->company_size,
             "project_deadline" => $this->project_deadline,
             "bedrooms" => $this->bedrooms,
             "job_title" => $this->job_title,
@@ -58,10 +62,10 @@ class ContactResource extends JsonResource
             "no_of_children" => $this->no_of_children,
             'documents' => $this->documents,
             "pipline_id" => $this->pipline_id, 
-            "dnd_whatsapp" => $this->dnd_whatsapp,
-            "dnd_sms" => $this->dnd_sms,
-            "dnd_call" => $this->dnd_call,
-            "dnd_mail" => $this->dnd_mail,
+            "dnd_whatsapp" => (int)$this->dnd_whatsapp,
+            "dnd_sms" => (int)$this->dnd_sms,
+            "dnd_call" => (int)$this->dnd_call,
+            "dnd_mail" => (int)$this->dnd_mail,
             "priority" => $this->priority,
             "agent_id" => $this->agent_id,
             "agent_assign_date" => $this->agent_assign_date,
@@ -108,9 +112,9 @@ class ContactResource extends JsonResource
             "pipline" => new PiplineResource(
                 $this->pipline
             ),
-            "socialReference" => new SocialReferenceResource(
-                $this->socialReference
-            ),
+            // "socialReference" => new SocialReferenceResource(
+            //     $this->socialReference
+            // ),
             "secondaryContact" => new SecondaryContactResource(
                 $this->secondaryContact
             ),

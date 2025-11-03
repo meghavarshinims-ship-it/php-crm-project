@@ -61,10 +61,10 @@ export const toggleFavorite = async (emailId: number) => {
   return data.data;
 };
 
-// export const ThreadEmail = async () => {
-//   const { data } = await axios.post(`api/v1/thread/email_log_id`);
-//   return data.data;
-// };
+export const ThreadEmail = async (email_log_id:number) => {
+  const { data } = await axios.get(`/thread/${email_log_id}`);
+  return data.data;
+};
 
 export const composeEmail = async (formData: FormData) => {
   const { data } = await axios.post("email-logs", formData, {
@@ -75,4 +75,13 @@ export const composeEmail = async (formData: FormData) => {
   return data.data;
 };
 
+// Chat Api
+export const getListMessage = async (): Promise<any> => {
+    const { data } = await axios.get<{ data: any }>(`/sms/inbox?limit=all`);
+    return data.data;
+};
 
+export const getSmsType = async (id: number) => {
+    const { data } = await axios.get(`/smsthread/${id}?type=WHATSAPP`);
+    return data.data;
+};

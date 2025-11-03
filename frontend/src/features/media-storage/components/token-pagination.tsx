@@ -24,10 +24,10 @@ export function TokenPagination({
   prevPageToken,
 }: Props) {
   const params = useParams({
-    from: '/$identifier/_authenticated/media-storage/',
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
   })
   const searchParams = useSearch({
-    from: '/$identifier/_authenticated/media-storage/',
+    from: '/$identifier/_authenticated/media-storage/$storage/$/',
   })
 
   // Calculate current page based on whether we have tokens
@@ -47,9 +47,9 @@ export function TokenPagination({
     page: searchParams.page,
     per_page: searchParams.per_page,
     search: searchParams.search,
-    sort_by: searchParams.sort_by,
-    sort_direction: searchParams.sort_direction,
-    folder: searchParams.folder,
+    sort_by: searchParams.sortBy,
+    sort_direction: searchParams.sortDirection,
+
     ...overrides,
   })
 
@@ -117,7 +117,7 @@ export function TokenPagination({
         {/* Previous Button */}
         {canGoPrev() ? (
           <Link
-            to='/$identifier/media-storage'
+            to='/$identifier/media-storage/$storage/$'
             params={params}
             // @ts-ignore
             search={getPrevSearchParams()}
@@ -138,7 +138,7 @@ export function TokenPagination({
         {/* Next Button */}
         {canGoNext() ? (
           <Link
-            to='/$identifier/media-storage'
+            to='/$identifier/media-storage/$storage/$'
             params={params}
             // @ts-ignore
             search={getNextSearchParams()}

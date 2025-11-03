@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { CirclePlus, Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
   DialogOverlay,
   DialogTitle,
 } from '@/components/ui/dialog'
@@ -12,14 +13,34 @@ import { FileItem } from '../../types'
 import { useDeleteFile } from '../hooks/useDeleteFile'
 import { AddFileForm } from './add-files'
 import CommunityListFiles from './list-files'
+import { DialogDescription } from '@radix-ui/react-dialog'
+import { useAuth } from '@/context/AuthContext'
+
+const permissionMap: Record<string, string> = {
+  homes: "community",
+  home_design: "home_designs",
+};
+
 
 export default function FileManagement({ type, id }: { type:string; id: string }) {
  
   const [selectedFile, setSelectedFile] = useState<Partial<FileItem> | null>(
     null
   )
+  
+  const [page, setPage] = useState(1);
 
-  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type)
+
+
+ 
+  const { user, company } = useAuth();
+  const typePermission = permissionMap[type] ?? type;
+  const isHomeBuilder = company?.crm_type === "homeBuilder";
+  const hasAddPermission = user?.permissions?.includes(
+    `home_builders.${typePermission}.add`
+  );
+
+  const { mutateAsync: deleteFile, isPending } = useDeleteFile(type,setPage)
 
   const [deleteItem, setDeleteItem] = useState<string | null>(null)
 
@@ -39,10 +60,10 @@ export default function FileManagement({ type, id }: { type:string; id: string }
   return (
     <div className='bg-white pb-4 pt-3 px-0 rounded-md'>
       <div>
-        {!selectedFile && (
+        {!selectedFile && isHomeBuilder && hasAddPermission && (
           <div className='flex justify-end pb-5'>
             <Button onClick={addFile}>
-              <Plus className='h-4 w-4' />
+              <CirclePlus className='h-4 w-4' />
               Add New File
             </Button>
           </div>
@@ -67,6 +88,8 @@ export default function FileManagement({ type, id }: { type:string; id: string }
             }
             type={type}
             formID={id}
+            page={page}
+            setPage={setPage}
           />
         )}
       </div>
@@ -74,11 +97,12 @@ export default function FileManagement({ type, id }: { type:string; id: string }
       <Dialog open={!!deleteItem} onOpenChange={() => setDeleteItem(null)}>
         <DialogOverlay className='fixed inset-0 bg-black/50' />
         <DialogContent className='fixed top-1/2 left-1/2 w-[90vw] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg'>
-          <DialogTitle className='mb-4 text-lg font-medium'>
-            Confirm Deletion
-          </DialogTitle>
-          <p className='mb-4'>Are you sure you want to delete this file?</p>
-
+          <DialogHeader>
+            <DialogTitle>Are you sure ?</DialogTitle>
+            <DialogDescription>
+              You want to delete this file. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
           <div className='flex justify-end space-x-2'>
             <Button variant='outline' onClick={() => setDeleteItem(null)}>
               Cancel

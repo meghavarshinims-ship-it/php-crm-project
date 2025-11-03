@@ -13,11 +13,13 @@ import {
 import { SingleSelectDropdown } from '@/components/common-table/selectDropDown/SingleSelectDropdown'
 import { OptionHomeDesign } from '../../types'
 import LotsDrawer from './LotsDrawer'
+import { useAuth } from '@/context/AuthContext'
 
 type Props = {
   filters: Filters
   setFilters: React.Dispatch<React.SetStateAction<Filters>>
   setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>
+   setPage:(p: number) => void;
   homeDesigns: OptionHomeDesign[]
 }
 interface Filters {
@@ -33,7 +35,13 @@ interface OptionLot {
 }
 
 const LotTableToolbar = React.memo(
-  ({ filters, setFilters, setAddOption, homeDesigns }: Props) => {
+  ({ filters, setFilters, setAddOption,setPage, homeDesigns }: Props) => {
+
+    const { user, company } = useAuth();
+    const isHomeBuilder = company?.crm_type == "homeBuilder";
+    const isPermission =  user?.permissions?.includes('home_builders.community.add');
+  
+  
     const [lotStatusOptions, setLotStatusOptions] = useState<OptionLot[]>([])
     const [agents, setAgents] = useState<OptionLot[]>([])
     const [searchAgent, setAgentSearch] = useState('')
@@ -176,10 +184,11 @@ const LotTableToolbar = React.memo(
               clearTrigger={true}
             />
           </div>
-
+           { isHomeBuilder && isPermission && (
           <div className='flex-shrink-0'>
-            <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} />
-          </div>
+            <LotsDrawer homeDesigns={homeDesigns} setAddOption={setAddOption} setPage={setPage} />
+          </div> )}
+          
         </div>
       </div>
     )

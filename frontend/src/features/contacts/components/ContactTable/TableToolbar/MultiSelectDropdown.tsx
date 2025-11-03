@@ -156,7 +156,7 @@ export function MultiSelectDropdown({
           ))}
         </div>
       </PopoverContent> */}
-      <PopoverContent className={`${widthClass} p-3 space-y-2`}>
+      <PopoverContent className={`${widthClass} p-3 space-y-2`} align='start'>
         <h4 className="text-sm font-medium">{label}</h4>
 
         {!hideInput && (

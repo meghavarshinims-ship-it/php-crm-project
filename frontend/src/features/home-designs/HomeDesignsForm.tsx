@@ -42,22 +42,29 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 /* ------------------- Validation Schema ------------------- */
 const schema = z
   .object({
-    name: z
-      .string()
-      .min(1, 'Home Design Name is required')
-      .refine(
-        (val) => val.trim().length > 0,
-        'Home Design Name cannot be empty or just spaces'
-      )
-      .refine(
-        (val) => val.trim().length >= 2,
-        'Home Design Name must be at least 2 characters'
-      ),
+    
+name: z
+  .string()
+  .min(1, 'Home design name is required')
+  .max(50, 'Home design name must be less than 50 characters')
+.regex(
+  /^[A-Za-z0-9\s'-]+$/,
+  'Home design name can only contain letters, numbers, spaces, hyphens, and apostrophes'
+)
+  .refine(
+    (val) => val.trim().length > 0,
+    'Home design name cannot be empty or just spaces'
+  )
+  .refine(
+    (val) => val.trim().length >= 3,
+    'Home design name must be at least 3 characters'
+  ),
+
+
     design_code: z
       .string()
-      .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
-      .optional()
-      .or(z.literal('')),
+     // .regex(/^[a-zA-Z0-9]*$/, 'Only alphanumeric values allowed')
+      .optional(),
 
     status_id: z
       .string()
@@ -65,7 +72,7 @@ const schema = z
       .refine((val) => val.trim().length > 0, 'Status is required'),
     square_footage: z
       .string()
-      .regex(/^(?:\d{1,5}(?:\.\d{1,2})?)?$/, 'Square footage must be a valid number')
+      .regex(/^(?:(?:0?\.\d{1,2})|(?:[1-9]\d{0,4}(?:\.\d{1,2})?))$/, 'Square footage must be a valid number')
       .optional()
       .or(z.literal('')),
     number_of_bedrooms: z
@@ -107,7 +114,7 @@ const schema = z
       .or(z.literal(''))
       .refine(
         (val) => !val || val.trim().length > 0,
-        'Plan description cannot be just spaces'
+        'Description cannot be just spaces'
       ),
     virtual_walkthrough: z
       .string()
@@ -209,7 +216,6 @@ const generateSeoUrl = (name: string) => {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
 }
-
 const InputWithLabel = ({
   label,
   name,
@@ -243,6 +249,7 @@ const InputWithLabel = ({
           }
         },
       })}
+      className={` w-full outline-none ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}
     />
     {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
@@ -280,7 +287,7 @@ const SelectWithLabel = ({
         setValue(name, val, { shouldValidate: true })
       }
     >
-      <SelectTrigger className='w-full mb-0'>
+      <SelectTrigger  className={`w-full mb-0 ${error ? 'border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20' : ''}`}>
         <SelectValue placeholder={placeholder || `Select ${label}`} />
       </SelectTrigger>
       <SelectContent>
@@ -294,9 +301,6 @@ const SelectWithLabel = ({
     {error && <p className='text-destructive mt-1 flex items-center gap-1 text-xs'> <AlertCircle className='h-4 w-4' />{error}</p>}
   </div>
 )
-
-
-
 interface FileUploadWithLabelProps {
   label: string
   error?: string
@@ -700,7 +704,7 @@ useEffect(() => {
       }
 
       toast.success(
-        `Home Design ${isEditMode ? 'updated' : 'created'} successfully!`,
+        `Home design ${isEditMode ? 'updated' : 'created'} successfully`,
         { duration: 3000 }
       )
       setTimeout(() => resetForm(), 1500)
@@ -787,7 +791,7 @@ useEffect(() => {
       </div>
 
          <h3 className='text-md mb-3 font-semibold text-[#111322]'>
-           Home Design Attribute
+           Home Design Attributes
           </h3>
           <Separator className='mb-5' />
       <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>

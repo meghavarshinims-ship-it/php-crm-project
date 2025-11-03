@@ -2,6 +2,7 @@ import { FaWhatsapp } from "react-icons/fa"
 import TwilioIcon from '@/assets/softwareIntegration/TwilioIcon.svg'
 import OpenAIIcon from '@/assets/softwareIntegration/OpenAIIcon.svg'
 import GeminiIcon from '@/assets/softwareIntegration/GeminiIcon.svg'
+import SendGridIcon from '@/assets/softwareIntegration/SendGridIcon.svg'
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import {
@@ -22,6 +23,10 @@ import { ConnectGemini } from "../dialogs/ConnectGemini"
 import { getGeminiProvider } from "@/api/gemini"
 import { useConnectionStatusStore } from "@/stores/connectionStatus"
 import { WabaSelectionModal } from "../components/WabaSelectionModal"
+import { ConnectSendGrid } from "../dialogs/ConnectSendGrid"
+import { getSendGridDetails } from "@/api/sendgrid";
+
+
 const getQualityRatingColor = (rating: string) => {
     switch (rating?.toUpperCase()) {
         case 'GREEN':
@@ -426,7 +431,7 @@ export function TwilioConnect() {
                 credentials={{
                     account: "Twilio",
                     quality: (
-                        <span className={`text-xs px-2 py-1 rounded-full font-funnel ${getQualityRatingColor("GREEN")}`}>
+                        <span className={`text-xs px-2 py-1 rounded-full  ${getQualityRatingColor("GREEN")}`}>
                             GREEN
                         </span>
                     ),
@@ -497,7 +502,7 @@ export function OpenAIConnect() {
                 credentials={{
                     account: "OpenAI",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full font-funnel text-green-600 bg-green-100">
+                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
                             ACTIVE
                         </span>
                     ),
@@ -576,7 +581,7 @@ export function GeminiConnect() {
                 credentials={{
                     account: "Gemini",
                     quality: (
-                        <span className="text-xs px-2 py-1 rounded-full font-funnel text-green-600 bg-green-100">
+                        <span className="text-xs px-2 py-1 rounded-full  text-green-600 bg-green-100">
                             ACTIVE
                         </span>
                     ),
@@ -599,4 +604,77 @@ export function GeminiConnect() {
             />
         </>
     )
+}
+
+export function SendGridConnect() {
+  const [isConnected, setIsConnected] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isConnecting, setConnecting] = useState(false);
+  const [isDisconnecting, setDisconnecting] = useState(false);
+  const [config, setConfig] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [viewOpen, setViewOpen] = useState(false);
+
+  const fetchSendGridDetails = async () => {
+    try {
+      const sendgridDetails = await getSendGridDetails();
+      if (sendgridDetails) {
+        setIsConnected(true);
+        setConfig(sendgridDetails);
+        useConnectionStatusStore.getState().setSendGridConnectionStatus(true);
+      } else {
+        useConnectionStatusStore.getState().setSendGridConnectionStatus(false);
+        setIsConnected(false);
+      }
+    } catch (error) {
+      console.error("Error fetching SendGrid details:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSendGridDetails();
+  }, [isConnecting, isDisconnecting]);
+
+  return (
+    <>
+      <IntegrationCard
+        name="SendGrid"
+        icon={<img src={SendGridIcon} alt="SendGrid" className="w-10 h-10" />}
+        description={
+          <>
+            Connect your SendGrid SMTP to send verified and secure emails from
+            your CRM.
+          </>
+        }
+        isConnected={isConnected}
+        isLoading={loading}
+        credentials={{
+          account: "SendGrid SMTP",
+          quality: (
+            <span className="text-xs px-2 py-1 rounded-full  bg-green-100 text-green-700">
+              ACTIVE
+            </span>
+          ),
+          status: "active",
+        }}
+        onConnect={() => setOpen(true)}
+        onDisconnect={() => setViewOpen(true)}
+        isConnecting={isConnecting}
+        isDisconnecting={isDisconnecting}
+        expiryDate=""
+      />
+
+      <ConnectSendGrid
+        configData={config || {}}
+        open={open}
+        setOpen={setOpen}
+        setViewOpen={setViewOpen}
+        openView={viewOpen}
+        setConnecting={setConnecting}
+        setDisconnecting={setDisconnecting}
+      />
+    </>
+  );
 }

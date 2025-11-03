@@ -10,16 +10,22 @@ use App\Http\Requests\ProfilePictureRequest;
 use App\Http\Requests\UpdateContactsStatusRequest;
 use App\Http\Resources\ContactResource;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Role as TenantRole;
 use Illuminate\Http\Request;
 use App\Services\ContactService;
+use App\Services\EmailSequenceService;
 
 class ContactsController extends Controller
 {
     protected ContactService $contactService;
+    protected EmailSequenceService $emailSequenceService;
 
-    public function __construct(ContactService $contactService)
-    {
+    public function __construct(
+        ContactService $contactService,
+        EmailSequenceService $emailSequenceService
+    ) {
         $this->contactService = $contactService;
+        $this->emailSequenceService = $emailSequenceService;
     }
 
     
@@ -32,13 +38,13 @@ class ContactsController extends Controller
 
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $roleService = app(\App\Services\RoleService::class);
-        $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+        $roleSlug = $user?->role?->slug;
 
         $contacts = Contact::applyFilters($request->all())
-            ->when($user->role_id !== $role->id, function ($query) use ($user) {
+            ->when($roleSlug == "general_user", function ($query) use ($user) {
                 $query->where("agent_id", $user->id);
             })
+            ->where('record_status',1)
             ->paginateData($limit);
 
         $contacts = ContactResource::collection($contacts);
@@ -54,6 +60,7 @@ class ContactsController extends Controller
         $contact = Contact::createFromRequest($request);
 
         $contact = new ContactResource($contact);
+        $this->emailSequenceService->triggerWelcomeEmails('contactCreated','Contact',$contact->id);
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }

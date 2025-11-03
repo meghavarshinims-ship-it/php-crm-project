@@ -1,6 +1,6 @@
 import { useEffect, useState,useRef } from 'react'
 import * as z from 'zod'
-import { useForm, Controller } from 'react-hook-form'
+import { useForm, Controller, FieldErrors } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { AlertCircle } from 'lucide-react'
@@ -9,7 +9,6 @@ import 'react-phone-input-2/lib/style.css'
 
 import {
   getAllCommunityHomeDesigns,
-  getAllCommunityModalHome,
   getIndividualCommunity,
   saveCommunity,
   updateCommunity,
@@ -188,22 +187,23 @@ const schema = z.object({
     
     video_url: z.string().optional(),
 
-  startPrice: z
-    .string()
-    .trim()
-    .min(1, 'Price is required')
-    .refine((val) => /^[0-9]+$/.test(val), {
-      message: 'Price must contain a valid number',
-    })
-    .refine((val) => {
-      const num = Number(val);
-      return !isNaN(num) && num > 0;
-    }, {
-      message: 'Price must be greater than zero',
-    })
-    .refine((val) => val.length <= 20, {
-      message: 'Price cannot exceed 20 digits',
-    }),
+startPrice: z
+  .string()
+  .trim()
+  .min(1, 'Price is required')
+  .regex(
+    /^(?:[1-9]\d*|0)?(?:\.\d{1,2})?$/,
+    'Price must be a positive number with up to 2 decimal places'
+  )
+  .refine((val) => {
+    const num = Number(val);
+    return !isNaN(num) && num > 0;
+  }, {
+    message: 'Price must be greater than zero',
+  })
+  .refine((val) => val.length <= 20, {
+    message: 'Price cannot exceed 20 digits',
+  }),
 
   status_c: z.number().optional(),
   address: z.string().optional(),
@@ -310,7 +310,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   const [countrySearch, setCountrySearch] = useState('')
   const [stateSearch, setStateSearch] = useState('')
   const [citySearch, setCitySearch] = useState('')
-  const [communityModalHome, setCommunityModalHome] = useState<Option[]>([])
+
   const [communityHomeDesign, setCommunityHomeDesign] = useState<Option[]>([])
   const [communitiesRelated, setCommunitiesRelated] = useState<Option[]>([])
   const [agents, setAgents] = useState<OptionStatus[]>([])
@@ -367,19 +367,14 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [modalHomeRes, homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
-          getAllCommunityModalHome(),
+        const [ homeDesignRes, countriesRes, communityRelatedRes] = await Promise.all([
+         
           getAllCommunityHomeDesigns(),
           getCountries(),
           getCommunities()
         ])
 
-        setCommunityModalHome([
-          { id: '0', name: 'Select Model Homes' },
-          ...modalHomeRes,
-        ])
-
-      
+  
 
         setCommunityHomeDesign(homeDesignRes)
 
@@ -480,9 +475,9 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
   useEffect(() => {
-    if (isPopulating || !searchAgentChanged) return
+    if (!searchAgentChanged) return
     fetchAgents(searchAgent)
-  }, [searchAgent, isPopulating])
+  }, [searchAgent])
 
   useEffect(() => {
     if (states.length && initialStateId) {
@@ -656,7 +651,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await updateCommunity(communityId, formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Updated Successfully', { duration: 3000 })
+            toast.success('Community updated successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })
@@ -672,7 +667,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
       await saveCommunity(formData, 'form-data')
         .then((res: any) => {
           if (res) {
-            toast.success('Community Added Successfully', { duration: 3000 })
+            toast.success('Community added successfully', { duration: 3000 })
             navigate({ to: `/${identifier}/community` })
           }
         })
@@ -688,6 +683,12 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
   }
 
   if (loadingStatic) return <FormSkeleton />
+  // error class helper
+  const getErrorClass = <TFieldValues extends Record<string, any>>(
+    errors: FieldErrors<TFieldValues>,
+    field: keyof TFieldValues
+  ) => (errors[field] ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20" : "");
+
 
   return (
     <div className='bg-white px-0 py-4'>
@@ -707,7 +708,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Name'
                 {...register('communityName')}
-                className='font-funnel w-full'
+                className={` w-full ${getErrorClass(errors, "communityName")}`}
                 // onChange={preventLeadingSpace}
               />
               {errors.communityName && (
@@ -731,7 +732,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                     e.preventDefault();
                   }
                 }}
-                className='font-funnel w-full'
+                className={` w-full ${getErrorClass(errors, "startPrice")}`}
               />
 
               {errors.startPrice && (
@@ -749,20 +750,24 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 value={watch('sales_agent_id')}
                 onValueChange={(val) => {
                   setValue('sales_agent_id', val === '0' ? '' : val)
-                  setSearchAgentChanged(true)
+                 
                 }}
               >
-                <SelectTrigger className='font-funnel mb-0 w-full'>
+                <SelectTrigger className=' mb-0 w-full'>
                   <SelectValue placeholder='Select Sales Agent' />
                 </SelectTrigger>
                 <SelectContent>
                   <div className='p-2'>
-                    <Input
-                      placeholder='Search Agents...'
+                  <input
+                    placeholder='Search Agents...'
                       value={searchAgent}
-                      onChange={(e) => setAgentSearch(e.target.value)}
-                      className='mb-2 w-full'
-                    />
+                      onChange={(e) => {
+                        setAgentSearch(e.target.value)
+                        setSearchAgentChanged(true)
+                      }}
+                    className='w-full rounded border p-1 text-sm'
+                  />
+                    
                   </div>
                   {agents.length > 1 ? (
                     agents.map((option) => (
@@ -876,7 +881,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Address'
                 {...register('address')}
                 maxLength={500}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -896,7 +901,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select Country' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={countrySearch}
@@ -937,7 +942,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select State' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={stateSearch}
@@ -978,7 +983,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                       <SelectValue placeholder='Select City' />
                     </SelectTrigger>
                     <SelectContent>
-                      <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                      <div className='sticky top-[-5px] z-10 bg-white px-4 py-2'>
                         <input
                           placeholder='Search...'
                           value={citySearch}
@@ -1008,7 +1013,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Zip Code'
                 {...register('zip_code')}
-                className='font-funnel w-full'
+                className=' w-full'
                 maxLength={10}
                onKeyDown={(e) => {
                   if (
@@ -1032,7 +1037,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 placeholder='Enter Nearby Landmarks'
                 {...register('nearbyLandmarks')}
                 maxLength={150}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1048,7 +1053,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   const val = e.target.value.trim()
                   setValue('latitude', val === '' ? null : val)
                 }}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1064,7 +1069,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                   const val = e.target.value.trim()
                   setValue('longitude', val === '' ? null : val)
                 }}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
 
@@ -1086,7 +1091,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Amenities (separated by commas)'
                 {...register('amenities')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1095,7 +1100,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Education Zone'
                 {...register('educationZone')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1104,7 +1109,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Hospital'
                 {...register('hospital')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1113,7 +1118,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 type='text'
                 placeholder='Enter Supermarket'
                 {...register('supermarket')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
             <div className='space-y-2'>
@@ -1122,7 +1127,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
                 
                 placeholder='Enter Parks'
                 {...register('parks')}
-                className='font-funnel w-full'
+                className=' w-full'
               />
             </div>
           </div>
@@ -1139,31 +1144,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-3'>
           
 
-            <div className='space-y-2'>
-              <Label>Model Homes</Label>
-              <Select
-                value={watch('modelHomes')}
-                onValueChange={(val) =>
-                  setValue('modelHomes', val === '0' ? '' : val)
-                }
-              >
-                <SelectTrigger className='font-funnel mb-0 w-full'>
-                  <SelectValue placeholder='Select Model Homes' />
-                </SelectTrigger>
-                <SelectContent>
-                  {communityModalHome.map((item: any) => (
-                    <SelectItem key={item.id} value={String(item.id)}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-
-
-
-            
+           
             <div className='space-y-2'>
         
               <Controller
@@ -1203,7 +1184,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Slug'
                 {...register('slugCode')}
-                className='font-funnel w-full'
+                className=' w-full'
                 readOnly
               />
             </div>
@@ -1215,7 +1196,8 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
               <Input
                 placeholder='Enter Community Website URL'
                 {...register('communityWebsite')}
-                className='w-full'
+                className={` w-full ${getErrorClass(errors, "communityWebsite")}`}
+                
               />
               {errors.communityWebsite && (
                 <p className='text-destructive mt-1 flex items-center gap-1 text-xs'><AlertCircle className='h-4 w-4' />
@@ -1249,7 +1231,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
 
     return (
       <div>
-        <Input type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
+        <Input className='cursor-pointer' type="file" accept="video/*" onChange={handleChange} ref={videoInputRef} />
 
         {displayFile && (
           <div className="flex items-center gap-2 mt-2 bg-blue-100 px-3 py-1 rounded justify-between">
@@ -1334,7 +1316,7 @@ const Form: React.FC<FormProps> = ({ id, initialFile }) => {
             placeholder='Description'
             {...register('description')}
             maxLength={1000}
-            className='font-funnel w-full'
+            className=' w-full'
           />
         </div>
 

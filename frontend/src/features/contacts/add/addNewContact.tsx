@@ -41,6 +41,7 @@ import { InputField } from '../form/InputField'
 import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { getUserLocation } from '@/api/Employee'
 
 interface PhoneInputFieldProps {
   name: string
@@ -58,12 +59,46 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   required = false,
 }) => {
   const { control } = useFormContext()
+  const [defaultCountry, setDefaultCountry] = useState<string>('in')
+
+  // Detect user's country from IP first
+  useEffect(() => {
+    const detectUserCountry = async () => {
+      try {
+        const resp = await fetch('https://ipapi.co/json/')
+        const data = await resp.json()
+        if (data?.country_code) {
+          const detected = String(data.country_code).toLowerCase()
+          setDefaultCountry(detected || 'in')
+          if (data?.country_calling_code) {
+            const dial = String(data.country_calling_code).replace('+', '')
+            onCountryCodeChange?.(dial)
+          }
+        }
+      } catch {
+        console.warn('IP-based detection failed, falling back to server location')
+      }
+    }
+    detectUserCountry()
+  }, [onCountryCodeChange])
+
+  // Fallback: getUserLocation from backend if available
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      if (res?.country?.phone_code) {
+        onCountryCodeChange?.(String(res.country.phone_code))
+      }
+      if (res?.country?.iso2) {
+        setDefaultCountry(res.country.iso2.toLowerCase())
+      }
+    })
+  }, [onCountryCodeChange])
 
   return (
-    <div className='relative mb-4 w-full'>
+    <div className='relative mb-4 w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-1 block font-medium'>{label}</label>
-        {required && <span className='text-red-500'> *</span>}
+        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
+        {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
         control={control}
@@ -83,12 +118,12 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
           <>
             <div>
               <PhoneInput
-                country={'in'}
-                value={field.value}
-                onChange={(value, data) => {
-                  field.onChange(value)
-                  if (onCountryCodeChange) {
-                    onCountryCodeChange((data as any)?.dialCode || '')
+                country={defaultCountry}
+                value={field.value || ''}
+                onChange={(phone: string, data: any) => {
+                  field.onChange(phone)
+                  if (data?.dialCode) {
+                    onCountryCodeChange?.(data.dialCode)
                   }
                 }}
                 inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
@@ -169,6 +204,8 @@ function AddContact(): React.ReactElement {
   const [employees, setEmployees] = useState<Employee[]>([])
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
+  const [country, setCountry] = useState<string | null>(null)
+  
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -309,62 +346,6 @@ function AddContact(): React.ReactElement {
       fileInputRef.current.value = ''
     }
   }
-
-  useEffect(() => {
-    const fetchStaticOptions = async () => {
-      try {
-        const [
-          countriesRes,
-          // statesRes,
-          priceRangeRes,
-          // communitiesRes,
-          // regionsRes,
-          tagsRes,
-          // homeDesignsRes,
-          // realtorsRes,
-          relationshipsRes,
-        ] = await Promise.all([
-          getCountries(),
-          // getStatesByCountry(1),
-          getPriceRanges(),
-          // getCommunities(),
-          // getRegions(),
-          getTags(),
-          // getHomeDesigns(),
-          // getRealtors(),
-          getRelationships(),
-        ])
-        setCountries(
-          countriesRes.map((c: Option) => ({
-            label: c.name,
-            value: String(c.id),
-          }))
-        )
-        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
-        setPriceRanges(
-          priceRangeRes.map((p: Option) => ({
-            label: p.range || '',
-            value: String(p.id),
-          }))
-        )
-        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
-        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setTagsOptions(
-          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
-        )
-        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
-        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
-        setRelationshipOptions(
-          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
-        )
-      } catch (err) {
-        console.error('Failed to load form options:', err)
-      }
-    }
-
-    fetchStaticOptions()
-  }, [])
-
   // Dynamic: States by Country
   useEffect(() => {
     if (!selectedCountryId) {
@@ -434,6 +415,57 @@ function AddContact(): React.ReactElement {
         console.error('Failed to fetch employees', error)
       }
     }
+    const fetchStaticOptions = async () => {
+      try {
+        const [
+          countriesRes,
+          // statesRes,
+          priceRangeRes,
+          // communitiesRes,
+          // regionsRes,
+          tagsRes,
+          // homeDesignsRes,
+          // realtorsRes,
+          relationshipsRes,
+        ] = await Promise.all([
+          getCountries(),
+          // getStatesByCountry(1),
+          getPriceRanges(),
+          // getCommunities(),
+          // getRegions(),
+          getTags(),
+          // getHomeDesigns(),
+          // getRealtors(),
+          getRelationships(),
+        ])
+        setCountries(
+          countriesRes.map((c: Option) => ({
+            label: c.name,
+            value: String(c.id),
+          }))
+        )
+        // setAllStates(statesRes.map((s: Option) => ({ label: s.name, value: String(s.id), countryId: s.countryId })));
+        setPriceRanges(
+          priceRangeRes.map((p: Option) => ({
+            label: p.range || '',
+            value: String(p.id),
+          }))
+        )
+        // setCommunitiesOptions(communitiesRes.map((c: Option) => ({ label: c.name, value: String(c.id) })));
+        // setRegionsOptions(regionsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setTagsOptions(
+          tagsRes.map((t: Option) => ({ label: t.name, value: String(t.id) }))
+        )
+        // setHomeDesignOptions(homeDesignsRes.map((d: Option) => ({ label: d.name, value: String(d.id) })));
+        // setRealtorOptions(realtorsRes.map((r: Option) => ({ label: r.name, value: String(r.id) })));
+        setRelationshipOptions(
+          relationshipsRes.map((rel: string) => ({ label: rel, value: rel }))
+        )
+      } catch (err) {
+        console.error('Failed to load form options:', err)
+      }
+    }
+    fetchStaticOptions()
     fetchEmployees()
   }, [])
 
@@ -509,16 +541,16 @@ function AddContact(): React.ReactElement {
 
       // Secondary Contact
       if (data.secondaryFirstName)
-        formData.append('secondaryContact[first_name]', data.secondaryFirstName)
+        formData.append('secondary_contacts[first_name]', data.secondaryFirstName)
       if (data.secondaryLastName)
-        formData.append('secondaryContact[last_name]', data.secondaryLastName)
+        formData.append('secondary_contacts[last_name]', data.secondaryLastName)
       if (data.secondaryEmail)
-        formData.append('secondaryContact[email]', data.secondaryEmail)
+        formData.append('secondary_contacts[email]', data.secondaryEmail)
       if (data.secondaryPhone)
-        formData.append('secondaryContact[mobile_no]', data.secondaryPhone)
+        formData.append('secondary_contacts[mobile_no]', data.secondaryPhone)
       if (data.secondaryRelationship)
         formData.append(
-          'secondaryContact[relationship]',
+          'secondary_contacts[relationship]',
           data.secondaryRelationship
         )
 
@@ -679,6 +711,13 @@ function AddContact(): React.ReactElement {
 
   console.log('@contactSource', contactSource)
   console.log(sources)
+
+  useEffect(() => {
+      getUserLocation().then((res) => {
+        setCountry(res.country.name);
+        setSelectedCountryId(res?.country?.id)
+      })
+    }, [])
 
   return (
     <>
@@ -956,7 +995,14 @@ function AddContact(): React.ReactElement {
                 <SelectField
                   name='country'
                   label='Country'
-                  placeholder='Select Country'
+                  // placeholder={country ? country : 'Select Country'}
+                  placeholder={
+                  country ? (
+                    <span className="text-black">{country}</span>
+                  ) : (
+                    'Select Country'
+                  )
+                }
                   options={countries}
                   form={form}
                   onValueChange={(val) => {
@@ -1163,15 +1209,10 @@ function AddContact(): React.ReactElement {
 
                 <SourceSelect
                   onChange={(value) => {
-                    console.log('selected', value)
                     form.setValue('contactSource', value)
                   }}
                   sources={sources}
                   value={contactSource}
-                  // setValue={(val: any) => {
-                  //   console.log('val', val)
-                  //   form.setValue('contactSource', val)
-                  // }}
                   onSourceAdd={async () => {
                     await fetchSources()
                   }}
@@ -1265,8 +1306,8 @@ function AddContact(): React.ReactElement {
 
                   <PhoneInputField
                     name='secondaryPhone'
-                    label='Primary Number'
-                    placeholder='Enter Primary Number'
+                    label='Contact Number'
+                    placeholder='Enter Contact Number'
                   // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                   />
                   {/* <InputField

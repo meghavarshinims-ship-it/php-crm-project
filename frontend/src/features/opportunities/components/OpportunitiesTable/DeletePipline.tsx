@@ -2,7 +2,8 @@ import { DeletePipeline } from '@/api/Opportunity';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from '@/lib/toast-utils'
-import { Dispatch, SetStateAction } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Dispatch, SetStateAction, useState } from 'react';
 
 type Pipeline = {
     id: number | string;
@@ -16,6 +17,7 @@ function DeletePipline(props: {
     onDeleteSuccess?: () => void;
 }) {
     const { isOpen, onOpenChange, pipeline, onDeleteSuccess } = props;
+    const [loading, setLoading] = useState(false)
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -32,9 +34,11 @@ function DeletePipline(props: {
                     </Button>
                     <Button
                         className="bg-red-600 text-white"
+                        variant="destructive" disabled={loading}
                         onClick={async () => {
                             try {
                                 if (pipeline) {
+                                    setLoading(true);
                                     await DeletePipeline(pipeline.id, { name: pipeline.name });
                                     onOpenChange(false);
                                     onDeleteSuccess?.();
@@ -43,11 +47,18 @@ function DeletePipline(props: {
                             } catch (error) {
                                 toast.error('Failed to delete pipeline', { duration: 3000 });
                             } finally {
-                                
+                                setLoading(false);
                             }
                         }}
                     >
-                        Delete
+                        {loading ? (
+                            <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Deleting...
+                            </>
+                        ) : (
+                            'Delete'
+                        )}
                     </Button>
                 </div>
             </DialogContent>

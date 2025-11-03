@@ -6,7 +6,7 @@ type Params = {
   limit: number
   status?: string
   type?: string
-  ownedBy?: string
+  team_member?: string
   q?: string
 }
 

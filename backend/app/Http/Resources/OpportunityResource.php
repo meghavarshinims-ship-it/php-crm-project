@@ -122,6 +122,15 @@ class OpportunityResource extends JsonResource
                 ? refactorDateTimezone($this->last_status_changed_at, "m/d/Y")
                 : null,
 
+            // Formatted Dates (use helper for timezone-safe display)
+            "lost_at_formatted_date" => $this->lost_at
+                ? refactorDateTimezone($this->lost_at, "m/d/Y")
+                : null,
+
+            "won_at_formatted_date" => $this->won_at
+                ? refactorDateTimezone($this->won_at, "m/d/Y")
+                : null,
+
             "last_stage_changed_at_formatted_date" => $this->last_stage_changed_at
                 ? refactorDateTimezone($this->last_stage_changed_at, "m/d/Y")
                 : null,
@@ -133,6 +142,27 @@ class OpportunityResource extends JsonResource
             "updated_at_formatted_date" => $this->updated_at
                 ? refactorDateTimezone($this->updated_at, "m/d/Y")
                 : null,
+
+            "created_by" => $this->getCreatedBy()
         ];
+    }
+
+    public function getCreatedBy()
+    {
+        $name = null;
+
+        $employee = $this->opportunityCreated;
+
+        if ($employee) {
+            if ($employee->first_name) {
+                $name = $name . $employee->first_name;
+            }
+
+            if ($employee->last_name) {
+                $name = $name . ' ' . $employee->last_name;
+            }
+        }
+
+        return $name;
     }
 }

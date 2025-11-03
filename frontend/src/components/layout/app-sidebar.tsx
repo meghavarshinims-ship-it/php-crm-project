@@ -1,35 +1,121 @@
-import { useEffect, useState } from 'react'
+//import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
-import fallbackLogo from '@/assets/Logo_ACRM.png'
-import { getBusinessLogo } from '@/api/businessProfile'
+import fallbackLogo from '/images/logo-img.png'
+import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
+  // SidebarFooter,
   SidebarHeader,
   SidebarRail,
+  SidebarTrigger,
+  useSidebar,
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
+// import { ProfileDropdown } from '../profile-dropdown';
+import { setFavicon } from '@/utils/setFavicon';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
 }
 
-export function AppSidebar({ business, ...props }: AppSidebarProps) {
-  const { identifier } = useParams({ strict: false })
-  const sidebarData = getSidebarData(identifier)
-  const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
+export const useGetLogo = () => {
+  const { identifier }: any = useParams({ strict: false })
 
-  useEffect(() => {
-    getBusinessLogo().then((res) => {
-      if (res?.logo) {
-        setBusinessLogo(res.logo)
-      } else {
-        setBusinessLogo(fallbackLogo)
-      }
-    })
+  return useQuery({
+    queryKey: ['businessLogo', identifier], // ✅ cache per business
+    queryFn: async () => {
+      // const res = await getBusinessLogo()
+      const CompanyLogo = localStorage.getItem('companyLogo')
+      return CompanyLogo || fallbackLogo
+    },
+    staleTime: 60 * 1000, // ✅ 1 minute: prevents re-fetch
+    gcTime: 5 * 60 * 1000, // optional: keep cache 5 mins
+    refetchOnWindowFocus: false, // ✅ no auto refresh
+    refetchOnMount: false, // ✅ skip re-fetch if cache exists
   })
+}
+
+export default function BusinessLogo({
+  businessLogo,
+  state,
+}: {
+  businessLogo?: string;
+  state: "collapsed" | "expanded";
+}) {
+  const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const sizeClass =
+    state === "collapsed"
+      ? "max-h-[40px]"
+      : "max-h-[60px] max-w-[180px]";
+
+  // 🔄 Reset state when new image URL is received
+  useEffect(() => {
+    if (businessLogo) {
+      setIsImageLoaded(false);
+      setHasError(false);
+      setFavicon(businessLogo);
+    }
+  }, [businessLogo]);
+
+  const showSkeleton = !isImageLoaded && !hasError;
+
+  return (
+    <div className="relative flex justify-center items-center">
+      {/* 🟡 Show Skeleton while image is loading */}
+      {showSkeleton && (
+        <Skeleton
+          className={`${state === "collapsed" ? "h-10 w-10" : "h-[60px] w-[180px]"} rounded-md`}
+        />
+      )}
+
+      {/* 🖼️ Show actual logo once loaded */}
+      {!hasError && businessLogo && (
+        <img
+          src={businessLogo}
+          alt="Business Logo"
+          className={`object-contain mx-auto transition-opacity duration-300 ${sizeClass} ${isImageLoaded ? "opacity-100" : "opacity-0 absolute"
+            }`}
+          onLoad={() => setIsImageLoaded(true)}
+          onError={() => setHasError(true)}
+        />
+      )}
+
+      {/* ❌ Show fallback only if failed */}
+      {hasError && (
+        <img
+          src="/images/logo-img.png"
+          alt="Fallback Logo"
+          className={`object-contain mx-auto ${sizeClass}`}
+        />
+      )}
+    </div>
+  );
+}
+
+
+
+export function AppSidebar({ business, ...props }: AppSidebarProps) {
+  const { identifier }: any = useParams({ strict: false })
+  const sidebarData = getSidebarData(identifier)
+  const { data: businessLogo } = useGetLogo()
+  const { state } = useSidebar()
+  // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
+
+  // useEffect(() => {
+  //   getBusinessLogo().then((res) => {
+  //     if (res?.logo) {
+  //       setBusinessLogo(res.logo)
+  //     } else {
+  //       setBusinessLogo(fallbackLogo)
+  //     }
+  //   })
+  // })
   // useEffect(() => {
   //   let ignore = false
   //   const cachedLogo = localStorage.getItem(identifier + '_' + 'businessLogo')
@@ -62,20 +148,17 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   //   }
   // }, [business])
   return (
-    <Sidebar collapsible='icon' variant='floating' {...props}>
+    <Sidebar collapsible='icon' variant='floating' {...props} className='w-[200px]'>
       <SidebarHeader>
-        <div className='items-center justify-center'>
+        <div className='flex items-center justify-between'>
           <Link to={`/${identifier}/` as any}>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
-              <div className='bg-background flex h-32 w-full items-center justify-center overflow-hidden rounded-md'>
-                <img
-                  src={businessLogo ?? '/images/logo-img.png'}
-                  alt=''
-                  className='max-h-[50px] max-w-full object-contain'
-                />
+              <div className='bg-background flex h-32 w-full items-center justify-between overflow-hidden rounded-md m-2'>
+                <BusinessLogo businessLogo={businessLogo} state={state} />
               </div>
             </div>
           </Link>
+          {state === 'expanded' && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -83,7 +166,9 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <NavGroup {...props} />
         ))}
       </SidebarContent>
-      <SidebarFooter>{/* <NavUser /> */}</SidebarFooter>
+      {/* <SidebarFooter>
+        {state === 'expanded' && <ProfileDropdown />}
+      </SidebarFooter> */}
       <SidebarRail />
     </Sidebar>
   )

@@ -1,22 +1,13 @@
 import { useState, useEffect, useCallback,useRef } from 'react'
-import {
-  ColumnDef,
-  useReactTable,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  getFacetedRowModel,
-  getFacetedUniqueValues,
-} from '@tanstack/react-table'
+import { ColumnDef } from '@tanstack/react-table'
 import { toast } from '@/lib/toast-utils'
 import { getHomeDesignList } from '@/api/HomeDesign'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
-import { DataTableNewPagination } from '@/components/common-table/pagination/DataTableNewHomePagination'
 import ExportHomeDesignDialog from '../dialog/ExportDialog'
 import TableToolbar from './HomeDesignsTable/TableToolbar'
+import Pagination from '@/components/pagination/pagination'
 
 const TableSkeleton = () => (
   <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -79,7 +70,7 @@ export function HomeDesignsTable({
 
   const [metaData, setMetaData] = useState<any>(null)
 
-    const isFirstLoad = useRef(true)
+  const isFirstLoad = useRef(true)
 
 
   /** ---------------- Fetch Home Designs ---------------- */
@@ -125,6 +116,14 @@ export function HomeDesignsTable({
     }
   }, [])
 
+
+  useEffect(() => {
+  if (refreshTrigger) {
+    // reset page to 1 when refreshTrigger changes (i.e., after deletion)
+    setFilters(prev => ({ ...prev, page: 1 }))
+  }
+}, [refreshTrigger])
+
   /** Fetch only when filters change */
   useEffect(() => {
     fetchHomeDesigns(filters)
@@ -139,22 +138,11 @@ export function HomeDesignsTable({
     setFilters(prev => ({ ...prev, page }))
   }, [])
 
-  /** ---------------- Table Setup ---------------- */
-  const table = useReactTable({
-    data: homeDesigns,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFacetedRowModel: getFacetedRowModel(),
-    getFacetedUniqueValues: getFacetedUniqueValues(),
-  })
 
 
   return (
     <>
-      <Card className="w-full rounded-xl bg-white shadow-sm py-0">
+      <Card className="w-full rounded-none shadow-none border-none bg-white py-0">
         <CardContent className="p-0">
           {/* Pass stable props to prevent toolbar refresh */}
           <TableToolbar
@@ -174,15 +162,19 @@ export function HomeDesignsTable({
         </CardContent>
       </Card>
 
+   
+
       {homeDesigns.length > 0 && metaData && (
-        <DataTableNewPagination
-          table={table}
-          moduleName="homedesigns"
-          externalMetaData={metaData}
-          currentPage={filters.page}
-          onPageChange={handlePageChange}
-        />
-      )}
+      <Pagination
+                page={filters.page ?? 1}
+                total={metaData?.meta.total ?? 0}     
+                pageSize={metaData?.meta.per_page ?? 10} 
+                lastSize={metaData?.meta.last_page ?? 1}
+                onPageChange={handlePageChange}
+              />
+
+       )}
+
 
       <ExportHomeDesignDialog open={exportDialogOpen} filters={filters} setOpen={setExportDialogOpen} />
     </>

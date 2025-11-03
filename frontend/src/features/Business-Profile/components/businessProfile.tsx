@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@radix-ui/react-dialog'
+import { useQueryClient } from '@tanstack/react-query'
 import { Trash2, Upload } from 'lucide-react'
 import { ChevronDown, Loader2 } from 'lucide-react'
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop'
@@ -20,6 +21,7 @@ import {
   updateBusiness,
   updateBusinessLogo,
 } from '@/api/businessProfile'
+import { usePermissionStore } from '@/stores/permissionStore'
 import { toast } from '@/lib/toast-utils'
 import { Button } from '@/components/ui/button'
 import { CardContent, CardTitle } from '@/components/ui/card'
@@ -36,11 +38,15 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
+import { getUserLocation } from '@/api/Employee'
 
 export const BusinessProfile = () => {
+  const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
+  console.log("business==========>",business);
+  
   const [loading, setLoading] = useState(false)
 
   // dropdown data
@@ -98,6 +104,7 @@ export const BusinessProfile = () => {
   const [error, setError] = useState('')
   const [zipCodeError, setZipCodeError] = useState('')
   const [legalnameError, setLegalNameError] = useState('')
+  const [isFetching, setIsFetching] = useState<boolean>(false)
 
   // save trigger
   const [saveStatus, setSaveStatus] = useState<boolean>(false)
@@ -151,12 +158,24 @@ export const BusinessProfile = () => {
     }
   }, [selectedCountry, countries])
 
-  const handleStateSearch = (value: string) => {
-    setSelectedStateName(value)
-    setFilteredStates(
-      states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
-    )
-  }
+  // const handleStateSearch = (value: string) => {
+  //   setSelectedStateName(value)
+  //   setFilteredStates(
+  //     states.filter((s) => s.name.toLowerCase().includes(value.toLowerCase()))
+  //   )
+  // }
+  const handleStateSearch = (query: string) => {
+  setSelectedStateName(query);
+
+  if (query.trim() === '') {
+      setFilteredStates(states);
+    } else {
+      const filtered = states.filter((s) =>
+        s.name.toLowerCase().includes(query.toLowerCase())
+      );
+      setFilteredStates(filtered);
+    }
+  };
 
   const handleSelectState = (s: any) => {
     setSelectedState(s.id.toString())
@@ -262,7 +281,7 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, or GIF files are allowed.')
+      toast.error('Only JPG, PNG, and GIF files are allowed.')
       event.target.value = ''
       return
     }
@@ -281,6 +300,7 @@ export const BusinessProfile = () => {
       setCropDialogOpen(true)
     }
     reader.readAsDataURL(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
   const getCroppedImg = (
@@ -401,8 +421,7 @@ export const BusinessProfile = () => {
         setSelectedJobPosition(data.employee.job_title)
       if (data?.employee?.mobile_no)
         setSelectedWorkPhone(data.employee.mobile_no)
-      if (data?.employee?.mobile_no)
-        setSelectedPhone(data.company?.phone)
+      if (data?.company?.phone) setSelectedPhone(data.company?.phone)
       if (data?.company?.business_registration_no)
         setBusinessRegistrationNo(data.company.business_registration_no)
     })
@@ -419,57 +438,81 @@ export const BusinessProfile = () => {
     if (selectedState) getAllCity(selectedState).then(setCities)
   }, [selectedCountry, selectedState])
 
-  const handleUpdateProfile = async () => {
-    if (!business) return
-    setLoading(true)
-
-    if (emailError) {
-      setLoading(false)
-      return
-    }
+  const validateProfileFields = () => {
     let isValid = true
-    if (!business.company.name?.trim()) {
+    let firstErrorMessage = '' // store only the first error to show once
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const phoneRegex = /^\+?[0-9\-()]{7,16}$/
+    const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
+
+    // ---- Legal name ----
+    if (!business?.company?.name?.trim()) {
       setLegalNameError('Legal Company Name is required')
+      if (!firstErrorMessage)
+        firstErrorMessage = 'Legal Company Name is required'
       isValid = false
     } else {
       setLegalNameError('')
     }
-    const email = business.company.email ?? ''
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    // ---- Email ----
+    const email = business?.company?.email ?? ''
     if (!email.trim()) {
       setEmailError('Email is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Email is required'
       isValid = false
     } else if (!emailRegex.test(email)) {
       setEmailError('Enter a valid email address')
+      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid email address'
       isValid = false
     } else {
       setEmailError('')
     }
-    const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
 
-    console.log(
-      !phoneRegex.test(business.company.phone),
-      phoneRegex,
-      business.company.phone
-    )
-    if (!business.company.phone?.trim()) {
+    // ---- Company phone ----
+    const phone =selectedPhone.replace(/\s+/g, '')
+    if (!phone.trim()) {
       setPhoneError('Phone is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
       isValid = false
-    } else if (!phoneRegex.test(business.company.phone)) {
-      setPhoneError('Enter a valid phone number, e.g., (123) 456-7890')
+    } else if (!phoneRegex.test(phone)) {
+      setPhoneError('Enter a valid phone number')
+      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid phone number'
+      isValid = false
     } else {
       setPhoneError('')
     }
-    const phoneCoRegex = /^\+?[0-9\s\-()]{7,15}$/
-    if (!selectedWorkPhone?.trim()) {
+
+    // ---- Work phone ----
+    const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
+    if (!workPhone.trim()) {
       setError('Phone is required')
+      if (!firstErrorMessage) firstErrorMessage = 'Work phone is required'
       isValid = false
-    } else if (!phoneCoRegex.test(selectedWorkPhone)) {
-      setError('Enter a valid phone number, e.g., (123) 456-7890')
+    } else if (!phoneCoRegex.test(workPhone)) {
+      setError('Enter a valid phone number')
+      if (!firstErrorMessage)
+        firstErrorMessage = 'Enter a valid work phone number'
       isValid = false
     } else {
       setError('')
     }
+
+    // ✅ show only the first toast message
+    if (!isValid && firstErrorMessage) {
+      toast.error(firstErrorMessage, { duration: 3000 })
+    }
+
+    return isValid
+  }
+
+  const handleUpdateProfile = async () => {
+    if (!business) return
+    setLoading(true)
+
+    const isValid = validateProfileFields()
+
     if (!isValid) {
       setLoading(false)
       return
@@ -498,6 +541,7 @@ export const BusinessProfile = () => {
       appendIfExists('state_id', selectedState)
       appendIfExists('country_id', selectedCountry)
       appendIfExists('city_id', selectedCity)
+      appendIfExists('zip_code',business.company.zip_code)
       appendIfExists('timezone_id', selectedTimeZone)
       appendIfExists('first_name', selectedFirstName)
       appendIfExists('last_name', selectedLastName)
@@ -525,15 +569,32 @@ export const BusinessProfile = () => {
       } else {
         logoFormData.append('remove_logo', '0')
       }
-      await updateBusinessLogo(logoFormData)
-      toast.success('Company Profile Updated', { duration: 3000 })
+      let logoResponse = await updateBusinessLogo(logoFormData)
+        localStorage.removeItem('companyLogo')
+      if(logoResponse){
+        const newLogo = logoResponse?.logo;
+        localStorage.setItem('companyLogo', newLogo);
+      }
+
+      queryClient.invalidateQueries({
+        queryKey: ['businessLogo'],
+      })
+
+      setIsFetching(true)
       setSaveStatus(true)
       const latest = await getSuperAdmindetils()
-
+      setIsFetching(false)
+      toast.success('Company Profile Updated', { duration: 3000 })
       setLatestBusiness(latest)
-    } catch (err) {
+    } catch (err: any) {
       console.error(err)
-      toast.error('Failed to Update Company Profile', { duration: 3000 })
+      let errormessage = err.response.data.message;
+      if (errormessage.includes('email')){
+        toast.error(errormessage, { duration: 3000 })
+        setEmailError(errormessage)
+      }else{
+      toast.error('Failed to Update Company Profile', { duration: 3000 })  
+      }
     } finally {
       setLoading(false)
     }
@@ -604,13 +665,49 @@ export const BusinessProfile = () => {
   //     setError('')
   //   }
   // }
+  const permission = usePermissionStore((state) => state.permissions)
+  const hasAccess =
+    permission.includes('settings.business_profile.add') ||
+    permission.includes('settings.business_profile.edit')
+
+  const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+  console.log("selectedCountryId======<<<",selectedCountryId);
+  
+  const [userCountry, setUserCountry] = useState('');
+  console.log("userCountry=======>>>",userCountry);
+  
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("userTimezone=======>><<<",userTimezone);
+  
+  
+    useEffect(() => {
+      getUserLocation().then((res) => {
+        setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+        setUserCountry(res?.country?.name);
+        setUserTimezone(res?.timezone?.name);
+
+        if (res?.state) {
+          setSelectedState(String(res?.state?.id));
+          setSelectedStateName(res?.state?.name);
+        }
+      });
+    }, []);
+
 
   return (
     <>
+        {isFetching && (
+        <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
+          <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
+          <p className='mt-2 text-sm text-gray-600'>
+            Loading data...
+          </p>
+        </div>
+      )}
       <div className='mt-2 p-2'>
         <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
-          <CardTitle className='text-md font-funnel ms-7 text-[#111322]'>
-            Account Security
+          <CardTitle className='text-md  ms-7 text-[#111322]'>
+            Logo
           </CardTitle>
         </div>
 
@@ -692,25 +789,25 @@ export const BusinessProfile = () => {
 
             {/* Logo Display and Upload Section */}
             <div className='flex flex-col items-center gap-4'>
-              <div className='relative h-40 w-40 sm:h-48 sm:w-70'>
+              <div className='h-full w-[230px] rounded-md border'>
                 {selectedImage?.preview ? (
                   <img
                     src={selectedImage.preview}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300'
+                    className='max-h-full w-[230px] rounded-md'
                   />
                 ) : business?.company?.logo ? (
                   <img
                     src={business.company.logo}
                     alt='Business Logo'
-                    className='h-full w-full rounded-lg border border-gray-300'
+                    className='max-h-full w-[230px] rounded-md'
                   />
                 ) : showFallback ? (
                   fallbackLogo ? (
                     <img
                       src={fallbackLogo}
                       alt='Fallback Logo'
-                      className='h-full w-full rounded-lg border border-gray-300'
+                      className='max-h-full w-[230px] rounded-md'
                     />
                   ) : (
                     <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
@@ -725,52 +822,55 @@ export const BusinessProfile = () => {
               </div>
 
               <div className='text-center'>
-                <Label className='font-funnel mb-2 block text-sm font-bold text-[#111322]'>
+                {/* <Label className=' mb-2 block text-sm font-bold text-[#111322]'>
                   Company Logo
-                </Label>
-                <p className='font-funnel text-muted-foreground mb-4 max-w-xs text-xs'>
+                </Label> */}
+                <p className=' text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
                   We support PNGs, JPEGs and GIFs under 2MB.
                 </p>
+                {(permission.includes('settings.business_profile.add') ||
+                  permission.includes('settings.business_profile.edit')) && (
+                  <div className='flex flex-col justify-center gap-2 sm:flex-row'>
+                    <input
+                      type='file'
+                      accept='image/*'
+                      ref={fileInputRef}
+                      onChange={handleImageChange}
+                      className='hidden'
+                    />
 
-                <div className='flex flex-col gap-2 sm:flex-row'>
-                  <input
-                    type='file'
-                    accept='image/*'
-                    ref={fileInputRef}
-                    onChange={handleImageChange}
-                    className='hidden'
-                  />
+                    <Button
+                      variant='outline'
+                      onClick={handleRemove}
+                      disabled={
+                        !hasAccess ||
+                        (!selectedImage?.preview && !business?.company?.logo)
+                      }
+                      className=' gap-2 text-xs sm:w-24'
+                    >
+                      <Trash2 className='h-4 w-4' />
+                      Remove
+                    </Button>
 
-                  <Button
-                    variant='outline'
-                    onClick={handleRemove}
-                    disabled={
-                      !selectedImage?.preview && !business?.company?.logo
-                    }
-                    className='font-funnel gap-2 text-xs sm:w-32'
-                  >
-                    <Trash2 className='h-4 w-4' />
-                    Remove
-                  </Button>
-
-                  <Button
-                    onClick={handleButtonClick}
-                    className='font-funnel gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-32'
-                  >
-                    <Upload className='h-4 w-4' />
-                    Upload
-                  </Button>
-                </div>
+                    <Button
+                      onClick={handleButtonClick}
+                      className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
+                    >
+                      <Upload className='h-4 w-4' />
+                      Upload
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-l lg:border-gray-300 lg:pl-6 xl:grid-cols-3'>
+          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 lg:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Company Name</Label>
+              <Label className=' text-sm'>Company Name<span className='text-red-500'>*</span></Label>
               <Input
                 placeholder='Legal Company Name'
-                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.name ?? ''}
                 onChange={(e) => {
                   const value = e.target.value
@@ -798,46 +898,48 @@ export const BusinessProfile = () => {
                     setLegalNameError('')
                   }
                 }}
+                disabled={!hasAccess}
               />
               {legalnameError && (
-                <p className='font-funnel text-xs text-red-500'>
+                <p className=' text-xs text-red-500'>
                   {legalnameError}
                 </p>
               )}
             </div>
 
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className=' text-sm'>
                 Company Email <span className='text-red-500'>*</span>
               </Label>
               <Input
                 type='email'
                 placeholder='Enter Company Email'
-                className={`font-funnel ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                className={` ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.email ?? ''}
                 onChange={handleEmailChange}
+                disabled={!hasAccess}
               />
               {emailError && (
-                <p className='font-funnel text-xs text-red-500'>{emailError}</p>
+                <p className=' text-xs text-red-500'>{emailError}</p>
               )}
             </div>
             {/* <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className=' text-sm'>
                 Company Phone <span className='text-red-500'>*</span>
               </Label>
               <Input
                 placeholder='Enter Company Phone'
                 value={formatPhone(business?.company?.phone ?? '')}
-                className={`font-funnel ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                className={` ${phoneError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 onChange={handlePhoneChange}
               />
               {phoneError && (
-                <p className='font-funnel text-xs text-red-500'>{phoneError}</p>
+                <p className=' text-xs text-red-500'>{phoneError}</p>
               )}
             </div> */}
 
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm text-nowrap'>
+              <Label className=' text-sm text-nowrap'>
                 Company Phone <span className='text-red-500'>*</span>
               </Label>
               <div>
@@ -846,6 +948,7 @@ export const BusinessProfile = () => {
                   value={selectedPhone}
                   onChange={(_, __, ___, formattedValue) => {
                     setSelectedPhone(formattedValue)
+                    setPhoneError('') 
                   }}
                   inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
@@ -859,20 +962,22 @@ export const BusinessProfile = () => {
                     autoFocus: false,
                   }}
                   enableSearch
+                  disabled={!hasAccess}
                 />
               </div>
               {phoneError && (
-                <p className='font-funnel text-xs text-red-500'>{phoneError}</p>
+                <p className=' text-xs text-red-500'>{phoneError}</p>
               )}
             </div>
 
-            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
-              <Label className='font-funnel text-sm'>Company Website</Label>
+            <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
+              <Label className=' text-sm'>Company Website</Label>
               <Input
-                placeholder='Enter Company Website'
-                className={`font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                placeholder='https://www.example.com'
+                className={` py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
+                disabled={!hasAccess}
               />
               {websiteError && (
                 <p className='mt-1 text-sm text-red-500'>
@@ -880,16 +985,17 @@ export const BusinessProfile = () => {
                 </p>
               )}
             </div>
-            <div className='space-y-2 lg:block xl:translate-y-[-77px]'>
-              <Label className='font-funnel text-sm'>Industry</Label>
+            <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
+              <Label className=' text-sm'>Industry</Label>
               <Select
                 value={selectedBusinessIndustry}
                 onValueChange={(value: any) =>
                   setSelectedBusinessIndustry(value)
                 }
+                disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Industry' />
                 </SelectTrigger>
@@ -909,17 +1015,17 @@ export const BusinessProfile = () => {
       <div className='w-full p-6'>
         <Separator />
         <div className='space-y-6 py-6'>
-          <h3 className='text-md font-funnel text-[#111322]'>
+          <h3 className='text-md  text-[#111322]'>
             Company Physical Address
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
-              <Label className='font-funnel text-sm'>Street Address</Label>
+              <Label className=' text-sm'>Street Address</Label>
               <Textarea
                 id='street'
                 placeholder='Enter Street Address'
-                className='font-funnel min-h-9 rounded-lg py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' min-h-9 rounded-lg py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -930,16 +1036,17 @@ export const BusinessProfile = () => {
                     },
                   }))
                 }
+                disabled={!hasAccess}
               />
             </div>
             {/* <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Country</Label>
+              <Label className=' text-sm'>Country</Label>
               <Select
                 value={selectedCountry}
                 onValueChange={(value) => setSelectedCountry(value)}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Country' />
                 </SelectTrigger>
@@ -955,20 +1062,24 @@ export const BusinessProfile = () => {
 
             <div className='relative mt-1' ref={countryDropdownRef}>
               <label
-                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
+                className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
               >
                 Country
               </label>
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select Country'
+                  placeholder={userCountry ? userCountry : 'Search or select Country'}
                   value={selectedCountryName}
                   onChange={(e) => handleCountrySearch(e.target.value)}
                   onFocus={handleCountryFocus}
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  disabled={!hasAccess}
+                  className={`!placeholder:text-sm w-full rounded-lg border border-gray-300 py-4.5 pr-20 
+                              !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
+                              focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
+                              ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
@@ -1010,7 +1121,7 @@ export const BusinessProfile = () => {
 
             <div className='relative m-1' ref={stateDropdownRef}>
               <label
-                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
+                className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
               >
                 State / Prov / Region
               </label>
@@ -1023,6 +1134,7 @@ export const BusinessProfile = () => {
                   onFocus={handleStateFocus}
                   onBlur={() => setIsFocusedState(false)}
                   autoComplete='off'
+                  disabled={!hasAccess}
                   className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
@@ -1064,7 +1176,7 @@ export const BusinessProfile = () => {
             </div>
             <div className='relative mt-1' ref={cityDropdownRef}>
               <label
-                className={`font-funnel mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
+                className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
               >
                 City
               </label>
@@ -1077,6 +1189,7 @@ export const BusinessProfile = () => {
                   onFocus={handleCityFocus}
                   onBlur={() => setIsFocusedCity(false)}
                   autoComplete='off'
+                  disabled={!hasAccess}
                   className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
@@ -1120,11 +1233,11 @@ export const BusinessProfile = () => {
           {/* Row 2 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className='font-funnel text-sm'>Postal/Zip code</Label>
+              <Label className=' text-sm'>Postal/Zip code</Label>
               <Input
                 id='postal'
                 placeholder='Enter Postal/Zip code'
-                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.zip_code ?? ''}
                 onChange={(e) => {
                   const value = e.target.value
@@ -1147,19 +1260,21 @@ export const BusinessProfile = () => {
                     },
                   }))
                 }}
+                disabled={!hasAccess}
               />
               {zipCodeError && (
-                <p className='font-funnel text-xs text-red-500'>
+                <p className=' text-xs text-red-500'>
                   {zipCodeError}
                 </p>
               )}
             </div>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className='font-funnel text-sm'>Time Zone</Label>
+              <Label className=' text-sm'>Time Zone</Label>
 
               <Select
                 value={selectedTimeZone}
                 onValueChange={setSelectedTimeZone}
+                disabled={!hasAccess}
               >
                 <SelectTrigger className='w-full py-4.5'>
                   <SelectValue placeholder='Choose Timezone' />
@@ -1186,55 +1301,59 @@ export const BusinessProfile = () => {
           <Separator />
         </div>
         <div className='translate-y-[-20px] space-y-6 py-6'>
-          <h3 className='text-md font-funnel text-[#111322]'>
+          <h3 className='text-md  text-[#111322]'>
             Authorized Representative
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>First Name</Label>
+              <Label className=' text-sm'>First Name</Label>
               <Input
-                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Enter First Name'
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Last Name</Label>
+              <Label className=' text-sm'>Last Name</Label>
 
               <Input
-                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Enter Last Name'
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className=' text-sm'>
                 Representative Email
               </Label>
               <Input
-                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Representative Email'
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>Job Position</Label>
+              <Label className=' text-sm'>Job Position</Label>
               <Input
-                className='font-funnel w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 placeholder='Job Position'
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
           </div>
           {/* Row 2 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className='font-funnel text-sm text-nowrap'>
+              <Label className=' text-sm text-nowrap'>
                 Phone Number (With Country Code)
               </Label>
               <div>
@@ -1259,6 +1378,7 @@ export const BusinessProfile = () => {
                     autoFocus: false,
                   }}
                   enableSearch
+                  disabled={!hasAccess}
                 />
               </div>
               {/* <div
@@ -1277,13 +1397,13 @@ export const BusinessProfile = () => {
                   type='tel'
                   inputMode='numeric'
                   placeholder='Enter Primary Phone No'
-                  className='font-funnel w-full border-none px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none'
+                  className=' w-full border-none px-3 py-2 text-sm text-gray-800 placeholder:text-sm placeholder:text-gray-400 focus:outline-none'
                   value={formatPhone(selectedWorkPhone)}
                   onChange={handlePhoneCoChange}
                 />
               </div> */}
               {error && (
-                <p className='font-funnel text-xs text-red-500'>{error}</p>
+                <p className=' text-xs text-red-500'>{error}</p>
               )}
             </div>
           </div>
@@ -1295,20 +1415,21 @@ export const BusinessProfile = () => {
           <Separator />
         </div>
         <div className='space-y-6 py-6'>
-          <h3 className='text-md font-funnel text-[#111322]'>
+          <h3 className='text-md  text-[#111322]'>
             Company Information
           </h3>
 
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
-              <Label className='font-funnel text-sm'>Company Type</Label>
+              <Label className=' text-sm'>Company Type</Label>
               <Select
                 value={selectedBusinessType}
                 onValueChange={(value) => setSelectedBusinessType(value)}
+                disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Type' />
                 </SelectTrigger>
@@ -1322,15 +1443,16 @@ export const BusinessProfile = () => {
               </Select>
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className=' text-sm'>
                 Company Registration ID Type
               </Label>
               <Select
                 value={selectedBusinessReg}
                 onValueChange={(value) => setSelectedBusinessReg(value)}
+                disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={`font-funnel w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Registration ID' />
                 </SelectTrigger>
@@ -1344,15 +1466,16 @@ export const BusinessProfile = () => {
               </Select>
             </div>
             <div className='space-y-2'>
-              <Label className='font-funnel text-sm'>
+              <Label className=' text-sm'>
                 Company Registration Number
               </Label>
               <Input
                 id='country'
                 placeholder='Company Registration Number'
-                className='font-funnel py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
+                disabled={!hasAccess}
               />
             </div>
           </div>
@@ -1365,14 +1488,14 @@ export const BusinessProfile = () => {
         {/* Business Regions of Operations */}
         {/* <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
           <div>
-            <label className='font-funnel text-sm font-medium text-gray-700'>
+            <label className=' text-sm font-medium text-gray-700'>
               Company Regions of Operations
             </label>
             <div className='mt-3 flex flex-wrap items-center gap-4'>
               {regions.map((region) => (
                 <label
                   key={region.id}
-                  className='font-funnel flex cursor-pointer items-center gap-1'
+                  className=' flex cursor-pointer items-center gap-1'
                 >
                   <input
                     type='checkbox'
@@ -1380,7 +1503,7 @@ export const BusinessProfile = () => {
                     onChange={() => handleToggleRegion(region.id)}
                     className='h-4 w-4'
                   />
-                  <span className='font-funnel text-sm text-gray-800'>
+                  <span className=' text-sm text-gray-800'>
                     {region.name}
                   </span>
                 </label>
@@ -1391,19 +1514,22 @@ export const BusinessProfile = () => {
       </div>
       {/* Update button with call */}
       <div className='me-2 mt-6 flex justify-end'>
-        <Button
-          className='font-funnel rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
-          onClick={handleUpdateProfile}
-        >
-          {loading ? (
-            <>
-              <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-              Updating...
-            </>
-          ) : (
-            'Update Profile'
-          )}
-        </Button>
+        {(permission.includes('settings.business_profile.add') ||
+          permission.includes('settings.business_profile.edit')) && (
+          <Button
+            className=' rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
+            onClick={handleUpdateProfile}
+          >
+            {loading ? (
+              <>
+                <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                Updating...
+              </>
+            ) : (
+              'Update Profile'
+            )}
+          </Button>
+        )}
       </div>
       {latestBusiness && (
         <>

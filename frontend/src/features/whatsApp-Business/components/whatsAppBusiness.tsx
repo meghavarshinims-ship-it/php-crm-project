@@ -1,8 +1,8 @@
 import { deleteWhatsppTemplate, getAllWhatsappTemplates, getMetaBusinessStatus, getSearchTemplateValues, getWhatsappOpen } from "@/api/whatsAppBusiness";
-import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus,syncTemplateFromFacebook } from "@/api/whatsappphone";
+import { deleteWhatsappPhoneNumber, getWhatsappPhoneNumbers, searchWhatsappPhoneNumbers, updatePhoneNumberStatus, syncTemplateFromFacebook, getWhatsappPhoneNumbersByPage, getWhatsappPhoneNumbersMetaData } from "@/api/whatsappphone";
 import { getNumberColumns, PhoneRow } from "@/components/common-table/columns/getNumberColumns";
-import { CommonTable, CustomFooter } from "@/components/common-table/CommonTable";
-import { DataTableNewPagination } from "@/components/common-table/pagination/DataTableNewPagination";
+import { CommonTable } from "@/components/common-table/CommonTable";
+import { DataTableNewPagination, MetaShape } from "@/components/common-table/pagination/DataTableNewPagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,7 @@ import AddPhoneNumberDialog from "./Addphonenumber";
 import PhoneNumberTableToolbar from "./PhoneNumberTableToolbar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RefreshCw } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 
 function PhoneNumberListSkeleton() {
     return (
@@ -74,7 +75,7 @@ function TemplateListSkeleton() {
     return (
         <div className="grid gap-6 grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {[...Array(6)].map((_, i) => (
-                <Card key={i} className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm">
+                <Card key={i} className="flex flex-col  justify-between border rounded-xl shadow-sm">
                     <CardHeader>
                         <Skeleton className="h-6 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
@@ -98,6 +99,12 @@ export const PhoneNumberListView = () => {
     const [searchedValue, setSearchedValue] = useState("");
     const [dialogOpen, setDialogOpen] = useState(false);
     const [loading, setLoading] = useState(true);
+    const [page, setPage] = useState(1);
+    const [metaData, setMetaData] = useState<{
+        meta: any;
+        links: any;
+    } | null>(null);
+    const queryClient = useQueryClient();
 
     const handleDeletePhone = async (id: number) => {
         setLoading(true);
@@ -114,37 +121,37 @@ export const PhoneNumberListView = () => {
 
     // Add activate phone number handler
     const handleActivatePhone = async (id: number, currentStatus: string) => {
-    try {
-        const newStatus = currentStatus === 'Active' ? 0 : 1;
-        await updatePhoneNumberStatus(id, newStatus);
+        try {
+            const newStatus = currentStatus === 'Active' ? 0 : 1;
+            await updatePhoneNumberStatus(id, newStatus);
 
-        // If activating, set only this row as Active, others as Inactive
-        if (newStatus === 1) {
-            setData((prev) =>
-                prev.map((row) =>
-                    row.id === id
-                        ? { ...row, status: 'Active' }
-                        : { ...row, status: 'Inactive' }
-                )
-            );
-        } else {
-            // If deactivating, just set this row as Inactive
-            setData((prev) =>
-                prev.map((row) =>
-                    row.id === id
-                        ? { ...row, status: 'Inactive' }
-                        : row
-                )
-            );
+            // If activating, set only this row as Active, others as Inactive
+            if (newStatus === 1) {
+                setData((prev) =>
+                    prev.map((row) =>
+                        row.id === id
+                            ? { ...row, status: 'Active' }
+                            : { ...row, status: 'Inactive' }
+                    )
+                );
+            } else {
+                // If deactivating, just set this row as Inactive
+                setData((prev) =>
+                    prev.map((row) =>
+                        row.id === id
+                            ? { ...row, status: 'Inactive' }
+                            : row
+                    )
+                );
+            }
+
+            toast.success(`Phone number ${newStatus === 1 ? 'activated' : 'deactivated'} successfully`);
+        } catch (err) {
+            toast.error("Failed to update phone number status");
         }
+    };
 
-        toast.success(`Phone number ${newStatus === 1 ? 'activated' : 'deactivated'} successfully`);
-    } catch (err) {
-        toast.error("Failed to update phone number status");
-    }
-};
-
-    const phoneColumns = getNumberColumns({ 
+    const phoneColumns = getNumberColumns({
         onDelete: handleDeletePhone,
         onActivate: handleActivatePhone
     });
@@ -214,6 +221,9 @@ export const PhoneNumberListView = () => {
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     });
+    const filters = {
+        search: searchedValue,
+    };
 
     return (
         <Card className="border-none shadow-none p-3">
@@ -242,7 +252,38 @@ export const PhoneNumberListView = () => {
                     <>
                         <CommonTable columns={phoneColumns} data={data} />
                         {data.length > 0 && (
-                            <DataTableNewPagination table={table} children={<CustomFooter />} moduleName="phone" />
+                            <DataTableNewPagination
+                                table={table}
+                                page={page}
+                                setPage={(p) => {
+                                    setPage(p);
+                                    const lastPage = metaData?.meta?.last_page ?? 1;
+                                    if (p < lastPage) {
+                                        queryClient.prefetchQuery({
+                                            queryKey: ["phone", "page", p + 1, filters], // ✅ Add filters
+                                            queryFn: () => getWhatsappPhoneNumbersByPage(p + 1, filters as any), // ✅ Pass filters
+                                        });
+                                    }
+                                }}
+                                fetchMeta={async (currentFilters) => {
+                                    // ✅ Build params from currentFilters
+                                    const params = currentFilters?.search ? { q: currentFilters.search } : undefined;
+                                    const res = await getWhatsappPhoneNumbersMetaData(params);
+                                    if (res?.meta) {
+                                        setMetaData({ meta: res.meta, links: res.links });
+                                    }
+                                    return res as MetaShape;
+                                }}
+                                fetchPage={async (p: number, currentFilters) => {
+                                    // ✅ Build params from currentFilters
+                                    const params = currentFilters?.search ? { q: currentFilters.search } : undefined;
+                                    const res = await getWhatsappPhoneNumbersByPage(p, params);
+                                    setData(mapApiToRows(res));
+                                    return res;
+                                }}
+                                moduleKey="phone"
+                                filters={filters} // ✅ Pass filters prop
+                            />
                         )}
                     </>
                 )}
@@ -252,7 +293,7 @@ export const PhoneNumberListView = () => {
 };
 
 export const WhatsAppBusiness = () => {
-    const [templates, setTemplates] = useState<any[]>([]); 
+    const [templates, setTemplates] = useState<any[]>([]);
     const navigate = useNavigate()
     const { identifier } = useParams({ strict: false })
     const [tokenDialogOpen, setTokenDialogOpen] = useState(false)
@@ -260,8 +301,8 @@ export const WhatsAppBusiness = () => {
     const [metaStatus, setMetaStatus] = useState("Loading...")
     const [verificationStatus, setVerificationStatus] = useState("Loading...")
     const [accountName, setAccountName] = useState("Loading...")
-    const [templatesLoading, setTemplatesLoading] = useState(true) 
-    const [searchValue, setSearchValue] = useState("") 
+    const [templatesLoading, setTemplatesLoading] = useState(true)
+    const [searchValue, setSearchValue] = useState("")
     // Add state for message analytics
     const [messagesSent, setMessagesSent] = useState<number>(0)
     const [messagesDelivered, setMessagesDelivered] = useState<number>(0)
@@ -299,7 +340,7 @@ export const WhatsAppBusiness = () => {
             try {
                 setAnalyticsLoading(true);
                 const data = await getMetaBusinessStatus();
-                
+
                 if (data?.account_status) {
                     setMetaStatus(data.account_status);
                 }
@@ -314,11 +355,11 @@ export const WhatsAppBusiness = () => {
                 if (data?.messages_sent_last_7_days !== undefined) {
                     setMessagesSent(data.messages_sent_last_7_days);
                 }
-                
+
                 if (data?.messages_delivered_last_7_days !== undefined) {
                     setMessagesDelivered(data.messages_delivered_last_7_days);
                 }
-                
+
                 // Handle different status scenarios
                 if (data?.account_status === 'NOT_CONNECTED') {
                     setTokenDialogOpen(true);
@@ -333,7 +374,7 @@ export const WhatsAppBusiness = () => {
                     setTokenDialogOpen(true);
                     setTokenMessage('Your WhatsApp Business Account has restrictions. Please check your Meta Business Manager.');
                 }
-                
+
             } catch (error: any) {
                 console.error('Error checking Meta Business status:', error);
                 setMetaStatus("Error");
@@ -428,18 +469,18 @@ export const WhatsAppBusiness = () => {
     const handleSyncTemplates = async () => {
         try {
             setTemplatesLoading(true);
-            
+
             // Call the sync API
             const response = await syncTemplateFromFacebook([]);
-            
+
             if (response?.code !== 200) {
                 throw new Error(response?.message || 'Failed to sync templates');
             }
-            
+
             // Reload templates after sync
             const data = await getAllWhatsappTemplates();
             setTemplates(Array.isArray(data) ? data : []);
-            
+
             toast.success("Templates synced successfully from Facebook");
         } catch (error: any) {
             console.error('Error syncing templates:', error);
@@ -481,28 +522,27 @@ export const WhatsAppBusiness = () => {
             <div className="border-b bg-white p-4 sm:p-6">
                 <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="">
-                        <h1 className="text-md font-funnel font-semibold">{accountName}</h1>
+                        <h1 className="text-md  font-semibold">{accountName}</h1>
                         <div className="flex flex-wrap items-center gap-2 mt-3 text-sm">
-                            <span className="font-medium text-sm font-funnel">Account Status</span>
-                            <Badge 
-                                variant="secondary" 
-                                className={`${
-                                    metaStatus === 'ACTIVE' ? 'text-green-700 bg-green-100' :
+                            <span className="font-medium text-sm ">Account Status</span>
+                            <Badge
+                                variant="secondary"
+                                className={`${metaStatus === 'ACTIVE' ? 'text-green-700 bg-green-100' :
                                     metaStatus === 'WARNING' || metaStatus === 'UNDER_REVIEW' ? 'text-yellow-700 bg-yellow-100' :
-                                    metaStatus === 'CRITICAL' || metaStatus === 'ERROR' ? 'text-red-700 bg-red-100' :
-                                    'text-blue-700 bg-blue-100'
-                                }`}
+                                        metaStatus === 'CRITICAL' || metaStatus === 'ERROR' ? 'text-red-700 bg-red-100' :
+                                            'text-blue-700 bg-blue-100'
+                                    }`}
                             >
                                 ✓ {metaStatus}
                             </Badge>
-                            <span className="font-medium text-sm font-funnel">Meta Business Verification</span>
+                            <span className="font-medium text-sm ">Meta Business Verification</span>
                             <Badge
                                 variant="secondary"
                                 className={`${verificationStatus === "verified" || verificationStatus === "approved"
                                     ? "bg-green-100 text-green-700 border border-green-300"
                                     : verificationStatus === "pending"
-                                    ? "bg-yellow-100 text-yellow-700 border border-yellow-300"
-                                    : "bg-red-100 text-red-700 border border-red-300"
+                                        ? "bg-yellow-100 text-yellow-700 border border-yellow-300"
+                                        : "bg-red-100 text-red-700 border border-red-300"
                                     }`}
                             >
                                 {verificationStatus}
@@ -512,7 +552,7 @@ export const WhatsAppBusiness = () => {
                     {/* Updated message analytics display */}
                     <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full md:w-auto">
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
-                            <p className="text-xs text-muted-foreground font-funnel">
+                            <p className="text-xs text-muted-foreground ">
                                 Total Messages Sent (last 7 days)
                             </p>
                             {analyticsLoading ? (
@@ -524,7 +564,7 @@ export const WhatsAppBusiness = () => {
                             )}
                         </div>
                         <div className="flex-1 rounded-lg bg-purple-50 px-4 py-2 flex items-center justify-between">
-                            <p className="text-xs text-muted-foreground font-funnel">
+                            <p className="text-xs text-muted-foreground ">
                                 Total Messages Delivered (last 7 days)
                             </p>
                             {analyticsLoading ? (
@@ -553,18 +593,18 @@ export const WhatsAppBusiness = () => {
                                 data-[state=active]:after:left-0 
                                 data-[state=active]:after:h-[2px] 
                                 data-[state=active]:after:w-full 
-                                data-[state=active]:after:bg-blue-600 font-funnel"
+                                data-[state=active]:after:bg-blue-600 "
                         >
                             Numbers
                         </TabsTrigger>
-                        <TabsTrigger 
-                            value="templates" 
-                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 font-funnel"
-                        > 
-                            Templates 
-                            <span className="ml-1 rounded bg-blue-50 font-funnel px-2 py-0.5 text-xs text-blue-600"> 
-                                {templates.length} Templates 
-                            </span> 
+                        <TabsTrigger
+                            value="templates"
+                            className="flex items-center p-2 relative px-4 py-3 text-gray-600 data-[state=active]:text-blue-600 data-[state=active]:after:content-[''] data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:h-[2px] data-[state=active]:after:w-full data-[state=active]:after:bg-blue-600 "
+                        >
+                            Templates
+                            <span className="ml-1 rounded bg-blue-50  px-2 py-0.5 text-xs text-blue-600">
+                                {templates.length} Templates
+                            </span>
                         </TabsTrigger>
                     </TabsList>
 
@@ -576,26 +616,26 @@ export const WhatsAppBusiness = () => {
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 w-full mb-6">
                             <div className="relative w-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-sm">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-                                <Input 
-                                    type="text" 
-                                    placeholder="Search" 
-                                    className="pl-9 w-full" 
+                                <Input
+                                    type="text"
+                                    placeholder="Search"
+                                    className="pl-9 w-full"
                                     value={searchValue}
-                                    onChange={handleSearchChange} 
-                                    onKeyDown={handleKeyDown} 
+                                    onChange={handleSearchChange}
+                                    onKeyDown={handleKeyDown}
                                 />
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4 sm:gap-4 w-full md:w-auto">
-                                <Button 
-                                    className="bg-gray-600 hover:bg-gray-700 text-white font-funnel"
+                                <Button
+                                    className="bg-gray-600 hover:bg-gray-700 text-white "
                                     onClick={handleSyncTemplates}
                                     disabled={templatesLoading}
                                 >
                                     <RefreshCw className="mr-1 h-4 w-4" />
                                     {templatesLoading ? 'Syncing...' : 'Sync Templates From Facebook'}
                                 </Button>
-                                <Button 
-                                    className="bg-[#373DC0] hover:bg-blue-600 text-white font-funnel"
+                                <Button
+                                    className="bg-[#373DC0] hover:bg-blue-600 text-white "
                                     onClick={handleCreateTemplate}
                                 >
                                     <span className="mr-1">＋</span> Create Template
@@ -616,7 +656,7 @@ export const WhatsAppBusiness = () => {
                                 {templates.map((tpl, idx) => (
                                     <Card
                                         key={idx}
-                                        className="flex flex-col font-funnel justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
+                                        className="flex flex-col  justify-between border rounded-xl shadow-sm hover:shadow-md transition-colors duration-200 hover:border-[#444CE7]"
                                     >
                                         <CardHeader className="relative">
                                             <div className="flex justify-between items-start">
@@ -663,7 +703,7 @@ export const WhatsAppBusiness = () => {
                                         </CardHeader>
                                         <CardContent className="-translate-y-5 flex-1">
                                             <span
-                                                className={`inline-flex items-center rounded-md text-xs font-medium font-funnel p-2 mb-2 
+                                                className={`inline-flex items-center rounded-md text-xs font-medium  p-2 mb-2 
                                                            ${tpl.status === "APPROVED"
                                                         ? "bg-green-100 text-green-900"
                                                         : "bg-red-100 text-red-600"}`}

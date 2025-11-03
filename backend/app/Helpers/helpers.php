@@ -2,6 +2,13 @@
 
 use App\Models\City;
 use App\Models\Tenant\CalendarAppointment;
+use App\Http\Controllers\Api\CalendarAppointmentController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use App\Models\Tenant\Task;
+use App\Models\Tenant\Employee;
+use App\Models\Tenant\Notification;
+use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Community;
 use App\Models\Tenant\Company;
 use App\Models\Company as parentCompany;
@@ -18,6 +25,12 @@ use Carbon\Carbon;
 use OwenIt\Auditing\Models\Audit;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\CalendarAppointmentRequest;
+use App\Http\Controllers\Api\BusinessProfileController;
+use App\Mail\CalendarAppointmentForContactMail;
+use App\Mail\CalendarAppointmentScheduleMail;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Resources\CalendarAppointmentResource;
 
 function apiResponse($code, $message, $data = [], $customMeta = [])
 {
@@ -453,18 +466,61 @@ function getDashboardAuditTitle($audit, $isContact=false)
             break;
 
         case 'MessageLog':
+            case 'MessageLog':
             if ($audit->event === "created") {
                 $msg = $newValues['message'] ?? null;
-                return "Message was sent" 
-                    . ($contact ? " to {$contact->first_name}" : '') 
-                    . ($msg ? ": {$msg}" : '');
+                $direction = $newValues['direction'] ?? 'outgoing';
+                
+                // ✅ Check if this is an attachment/media message
+                $isMediaMessage = isMediaMessage($msg, $audit);
+                
+                if ($direction === 'incoming') {
+                    if ($isMediaMessage) {
+                        return "Attachment was received" 
+                            . ($contact ? " from {$contact->first_name}" : '');
+                    } else {
+                        return "Message was received" 
+                            . ($contact ? " from {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                } else {
+                    if ($isMediaMessage) {
+                        return "Attachment was sent" 
+                            . ($contact ? " to {$contact->first_name}" : '');
+                    } else {
+                        return "Message was sent" 
+                            . ($contact ? " to {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                }
             }
 
             if ($audit->event === "updated") {
-                $msg = $newValues['message'] ?? null;
-                return "Message was receieved" 
-                    . ($contact ? " from {$contact->first_name}" : '') 
-                    . ($msg ? ": {$msg}" : '');
+                $msg = $newValues['message'] ?? $oldValues['message'] ?? null;
+                $direction = $newValues['direction'] ?? $oldValues['direction'] ?? 'outgoing';
+                
+                // ✅ Check if this is an attachment/media message
+                $isMediaMessage = isMediaMessage($msg, $audit);
+                
+                if ($direction === 'incoming') {
+                    if ($isMediaMessage) {
+                        return "Attachment was received" 
+                            . ($contact ? " from {$contact->first_name}" : '');
+                    } else {
+                        return "Message was received" 
+                            . ($contact ? " from {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                } else {
+                    if ($isMediaMessage) {
+                        return "Attachment was updated" 
+                            . ($contact ? " for {$contact->first_name}" : '');
+                    } else {
+                        return "Message was updated" 
+                            . ($contact ? " for {$contact->first_name}" : '') 
+                            . ($msg ? ": {$msg}" : '');
+                    }
+                }
             }
             break;
 
@@ -523,6 +579,58 @@ function mapFieldValue($field, $value, $lookups)
             return implode(', ', $value);
     }
 }
+function isMediaMessage($message, $audit)
+{
+    // Check common media message indicators
+    $mediaIndicators = [
+        '[Media message]',
+        '[Image]',
+        '[Video]',
+        '[Document]',
+        '[Audio]',
+        '[Voice message]'
+    ];
+    
+    // Check if message contains media indicators
+    if (!empty($message)) {
+        foreach ($mediaIndicators as $indicator) {
+            if (stripos($message, $indicator) !== false) {
+                return true;
+            }
+        }
+    }
+    
+    // Check if message is empty but audit has media-related data
+    if (empty($message) || trim($message) === '') {
+        // Try to get the actual MessageLog to check for attachments
+        if ($audit->auditable_id) {
+            try {
+                $messageLog = \App\Models\Tenant\MessageLog::find($audit->auditable_id);
+                if ($messageLog && $messageLog->hasMedia('attachments')) {
+                    return true;
+                }
+            } catch (\Exception $e) {
+                // Ignore database errors when checking for media
+            }
+        }
+        
+        // Check response data for media indicators
+        $response = $audit->auditable->response ?? null;
+        if ($response) {
+            $responseData = is_string($response) ? json_decode($response, true) : $response;
+            if (is_array($responseData)) {
+                // Check for WhatsApp media URLs or type indicators
+                if (isset($responseData['media_url']) || 
+                    isset($responseData['media_id']) ||
+                    (isset($responseData['type']) && in_array($responseData['type'], ['image', 'video', 'document', 'audio']))) {
+                    return true;
+                }
+            }
+        }
+    }
+    
+    return false;
+}
 
 function refactorDateTimezone($date, $format)
 {
@@ -539,6 +647,34 @@ function refactorDateTimezone($date, $format)
 
     return $carbon->timezone($timezone)->format($format);
 }
+function refactorDateTimezoneHuman($date, $format = 'human')
+{
+    if (empty($date)) {
+        return null;
+    }
+
+    $timezone = getUserOrCompanyTimezone();
+
+    // Normalize to Carbon without mutating original
+    if ($date instanceof Carbon) {
+        $carbon = $date->copy();
+    } elseif ($date instanceof \DateTimeInterface) {
+        $carbon = Carbon::instance($date);
+    } else {
+        $carbon = Carbon::parse($date);
+    }
+
+    $carbon->setTimezone($timezone);
+
+    // Human friendly relative time (e.g., "2 days ago", "5 minutes ago")
+    if (in_array(strtolower((string)$format), ['human', 'relative', 'diff', 'ago'])) {
+        return $carbon->diffForHumans(); // e.g. "1 hour ago"
+    }
+
+    // Backward compatible: when a concrete PHP date format is provided
+    return $carbon->format($format);
+}
+
 
 function getUserOrCompanyTimezone()
 {
@@ -635,34 +771,224 @@ function getLocationDetailsBasesOnIP($ip)
 
 function generateICS(array $data)
 {
-        $title = $data['title'] ?? 'No Title';
-        $description = $data['description'] ?? '';
-        $location = $data['location'] ?? '';
-        $start = $data['start_time'] ?? now();
-        $end = $data['end_time'] ?? now()->addHour();
-        $timezone = $data['timezone'] ?? 'UTC';
+    $title = $data['title'] ?? 'No Title';
+    $description = $data['description'] ?? '';
+    $location = $data['location'] ?? '';
+    $start = $data['start_time'] ?? now();
+    $end = $data['end_time'] ?? now()->addHour();
+    $timezone = $data['timezone'] ?? 'UTC';
+    $reminderMinutes = $data['reminder_minutes'] ?? 30; // Default: 30 min before event
+    // Convert times to iCalendar format
+    $dtStart = new DateTime($start, new DateTimeZone($timezone));
+    $dtEnd = new DateTime($end, new DateTimeZone($timezone));
+    $dtStamp = new DateTime('now', new DateTimeZone('UTC'));
 
-        // Convert times to iCalendar format
-        $dtStart = new DateTime($start, new DateTimeZone($timezone));
-        $dtEnd = new DateTime($end, new DateTimeZone($timezone));
-        $dtStamp = new DateTime('now', new DateTimeZone('UTC'));
+    $uid = uniqid() . '@example.com';
 
-        $uid = uniqid() . '@example.com';
+    $ics = "BEGIN:VCALENDAR\r\n";
+    $ics .= "VERSION:2.0\r\n";
+    $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
+    $ics .= "CALSCALE:GREGORIAN\r\n";
+    $ics .= "METHOD:PUBLISH\r\n";
+    $ics .= "BEGIN:VEVENT\r\n";
+    $ics .= "UID:$uid\r\n";
+    $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
+    $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
+    $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
+    $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";
+    $ics .= "DESCRIPTION:" . addcslashes($description, ",;") . "\r\n";
+    $ics .= "LOCATION:" . addcslashes($location, ",;") . "\r\n";
 
-        $ics = "BEGIN:VCALENDAR\r\n";
-        $ics .= "VERSION:2.0\r\n";
-        $ics .= "PRODID:-//Your Company//Appointment Scheduler//EN\r\n";
-        $ics .= "CALSCALE:GREGORIAN\r\n";
-        $ics .= "BEGIN:VEVENT\r\n";
-        $ics .= "UID:$uid\r\n";
-        $ics .= "DTSTAMP:" . $dtStamp->format('Ymd\THis\Z') . "\r\n";
-        $ics .= "DTSTART;TZID=$timezone:" . $dtStart->format('Ymd\THis') . "\r\n";
-        $ics .= "DTEND;TZID=$timezone:" . $dtEnd->format('Ymd\THis') . "\r\n";
-        $ics .= "SUMMARY:" . addcslashes($title, ",;") . "\r\n";
-        $ics .= "DESCRIPTION:" . addcslashes($description, ",;") . "\r\n";
-        $ics .= "LOCATION:" . addcslashes($location, ",;") . "\r\n";
-        $ics .= "END:VEVENT\r\n";
-        $ics .= "END:VCALENDAR\r\n";
+    // Add reminder (VALARM)
+    $ics .= "BEGIN:VALARM\r\n";
+    $ics .= "TRIGGER:-PT{$reminderMinutes}M\r\n"; // 30 minutes before
+    $ics .= "ACTION:DISPLAY\r\n";
+    $ics .= "DESCRIPTION:Reminder - " . addcslashes($title, ",;") . "\r\n";
+    $ics .= "END:VALARM\r\n";
 
-        return $ics;
+    $ics .= "END:VEVENT\r\n";
+    $ics .= "END:VCALENDAR\r\n";
+
+    return $ics;
+}
+
+function createCalendarAppointmentFromTask(Task $task)
+{
+    try {
+        $employee = Employee::find($task->agent_id);
+        if (!$employee) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Assigned employee not found for Task ID {$task->id}"
+            ];
+        }
+        
+        $calendar = Calendar::where('team_member_id', $employee->id)
+            ->where('is_employee_default_calendar', true)
+            ->first();
+
+        if (!$calendar) {
+            $calendar = Calendar::where('team_member_id', $employee->id)
+            ->where('record_status', 1)
+            ->first();
+            if (!$calendar) {
+                return [
+                    'success' => false,
+                    'data'    => null,
+                    'message' => "Default calendar not found for Employee ID {$employee->id}"
+                ];
+            }
+        }
+
+        $timezone = $employee->timezone->name ?? Company::first()->timezone->name ?? 'Asia/Kolkata';
+
+        // Start and End times in user's timezone
+        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+            // $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $startTimeUser = $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+        } else {
+            // $startTimeUser = Carbon::parse($task->start_date, $timezone);
+            $startTimeUser = $endTimeUser   = Carbon::parse($task->due_date, $timezone);
+            // if ($task->due_time) {
+            //     $endTimeUser->setTimeFromTimeString($task->due_time);
+            // }
+        }
+
+        // $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
+        $calendarTimezone =  config('app.timezone');
+        $startTimeUTC = $startTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
+        $endTimeUTC   = $endTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
+
+        // Contact handling
+        $contactId = $task->contact_id ?? null;
+        $contactEmail = $task->contact->email ?? null;
+        $company = (new BusinessProfileController())->getBusinessProfile(new \Illuminate\Http\Request())
+                    ->getData(true)['data']['company'] ?? null;
+
+        if ($contactEmail && is_null($contactId)) {
+            $contactId = Contact::where('email', $contactEmail)->value('id');
+            if (!$contactId) {
+                $contact = Contact::create([
+                    'first_name' => $task->contact->first_name ?? null,
+                    'last_name'  => $task->contact->last_name ?? null,
+                    'email'      => $contactEmail,
+                    'phone'      => $task->contact->phone ?? null,
+                    'status'     => 'PROTECT',
+                    'office_no'  => $company->id ?? null,
+                ]);
+                $contactId = $contact->id;
+            }
+        }
+
+        $first_name = $task->contact->first_name ?? null;
+        $last_name  = $task->contact->last_name ?? null;
+        $email      = $contactEmail ?? null;
+        $phone_no   = $task->contact->phone ?? null;
+
+        if (!is_null($contactId)) {
+            $contact = Contact::find($contactId);
+            if ($contact) {
+                $first_name = $first_name ?? $contact->first_name;
+                $last_name  = $last_name ?? $contact->last_name;
+                $email      = $email ?? $contact->email;
+                $phone_no   = $phone_no ?? $contact->phone;
+            }
+        }
+
+        // Conflict check
+        $exists = CalendarAppointment::where('calendar_id', $calendar->id)
+            ->where('record_status', 1)
+            ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
+                $q->where('start_time', '<', $endTimeUTC)
+                  ->where('end_time', '>', $startTimeUTC);
+            })->exists();
+
+        if ($exists) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Slot already booked for Task ID {$task->id}"
+            ];
+        }
+
+        // Create Calendar Appointment
+        $appointment = CalendarAppointment::create([
+            'calendar_id'        => $calendar->id,
+            'first_name'         => $first_name,
+            'last_name'          => $last_name,
+            'email'              => $email,
+            'phone'              => $phone_no,
+            'appointment_title'  => $task->title,
+            'team_member'        => $employee->id,
+            'contact_id'         => $contactId,
+            'status'             => 'confirmed',
+            'start_time'         => $startTimeUTC,
+            'end_time'           => $endTimeUTC,
+            'additional_info'    => $task->description,
+            'meeting_location'   => 'In Person',
+            'meeting_url'        => '',
+            'appointment_source' => 'Task Created',
+            'opportunity_id'     => $task->opportunity_id,
+            'reminder_enabled'   => true,
+            'reminder_before_minutes' => 30,
+            'user_timezone'      => $timezone,
+            'reminder_type'      => 'email',
+            'person_address'     => $task->contact->address ?? 'Default Address',
+        ]);
+
+        // Create Notification
+        try {
+            Notification::create([
+                'title'               => 'New Calendar Appointment Created from task '.$task->title,
+                'description'         => "A calendar appointment has been created from task '{$task->title}'.",
+                'related_model'       => 'CalendarAppointment',
+                'related_model_id'    => $appointment->id,
+                'type'                => 'in_app',
+                'created_by_user_id'  => $task->created_by ?? null,
+                'assigned_to_user_id' => $employee->id,
+                'is_read'             => false,
+                'is_email_sent'       => false,
+                'is_active'           => true,
+            ]);
+        } catch (\Exception $notifException) {
+            return [
+                'success' => false,
+                'data'    => null,
+                'message' => "Failed to create notification: ".$notifException->getMessage()
+            ];
+        }
+
+        // Send emails
+        // try {
+        //     Mail::to($email)->send(new CalendarAppointmentForContactMail($company, $employee, $appointment, $contact, $timezone));
+        //     Mail::to($employee->work_email)->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
+        // } catch (\Exception $mailException) {
+        //     return [
+        //         'success' => false,
+        //         'data'    => null,
+        //         'message' => "Appointment created but failed to send email: ".$mailException->getMessage()
+        //     ];
+        // }
+
+        return [
+            'success' => true,
+            'data'    => new CalendarAppointmentResource($appointment),
+            'message' => "Calendar appointment created successfully"
+        ];
+
+    } catch (\Exception $e) {
+        return [
+            'success' => false,
+            'data'    => null,
+            'message' => "Failed to create appointment from Task ID {$task->id}: ".$e->getMessage()
+        ];
+    }
+}
+
+function getCurrentTenant()
+{
+    $company = Company::first();
+    
+    return $company?->masterCompany?->identifier;
 }

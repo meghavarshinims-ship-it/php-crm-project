@@ -5,6 +5,12 @@
     <meta charset="utf-8">
     <title>QMI Gallery - {{ $businessName ?? 'Company' }}</title>
     <style>
+        @page {
+            size: A4;
+            margin: 5mm;
+            padding: 0;
+        }
+
         body {
             font-family: DejaVu Sans, sans-serif;
             color: #111;
@@ -14,22 +20,13 @@
         }
 
         .main-content {
-            width: 180mm;
+            width: 100%;
             margin: 0 auto;
         }
 
         .logo-img {
-            max-height: 100px;
-            object-fit: contain;
-            text-align: center;
-            padding-bottom: 30px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid #ccc;
-        }
-
-        .logo-img img {
+            max-height: 80px;
             width: auto;
-            height: 100px;
             object-fit: contain;
         }
 
@@ -163,17 +160,38 @@
 
 <body>
     <div class="main-content">
-        <div class="logo-img">
-            @if ($businessLogo)
-                <img src="{{ $businessLogo }}" alt="Logo">
-            @else
-                <div style="height: 60px;"></div>
-            @endif
-        </div>
+        <table style="width:100%; border-collapse: collapse; margin-bottom: 10px; border-bottom: 1px solid #ccc;">
+            <tr>
+                <!-- Left: Logo -->
+                <td style="width: 75%; vertical-align: middle;">
+                    @if ($businessLogo)
+                        <img src="{{ $businessLogo }}" alt="Logo" class="logo-img">
+                    @endif
+                </td>
 
+                <!-- Right: Agent Name, Email, Phone -->
+                <td style="width: 25%; text-align: left; vertical-align: middle;">
+                    <div style="font-weight:bold; color:#000;">{{ $agentName ?? '' }}</div>
+                    <div
+                        style="font-size:13px; color:#000; margin-top:4px; display:flex; align-items:center; justify-content:flex-end;">
+                        <img src="{{ asset('images/email.png') }}" alt="Phone"
+                            style="width:15px; height:12px; margin-right:4px; margin-top:4px; vertical-align:top;">
+                       <span style="display:inline-block; max-width:160px; word-wrap:break-word; overflow-wrap:break-word; vertical-align:top;">{{ $agentEmail ?? '' }}</span>
+                    </div>
+                    <div
+                        style="font-size:13px; color:#000; margin-top:4px;  display:flex; align-items:center; justify-content:flex-end;  margin-bottom: 10px;">
+                        <!-- Inline phone SVG icon -->
+                        <img src="{{ asset('images/phone.png') }}" alt="Phone"
+                            style="width:12px; height:12px; margin-right:4px;  margin-top:4px;vertical-align:top;">
+                        <span style="display:inline-block; max-width:160px; word-wrap:break-word; overflow-wrap:break-word; vertical-align:top;">{{ $agentPhone ?? '' }}</span>
+                    </div>
+                </td>
+            </tr>
+
+        </table>
         <table>
             @foreach ($lots as $index => $lot)
-                <tr>
+                <tr style="border-bottom: 1px solid #ccc;">
                     <td class="image-cell">
                         <div class="img-container">
                             @if ($lot['mainImage'])

@@ -19,29 +19,32 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
 {
     use Importable, SkipsFailures;
 
+    protected $job;
+
+    public function __construct($job)
+    {
+        $this->job = $job;
+    }
+
     public function collection(Collection $rows)
     {
+        $agent = Employee::on("tenant")->where('id', $this->job->user_id)->first();
+        
         foreach ($rows as $row) {
-            // Split name into first and last name
-            $names = explode(' ', $row['name'], 2);
-            $first_name = $names[0];
-            $last_name = $names[1] ?? $names[0];
-
-            // Find agent by email
-            $agent_id = null;
-            if (!empty($row['agent']) && $row['agent'] !== '-') {
-                $agent = Employee::where('work_email', $row['agent'])->first();
-                $agent_id = $agent ? $agent->id : null;
-            }
-
+            
             // Create contact
             $contact = Contact::create([
-                'first_name' => $first_name,
-                'last_name' => $last_name,
+                'first_name' => $row["first_name"],
                 "email" => $row["email"],
-                'phone_no' => $row['phone_no'] !== '-' ? $row['phone_no'] : null,
-                'agent_id' => $agent_id,
-                'agent_assign_date' => $row['date'] !== '-' ? Carbon::parse($row['date']) : null,
+                'phone_no' => $row['phone'] !== '-' ? $this->formatPhone($row['phone']) : null,
+                'last_name' => $row['last_name'] !== '-' ? $row['last_name'] : null,
+                'business_name' => $row['business_name'] !== '-' ? $row['business_name'] : null,
+                'business_email' => $row['additional_email'] !== '-' ? $row['additional_email'] : null,
+                'home_phone_no' => $row['additional_phone'] !== '-' ? $this->formatPhone($row['additional_phone']) : null,
+                'home_budget' => $row['project_budget'] !== '' ? $row['project_budget'] : null,
+                'job_title' => $row['job_title'] !== '' ? $row['job_title'] : null,
+                'gender' => $row['gender'] !== '' ? $row['gender'] : null,
+                'agent_id' => $agent->id,
             ]);
 
             // Attach tags
@@ -56,16 +59,25 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
             }
         }
     }
-
+    private function formatPhone($value)
+    {
+        if (is_numeric($value)) {
+            // Convert scientific or float to plain string
+            return number_format($value, 0, '', '');
+        }
+        return trim((string) $value);
+    }
     public function rules(): array
     {
         return [
-            '*.name' => ['required', 'string', 'max:255'],
-            '*.phone_no' => ['required', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
+            '*.phone' => ['required', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
             '*.email' => ['required', Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")],
-            '*.tags' => ['nullable', 'string'],
-            '*.agent' => ['required', 'email'],
-            '*.date' => ['required', 'date'],
+            '*.first_name' => ['required', 'max:100'],
+            '*.last_name' => ['nullable', 'max:100'],
+            '*.business_name' => ['nullable', 'max:100'],
+            '*.additional_email' => ['nullable', 'email', 'max:100'],
+            '*.additional_phone' => ['nullable', 'max:100'],
+            '*.tags' => ['nullable'],
         ];
     }
 }

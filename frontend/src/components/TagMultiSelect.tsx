@@ -59,6 +59,7 @@ export function TagMultiSelectField({
 
     return (
         <div className="space-y-2">
+            <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
             <MultiSelectField
                 name={mode === "contact" ? "tag" : "tags"}
                 label="Tag"
@@ -67,7 +68,9 @@ export function TagMultiSelectField({
                 form={form}
                 openDropdown={openDropdown}
                 setOpenDropdown={setOpenDropdown}
+                setOpenDialog={setOpenDialog}
             />
+            </div>
 
             {/* Dialog for new tag creation */}
             <Dialog open={openDialog} onOpenChange={setOpenDialog}>
@@ -78,7 +81,8 @@ export function TagMultiSelectField({
                     </DialogHeader>
 
                     <div className="grid gap-4 py-4">
-                        <Label htmlFor="newTag">Tag Name</Label>
+                        <Label htmlFor="newTag"
+                        className="translate-y-2">Tag Name<span className='text-red-500'>*</span></Label>
                         <Input
                             id="newTag"
                             placeholder="Enter tag name"
@@ -93,7 +97,7 @@ export function TagMultiSelectField({
                                     : "focus-visible:border-blue-500 focus-visible:ring-blue-500"
                             }
                         />
-                        {error && <p className="text-red-500 text-sm">{error}</p>}
+                        {error && <p className="text-red-500 text-sm translate-y-[-15px]">{error}</p>}
                     </div>
 
                     <DialogFooter>
@@ -109,15 +113,15 @@ export function TagMultiSelectField({
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-            <Button
+            {/* <Button
                 type='button'
                 variant='outline'
                 size='sm'
-                className='mt-2'
+                className='mt-1'
                 onClick={() => setOpenDialog(true)}
             >
                 + Add Tags
-            </Button>
+            </Button> */}
         </div>
     )
 }

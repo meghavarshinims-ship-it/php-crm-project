@@ -35,7 +35,8 @@ class EmailLogRequest extends FormRequest
                 //"email:rfc,dns",
             ],
             "parent_id" => [
-                "nullable"
+                "nullable",
+                // Rule::exists("tenant.email_logs", "id")->whereNull("parent_id")->whereNull("deleted_at")
             ],
             'subject' => ["nullable", "string"],
             'body' => ["nullable", "string"],

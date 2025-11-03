@@ -22,7 +22,7 @@ export interface Employee {
     employeeId: string
     first_name: string
     last_name: string
-    personal_email: string
+    work_email: string
     job_title: string
     city: string
     profile_picture?: string
@@ -76,7 +76,7 @@ export const getEmployeeColumns = ({
                                     {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
                                 </div>
                                 <div className="text-muted-foreground text-sm break-all">
-                                    {emp.personal_email}
+                                    {emp.work_email}
                                 </div>
                             </div>
                         </div>
@@ -212,7 +212,7 @@ export const getEmployeeColumns = ({
 //                                 <div className="flex flex-col gap-2 w-full">
 //                                     {permission.includes('employees.edit') && 
 //                                     <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
+//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
 //                                         onClick={onEdit}
 //                                     >
 //                                         <img src={EditIcon} alt="editIcon" />
@@ -303,8 +303,8 @@ export const getEmployeeColumns = ({
             const permission = usePermissionStore((state) => state.permissions);
 
             // Check user permissions
-            const canEdit = permission.includes('employees.edit');
-            const canDelete = permission.includes('employees.delete');
+            const canEdit = permission.includes('employees.edit') && emp.id !==1;
+            const canDelete = permission.includes('employees.delete') && emp.id !==1;
             const hasAnyAction = canEdit || canDelete;
 
             const onEdit = () => {
@@ -361,7 +361,7 @@ export const getEmployeeColumns = ({
                     <div className="flex flex-col gap-2 w-full">
                         {canEdit && (
                         <button
-                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
+                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
                             onClick={onEdit}
                         >
                             <img src={EditIcon} alt="editIcon" />

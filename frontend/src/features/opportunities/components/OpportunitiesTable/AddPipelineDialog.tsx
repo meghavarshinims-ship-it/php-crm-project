@@ -212,7 +212,7 @@ export function AddPipelineDialog({ editData = null, isEdit = false, trigger, re
                             }}
                         />
                         {nameError && (
-                            <p className="flex items-center gap-1 text-sm text-destructive mt-1">
+                            <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                                 <AlertCircle className="w-4 h-4" />
                                 {nameError}
                             </p>

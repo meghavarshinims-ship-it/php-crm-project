@@ -11,6 +11,7 @@ import { OptionHomeDesign } from '../../types'
 interface LotsDrawerProps {
    setAddOption: React.Dispatch<React.SetStateAction<number | undefined>>;
     homeDesigns: OptionHomeDesign[];
+     setPage:(p: number) => void;
 }
 
  interface Lot {
@@ -24,7 +25,7 @@ interface LotsDrawerProps {
 
 
 
-export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
+export default function LotsDrawer({setAddOption,setPage,homeDesigns}:LotsDrawerProps) {
 
    const { id } = useParams({
         from: '/$identifier/_authenticated/community/$id/',
@@ -114,10 +115,11 @@ export default function LotsDrawer({setAddOption,homeDesigns}:LotsDrawerProps) {
       }))
     };
     const {data} = await createLot(payload)
-      setAddOption(data[0]?.id)
+    setPage(1)
+    setAddOption(data[0]?.id)
     setOpen(false)
     setLots([emptyInfo])
-    toast.success("Lot created successfully!", { duration: 3000 });
+    toast.success("Lot created successfully", { duration: 3000 });
 
     } catch (error) {
        handleApiError(error, "Failed to update lot");

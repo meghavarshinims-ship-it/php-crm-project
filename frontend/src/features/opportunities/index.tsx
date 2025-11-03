@@ -5,8 +5,8 @@ import OpportunitiesTable from "./components/OpportunitiesTable"
 const OpportunitiesList = () => {
     return (
         <>
-            <PageHeader>Opportunities</PageHeader>
-            <Main className='pt-3 pl-3 h-screen bg-white'>
+            <PageHeader>Opportunity</PageHeader>
+            <Main className='pl-2 pr-2 lg:pl-0 lg:pr-1 h-auto bg-white pt-0'>
                 <OpportunitiesTable />
             </Main>
         </>

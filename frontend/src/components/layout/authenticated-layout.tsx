@@ -3,9 +3,9 @@ import { Outlet } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { SearchProvider } from '@/context/search-context'
 import { SidebarProvider } from '@/components/ui/sidebar'
+import { AuthGuard } from '@/components/AuthGuard'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import SkipToMain from '@/components/skip-to-main'
-import { AuthGuard } from '@/components/AuthGuard'
 
 interface Props {
   children?: React.ReactNode
@@ -13,7 +13,9 @@ interface Props {
 
 export function AuthenticatedLayout({ children }: Props) {
   const defaultOpen = Cookies.get('sidebar_state') !== 'false'
-  
+
+  console.log('Rendered AuthenticatedLayout')
+
   return (
     <AuthGuard>
       <SearchProvider>
@@ -29,7 +31,7 @@ export function AuthenticatedLayout({ children }: Props) {
               'sm:transition-[width] sm:duration-200 sm:ease-linear',
               'flex h-svh flex-col',
               'group-data-[scroll-locked=1]/body:h-full',
-              'has-[main.fixed-main]:group-data-[scroll-locked=1]/body:h-svh'
+              'has-[main.fixed-main]:group-data-[scroll-locked=1]/body:h-svh bg-white'
             )}
           >
             {children ? children : <Outlet />}

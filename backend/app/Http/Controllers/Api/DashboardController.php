@@ -21,7 +21,7 @@ class DashboardController extends Controller
     {
         try {
             $limit = $request->get('limit', config('crm.limit'));
-
+            $user = $request->user();
             // Fetch opportunities with pagination
             // $opportunities = app(OpportunityService::class)
             //     ->getOpportunities([], $request->user(), $limit);
@@ -70,12 +70,12 @@ class DashboardController extends Controller
             $profileResponse = app(BusinessProfileController::class)->getBusinessProfile($request);
             $profile = $profileResponse->getData(true);
 
-            $closedRevenueStats = app(OpportunityService::class)->getClosedRevenueStats();
-            $pipelinedRevenueStats = app(OpportunityService::class)->getPiplenedRevenueStats();
-            $conversionStats = app(OpportunityService::class)->getConversionStats();
-            $contactStats = app(OpportunityService::class)->getContactStats();
-        
-            // Build final response
+            $closedRevenueStats = app(OpportunityService::class)->getClosedRevenueStats($user);
+            $pipelinedRevenueStats = app(OpportunityService::class)->getPiplenedRevenueStats($user);
+            $conversionStats = app(OpportunityService::class)->getConversionStats($user);
+            $contactStats = app(OpportunityService::class)->getContactStats($user);
+
+            // Build final response 
             $response = [
                 'user' => [
                     'name' => $profile['data']['company']['name'] ?? 'N/A',
@@ -177,8 +177,9 @@ class DashboardController extends Controller
             $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
             $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
             // Revenue chart
+            $user = $request->user();
             $revenueData = app(OpportunityService::class)->getRevenueChart(
-                new Request(['start_date' => $startDate, 'end_date' => $endDate])
+                new Request(['start_date' => $startDate, 'end_date' => $endDate]), $user
             );
             $revenueArray = $revenueData->getData(true);
 
@@ -212,10 +213,10 @@ class DashboardController extends Controller
 
             $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
             $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
-            
+            $user = $request->user();
 
          
-            $pipelineStats = app(OpportunityService::class)->getPipelineRevenueStats($request);
+            $pipelineStats = app(OpportunityService::class)->getPipelineRevenueStats($request,$user);
 
             
             $response = [
@@ -245,8 +246,9 @@ class DashboardController extends Controller
             $startDate = $request->get('start_date', now()->startOfMonth()->toDateString());
             $endDate   = $request->get('end_date', now()->endOfMonth()->toDateString());
 
+            $user = $request->user();
             // Fetch source and pipeline stats
-            $sourceStats = app(OpportunityService::class)->getSourceStats($request);
+            $sourceStats = app(OpportunityService::class)->getSourceStats($request,$user);
 
             $response = [
                'lead_source_report' => $sourceStats['data'] ?? [],

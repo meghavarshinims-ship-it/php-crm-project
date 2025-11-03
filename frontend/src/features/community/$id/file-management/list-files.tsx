@@ -1,5 +1,4 @@
 import { Loader2, Trash2 } from 'lucide-react'
-import { useState } from 'react'
 import { Input } from '@/components/ui/input'
 import useListFiles from '../hooks/useListFiles'
 import EditIcon from '@/assets/Employee/EditIcon.svg';
@@ -10,6 +9,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from '@/context/AuthContext';
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table';
 type CommunityListFilesProps = {
   onEdit?: (row: any) => void
@@ -17,12 +17,26 @@ type CommunityListFilesProps = {
   onStatusChange?: (row: any, status: boolean) => void
   type: string
   formID: string
+  page:number
+  setPage: (p: number) => void
 }
 
-export default function CommunityListFiles(props: CommunityListFilesProps) {
-const [page, setPage] = useState(1);
-const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,props?.type,props?.formID);
+const permissionMap: Record<string, string> = {
+  homes: "community",
+  home_design: "home_designs",
+};
 
+
+export default function CommunityListFiles(props: CommunityListFilesProps) {
+
+const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(props.page,props?.type,props?.formID);
+
+ const { user, company } = useAuth();
+  const typePermission = permissionMap[props.type] ?? props.type;
+  const isHomeBuilder = company?.crm_type === "homeBuilder";
+  const hasAddPermission = user?.permissions?.includes(
+    `home_builders.${typePermission}.delete`
+  );
 
 
   return (
@@ -73,7 +87,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                     rel='noopener noreferrer'
                     className='text-[#5f3cff] underline'
                   >
-                   <img src={row.file_url} className="w-20 h-20 object-cover" />
+                   <img src={row.file_url} className="w-20 h-20 object-cover max-w-fit" />
                   </a>
                 </TableCell>
                 <TableCell className='px-4 py-3'>{row.category}</TableCell>
@@ -120,7 +134,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                             </Tooltip>
 
                             {/* Delete Button */}
-                            <Tooltip>
+                            {isHomeBuilder && hasAddPermission && (<Tooltip>
                               <TooltipTrigger asChild>
                                 <button
                                   className=""
@@ -132,7 +146,7 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
                               <TooltipContent>
                                 <p>Delete</p>
                               </TooltipContent>
-                            </Tooltip>
+                            </Tooltip> )}
                           </div>
                         </TooltipProvider>
 
@@ -147,10 +161,11 @@ const { data: filesResponse, isLoading: isLoadingFiles } = useListFiles(page,pro
       </div>
        {filesResponse?.meta && filesResponse.files.length > 0 && (
                             <Pagination
-                        page={page}
+                        page={props.page}
                         total={filesResponse?.meta.total ?? 0}     
                         pageSize={filesResponse?.meta.per_page ?? 10} 
-                        onPageChange={setPage}
+                        lastSize={filesResponse?.meta.last_page ?? 1}
+                        onPageChange={props.setPage}
                       />
                     )}
 

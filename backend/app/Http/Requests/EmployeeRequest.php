@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Company;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class EmployeeRequest extends FormRequest
@@ -16,7 +18,7 @@ class EmployeeRequest extends FormRequest
     {
         $employeeId = $this->route('id') ?? null;
 
-        return [
+        $rules = [
             // Login Details
             'username' => [
                 'required',
@@ -37,7 +39,39 @@ class EmployeeRequest extends FormRequest
                 'max:255',
                 $employeeId
                     ? 'unique:tenant.employees,work_email,' . $employeeId
-                    : 'unique:tenant.employees,work_email'
+                    : 'unique:tenant.employees,work_email',
+                function ($attribute, $value, $fail) use ($employeeId) {
+                    // 1️⃣ Check in current tenant
+                    // $tenantEmployee = DB::connection('tenant')
+                    //     ->table('employees')
+                    //     ->where('work_email', $value)
+                    //     ->when($employeeId, fn($q) => $q->where('id', '!=', $employeeId))
+                    //     ->first();
+
+                    // if ($tenantEmployee) {
+                    //     $fail('This work email already exists in this tenant/company.');
+                    //     return;
+                    // }
+
+                    // 2️⃣ Check in master employees (cross-tenant)
+                    $masterEmployee = DB::connection('mysql')
+                        ->table('employees')
+                        ->where('work_email', $value)
+                        ->when($employeeId, fn($q) => $q->where('tenant_employee_id', '!=', $employeeId))
+                        ->first();
+
+                    if ($masterEmployee) {
+                        // Get the company name from master companies table
+                        $company = DB::connection('mysql')
+                            ->table('companies')
+                            ->where('id', $masterEmployee->company_id)
+                            ->first();
+
+                        $companyName = $company->name ?? $company->name ?? 'another company';
+
+                        $fail("This work email is already registered under Company: {$companyName}.");
+                    }
+                },
             ],
             'personal_email' => [
                 'nullable',
@@ -45,9 +79,42 @@ class EmployeeRequest extends FormRequest
                 'max:255',
                 $employeeId
                     ? 'unique:tenant.employees,personal_email,' . $employeeId
-                    : 'unique:tenant.employees,personal_email'
+                    : 'unique:tenant.employees,personal_email',
+                function ($attribute, $value, $fail) use ($employeeId) {
+                    if (!$value) return;
+
+                    // 1️⃣ Tenant check
+                    // $tenantEmployee = DB::connection('tenant')
+                    //     ->table('employees')
+                    //     ->where('personal_email', $value)
+                    //     ->when($employeeId, fn($q) => $q->where('id', '!=', $employeeId))
+                    //     ->first();
+
+                    // if ($tenantEmployee) {
+                    //     $fail('This personal email already exists in this tenant/company.');
+                    //     return;
+                    // }
+
+                    // 2️⃣ Master check
+                    $masterEmployee = DB::connection('mysql')
+                        ->table('employees')
+                        ->where('personal_email', $value)
+                        ->when($employeeId, fn($q) => $q->where('tenant_employee_id', '!=', $employeeId))
+                        ->first();
+
+                    if ($masterEmployee) {
+                        $company = DB::connection('mysql')
+                            ->table('companies')
+                            ->where('id', $masterEmployee->company_id)
+                            ->first();
+
+                        $companyName = $company->name ?? $company->name ?? 'another company';
+
+                        $fail("This personal email is already registered under Company: {$companyName}.");
+                    }
+                },
             ],
-           'mobile_no' => [
+            'mobile_no' => [
                 'required',
                 'string',
                 'max:30',
@@ -89,5 +156,7 @@ class EmployeeRequest extends FormRequest
             'is_sales_agent' => 'nullable|integer|in:0,1',
             'is_supervisor' => 'nullable|integer|in:0,1'
         ];
+
+        return $rules;
     }
 }

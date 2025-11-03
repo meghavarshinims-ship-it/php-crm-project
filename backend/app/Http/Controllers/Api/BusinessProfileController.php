@@ -13,12 +13,22 @@ use App\Models\Company as MasterCompany;
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Employee;
 use App\Models\Tenant\TenantUser;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Services\MasterEmployeeSyncService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BusinessProfileController extends Controller
 {
+    protected MasterEmployeeSyncService $masterSyncService;
+
+    public function __construct(
+        MasterEmployeeSyncService $masterSyncService
+    ) {
+        $this->masterSyncService = $masterSyncService;
+    }
+
     public function getBusinessProfile(Request $request)
     {
         $tenantCompany = Company::first();
@@ -63,6 +73,17 @@ class BusinessProfileController extends Controller
         $employee->update($request->getEmployeePayload());
         $tenantCompany->update($request->getCompanyPayload());
 
+        // Sync to master database
+        try {
+            $this->masterSyncService->syncEmployeeToMaster($employee, 'update');
+        } catch (\Exception $e) {
+            Log::error('Failed to sync employee to master database on update', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage()
+            ]);
+            // Don't fail the request, just log the error
+        }
+
         // 🔥 Handle pivot manually because of UUID
         // First, clear old regions
         \DB::connection('tenant')
@@ -92,6 +113,8 @@ class BusinessProfileController extends Controller
 
     public function uploadBusinessLogo(BusinessLogoRequest $request)
     {
+        $tenantIdentifier = getCurrentTenant();
+
         $tenantCompany = Company::first();
 
         $masterCompany = MasterCompany::find($tenantCompany->company_id);
@@ -110,7 +133,7 @@ class BusinessProfileController extends Controller
                 Storage::disk('public')->delete($tenantCompany->logo);
             }
 
-            $data['logo'] = $request->logo->store('company_logos', 'public');
+            $data['logo'] = $request->logo->store("{$tenantIdentifier}/company_logos", 'public');
         }
 
         unset($data["remove_logo"]);
