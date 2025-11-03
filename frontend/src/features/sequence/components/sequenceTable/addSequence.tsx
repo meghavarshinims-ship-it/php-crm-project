@@ -36,7 +36,7 @@ export interface SequenceFormData {
     execution_time?: string;
     template?: string;
     customContent?: string;
-    testEmail: string;
+    // testEmail: string;
     step_order?: number;
      finalText?: string;
 }
@@ -46,7 +46,7 @@ export interface FullSequenceData extends SequenceFormData {
     action_name: string;
     from_name: string;
     from_email: string;
-    test_email: string;
+    // test_email: string;
     sequences_id: number;
 }
 
@@ -79,7 +79,7 @@ export default function AddSequence({
         bcc: "",
         template: "",
         customContent: "",
-        testEmail: "",
+        // testEmail: "",
         wait_for: "",
         wait_for_duration: "",
         execution_time: "",
@@ -110,7 +110,7 @@ export default function AddSequence({
                 bcc: "",
                 template: "",
                 customContent: "",
-                testEmail: "",
+                // testEmail: "",
                 wait_for: "",
                 wait_for_duration: "",
                 execution_time: "",
@@ -153,8 +153,8 @@ export default function AddSequence({
         if (!formData.actionName.trim())
             newErrors.actionName = "Action name is required";
         if (!formData.subject.trim()) newErrors.subject = "Subject is required";
-        if (!formData.testEmail.trim())
-            newErrors.testEmail = "Test email is required";
+        // if (!formData.testEmail.trim())
+        //     newErrors.testEmail = "Test email is required";
         return newErrors;
     };
 
@@ -182,7 +182,7 @@ export default function AddSequence({
             from_name: formData.fromName,
             from_email: formData.fromEmail,
             content_tags: "{first_name}, {company_name}, {email}",
-            test_email: formData.testEmail,
+            // test_email: formData.testEmail,
             finalText: finalContent,
         };
 
@@ -200,7 +200,7 @@ export default function AddSequence({
             bcc: "",
             template: "",
             customContent: "",
-            testEmail: "",
+            // testEmail: "",
             wait_for: "",
             wait_for_duration: "",
             execution_time: "",
@@ -539,7 +539,7 @@ export default function AddSequence({
 
 
                             {/* Test Email */}
-                            <div className="flex flex-col gap-2">
+                            {/* <div className="flex flex-col gap-2">
                                 <Label className="text-sm font-medium mb-1 block">
                                     Test Emails <span className="text-red-500">*</span>
                                 </Label>
@@ -566,7 +566,7 @@ export default function AddSequence({
                                         {errors.testEmail}
                                     </p>
                                 )}
-                            </div>
+                            </div> */}
                         </div>
 
                         {/* Footer */}
