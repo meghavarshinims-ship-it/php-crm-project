@@ -70,27 +70,19 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
   cell: ({ row }) => {
     const reseller = row.original
     const name = reseller.name || '—'
-    const logo = reseller.reseller_logo
     const firstLetter = name !== '—' ? name.charAt(0).toUpperCase() : '?'
     const paletteIndex = row.index % avatarPalette.length
     const { bg, text } = avatarPalette[paletteIndex]
 
     return (
       <div className="flex items-center gap-2">
-        {logo ? (
-          <img
-            src={logo}
-            alt={name}
-            className="w-8 h-8 rounded-full object-cover border border-gray-200"
-          />
-        ) : (
+        
           <div
             className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
             style={{ backgroundColor: bg, color: text }}
           >
             {firstLetter}
           </div>
-        )}
         <span className="text-gray-800 font-medium">{name}</span>
       </div>
     )
@@ -115,7 +107,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
   {
     accessorKey: 'phone_number',
     header: () => <div className="font-semibold">Phone</div>,
-    cell: ({ row }) => <div className="text-gray-600">{row.original.phone_number}</div>,
+    cell: ({ row }) => <div className="text-gray-600">{row.original.phone}</div>,
   },
 
   // ✅ Created Date
