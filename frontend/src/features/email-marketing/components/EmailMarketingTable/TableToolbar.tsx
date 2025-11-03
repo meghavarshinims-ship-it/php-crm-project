@@ -1,0 +1,148 @@
+import { useState, useEffect } from "react"
+import { Search } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
+import AddTemplatesDialog from "./AddTemplatesDialog"
+import { Separator } from "@radix-ui/react-separator"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { useCreateEmailFolder } from "../../hooks/useEmailTemplates"
+
+interface TableToolbarProps {
+    search: string
+    onSearch: (value: string) => void
+    onAdd?: () => void
+}
+
+export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
+
+    const [open, setOpen] = useState(false)
+    const [folderName, setFolderName] = useState("")
+    const [errors, setErrors] = useState<Record<string, string>>({})
+    const { mutate: createFolder } = useCreateEmailFolder()
+
+    // ✅ Field-specific live validation
+    const handleFieldChange = (field: string, value: string) => {
+        if (field === "folderName") setFolderName(value)
+
+        setErrors((prev) => {
+        const newErrors = { ...prev }
+
+        // Remove error if value is now valid
+        if (value.trim()) {
+            delete newErrors[field]
+        } else {
+            if (field === "folderName")
+            newErrors.folderName = "Folder Name is required"
+        }
+
+        return newErrors
+        })
+    }
+
+    // ✅ Reset form
+    const resetForm = () => {
+        setFolderName("")
+        setErrors({})
+    }
+
+    // ✅ Reset on close
+    useEffect(() => {
+        if (!open) resetForm()
+    }, [open])
+
+    const handleSave = (e: React.FormEvent) => {
+        e.preventDefault()
+
+        if (!folderName.trim()) {
+        setErrors({ folderName: "Folder Name is required" })
+        return
+        }
+
+        // ✅ Call API (no UI change)
+        createFolder(
+        { name: folderName },
+        {
+            onSuccess: () => {
+            console.log("✅ Folder created:", folderName)
+            resetForm()
+            setOpen(false)
+            },
+        }
+        )
+    }
+
+
+    return (
+        <>
+            <div className="pl-0 lg:pl-3 pt-1">
+                <div className="pr-0 md:pr-4 pt-2 grid md:grid-cols-1 lg:grid-cols-2 w-[100%] gap-2">
+                    <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                        <Input
+                        type="text"
+                        placeholder="Search"
+                        value={search}
+                        onChange={(e) => onSearch(e.target.value)}
+                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full md:w-[19rem]"
+                        />
+                    </div>
+
+                    <div className="relative ml-auto">
+                        <div className='flex flex-wrap  gap-2'>
+                            <Dialog open={open} onOpenChange={setOpen}>
+                                <form>
+                                    <DialogTrigger asChild>
+                                        <Button variant="outline">Add Folder</Button>
+                                    </DialogTrigger>
+                                    <DialogContent className="sm:max-w-[425px]">
+                                        <DialogHeader>
+                                            <DialogTitle>Add New Folder</DialogTitle>
+                                        </DialogHeader>
+                                        <Separator className="bg-gray-300 h-[1px]" />
+                                        <div className="grid gap-4">
+                                            <div className="grid gap-3">
+                                            <Label htmlFor="foldername">Folder Name<span className="text-red-500">*</span></Label>
+                                            <Input
+                                                id="foldername"
+                                                name="foldername"
+                                                value={folderName}
+                                                onChange={(e) =>
+                                                    handleFieldChange("folderName", e.target.value)
+                                                }
+                                                className={errors.folderName ? "border-red-500" : ""}
+                                                placeholder="Enter folder name"
+                                                />
+                                                {errors.folderName && (
+                                                <p className="text-red-500 text-sm">
+                                                    {errors.folderName}
+                                                </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button variant="outline">Cancel</Button>
+                                            </DialogClose>
+                                            <Button type="submit" onClick={handleSave}>Save</Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </form>
+                            </Dialog>
+                        
+                            <AddTemplatesDialog />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
