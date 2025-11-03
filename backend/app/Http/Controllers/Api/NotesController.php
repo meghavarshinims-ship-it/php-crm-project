@@ -7,12 +7,16 @@ use App\Http\Requests\NoteRequest;
 use App\Http\Resources\NoteResource;
 use App\Models\Tenant\Note;
 use Illuminate\Http\Request;
+use App\Services\EmailSequenceService;
 
 class NotesController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    
+    protected EmailSequenceService $emailSequenceService;
+
+    public function __construct(EmailSequenceService $emailSequenceService) {        
+        $this->emailSequenceService = $emailSequenceService;
+    }
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
@@ -44,6 +48,7 @@ class NotesController extends Controller
         $note = Note::createFromRequest($request);
 
         $note = new NoteResource($note);
+        $this->emailSequenceService->triggerWelcomeEmails('NotesCreated','Notes',$note->id);
 
         return apiResponse(200, "Note saved successfully", $note);
     }
