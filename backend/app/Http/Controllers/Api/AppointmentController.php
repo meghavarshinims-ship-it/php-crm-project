@@ -37,7 +37,7 @@ class AppointmentController extends Controller
         $appointment = Appointment::createFromRequest($request);
 
         $appointment = new AppointmentResource($appointment);
-        $this->emailSequenceService->triggerWelcomeEmails('AppointmentCreated','Appointment',$appointment->id);      
+        $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id);      
 
         return apiResponse(200, "Appointment saved successfully", $appointment);
     }
@@ -60,7 +60,7 @@ class AppointmentController extends Controller
         $appointment->updateFromRequest($request);
 
         $appointment = new AppointmentResource($appointment);
-        $this->emailSequenceService->triggerWelcomeEmails('AppointmentUpdate','Appointment',$appointment->id);      
+        $this->emailSequenceService->triggerWelcomeEmails('Appointment Update','Appointment',$appointment->id);      
 
         return apiResponse(200, "Appointment updated successfully", $appointment);
     }
