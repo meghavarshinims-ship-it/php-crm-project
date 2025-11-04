@@ -31,7 +31,9 @@ export default function SequenceList() {
         {/* 📋 Table Section */}
         <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:flex-row lg:space-y-0 lg:space-x-12">
           {/* 👇 Show only one at a time */}
-          {!showSequenceTable && <SequenceTableList />}
+          {!showSequenceTable && (
+            <SequenceTableList setShowSequenceTable={setShowSequenceTable} />
+          )}
           {showSequenceTable && <SequenceTable />}
         </div>
       </Main>
