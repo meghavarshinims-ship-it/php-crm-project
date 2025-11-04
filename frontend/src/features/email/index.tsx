@@ -53,7 +53,7 @@ function ChatMessages({ activeChat, smsData }: any) {
   return (
     <div
       ref={scrollRef}
-      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[420px] scroll-smooth"
+      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[calc(100vh-280px)] scroll-smooth"
     >
       {all.length === 0 ? (
         <div className="py-8 text-center text-gray-500">
@@ -293,7 +293,7 @@ const Email: FC = () => {
     <>
       <PageHeader>Email</PageHeader>
       <Main>
-        <div className='flex flex-col'>
+        <div className='flex flex-col h-full'>
           <Tabs
             defaultValue='email'
             value={activeTab}
@@ -301,16 +301,16 @@ const Email: FC = () => {
               setActiveTab(val as 'email' | 'chat')
               setSelectedEmail(null)
             }}
-            className='flex flex-1 flex-col'
+            className='flex flex-1 flex-col h-full'
           >
             {/* Main Tabs Header */}
-            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pb-2'>
+            <div className='sticky top-0 border-b border-gray-200 bg-white px-4 pb-2 pt-4 min-h-[calc(100vh-80px)] h-full'>
 
 
               {/* Email Tab Content */}
               <TabsContent
                 value='email'
-                className='m-0 flex flex-1 overflow-hidden'
+                className='m-0 flex flex-1 overflow-hidden h-full'
               >
                 <div className='px-3'>
                   <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
@@ -414,8 +414,8 @@ const Email: FC = () => {
               </TabsContent>
 
               {/* Chat Tab Content */}
-              <TabsContent value='chat' className='m-0 flex-1 overflow-hidden'>
-                <div className='flex flex-1 overflow-hidden'>
+              <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
+                <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
                   <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white max-h-[550px]'>
                     <div className='px-3'>
@@ -447,7 +447,7 @@ const Email: FC = () => {
                         <Search className="absolute right-3 top-1/2 h-5 w-5 text-gray-400 -translate-y-1/2" />
                       </div>
                     </div>
-                    <div className='max-h-[900px] flex-1 overflow-y-auto'>
+                    <div className='max-h-[calc(100vh-230px)] flex-1 overflow-y-auto'>
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">All Chats</h4>
                       </div>
@@ -464,11 +464,11 @@ const Email: FC = () => {
                                 <AvatarImage
                                   src={activeChat?.loggable?.profile}
                                   alt={chat.loggable?.first_name || 'User'}
-                                  className='rounded-3xl p-3'
+                                  className='h-10 w-10 rounded-full flex items-center justify-center'
                                   // onError={() => setImgError(true)} // Trigger fallback if image fails
                                 />
                               {/* ) : ( */}
-                                <AvatarFallback className={`${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} rounded-2xl p-3`}>
+                                <AvatarFallback className={`${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} h-10 w-10 rounded-full flex items-center justify-center`}>
                                   {chat.loggable?.first_name ? chat.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
                                 </AvatarFallback>
                               {/* )} */}
@@ -545,7 +545,7 @@ const Email: FC = () => {
                           </div>
                         </div>
                         {/* Messages - Scrollable */}
-                        <div className='flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[420px]'>
+                        <div className='flex-1 space-y-4 overflow-y-auto px-6 py-4'>
                           <ChatMessages activeChat={activeChat} smsData={smsData} />
                         </div>
 

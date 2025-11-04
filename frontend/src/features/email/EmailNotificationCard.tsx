@@ -1,13 +1,8 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import './EmailNotificationCard.css'
+import { fallBackColorClasses } from "@/components/common-table/columns/opportunitiesColumns";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
-
-  const fallBackColorClasses = [
-    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
-    'bg-[#FAFAFF] text-[#5925DC]',
-    'bg-[#FFFAF5] text-[#C4320A]',
-  ]
 
   // Determine background color based on read/unread and selection
   const bgColor =
@@ -40,10 +35,10 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                   //   alt={email.senderEmail || "avatar"}
                   //   className="w-full h-full object-cover"
                   // />
-                  <Avatar className=''>
-                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover" />
+                  <Avatar className='h-10 w-10'>
+                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover p-3" />
                     {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
-                    <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                    <AvatarFallback className={`font-bold ${fallBackColorClasses[email.id % fallBackColorClasses.length]} text-xs p-3`}>
                       {email.contact?.first_name?.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
@@ -90,14 +85,14 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
       {/* Subject and body */}
       <div className={`gap-2 items-center pl-[53px] overflow-hidden ${!email.is_read ? "font-semibold" : "font-normal"}`}>
-        <h3 className="text-gray-900">
+        <h3 className="text-gray-900 truncate">
           {email.subject || "No Subject"}
         </h3>
-        <ul className="gmailContHidden">
+        <ul className="gmailContHidden truncate">
           <li
-            className="text-gray-600 line-clamp-2"
+            className="text-gray-600 line-clamp-2 truncate"
             dangerouslySetInnerHTML={{
-              __html: (email.body || '').slice(0, 400).trim()
+              __html: (email.body || '').slice(0, 300).trim()
             }}></li>
         </ul>
       </div>
