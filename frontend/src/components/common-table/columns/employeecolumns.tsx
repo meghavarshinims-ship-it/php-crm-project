@@ -14,6 +14,7 @@ import { terminateEmployee } from '@/api/Employee';
 import { toast } from '@/lib/toast-utils'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePermissionStore } from '@/stores/permissionStore';
+import { avatarPalette } from './contactColumns';
 
 
 
@@ -48,6 +49,8 @@ export const getEmployeeColumns = ({
                     if (!str) return ''
                     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase()
                 }
+                const paletteIndex = emp.id % avatarPalette.length;
+                const color = avatarPalette[paletteIndex];
 
                 return (
                     <div className="flex items-center gap-4 pl-2">
@@ -65,17 +68,17 @@ export const getEmployeeColumns = ({
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={emp?.profile_picture || ''} />
-                                <AvatarFallback className="font-bold">
+                                <AvatarFallback className="font-bold" style={{ color: color.text, backgroundColor: color.bg }}>
                                     {emp?.first_name
                                         ? emp.first_name.charAt(0).toUpperCase()
                                         : "?"}
                                 </AvatarFallback>
                             </Avatar>
                             <div>
-                                <div className="font-bold text-[#64748B]">
+                                <div className="font-semibold">
                                     {`${capitalize(emp?.first_name)} ${capitalize(emp?.last_name)}`}
                                 </div>
-                                <div className="text-muted-foreground text-sm break-all">
+                                <div className="text-muted-foreground text-xs break-all">
                                     {emp.work_email}
                                 </div>
                             </div>
@@ -90,7 +93,7 @@ export const getEmployeeColumns = ({
             header: () => (
                 <div className="font-semibold w-[100px]">Job Title</div>
             ),
-            cell: ({ row }) => <div>{row.original.job_title}</div>,
+            cell: ({ row }) => <div className='text-xs text-muted-foreground'>{row.original.job_title}</div>,
         },
         {
             accessorKey: 'city',
@@ -98,7 +101,7 @@ export const getEmployeeColumns = ({
                 <div className="font-semibold w-[100px]">City</div>
             ),
             // cell: ({ row }) => <div>{row?.original?.city?.name ?? ''}</div>,
-            cell: ({ row }) => <div>{row?.original?.city || "-"}</div>,
+            cell: ({ row }) => <div className='text-xs text-muted-foreground'>{row?.original?.city || "-"}</div>,
         },
         {
             accessorKey: 'status',
@@ -145,286 +148,286 @@ export const getEmployeeColumns = ({
         //     },
         // }
 
-        
-//         {
-//             id: "action",
-//             header: () => <div className="font-semibold">Action</div>,
-//             cell: ({ row }: any) => {
-//                 const emp = row.original;
-//                 // const [open, setOpen] = useState(false);
-//                 const { identifier } = useParams({ strict: false });
-//                 const navigate = useNavigate();
-//                 const [popoverOpen, setPopoverOpen] = useState(false);
-//                 const [dialogOpen, setDialogOpen] = useState(false);
-//                 const [loading, setLoading] = useState(false);
-//                 const status = emp.status?.toLowerCase() ?? "";
-//                 const permission = usePermissionStore((state) => state.permissions);
-//                 console.log(permission);
-//                 const onEdit = () => {
-//                     setPopoverOpen(true);
-//                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
-//                 };
 
-//                 const handleToggleStatus = async () => {
-//                     setLoading(true);
-//                     try {
-//                         await terminateEmployee(emp.id);
-//                         // onTerminateSuccess?.(emp.id);
-//                         const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
-//                         onStatusChangeSuccess?.(emp.id, newStatus);
-//                         toast.success(
-//                             newStatus === "Inactive" ? "Employee terminated successfully!" : "Employee activated successfully!", { duration: 3000 });
-//                     } catch (error) {
-//                         toast.error(
-//                             emp.status?.toLowerCase() === "active" ? "Termination failed!" : "Activation failed!", { duration: 3000 });
-//                         console.error("Termination failed", error);
-//                     } finally {
-//                         setLoading(false);
-//                         setDialogOpen(false);
-//                         setPopoverOpen(false);
-//                     }
-//                 };
-//                 useEffect(() => {
-//                     if (dialogOpen) setPopoverOpen(true);
-//                     if (!dialogOpen) setPopoverOpen(false);
-//                 }, [dialogOpen]);
-//                 // const onActivationLink = () => {
-//                 //     setOpen(false)
-//                 //     // your activation link logic
-//                 //     console.log('Activation Link', emp)
-//                 // }
+        //         {
+        //             id: "action",
+        //             header: () => <div className="font-semibold">Action</div>,
+        //             cell: ({ row }: any) => {
+        //                 const emp = row.original;
+        //                 // const [open, setOpen] = useState(false);
+        //                 const { identifier } = useParams({ strict: false });
+        //                 const navigate = useNavigate();
+        //                 const [popoverOpen, setPopoverOpen] = useState(false);
+        //                 const [dialogOpen, setDialogOpen] = useState(false);
+        //                 const [loading, setLoading] = useState(false);
+        //                 const status = emp.status?.toLowerCase() ?? "";
+        //                 const permission = usePermissionStore((state) => state.permissions);
+        //                 console.log(permission);
+        //                 const onEdit = () => {
+        //                     setPopoverOpen(true);
+        //                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
+        //                 };
 
-//                 // const onResetPassword = () => {
-//                 //     setOpen(false)
-//                 //     // your reset password logic
-//                 //     console.log('Reset Password', emp)
-//                 // }
+        //                 const handleToggleStatus = async () => {
+        //                     setLoading(true);
+        //                     try {
+        //                         await terminateEmployee(emp.id);
+        //                         // onTerminateSuccess?.(emp.id);
+        //                         const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
+        //                         onStatusChangeSuccess?.(emp.id, newStatus);
+        //                         toast.success(
+        //                             newStatus === "Inactive" ? "Employee terminated successfully!" : "Employee activated successfully!", { duration: 3000 });
+        //                     } catch (error) {
+        //                         toast.error(
+        //                             emp.status?.toLowerCase() === "active" ? "Termination failed!" : "Activation failed!", { duration: 3000 });
+        //                         console.error("Termination failed", error);
+        //                     } finally {
+        //                         setLoading(false);
+        //                         setDialogOpen(false);
+        //                         setPopoverOpen(false);
+        //                     }
+        //                 };
+        //                 useEffect(() => {
+        //                     if (dialogOpen) setPopoverOpen(true);
+        //                     if (!dialogOpen) setPopoverOpen(false);
+        //                 }, [dialogOpen]);
+        //                 // const onActivationLink = () => {
+        //                 //     setOpen(false)
+        //                 //     // your activation link logic
+        //                 //     console.log('Activation Link', emp)
+        //                 // }
 
-//                 return (
-//                     <div className="relative flex items-center w-full">
-//                         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-//                             <PopoverTrigger asChild>
-//                                 <Button size="icon" variant="ghost" aria-label="Open action menu">
-//                                     <EllipsisVertical className="w-4 h-4" />
-//                                 </Button>
-//                             </PopoverTrigger>
-//                             <PopoverContent className="w-[155px] p-0 right-0 absolute" align='end'>
-//                                 <div className="flex flex-col gap-2 w-full">
-//                                     {permission.includes('employees.edit') && 
-//                                     <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
-//                                         onClick={onEdit}
-//                                     >
-//                                         <img src={EditIcon} alt="editIcon" />
-//                                         Edit
-//                                     </button>
-//                                      }
-//                                      {permission.includes('employees.delete') && 
-//                                     <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
-//                                         onClick={() => {
-//                                             // setPopoverOpen(false);
-//                                             setDialogOpen(true);
-//                                         }}
-//                                     >
-//                                         {status === "active" ? <img src={cancelicon} alt="cancelIcon" /> : <Check className='w-4 h-4' />}
-//                                         {/* <img src={cancelicon} alt="cancelIcon" /> */}
-//                                         {status === "active" ? "Terminate" : "Activate"}
-//                                     </button>
-//                                     }
-//                                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-//                                         <DialogContent className="sm:max-w-[425px]">
-//                                             <DialogHeader>
-//                                                 <DialogTitle>{status === "active" ? "Terminate" : "Activate"} Employee</DialogTitle>
-//                                                 <DialogDescription>
-//                                                     Are you sure you want to {status === "active" ? "terminate" : "activate"} {emp.first_name} {emp.last_name}?
-//                                                 </DialogDescription>
-//                                             </DialogHeader>
-//                                             <DialogFooter>
-//                                                 <DialogClose asChild>
-//                                                     <Button variant="outline" disabled={loading}>
-//                                                         Cancel
-//                                                     </Button>
-//                                                 </DialogClose>
-//                                                 <Button
-//                                                     onClick={handleToggleStatus}
-//                                                     variant={status === "active" ? "destructive" : "default"}
-//                                                     disabled={loading}
-//                                                 >
-//                                                     {loading ? (
-//                                                         <>
-//                                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-//                                                             {status === "active" ? "Terminating..." : "Activating..."}
-//                                                         </>
-//                                                     ) : (
-//                                                         status === "active" ? "Terminate" : "Activate"
-//                                                     )}
-//                                                 </Button>
-//                                             </DialogFooter>
-//                                         </DialogContent>
-//                                     </Dialog>
-//                                     {/* <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
-// "
-//                                         onClick={onActivationLink}
-//                                     >
-//                                         <img src={linkIcon} alt="linkIcon" />
-//                                         Activation Link
-//                                     </button>
-//                                     <button
-//                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
-// "
-//                                         onClick={onResetPassword}
-//                                     >
-//                                         <img src={LockIcon} alt="LockIcon" />
-//                                         Reset Password
-//                                     </button> */}
-//                                 </div>
-//                             </PopoverContent>
-//                         </Popover>
-//                     </div>
-//                 )
-//             }
-//         }
+        //                 // const onResetPassword = () => {
+        //                 //     setOpen(false)
+        //                 //     // your reset password logic
+        //                 //     console.log('Reset Password', emp)
+        //                 // }
+
+        //                 return (
+        //                     <div className="relative flex items-center w-full">
+        //                         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+        //                             <PopoverTrigger asChild>
+        //                                 <Button size="icon" variant="ghost" aria-label="Open action menu">
+        //                                     <EllipsisVertical className="w-4 h-4" />
+        //                                 </Button>
+        //                             </PopoverTrigger>
+        //                             <PopoverContent className="w-[155px] p-0 right-0 absolute" align='end'>
+        //                                 <div className="flex flex-col gap-2 w-full">
+        //                                     {permission.includes('employees.edit') && 
+        //                                     <button
+        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
+        //                                         onClick={onEdit}
+        //                                     >
+        //                                         <img src={EditIcon} alt="editIcon" />
+        //                                         Edit
+        //                                     </button>
+        //                                      }
+        //                                      {permission.includes('employees.delete') && 
+        //                                     <button
+        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
+        //                                         onClick={() => {
+        //                                             // setPopoverOpen(false);
+        //                                             setDialogOpen(true);
+        //                                         }}
+        //                                     >
+        //                                         {status === "active" ? <img src={cancelicon} alt="cancelIcon" /> : <Check className='w-4 h-4' />}
+        //                                         {/* <img src={cancelicon} alt="cancelIcon" /> */}
+        //                                         {status === "active" ? "Terminate" : "Activate"}
+        //                                     </button>
+        //                                     }
+        //                                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        //                                         <DialogContent className="sm:max-w-[425px]">
+        //                                             <DialogHeader>
+        //                                                 <DialogTitle>{status === "active" ? "Terminate" : "Activate"} Employee</DialogTitle>
+        //                                                 <DialogDescription>
+        //                                                     Are you sure you want to {status === "active" ? "terminate" : "activate"} {emp.first_name} {emp.last_name}?
+        //                                                 </DialogDescription>
+        //                                             </DialogHeader>
+        //                                             <DialogFooter>
+        //                                                 <DialogClose asChild>
+        //                                                     <Button variant="outline" disabled={loading}>
+        //                                                         Cancel
+        //                                                     </Button>
+        //                                                 </DialogClose>
+        //                                                 <Button
+        //                                                     onClick={handleToggleStatus}
+        //                                                     variant={status === "active" ? "destructive" : "default"}
+        //                                                     disabled={loading}
+        //                                                 >
+        //                                                     {loading ? (
+        //                                                         <>
+        //                                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        //                                                             {status === "active" ? "Terminating..." : "Activating..."}
+        //                                                         </>
+        //                                                     ) : (
+        //                                                         status === "active" ? "Terminate" : "Activate"
+        //                                                     )}
+        //                                                 </Button>
+        //                                             </DialogFooter>
+        //                                         </DialogContent>
+        //                                     </Dialog>
+        //                                     {/* <button
+        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
+        // "
+        //                                         onClick={onActivationLink}
+        //                                     >
+        //                                         <img src={linkIcon} alt="linkIcon" />
+        //                                         Activation Link
+        //                                     </button>
+        //                                     <button
+        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
+        // "
+        //                                         onClick={onResetPassword}
+        //                                     >
+        //                                         <img src={LockIcon} alt="LockIcon" />
+        //                                         Reset Password
+        //                                     </button> */}
+        //                                 </div>
+        //                             </PopoverContent>
+        //                         </Popover>
+        //                     </div>
+        //                 )
+        //             }
+        //         }
 
 
 
         {
-        id: "action",
-        header: () => <div className="font-semibold">Action</div>,
-        cell: ({ row }: any) => {
-            const emp = row.original;
-            const { identifier } = useParams({ strict: false });
-            const navigate = useNavigate();
-            const [popoverOpen, setPopoverOpen] = useState(false);
-            const [dialogOpen, setDialogOpen] = useState(false);
-            const [loading, setLoading] = useState(false);
-            const status = emp.status?.toLowerCase() ?? "";
-            const permission = usePermissionStore((state) => state.permissions);
+            id: "action",
+            header: () => <div className="font-semibold">Action</div>,
+            cell: ({ row }: any) => {
+                const emp = row.original;
+                const { identifier } = useParams({ strict: false });
+                const navigate = useNavigate();
+                const [popoverOpen, setPopoverOpen] = useState(false);
+                const [dialogOpen, setDialogOpen] = useState(false);
+                const [loading, setLoading] = useState(false);
+                const status = emp.status?.toLowerCase() ?? "";
+                const permission = usePermissionStore((state) => state.permissions);
 
-            // Check user permissions
-            const canEdit = permission.includes('employees.edit') && emp.id !==1;
-            const canDelete = permission.includes('employees.delete') && emp.id !==1;
-            const hasAnyAction = canEdit || canDelete;
+                // Check user permissions
+                const canEdit = permission.includes('employees.edit') && emp.id !== 1;
+                const canDelete = permission.includes('employees.delete') && emp.id !== 1;
+                const hasAnyAction = canEdit || canDelete;
 
-            const onEdit = () => {
-            navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
-            setPopoverOpen(false);
-            };
+                const onEdit = () => {
+                    navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
+                    setPopoverOpen(false);
+                };
 
-            const handleToggleStatus = async () => {
-            setLoading(true);
-            try {
-                await terminateEmployee(emp.id);
-                const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
-                onStatusChangeSuccess?.(emp.id, newStatus);
-                toast.success(
-                newStatus === "Inactive"
-                    ? "Employee terminated successfully!"
-                    : "Employee activated successfully!",
-                { duration: 3000 }
-                );
-            } catch (error) {
-                toast.error(
-                emp.status?.toLowerCase() === "active"
-                    ? "Termination failed!"
-                    : "Activation failed!",
-                { duration: 3000 }
-                );
-                console.error("Termination failed", error);
-            } finally {
-                setLoading(false);
-                setDialogOpen(false);
-                setPopoverOpen(false);
-            }
-            };
+                const handleToggleStatus = async () => {
+                    setLoading(true);
+                    try {
+                        await terminateEmployee(emp.id);
+                        const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
+                        onStatusChangeSuccess?.(emp.id, newStatus);
+                        toast.success(
+                            newStatus === "Inactive"
+                                ? "Employee terminated successfully!"
+                                : "Employee activated successfully!",
+                            { duration: 3000 }
+                        );
+                    } catch (error) {
+                        toast.error(
+                            emp.status?.toLowerCase() === "active"
+                                ? "Termination failed!"
+                                : "Activation failed!",
+                            { duration: 3000 }
+                        );
+                        console.error("Termination failed", error);
+                    } finally {
+                        setLoading(false);
+                        setDialogOpen(false);
+                        setPopoverOpen(false);
+                    }
+                };
 
-            useEffect(() => {
-            if (dialogOpen) setPopoverOpen(true);
-            else setPopoverOpen(false);
-            }, [dialogOpen]);
+                useEffect(() => {
+                    if (dialogOpen) setPopoverOpen(true);
+                    else setPopoverOpen(false);
+                }, [dialogOpen]);
 
-            return (
-            <div className="relative flex items-center w-full">
-                {hasAnyAction && (
-                <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-                    <PopoverTrigger asChild>
-                    <Button size="icon" variant="ghost" aria-label="Open action menu" onClick={(e) => {
-                            e.stopPropagation(); // prevents row click events
-                            setPopoverOpen(!popoverOpen);
-                        }}>
-                        <EllipsisVertical className="w-4 h-4" />
-                    </Button>
-                    </PopoverTrigger>
+                return (
+                    <div className="relative flex items-center w-full">
+                        {hasAnyAction && (
+                            <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                                <PopoverTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Open action menu" onClick={(e) => {
+                                        e.stopPropagation(); // prevents row click events
+                                        setPopoverOpen(!popoverOpen);
+                                    }}>
+                                        <EllipsisVertical className="w-4 h-4" />
+                                    </Button>
+                                </PopoverTrigger>
 
-                    <PopoverContent className="w-[155px] p-0 right-0 absolute" align="end">
-                    <div className="flex flex-col gap-2 w-full">
-                        {canEdit && (
-                        <button
-                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-Funneldisplay font-semibold text-[#64748B]"
-                            onClick={onEdit}
-                        >
-                            <img src={EditIcon} alt="editIcon" />
-                            Edit
-                        </button>
+                                <PopoverContent className="w-[155px] p-0 right-0 absolute" align="end">
+                                    <div className="flex flex-col gap-2 w-full">
+                                        {canEdit && (
+                                            <button
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
+                                                onClick={onEdit}
+                                            >
+                                                <img src={EditIcon} alt="editIcon" />
+                                                Edit
+                                            </button>
+                                        )}
+
+                                        {canDelete && (
+                                            <button
+                                                className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
+                                                onClick={() => setDialogOpen(true)}
+                                            >
+                                                {status === "active" ? (
+                                                    <img src={cancelicon} alt="cancelIcon" />
+                                                ) : (
+                                                    <Check className="w-4 h-4" />
+                                                )}
+                                                {status === "active" ? "Terminate" : "Activate"}
+                                            </button>
+                                        )}
+
+                                        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                                            <DialogContent className="sm:max-w-[425px]">
+                                                <DialogHeader>
+                                                    <DialogTitle>
+                                                        {status === "active" ? "Terminate" : "Activate"} Employee
+                                                    </DialogTitle>
+                                                    <DialogDescription>
+                                                        Are you sure you want to{" "}
+                                                        {status === "active" ? "terminate" : "activate"}{" "}
+                                                        {emp.first_name} {emp.last_name}?
+                                                    </DialogDescription>
+                                                </DialogHeader>
+                                                <DialogFooter>
+                                                    <DialogClose asChild>
+                                                        <Button variant="outline" disabled={loading}>
+                                                            Cancel
+                                                        </Button>
+                                                    </DialogClose>
+                                                    <Button
+                                                        onClick={handleToggleStatus}
+                                                        variant={status === "active" ? "destructive" : "default"}
+                                                        disabled={loading}
+                                                    >
+                                                        {loading ? (
+                                                            <>
+                                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                                {status === "active" ? "Terminating..." : "Activating..."}
+                                                            </>
+                                                        ) : (
+                                                            status === "active" ? "Terminate" : "Activate"
+                                                        )}
+                                                    </Button>
+                                                </DialogFooter>
+                                            </DialogContent>
+                                        </Dialog>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
                         )}
-
-                        {canDelete && (
-                        <button
-                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
-                            onClick={() => setDialogOpen(true)}
-                        >
-                            {status === "active" ? (
-                            <img src={cancelicon} alt="cancelIcon" />
-                            ) : (
-                            <Check className="w-4 h-4" />
-                            )}
-                            {status === "active" ? "Terminate" : "Activate"}
-                        </button>
-                        )}
-
-                        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                        <DialogContent className="sm:max-w-[425px]">
-                            <DialogHeader>
-                            <DialogTitle>
-                                {status === "active" ? "Terminate" : "Activate"} Employee
-                            </DialogTitle>
-                            <DialogDescription>
-                                Are you sure you want to{" "}
-                                {status === "active" ? "terminate" : "activate"}{" "}
-                                {emp.first_name} {emp.last_name}?
-                            </DialogDescription>
-                            </DialogHeader>
-                            <DialogFooter>
-                            <DialogClose asChild>
-                                <Button variant="outline" disabled={loading}>
-                                Cancel
-                                </Button>
-                            </DialogClose>
-                            <Button
-                                onClick={handleToggleStatus}
-                                variant={status === "active" ? "destructive" : "default"}
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    {status === "active" ? "Terminating..." : "Activating..."}
-                                </>
-                                ) : (
-                                status === "active" ? "Terminate" : "Activate"
-                                )}
-                            </Button>
-                            </DialogFooter>
-                        </DialogContent>
-                        </Dialog>
                     </div>
-                    </PopoverContent>
-                </Popover>
-                )}
-            </div>
-            );
-        },
+                );
+            },
         }
 
     ]

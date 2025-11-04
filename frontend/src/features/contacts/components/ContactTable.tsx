@@ -290,8 +290,8 @@ export default function ContactTable() {
 
     return (
         <>
-            <Card className="w-full rounded-xl shadow-sm py-[-1px]">
-                <CardContent className="p-0">
+            <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
+                <CardContent className="pl-3 pr-0">
                     <TableToolbar selectedRowsData={selectedRows} />
                     {contactData.length === 0 && !searchLoading ? (
                         <div className="flex flex-col items-center justify-center py-4">

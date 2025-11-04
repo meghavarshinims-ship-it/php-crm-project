@@ -94,8 +94,14 @@ use App\Http\Controllers\EmailTemplatesController;
 use App\Http\Controllers\Api\EmailSequenceController;
 use App\Http\Controllers\Api\SmsLogController;
 use App\Http\Controllers\Api\EmailTemplatesSequenceController;
+use App\Http\Controllers\Api\ResellerController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
+use App\Http\Controllers\Api\InvoiceController;
+
 use App\Http\Controllers\Api\EmailTemplateFolderController;
+use App\Http\Controllers\Api\FacebookController;
+use App\Http\Controllers\Api\Report\ReportController;
+
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 
@@ -107,7 +113,7 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
-
+//temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
     return 'Fetch leads executed successfully at ' . now();
@@ -136,6 +142,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
+
 
     //AI Mail Reply API routes
     Route::prefix('ai')->group(function () {
@@ -152,31 +160,103 @@ Route::prefix('v1')->group(function () {
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
 
-     Route::get('/billings', [BillingController::class, 'index']); 
-        Route::post('/billings', [BillingController::class, 'store']); 
-        Route::get('/billings/{id}', [BillingController::class, 'show']); 
-        Route::put('/billings/{id}', [BillingController::class, 'update']); 
-        Route::delete('/billings/{id}', [BillingController::class, 'destroy']); 
+    Route::get('/invoice/list', [InvoiceController::class, 'index']); 
+Route::post('/invoice/create', [InvoiceController::class, 'store']); 
+Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
+Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
+Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
+
+// Basic CRUD
+Route::get('/billings/list', [BillingController::class, 'index']); 
+Route::post('/billings/create', [BillingController::class, 'store']); 
+Route::get('/billings/{id}', [BillingController::class, 'show']); 
+Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
+Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
+
+
+// Form Data
+Route::get('/billings/add/data', [BillingController::class, 'add']); 
+Route::get('/billings/{id}/edit/data', [BillingController::class, 'edit']); 
+
+// List Data
+Route::get('/billings/list/all', [BillingController::class, 'list']); 
+
+// Options
+Route::get('/billings/options/frequency', [BillingController::class, 'getBillingFrequencyOptions']); 
+Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeOptions']); 
+Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
+
+// Tenant Info
+Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
+
+// Payment Routes (NEW - for existing invoices)
+Route::post('/invoices/{invoiceId}/payments', [BillingController::class, 'addPaymentToInvoice']);
+Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvoicePayments']);
+Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
+
+// Payment
+Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
+// Send invoice email with payment link
+Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testInvoiceEmail']);
+
+// Handle payment success (after Stripe checkout)
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+
+// Stripe checkout
+Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
+Route::get('/billings/payment/cancel', [BillingController::class, 'handleaymentCancel']); 
+Route::get('/billings/payment/test-direct', [BillingController::class, 'testPaymentDirect']);
+//Route::get('/test-invoice-email/{invoiceId?}', [BillingController::class, 'testInvoiceEmailWithStripe']);
 
 
 
+// Invoice
+Route::get('/billings/invoice/{invoiceId}/download', [BillingController::class, 'downloadPdf']); 
+Route::post('/billings/invoice/{invoiceId}/send-email', [BillingController::class, 'sendInvoiceEmail']); 
+Route::get('/billings/payment/verify', [BillingController::class, 'verifyPayment']);
+
+// Utility
+Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
+
+// Payment testing routes
+Route::post('/billing/test-payment/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
+Route::get('/billing/payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
+
+// routes/api.php
+Route::post('resellers/register', [ResellerController::class, 'register']);
+Route::get('resellers/list', [ResellerController::class, 'index']);
+Route::post('resellers/create', [ResellerController::class, 'store']);
+Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
+
+// Routes with ID parameters - use constraints
+Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
+Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
+Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
+Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        // New email box routes
+        Route::prefix('reports')->group(function () {
+            Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
+            Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
+            Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+            Route::post('/contact-conversion', [ReportController::class, 'getContactConversionReport']);
+        });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
-            Route::get('/{id}', [EmailSequenceController::class, 'show']);
+            Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
         });
-
-         Route::prefix('email-templates-sequences')->group(function () {
+        Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
             Route::get('/all', [EmailTemplatesSequenceController::class, 'all']);
+            Route::get('/names', [EmailTemplatesSequenceController::class, 'getAllNames']);
             Route::post('/', [EmailTemplatesSequenceController::class, 'store']);
             Route::get('/{id}', [EmailTemplatesSequenceController::class, 'show']);
             Route::put('/{id}', [EmailTemplatesSequenceController::class, 'update']);
@@ -359,6 +439,8 @@ Route::prefix('v1')->group(function () {
 
             // Delete notification (hard delete)
             Route::delete('/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
+
+            Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
 
         // Audit Logs
@@ -884,7 +966,18 @@ Route::prefix('v1')->group(function () {
         Route::get("twilio-details", [TwilioSetupController::class, 'getTwilioDetails']);
         Route::post("twilio-details", [TwilioSetupController::class, 'updateTwilioDetails']);
         Route::delete("twilio-details", [TwilioSetupController::class, 'removeTwilioDetails']);
+        Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
+        Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
+        Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
+       
+        Route::delete("delete-selected-phone", [TwilioSetupController::class, 'releaseBySid']);
+        Route::post('/twilio/sms-handler', function () {
+            return response('SMS received');
+        })->name('twilio.sms.handler');
 
+        Route::post('/twilio/voice-handler', function () {
+            return response('Voice call received');
+        })->name('twilio.voice.handler');
         // Lots
         Route::apiResource("lots", LotController::class);
         // Construction Tracking
@@ -949,6 +1042,10 @@ Route::prefix('v1')->group(function () {
         //----------------------------------
         Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
         Route::post('import-employees', [EmployeeImportController::class, 'import']);
+
+        Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
+        Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
     });
 });
 
@@ -979,6 +1076,27 @@ Route::prefix('webhooks/twilio')->group(function () {
 Route::get('/outlook/callback', [OutlookController::class, 'callback']);
 Route::post('/outlook/webhook', [OutlookController::class, 'webhook'])
     ->name('outlook.webhook');
+
+// Facebook Integration Routes
+Route::prefix('facebook')->group(function () {
+    // Authentication
+    Route::get('/auth', [FacebookController::class, 'getAuthUrl']);
+    Route::get('/callback', [FacebookController::class, 'callback']);
+    
+    // Webhook (must be POST for Facebook)
+    Route::post('/webhook', [FacebookController::class, 'webhook'])->name('facebook.webhook');
+    
+    // Messaging
+    Route::post('/send-message', [FacebookController::class, 'sendMessage']);
+    
+    // Leads Management
+    Route::get('/leads', [FacebookController::class, 'getLeads']);
+    Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
+    
+    // Integration Management
+   // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+   // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+});
 
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);

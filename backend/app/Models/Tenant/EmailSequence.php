@@ -5,7 +5,8 @@ namespace App\Models\Tenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Models\Timezone; 
+use App\Models\Timezone;
+use App\Builders\EmailSequenceBuilder;
 
 class EmailSequence extends Model
 {
@@ -73,8 +74,35 @@ class EmailSequence extends Model
         'deleted_at',
     ];
 
+    public function newEloquentBuilder($query)
+    {
+        return new EmailSequenceBuilder($query);
+    }
+
     public function timezone()
     {
         return $this->belongsTo(Timezone::class, 'timezone_id');
+    }
+    public function schedules()
+    {
+        return $this->hasMany(EmailSequencesScheduled::class, 'sequences_id');
+    }
+    public function sequencesstep()
+    {
+        return $this->hasMany(EmailSequencesStep::class, 'sequences_id')
+                ->orderBy('step_order', 'asc');
+    }
+    public function scopeShowType($query, $type = 'full')
+    {
+        $query->withTrashed();
+        if (strtolower($type) === 'sequencetabel') {
+            return $query->select('id', 'name')
+                ->withBasicRelations()
+                ->active();
+        }
+        if (strtolower($type) === 'sequencestep') {
+            
+            return $query->withSequencesStepRelation();
+        }
     }
 }

@@ -19,6 +19,7 @@ class EmailSequencesScheduledStep extends Model
         'step_order',
         'execution_date',
         'execution_time',
+        'email_sent',
         'record_status',
         'created_by',
         'created_ip',
@@ -26,6 +27,7 @@ class EmailSequencesScheduledStep extends Model
         'updated_ip',
         'deleted_by',
         'deleted_ip',
+        'execution_datetime',
     ];
 
     /**
@@ -33,14 +35,13 @@ class EmailSequencesScheduledStep extends Model
      */
     public function sequence()
     {
-        return $this->belongsTo(EmailSequence::class, 'scheduled_id');
+        return $this->belongsTo(EmailSequencesScheduled::class, 'scheduled_id');
+    }
+    public function sequenceStep()
+    {
+        return $this->belongsTo(EmailSequencesStep::class, 'sequences_steps_id');
     }
 
-    /**
-     * 🔗 Relation to Step (email_templates_sequences)
-     */
-    public function step()
-    {
-        return $this->belongsTo(EmailTemplatesSequence::class, 'sequences_steps_id');
-    }
+
+    
 }

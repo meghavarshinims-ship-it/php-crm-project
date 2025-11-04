@@ -14,14 +14,14 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 // import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 
-const fallBackColorClasses = [
-    'bg-[#7474CF] text-white',
-    'bg-[#06A8F3] text-white',
-    'bg-[#63D97D] text-white',
-    'bg-[#E57461] text-white',
-    'bg-[#D0B469] text-white',
-    'bg-[#4B80AF] text-white',
-    'bg-[#AF7E4B] text-white'
+export const fallBackColorClasses = [
+  'bg-[#F5F8FF] text-[var(--crm-btn-color)]', // soft blue tint
+  'bg-[#FAFAFF] text-[#5925DC]',              // light lavender background with deep purple text
+  'bg-[#FFFAF5] text-[#C4320A]',              // cream tone with warm orange-red text
+  'bg-[#F6FEF9] text-[#027A48]',              // minty green with dark green text
+  'bg-[#FFF6FB] text-[#C11574]',              // blush pink with magenta text
+  'bg-[#FFF8E7] text-[#B54708]',              // pale yellow with amber text
+  'bg-[#F4F8FF] text-[#1D4ED8]'               // cool blue tint with bold blue text
 ]
 
 import { Button } from "@/components/ui/button"
@@ -438,7 +438,7 @@ export const getPipelineColumns = ({
                             </AvatarFallback>
                         </Avatar>
                         <div className="w-full">
-                            <div className="font-bold capitalize ">{pipeline.name}</div>
+                            <div className="font-semibold capitalize">{pipeline.name}</div>
                             {/* <div className="text-muted-foreground text-sm break-all">
                                 {opportunity.email}
                             </div> */}

@@ -1,4 +1,8 @@
-import { FC, useState, useEffect} from "react";
+import {  useState, useEffect} from "react";
+import { AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar } from "@radix-ui/react-avatar";
+import React from "react";
+
 export type Attachment = {
   name: string;
   size: string;
@@ -6,9 +10,7 @@ export type Attachment = {
 };
 import {
   Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
+
 } from '@/components/ui/card'
 
 import {
@@ -127,37 +129,38 @@ export type Email = {
 interface EmailViewerProps {
   selectedEmail: any; // 👈 single email, not array
 }
+const fallBackColorClasses = [
+  'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
+  'bg-[#FAFAFF] text-[#5925DC]',
+  'bg-[#FFFAF5] text-[#C4320A]',
+]
 
 const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
 
 const [AISummary, setAISummary] = useState("Analyzing conversation...")
 const [showSummary, setShowSummary] = useState(true);
 const [showDraft, setShowDraft] = useState(false);
-const [subject, setSubject] = useState("");
-const [body, setBody] = useState("");
-const [to_recipient, setTo_recipient] = useState("");
-const [score, setScore] = useState(0);
-const [color, setColor] = useState("#2563eb");
+// const [subject, setSubject] = useState("");
+// const [body, setBody] = useState("");
+// const [to_recipient, setTo_recipient] = useState("");
+// const [score, setScore] = useState(0);
+// const [color, setColor] = useState("#2563eb");
 
-const MailDraftText = `Dear ${to_recipient},
+// const MailDraftText = ``;
 
-${body}
+const [AIDraftText, setAIDraftText] = useState("");
+// const [email_count, setEmail_count] = useState(0);
 
-Warm regards,`;
-
-const [AIDraftText, setAIDraftText] = useState(MailDraftText);
-const [email_count, setEmail_count] = useState(0);
-
-const getHealthColor = (scoreValue: number) => {
-  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
-  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
-  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
-  return "#ffd7d7ff";                                 
-};
+// const getHealthColor = (scoreValue: number) => {
+//   if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
+//   if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
+//   if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
+//   return "#ffd7d7ff";                                 
+// };
 useEffect(() => {
   if (!selectedEmail?.id) return 
 
-  let intervalId: NodeJS.Timeout | null = null
+  // let intervalId: NodeJS.Timeout | null = null
   let isMounted = true 
 
   const fetchSummary = async () => {
@@ -176,17 +179,17 @@ useEffect(() => {
       setAISummary(summary.executive_summary || "No summary available");
 
       // Health scoring
-      const s = summary.health_score || 0;
-      setScore(s);
-      setColor(getHealthColor(s));
+      // const s = summary.health_score || 0;
+      // setScore(s);
+      // setColor(getHealthColor(s));
 
       // Reply details
-      const recipient = summary.to_recipient || "Unknown recipient";
-      const subject = summary.subject || "No subject";
+      // const recipient = summary.to_recipient || "Unknown recipient";
+      // const subject = summary.subject || "No subject";
       const body = summary.body || "No reply body generated";
 
-      setSubject(subject);
-      setBody(body);
+      // setSubject(subject);
+      // setBody(body);
 
       // Draft email preview
       setAIDraftText(body);
@@ -197,9 +200,9 @@ useEffect(() => {
       if (isMounted) {
         console.error("Error fetching summary:", err)
         setAISummary("Analyzing conversation...")
-        const s = 1;
-        setScore(s);
-        setColor(getHealthColor(s));
+        // const s = 1;
+        // setScore(s);
+        // setColor(getHealthColor(s));
       }
     }
   }
@@ -513,16 +516,23 @@ const [copied, setCopied] = useState(false);
 )}
 
 
-      <div className="border border-border-gray-custom p-4 rounded-lg">
+      <div className="">
         {/* Sender */}
         <div className="flex items-center mb-6 justify-between">
           <div className="flex items-center">
             {selectedEmail.contact?.profile ? (
-              <img
-                src={selectedEmail.contact.profile}
-                alt={selectedEmail.contact.first_name || "User"}
-                className="w-12 h-12 rounded-full mr-4 object-cover"
-              />
+              // <img
+              //   src={selectedEmail.contact.profile}
+              //   alt={selectedEmail.contact.first_name || "User"}
+              //   className="w-12 h-12 rounded-full mr-4 object-cover"
+              // />
+              <Avatar className='w-12 h-12 rounded-full mr-4 object-cover'>
+                <AvatarImage src={selectedEmail?.contact?.profile} className="w-full h-full object-cover" />
+                {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
+                <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                  {selectedEmail.contact.first_name?.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
             ) : (
               <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-white font-semibold mr-4">
                 {selectedEmail.contact?.first_name?.[0]?.toUpperCase() || "U"}
@@ -547,54 +557,55 @@ const [copied, setCopied] = useState(false);
 
           <div className="ml-auto text-xs text-gray-400">
             {selectedEmail.inbox_formatted_received_at
-              ? selectedEmail.inbox_formatted_received_at.split(" ")[1] // "01/10/2025"
+              ? selectedEmail.inbox_formatted_received_at // "01/10/2025"
               : selectedEmail.inbox_formatted_sent_at
-                ? selectedEmail.inbox_formatted_sent_at.split(" ")[1] // fallback if received_at is null
+                ? selectedEmail.inbox_formatted_sent_at // fallback if received_at is null
                 : ""}
           </div>
         </div>
 
+        <div className="max-h-[calc(100vh-275px)] overflow-auto">
+          <div
+            className="text-gray-800"
+            dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
+          />
 
-        {/* Email body */}
-        <div
-          className="text-gray-800"
-          dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
-        />
-
-        {/* Attachments */}
-        {selectedEmail.attachments &&
-          selectedEmail.attachments.length > 0 && (
-            <div className="bg-gray-50 p-4 rounded border border-gray-100">
-              <div className="font-semibold mb-3">Attachments</div>
-              <div className="flex gap-4 flex-wrap">
-                {selectedEmail.attachments.map((att: any, idx: any) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2 p-2 border border-gray-300 rounded-lg bg-white w-fit"
-                  >
-                    <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
-                      <path
-                        d="M6.77745 1V4C6.77745 4.41421 7.12568 4.75 7.55523 4.75H10.6663M6.9109 1H2.88856C2.02945 1 1.33301 1.67157 1.33301 2.5V11.5C1.33301 12.3284 2.02945 13 2.88856 13H9.11079C9.9699 13 10.6663 12.3284 10.6663 11.5V4.62132C10.6663 4.2235 10.5025 3.84197 10.2107 3.56066L8.01084 1.43934C7.71912 1.15804 7.32346 1 6.9109 1Z"
-                        stroke="#111322"
-                        strokeWidth="1.3"
-                      />
-                    </svg>
-                    <div>
-                      <div className="text-gray-900 text-sm">{att.name}</div>
-                      <div className="text-gray-400 text-xs">{att.size}</div>
-                    </div>
-                    <a
-                      href={att.url || "#"}
-                      className="ml-auto text-sm text-blue-600 hover:underline"
-                      download
+          {/* Attachments */}
+          {selectedEmail.attachments &&
+            selectedEmail.attachments.length > 0 && (
+              <div className="bg-gray-50 p-4 rounded border border-gray-100">
+                <div className="font-semibold mb-3">Attachments</div>
+                <div className="flex gap-4 flex-wrap">
+                  {selectedEmail.attachments.map((att: any, idx: any) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-2 p-2 border border-gray-300 rounded-lg bg-white w-fit"
                     >
-                      Download
-                    </a>
-                  </div>
-                ))}
+                      <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
+                        <path
+                          d="M6.77745 1V4C6.77745 4.41421 7.12568 4.75 7.55523 4.75H10.6663M6.9109 1H2.88856C2.02945 1 1.33301 1.67157 1.33301 2.5V11.5C1.33301 12.3284 2.02945 13 2.88856 13H9.11079C9.9699 13 10.6663 12.3284 10.6663 11.5V4.62132C10.6663 4.2235 10.5025 3.84197 10.2107 3.56066L8.01084 1.43934C7.71912 1.15804 7.32346 1 6.9109 1Z"
+                          stroke="#111322"
+                          strokeWidth="1.3"
+                        />
+                      </svg>
+                      <div>
+                        <div className="text-gray-900 text-sm">{att.name}</div>
+                        <div className="text-gray-400 text-xs">{att.size}</div>
+                      </div>
+                      <a
+                        href={att.url || "#"}
+                        className="ml-auto text-sm text-blue-600 hover:underline"
+                        download
+                      >
+                        Download
+                      </a>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+        </div>
+        {/* Email body */}
       </div>
     </div>
   );

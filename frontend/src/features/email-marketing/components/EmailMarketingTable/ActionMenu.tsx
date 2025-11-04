@@ -1,0 +1,220 @@
+"use client"
+
+import { useState, useEffect, useRef } from "react"
+import { MoreVertical, Trash2, PencilLine, Eye } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+  DialogClose,
+} from "@/components/ui/dialog"
+import { useEmailTemplateById, useDeleteEmailTemplate } from "../../hooks/useEmailTemplates"
+import EditTemplateDialog from "./EditTemplateDialog"
+
+export interface DocumentItem {
+  id: number
+  title: string
+  name: string
+  updated_at: string
+  updated_by: {
+    first_name: string
+    profile_picture?: string
+  }
+}
+
+interface ActionMenuProps {
+  item: DocumentItem
+  onDelete?: (id: number) => void
+  onEdit?: (item: DocumentItem) => void
+}
+
+export function ActionMenu({ item }: ActionMenuProps) {
+  const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
+  const [openPreview, setOpenPreview] = useState(false)
+  const [openEditDialog, setOpenEditDialog] = useState(false)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [mode, setMode] = useState<"preview" | "edit" | null>(null)
+  const { mutate: deleteTemplate, isPending } = useDeleteEmailTemplate()
+  const { data: templateData, isLoading } = useEmailTemplateById(selectedId ?? undefined, !!selectedId)
+  const textRef = useRef<HTMLDivElement>(null)
+
+  // ✅ Only open Preview automatically when mode === "preview"
+  useEffect(() => {
+    if (templateData && selectedId && mode === "preview") {
+      setOpenPreview(true)
+    }
+  }, [templateData, selectedId, mode])
+
+  const handlePreview = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setMode("preview")
+    setSelectedId(item.id)
+  }
+
+  const handleEdit = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setMode("edit")
+    setSelectedId(item.id)
+    setOpenEditDialog(true)
+  }
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setOpenDeleteDialog(true)
+  }
+
+  const confirmDelete = () => {
+    if (item?.id) {
+      deleteTemplate(item.id)
+      setOpenDeleteDialog(false)
+    }
+  }
+
+  return (
+    <>
+      {/* ===== Action Menu Popover ===== */}
+      <Popover>
+        <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+          <Button size="icon" variant="ghost">
+            <MoreVertical className="w-4 h-4" />
+          </Button>
+        </PopoverTrigger>
+
+        <PopoverContent className="w-[150px] p-0 right-0 absolute">
+          <div className="flex flex-col">
+            {/* ===== Preview ===== */}
+            <button
+              className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4"
+              onClick={handlePreview}
+            >
+              <Eye className="w-5 h-5 text-muted-foreground" />
+              <span className="text-md text-muted-foreground font-medium">Preview</span>
+            </button>
+
+            {/* ===== Edit ===== */}
+            <button
+              className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4"
+              onClick={handleEdit}
+            >
+              <PencilLine className="w-5 h-5 text-muted-foreground" />
+              <span className="text-md text-muted-foreground font-medium">Edit</span>
+            </button>
+
+            {/* ===== Delete ===== */}
+            <button
+              className="flex items-center gap-3 text-left hover:bg-[#F3F4F8] py-2 px-4 text-red-500"
+              onClick={handleDeleteClick}
+            >
+              <Trash2 className="w-5 h-5" />
+              <span className="text-md font-medium">Delete</span>
+            </button>
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      {/* ===== Preview Dialog ===== */}
+      <Dialog
+        open={openPreview}
+        onOpenChange={(isOpen) => {
+          setOpenPreview(isOpen)
+          if (!isOpen) {
+            setSelectedId(null)
+            setMode(null)
+          }
+        }}
+      >
+        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+          <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[90vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
+            <div className="px-6 pt-6 pb-2">
+              <DialogHeader>
+                <DialogTitle className="mb-2">
+                  Preview:{" "}
+                  <span className="font-semibold text-gray-800">
+                    {templateData?.name || "Untitled Template"}
+                  </span>
+                </DialogTitle>
+              </DialogHeader>
+            </div>
+
+            <div className="pb-0 overflow-y-auto px-6">
+              <div className="border border-gray-300 rounded-md p-3 bg-white">
+                {isLoading ? (
+                  <p>Loading content...</p>
+                ) : templateData ? (
+                  <>
+                    
+                    <div
+                      ref={textRef}
+                      className="w-full min-h-[16rem] font-mono outline-none text-gray-800"
+                      dangerouslySetInnerHTML={{
+                        __html: templateData?.html_content || "<p>No content available</p>",
+                      }}
+                    />
+                  </>
+                ) : (
+                  <p>No template found.</p>
+                )}
+              </div>
+            </div>
+            <DialogFooter className="flex justify-end gap-2 pt-2 px-6 pb-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setOpenPreview(false)
+                  setSelectedId(null)
+                  setMode(null)
+                }}
+              >
+                Close
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===== Delete Confirmation Dialog ===== */}
+      <Dialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Delete Template</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete <strong>{item.name}</strong>?
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter className="flex justify-end gap-2">
+            <DialogClose asChild>
+              <Button variant="outline" onClick={() => setOpenDeleteDialog(false)}>
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button
+              onClick={confirmDelete}
+              disabled={isPending}
+              variant="destructive"
+            >
+              {isPending ? "Deleting..." : "Yes, Delete"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===== Edit Template Dialog ===== */}
+      <EditTemplateDialog
+        open={openEditDialog}
+        onClose={() => {
+          setOpenEditDialog(false)
+          setSelectedId(null)
+          setMode(null)
+        }}
+        templateId={selectedId}
+      />
+
+    </>
+  )
+}

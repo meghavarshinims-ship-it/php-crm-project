@@ -315,14 +315,14 @@ function AppointmentsCards({ contactId }: any) {
 function RecentActivitiesSkeleton() {
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4'
+      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent activities</h2>
+        <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
         <div className='sticky top-10 space-y-6'>
           {[...Array(3)].map((_, i) => (
             <div key={i}>
@@ -394,14 +394,14 @@ function RecentActivities({ contactId }: any) {
   }
   return (
     <Card
-      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg border p-4'
+      className='min-h-1/2 max-w-full overflow-y-auto rounded-lg p-4 bg-white shadow-none border-none'
       style={{
         scrollbarWidth: 'none',
         msOverflowStyle: 'none',
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent activities</h2>
+        <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
         <div className='sticky top-10 max-h-80 space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>

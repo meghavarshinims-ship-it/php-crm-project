@@ -193,7 +193,7 @@ const EmployeeListView = () => {
 
     return (
         <>
-            <Card className="w-full rounded-xl shadow-sm bg-white py-0 pt-1">
+            <Card className="w-full rounded-none shadow-none border-none bg-white py-0 pt-1">
                 <CardContent className="p-0">
                     <EmployeeTableToolbar />
                     {showNotFound ? (

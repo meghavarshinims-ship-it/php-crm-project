@@ -34,7 +34,7 @@ export const getSortIcon = (
   return <ArrowDownUpIcon className="ml-2 w-4 h-4" />
 }
 
-const avatarPalette = [
+export const avatarPalette = [
   { bg: "#FEE2E2", text: "#B91C1C" },
   { bg: "#DCFCE7", text: "#166534" },
   { bg: "#DBEAFE", text: "#1E3A8A" },
@@ -111,8 +111,8 @@ export const getContactColumns = ({
               )}
             </div>
             <div className="w-full text-wrap">
-              <div className="font-bold">{contact.name}</div>
-              <div className="text-muted-foreground text-sm break-all">
+              <div className="font-semibold">{contact.name}</div>
+              <div className="text-muted-foreground text-xs break-all">
                 {contact.email}
               </div>
             </div>
@@ -132,7 +132,7 @@ export const getContactColumns = ({
         </div>
       ),
       cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">+{row.original.phone}</div>
+        <div className="font-medium text-xs text-[#64676E]">+{row.original.phone}</div>
       ),
     },
     {
@@ -154,7 +154,7 @@ export const getContactColumns = ({
                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
               >
                 <span className="pr-1 text-lg scale-[1.2]">•</span>
-                <span className="font-semibold text-xs">{tag.name}</span>
+                <span className="font-medium text-xs">{tag.name}</span>
               </span>
             )
             )}
@@ -222,7 +222,7 @@ export const getContactColumns = ({
         </div>
       ),
       cell: ({ row }) => (
-        <div className="font-semibold text-[#64676E]">{row.original.lastContacted}</div>
+        <div className="font-medium text-xs text-[#64676E]">{row.original.lastContacted}</div>
       ),
     },
     {
@@ -239,7 +239,7 @@ export const getContactColumns = ({
         </div>
       ),
       cell: ({ row }: any) => (
-        <div className="font-semibold text-[#64676E]">{row.original.date}</div>
+        <div className="font-medium text-xs text-[#64676E]">{row.original.date}</div>
       ),
     },
     // {

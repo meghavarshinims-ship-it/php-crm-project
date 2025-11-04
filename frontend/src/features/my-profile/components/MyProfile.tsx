@@ -658,7 +658,7 @@ const MyProfile = () => {
 
                     <div className="flex flex-col space-y-3 ms-5 mt-3">
                         <div className="flex flex-col sm:flex-row gap-3">
-                            <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white font-funnel hover:bg-[#455DE4]">
+                            <Button onClick={handleButtonClick} className="bg-[#455DE4] text-white  hover:bg-[#455DE4]">
                                 Upload <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
@@ -666,11 +666,11 @@ const MyProfile = () => {
                         disabled={
                             (!selectedImage?.preview && !profileData?.company?.logo)
                         }
-                        className="bg-light hover:bg-[#CBD5E1] font-funnel text-dark border border-2px-dark">
+                        className="bg-light hover:bg-[#CBD5E1]  text-dark border border-2px-dark">
                             Remove <Trash2 className="h-4 w-4" />
                         </Button>
                         </div>
-                        <p className="text-xs text-[#64748B] font-funnel">We support PNGs and JPEGs under 2MB</p>
+                        <p className="text-xs text-[#64748B] ">We support PNGs and JPEGs under 2MB</p>
                     </div>
                 </div>
 
@@ -678,7 +678,7 @@ const MyProfile = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6 mb-8">                    {/* First Name */}
                     <div className="w-full">
                         <label
-                            className={'block text-sm font-medium mb-1 font-funnel'}
+                            className={'block text-sm font-medium mb-1 '}
                         >
                             First Name<span className='text-destructive'>*</span>
                         </label>
@@ -686,7 +686,7 @@ const MyProfile = () => {
                             placeholder="Enter First name"
                             className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs font-funnel !placeholder:text-xs
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                             value={firstName}
                             maxLength={50}
@@ -706,20 +706,20 @@ const MyProfile = () => {
                         />
 
                         {errors.firstName && (
-                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.firstName}</p>
+                            <p className="text-red-500 text-xs mt-1 ">{errors.firstName}</p>
                         )}
                     </div>
 
                     {/* Last Name */}
                     <div className="w-full">
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Last Name<span className='text-destructive'>*</span>
                         </label>
                         <Input
                             placeholder="Enter Last name"
-                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 font-funnel
+                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 
                 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                 focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
                             value={lastName}
@@ -740,7 +740,7 @@ const MyProfile = () => {
 
                         />
                         {errors.lastName && (
-                            <p className="text-red-500 text-xs mt-1 font-funnel">{errors.lastName}</p>
+                            <p className="text-red-500 text-xs mt-1 ">{errors.lastName}</p>
                         )}
                     </div>
                 </div>
@@ -748,7 +748,7 @@ const MyProfile = () => {
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
 
                 {/* Accordion: Account Details */}
-                <h2 className='block text-md font-funnel font-medium text-[#030712]'>Account Detail</h2>
+                <h2 className='block text-md  font-medium text-[#030712]'>Account Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:grid-cols-4 sm:gap-8 md:gap-4 lg:gap-6 mb-8">
                     {/* Email */}
@@ -756,7 +756,7 @@ const MyProfile = () => {
                     <div className="mt-0">
                         {/* <label className="block text-xs font-medium text-[#030712] mb-1">Email</label> */}
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Email<span className='text-destructive'>*</span>
                         </label>
@@ -765,18 +765,18 @@ const MyProfile = () => {
                             placeholder="Enter Email"
                             value={email}
                             onChange={handleEmailChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg border font-funnel border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-lg border  border-gray-300 py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : "border-[#CBD5E1]"}`}
                             
                         />
-                        {emailError && <p className="text-xs font-funnel text-red-500 mt-1">{emailError}</p>}
+                        {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
                     </div>
 
                     {/* Phone */}
                     <div>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Mobile Number
                         </label>
@@ -803,14 +803,14 @@ const MyProfile = () => {
                             />
                         </div>
                         {phoneError && (
-                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
+                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Mobile Number</p>
                         )}
                     </div>
 
                     {/* Telephone */}
                     <div>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Telephone Number
                         </label>
@@ -819,7 +819,7 @@ const MyProfile = () => {
                             placeholder="Enter Telephone Number"
                             value={telephone}
                             onChange={handleTelephoneChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg font-funnel border border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-lg  border border-gray-300 py-4.5
                                         focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                                         focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs  ${telephoneError ? "border-red-500" : "border-[#CBD5E1]"
                                 }`}
@@ -850,18 +850,18 @@ const MyProfile = () => {
                             enableSearch
                         />
                         {/* {telephoneError && (
-                            <p className="text-red-500 font-funnel text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
+                            <p className="text-red-500  text-sm mt-1">Enter a valid 10-digit Telephone Number</p>
                         )} */}
                     </div>
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Language and Date */}
-                <h2 className='block text-md font-medium font-funnel text-[#030712]'>Language and Event Detail</h2>
+                <h2 className='block text-md font-medium  text-[#030712]'>Language and Event Detail</h2>
                 <Separator className="my-4" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 lg:gap-6">
                     <div className="relative mb-3" ref={calendarDropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Calendar
                         </label>
@@ -921,7 +921,7 @@ const MyProfile = () => {
 
                     <div className="relative" ref={languageDropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Platform Language
                         </label>
@@ -981,7 +981,7 @@ const MyProfile = () => {
 
                     <div className="relative" ref={dropdownRef}>
                         <label
-                            className={`block text-sm font-medium mb-1 font-funnel`}
+                            className={`block text-sm font-medium mb-1 `}
                         >
                             Time Zone
                         </label>
@@ -1037,7 +1037,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Password */}
-                <h2 className='block text-base font-medium font-funnel text-[#030712]'>Account Security</h2>
+                <h2 className='block text-base font-medium  text-[#030712]'>Account Security</h2>
                 <Separator className="my-4" />
                 <div className="mt-4">
                     {/* Password fields in a grid */}
@@ -1045,7 +1045,7 @@ const MyProfile = () => {
                         {/* Current Password */}
                         <div className="relative">
                             <label
-                                className={`block text-sm font-medium mb-1 font-funnel`}
+                                className={`block text-sm font-medium mb-1 `}
                             >
                                 Current password
                             </label>
@@ -1062,7 +1062,7 @@ const MyProfile = () => {
                                  
                                 />
                                 {errors.currentPassword && (
-                                    <p className="text-red-500 text-xs mt-1 font-funnel">{errors.currentPassword}</p>
+                                    <p className="text-red-500 text-xs mt-1 ">{errors.currentPassword}</p>
                                 )}
                                 <button
                                     type="button"
@@ -1082,7 +1082,7 @@ const MyProfile = () => {
                         {/* New Password */}
                         <div className='relative'>
                             <label
-                                className={`font-funnel mb-1 block text-sm font-medium`}
+                                className={` mb-1 block text-sm font-medium`}
                             >
                                 New Password
                             </label>
@@ -1092,7 +1092,7 @@ const MyProfile = () => {
                                     placeholder='Enter new password'
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
-                                    className={`pr-10 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-10  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
                                    
                                 />
                                 <button
@@ -1108,7 +1108,7 @@ const MyProfile = () => {
                                 </button>
                                 {/* Password strength indicator */}
                                 {errors.newPassword && (
-                                    <p className="text-red-500 text-xs mt-1 font-funnel">{errors.newPassword}</p>
+                                    <p className="text-red-500 text-xs mt-1 ">{errors.newPassword}</p>
                                 )}
                                 {newPassword.length > 0 && (
                                     <div className="absolute -bottom-1 left-0 right-0 h-1 bg-gray-200 rounded-full">
@@ -1142,7 +1142,7 @@ const MyProfile = () => {
 
                             {/* Single Password Error Message */}
                             {passwordError && (
-                                <p className='font-funnel mt-2 flex items-start text-xs text-red-500'>
+                                <p className=' mt-2 flex items-start text-xs text-red-500'>
                                     <span className='mr-1'>•</span>
                                     {passwordError}
                                 </p>
@@ -1152,7 +1152,7 @@ const MyProfile = () => {
                         {/* Confirm Password */}
                         <div className='relative'>
                             <label
-                                className={`font-funnel mb-1 block text-sm font-medium`}
+                                className={` mb-1 block text-sm font-medium`}
                             >
                                 Confirm password
                             </label>
@@ -1162,7 +1162,7 @@ const MyProfile = () => {
                                     placeholder='Confirm new password'
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                    className={`pr-12 font-funnel !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-12  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
                                   
                                 />
                                 <button
@@ -1191,14 +1191,14 @@ const MyProfile = () => {
 
                             {/* Match status text */}
                             {confirmPassword.length > 0 && newPassword.length > 0 && (
-                                <p className={`font-funnel mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
+                                <p className={` mt-1 text-xs ${confirmPasswordError ? 'text-red-500' : 'text-green-600'}`}>
                                     {confirmPasswordError ? '✗ Passwords do not match' : '✓ Passwords match'}
                                 </p>
                             )}
 
                             {/* Confirm Password Error Message */}
                             {confirmPasswordError && newPassword.length > 0 && (
-                                <p className='font-funnel mt-2 text-xs text-red-500'>
+                                <p className=' mt-2 text-xs text-red-500'>
                                     {confirmPasswordError}
                                 </p>
                             )}
@@ -1207,7 +1207,7 @@ const MyProfile = () => {
                 </div>
                 <Separator className="my-6 bg-gray-300 h-[1px]" />
                 {/* Accordion: Signature */}
-                <h2 className='block text-md font-medium font-funnel text-[#030712] '>Signature</h2>
+                <h2 className='block text-md font-medium  text-[#030712] '>Signature</h2>
                 <Separator className="my-6" />
                 <div className="mt-4 space-y-4 ">
                     <div className="flex items-center space-x-3">
@@ -1219,7 +1219,7 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs font-funnel text-[#030712]">Enable signature in all outgoing messages</span>
+                        <span className="text-xs  text-[#030712]">Enable signature in all outgoing messages</span>
                     </div>
                     <div
                         className="border border-gray-300
@@ -1231,7 +1231,7 @@ const MyProfile = () => {
                             onChange={(e) => setSignature(e.target.value)}
                             contentEditable
                             suppressContentEditableWarning
-                            className="w-full min-h-[8rem] p-2 font-funnel outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
+                            className="w-full min-h-[8rem] p-2  outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-gray-400"
                             data-placeholder="Enter Description"
                         />
 
@@ -1291,14 +1291,14 @@ const MyProfile = () => {
                                 className={`absolute top-[2px] left-0 h-[12px] w-[12px] bg-white rounded-full transition-transform duration-300 ${toggleIncludeSignatureEnabled ? 'translate-x-[15px]' : 'translate-x-[0px]'}`}
                             />
                         </button>
-                        <span className="text-xs font-funnel text-[#030712]">Include this signature before quoted text in replies</span>
+                        <span className="text-xs  text-[#030712]">Include this signature before quoted text in replies</span>
                     </div>
                 </div>
             </div>
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end">
-                <Button className="bg-[#5D5BD4] text-white font-funnel px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
+                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

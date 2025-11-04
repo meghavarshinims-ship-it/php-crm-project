@@ -29,7 +29,7 @@ import EmptyNoNote from '@/assets/Contact/9nonotes.svg'
 import EmailAttachedFile1 from '@/assets/Contact/EmailAttachedFile1.svg'
 import EmailAttachedFile from '@/assets/Contact/EmailAttachedFile.svg'
 //import EmptyMsgState from '@/assets/Contact/EmptyMsgState.svg'
-import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
+// import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import uploadIcon from '@/assets/Contact/uploadFolderInFormIcon.svg'
 import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
@@ -93,10 +93,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
-import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
+// import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
 import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import {
-  downloadFile,
+  // downloadFile,
   MessageAttachments,
 } from '@/features/contacts/ClientDetail/ClientAdditionalInfo'
 import { getFileIcons } from '@/features/contacts/ClientDetail/common/CreationModel'
@@ -1773,6 +1773,13 @@ function ChatSection({
   )
 }
 
+// ðŸ"¥ Import from common component
+import { 
+  EmailCard, 
+  // handlePrint, 
+  createDownloadHandler 
+} from '@/components/EmailThreadComponent'
+
 type Email = {
   id: string
   author: string
@@ -1797,11 +1804,21 @@ type EmailHistoryProps = {
   setShowCreationModel: any
 }
 
+// ðŸ"¥ Helper function to normalize file URLs
+const normalizeFileUrl = (url: string) => {
+  if (import.meta.env.DEV) {
+    return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, '/')
+  }
+  return url
+}
+
+// ðŸ"¥ Create download handler with URL normalization
+const downloadFile = createDownloadHandler(normalizeFileUrl)
+
 function formatEmail(email: any) {
   return {
     id: String(email.id),
-    author:
-      `${email.contact?.first_name || ''} ${email.contact?.last_name || ''}`.trim(),
+    author:`${email.employee.first_name} ${email.employee.last_name}`.trim(),
     avatar: email.contact?.profile || '',
     subject: email.subject,
     content: email.body,
@@ -1818,22 +1835,20 @@ function formatEmail(email: any) {
     contactId: email?.contact?.id,
     attachments: email.attachments || [],
     replies: email.replies.map((reply: any) => formatEmail(reply)),
+    employee: email?.employee
   }
 }
 
 function groupEmailsByMonth(data: any) {
   return data.reduce((acc: Record<string, Email[]>, email: any) => {
-    // Format month-year as "Jan, 2025"
     const dateObj = new Date(email.sent_at)
     const monthYear = dateObj.toLocaleString('en-US', {
       month: 'short',
       year: 'numeric',
     })
 
-    // Prepare transformed object
     const formattedEmail = formatEmail(email)
 
-    // Add into the correct month-year group
     if (!acc[monthYear]) {
       acc[monthYear] = []
     }
@@ -1841,267 +1856,6 @@ function groupEmailsByMonth(data: any) {
 
     return acc
   }, {})
-}
-
-const handlePrint = (printContent: any) => {
-  if (!printContent) return
-
-  const printWindow = window.open('', '_blank', 'width=800,height=600')
-  if (printWindow) {
-    printWindow.document.write(`
-  <html>
-    <head>
-      <title>Print</title>
-      <style>
-        /* You can add Tailwind classes or custom styles here */
-        body { font-family: sans-serif; padding: 20px; }
-      </style>
-    </head>
-    <body>
-      ${printContent.innerHTML}
-    </body>
-  </html>
-`)
-    printWindow.document.close()
-    printWindow.focus()
-    printWindow.print()
-    printWindow.close()
-  }
-}
-
-function EmailCard({
-  email,
-  onDelete,
-  refreshData,
-}: {
-  email: any
-  onDelete?: (id: string) => void
-  refreshData: any
-}) {
-  const [expanded, setExpanded] = useState(false)
-  const emailCardRef = useRef<HTMLDivElement>(null)
-  const [openReply, setOpenReply] = useState(false)
-  const handleEmailStar = async (id: any, isStarred: number) => {
-    try {
-      await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
-      refreshData()
-      toast.success(
-        `Email marked as ${isStarred === 1 ? 'favorite' : 'normal'}.`,
-        { duration: 3000 }
-      )
-    } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
-    }
-  }
-  const handleReplayPopOver = () => {
-    setOpenReply(!openReply)
-  }
-
-  const normalizeFileUrl = (url: string) => {
-    if (import.meta.env.DEV) {
-      // Strip local backend prefix and keep only the /storage part
-      return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, '/')
-    }
-    // In production, use the server-provided URL directly
-    return url
-  }
-
-  // const downloadFile = async (fileUrl: string, fileName?: string) => {
-  //   try {
-  //     const finalUrl = normalizeFileUrl(fileUrl)
-
-  //     const response = await fetch(finalUrl, { method: 'GET' })
-  //     if (!response.ok) {
-  //       throw new Error(`Failed to fetch file: ${response.statusText}`)
-  //     }
-
-  //     const blob = await response.blob()
-  //     const url = window.URL.createObjectURL(blob)
-
-  //     const link = document.createElement('a')
-  //     link.href = url
-  //     link.download = fileName || finalUrl.split('/').pop() || 'download'
-  //     document.body.appendChild(link)
-  //     link.click()
-
-  //     link.remove()
-  //     window.URL.revokeObjectURL(url)
-  //   } catch (error) {
-  //     console.error('Download failed:', error)
-  //   }
-  // }
-
-  const downloadFile = (fileUrl: string, fileName?: string) => {
-    try {
-      const finalUrl = normalizeFileUrl(fileUrl)
-
-      const link = document.createElement('a')
-      link.href = finalUrl
-
-      // If filename is provided, set download attribute
-      if (fileName) {
-        link.setAttribute('download', fileName)
-      } else {
-        // fallback to original filename
-        const name = finalUrl.split('/').pop() || 'download'
-        link.setAttribute('download', name)
-      }
-
-      // link.setAttribute('target', '_blank');
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-    } catch (error) {
-      console.error('Download failed:', error)
-    }
-  }
-
-  return (
-    <div
-      key={email.id}
-      className='flex cursor-pointer flex-col gap-2 rounded-xl border bg-white shadow-sm transition-all hover:shadow-md'
-      onClick={(e) => {
-        e.stopPropagation()
-        setExpanded((prev) => !prev)
-      }}
-    >
-      {/* Top Section */}
-      <div className='flex w-full flex-row items-start justify-between gap-2 p-4'>
-        <div className='flex w-full flex-col gap-1'>
-          <div className='flex items-center justify-between'>
-            <div className='flex items-center gap-2 text-sm font-semibold text-gray-900'>
-              <Avatar className='h-6 w-6'>
-                <AvatarImage src={email.avatar} />
-                {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
-                <AvatarFallback className={`text-xs font-bold`}>
-                  {email.author?.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <span className='truncate'>{email.author}</span>
-
-              {email.isStarred ? (
-                <img
-                  src='/images/ClientInfoIcons/fullstar.svg'
-                  alt='Important'
-                  className='h-4 w-4'
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleEmailStar(email.id, 0)
-                  }}
-                />
-              ) : (
-                <img
-                  src='/images/ClientInfoIcons/emptystar.svg'
-                  alt='Starred'
-                  className='h-4 w-4'
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    handleEmailStar(email.id, 1)
-                  }}
-                />
-              )}
-              {email.tagCount && (
-                <span className='flex items-center gap-1 rounded-full bg-blue-100 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600'>
-                  <img
-                    src='/images/ClientInfoIcons/linkicon.svg'
-                    alt='Linked Tags'
-                    className='h-3 w-3'
-                  />
-                  {email.tagCount.toString().padStart(2, '0')}
-                </span>
-              )}
-            </div>
-
-            <span className='text-xs text-[#535862]'>{email.date}</span>
-          </div>
-          {!expanded && (
-            <>
-              <p className='truncate text-sm font-semibold text-gray-800 sm:whitespace-normal'>
-                {email.subject}
-              </p>
-              <p
-                className={`text-sm text-gray-600 ${expanded ? '' : 'line-clamp-2 sm:line-clamp-none'}`}
-                dangerouslySetInnerHTML={{
-                  __html:
-                    email.content && email.content.length > 100
-                      ? email.content.slice(0, 100) + '...'
-                      : email.content || '',
-                }}
-              />
-            </>
-          )}
-        </div>
-
-        <button
-          className='text-gray-400 hover:text-red-500'
-          onClick={(e) => {
-            e.stopPropagation() // prevent expand toggle
-            onDelete?.(email.id)
-          }}
-        >
-          <Trash2 className='h-4 w-4' />
-        </button>
-      </div>
-
-      {expanded && (
-        <>
-          <CommonEmailCard
-            email={email}
-            handlePrint={handlePrint}
-            downloadFile={downloadFile}
-            emailCardRef={emailCardRef}
-          />
-
-          {email?.replies?.length > 0 && (
-            <div className='px-3 py-3'>
-              <hr className='mb-2 w-full border-b-1 border-gray-300' />
-              {email.replies.map((reply: any, index: number) => (
-                <>
-                  <div></div>
-                  <CommonEmailCard
-                    key={index}
-                    email={reply}
-                    handlePrint={handlePrint}
-                    downloadFile={downloadFile}
-                    open={openReply}
-                    setOpen={setOpenReply}
-                  // optional, or create separate refs for replies
-                  />
-                  {!openReply && (
-                    <Button
-                      variant={'ghost'}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleReplayPopOver()
-                      }}
-                      className='mt-[-5px] ml-10 w-auto border border-gray-300'
-                    >
-                      <img
-                        src={blackReplayIcon}
-                        alt='Reply'
-                        className='h-4 w-4'
-                      />
-                      Reply
-                    </Button>
-                  )}
-                  {openReply && (
-                    <div className='px-4 pb-4'>
-                      <ReplyEditor
-                        open={openReply}
-                        setOpen={setOpenReply}
-                        mailId={reply.email}
-                        email={reply}
-                      />
-                    </div>
-                  )}
-                </>
-              ))}
-            </div>
-          )}
-        </>
-      )}
-    </div>
-  )
 }
 
 function EmailHistory({
@@ -2115,6 +1869,21 @@ function EmailHistory({
   toEmail,
   setShowCreationModel,
 }: EmailHistoryProps) {
+  
+  // ðŸ"¥ Star handler using common component's interface
+  const handleStar = async (id: any, isStarred: boolean | number) => {
+    try {
+      await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
+      refreshData()
+      toast.success(
+        `Email marked as ${isStarred ? 'favorite' : 'normal'}.`,
+        { duration: 3000 }
+      )
+    } catch (error) {
+      toast.error('Failed to star email!', { duration: 3000 })
+    }
+  }
+
   const isEmpty =
     Object.keys(groupedEmails).length === 0 ||
     Object.values(groupedEmails).every((emails: any) => emails.length === 0)
@@ -2130,17 +1899,15 @@ function EmailHistory({
           />
         )}
         <div className='rounded-xl p-4 text-center text-sm text-gray-500'>
-          {/* No email history available. */}
           {!showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
-              description='No new mail right now—check back later.'
+              description='No new mail right nowâ€"check back later.'
               primaryButton={{
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-            // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
@@ -2159,23 +1926,20 @@ function EmailHistory({
       )}
       {Object.keys(groupedEmails).length === 0 ? (
         <div className='py-6 text-center text-sm text-gray-500'>
-          {/* No emails found */}
           {!showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
-              description='No new mail right now—check back later.'
+              description='No new mail right nowâ€"check back later.'
               primaryButton={{
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
-            // secondaryButton={{ label: 'Refresh', onClick: () => {} }}
             />
           )}
         </div>
       ) : (
         Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
-          // 👇 filter emails by author, subject, or content
           const filteredEmails = emails.filter(
             (email: any) =>
               email.author
@@ -2189,7 +1953,13 @@ function EmailHistory({
                 .includes(searchEmailLogs.toLowerCase())
           )
 
-          if (filteredEmails.length === 0) return <NoResultFound />
+          if (filteredEmails.length === 0) {
+            return (
+              <div key={month} className='text-center text-sm font-semibold text-gray-500'>
+                No emails found.
+              </div>
+            )
+          }
 
           return (
             <div key={month} className='space-y-3'>
@@ -2202,7 +1972,17 @@ function EmailHistory({
                     setOpenConfirmDelete(true)
                     onDelete?.(email.id)
                   }}
-                  refreshData={refreshData}
+                  onStar={handleStar}
+                  onRefresh={refreshData}
+                  downloadFile={downloadFile}
+                  ReplyComponent={ReplyEditor}
+                  showPrintButton={true}
+                  showDeleteButton={true}
+                  showStarButton={true}
+                  showReplyButton={true}
+                  autoExpandFirst={false}
+                  collapsible={true}
+                  showSubjectHeader={true}
                 />
               ))}
             </div>
@@ -2959,9 +2739,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-          $
-          {industryType === 'homeBuilder' ? 'buyer details' : 'contact details'}
-          `
+          {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
         {/* {loading && (
                     <div className="fixed inset-0 bg-white bg-opacity-60 z-50 flex flex-col items-center justify-center rounded-3xl">
@@ -3088,7 +2866,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full justify-between'
+                  className='w-full justify-between bg-white'
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0

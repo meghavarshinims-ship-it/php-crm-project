@@ -1,0 +1,187 @@
+"use client"
+
+import React, { useState, useCallback, useMemo } from "react"
+import { useParams } from "@tanstack/react-router"
+import { ColumnDef } from "@tanstack/react-table"
+import { Card } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { CommonTable } from "@/components/common-table/CommonTable"
+import Pagination from "@/components/pagination/pagination"
+import { getDocumentColumns, DocumentItem } from "./EmailTemplatesColumns"
+import TableToolbar from "./TableToolbar"
+import { useQuery } from "@tanstack/react-query"
+import { Main } from "@/components/layout/main"
+import { PageHeader } from "@/components/ui/page-header"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator, } from "@/components/ui/breadcrumb"
+import { Folder, List } from "lucide-react"
+import axios from "axios"
+
+// 🧩 Fetch templates for a given folder
+const fetchTemplatesByFolder = async (folderId: number, page: number, search: string) => {
+  const { data } = await axios.get("/email-templates", {
+    params: { page, search, email_template_folder_id: folderId },
+  })
+  return data
+}
+
+// 🧩 Fetch folder details (to display folder name)
+const fetchFolderById = async (folderId: number) => {
+  const { data } = await axios.get(`/email-template-folders/${folderId}`)
+  return data
+}
+
+const DocumentListView: React.FC = () => {
+  const { identifier, id } = useParams({ strict: false })
+  const folderId = Number(id)
+
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState("")
+  const [activeTab, setActiveTab] = useState("Templates")
+  
+
+  // 📄 Fetch email templates for folder
+  const {
+    data: templatesData,
+    isLoading: isTemplatesLoading,
+    isError: isTemplatesError,
+  } = useQuery({
+    queryKey: ["email-templates", folderId, page, search],
+    queryFn: () => fetchTemplatesByFolder(folderId, page, search),
+    enabled: !!folderId,
+  })
+
+  // 📁 Fetch folder name for breadcrumb
+  const {
+    data: folderData,
+    isLoading: isFolderLoading,
+  } = useQuery({
+    queryKey: ["email-folder", folderId],
+    queryFn: () => fetchFolderById(folderId),
+    enabled: !!folderId,
+  })
+
+  const folderName = folderData?.data?.name || "Loading..."
+
+  // 🔗 Scoped URL: /nizar-ali/email-marketing
+  const emailMarketingUrl = `/${identifier}/email-marketing`
+
+  const handleSearch = useCallback((query: string) => {
+    setSearch(query.toLowerCase())
+    setPage(1)
+  }, [])
+
+  const handleAdd = () => {
+    alert("Add new email template")
+  }
+
+  // 🧾 Extract data from templates API response
+  const templates = templatesData?.data || []
+  const total = templatesData?.meta?.total || 0
+  const perPage = templatesData?.meta?.per_page || 10
+  const lastPage = templatesData?.meta?.last_page || 1
+
+  // 📊 Columns
+  const documentColumns = useMemo(
+    () => getDocumentColumns() as ColumnDef<DocumentItem, any>[],
+    []
+  )
+
+  
+
+  return (
+    <>
+      <PageHeader>Email Marketing</PageHeader>
+      <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
+          <div className="space-y-6 rounded-md bg-white">
+              <div className="space-y-6 rounded-md bg-white">
+                  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                      <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 shadow-none py-0 rounded-none px-0">
+                          <TabsTrigger value="Templates" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
+                              Templates
+                          </TabsTrigger>
+
+                          {/* <TabsTrigger value="Statistics" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
+                              Statistics
+                          </TabsTrigger> */}
+                      </TabsList>
+
+                      <TabsContent value="Templates">
+                          <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] ml-0 lg:ml-3 mr-0 md:mr-4">
+                              <BreadcrumbList className="flex-wrap">
+                                  <BreadcrumbItem>
+                                      <BreadcrumbLink href={emailMarketingUrl}>
+                                          <div className="flex gap-2 items-center flex-shrink-0">
+                                              <Folder className="h-4 w-4" />
+                                              {isFolderLoading ? "Loading..." : folderName}
+                                          </div>
+                                      </BreadcrumbLink>
+                                  </BreadcrumbItem>
+                                  <BreadcrumbSeparator />
+                                  <BreadcrumbItem>
+                                      <div className="flex gap-2 items-center text-[var(--crm-btn-color)]">
+                                          <List className="h-4 w-4" />
+                                          Template Lists
+                                      </div>
+                                  </BreadcrumbItem>
+                              </BreadcrumbList>
+                          </Breadcrumb>
+
+                          {/* <TableTemplates /> */}
+
+                          {/* 🔍 Toolbar (Search + Add button) */}
+                          <TableToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} />
+
+                          {/* 🧾 Table */}
+                          {isTemplatesLoading ? (
+                            <div className="p-6">
+                              <Skeleton className="h-40 w-full" />
+                            </div>
+                          ) : isTemplatesError ? (
+                            <Card>
+                              <p className="py-6 text-center text-red-500">
+                                Failed to load email templates. Please try again.
+                              </p>
+                            </Card>
+                          ) : templates.length === 0 ? (
+                            <Card className="ml-3 mr-4 mt-3">
+                              <p className="py-6 text-center text-gray-500">
+                                No templates found
+                              </p>
+                            </Card>
+                          ) : (
+                            <div className="pl-0 lg:pl-3 pr-0 md:pr-4 pt-3">
+                              <CommonTable columns={documentColumns} data={templates} disableRowClick />
+                            </div>
+                          )}
+
+                          {/* 📄 Pagination */}
+                          {templates.length > 0 && (
+                            <Pagination
+                              page={page}
+                              total={total}
+                              pageSize={perPage}
+                              lastSize={lastPage}
+                              onPageChange={setPage}
+                            />
+                          )}
+
+                      </TabsContent>
+
+                      {/* <TabsContent value="Statistics">
+                          <h3 className="p-4 text-gray-700">
+                              Statistics
+                          </h3>
+                      </TabsContent> */}
+                  </Tabs>
+              </div>
+          </div>
+      </Main>
+
+
+      
+    </>
+  )
+}
+
+export default DocumentListView

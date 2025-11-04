@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
  
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
  
 class EmailSequenceStatusUpdateRequest extends FormRequest
 {
@@ -38,6 +40,53 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
             'from_number' => 'nullable|string|max:191',
             'mark_as_read' => 'nullable|boolean',
         ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            // Integer field validations
+            'emails_delivered.integer' => 'Emails delivered must be an integer.',
+            'emails_opened.integer' => 'Emails opened must be an integer.',
+            'emails_clicked.integer' => 'Emails clicked must be an integer.',
+            'emails_replied.integer' => 'Emails replied must be an integer.',
+            'emails_bounced.integer' => 'Emails bounced must be an integer.',
+
+            // Boolean field validations
+            'allow_reentry.boolean' => 'Allow reentry must be true or false.',
+            'allow_multiple_opportunities.boolean' => 'Allow multiple opportunities must be true or false.',
+            'stop_on_response.boolean' => 'Stop on response must be true or false.',
+            'specific_time.boolean' => 'Specific time must be true or false.',
+            'include_sunday.boolean' => 'Include Sunday must be true or false.',
+            'include_monday.boolean' => 'Include Monday must be true or false.',
+            'include_tuesday.boolean' => 'Include Tuesday must be true or false.',
+            'include_wednesday.boolean' => 'Include Wednesday must be true or false.',
+            'include_thursday.boolean' => 'Include Thursday must be true or false.',
+            'include_friday.boolean' => 'Include Friday must be true or false.',
+            'include_saturday.boolean' => 'Include Saturday must be true or false.',
+            'mark_as_read.boolean' => 'Mark as read must be true or false.',
+
+            // Email & string validations
+            'from_email.email' => 'The from email must be a valid email address.',
+            'from_name.string' => 'The from name must be a valid string.',
+            'from_number.string' => 'The from number must be a valid string.',
+
+            // Time format validations
+            'start_time.date_format' => 'The start time must be in HH:MM format.',
+            'end_time.date_format' => 'The end time must be in HH:MM format.',
+
+            // Foreign key validation
+            'timezone_id.exists' => 'The selected timezone does not exist.',
+        ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'message' => 'Validation failed.',
+            'errors'  => $validator->errors(),
+        ], 422));
     }
 }
  

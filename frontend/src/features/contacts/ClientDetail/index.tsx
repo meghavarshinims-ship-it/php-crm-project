@@ -5,8 +5,8 @@ import ClientActivity from './ClientActivity';
 import { AlignJustify, X } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { Main } from '@/components/layout/main';
-// import { Header } from '@/components/layout/header';
-// import { ProfileDropdown } from '@/components/profile-dropdown';
+import { Header } from '@/components/layout/header';
+import { ProfileDropdown } from '@/components/profile-dropdown';
 import { checkCanSendCustomMessage, getContactById } from '@/api/contact';
 import { useContactStore } from '@/stores/contactStore';
 import { FormattedContact, RawContact } from '@/types/contact';
@@ -49,16 +49,16 @@ function ClientDetail() {
 
   return (
     <>
-      {/* <Header fixed> */}
-      {/* <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2> */}
-      {/* <div className='ml-auto flex items-center space-x-4'>
+      <Header fixed>
+      <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
+      <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
-        </div> */}
-      {/* </Header> */}
+        </div>
+      </Header>
       <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Details</p>
       </PageHeader>
-      <Main className='pt-0 pb-0'>
+      <Main className='pt-0 pb-0 bg-white pl-5'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-2 pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 
@@ -70,15 +70,15 @@ function ClientDetail() {
               </div>
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col">
+            <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
               <Clientdetailform contactId={id} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
-            <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0">
+            <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
               <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
             </div>
 
-            <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4">
+            <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4 rounded-xl">
               <ClientActivity contactId={id} />
             </div>
           </div>

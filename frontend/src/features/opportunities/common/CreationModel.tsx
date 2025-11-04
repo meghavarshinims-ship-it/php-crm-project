@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { useEffect, useRef, useState } from "react";
-
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
@@ -90,7 +89,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                 <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -215,6 +214,18 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     formData.append("attachments[]", file);
                 })
             }
+            if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
+            if (taskReq.slot.start_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.start_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.slot.end_time.length > 0) {
+                const time = taskReq.due_date + " " + taskReq.slot.end_time;
+                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+            }
+            if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
+            if (taskReq.status.length > 0) formData.append('status', taskReq.status)
+
             await addTask(formData)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {
@@ -326,6 +337,34 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 />
             </div>
             <div>
+                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <SearchableSelect
+                    value={taskReq.assigned_to}
+                    onValueChange={(value) =>
+                        setTaskReq((prev) => ({ ...prev, assigned_to: value }))
+                    }
+                    placeholder='Select Employee...'
+                    searchPlaceholder='Search employee...'
+                    emptyMessage='No employees found.'
+                    className={cn(
+                        'w-full',
+                    )}
+                    onSearch={async (value) => {
+                        setTeamMemberSearch(value)
+                        return []
+                    }}
+                    searchResults={[
+                        { label: "Unassigned", value: "unassigned" },
+                        ...(teamMembersResponse?.data?.map((el) => ({
+                            label: `${el.first_name ?? ""} ${el.last_name ?? ""}`,
+                            value: el.id?.toString(),
+                        })) ?? []),
+                    ]}
+                    isLoading={teamMemberLoading}
+                    debounceMs={300}
+                />
+            </div>
+            <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
@@ -372,7 +411,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             {/* Here add the toolbar section for editing text. */}
             <div className="">
                 <div className="flex justify-end gap-3 mb-4">
-                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                    <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                     <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
                         {loading ? (
                             <>
@@ -648,7 +687,7 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
             </div>
 
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                 {/* <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>

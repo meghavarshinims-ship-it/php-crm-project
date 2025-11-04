@@ -1,4 +1,16 @@
 import { useRouter } from '@tanstack/react-router';
+import SiteLogo from '/images/logo-img.png';
+import GoBuildSiteLogo from '/images/goBuildIcon.png';
+import { useSubdomain } from '@/hooks/useSubdomain';
+
+export const subdomainIcons: Record<string, any> = {
+  crm: SiteLogo,
+  gobuild: GoBuildSiteLogo,
+  // hr: { icon: Briefcase, color: "#22C55E" },
+  // sales: { icon: Rocket, color: "#F97316" },
+  // marketing: { icon: Star, color: "#EAB308" },
+};
+
 interface Props {
   children: React.ReactNode;
 }
@@ -9,11 +21,13 @@ export default function AuthLayout({ children }: Props) {
   // Get current pathname from router.state.location
   const pathname = router.state.location.pathname;
   const isSignup = pathname === '/sign-up';
+  const subdomain = useSubdomain();
+  const entry = subdomain ? subdomainIcons[subdomain] : SiteLogo;
 
   return (
     <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">
       <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen">
-        <img src="/images/logo-img.png" alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />
+        <img src={entry} alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />
         {children}
       </div>
       <div

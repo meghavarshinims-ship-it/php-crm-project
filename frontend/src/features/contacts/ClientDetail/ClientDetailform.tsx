@@ -316,7 +316,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                     <Button
                                         variant="outline"
                                         className={cn(
-                                            'w-full pl-3 text-left font-normal',
+                                            'w-full pl-3 text-left font-normal bg-white',
                                             !dateValue && 'text-muted-foreground'
                                         )}
                                     >
@@ -425,7 +425,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                         type="button"
                                         variant="outline"
                                         role="combobox"
-                                        className="w-full justify-between"
+                                        className="w-full justify-between bg-white"
                                     >
                                         {getDisplayText()}
                                         <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -569,7 +569,7 @@ const CheckboxRow = ({ label, checked, onChange, isHeader = false }: any) => {
 
 function ClientDetailSkeleton() {
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             {/* Header */}
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
                 {/* Avatar */}
@@ -1232,8 +1232,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             <Tooltip key={i}>
                                 <TooltipTrigger asChild>
                                     <div
-                                        className="bg-[#F9F9FF] rounded-md cursor-pointer flex justify-center items-center"
-                                        style={{ width: '40px', height: '40px' }} // Fixed size for grid items
+                                        className="brounded-md cursor-pointer flex justify-center items-center"
+                                        style={{ width: '60px', height: '60px' }} // Fixed size for grid items
                                         onClick={() => {
                                             switch (Icon) {
                                                 case MessageSquareMore:
@@ -1266,7 +1266,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                                 className="w-4 h-4 cursor-pointer"
                                             />
                                         ) : (
-                                            <Icon className="w-4 h-4 cursor-pointer text-[var(--crm-btn-color)]" />
+                                            <Icon className="w-4 h-4 cursor-pointer text-[#505050]" />
                                         )}
                                     </div>
                                 </TooltipTrigger>
@@ -1309,7 +1309,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
 
 
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-100px)] flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+            <p className='px-4 py-4 font-semibold text-lg'>Contact Information</p>
             <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20 ">
                 <div className="relative w-12 h-12 group">
                     <Avatar className='w-12 h-12'>
@@ -1374,7 +1375,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 onToggle={() => setCollapsedAll(!collapsedAll)}
                 className="h-screen overflow-auto"
             > */}
-            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full lg:py-4 justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b ">
+            <div className="hidden lg:flex lg:sticky lg:top-20 lg:z-10 lg:w-full justify-between text-gray-600 flex-shrink-0 px-2 bg-white border-b ">
                 {/* {[Mail, Phone, MessageSquareMore, Folder, Tag].map((Icon, i) => (
                     <div key={i} className='bg-[#F5F5F2] p-1 rounded-md'>
                         {Icon === Folder ? (

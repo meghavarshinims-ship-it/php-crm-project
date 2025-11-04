@@ -349,7 +349,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               <div className='space-y-2'>
                 <ContactSearch
                   label={
-                    <span className="font-funnel text-sm text-gray-700 font-bold">
+                    <span className=" text-sm text-gray-700 font-bold">
                       Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
                       <span className="text-red-500">*</span>
                     </span>
@@ -610,7 +610,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     <Button
                       type='button'
                       variant='outline'
-                      className='w-full justify-between'
+                      className='w-full justify-between bg-white'
                     >
                       {formData.tags.length === 0 ? (
                         <span className='text-slate-500'>Select Tags</span>
@@ -694,7 +694,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           </section>
         </div>
 
-        <div className='bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
+        <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
           <Button
             variant='outline'
             className='h-[48px] w-[155px]'

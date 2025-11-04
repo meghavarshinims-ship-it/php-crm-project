@@ -34,6 +34,10 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    'stripe' => [
+    'key' => env('STRIPE_KEY'),
+    'secret' => env('STRIPE_SECRET'),
+],
     'twilio' => [
         'sid' => env('TWILIO_SID'),
         'token' => env('TWILIO_TOKEN'),
@@ -96,5 +100,13 @@ return [
         'base_url' => env('EDIFICE_BASE_URL', 'https://betaapp.edificecms.com'),
         'auth_endpoint' => env('EDIFICE_AUTH_ENDPOINT', '/ajax/ajax-auth.php'),
         'dashboard_endpoint' => env('EDIFICE_DASHBOARD_ENDPOINT', '/sso/index.php'),
+    ],
+    'facebook' => [
+        'client_id' => env('FACEBOOK_CLIENT_ID'),
+        'client_secret' => env('FACEBOOK_CLIENT_SECRET'),
+        'redirect_uri' => env('FACEBOOK_REDIRECT_URI'),
+        'verify_token' => env('FACEBOOK_VERIFY_TOKEN'),
+        'scope' => env('FACEBOOK_SCOPE', 'email,pages_manage_metadata,pages_messaging,pages_read_engagement,leads_retrieval,pages_show_list'),
+        'webhook_url' => env('FACEBOOK_WEBHOOK_URL'),
     ],
 ];
