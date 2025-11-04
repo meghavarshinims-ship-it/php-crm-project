@@ -296,26 +296,183 @@ class TenantService
         ];
     }
 
-    protected function generateCompanyUrl(string $identifier): string
-    {
-        if ($this->useSubdomainForTenant) {
-            if ($this->isProduction) {
-                $domain = config('app.domain', 'yourdomain.com');
-                return "https://{$identifier}.{$domain}";
-            } else {
-                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
-                return "http://{$identifier}.{$localDomain}";
+    /**
+ * ✅ Create company record only (without tenant setup)
+ */
+public function createCompanyOnly(array $companyData): array
+{
+    try {
+        // Generate unique identifiers
+        $slug = Str::slug($companyData['name']);
+        $identifier = $this->generateUniqueSubdomain($companyData['identifier'] ?? $slug);
+        $databaseName = $this->generateDatabaseName($slug);
+      
+        // Create company in master database within transaction
+        $result = DB::connection('mysql')->transaction(function () use ($companyData, $slug, $identifier,$databaseName) {
+
+            // Step 1: Create company record
+            $company = Company::on('mysql')->create([
+                'name' => $companyData['name'],
+                'slug' => $slug,
+                'identifier' => $identifier,
+                'database_name' => $databaseName, // No database created for company-only
+                'email' => $companyData['email'],
+                'phone' => $companyData['phone'] ?? null,
+                'address' => $companyData['address'] ?? null,
+                'status' => $companyData['status'] ?? 'active',
+                "country_code" => $companyData['country_code'] ?? null,
+                "crm_type" => $companyData['crm_type'] ?? null,
+                "timezone_id" => $companyData['timezone_id'] ?? null,
+                'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
+            ]);
+
+            // Step 2: Register with external services if in production
+            $envValue = config('app.env', 'production');
+            
+            if ($envValue === 'production') {
+                // Register with Gotincite
+                $gotincite = $this->registerOnGotincite($company);
+                if ($gotincite) {
+                    $company->update([
+                        'gotincite_company_id' => $gotincite['company_id'],
+                        'gotincite_apikey' => $gotincite['apikey'],
+                        'gotincite_email' => $companyData['email'],
+                        'gotincite_username' => $gotincite['identifier'],
+                    ]);
+                }
+
+                // Register with Ninja Support
+                $ninjaSupport = $this->registerOnNinjaSupport($company);
+                if ($ninjaSupport) {
+                    $company->update([
+                        'ninja_support_company_id' => $ninjaSupport['company_id'],
+                        'ninja_support_apikey' => $ninjaSupport['apikey'],
+                        'ninja_support_name' => $companyData['name'],
+                        'ninja_support_email' => $companyData['email'],
+                    ]);
+                }
             }
+
+            return [
+                'company' => $company,
+                'external_services' => [
+                    'gotincite' => !empty($gotincite),
+                    'ninja_support' => !empty($ninjaSupport)
+                ]
+            ];
+        });
+
+        // Generate company URL
+        $companyUrl = $this->generateCompanyUrl($identifier);
+
+        return [
+            'success' => true,
+            'company' => $result['company'],
+            'company_url' => $companyUrl,
+            'external_services' => $result['external_services'],
+            'environment' => $this->isProduction ? 'production' : 'local'
+        ];
+
+    } catch (Exception $e) {
+        \Log::error('Company-only creation failed: ' . $e->getMessage(), [
+            'company_data' => $companyData
+        ]);
+        
+        throw new Exception('Failed to create company: ' . $e->getMessage());
+    }
+}
+
+/**
+ * ✅ Update existing company
+ */
+public function updateCompany(Company $company, array $companyData): array
+{
+    try {
+        DB::connection('mysql')->transaction(function () use ($company, $companyData) {
+            
+            $updateData = [
+                'name' => $companyData['name'] ?? $company->name,
+                'email' => $companyData['email'] ?? $company->email,
+                'phone' => $companyData['phone'] ?? $company->phone,
+                'address' => $companyData['address'] ?? $company->address,
+                'country_code' => $companyData['country_code'] ?? $company->country_code,
+                'crm_type' => $companyData['crm_type'] ?? $company->crm_type,
+                'timezone_id' => $companyData['timezone_id'] ?? $company->timezone_id,
+                'status' => $companyData['status'] ?? $company->status,
+                'contact_person' => $companyData['contact_person'] ?? $company->contact_person,
+            ];
+
+            // ✅ Regenerate slug + identifier if name or identifier changed
+            if (
+                (isset($companyData['name']) && $companyData['name'] !== $company->name) ||
+                (isset($companyData['identifier']) && $companyData['identifier'] !== $company->identifier)
+            ) {
+                $newSlug = Str::slug($companyData['name'] ?? $company->name);
+                $updateData['slug'] = $newSlug;
+                $updateData['identifier'] = $this->generateUniqueSubdomain(
+                    $companyData['identifier'] ?? $newSlug
+                );
+            }
+
+            // ✅ Perform update
+            $company->update($updateData);
+
+            // 🔁 Optional: re-register in production if critical info changed
+            $criticalFields = ['name', 'email', 'identifier'];
+            $needsReregistration = false;
+
+            foreach ($criticalFields as $field) {
+                if (isset($companyData[$field]) && $companyData[$field] !== $company->getOriginal($field)) {
+                    $needsReregistration = true;
+                    break;
+                }
+            }
+
+            if ($needsReregistration && config('app.env') === 'production') {
+                $this->registerOnGotincite($company);
+                $this->registerOnNinjaSupport($company);
+            }
+        });
+
+        return [
+            'success' => true,
+            'company' => $company->fresh(),
+            'message' => 'Company updated successfully'
+        ];
+
+    } catch (Exception $e) {
+        \Log::error('Company update failed: ' . $e->getMessage(), [
+            'company_id' => $company->id,
+            'update_data' => $companyData
+        ]);
+        throw new Exception('Failed to update company: ' . $e->getMessage());
+    }
+}
+
+  public function generateCompanyUrl(string $identifier): string
+{
+    $useSubdomainForTenant = config('cpanel.use_subdomain_for_tenant', true);
+    $isProduction = app()->environment('production');
+
+    if ($useSubdomainForTenant) {
+        if ($isProduction) {
+            $domain = config('app.domain', 'yourdomain.com');
+            return "https://{$identifier}.{$domain}";
         } else {
-            if ($this->isProduction) {
-                $domain = config('app.domain', 'yourdomain.com');
-                return "https://{$domain}/{$identifier}";
-            } else {
-                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
-                return "http://{$localDomain}/{$identifier}";
-            }
+            $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+            return "http://{$identifier}.{$localDomain}";
+        }
+    } else {
+        if ($isProduction) {
+            $domain = config('app.domain', 'yourdomain.com');
+            return "https://{$domain}/{$identifier}";
+        } else {
+            $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+            return "http://{$localDomain}/{$identifier}";
         }
     }
+}
+
 
     protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
     {

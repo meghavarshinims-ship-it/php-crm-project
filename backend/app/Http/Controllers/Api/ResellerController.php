@@ -38,16 +38,16 @@ class ResellerController extends Controller
                     'reseller_logo' => $result['reseller']->reseller_logo_url,
                 ],
                // In both register and store methods, update the company response part:
-'company' => [
-    'id' => $result['company']->id,
-    'name' => $result['company']->name,
-    'email' => $result['company']->email,
-    'phone' => $result['company']->phone,
-    'identifier' => $result['company']->identifier,
-    'slug' => $result['company']->slug,
-    'database_name' => $result['company']->database_name, // Add database_name to response
-    'reseller_id' => $result['company']->reseller_id,
-],
+                'company' => [
+                    'id' => $result['company']->id,
+                    'name' => $result['company']->name,
+                    'email' => $result['company']->email,
+                    'phone' => $result['company']->phone,
+                    'identifier' => $result['company']->identifier,
+                    'slug' => $result['company']->slug,
+                    'database_name' => $result['company']->database_name, // Add database_name to response
+                    'reseller_id' => $result['company']->reseller_id,
+                ],
              
                 'employee' => $result['employee']
             ]
@@ -83,16 +83,16 @@ public function store(ResellerRequest $request)
                     'reseller_logo' => $result['reseller']->reseller_logo_url,
                 ],
                 // In both register and store methods, update the company response part:
-'company' => [
-    'id' => $result['company']->id,
-    'name' => $result['company']->name,
-    'email' => $result['company']->email,
-    'phone' => $result['company']->phone,
-    'identifier' => $result['company']->identifier,
-    'slug' => $result['company']->slug,
-    'database_name' => $result['company']->database_name, // Add database_name to response
-    'reseller_id' => $result['company']->reseller_id,
-],
+                'company' => [
+                    'id' => $result['company']->id,
+                    'name' => $result['company']->name,
+                    'email' => $result['company']->email,
+                    'phone' => $result['company']->phone,
+                    'identifier' => $result['company']->identifier,
+                    'slug' => $result['company']->slug,
+                    'database_name' => $result['company']->database_name, // Add database_name to response
+                    'reseller_id' => $result['company']->reseller_id,
+                ],
               
                 'employee' => $result['employee']
             ]
