@@ -1,11 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import './EmailNotificationCard.css'
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
-  const getTextFromHtml = (html: string) => {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html || "", "text/html");
-    return doc.body.textContent || "";
-  };
 
   const fallBackColorClasses = [
     'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
@@ -29,22 +25,22 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       ${bgColor === email.id
           ? "border-blue-500 bg-blue-50"
           : "border-gray-200 hover:border-blue-500"}
-      ${email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
+      ${!email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
       `}
     >
       <div className="flex items-center">
         {/* Email header */}
         <div className="w-full">
-          <div className={`flex justify-between items-center ${email.is_read ? "font-semibold" : "font-normal"}`}>
+          <div className={`flex justify-between items-center ${!email.is_read ? "font-semibold" : "font-normal"}`}>
             <div className="flex items-center gap-2">
-              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden w-10 h-10">
                 {email?.contact?.profile ? (
                   // <img
                   //   src={email?.contact?.profile}
                   //   alt={email.senderEmail || "avatar"}
                   //   className="w-full h-full object-cover"
                   // />
-                  <Avatar className='w-10 h-10'>
+                  <Avatar className=''>
                     <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover" />
                     {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
                     <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
@@ -93,18 +89,16 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       </div>
 
       {/* Subject and body */}
-      <div className={`gap-2 items-center pl-[53px] overflow-hidden whitespace-nowrap ${email.is_read ? "font-semibold" : "font-normal"}`}>
-        <h3 className="text-gray-900 truncate">
+      <div className={`gap-2 items-center pl-[53px] overflow-hidden ${!email.is_read ? "font-semibold" : "font-normal"}`}>
+        <h3 className="text-gray-900">
           {email.subject || "No Subject"}
         </h3>
-        <ul className="list-none list-inside text-sm text-gray-600">
-          {getTextFromHtml(email.body)
-            .split("\n")
-            .map((line) => line.trim())
-            .filter((line) => line.length > 0)
-            .map((line, idx) => (
-              <li key={idx}>{line}</li>
-            ))}
+        <ul className="gmailContHidden">
+          <li
+            className="text-gray-600 line-clamp-2"
+            dangerouslySetInnerHTML={{
+              __html: (email.body || '').slice(0, 400).trim()
+            }}></li>
         </ul>
       </div>
     </div>

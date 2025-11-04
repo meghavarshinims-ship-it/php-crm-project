@@ -180,46 +180,48 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
           </div>
         </div>
 
-        {/* Email body */}
-        <div
-          className="text-gray-800"
-          dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
-        />
+        <div className="max-h-[calc(100vh-275px)] overflow-auto">
+          <div
+            className="text-gray-800"
+            dangerouslySetInnerHTML={{ __html: selectedEmail.body }}
+          />
 
-        {/* Attachments */}
-        {selectedEmail.attachments &&
-          selectedEmail.attachments.length > 0 && (
-            <div className="bg-gray-50 p-4 rounded border border-gray-100">
-              <div className="font-semibold mb-3">Attachments</div>
-              <div className="flex gap-4 flex-wrap">
-                {selectedEmail.attachments.map((att: any, idx: any) => (
-                  <div
-                    key={idx}
-                    className="flex items-center gap-2 p-2 border border-gray-300 rounded-lg bg-white w-fit"
-                  >
-                    <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
-                      <path
-                        d="M6.77745 1V4C6.77745 4.41421 7.12568 4.75 7.55523 4.75H10.6663M6.9109 1H2.88856C2.02945 1 1.33301 1.67157 1.33301 2.5V11.5C1.33301 12.3284 2.02945 13 2.88856 13H9.11079C9.9699 13 10.6663 12.3284 10.6663 11.5V4.62132C10.6663 4.2235 10.5025 3.84197 10.2107 3.56066L8.01084 1.43934C7.71912 1.15804 7.32346 1 6.9109 1Z"
-                        stroke="#111322"
-                        strokeWidth="1.3"
-                      />
-                    </svg>
-                    <div>
-                      <div className="text-gray-900 text-sm">{att.name}</div>
-                      <div className="text-gray-400 text-xs">{att.size}</div>
-                    </div>
-                    <a
-                      href={att.url || "#"}
-                      className="ml-auto text-sm text-blue-600 hover:underline"
-                      download
+          {/* Attachments */}
+          {selectedEmail.attachments &&
+            selectedEmail.attachments.length > 0 && (
+              <div className="bg-gray-50 p-4 rounded border border-gray-100">
+                <div className="font-semibold mb-3">Attachments</div>
+                <div className="flex gap-4 flex-wrap">
+                  {selectedEmail.attachments.map((att: any, idx: any) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-2 p-2 border border-gray-300 rounded-lg bg-white w-fit"
                     >
-                      Download
-                    </a>
-                  </div>
-                ))}
+                      <svg width="12" height="14" viewBox="0 0 12 14" fill="none">
+                        <path
+                          d="M6.77745 1V4C6.77745 4.41421 7.12568 4.75 7.55523 4.75H10.6663M6.9109 1H2.88856C2.02945 1 1.33301 1.67157 1.33301 2.5V11.5C1.33301 12.3284 2.02945 13 2.88856 13H9.11079C9.9699 13 10.6663 12.3284 10.6663 11.5V4.62132C10.6663 4.2235 10.5025 3.84197 10.2107 3.56066L8.01084 1.43934C7.71912 1.15804 7.32346 1 6.9109 1Z"
+                          stroke="#111322"
+                          strokeWidth="1.3"
+                        />
+                      </svg>
+                      <div>
+                        <div className="text-gray-900 text-sm">{att.name}</div>
+                        <div className="text-gray-400 text-xs">{att.size}</div>
+                      </div>
+                      <a
+                        href={att.url || "#"}
+                        className="ml-auto text-sm text-blue-600 hover:underline"
+                        download
+                      >
+                        Download
+                      </a>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+        </div>
+        {/* Email body */}
       </div>
     </div>
   );
