@@ -28,6 +28,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Main } from '@/components/layout/main'
 import { useCreateCompany } from '../hooks/useCompany'
 import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailform'
+import { useAuth } from '@/context/AuthContext'
 
 // ==========================
 // Skeleton Loader
@@ -104,7 +105,7 @@ const AddCompanyForm: React.FC = () => {
       reseller: '',
     },
   })
-
+  const {company } = useAuth()
   const [loading, setLoading] = useState(true)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -153,39 +154,35 @@ const AddCompanyForm: React.FC = () => {
               className='grid grid-cols-12 gap-6'
             >
               {/* Optional Reseller */}
-              <div className='col-span-12 sm:col-span-4'>
-                <FormField
-                  control={form.control}
-                  name='reseller'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Reseller Name</FormLabel>
-                      <FormControl>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value}
-                        >
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select reseller (optional)' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value='reseller1'>
-                              Reseller 1
-                            </SelectItem>
-                            <SelectItem value='reseller2'>
-                              Reseller 2
-                            </SelectItem>
-                            <SelectItem value='reseller3'>
-                              Reseller 3
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              {!company?.reseller_id && (
+                <div className="col-span-12 sm:col-span-4">
+                  <FormField
+                    control={form.control}
+                    name="reseller"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Reseller Name</FormLabel>
+                        <FormControl>
+                          <Select
+                            onValueChange={field.onChange}
+                            value={field.value}
+                          >
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select reseller (optional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="reseller1">Reseller 1</SelectItem>
+                              <SelectItem value="reseller2">Reseller 2</SelectItem>
+                              <SelectItem value="reseller3">Reseller 3</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
 
               {/* Company Name */}
               <div className='col-span-12 sm:col-span-4'>

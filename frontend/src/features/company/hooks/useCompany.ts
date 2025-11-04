@@ -12,10 +12,10 @@ import {
 import { toast } from "@/lib/toast-utils"
 
 // 🧩 Fetch company list (paginated + search)
-export const useCompanies = (page: number, searchQuery: string) => {
+export const useCompanies = (page: number, searchQuery: string,  resellerId?: number) => {
   return useQuery<CompanyListResponse>({
-    queryKey: ["companies", page, searchQuery],
-    queryFn: () => getCompanies(page, searchQuery),
+    queryKey: ["companies", page, searchQuery , resellerId],
+    queryFn: () => getCompanies(page, searchQuery, resellerId),
   })
 }
 
