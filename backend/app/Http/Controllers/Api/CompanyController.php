@@ -32,9 +32,10 @@ class CompanyController extends Controller
 public function list(Request $request): JsonResponse
 {
     try {
-        // Query companies from master DB with employee count
+        // Query companies from master DB with employee count and reseller name
         $companies = \DB::table('companies as c')
             ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id') // ✅ Join with resellers table
             ->select(
                 'c.id',
                 'c.name',
@@ -43,7 +44,8 @@ public function list(Request $request): JsonResponse
                 'c.phone',
                 'c.reseller_id',
                 'c.package',
-                'c.status', // add status column
+                'c.status',
+                'r.name as reseller_name', // ✅ Select reseller name
                 \DB::raw('COUNT(e.id) as employee_count')
             )
             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
@@ -51,27 +53,38 @@ public function list(Request $request): JsonResponse
                 $q->where('c.name', 'like', "%{$search}%")
                   ->orWhere('c.email', 'like', "%{$search}%")
                   ->orWhere('c.contact_person', 'like', "%{$search}%")
-                  ->orWhere('c.reseller_id', 'like', "%{$search}%");
-                  
+                  ->orWhere('c.reseller_id', 'like', "%{$search}%")
+                  ->orWhere('r.name', 'like', "%{$search}%"); // ✅ Search by reseller name too
             })
-
-        ->when($request->filled('reseller_id'), function ($q) use ($request) {
+            ->when($request->filled('reseller_id'), function ($q) use ($request) {
                 $q->where('c.reseller_id', $request->reseller_id);
             })
-            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package', 'c.status')
+            ->groupBy(
+                'c.id', 
+                'c.name', 
+                'c.email', 
+                'c.contact_person', 
+                'c.phone', 
+                'c.reseller_id', 
+                'c.package', 
+                'c.status',
+                'r.name' // ✅ Add reseller_name to group by
+            )
             ->orderBy('c.created_at', 'desc')
             ->paginate($request->get('per_page', 10));
 
         $data = $companies->getCollection()->map(function ($company) {
             return [
-                'company_id'   => $company->id,
+                'company_id'     => $company->id,
+                'company_name'   => $company->name, // ✅ Added company name
                 'company_email'  => $company->email,
                 'contact_person' => $company->contact_person,
                 'mobile_number'  => $company->phone,
-                'reseller_id'  => $company->reseller_id,
+                'reseller_id'    => $company->reseller_id,
+                'reseller_name'  => $company->reseller_name, // ✅ Include reseller name in response
                 'package'        => $company->package,
                 'user_count'     => $company->employee_count,
-                'status'         => $company->status, // display status
+                'status'         => $company->status,
             ];
         });
 
