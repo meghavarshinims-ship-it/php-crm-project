@@ -59,7 +59,7 @@ class TasksController extends Controller
         try {
             $task = Task::createFromRequest($request);
             $taskResource = new TaskResource($task);
-            $this->emailSequenceService->triggerWelcomeEmails('TaskCreated','Task',$taskResource->id);
+            $this->emailSequenceService->triggerWelcomeEmails('Task Created','Task',$taskResource->id);
             if ($request->assigned_to) {
                 $appointmentResult = createCalendarAppointmentFromTask($task);
                 if (!$appointmentResult['success']) {

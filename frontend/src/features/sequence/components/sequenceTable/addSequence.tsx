@@ -72,8 +72,9 @@ export default function AddSequence({
     const [, setAttachedFileData] = useState<unknown[]>([]);
     const [templates, setTemplates] = useState<{ id: number; template_name: string }[]>([]);
     const [loadingTemplates, setLoadingTemplates] = useState<boolean>(true);
-    const [showCc, setShowCc] = useState(false);
-    const [showBcc, setShowBcc] = useState(false);
+    const [showCc, setShowCc] = useState<boolean | null>(null);
+    const [showBcc, setShowBcc] = useState<boolean | null>(null);
+
 
     const [formData, setFormData] = useState<SequenceFormData>({
         actionName: "",
@@ -125,6 +126,10 @@ export default function AddSequence({
 
             });
             // setActiveField(null);
+            setShowCc(null);
+            setShowBcc(null);
+
+
             setErrors({});
         }
     }, [editData, open, index]);
@@ -195,6 +200,7 @@ export default function AddSequence({
             content_tags: "{first_name}, {company_name}, {email}",
             // test_email: formData.testEmail,
             finalText: finalContent,
+            customContent: formData.customContent
         };
 
         // eslint-disable-next-line no-console
