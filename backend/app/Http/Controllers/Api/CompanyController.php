@@ -312,7 +312,51 @@ public function createCompany(Request $request): JsonResponse
     }
 }
 
+public function blockCompany($id): JsonResponse
+{
+    try {
+        $company = MasterCompany::find($id);
+        
+        if (!$company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found'
+            ], 404);
+        }
 
+        // Toggle block status
+        $newStatus = $company->status === 'suspended' ? 'active' : 'suspended';
+        $company->status = $newStatus;
+        $company->save();
+
+        $action = $newStatus === 'suspended' ? 'blocked' : 'unblocked';
+
+        return response()->json([
+            'success' => true,
+            'message' => "Company {$action} successfully",
+            'data' => [
+                'company' => [
+                    'id' => $company->id,
+                    'name' => $company->name,
+                    'email' => $company->email,
+                    'status' => $company->status,
+                    'action' => $action
+                ]
+            ]
+        ]);
+
+    } catch (Exception $e) {
+        \Log::error('Company block operation failed: ' . $e->getMessage(), [
+            'company_id' => $id
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Company block operation failed',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 /**
  * ✅ Update company details
  */
