@@ -32,7 +32,8 @@ import {
   CommandItem,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import FroalaEditorWrapper from "./FroalaEditorComponent"
+// import FroalaEditorWrapper from "./FroalaEditorComponent"
+import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
 import { useEmailFolders } from "../../hooks/useEmailTemplates"
 
@@ -310,7 +311,13 @@ export default function TemplateSelect() {
                         <Label htmlFor="editor" className="pb-2">
                             Main Content<span className="text-red-500">*</span>
                         </Label>
-                        <FroalaEditorWrapper
+                        {/* <FroalaEditorWrapper
+                          value={htmlCode}
+                          onChange={(val) => handleFieldChange("htmlCode", val)}
+                          placeholder="Enter Description"
+                          error={!!errors.htmlCode}
+                        /> */}
+                        <RichTextEditor
                           value={htmlCode}
                           onChange={(val) => handleFieldChange("htmlCode", val)}
                           placeholder="Enter Description"
@@ -326,9 +333,7 @@ export default function TemplateSelect() {
                 {/* Buttons */}
                 <div className="bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row">
                     <DialogFooter className="flex  justify-end gap-2 pt-2">
-                        <Button variant="default" onClick={handleSave}>
-                        Save
-                        </Button>
+                        
                         {/* <Button
                             variant="outline"
                             onClick={handleSavePreview}
@@ -337,6 +342,9 @@ export default function TemplateSelect() {
                         </Button> */}
                         <Button variant="outline" onClick={() => setOpenNew(false)}>
                         Cancel
+                        </Button>
+                        <Button variant="default" onClick={handleSave}>
+                        Save
                         </Button>
                     </DialogFooter>
                 </div>
