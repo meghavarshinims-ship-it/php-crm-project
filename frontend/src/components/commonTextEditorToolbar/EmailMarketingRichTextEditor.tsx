@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { 
   Bold, Italic, Underline, Strikethrough, 
-  AlignLeft, AlignCenter, AlignRight, AlignJustify, 
-  ImageIcon, TableIcon, Code 
+  AlignLeft, AlignCenter, AlignRight, AlignJustify, Code 
 } from "lucide-react"
 import {
   Tooltip,
@@ -107,31 +106,31 @@ export default function RichTextEditor({
         onChange(editorRef.current?.innerHTML || "")
     }
 
-  const handleInsertImage = () => {
-    const url = prompt("Enter image URL:")
-    if (url) {
-      document.execCommand("insertImage", false, url)
-      onChange(editorRef.current?.innerHTML || "")
-    }
-  }
+//   const handleInsertImage = () => {
+//     const url = prompt("Enter image URL:")
+//     if (url) {
+//       document.execCommand("insertImage", false, url)
+//       onChange(editorRef.current?.innerHTML || "")
+//     }
+//   }
 
-  const handleInsertTable = () => {
-    const rows = parseInt(prompt("Enter number of rows:", "2") || "2")
-    const cols = parseInt(prompt("Enter number of columns:", "2") || "2")
-    if (rows > 0 && cols > 0) {
-      let tableHTML = "<table style='border-collapse:collapse;width:100%;border:1px solid #ccc;'>"
-      for (let i = 0; i < rows; i++) {
-        tableHTML += "<tr>"
-        for (let j = 0; j < cols; j++) {
-          tableHTML += "<td style='border:1px solid #ccc;padding:6px;'>Cell</td>"
-        }
-        tableHTML += "</tr>"
-      }
-      tableHTML += "</table><br/>"
-      document.execCommand("insertHTML", false, tableHTML)
-      onChange(editorRef.current?.innerHTML || "")
-    }
-  }
+//   const handleInsertTable = () => {
+//     const rows = parseInt(prompt("Enter number of rows:", "2") || "2")
+//     const cols = parseInt(prompt("Enter number of columns:", "2") || "2")
+//     if (rows > 0 && cols > 0) {
+//       let tableHTML = "<table style='border-collapse:collapse;width:100%;border:1px solid #ccc;'>"
+//       for (let i = 0; i < rows; i++) {
+//         tableHTML += "<tr>"
+//         for (let j = 0; j < cols; j++) {
+//           tableHTML += "<td style='border:1px solid #ccc;padding:6px;'>Cell</td>"
+//         }
+//         tableHTML += "</tr>"
+//       }
+//       tableHTML += "</table><br/>"
+//       document.execCommand("insertHTML", false, tableHTML)
+//       onChange(editorRef.current?.innerHTML || "")
+//     }
+//   }
 
   const toggleCodeView = () => {
     if (isCodeView) {
