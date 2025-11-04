@@ -143,7 +143,7 @@ public function list(Request $request): JsonResponse
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
 
-            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
+            $result = $this->tenantService->createCompanyWithTenant($companyData, $employeeData);
 
             //Send welcome email
             SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user'], $result['employee']);
@@ -161,12 +161,7 @@ public function list(Request $request): JsonResponse
                         'company_url' => $result['company']->identifier_url,
                         "crm_type" => $result["company"]->crm_type
                     ],
-                    'user' => [
-                        'id' => $result['user']->id,
-                        'name' => $result['user']->name,
-                        'email' => $result['user']->email,
-                        'role' => $result['user']->role
-                    ],
+               
                     "employee" => $result["employee"]
                 ]
             ], 201);
@@ -233,7 +228,9 @@ public function createCompany(Request $request): JsonResponse
             'crm_type' => 'nullable|string|in:default,premium,enterprise',
             'contact_person' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,suspended',
-            'timezone_id' => 'nullable|integer'
+            'timezone_id' => 'nullable|integer',
+             'reseller_id' => 'nullable|integer|exists:resellers,id'
+
         ]);
 
         if ($validator->fails()) {
@@ -293,6 +290,7 @@ public function createCompany(Request $request): JsonResponse
                     'crm_type' => $result['company']->crm_type,
                     'status' => $result['company']->status,
                     'contact_person' => $result['company']->contact_person,
+                    'reseller_id' => $result['company']->reseller_id, // ✅ Include reseller_id in response
                     'external_services' => $result['external_services'],
                     'created_at' => $result['company']->created_at,
                 ]
