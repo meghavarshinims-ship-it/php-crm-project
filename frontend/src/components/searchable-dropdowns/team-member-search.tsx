@@ -10,11 +10,12 @@ import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 
 type Props = {
-  value: string
+  value: string | number | (string | number)[];
   onValueChange: (value: string) => void
   errorMessage?: string
   label?: string | React.ReactNode
   required?: boolean
+  hideLabel?: boolean // 👈 NEW prop
 }
 
 const useListTeamMembers = (params: any) => {
@@ -30,6 +31,7 @@ export const TeamMemberSearch = ({
   errorMessage,
   label,
   required,
+  hideLabel = false, // 👈 default: show label
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
@@ -46,16 +48,14 @@ export const TeamMemberSearch = ({
       q: debouncedSearchValue,
     })
 
-  // Fetch the selected team member if it's not in the current list
   useEffect(() => {
     if (!value) {
       setSelectedTeamMember(null)
       return
     }
 
-    // Check if the selected value exists in current results
     const existsInList = teamMembersResponse?.data?.find(
-      (el) => el.id?.toString() == value
+      (el) => el.id?.toString() === value
     )
 
     if (existsInList) {
@@ -66,7 +66,6 @@ export const TeamMemberSearch = ({
       return
     }
 
-    // If not in list and we don't have it cached, fetch it
     if (!selectedTeamMember || selectedTeamMember.value !== value) {
       getTeamMemberById(value)
         .then((response) => {
@@ -81,7 +80,6 @@ export const TeamMemberSearch = ({
     }
   }, [value, teamMembersResponse])
 
-  // Merge selected team member with search results to persist selection
   const mergedOptions = () => {
     const searchOptions =
       teamMembersResponse?.data?.map((el) => ({
@@ -89,10 +87,9 @@ export const TeamMemberSearch = ({
         value: el.id?.toString(),
       })) ?? []
 
-    // If we have a selected team member that's not in the search results, add it
     if (
       selectedTeamMember &&
-      !searchOptions.some((opt) => opt.value == selectedTeamMember.value)
+      !searchOptions.some((opt) => opt.value === selectedTeamMember.value)
     ) {
       return [selectedTeamMember, ...searchOptions]
     }
@@ -102,13 +99,17 @@ export const TeamMemberSearch = ({
 
   return (
     <>
-      {label ? (
-        label
-      ) : (
-        <Label className='mb-1'>
-          Team Member {required && <span className='text-destructive'>*</span>}
-        </Label>
+      {/* 👇 Conditionally hide label */}
+      {!hideLabel && (
+        label ? (
+          label
+        ) : (
+          <Label className='mb-1'>
+            Team Member {required && <span className='text-destructive'>*</span>}
+          </Label>
+        )
       )}
+
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
@@ -124,6 +125,7 @@ export const TeamMemberSearch = ({
         isLoading={teamMemberLoading}
         debounceMs={300}
       />
+
       {errorMessage && (
         <p className='text-destructive mt-1 text-sm'>{errorMessage}</p>
       )}
