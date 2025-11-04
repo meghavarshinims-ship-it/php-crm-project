@@ -47,7 +47,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
   }
 
   return (
-    <div className='border-border bg-sidebar relative flex h-full w-64 flex-col overflow-hidden border-r pr-2'>
+    <div className='border-border relative flex h-full w-64 flex-col overflow-hidden border-r bg-white pr-2'>
       <div className='h-full flex-1 space-y-6 p-0'>
         <MiniCalendar
           currentDate={currentDate}
@@ -90,7 +90,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className='min-h-0 flex-1 overflow-y-auto'>
+              <div className='min-h-0 flex-1 overflow-y-auto pb-[75px]'>
                 <ScrollableUserList
                   selectedUsers={selectedUsers}
                   onUserToggle={handleUserToggle}
@@ -108,6 +108,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
 
               {Object.values(appointments || {})
                 ?.flat()
+                // @ts-ignore
                 ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
                 ?.length === 0 &&
                 !isLoadingAppointments && (

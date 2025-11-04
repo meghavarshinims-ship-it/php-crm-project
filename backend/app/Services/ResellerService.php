@@ -14,107 +14,134 @@ use Exception;
 
 class ResellerService
 {
-    /** ✅ Register reseller with complete setup */
-     public function registerReseller(Request $request): array
+    protected bool $isProduction;
+    protected TenantService $tenantService;
+
+    public function __construct(TenantService $tenantService)
     {
-        return DB::transaction(function () use ($request) {
-            try {
-                // Prepare reseller data
-                $data = [
-                    'name' => $request->name,
-                    'contact_person' => $request->contact_person ?? $request->name,
-                    'phone_number' => $request->phone,
-                    'email' => $request->email,
-                    'password' => Hash::make($request->password),
-                ];
-
-                // Handle logo upload
-                if ($request->hasFile('reseller_logo')) {
-                    $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
-                }
-
-                // Generate sequential employee_id like RE001, RE002, etc.
-                $lastReseller = Reseller::orderByDesc('id')->first();
-                if ($lastReseller && $lastReseller->employee_id) {
-                    $number = (int) substr($lastReseller->employee_id, 2);
-                    $nextNumber = $number + 1;
-                } else {
-                    $nextNumber = 1;
-                }
-                $data['employee_id'] = 'RE' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
-                // Create reseller
-                $reseller = Reseller::create($data);
-
-                // Generate company data with all required fields
-                $companyName = $request->name . ' Company';
-                $identifier = $this->generateCompanyIdentifier($request->name);
-                
-                $companyData = [
-                    'name' => $companyName,
-                    'email' => $request->email,
-                    'phone' => $request->phone,
-                    'reseller_id' => $reseller->id,
-                    'identifier' => $identifier,
-                    'slug' => $this->generateCompanySlug($companyName),
-                    'database_name' => $this->generateDatabaseName($identifier), // Add database_name field
-                    'is_active' => 1,
-                    'created_by' => 1, // or auth()->id() if available
-                ];
-
-                // Create company for the reseller
-                $company = Company::create($companyData);
-
-                // Create user account with company_id and proper role
-                $user = User::create([
-                    'name' => $data['contact_person'],
-                    'email' => $data['email'],
-                    'password' => $data['password'],
-                    'role' => 'admin',
-                    'company_id' => $company->id, // Use the new company ID
-                    'is_active' => 1,
-                ]);
-
-                // Prepare employee data with reseller_id and company_id
-                $employeeData = [
-                    'company_id' => $company->id, // Use the new company ID
-                    'tenant_employee_id' => 0,
-                    'username' => $data['employee_id'],
-                    'first_name' => $data['contact_person'],
-                    'work_email' => $data['email'],
-                    'mobile_no' => $data['phone_number'],
-                    'password' => $data['password'],
-                    'is_active' => 1,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                    'employee_id' => $data['employee_id'],
-                    'reseller_id' => $reseller->id,
-                ];
-
-                // Insert into employees table
-                DB::connection('mysql')->table('employees')->insert($employeeData);
-
-                return [
-                    'reseller' => $reseller,
-                    'company' => $company,
-                    'user' => $user,
-                    'employee' => (object)$employeeData,
-                    'message' => 'Reseller registered successfully with company'
-                ];
-
-            } catch (Exception $e) {
-                throw new Exception('Reseller registration failed: ' . $e->getMessage());
-            }
-        });
+        $this->tenantService = $tenantService;
+        $this->isProduction = $this->isProductionEnvironment();
     }
 
-   /** ✅ Generate unique company identifier */
+    /**
+     * Determine if we're in production environment
+     */
+    protected function isProductionEnvironment(): bool
+    {
+        return config('app.env') === 'production';
+    }
+
+    /** ✅ Register reseller with complete setup - WITH ACTUAL DATABASE CREATION */
+    public function registerReseller(Request $request): array
+    {
+        try {
+            // Prepare reseller data
+            $data = [
+                'name' => $request->name,
+                'contact_person' => $request->contact_person ?? $request->name,
+                'phone_number' => $request->phone,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+            ];
+
+            // Handle logo upload
+            if ($request->hasFile('reseller_logo')) {
+                $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
+            }
+
+            // Generate sequential employee_id like RE001, RE002, etc.
+            $lastReseller = Reseller::orderByDesc('id')->first();
+            if ($lastReseller && $lastReseller->employee_id) {
+                $number = (int) substr($lastReseller->employee_id, 2);
+                $nextNumber = $number + 1;
+            } else {
+                $nextNumber = 1;
+            }
+            $data['employee_id'] = 'RE' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+            // Create reseller
+            $reseller = Reseller::create($data);
+
+            // ✅ USE TENANT SERVICE TO CREATE ACTUAL DATABASE
+            $tenantResult = $this->createTenantForReseller($request, $reseller);
+
+            return [
+                'reseller' => $reseller,
+                'company' => $tenantResult['company'],
+                'user' => $tenantResult['user'],
+                'employee' => $tenantResult['employee'],
+                'message' => 'Reseller registered successfully with company and tenant database'
+            ];
+
+        } catch (Exception $e) {
+            // Cleanup reseller if tenant creation fails
+            if (isset($reseller)) {
+                try {
+                    $reseller->delete();
+                } catch (Exception $deleteError) {
+                    // Log cleanup error but don't throw
+                    \Log::error('Failed to cleanup reseller after tenant creation failure: ' . $deleteError->getMessage());
+                }
+            }
+            throw new Exception('Reseller registration failed: ' . $e->getMessage());
+        }
+    }
+
+    /** ✅ Create actual tenant database using TenantService */
+    private function createTenantForReseller(Request $request, Reseller $reseller): array
+    {
+        // Prepare company data for tenant creation
+        $companyName = $request->name . ' Company';
+        $identifier = $this->generateCompanyIdentifier($request->name);
+        
+        $companyData = [
+            'name' => $companyName,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'identifier' => $identifier,
+            'address' => $request->address ?? null,
+            'country_code' => $request->country_code ?? null,
+            'crm_type' => $request->crm_type ?? null,
+            'timezone_id' => $request->timezone_id ?? null,
+        ];
+
+        // Prepare user data
+        $userData = [
+            'name' => $reseller->contact_person,
+            'email' => $reseller->email,
+            'password' => $request->password,
+        ];
+
+        // Prepare employee data
+        $employeeData = [
+            'company_id' => 0, // Will be set by tenant service
+            'tenant_employee_id' => 0,
+            'username' => $reseller->employee_id,
+            'first_name' => $reseller->contact_person,
+            'work_email' => $reseller->email,
+            'mobile_no' => $reseller->phone_number,
+            'password' => Hash::make($request->password),
+            'is_active' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'employee_id' => $reseller->employee_id,
+            'reseller_id' => $reseller->id,
+        ];
+
+        // ✅ USE TENANT SERVICE TO CREATE COMPANY WITH ACTUAL DATABASE
+        $tenantResult = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
+
+        // Update company with reseller_id
+        $tenantResult['company']->update(['reseller_id' => $reseller->id]);
+
+        return $tenantResult;
+    }
+
+    /** ✅ Generate unique company identifier */
     private function generateCompanyIdentifier(string $companyName): string
     {
-        // Generate identifier from company name (e.g., "John Doe Reseller" -> "johndoe")
         $identifier = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $companyName));
         
-        // Check if identifier already exists and make it unique
         $baseIdentifier = $identifier;
         $counter = 1;
         
@@ -129,10 +156,8 @@ class ResellerService
     /** ✅ Generate unique company slug */
     private function generateCompanySlug(string $companyName): string
     {
-        // Generate slug from company name (e.g., "John Doe Reseller Company" -> "john-doe-reseller-company")
         $slug = Str::slug($companyName);
         
-        // Check if slug already exists and make it unique
         $baseSlug = $slug;
         $counter = 1;
         
@@ -147,25 +172,31 @@ class ResellerService
     /** ✅ Generate database name */
     private function generateDatabaseName(string $identifier): string
     {
-        // Generate database name based on identifier (e.g., "tenant_johndoe")
-        $dbName = 'tenant_' . $identifier;
+        $prefix = $this->isProduction ? 'tenant_' : 'archescrm_tenent_';
         
-        // Check if database name already exists and make it unique
+        $cleanIdentifier = strtolower(preg_replace('/[^a-zA-Z0-9]/', '_', $identifier));
+        
+        $dbName = $prefix . $cleanIdentifier;
+        
         $baseDbName = $dbName;
         $counter = 1;
         
         while (Company::where('database_name', $dbName)->exists()) {
             $dbName = $baseDbName . '_' . $counter;
             $counter++;
+            
+            if ($counter > 100) {
+                break;
+            }
         }
         
         return $dbName;
     }
 
-    /** ✅ Create reseller (admin method) with company */
+    /** ✅ Create reseller (admin method) with company - WITH ACTUAL DATABASE */
     public function createReseller(Request $request): array
     {
-        return DB::transaction(function () use ($request) {
+        try {
             // Prepare reseller data
             $data = [
                 'name' => $request->name,
@@ -193,65 +224,31 @@ class ResellerService
             // Create reseller
             $reseller = Reseller::create($data);
 
-            // Generate company data with all required fields
-            $companyName = $request->name . ' Company';
-            $identifier = $this->generateCompanyIdentifier($request->name);
-            
-            $companyData = [
-                'name' => $companyName,
-                'email' => $request->email,
-                'phone' => $request->phone_number ?? $request->phone,
-                'reseller_id' => $reseller->id,
-                'identifier' => $identifier,
-                'slug' => $this->generateCompanySlug($companyName),
-                'database_name' => $this->generateDatabaseName($identifier), // Add database_name field
-                'is_active' => 1,
-                'created_by' => 1, // or auth()->id() if available
-            ];
-
-            // Create company for the reseller
-            $company = Company::create($companyData);
-
-            // Create user account with company_id and proper role
-            $user = User::create([
-                'name' => $data['contact_person'],
-                'email' => $data['email'],
-                'password' => $data['password'],
-                'role' => 'admin',
-                'company_id' => $company->id, // Use the new company ID
-                'is_active' => 1,
-            ]);
-
-            // Prepare employee data with reseller_id and company_id
-            $employeeData = [
-                'company_id' => $company->id, // Use the new company ID
-                'tenant_employee_id' => 0,
-                'username' => $data['employee_id'],
-                'first_name' => $data['contact_person'],
-                'work_email' => $data['email'],
-                'mobile_no' => $data['phone_number'],
-                'password' => $data['password'],
-                'is_active' => 1,
-                'created_at' => now(),
-                'updated_at' => now(),
-                'employee_id' => $data['employee_id'],
-                'reseller_id' => $reseller->id,
-            ];
-
-            // Insert into employees table
-            DB::connection('mysql')->table('employees')->insert($employeeData);
+            // ✅ USE TENANT SERVICE TO CREATE ACTUAL DATABASE
+            $tenantResult = $this->createTenantForReseller($request, $reseller);
 
             return [
                 'reseller' => $reseller,
-                'company' => $company,
-                'user' => $user,
-                'employee' => $employeeData,
-                'message' => 'Reseller created successfully with company'
+                'company' => $tenantResult['company'],
+                'user' => $tenantResult['user'],
+                'employee' => $tenantResult['employee'],
+                'message' => 'Reseller created successfully with company and tenant database'
             ];
-        });
+
+        } catch (Exception $e) {
+            // Cleanup reseller if tenant creation fails
+            if (isset($reseller)) {
+                try {
+                    $reseller->delete();
+                } catch (Exception $deleteError) {
+                    \Log::error('Failed to cleanup reseller after tenant creation failure: ' . $deleteError->getMessage());
+                }
+            }
+            throw new Exception('Reseller creation failed: ' . $e->getMessage());
+        }
     }
 
-    // ... keep other methods the same ...
+
 
 
     /** ✅ List all resellers with company count */

@@ -121,7 +121,6 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Login successful',
             'data' => [
                 'is_master_admin'=>false,
-                'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                 'user' => [
                     'id' => $tenantUser->id,
                     'name' => $tenantUser->name,
@@ -143,6 +142,7 @@ public function login(LoginRequest $request): JsonResponse
                     'company_url' => $company->identifier_url,
                     "crm_type" => $company->crm_type,
                     "logo" => $tenantCompany->logo,
+                    'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                 ],
                 'token' => $token
             ]
@@ -160,7 +160,6 @@ public function login(LoginRequest $request): JsonResponse
             'data' => [
                 'is_master_admin'=>true,
                 'user' => [
-                    'reseller_id'=> false,
                     'id' => 0,
                     'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
                     'email' => env('MASTER_ADMIN_EMAIL', ''),
@@ -174,6 +173,7 @@ public function login(LoginRequest $request): JsonResponse
                     'company_url' =>'',
                     "crm_type" => 'admin',
                     "logo" => '',
+                    'reseller_id'=> 0,
                 ],
                 'token' => $token,
             ]

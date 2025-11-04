@@ -40,7 +40,7 @@ export interface Company {
 // ]
 
 export const getCompanyColumns = (
-  // user?: { reseller_id?: number | null },
+  company?: { reseller_id?: number | null },
   onDelete?: (id: number) => void
 ): ColumnDef<Company, any>[] => {
   const columns: ColumnDef<Company, any>[] = [
@@ -74,7 +74,7 @@ export const getCompanyColumns = (
   ]
 
   // 👇 Add "Reseller Name" column ONLY if user is NOT a reseller
-  // if (!user?.reseller_id) {
+  // if (!company?.reseller_id) {
   //   columns.push({
   //     accessorKey: "Reseller Name",
   //     enableSorting: true,

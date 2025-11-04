@@ -24,6 +24,7 @@ import { Route as IdentifierClerkRouteImport } from './routes/$identifier/clerk/
 import { Route as IdentifierAuthenticatedRouteImport } from './routes/$identifier/_authenticated/route'
 import { Route as authPrivacyPolicyIndexImport } from './routes/(auth)/privacy-policy/index'
 import { Route as authPaymentSuccessIndexImport } from './routes/(auth)/payment-success/index'
+import { Route as IdentifierLostDealsReportIndexImport } from './routes/$identifier/lost-deals-report/index'
 import { Route as IdentifierAuthenticatedIndexImport } from './routes/$identifier/_authenticated/index'
 import { Route as Identifiererrors503Import } from './routes/$identifier/(errors)/503'
 import { Route as Identifiererrors500Import } from './routes/$identifier/(errors)/500'
@@ -47,18 +48,24 @@ import { Route as IdentifierAuthenticatedSurveyIndexImport } from './routes/$ide
 import { Route as IdentifierAuthenticatedSitesIndexImport } from './routes/$identifier/_authenticated/sites/index'
 import { Route as IdentifierAuthenticatedSettingsIndexImport } from './routes/$identifier/_authenticated/settings/index'
 import { Route as IdentifierAuthenticatedSequenceIndexImport } from './routes/$identifier/_authenticated/sequence/index'
+import { Route as IdentifierAuthenticatedSalesMonthReportIndexImport } from './routes/$identifier/_authenticated/sales-month-report/index'
 import { Route as IdentifierAuthenticatedResellerIndexImport } from './routes/$identifier/_authenticated/reseller/index'
 import { Route as IdentifierAuthenticatedQmiIndexImport } from './routes/$identifier/_authenticated/qmi/index'
+import { Route as IdentifierAuthenticatedPhoneIndexImport } from './routes/$identifier/_authenticated/phone/index'
+import { Route as IdentifierAuthenticatedOpportunityConversionReportIndexImport } from './routes/$identifier/_authenticated/opportunity-conversion-report/index'
 import { Route as IdentifierAuthenticatedOpportunitiesIndexImport } from './routes/$identifier/_authenticated/opportunities/index'
 import { Route as IdentifierAuthenticatedMyProfileIndexImport } from './routes/$identifier/_authenticated/my-profile/index'
 import { Route as IdentifierAuthenticatedMediaStorageIndexImport } from './routes/$identifier/_authenticated/media-storage/index'
 import { Route as IdentifierAuthenticatedLotIndexImport } from './routes/$identifier/_authenticated/lot/index'
+import { Route as IdentifierAuthenticatedLostDealsReportIndexImport } from './routes/$identifier/_authenticated/lostDealsReport/index'
+import { Route as IdentifierAuthenticatedLeadConversionReportIndexImport } from './routes/$identifier/_authenticated/lead-conversion-report/index'
 import { Route as IdentifierAuthenticatedInvoiceIndexImport } from './routes/$identifier/_authenticated/invoice/index'
 import { Route as IdentifierAuthenticatedIntegrationsIndexImport } from './routes/$identifier/_authenticated/integrations/index'
 import { Route as IdentifierAuthenticatedHomeDesignsIndexImport } from './routes/$identifier/_authenticated/home-designs/index'
 import { Route as IdentifierAuthenticatedHelpCenterIndexImport } from './routes/$identifier/_authenticated/help-center/index'
 import { Route as IdentifierAuthenticatedEmployeesIndexImport } from './routes/$identifier/_authenticated/employees/index'
 import { Route as IdentifierAuthenticatedEmailIndexImport } from './routes/$identifier/_authenticated/email/index'
+import { Route as IdentifierAuthenticatedEmailMarketingIndexImport } from './routes/$identifier/_authenticated/email-marketing/index'
 import { Route as IdentifierAuthenticatedCreateTemplateIndexImport } from './routes/$identifier/_authenticated/create-template/index'
 import { Route as IdentifierAuthenticatedContactsIndexImport } from './routes/$identifier/_authenticated/contacts/index'
 import { Route as IdentifierAuthenticatedCompanyIndexImport } from './routes/$identifier/_authenticated/company/index'
@@ -69,6 +76,7 @@ import { Route as IdentifierAuthenticatedChatsIndexImport } from './routes/$iden
 import { Route as IdentifierAuthenticatedCalendarIndexImport } from './routes/$identifier/_authenticated/calendar/index'
 import { Route as IdentifierAuthenticatedCalendarViewIndexImport } from './routes/$identifier/_authenticated/calendar-view/index'
 import { Route as IdentifierAuthenticatedBuilderOptionsIndexImport } from './routes/$identifier/_authenticated/builder-options/index'
+import { Route as IdentifierAuthenticatedBillingAccountIndexImport } from './routes/$identifier/_authenticated/billingAccount/index'
 import { Route as IdentifierAuthenticatedBillingIndexImport } from './routes/$identifier/_authenticated/billing/index'
 import { Route as IdentifierAuthenticatedAppsIndexImport } from './routes/$identifier/_authenticated/apps/index'
 import { Route as IdentifierAuthenticatedUserRoleIndexImport } from './routes/$identifier/_authenticated/User-Role/index'
@@ -85,6 +93,7 @@ import { Route as IdentifierAuthenticatedContactsAddContactImport } from './rout
 import { Route as IdentifierWidgetBookingCalendarNameIndexImport } from './routes/$identifier/widget/booking/$calendarName/index'
 import { Route as IdentifierAuthenticatedResellerIdIndexImport } from './routes/$identifier/_authenticated/reseller/$id/index'
 import { Route as IdentifierAuthenticatedHomeDesignsAddIndexImport } from './routes/$identifier/_authenticated/home-designs/add/index'
+import { Route as IdentifierAuthenticatedCompanyIdIndexImport } from './routes/$identifier/_authenticated/company/$id/index'
 import { Route as IdentifierAuthenticatedCommunityIdIndexImport } from './routes/$identifier/_authenticated/community/$id/index'
 import { Route as IdentifierAuthenticatedCalendarIdIndexImport } from './routes/$identifier/_authenticated/calendar/$id/index'
 import { Route as IdentifierAuthenticatedBillingIdIndexImport } from './routes/$identifier/_authenticated/billing/$id/index'
@@ -180,6 +189,13 @@ const authPaymentSuccessIndexRoute = authPaymentSuccessIndexImport.update({
   path: '/payment-success/',
   getParentRoute: () => rootRoute,
 } as any)
+
+const IdentifierLostDealsReportIndexRoute =
+  IdentifierLostDealsReportIndexImport.update({
+    id: '/lost-deals-report/',
+    path: '/lost-deals-report/',
+    getParentRoute: () => IdentifierRoute,
+  } as any)
 
 const IdentifierAuthenticatedIndexRoute =
   IdentifierAuthenticatedIndexImport.update({
@@ -330,6 +346,13 @@ const IdentifierAuthenticatedSequenceIndexRoute =
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
+const IdentifierAuthenticatedSalesMonthReportIndexRoute =
+  IdentifierAuthenticatedSalesMonthReportIndexImport.update({
+    id: '/sales-month-report/',
+    path: '/sales-month-report/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
 const IdentifierAuthenticatedResellerIndexRoute =
   IdentifierAuthenticatedResellerIndexImport.update({
     id: '/reseller/',
@@ -341,6 +364,20 @@ const IdentifierAuthenticatedQmiIndexRoute =
   IdentifierAuthenticatedQmiIndexImport.update({
     id: '/qmi/',
     path: '/qmi/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedPhoneIndexRoute =
+  IdentifierAuthenticatedPhoneIndexImport.update({
+    id: '/phone/',
+    path: '/phone/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedOpportunityConversionReportIndexRoute =
+  IdentifierAuthenticatedOpportunityConversionReportIndexImport.update({
+    id: '/opportunity-conversion-report/',
+    path: '/opportunity-conversion-report/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -369,6 +406,20 @@ const IdentifierAuthenticatedLotIndexRoute =
   IdentifierAuthenticatedLotIndexImport.update({
     id: '/lot/',
     path: '/lot/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedLostDealsReportIndexRoute =
+  IdentifierAuthenticatedLostDealsReportIndexImport.update({
+    id: '/lostDealsReport/',
+    path: '/lostDealsReport/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedLeadConversionReportIndexRoute =
+  IdentifierAuthenticatedLeadConversionReportIndexImport.update({
+    id: '/lead-conversion-report/',
+    path: '/lead-conversion-report/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -411,6 +462,13 @@ const IdentifierAuthenticatedEmailIndexRoute =
   IdentifierAuthenticatedEmailIndexImport.update({
     id: '/email/',
     path: '/email/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedEmailMarketingIndexRoute =
+  IdentifierAuthenticatedEmailMarketingIndexImport.update({
+    id: '/email-marketing/',
+    path: '/email-marketing/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -481,6 +539,13 @@ const IdentifierAuthenticatedBuilderOptionsIndexRoute =
   IdentifierAuthenticatedBuilderOptionsIndexImport.update({
     id: '/builder-options/',
     path: '/builder-options/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedBillingAccountIndexRoute =
+  IdentifierAuthenticatedBillingAccountIndexImport.update({
+    id: '/billingAccount/',
+    path: '/billingAccount/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -591,6 +656,13 @@ const IdentifierAuthenticatedHomeDesignsAddIndexRoute =
   IdentifierAuthenticatedHomeDesignsAddIndexImport.update({
     id: '/home-designs/add/',
     path: '/home-designs/add/',
+    getParentRoute: () => IdentifierAuthenticatedRouteRoute,
+  } as any)
+
+const IdentifierAuthenticatedCompanyIdIndexRoute =
+  IdentifierAuthenticatedCompanyIdIndexImport.update({
+    id: '/company/$id/',
+    path: '/company/$id/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -885,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/lost-deals-report/': {
+      id: '/$identifier/lost-deals-report/'
+      path: '/lost-deals-report'
+      fullPath: '/$identifier/lost-deals-report'
+      preLoaderRoute: typeof IdentifierLostDealsReportIndexImport
+      parentRoute: typeof IdentifierImport
+    }
     '/(auth)/payment-success/': {
       id: '/(auth)/payment-success/'
       path: '/payment-success'
@@ -990,6 +1069,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedBillingIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/billingAccount/': {
+      id: '/$identifier/_authenticated/billingAccount/'
+      path: '/billingAccount'
+      fullPath: '/$identifier/billingAccount'
+      preLoaderRoute: typeof IdentifierAuthenticatedBillingAccountIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/builder-options/': {
       id: '/$identifier/_authenticated/builder-options/'
       path: '/builder-options'
@@ -1060,6 +1146,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedCreateTemplateIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/email-marketing/': {
+      id: '/$identifier/_authenticated/email-marketing/'
+      path: '/email-marketing'
+      fullPath: '/$identifier/email-marketing'
+      preLoaderRoute: typeof IdentifierAuthenticatedEmailMarketingIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/email/': {
       id: '/$identifier/_authenticated/email/'
       path: '/email'
@@ -1102,6 +1195,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedInvoiceIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/lead-conversion-report/': {
+      id: '/$identifier/_authenticated/lead-conversion-report/'
+      path: '/lead-conversion-report'
+      fullPath: '/$identifier/lead-conversion-report'
+      preLoaderRoute: typeof IdentifierAuthenticatedLeadConversionReportIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/lostDealsReport/': {
+      id: '/$identifier/_authenticated/lostDealsReport/'
+      path: '/lostDealsReport'
+      fullPath: '/$identifier/lostDealsReport'
+      preLoaderRoute: typeof IdentifierAuthenticatedLostDealsReportIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/lot/': {
       id: '/$identifier/_authenticated/lot/'
       path: '/lot'
@@ -1130,6 +1237,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedOpportunitiesIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/opportunity-conversion-report/': {
+      id: '/$identifier/_authenticated/opportunity-conversion-report/'
+      path: '/opportunity-conversion-report'
+      fullPath: '/$identifier/opportunity-conversion-report'
+      preLoaderRoute: typeof IdentifierAuthenticatedOpportunityConversionReportIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/phone/': {
+      id: '/$identifier/_authenticated/phone/'
+      path: '/phone'
+      fullPath: '/$identifier/phone'
+      preLoaderRoute: typeof IdentifierAuthenticatedPhoneIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/qmi/': {
       id: '/$identifier/_authenticated/qmi/'
       path: '/qmi'
@@ -1142,6 +1263,13 @@ declare module '@tanstack/react-router' {
       path: '/reseller'
       fullPath: '/$identifier/reseller'
       preLoaderRoute: typeof IdentifierAuthenticatedResellerIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
+    '/$identifier/_authenticated/sales-month-report/': {
+      id: '/$identifier/_authenticated/sales-month-report/'
+      path: '/sales-month-report'
+      fullPath: '/$identifier/sales-month-report'
+      preLoaderRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
     '/$identifier/_authenticated/sequence/': {
@@ -1312,6 +1440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierAuthenticatedCommunityIdIndexImport
       parentRoute: typeof IdentifierAuthenticatedRouteImport
     }
+    '/$identifier/_authenticated/company/$id/': {
+      id: '/$identifier/_authenticated/company/$id/'
+      path: '/company/$id'
+      fullPath: '/$identifier/company/$id'
+      preLoaderRoute: typeof IdentifierAuthenticatedCompanyIdIndexImport
+      parentRoute: typeof IdentifierAuthenticatedRouteImport
+    }
     '/$identifier/_authenticated/home-designs/add/': {
       id: '/$identifier/_authenticated/home-designs/add/'
       path: '/home-designs/add'
@@ -1388,6 +1523,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedUserRoleIndexRoute: typeof IdentifierAuthenticatedUserRoleIndexRoute
   IdentifierAuthenticatedAppsIndexRoute: typeof IdentifierAuthenticatedAppsIndexRoute
   IdentifierAuthenticatedBillingIndexRoute: typeof IdentifierAuthenticatedBillingIndexRoute
+  IdentifierAuthenticatedBillingAccountIndexRoute: typeof IdentifierAuthenticatedBillingAccountIndexRoute
   IdentifierAuthenticatedBuilderOptionsIndexRoute: typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   IdentifierAuthenticatedCalendarViewIndexRoute: typeof IdentifierAuthenticatedCalendarViewIndexRoute
   IdentifierAuthenticatedCalendarIndexRoute: typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1398,18 +1534,24 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedCompanyIndexRoute: typeof IdentifierAuthenticatedCompanyIndexRoute
   IdentifierAuthenticatedContactsIndexRoute: typeof IdentifierAuthenticatedContactsIndexRoute
   IdentifierAuthenticatedCreateTemplateIndexRoute: typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  IdentifierAuthenticatedEmailMarketingIndexRoute: typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   IdentifierAuthenticatedEmailIndexRoute: typeof IdentifierAuthenticatedEmailIndexRoute
   IdentifierAuthenticatedEmployeesIndexRoute: typeof IdentifierAuthenticatedEmployeesIndexRoute
   IdentifierAuthenticatedHelpCenterIndexRoute: typeof IdentifierAuthenticatedHelpCenterIndexRoute
   IdentifierAuthenticatedHomeDesignsIndexRoute: typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   IdentifierAuthenticatedIntegrationsIndexRoute: typeof IdentifierAuthenticatedIntegrationsIndexRoute
   IdentifierAuthenticatedInvoiceIndexRoute: typeof IdentifierAuthenticatedInvoiceIndexRoute
+  IdentifierAuthenticatedLeadConversionReportIndexRoute: typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
+  IdentifierAuthenticatedLostDealsReportIndexRoute: typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   IdentifierAuthenticatedLotIndexRoute: typeof IdentifierAuthenticatedLotIndexRoute
   IdentifierAuthenticatedMediaStorageIndexRoute: typeof IdentifierAuthenticatedMediaStorageIndexRoute
   IdentifierAuthenticatedMyProfileIndexRoute: typeof IdentifierAuthenticatedMyProfileIndexRoute
   IdentifierAuthenticatedOpportunitiesIndexRoute: typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  IdentifierAuthenticatedOpportunityConversionReportIndexRoute: typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
+  IdentifierAuthenticatedPhoneIndexRoute: typeof IdentifierAuthenticatedPhoneIndexRoute
   IdentifierAuthenticatedQmiIndexRoute: typeof IdentifierAuthenticatedQmiIndexRoute
   IdentifierAuthenticatedResellerIndexRoute: typeof IdentifierAuthenticatedResellerIndexRoute
+  IdentifierAuthenticatedSalesMonthReportIndexRoute: typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   IdentifierAuthenticatedSequenceIndexRoute: typeof IdentifierAuthenticatedSequenceIndexRoute
   IdentifierAuthenticatedSitesIndexRoute: typeof IdentifierAuthenticatedSitesIndexRoute
   IdentifierAuthenticatedSurveyIndexRoute: typeof IdentifierAuthenticatedSurveyIndexRoute
@@ -1433,6 +1575,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedBillingIdIndexRoute: typeof IdentifierAuthenticatedBillingIdIndexRoute
   IdentifierAuthenticatedCalendarIdIndexRoute: typeof IdentifierAuthenticatedCalendarIdIndexRoute
   IdentifierAuthenticatedCommunityIdIndexRoute: typeof IdentifierAuthenticatedCommunityIdIndexRoute
+  IdentifierAuthenticatedCompanyIdIndexRoute: typeof IdentifierAuthenticatedCompanyIdIndexRoute
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
   IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
@@ -1455,6 +1598,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedAppsIndexRoute,
     IdentifierAuthenticatedBillingIndexRoute:
       IdentifierAuthenticatedBillingIndexRoute,
+    IdentifierAuthenticatedBillingAccountIndexRoute:
+      IdentifierAuthenticatedBillingAccountIndexRoute,
     IdentifierAuthenticatedBuilderOptionsIndexRoute:
       IdentifierAuthenticatedBuilderOptionsIndexRoute,
     IdentifierAuthenticatedCalendarViewIndexRoute:
@@ -1475,6 +1620,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedContactsIndexRoute,
     IdentifierAuthenticatedCreateTemplateIndexRoute:
       IdentifierAuthenticatedCreateTemplateIndexRoute,
+    IdentifierAuthenticatedEmailMarketingIndexRoute:
+      IdentifierAuthenticatedEmailMarketingIndexRoute,
     IdentifierAuthenticatedEmailIndexRoute:
       IdentifierAuthenticatedEmailIndexRoute,
     IdentifierAuthenticatedEmployeesIndexRoute:
@@ -1487,6 +1634,10 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedIntegrationsIndexRoute,
     IdentifierAuthenticatedInvoiceIndexRoute:
       IdentifierAuthenticatedInvoiceIndexRoute,
+    IdentifierAuthenticatedLeadConversionReportIndexRoute:
+      IdentifierAuthenticatedLeadConversionReportIndexRoute,
+    IdentifierAuthenticatedLostDealsReportIndexRoute:
+      IdentifierAuthenticatedLostDealsReportIndexRoute,
     IdentifierAuthenticatedLotIndexRoute: IdentifierAuthenticatedLotIndexRoute,
     IdentifierAuthenticatedMediaStorageIndexRoute:
       IdentifierAuthenticatedMediaStorageIndexRoute,
@@ -1494,9 +1645,15 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedMyProfileIndexRoute,
     IdentifierAuthenticatedOpportunitiesIndexRoute:
       IdentifierAuthenticatedOpportunitiesIndexRoute,
+    IdentifierAuthenticatedOpportunityConversionReportIndexRoute:
+      IdentifierAuthenticatedOpportunityConversionReportIndexRoute,
+    IdentifierAuthenticatedPhoneIndexRoute:
+      IdentifierAuthenticatedPhoneIndexRoute,
     IdentifierAuthenticatedQmiIndexRoute: IdentifierAuthenticatedQmiIndexRoute,
     IdentifierAuthenticatedResellerIndexRoute:
       IdentifierAuthenticatedResellerIndexRoute,
+    IdentifierAuthenticatedSalesMonthReportIndexRoute:
+      IdentifierAuthenticatedSalesMonthReportIndexRoute,
     IdentifierAuthenticatedSequenceIndexRoute:
       IdentifierAuthenticatedSequenceIndexRoute,
     IdentifierAuthenticatedSitesIndexRoute:
@@ -1543,6 +1700,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedCalendarIdIndexRoute,
     IdentifierAuthenticatedCommunityIdIndexRoute:
       IdentifierAuthenticatedCommunityIdIndexRoute,
+    IdentifierAuthenticatedCompanyIdIndexRoute:
+      IdentifierAuthenticatedCompanyIdIndexRoute,
     IdentifierAuthenticatedHomeDesignsAddIndexRoute:
       IdentifierAuthenticatedHomeDesignsAddIndexRoute,
     IdentifierAuthenticatedResellerIdIndexRoute:
@@ -1614,6 +1773,7 @@ interface IdentifierRouteChildren {
   Identifiererrors404Route: typeof Identifiererrors404Route
   Identifiererrors500Route: typeof Identifiererrors500Route
   Identifiererrors503Route: typeof Identifiererrors503Route
+  IdentifierLostDealsReportIndexRoute: typeof IdentifierLostDealsReportIndexRoute
   IdentifierWidgetBookingCalendarNameIndexRoute: typeof IdentifierWidgetBookingCalendarNameIndexRoute
   IdentifierWidgetBookingCalendarNameSuccessIndexRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
@@ -1632,6 +1792,7 @@ const IdentifierRouteChildren: IdentifierRouteChildren = {
   Identifiererrors404Route: Identifiererrors404Route,
   Identifiererrors500Route: Identifiererrors500Route,
   Identifiererrors503Route: Identifiererrors503Route,
+  IdentifierLostDealsReportIndexRoute: IdentifierLostDealsReportIndexRoute,
   IdentifierWidgetBookingCalendarNameIndexRoute:
     IdentifierWidgetBookingCalendarNameIndexRoute,
   IdentifierWidgetBookingCalendarNameSuccessIndexRoute:
@@ -1665,6 +1826,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
   '/$identifier/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
@@ -1680,6 +1842,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/billing': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/billingAccount': typeof IdentifierAuthenticatedBillingAccountIndexRoute
   '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1690,18 +1853,24 @@ export interface FileRoutesByFullPath {
   '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/email-marketing': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/invoice': typeof IdentifierAuthenticatedInvoiceIndexRoute
+  '/$identifier/lead-conversion-report': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
+  '/$identifier/lostDealsReport': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/opportunity-conversion-report': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
+  '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
@@ -1726,6 +1895,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
+  '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
@@ -1753,6 +1923,7 @@ export interface FileRoutesByTo {
   '/$identifier/404': typeof Identifiererrors404Route
   '/$identifier/500': typeof Identifiererrors500Route
   '/$identifier/503': typeof Identifiererrors503Route
+  '/$identifier/lost-deals-report': typeof IdentifierLostDealsReportIndexRoute
   '/payment-success': typeof authPaymentSuccessIndexRoute
   '/privacy-policy': typeof authPrivacyPolicyIndexRoute
   '/$identifier/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
@@ -1768,6 +1939,7 @@ export interface FileRoutesByTo {
   '/$identifier/User-Role': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/apps': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/billing': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/billingAccount': typeof IdentifierAuthenticatedBillingAccountIndexRoute
   '/$identifier/builder-options': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/calendar-view': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/calendar': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1778,18 +1950,24 @@ export interface FileRoutesByTo {
   '/$identifier/company': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/contacts': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/create-template': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/email-marketing': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/email': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/employees': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/help-center': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/home-designs': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/integrations': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/invoice': typeof IdentifierAuthenticatedInvoiceIndexRoute
+  '/$identifier/lead-conversion-report': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
+  '/$identifier/lostDealsReport': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/lot': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/media-storage': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/my-profile': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/opportunities': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/opportunity-conversion-report': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
+  '/$identifier/phone': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/qmi': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/reseller': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/sales-month-report': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/sequence': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/settings': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/sites': typeof IdentifierAuthenticatedSitesIndexRoute
@@ -1814,6 +1992,7 @@ export interface FileRoutesByTo {
   '/$identifier/billing/$id': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/calendar/$id': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/community/$id': typeof IdentifierAuthenticatedCommunityIdIndexRoute
+  '/$identifier/company/$id': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/home-designs/add': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
@@ -1847,6 +2026,7 @@ export interface FileRoutesById {
   '/$identifier/(errors)/500': typeof Identifiererrors500Route
   '/$identifier/(errors)/503': typeof Identifiererrors503Route
   '/$identifier/_authenticated/': typeof IdentifierAuthenticatedIndexRoute
+  '/$identifier/lost-deals-report/': typeof IdentifierLostDealsReportIndexRoute
   '/(auth)/payment-success/': typeof authPaymentSuccessIndexRoute
   '/(auth)/privacy-policy/': typeof authPrivacyPolicyIndexRoute
   '/$identifier/_authenticated/contacts/addContact': typeof IdentifierAuthenticatedContactsAddContactRoute
@@ -1862,6 +2042,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/User-Role/': typeof IdentifierAuthenticatedUserRoleIndexRoute
   '/$identifier/_authenticated/apps/': typeof IdentifierAuthenticatedAppsIndexRoute
   '/$identifier/_authenticated/billing/': typeof IdentifierAuthenticatedBillingIndexRoute
+  '/$identifier/_authenticated/billingAccount/': typeof IdentifierAuthenticatedBillingAccountIndexRoute
   '/$identifier/_authenticated/builder-options/': typeof IdentifierAuthenticatedBuilderOptionsIndexRoute
   '/$identifier/_authenticated/calendar-view/': typeof IdentifierAuthenticatedCalendarViewIndexRoute
   '/$identifier/_authenticated/calendar/': typeof IdentifierAuthenticatedCalendarIndexRoute
@@ -1872,18 +2053,24 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/company/': typeof IdentifierAuthenticatedCompanyIndexRoute
   '/$identifier/_authenticated/contacts/': typeof IdentifierAuthenticatedContactsIndexRoute
   '/$identifier/_authenticated/create-template/': typeof IdentifierAuthenticatedCreateTemplateIndexRoute
+  '/$identifier/_authenticated/email-marketing/': typeof IdentifierAuthenticatedEmailMarketingIndexRoute
   '/$identifier/_authenticated/email/': typeof IdentifierAuthenticatedEmailIndexRoute
   '/$identifier/_authenticated/employees/': typeof IdentifierAuthenticatedEmployeesIndexRoute
   '/$identifier/_authenticated/help-center/': typeof IdentifierAuthenticatedHelpCenterIndexRoute
   '/$identifier/_authenticated/home-designs/': typeof IdentifierAuthenticatedHomeDesignsIndexRoute
   '/$identifier/_authenticated/integrations/': typeof IdentifierAuthenticatedIntegrationsIndexRoute
   '/$identifier/_authenticated/invoice/': typeof IdentifierAuthenticatedInvoiceIndexRoute
+  '/$identifier/_authenticated/lead-conversion-report/': typeof IdentifierAuthenticatedLeadConversionReportIndexRoute
+  '/$identifier/_authenticated/lostDealsReport/': typeof IdentifierAuthenticatedLostDealsReportIndexRoute
   '/$identifier/_authenticated/lot/': typeof IdentifierAuthenticatedLotIndexRoute
   '/$identifier/_authenticated/media-storage/': typeof IdentifierAuthenticatedMediaStorageIndexRoute
   '/$identifier/_authenticated/my-profile/': typeof IdentifierAuthenticatedMyProfileIndexRoute
   '/$identifier/_authenticated/opportunities/': typeof IdentifierAuthenticatedOpportunitiesIndexRoute
+  '/$identifier/_authenticated/opportunity-conversion-report/': typeof IdentifierAuthenticatedOpportunityConversionReportIndexRoute
+  '/$identifier/_authenticated/phone/': typeof IdentifierAuthenticatedPhoneIndexRoute
   '/$identifier/_authenticated/qmi/': typeof IdentifierAuthenticatedQmiIndexRoute
   '/$identifier/_authenticated/reseller/': typeof IdentifierAuthenticatedResellerIndexRoute
+  '/$identifier/_authenticated/sales-month-report/': typeof IdentifierAuthenticatedSalesMonthReportIndexRoute
   '/$identifier/_authenticated/sequence/': typeof IdentifierAuthenticatedSequenceIndexRoute
   '/$identifier/_authenticated/settings/': typeof IdentifierAuthenticatedSettingsIndexRoute
   '/$identifier/_authenticated/sites/': typeof IdentifierAuthenticatedSitesIndexRoute
@@ -1908,6 +2095,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/billing/$id/': typeof IdentifierAuthenticatedBillingIdIndexRoute
   '/$identifier/_authenticated/calendar/$id/': typeof IdentifierAuthenticatedCalendarIdIndexRoute
   '/$identifier/_authenticated/community/$id/': typeof IdentifierAuthenticatedCommunityIdIndexRoute
+  '/$identifier/_authenticated/company/$id/': typeof IdentifierAuthenticatedCompanyIdIndexRoute
   '/$identifier/_authenticated/home-designs/add/': typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName/': typeof IdentifierWidgetBookingCalendarNameIndexRoute
@@ -1940,6 +2128,7 @@ export interface FileRouteTypes {
     | '/$identifier/500'
     | '/$identifier/503'
     | '/$identifier/'
+    | '/$identifier/lost-deals-report'
     | '/payment-success'
     | '/privacy-policy'
     | '/$identifier/contacts/addContact'
@@ -1955,6 +2144,7 @@ export interface FileRouteTypes {
     | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/billing'
+    | '/$identifier/billingAccount'
     | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
@@ -1965,18 +2155,24 @@ export interface FileRouteTypes {
     | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
+    | '/$identifier/email-marketing'
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
     | '/$identifier/invoice'
+    | '/$identifier/lead-conversion-report'
+    | '/$identifier/lostDealsReport'
     | '/$identifier/lot'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/opportunity-conversion-report'
+    | '/$identifier/phone'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
+    | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
     | '/$identifier/settings/'
     | '/$identifier/sites'
@@ -2001,6 +2197,7 @@ export interface FileRouteTypes {
     | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
+    | '/$identifier/company/$id'
     | '/$identifier/home-designs/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
@@ -2027,6 +2224,7 @@ export interface FileRouteTypes {
     | '/$identifier/404'
     | '/$identifier/500'
     | '/$identifier/503'
+    | '/$identifier/lost-deals-report'
     | '/payment-success'
     | '/privacy-policy'
     | '/$identifier/contacts/addContact'
@@ -2042,6 +2240,7 @@ export interface FileRouteTypes {
     | '/$identifier/User-Role'
     | '/$identifier/apps'
     | '/$identifier/billing'
+    | '/$identifier/billingAccount'
     | '/$identifier/builder-options'
     | '/$identifier/calendar-view'
     | '/$identifier/calendar'
@@ -2052,18 +2251,24 @@ export interface FileRouteTypes {
     | '/$identifier/company'
     | '/$identifier/contacts'
     | '/$identifier/create-template'
+    | '/$identifier/email-marketing'
     | '/$identifier/email'
     | '/$identifier/employees'
     | '/$identifier/help-center'
     | '/$identifier/home-designs'
     | '/$identifier/integrations'
     | '/$identifier/invoice'
+    | '/$identifier/lead-conversion-report'
+    | '/$identifier/lostDealsReport'
     | '/$identifier/lot'
     | '/$identifier/media-storage'
     | '/$identifier/my-profile'
     | '/$identifier/opportunities'
+    | '/$identifier/opportunity-conversion-report'
+    | '/$identifier/phone'
     | '/$identifier/qmi'
     | '/$identifier/reseller'
+    | '/$identifier/sales-month-report'
     | '/$identifier/sequence'
     | '/$identifier/settings'
     | '/$identifier/sites'
@@ -2088,6 +2293,7 @@ export interface FileRouteTypes {
     | '/$identifier/billing/$id'
     | '/$identifier/calendar/$id'
     | '/$identifier/community/$id'
+    | '/$identifier/company/$id'
     | '/$identifier/home-designs/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
@@ -2119,6 +2325,7 @@ export interface FileRouteTypes {
     | '/$identifier/(errors)/500'
     | '/$identifier/(errors)/503'
     | '/$identifier/_authenticated/'
+    | '/$identifier/lost-deals-report/'
     | '/(auth)/payment-success/'
     | '/(auth)/privacy-policy/'
     | '/$identifier/_authenticated/contacts/addContact'
@@ -2134,6 +2341,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/User-Role/'
     | '/$identifier/_authenticated/apps/'
     | '/$identifier/_authenticated/billing/'
+    | '/$identifier/_authenticated/billingAccount/'
     | '/$identifier/_authenticated/builder-options/'
     | '/$identifier/_authenticated/calendar-view/'
     | '/$identifier/_authenticated/calendar/'
@@ -2144,18 +2352,24 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/company/'
     | '/$identifier/_authenticated/contacts/'
     | '/$identifier/_authenticated/create-template/'
+    | '/$identifier/_authenticated/email-marketing/'
     | '/$identifier/_authenticated/email/'
     | '/$identifier/_authenticated/employees/'
     | '/$identifier/_authenticated/help-center/'
     | '/$identifier/_authenticated/home-designs/'
     | '/$identifier/_authenticated/integrations/'
     | '/$identifier/_authenticated/invoice/'
+    | '/$identifier/_authenticated/lead-conversion-report/'
+    | '/$identifier/_authenticated/lostDealsReport/'
     | '/$identifier/_authenticated/lot/'
     | '/$identifier/_authenticated/media-storage/'
     | '/$identifier/_authenticated/my-profile/'
     | '/$identifier/_authenticated/opportunities/'
+    | '/$identifier/_authenticated/opportunity-conversion-report/'
+    | '/$identifier/_authenticated/phone/'
     | '/$identifier/_authenticated/qmi/'
     | '/$identifier/_authenticated/reseller/'
+    | '/$identifier/_authenticated/sales-month-report/'
     | '/$identifier/_authenticated/sequence/'
     | '/$identifier/_authenticated/settings/'
     | '/$identifier/_authenticated/sites/'
@@ -2180,6 +2394,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/billing/$id/'
     | '/$identifier/_authenticated/calendar/$id/'
     | '/$identifier/_authenticated/community/$id/'
+    | '/$identifier/_authenticated/company/$id/'
     | '/$identifier/_authenticated/home-designs/add/'
     | '/$identifier/_authenticated/reseller/$id/'
     | '/$identifier/widget/booking/$calendarName/'
@@ -2254,6 +2469,7 @@ export const routeTree = rootRoute
         "/$identifier/(errors)/404",
         "/$identifier/(errors)/500",
         "/$identifier/(errors)/503",
+        "/$identifier/lost-deals-report/",
         "/$identifier/widget/booking/$calendarName/",
         "/$identifier/widget/booking/$calendarName/success/"
       ]
@@ -2270,6 +2486,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/User-Role/",
         "/$identifier/_authenticated/apps/",
         "/$identifier/_authenticated/billing/",
+        "/$identifier/_authenticated/billingAccount/",
         "/$identifier/_authenticated/builder-options/",
         "/$identifier/_authenticated/calendar-view/",
         "/$identifier/_authenticated/calendar/",
@@ -2280,18 +2497,24 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/company/",
         "/$identifier/_authenticated/contacts/",
         "/$identifier/_authenticated/create-template/",
+        "/$identifier/_authenticated/email-marketing/",
         "/$identifier/_authenticated/email/",
         "/$identifier/_authenticated/employees/",
         "/$identifier/_authenticated/help-center/",
         "/$identifier/_authenticated/home-designs/",
         "/$identifier/_authenticated/integrations/",
         "/$identifier/_authenticated/invoice/",
+        "/$identifier/_authenticated/lead-conversion-report/",
+        "/$identifier/_authenticated/lostDealsReport/",
         "/$identifier/_authenticated/lot/",
         "/$identifier/_authenticated/media-storage/",
         "/$identifier/_authenticated/my-profile/",
         "/$identifier/_authenticated/opportunities/",
+        "/$identifier/_authenticated/opportunity-conversion-report/",
+        "/$identifier/_authenticated/phone/",
         "/$identifier/_authenticated/qmi/",
         "/$identifier/_authenticated/reseller/",
+        "/$identifier/_authenticated/sales-month-report/",
         "/$identifier/_authenticated/sequence/",
         "/$identifier/_authenticated/sites/",
         "/$identifier/_authenticated/survey/",
@@ -2315,6 +2538,7 @@ export const routeTree = rootRoute
         "/$identifier/_authenticated/billing/$id/",
         "/$identifier/_authenticated/calendar/$id/",
         "/$identifier/_authenticated/community/$id/",
+        "/$identifier/_authenticated/company/$id/",
         "/$identifier/_authenticated/home-designs/add/",
         "/$identifier/_authenticated/reseller/$id/",
         "/$identifier/_authenticated/media-storage/$storage/$/"
@@ -2416,6 +2640,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/lost-deals-report/": {
+      "filePath": "$identifier/lost-deals-report/index.tsx",
+      "parent": "/$identifier"
+    },
     "/(auth)/payment-success/": {
       "filePath": "(auth)/payment-success/index.tsx"
     },
@@ -2474,6 +2702,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/billing/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/billingAccount/": {
+      "filePath": "$identifier/_authenticated/billingAccount/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/builder-options/": {
       "filePath": "$identifier/_authenticated/builder-options/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2514,6 +2746,10 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/create-template/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/email-marketing/": {
+      "filePath": "$identifier/_authenticated/email-marketing/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/email/": {
       "filePath": "$identifier/_authenticated/email/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2538,6 +2774,14 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/invoice/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/lead-conversion-report/": {
+      "filePath": "$identifier/_authenticated/lead-conversion-report/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/lostDealsReport/": {
+      "filePath": "$identifier/_authenticated/lostDealsReport/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/lot/": {
       "filePath": "$identifier/_authenticated/lot/index.tsx",
       "parent": "/$identifier/_authenticated"
@@ -2554,12 +2798,24 @@ export const routeTree = rootRoute
       "filePath": "$identifier/_authenticated/opportunities/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
+    "/$identifier/_authenticated/opportunity-conversion-report/": {
+      "filePath": "$identifier/_authenticated/opportunity-conversion-report/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/phone/": {
+      "filePath": "$identifier/_authenticated/phone/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
     "/$identifier/_authenticated/qmi/": {
       "filePath": "$identifier/_authenticated/qmi/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/reseller/": {
       "filePath": "$identifier/_authenticated/reseller/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/sales-month-report/": {
+      "filePath": "$identifier/_authenticated/sales-month-report/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/sequence/": {
@@ -2656,6 +2912,10 @@ export const routeTree = rootRoute
     },
     "/$identifier/_authenticated/community/$id/": {
       "filePath": "$identifier/_authenticated/community/$id/index.tsx",
+      "parent": "/$identifier/_authenticated"
+    },
+    "/$identifier/_authenticated/company/$id/": {
+      "filePath": "$identifier/_authenticated/company/$id/index.tsx",
       "parent": "/$identifier/_authenticated"
     },
     "/$identifier/_authenticated/home-designs/add/": {

@@ -50,7 +50,7 @@ export function getSidebarData(identifier: any): SidebarData {
     return user?.permissions?.includes(perm)
   }
 
-  if (user?.is_master_admin || company?.crm_type === 'admin') {
+  if (company?.is_master_admin || company?.crm_type === 'admin') {
   return {
     user: {
       name: user?.name || 'Admin',
@@ -128,7 +128,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: DashboardIcon,
             permission: 'dashboard.view',
           },
-          ...(user?.reseller_id
+          ...(company?.reseller_id
             ? [
                 {
                   title: "Companies",
