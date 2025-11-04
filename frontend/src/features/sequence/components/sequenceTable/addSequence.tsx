@@ -41,6 +41,7 @@ export interface SequenceFormData {
     finalText?: string;
 }
 
+
 // ✅ FullSequenceData is the final backend submission object
 export interface FullSequenceData extends SequenceFormData {
     action_name: string;
@@ -591,7 +592,7 @@ export default function AddSequence({
                                     <Label className="text-sm font-medium mb-1 block">
                                         Message
                                     </Label>
-                                    <TextEditorToolbar className="z-[1111111111]" targetRef={textRef} setFile={setAttachedFileData} />
+                                    <TextEditorToolbar  targetRef={textRef} setFile={setAttachedFileData} />
 
                                     <div
                                         ref={textRef}
