@@ -1,5 +1,5 @@
 // src/components/SwitchTabs.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEma
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -369,6 +369,18 @@ export default function SwitchTabs({ sequence }: any) {
         );
     };
 
+    const [actionMenuOpen, setActionMenuOpen] = useState(false);
+    const menuRef = useRef(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setActionMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
 
     return (
@@ -392,28 +404,6 @@ export default function SwitchTabs({ sequence }: any) {
                 {/* -------- OVERVIEW TAB -------- */}
                 <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3">
                     <div>
-                        <div className="bg-white z-10 w-80 mx-auto mt-3 mb-4">
-                            {/* <Label
-                                className="block text-sm font-medium mb-1"
-                                htmlFor="seqTitle"
-                            >
-                                Sequence Title<span className="text-red-500">*</span>
-                            </Label> */}
-                            <Input
-                                type="text"
-                                id="seqTitle"
-                                placeholder="Enter sequence title"
-                                className={`w-full ${titleError ? "border-red-500" : ""}`}
-                                value={sequenceTitle ?? ""}
-                                onChange={(e) => {
-                                    setSequenceTitle(e.target.value);
-                                    if (titleError && e.target.value.trim()) setTitleError("");
-                                }}
-                            />
-                            {titleError && (
-                                <p className="text-red-500 text-xs mt-1">{titleError}</p>
-                            )}
-                        </div>
 
 
                         {/* <div className="flex justify-between items-center mb-6">
@@ -429,17 +419,47 @@ export default function SwitchTabs({ sequence }: any) {
 
                     {/* -------- TRIGGER AND SEQUENCES -------- */}
                     <div className="flex justify-center mt-5 mb-10">
-                        <div className="w-2/7    relative flex flex-col items-center">
+                        <div className="w-2/3 relative flex flex-col items-center">
+                            <div className="bg-white z-10 w-full mx-auto mt-3 mb-4">
+                                {/* <Label
+                                className="block text-sm font-medium mb-1"
+                                htmlFor="seqTitle"
+                            >
+                                Sequence Title<span className="text-red-500">*</span>
+                            </Label> */}
+                                <Input
+                                    type="text"
+                                    id="seqTitle"
+                                    placeholder="Enter sequence title"
+                                    className={`w-full ${titleError ? "border-red-500" : ""}`}
+                                    value={sequenceTitle ?? ""}
+                                    onChange={(e) => {
+                                        setSequenceTitle(e.target.value);
+                                        if (titleError && e.target.value.trim()) setTitleError("");
+                                    }}
+                                />
+                                {titleError && (
+                                    <p className="text-red-500 text-xs mt-1 absolute">{titleError}</p>
+                                )}
+                            </div>
                             {triggers.length === 0 ? (
-                                <div className="text-left text-[#155dfc] border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
-                                    <Button
-                                        onClick={() => setTriggerModalOpen(true)}
-                                        className="flex items-center gap-2 pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
-                                    >
-                                        <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
-                                        Add New Trigger
-                                    </Button>
-                                    {/* <div className="text-sm mt-3">No triggers added yet.</div> */}
+                                <div className="relative w-full">
+                                    <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
+                                        <Button
+                                            onClick={() => setTriggerModalOpen(true)}
+                                            className="flex items-center justify-start gap-2 w-full pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
+                                        >
+                                            <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
+                                            Add New Trigger
+                                        </Button>
+                                        {/* <div className="text-sm mt-3">No triggers added yet.</div> */}
+                                    </div>
+                                    <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
+                                    <div className="w-full flex justify-center mt-8">
+                                        <button className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200">
+                                            <span className="text-sm font-semibold text-gray-600 px-1">End</span>
+                                        </button>
+                                    </div>
                                 </div>
                             ) : (
                                 triggers.map((trigger) => (
@@ -480,7 +500,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             {trigger.sequences.map((seq, index) => (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
-                                                    <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-between items-center w-full mt-4 mb-3 z-10">
+                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <div className="flex items-center gap-2">
                                                             <span className="text-gray-700 text-sm font-medium">Wait for</span>
@@ -515,7 +535,7 @@ export default function SwitchTabs({ sequence }: any) {
                                                                     handleSequenceWaitChange(trigger.id, seq.id, "wait_for", val)
                                                                 }
                                                             >
-                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-gray-300 !h-[35px] hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
                                                                     <SelectValue placeholder="Days" />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -530,7 +550,7 @@ export default function SwitchTabs({ sequence }: any) {
                                                         </div>
 
                                                         {/* RIGHT SIDE — Execution Time */}
-                                                        {(seq.step_order ?? 1) >= 2 && (
+                                                        {(seq.wait_for === "Days" || seq.wait_for === "Scheduled Days") && (
                                                             <div className="flex items-center gap-2">
                                                                 <span className="text-gray-700 text-sm font-medium">Execution Time</span>
                                                                 <Select
@@ -567,13 +587,13 @@ export default function SwitchTabs({ sequence }: any) {
 
                                                     {/* SEQUENCE CARD */}
                                                     <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
-                                                        <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
+                                                        <div className="flex justify-between items-center bg-blue-600 text-white pl-4 pr-2 py-2 rounded-t-md">
                                                             <span className="text-sm font-medium">
                                                                 {seq.action_name}: {seq.type}
                                                             </span>
 
                                                             {/* Action Select */}
-                                                            <Select
+                                                            {/* <Select
                                                                 onValueChange={(value) => {
                                                                     if (value === "edit")
                                                                         handleOpenSequenceDrawer(trigger.id, index, seq);
@@ -590,7 +610,41 @@ export default function SwitchTabs({ sequence }: any) {
                                                                         <SelectItem value="delete">Delete</SelectItem>
                                                                     </SelectGroup>
                                                                 </SelectContent>
-                                                            </Select>
+                                                            </Select> */}
+
+                                                            <div className="relative" ref={menuRef}>
+                                                                <button
+                                                                    onClick={() => setActionMenuOpen((prev) => !prev)}
+                                                                    className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600"
+                                                                >
+                                                                    Action
+                                                                    <ChevronDown className="w-4 h-4" />
+                                                                </button>
+
+                                                                {actionMenuOpen && (
+                                                                    <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg border border-gray-200 w-32 py-1">
+                                                                        <div
+                                                                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                                                            onClick={() => {
+                                                                                handleOpenSequenceDrawer(trigger.id, index, seq);
+                                                                                setActionMenuOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            Edit
+                                                                        </div>
+                                                                        {/* <div
+                                                                            className="px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50 transition"
+                                                                            onClick={() => {
+                                                                                handleDeleteSequence(trigger.id, seq.id);
+                                                                                setActionMenuOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            Delete
+                                                                        </div> */}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
                                                         </div>
 
                                                         <div className="p-4 bg-white text-gray-700 rounded-b-md">
