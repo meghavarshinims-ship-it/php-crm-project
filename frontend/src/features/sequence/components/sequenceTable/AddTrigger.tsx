@@ -12,6 +12,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { useState } from "react";
+import { useEffect } from "react";
 
 interface AddTriggerProps {
     open: boolean;
@@ -20,17 +21,31 @@ interface AddTriggerProps {
 }
 
 export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
-    const [triggerName, setTriggerName] = useState("");
+    const [triggerName, setTriggerName] = useState<string | null>(null);
+    const [error, setError] = useState<string>("");
+
     // const [triggerType, setTriggerType] = useState("");
 
     const handleSave = () => {
-        if (triggerName) {
-            onSave({ name: triggerName });
-            onClose(false);
-            setTriggerName("");
-            // setTriggerType("");
+        if (!triggerName || !triggerName.trim()) {
+            setError("Trigger name is required");
+            return;
         }
+
+        // ✅ If valid, clear error and proceed
+        setError("");
+        onSave({ name: triggerName });
+        onClose(false);
+        setTriggerName(null);
     };
+
+    useEffect(() => {
+        if (open) {
+            setTriggerName("");
+            setError(""); // ✅ clear old validation when modal opens
+        }
+    }, [open]);
+
 
     return (
         <Dialog.Root open={open} onOpenChange={onClose}>
@@ -62,38 +77,29 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
                             <Label className="text-sm font-medium mb-1 block">
                                 Choose a Workflow Trigger
                             </Label>
+
                             <Select onValueChange={setTriggerName}>
-                                <SelectTrigger className="w-full bg-white border-gray-300">
+                                <SelectTrigger
+                                    className={`w-full bg-white border ${error ? "border-red-500" : "border-gray-300"
+                                        }`}
+                                >
                                     <SelectValue placeholder="Select Trigger Type" />
                                 </SelectTrigger>
-                                <SelectContent className="z-11111111111">
+
+                                <SelectContent className="z-[11111111111]">
                                     <SelectGroup>
-                                        <SelectItem value="contactCreated">
-                                            Contact Created
-                                        </SelectItem>
-                                        {/* <SelectItem value="appointmentBooked">
-                                            Appointment Booked
-                                        </SelectItem>
-                                        <SelectItem value="formSubmitted">
-                                            Form Submitted
-                                        </SelectItem> */}
+                                        <SelectItem value="Contact Created">Contact Created</SelectItem>
+                                        {/* <SelectItem value="appointmentBooked">Appointment Booked</SelectItem>
+          <SelectItem value="formSubmitted">Form Submitted</SelectItem> */}
                                     </SelectGroup>
                                 </SelectContent>
                             </Select>
-                        </div>
 
-                        {/* <div>
-                            <Label className="text-sm font-medium mb-1 block">
-                                Workflow Trigger Name
-                            </Label>
-                            <Input
-                                type="text"
-                                placeholder="Contact Created"
-                                value={triggerName}
-                                onChange={(e) => setTriggerName(e.target.value)}
-                            />
-                        </div> */}
+                            {/* 🔴 Error message (appears only if validation fails) */}
+                            {error && <p className="text-red-500 text-sm mt-1">{error}</p>}
+                        </div>
                     </form>
+
 
                     {/* FOOTER */}
                     <div className="flex justify-between mt-6 border-t pt-4">
