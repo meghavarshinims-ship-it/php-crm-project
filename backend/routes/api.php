@@ -97,6 +97,9 @@ use App\Http\Controllers\Api\EmailTemplatesSequenceController;
 use App\Http\Controllers\Api\EmailSequencesStepController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\Api\AiMailController;
+
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -134,6 +137,11 @@ Route::prefix('v1')->group(function () {
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
 
+    //AI Mail Reply API routes
+    Route::prefix('ai')->group(function () {
+            Route::post('/email_summary', [AiMailController::class, 'emailSummary']);
+            Route::post('/email_generate_reply', [AiMailController::class, 'generateReply']);
+    });
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
@@ -255,9 +263,7 @@ Route::prefix('v1')->group(function () {
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
-        Route::get('employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class,'listEmployeesWithPipeline']);
-       
-
+        
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);

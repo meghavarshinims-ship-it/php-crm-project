@@ -1,4 +1,9 @@
 
+import {
+  aiSummary,
+} from "@/api/aiAssistance";
+import { FC, useState, useEffect} from "react";
+
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
   const getTextFromHtml = (html: string) => {
     const parser = new DOMParser();
@@ -13,6 +18,70 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       : !email.is_read
         ? "bg-[#F9F9FF]" // unread
         : "bg-white"; // read
+
+
+const [AISummary, setAISummary] = useState("Analyzing conversation...")
+  const [score, setScore] = useState(0);
+  const [color, setColor] = useState("#2563eb");
+
+
+
+    // Function to get color based on score
+const getHealthColor = (scoreValue) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
+  return "#DC2626";                                 
+};
+
+
+useEffect(() => {
+  if (!selectedEmail?.id) return 
+
+  let intervalId: NodeJS.Timeout | null = null
+  let isMounted = true 
+
+  const fetchSummary = async () => {
+    try {
+      const summary = await aiSummary({
+        email_log_id: selectedEmail.id,
+        user_id: 0, 
+      })
+
+      if (!isMounted) return 
+
+      if (summary.error) {
+        setAISummary("Analyzing conversation...")
+        const s = 1;
+        setScore(s);
+      } else {
+        setAISummary(JSON.stringify(summary.lead_health, null, 2))
+        const s = summary.health_source;
+        setScore(s);
+        setColor(getHealthColor(s));
+      }
+    } catch (err) {
+      if (isMounted) {
+        console.error("Error fetching summary:", err)
+        setAISummary("Analyzing conversation...")
+      }
+    }
+  }
+
+ 
+  fetchSummary()
+
+
+  // intervalId = setInterval(fetchSummary, 3000)
+
+  // ✅ Cleanup
+  return () => {
+    isMounted = false
+    // setAISummary("Analyzing conversation...")
+    // if (intervalId) clearInterval(intervalId)
+  }
+}, [selectedEmail])
+
 
   return (
     <div
@@ -53,7 +122,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
               <span className={`ml-1 cursor-pointer text-yellow-500`}>
                 {email.is_favorite ? "★" : "☆"}
               </span>
-
+              
               {/* Email read/unread icon */}
               {/* <span className="ml-2">
                 {email.is_read ? (
@@ -67,7 +136,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                 )}
               </span> */}
             </div>
-
+           
             {/* Time */}
             <div className="flex">
               <div className="text-xs text-gray-400 pr-[5px]">
@@ -82,9 +151,61 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
 
       {/* Subject and body */}
       <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
-        <h3 className="font-semibold text-gray-900 truncate">
+         <div className="flex">
+          <h3 className="font-semibold text-gray-900 truncate mr-2">
           {email.subject || "No Subject"}
         </h3>
+              <div className="text-xs text-gray-400 pr-[5px]">
+                <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  backgroundColor: "#e5e7eb", // soft red background
+                  color: "#1a1111ff", // dark red text/icon
+                  borderRadius: "9999px",
+                  padding: "3px 8px",
+                  fontSize: "8px",
+                  fontWeight: "800",
+                  textTransform: "capitalize",
+                }}
+              >
+            <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                                      fill={color}
+                                      opacity="0.9"
+                                    />
+                                    <path
+                                      d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                                      fill={color}
+                                    />
+                                  </svg>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: "12px",
+                    fontWeight: "500",
+                  }}
+                >
+                 {AISummary ? (
+        <p style={{ margin: 0 }}>
+          {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
+        </p>
+      ) : (
+        <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
+      )}
+                </h2>
+              </span>
+              </div>
+              </div>
+        
         <ul className="list-none list-inside text-sm text-gray-600">
           {getTextFromHtml(email.body)
             .split("\n")

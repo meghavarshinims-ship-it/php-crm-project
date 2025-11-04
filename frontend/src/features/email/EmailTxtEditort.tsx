@@ -1,10 +1,19 @@
-import React from "react";
-
+import { FC, useState, useEffect} from "react";
 export type Attachment = {
   name: string;
   size: string;
   url?: string;
 };
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+
+import {
+  aiSummary,
+} from "@/api/aiAssistance";
 
 export type Agent = {
   id: number;
@@ -120,10 +129,358 @@ interface EmailViewerProps {
 }
 
 const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
+
+const [AISummary, setAISummary] = useState("Analyzing conversation...")
+const [showSummary, setShowSummary] = useState(true);
+const [showDraft, setShowDraft] = useState(false);
+const MailDraftText = `Dear John,
+
+Thank you for your continued collaboration on the project. As per your recent email, we’re scheduling a follow-up meeting to discuss the final deliverables and revised cost estimate. 
+
+Please share your availability for early next week so we can confirm a convenient time.
+
+Warm regards,  
+Ragul  
+AI Assistant`;
+
+const [AIDraftText, setAIDraftText] = useState(MailDraftText);
+
+useEffect(() => {
+  if (!selectedEmail?.id) return 
+
+  let intervalId: NodeJS.Timeout | null = null
+  let isMounted = true 
+
+  const fetchSummary = async () => {
+    try {
+      const summary = await aiSummary({
+        email_log_id: selectedEmail.id,
+        user_id: 0, 
+      })
+
+      if (!isMounted) return 
+
+      if (summary.error) {
+        setAISummary("Analyzing conversation...")
+      } else {
+        setAISummary(JSON.stringify(summary.executive_summary, null, 2))
+      }
+    } catch (err) {
+      if (isMounted) {
+        console.error("Error fetching summary:", err)
+        setAISummary("Analyzing conversation...")
+      }
+    }
+  }
+
+ 
+  fetchSummary()
+
+
+  // intervalId = setInterval(fetchSummary, 3000)
+
+  // ✅ Cleanup
+  return () => {
+    // isMounted = false
+    // setAISummary("Analyzing conversation...")
+    // if (intervalId) clearInterval(intervalId)
+  }
+}, [selectedEmail])
+
+
+const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(AIDraftText || "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
     <div className="bg-white p-6 rounded-lg shadow-md border h-fit border-gray-200">
       {/* Subject */}
-      <h1 className="text-lg font-semibold mb-6">{selectedEmail.subject}</h1>
+     
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "10px",
+        }}
+      >
+        <h1
+          style={{
+            fontSize: "18px",
+            fontWeight: "600",
+            color: "#111827",
+            margin: 0,
+          }}
+        >
+          {selectedEmail.subject}
+        </h1>
+
+        {/* Toggle Button */}
+        <button
+          onClick={() => setShowSummary(!showSummary)}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            backgroundColor: showSummary ? "#e5e7eb" : "#444ce7" ,
+            color: showSummary ? "#374151" : "#ffffff" ,
+            border: "none",
+            borderRadius: "6px",
+            padding: "6px 12px",
+            fontSize: "13px",
+            fontWeight: "500",
+            cursor: "pointer",
+            transition: "all 0.2s ease-in-out",
+          }}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path
+              d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+              fill={showSummary ? "#2563eb" : "#ffffff"  }
+              opacity="0.9"
+            />
+            <path
+              d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+              fill={showSummary ?  "#3b82f6" : "#dbeafe"}
+            />
+          </svg>
+          AI Assistant
+        </button>
+      </div>
+
+      {showSummary && (
+  <Card
+    style={{
+      backgroundColor: "#f9fafb",
+      borderRadius: "10px",
+      padding: "14px 16px",
+      boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+      border: "1px solid #e5e7eb",
+      marginBottom: "12px",
+    }}
+  >
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "6px",
+        marginBottom: "8px",
+      }}
+    >
+      {/* Blue Sparkle Icon */}
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="25"
+        height="25"
+        viewBox="0 0 24 24"
+        fill="none"
+      >
+        <path
+          d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+          fill="#2563eb"
+          opacity="0.9"
+        />
+        <path
+          d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+          fill="#3b82f6"
+        />
+      </svg>
+
+      <span
+        style={{
+          fontWeight: 600,
+          fontSize: "14px",
+          color: "#1f2937",
+        }}
+      >
+        AI Summary
+      </span>
+    </div>
+
+    {/* Summary Content */}
+    <div
+      style={{
+        fontSize: "14px",
+        lineHeight: "1.6",
+        color: "#374151",
+        whiteSpace: "pre-wrap",
+        marginBottom: "10px",
+      }}
+    >
+      {AISummary ? (
+        <p style={{ margin: 0 }}>
+          {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
+        </p>
+      ) : (
+        <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
+      )}
+    </div>
+
+    {/* Summary Footer */}
+
+     <div
+        style={{
+          display: "flex",
+          borderTop: "1px solid #e5e7eb",
+          paddingTop: "8px",
+          marginTop: "8px",
+          alignItems: "center",
+          justifyContent: "space-between",
+          marginBottom: "10px",
+        }}
+      >
+   
+      <span
+        style={{
+          fontSize: "12px",
+          color: "#6b7280",
+          fontStyle: "italic",
+        }}
+      >
+        This summary was generated based on 4 mails.
+      </span>
+
+      {/* AI Draft Toggle Button */}
+      <button
+        onClick={() => setShowDraft(!showDraft)}
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "6px",
+          alignSelf: "flex-start",
+          backgroundColor: showDraft ? "#e5e7eb" : "#444ce7",
+          color: showDraft ? "#374151" : "#ffffff",
+          border: "none",
+          borderRadius: "6px",
+          padding: "6px 12px",
+          fontSize: "13px",
+          fontWeight: "500",
+          cursor: "pointer",
+          transition: "all 0.2s ease-in-out",
+        }}
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path
+            d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+            fill={showDraft ? "#2563eb" : "#ffffff"}
+            opacity="0.9"
+          />
+          <path
+            d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+            fill={showDraft ? "#3b82f6" : "#dbeafe"}
+          />
+        </svg>
+        AI Draft
+      </button>
+    </div>
+    {showDraft && (
+      <div
+      style={{
+        marginTop: "8px",
+        backgroundColor: "#ffffff",
+        borderRadius: "8px",
+        border: "1px solid #e5e7eb",
+        padding: "12px",
+        boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
+        position: "relative",
+      }}
+    >
+      {/* Copy Icon Button */}
+      <div
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {/* Tooltip */}
+        {copied && (
+          <span
+            style={{
+              position: "absolute",
+              top: "-22px",
+              right: "0",
+              backgroundColor: "#374151",
+              color: "#fff",
+              fontSize: "11px",
+              padding: "2px 6px",
+              borderRadius: "4px",
+              whiteSpace: "nowrap",
+              boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+            }}
+          >
+            Copied!
+          </span>
+        )}
+
+        <button
+          onClick={handleCopy}
+          style={{
+            backgroundColor: copied ? "#444ce7" : "#e5e7eb",
+            border: "none",
+            borderRadius: "6px",
+            padding: "6px",
+            cursor: "pointer",
+            transition: "all 0.2s ease-in-out",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={copied ? "#ffffff" : "#6b7280"}
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>
+
+      {/* Draft Text */}
+      <p
+        style={{
+          fontSize: "14px",
+          color: "#374151",
+          marginBottom: "8px",
+          whiteSpace: "pre-wrap",
+        }}
+      >
+        {AIDraftText ||
+          "Dear Customer,\n\nThank you for reaching out. We’ll get back to you shortly.\n\nBest regards,\nAI Assistant"}
+      </p>
+    </div>)}
+ 
+  </Card>
+)}
+
 
       <div className="border border-border-gray-custom p-4 rounded-lg">
         {/* Sender */}
@@ -165,6 +522,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
                 : ""}
           </div>
         </div>
+
 
         {/* Email body */}
         <div
