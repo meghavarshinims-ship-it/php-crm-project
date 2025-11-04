@@ -133,18 +133,27 @@ const EmailViewer: React.FC<EmailViewerProps> = ({ selectedEmail }) => {
 const [AISummary, setAISummary] = useState("Analyzing conversation...")
 const [showSummary, setShowSummary] = useState(true);
 const [showDraft, setShowDraft] = useState(false);
-const MailDraftText = `Dear John,
+const [subject, setSubject] = useState("");
+const [body, setBody] = useState("");
+const [to_recipient, setTo_recipient] = useState("");
+const [score, setScore] = useState(0);
+const [color, setColor] = useState("#2563eb");
 
-Thank you for your continued collaboration on the project. As per your recent email, we’re scheduling a follow-up meeting to discuss the final deliverables and revised cost estimate. 
+const MailDraftText = `Dear ${to_recipient},
 
-Please share your availability for early next week so we can confirm a convenient time.
+${body}
 
-Warm regards,  
-Ragul  
-AI Assistant`;
+Warm regards,`;
 
 const [AIDraftText, setAIDraftText] = useState(MailDraftText);
+const [email_count, setEmail_count] = useState(0);
 
+const getHealthColor = (scoreValue) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
+  return "#DC2626";                                 
+};
 useEffect(() => {
   if (!selectedEmail?.id) return 
 
@@ -160,15 +169,37 @@ useEffect(() => {
 
       if (!isMounted) return 
 
-      if (summary.error) {
-        setAISummary("Analyzing conversation...")
-      } else {
-        setAISummary(JSON.stringify(summary.executive_summary, null, 2))
-      }
+    if (summary.error) {
+      setAISummary("Analyzing conversation...");
+    } else {
+      // AI summary text
+      setAISummary(summary.executive_summary || "No summary available");
+
+      // Health scoring
+      const s = summary.health_score || 0;
+      setScore(s);
+      setColor(getHealthColor(s));
+
+      // Reply details
+      const recipient = summary.to_recipient || "Unknown recipient";
+      const subject = summary.subject || "No subject";
+      const body = summary.body || "No reply body generated";
+
+      setSubject(subject);
+      setBody(body);
+
+      // Draft email preview
+      setAIDraftText(body);
+    }
+
+
     } catch (err) {
       if (isMounted) {
         console.error("Error fetching summary:", err)
         setAISummary("Analyzing conversation...")
+        const s = 1;
+        setScore(s);
+        setColor(getHealthColor(s));
       }
     }
   }
@@ -288,12 +319,12 @@ const [copied, setCopied] = useState(false);
       >
         <path
           d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-          fill="#2563eb"
+          fill={color}
           opacity="0.9"
         />
         <path
           d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
-          fill="#3b82f6"
+          fill={color}
         />
       </svg>
 
@@ -348,7 +379,7 @@ const [copied, setCopied] = useState(false);
           fontStyle: "italic",
         }}
       >
-        This summary was generated based on 4 mails.
+        This summary was created from last email conversation.
       </span>
 
       {/* AI Draft Toggle Button */}

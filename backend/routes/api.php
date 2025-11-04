@@ -139,8 +139,7 @@ Route::prefix('v1')->group(function () {
 
     //AI Mail Reply API routes
     Route::prefix('ai')->group(function () {
-            Route::post('/email_summary', [AiMailController::class, 'emailSummary']);
-            Route::post('/email_generate_reply', [AiMailController::class, 'generateReply']);
+            Route::post('/email_summary', [AiMailController::class, 'getAiMailSummary']);
     });
 
     // Authentication

@@ -56,7 +56,8 @@ useEffect(() => {
         setScore(s);
       } else {
         setAISummary(JSON.stringify(summary.lead_health, null, 2))
-        const s = summary.health_source;
+        const s = summary.health_score;
+
         setScore(s);
         setColor(getHealthColor(s));
       }
@@ -152,9 +153,17 @@ useEffect(() => {
       {/* Subject and body */}
       <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
          <div className="flex">
-          <h3 className="font-semibold text-gray-900 truncate mr-2">
-          {email.subject || "No Subject"}
-        </h3>
+          <h3
+            className="font-semibold text-gray-900 truncate mr-2"
+            title={email.subject || "No Subject"}
+          >
+            {email.subject
+              ? email.subject.split(" ").slice(0, 3).join(" ") +
+                (email.subject.split(" ").length > 2 ? "..." : "")
+              : "No Subject"}
+          </h3>
+
+
               <div className="text-xs text-gray-400 pr-[5px]">
                 <span
                 style={{
