@@ -79,10 +79,10 @@ interface TimePickerProps {
 
 export function TimePicker({ label, value, onChange }: TimePickerProps) {
     const [selectedTime, setSelectedTime] = React.useState<Date>(value ?? new Date());
-    const [openSequence, setOpenSequence] = useState<{ open: boolean; index: number | null }>({
-        open: false,
-        index: null,
-    });
+    // const [openSequence, setOpenSequence] = useState<{ open: boolean; index: number | null }>({
+    //     open: false,
+    //     index: null,
+    // });
 
     const handleTimeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const [hours, minutes] = event.target.value.split(":");
