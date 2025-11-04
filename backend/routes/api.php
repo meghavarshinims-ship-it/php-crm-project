@@ -233,6 +233,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
             Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
             Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+            Route::post('/contact-conversion', [ReportController::class, 'getContactConversionReport']);
         });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
