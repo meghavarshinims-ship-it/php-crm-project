@@ -40,7 +40,7 @@ class ResellerService
             $data = [
                 'name' => $request->name,
                 'contact_person' => $request->contact_person ?? $request->name,
-                'phone_number' => $request->phone,
+                'phone_number' => $request->phone_number ?? $request->phone,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
             ];

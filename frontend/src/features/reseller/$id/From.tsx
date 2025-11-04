@@ -55,7 +55,7 @@ const resellerSchema = z
       .string()
       .nonempty('Phone Number is required')
       .transform((val) => val.replace(/\D/g, ''))
-      .refine((val) => val.length >= 10 && val.length <= 15, {
+      .refine((val) => val.length >= 7 && val.length <= 15, {
         message: 'Phone number must be between 10 and 15 digits',
       }),
     email: z

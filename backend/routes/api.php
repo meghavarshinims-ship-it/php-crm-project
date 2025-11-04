@@ -137,9 +137,9 @@ Route::prefix('companies')->group(function () {
     Route::get('/', [CompanyController::class, 'list']);
     Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
     Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
-    Route::get('/{id}', [CompanyController::class, 'show']);
+    Route::get('/info/{id}', [CompanyController::class, 'show']);
     Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
-    Route::delete('/{id}', [CompanyController::class, 'destroy']);
+    Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
     Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
 });

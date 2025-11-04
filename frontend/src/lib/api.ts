@@ -27,6 +27,7 @@ export interface Company {
   company_url: string,
   crm_type: string
   reseller_id: number
+  is_reseller?:boolean
   is_master_admin?: boolean
 }
 
