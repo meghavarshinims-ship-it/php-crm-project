@@ -36,10 +36,11 @@ class ResellerService
     {
         try {
             // Prepare reseller data
+            
             $data = [
                 'name' => $request->name,
                 'contact_person' => $request->contact_person ?? $request->name,
-                'phone_number' => $request->phone,
+                'phone_number' => $request->phone_number ?? $request->phone,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
             ];
@@ -87,55 +88,55 @@ class ResellerService
         }
     }
 
-    /** ✅ Create actual tenant database using TenantService */
-    private function createTenantForReseller(Request $request, Reseller $reseller): array
-    {
-        // Prepare company data for tenant creation
-        $companyName = $request->name . ' Company';
-        $identifier = $this->generateCompanyIdentifier($request->name);
-        
-        $companyData = [
-            'name' => $companyName,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'identifier' => $identifier,
-            'address' => $request->address ?? null,
-            'country_code' => $request->country_code ?? null,
-            'crm_type' => $request->crm_type ?? null,
-            'timezone_id' => $request->timezone_id ?? null,
-        ];
+  // In your ResellerService, update the createTenantForReseller method
+private function createTenantForReseller(Request $request, Reseller $reseller): array
+{
+    // Prepare company data for tenant creation - WITHOUT "Company" suffix
+    $companyName = $request->name; // Remove " Company" suffix
+    $identifier = $this->generateCompanyIdentifier($request->name);
+    
+    $companyData = [
+        'name' => $companyName, // Use original name without "Company"
+        'email' => $request->email,
+        'phone' => $request->phone,
+        'identifier' => $identifier,
+        'address' => $request->address ?? null,
+        'country_code' => $request->country_code ?? null,
+        'crm_type' => $request->crm_type ?? null,
+        'timezone_id' => $request->timezone_id ?? null,
+    ];
 
-        // Prepare user data
-        $userData = [
-            'name' => $reseller->contact_person,
-            'email' => $reseller->email,
-            'password' => $request->password,
-        ];
+    // Prepare user data
+    $userData = [
+        'name' => $reseller->contact_person,
+        'email' => $reseller->email,
+        'password' => $request->password,
+    ];
 
-        // Prepare employee data
-        $employeeData = [
-            'company_id' => 0, // Will be set by tenant service
-            'tenant_employee_id' => 0,
-            'username' => $reseller->employee_id,
-            'first_name' => $reseller->contact_person,
-            'work_email' => $reseller->email,
-            'mobile_no' => $reseller->phone_number,
-            'password' => Hash::make($request->password),
-            'is_active' => 1,
-            'created_at' => now(),
-            'updated_at' => now(),
-            'employee_id' => $reseller->employee_id,
-            'reseller_id' => $reseller->id,
-        ];
+    // Prepare employee data
+    $employeeData = [
+        'company_id' => 0, // Will be set by tenant service
+        'tenant_employee_id' => 0,
+        'username' => $reseller->employee_id,
+        'first_name' => $reseller->contact_person,
+        'work_email' => $reseller->email,
+        'mobile_no' => $reseller->phone_number,
+        'password' => Hash::make($request->password),
+        'is_active' => 1,
+        'created_at' => now(),
+        'updated_at' => now(),
+        'employee_id' => $reseller->employee_id,
+        'reseller_id' => $reseller->id,
+    ];
 
-        // ✅ USE TENANT SERVICE TO CREATE COMPANY WITH ACTUAL DATABASE
-        $tenantResult = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
+    // ✅ USE TENANT SERVICE TO CREATE COMPANY WITH ACTUAL DATABASE
+    $tenantResult = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
 
-        // Update company with reseller_id
-        $tenantResult['company']->update(['reseller_id' => $reseller->id]);
+    // Update company with reseller_id
+    $tenantResult['company']->update(['reseller_id' => $reseller->id]);
 
-        return $tenantResult;
-    }
+    return $tenantResult;
+}
 
     /** ✅ Generate unique company identifier */
     private function generateCompanyIdentifier(string $companyName): string
@@ -248,7 +249,9 @@ class ResellerService
         }
     }
 
+    // ... keep other methods the same ...
 
+    // ... keep other methods the same ...
 
 
     /** ✅ List all resellers with company count */

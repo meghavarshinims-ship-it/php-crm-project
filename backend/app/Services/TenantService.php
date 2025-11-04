@@ -295,38 +295,78 @@ class TenantService
             "employee" => $employee
         ];
     }
-
     /**
  * ✅ Create company record only (without tenant setup)
  */
+/**
+ * ✅ Create company record with tenant database setup
+ */
 public function createCompanyOnly(array $companyData): array
 {
+    // Generate unique identifiers first
+    $slug = Str::slug($companyData['name']);
+    $identifier = $this->generateUniqueSubdomain($companyData['identifier'] ?? $slug);
+    $databaseName = $this->generateDatabaseName($slug);
+
+    // Step 1: Create tenant database OUTSIDE transaction first
     try {
-        // Generate unique identifiers
-        $slug = Str::slug($companyData['name']);
-        $identifier = $this->generateUniqueSubdomain($companyData['identifier'] ?? $slug);
-        $databaseName = $this->generateDatabaseName($slug);
-      
-        // Create company in master database within transaction
-        $result = DB::connection('mysql')->transaction(function () use ($companyData, $slug, $identifier,$databaseName) {
+        $dbCredentials = $this->databaseService->createTenantDatabase($databaseName);
+    } catch (Exception $e) {
+        \Log::error('Database creation failed in createCompanyOnly: ' . $e->getMessage());
+        throw $e;
+    }
+
+    // Step 2: Setup subdomain OUTSIDE transaction (if using subdomains)
+    if ($this->useSubdomainForTenant) {
+        try {
+            $subdomainResult = $this->subdomainService->createSubdomain($identifier);
+        } catch (Exception $e) {
+            \Log::error('Subdomain creation failed in createCompanyOnly: ' . $e->getMessage());
+            // Cleanup database if subdomain creation fails
+            $this->databaseService->dropDatabase($databaseName);
+            throw $e;
+        }
+    }
+
+    // Now do the main transaction for database records
+    try {
+        $result = DB::connection('mysql')->transaction(function () use ($companyData, $slug, $identifier, $databaseName, $dbCredentials) {
+
+            // Use the actual database name returned from service
+            $actualDatabaseName = $dbCredentials['database'] ?? $databaseName;
 
             // Step 1: Create company record
             $company = Company::on('mysql')->create([
                 'name' => $companyData['name'],
                 'slug' => $slug,
                 'identifier' => $identifier,
-                'database_name' => $databaseName, // No database created for company-only
+                'database_name' => $actualDatabaseName, // Use the actual database name
                 'email' => $companyData['email'],
                 'phone' => $companyData['phone'] ?? null,
                 'address' => $companyData['address'] ?? null,
                 'status' => $companyData['status'] ?? 'active',
                 "country_code" => $companyData['country_code'] ?? null,
+                'reseller_id' => $companyData['reseller_id'] ?? null, // ✅ Make sure this is included
+
                 "crm_type" => $companyData['crm_type'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
             ]);
 
-            // Step 2: Register with external services if in production
+            // ✅ Step 2: Create employee record in MASTER database
+            $employee = $this->createEmployeeForCompanyInMaster($company, $companyData);
+
+            // Step 3: Store database credentials
+            CompanyDatabase::on('mysql')->create([
+                'company_id' => $company->id,
+                'database_name' => $actualDatabaseName,
+                'host' => $dbCredentials['host'],
+                'username' => $dbCredentials['username'],
+                'password' => encrypt($dbCredentials['password']),
+                'port' => $dbCredentials['port']
+            ]);
+
+            // Step 4: Register with external services if in production
             $envValue = config('app.env', 'production');
             
             if ($envValue === 'production') {
@@ -355,6 +395,7 @@ public function createCompanyOnly(array $companyData): array
 
             return [
                 'company' => $company,
+                'employee' => $employee, // ✅ Return employee data
                 'external_services' => [
                     'gotincite' => !empty($gotincite),
                     'ninja_support' => !empty($ninjaSupport)
@@ -362,23 +403,179 @@ public function createCompanyOnly(array $companyData): array
             ];
         });
 
+        // Step 5: Setup tenant database schema OUTSIDE transaction
+        try {
+            $this->setupTenantDatabaseForCompanyOnly($result['company']);
+        } catch (Exception $e) {
+            \Log::error('Tenant database setup failed in createCompanyOnly: ' . $e->getMessage());
+
+            // Cleanup everything if tenant setup fails
+            $this->databaseService->dropDatabase($databaseName);
+            if ($this->useSubdomainForTenant) {
+                $this->subdomainService->removeSubdomain($identifier);
+            }
+
+            // Cleanup master DB records
+            if (isset($result['company'])) {
+                // ✅ Also delete the employee record
+                \DB::table('employees')->where('company_id', $result['company']->id)->delete();
+                CompanyDatabase::on('mysql')->where('company_id', $result['company']->id)->delete();
+                Company::on('mysql')->where('id', $result['company']->id)->delete();
+            }
+            throw $e;
+        }
+
         // Generate company URL
         $companyUrl = $this->generateCompanyUrl($identifier);
 
         return [
             'success' => true,
             'company' => $result['company'],
+            'employee' => $result['employee'], // ✅ Include employee in response
             'company_url' => $companyUrl,
             'external_services' => $result['external_services'],
             'environment' => $this->isProduction ? 'production' : 'local'
         ];
 
     } catch (Exception $e) {
-        \Log::error('Company-only creation failed: ' . $e->getMessage(), [
+        \Log::error('Company creation failed: ' . $e->getMessage(), [
             'company_data' => $companyData
         ]);
         
+        // Cleanup any created resources
+        $this->handleFailureCleanup($databaseName, $identifier);
+        
         throw new Exception('Failed to create company: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Create employee record in MASTER database for company creation
+ */
+protected function createEmployeeForCompanyInMaster(Company $company, array $companyData)
+{
+    try {
+        // Generate default password
+        $defaultPassword = Hash::make('Welcome123!');
+        
+        // Generate employee ID
+        $lastEmployee = DB::connection('mysql')->table('employees')->orderBy('id', 'desc')->first();
+        $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
+        $employeeId = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+        // Get default role (Super Admin)
+        $defaultRoleId = $this->getDefaultMasterRoleId();
+
+        // Use email as username (remove @ and everything after)
+        $username = strtolower(explode('@', $companyData['email'])[0]);
+        $username = preg_replace('/[^a-z0-9._]/', '', $username);
+
+        // Employee data - include all required fields
+        $employeeData = [
+            'company_id' => $company->id,
+            'tenant_employee_id' => 0,
+            'employee_id' => $employeeId,
+            'username' => $username,
+            'first_name' => $companyData['contact_person'] ?? $companyData['name'],
+            'last_name' => '',
+            'work_email' => $companyData['email'],
+            'personal_email' => $companyData['email'],
+            'mobile_no' => $companyData['phone'] ?? null,
+            'work_phone_no' => $companyData['phone'] ?? null,
+            'password' => $defaultPassword,
+            'role_id' => $defaultRoleId,
+            'job_title' => 'Administrator',
+            'is_active' => true,
+            'record_status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'created_ip' => request()->ip(),
+            'updated_ip' => request()->ip(),
+        ];
+
+        // Insert into master database employees table and get the ID
+        $masterEmployeeId = DB::connection('mysql')->table('employees')->insertGetId($employeeData);
+        
+        // Get the created employee
+        $employee = DB::connection('mysql')->table('employees')->where('id', $masterEmployeeId)->first();
+
+        Log::info('Employee created in master database during company creation', [
+            'company_id' => $company->id,
+            'work_email' => $companyData['email'],
+            'employee_code' => $employeeId,
+            'username' => $username
+        ]);
+
+        return $employee; // ✅ Return the employee object
+        
+    } catch (Exception $e) {
+        Log::error('Failed to create employee in master database during company creation', [
+            'company_id' => $company->id,
+            'company_name' => $company->name,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+        throw $e;
+    }
+}
+
+/**
+ * Setup tenant database for company-only creation (without users/employees)
+ */
+protected function setupTenantDatabaseForCompanyOnly(Company $company): void
+{
+    // Setup tenant database connection
+    $this->configureTenantConnection($company);
+
+    try {
+        // Run tenant migrations
+        $this->runTenantMigrations($company->database_name);
+
+        // Seed default roles and settings
+        $this->seedTenantDefaultsWithConnection();
+
+        // Create a fresh connection for tenant operations
+        $tenantConnection = $this->createFreshTenantConnection($company);
+
+        // Use the fresh connection for company data setup
+        $tenantConnection->transaction(function () use ($company, $tenantConnection) {
+
+            // Create company data in tenant database
+            $tenantConnection->table('companies')->insert([
+                'id' => Str::uuid(),
+                'company_id' => $company->id,
+                "name" => $company->name,
+                "email" => $company->email,
+                "phone" => $company->phone,
+                "address" => $company->address,
+                "country_code" => $company->country_code,
+                'created_at' => now(),
+                'updated_at' => now(),
+                "gotincite_company_id" => $company->gotincite_company_id,
+                "gotincite_apikey" => $company->gotincite_apikey,
+                "ninja_support_company_id" => $company->ninja_support_company_id,
+                "ninja_support_apikey" => $company->ninja_support_apikey,
+                "ninja_support_name" => $company->ninja_support_name,
+                "ninja_support_email" => $company->ninja_support_email,
+                "gotincite_username" => $company->gotincite_username,
+                "gotincite_email" => $company->gotincite_email,
+                "crm_type" => $company->crm_type,
+                "timezone_id" => $company->timezone_id ?? null
+            ]);
+
+            // Note: No users or employees are created in company-only mode
+            // You can add a default admin user here if needed
+        });
+
+        // Disconnect the tenant connection
+        $tenantConnection->disconnect();
+
+    } catch (Exception $e) {
+        \Log::error('Tenant database setup for company-only failed: ' . $e->getMessage(), [
+            'environment' => $this->isProduction ? 'production' : 'local',
+            'company_id' => $company->id
+        ]);
+        throw new Exception('Failed to setup tenant database: ' . $e->getMessage());
     }
 }
 
@@ -402,25 +599,18 @@ public function updateCompany(Company $company, array $companyData): array
                 'contact_person' => $companyData['contact_person'] ?? $company->contact_person,
             ];
 
-            // ✅ Regenerate slug + identifier if name or identifier changed
-            if (
-                (isset($companyData['name']) && $companyData['name'] !== $company->name) ||
-                (isset($companyData['identifier']) && $companyData['identifier'] !== $company->identifier)
-            ) {
-                $newSlug = Str::slug($companyData['name'] ?? $company->name);
-                $updateData['slug'] = $newSlug;
-                $updateData['identifier'] = $this->generateUniqueSubdomain(
-                    $companyData['identifier'] ?? $newSlug
-                );
+            // Update slug and identifier if name changed
+            if (isset($companyData['name']) && $companyData['name'] !== $company->name) {
+                $updateData['slug'] = Str::slug($companyData['name']);
+                $updateData['identifier'] = $this->generateUniqueSubdomain($companyData['identifier'] ?? $updateData['slug']);
             }
 
-            // ✅ Perform update
             $company->update($updateData);
 
-            // 🔁 Optional: re-register in production if critical info changed
+            // Re-register with external services if critical data changed
             $criticalFields = ['name', 'email', 'identifier'];
             $needsReregistration = false;
-
+            
             foreach ($criticalFields as $field) {
                 if (isset($companyData[$field]) && $companyData[$field] !== $company->getOriginal($field)) {
                     $needsReregistration = true;
@@ -445,34 +635,30 @@ public function updateCompany(Company $company, array $companyData): array
             'company_id' => $company->id,
             'update_data' => $companyData
         ]);
+        
         throw new Exception('Failed to update company: ' . $e->getMessage());
     }
 }
-
-  public function generateCompanyUrl(string $identifier): string
-{
-    $useSubdomainForTenant = config('cpanel.use_subdomain_for_tenant', true);
-    $isProduction = app()->environment('production');
-
-    if ($useSubdomainForTenant) {
-        if ($isProduction) {
-            $domain = config('app.domain', 'yourdomain.com');
-            return "https://{$identifier}.{$domain}";
+    protected function generateCompanyUrl(string $identifier): string
+    {
+        if ($this->useSubdomainForTenant) {
+            if ($this->isProduction) {
+                $domain = config('app.domain', 'yourdomain.com');
+                return "https://{$identifier}.{$domain}";
+            } else {
+                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+                return "http://{$identifier}.{$localDomain}";
+            }
         } else {
-            $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
-            return "http://{$identifier}.{$localDomain}";
-        }
-    } else {
-        if ($isProduction) {
-            $domain = config('app.domain', 'yourdomain.com');
-            return "https://{$domain}/{$identifier}";
-        } else {
-            $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
-            return "http://{$localDomain}/{$identifier}";
+            if ($this->isProduction) {
+                $domain = config('app.domain', 'yourdomain.com');
+                return "https://{$domain}/{$identifier}";
+            } else {
+                $localDomain = config('cpanel.local.subdomain_domain', 'localhost');
+                return "http://{$localDomain}/{$identifier}";
+            }
         }
     }
-}
-
 
     protected function setupTenantDatabaseSeparately(Company $company, array $userData, array $employeeData)
     {

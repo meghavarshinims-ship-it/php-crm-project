@@ -32,9 +32,10 @@ class CompanyController extends Controller
 public function list(Request $request): JsonResponse
 {
     try {
-        // Query companies from master DB with employee count
+        // Query companies from master DB with employee count and reseller name
         $companies = \DB::table('companies as c')
             ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id') // ✅ Join with resellers table
             ->select(
                 'c.id',
                 'c.name',
@@ -43,7 +44,8 @@ public function list(Request $request): JsonResponse
                 'c.phone',
                 'c.reseller_id',
                 'c.package',
-                'c.status', // add status column
+                'c.status',
+                'r.name as reseller_name', // ✅ Select reseller name
                 \DB::raw('COUNT(e.id) as employee_count')
             )
             ->whereIn('c.status', ['active', 'suspended']) // only active or suspended
@@ -51,27 +53,38 @@ public function list(Request $request): JsonResponse
                 $q->where('c.name', 'like', "%{$search}%")
                   ->orWhere('c.email', 'like', "%{$search}%")
                   ->orWhere('c.contact_person', 'like', "%{$search}%")
-                  ->orWhere('c.reseller_id', 'like', "%{$search}%");
-                  
+                  ->orWhere('c.reseller_id', 'like', "%{$search}%")
+                  ->orWhere('r.name', 'like', "%{$search}%"); // ✅ Search by reseller name too
             })
-
-        ->when($request->filled('reseller_id'), function ($q) use ($request) {
+            ->when($request->filled('reseller_id'), function ($q) use ($request) {
                 $q->where('c.reseller_id', $request->reseller_id);
             })
-            ->groupBy('c.id', 'c.name', 'c.email', 'c.contact_person', 'c.phone', 'c.reseller_id', 'c.package', 'c.status')
+            ->groupBy(
+                'c.id', 
+                'c.name', 
+                'c.email', 
+                'c.contact_person', 
+                'c.phone', 
+                'c.reseller_id', 
+                'c.package', 
+                'c.status',
+                'r.name' // ✅ Add reseller_name to group by
+            )
             ->orderBy('c.created_at', 'desc')
             ->paginate($request->get('per_page', 10));
 
         $data = $companies->getCollection()->map(function ($company) {
             return [
-                'company_id'   => $company->id,
+                'company_id'     => $company->id,
+                'company_name'   => $company->name, // ✅ Added company name
                 'company_email'  => $company->email,
                 'contact_person' => $company->contact_person,
                 'mobile_number'  => $company->phone,
-                'reseller_id'  => $company->reseller_id,
+                'reseller_id'    => $company->reseller_id,
+                'reseller_name'  => $company->reseller_name, // ✅ Include reseller name in response
                 'package'        => $company->package,
                 'user_count'     => $company->employee_count,
-                'status'         => $company->status, // display status
+                'status'         => $company->status,
             ];
         });
 
@@ -143,7 +156,7 @@ public function list(Request $request): JsonResponse
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
 
-            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
+            $result = $this->tenantService->createCompanyWithTenant($companyData, $employeeData);
 
             //Send welcome email
             SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user'], $result['employee']);
@@ -161,12 +174,7 @@ public function list(Request $request): JsonResponse
                         'company_url' => $result['company']->identifier_url,
                         "crm_type" => $result["company"]->crm_type
                     ],
-                    'user' => [
-                        'id' => $result['user']->id,
-                        'name' => $result['user']->name,
-                        'email' => $result['user']->email,
-                        'role' => $result['user']->role
-                    ],
+               
                     "employee" => $result["employee"]
                 ]
             ], 201);
@@ -224,7 +232,7 @@ public function createCompany(Request $request): JsonResponse
 {
     try {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|unique:companies,name|max:255',
             'email' => 'required|email|unique:companies,email',
             'phone' => 'required|string|max:20',
             'address' => 'nullable|string',
@@ -233,7 +241,9 @@ public function createCompany(Request $request): JsonResponse
             'crm_type' => 'nullable|string|in:default,premium,enterprise',
             'contact_person' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,suspended',
-            'timezone_id' => 'nullable|integer'
+            'timezone_id' => 'nullable|integer',
+             'reseller_id' => 'nullable|integer|exists:resellers,id'
+
         ]);
 
         if ($validator->fails()) {
@@ -279,26 +289,36 @@ public function createCompany(Request $request): JsonResponse
         // ✅ Create company (uses dummy DB name internally)
         $result = $this->tenantService->createCompanyOnly($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Company created successfully',
-            'data' => [
-                'company' => [
-                    'id' => $result['company']->id,
-                    'name' => $result['company']->name,
-                    'email' => $result['company']->email,
-                    'phone' => $result['company']->phone,
-                    'identifier' => $result['company']->identifier,
-                    'company_url' => $result['company_url'],
-                    'crm_type' => $result['company']->crm_type,
-                    'status' => $result['company']->status,
-                    'contact_person' => $result['company']->contact_person,
-                    'external_services' => $result['external_services'],
-                    'created_at' => $result['company']->created_at,
-                ]
-            ]
-        ], 201);
-
+    return response()->json([
+    'success' => true,
+    'message' => 'Company and employee created successfully',
+    'data' => [
+        'company' => [
+            'id' => $result['company']->id,
+            'name' => $result['company']->name,
+            'email' => $result['company']->email,
+            'phone' => $result['company']->phone,
+            'identifier' => $result['company']->identifier,
+            'company_url' => $result['company_url'],
+            'crm_type' => $result['company']->crm_type,
+            'status' => $result['company']->status,
+            'contact_person' => $result['company']->contact_person,
+            'reseller_id' => $result['company']->reseller_id,
+            'external_services' => $result['external_services'],
+            'created_at' => $result['company']->created_at,
+        ],
+        'employee' => [ // ✅ Include employee data in response
+            'id' => $result['employee']->id,
+            'employee_id' => $result['employee']->employee_id,
+            'first_name' => $result['employee']->first_name,
+            'work_email' => $result['employee']->work_email,
+            'mobile_no' => $result['employee']->mobile_no,
+            'company_id' => $result['employee']->company_id,
+            'role_id' => $result['employee']->role_id,
+            'is_active' => $result['employee']->is_active,
+        ]
+    ]
+], 201);
     } catch (Exception $e) {
         \Log::error('Company creation failed: ' . $e->getMessage(), [
             'request_data' => $request->all()
@@ -312,7 +332,51 @@ public function createCompany(Request $request): JsonResponse
     }
 }
 
+public function blockCompany($id): JsonResponse
+{
+    try {
+        $company = MasterCompany::find($id);
+        
+        if (!$company) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found'
+            ], 404);
+        }
 
+        // Toggle block status
+        $newStatus = $company->status === 'suspended' ? 'active' : 'suspended';
+        $company->status = $newStatus;
+        $company->save();
+
+        $action = $newStatus === 'suspended' ? 'blocked' : 'unblocked';
+
+        return response()->json([
+            'success' => true,
+            'message' => "Company {$action} successfully",
+            'data' => [
+                'company' => [
+                    'id' => $company->id,
+                    'name' => $company->name,
+                    'email' => $company->email,
+                    'status' => $company->status,
+                    'action' => $action
+                ]
+            ]
+        ]);
+
+    } catch (Exception $e) {
+        \Log::error('Company block operation failed: ' . $e->getMessage(), [
+            'company_id' => $id
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Company block operation failed',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 /**
  * ✅ Update company details
  */

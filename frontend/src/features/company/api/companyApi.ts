@@ -10,18 +10,27 @@ export interface Company {
   status?: string
   created_at?: string
   updated_at?: string
+  reseller_id?: number | null  
+  country_code?: number | null  
+  crm_type?: string
+  contact_person?: string
+  timezone_id?: number
 }
 
 // 🧩 Payload for creating a new company
 export interface CompanyCreatePayload {
-  company_name: string
-  company_email: string
-  mobile_number: string
-  company_address: string
-  industry: 'general' | 'home-builder'
-  password: string
+  name: string
+  email: string
+  phone: string
+  address: string
+  identifier?: string
+  crm_type?: string
+  contact_person?: string
+  status?: string
+  timezone_id?: number
+  reseller_id?: number
+  password?: string
 }
-
 // 🧩 Pagination metadata
 export interface Meta {
   current_page: number
@@ -45,7 +54,6 @@ export interface CompanyListResponse {
   meta: Meta
   links?: PaginationLinks
 }
-
 // ✅ Get paginated companies
 export const getCompanies = async (
   page = 1,
@@ -61,8 +69,9 @@ export const getCompanies = async (
 
 // ✅ Get company by ID
 export const getCompanyById = async (id: number): Promise<Company> => {
-  const { data } = await axios.get(`/companies/${id}`)
-  return data.data || {}
+  const { data } = await axios.get(`/companies/info/${id}`)
+  console.log(data.data)
+  return data.data?.company || {}
 }
 
 // ✅ Create a new company
@@ -86,3 +95,14 @@ export const updateCompany = async (
 export const deleteCompany = async (id: number): Promise<void> => {
   await axios.delete(`/companies/delete/${id}`)
 }
+
+export const getResellers = async (): Promise<{ id: number; name: string }[]> => {
+ const { data } = await axios.get("/resellers/list")
+  // Make sure we extract and normalize properly
+  const payload = data?.data || []
+  return payload.map((r: any) => ({
+    id: r.id,
+    name: r.name || "N/A",
+  }))
+}
+

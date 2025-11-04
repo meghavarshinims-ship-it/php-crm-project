@@ -50,7 +50,7 @@ class EmailSequenceService
             ->orderByRaw("FIELD(wait_for, 'days', 'weeks', 'months', 'years')")
             ->get();
         $send_at = Carbon::now('UTC');
-        foreach ($sequence_steps as $stp) {           
+        foreach ($sequence_steps as $stp) {
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
@@ -80,7 +80,6 @@ class EmailSequenceService
                     }
                     break;
             }
-            // dd($send_at->toDateTimeString());
             EmailSequencesScheduledStep::create([
                 'scheduled_id'       => $schedule_id,
                 'sequences_steps_id' => $stp->id,
@@ -96,13 +95,21 @@ class EmailSequenceService
         $user = auth()->user();
         $Company = User::where('email', $user->work_email)->first();
         $companydata = (object)['company_name' => $Company->company->name, 'email' => $Company->company->email, 'year' => date('Y')];
-        $scheduledItems = EmailSequencesScheduled::with(['steps.sequenceStep.template'])
+        $now = Carbon::now('UTC');
+        $cutoffTime = $now->copy()->addMinutes(2);
+        $scheduledItems = EmailSequencesScheduled::with([
+            'steps' => function ($q) use ($cutoffTime) {
+                $q->where('email_sent', false)
+                    ->where('execution_datetime', '<=', $cutoffTime);
+            },
+            'steps.sequenceStep.template'
+        ])
             ->where('trigger_for', $model)
             ->where('module_type', $model_type)
             ->where('module_id', $model_id)
-            ->whereHas('steps.sequenceStep', function ($query) {
-                $query->where('email_sent', false);
-                $query->whereDate('step_order', 1);
+            ->whereHas('steps', function ($query) use ($cutoffTime) {
+                $query->where('email_sent', false)
+                    ->where('execution_datetime', '<=', $cutoffTime);
             })
             ->get();
         $employee = $this->getEmployeeData($model, $model_type, $model_id);
@@ -175,16 +182,20 @@ class EmailSequenceService
     }
     public function CronsendEmail($companydata)
     {
-        $scheduledItems = EmailSequencesScheduled::with(['steps.sequenceStep.template'])
+        $now = Carbon::now('UTC');
+        $scheduledItems = EmailSequencesScheduled::with(['steps' => function ($q) use ($now) {
+            $q->where('email_sent', false)
+                ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
+        }, 'steps.sequenceStep.template'])
             ->where('status', 'opened')
-            ->whereHas('steps.sequenceStep', function ($query) {
+            ->whereHas('steps', function ($query) use ($now) {
                 $query->where('email_sent', false)
-                    ->whereDate('execution_date', now());
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
             })
             ->get();
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
-                ->where('sequenceStep.email_sent', false);
+                ->where('steps.email_sent', false);
 
             if ($pendingSteps->isEmpty()) {
                 continue;
@@ -241,21 +252,21 @@ class EmailSequenceService
 
         switch ($module_type) {
             case 'Contact':
-            case 'contactCreated':
+            case 'Contact Created':
                 $contact = Contact::find($module_id);
                 break;
             case 'Notes':
-            case 'NotesCreated':
-            case 'NotesUpdate':
+            case 'Notes Created':
+            case 'Notes Update':
                 $contact = $resolveContact(Note::find($module_id));
                 break;
             case 'Task':
-            case 'TaskCreated':
+            case 'Task Created':
                 $contact = $resolveContact(\App\Models\Tenant\Task::find($module_id));
                 break;
             case 'Appointment':
-            case 'AppointmentCreated':
-            case 'AppointmentUpdate':
+            case 'Appointment Created':
+            case 'Appointment Update':
                 $contact = $resolveContact(\App\Models\Tenant\Appointment::find($module_id));
                 break;
             default:
