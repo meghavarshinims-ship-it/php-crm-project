@@ -358,22 +358,22 @@ export default function SwitchTabs({ sequence }: any) {
 
 
     // ✅ Delete Sequence
-    const handleDeleteSequence = (triggerId: number, seqId: number) => {
+    // const handleDeleteSequence = (triggerId: number, seqId: number) => {
 
-        setTriggers((prev) =>
-            prev.map((t) =>
-                t.id === triggerId
-                    ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
-                    : t
-            )
-        );
-    };
+    //     setTriggers((prev) =>
+    //         prev.map((t) =>
+    //             t.id === triggerId
+    //                 ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
+    //                 : t
+    //         )
+    //     );
+    // };
 
     const [actionMenuOpen, setActionMenuOpen] = useState(false);
-    const menuRef = useRef(null);
+    const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const handleClickOutside = (event) => {
+        const handleClickOutside = (event:any) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
                 setActionMenuOpen(false);
             }
