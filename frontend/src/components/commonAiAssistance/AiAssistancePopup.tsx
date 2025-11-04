@@ -73,7 +73,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   }
 
   return (
-    <div className="absolute left-[93px] -translate-x-1/2 mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
+    <div className="absolute mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
       {/* Textarea */}
       {loading ? (
   <SkeletonLoader />   // show while loading

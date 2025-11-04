@@ -1,126 +1,171 @@
-import type { ColumnDef } from '@tanstack/react-table'
-import { MoreVertical, Pencil, Trash2, UserCog, Mail, Ban } from 'lucide-react'
+import {
+  MoreVertical, Pencil, Trash2, UserCog, Mail, Ban, ArrowUpDown
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogClose,
+  Dialog, DialogContent, DialogDescription,
+  DialogFooter, DialogHeader, DialogTitle, DialogClose
 } from '@/components/ui/dialog'
 import { useState } from 'react'
-import { toast } from '@/lib/toast-utils'
+import { toast } from 'sonner'
+import { ColumnDef } from '@tanstack/react-table'
+import { Reseller } from '../api/resellerApi'
+import { useNavigate } from '@tanstack/react-router'
+import { useDeleteReseller } from '../hooks/useReseller'
 
-export interface Reseller {
-  id: number
-  resellerName: string
-  companyCount: number
-  email: string
-  mobile: string
-  status: string
-}
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+]
 
-export const getResellerColumns = (
-  onDelete?: (id: number) => Promise<void> | void
-): ColumnDef<Reseller, any>[] => [
+export const getResellerColumns = ({ setPage }: { setPage: (page: number) => void }): ColumnDef<Reseller>[] => [
+  // ✅ Checkbox
   {
     id: 'select',
     header: ({ table }) => (
       <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && 'indeterminate')
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
+        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
         aria-label="Select all"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+        className="scale-125 border-gray-300"
       />
     ),
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        onCheckedChange={(v) => row.toggleSelected(!!v)}
         aria-label="Select row"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+        className="scale-125 border-gray-300"
       />
     ),
     enableSorting: false,
     enableHiding: false,
     size: 40,
   },
-  {
-    accessorKey: 'resellerName',
-    header: () => <div className="font-semibold">Reseller Name</div>,
-    cell: ({ row }) => <div className="font-medium text-gray-700">{row.original.resellerName}</div>,
+
+ // ✅ Only the avatar cell modified — everything else unchanged
+
+{
+  accessorKey: 'name',
+  header: ({ column }) => (
+    <Button
+      variant="ghost"
+      className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+      onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+    >
+      Reseller Name
+      <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+    </Button>
+  ),
+  cell: ({ row }) => {
+    const reseller = row.original
+    const name = reseller.name || '—'
+    const logo = reseller.reseller_logo
+    const firstLetter = name !== '—' ? name.charAt(0).toUpperCase() : '?'
+    const paletteIndex = row.index % avatarPalette.length
+    const { bg, text } = avatarPalette[paletteIndex]
+
+    return (
+      <div className="flex items-center gap-2">
+        {logo ? (
+          <img
+            src={logo}
+            alt={name}
+            className="w-8 h-8 rounded-full object-cover border border-gray-200"
+          />
+        ) : (
+          <div
+            className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+            style={{ backgroundColor: bg, color: text }}
+          >
+            {firstLetter}
+          </div>
+        )}
+        <span className="text-gray-800 font-medium">{name}</span>
+      </div>
+    )
   },
+},
+
+  // ✅ Contact Person
   {
-    accessorKey: 'companyCount',
-    header: () => <div className="font-semibold">No. of Companies</div>,
-    cell: ({ row }) => <div className="text-gray-600">{row.original.companyCount}</div>,
+    accessorKey: 'contact_person',
+    header: () => <div className="font-semibold">Contact Person</div>,
+    cell: ({ row }) => <div className="text-gray-600">{row.original.contact_person}</div>,
   },
+
+  // ✅ Email
   {
     accessorKey: 'email',
     header: () => <div className="font-semibold">Email</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.email}</div>,
   },
+
+  // ✅ Phone
   {
-    accessorKey: 'mobile',
-    header: () => <div className="font-semibold">Mobile Number</div>,
-    cell: ({ row }) => <div className="text-gray-600">{row.original.mobile}</div>,
+    accessorKey: 'phone_number',
+    header: () => <div className="font-semibold">Phone</div>,
+    cell: ({ row }) => <div className="text-gray-600">{row.original.phone_number}</div>,
   },
+
+  // ✅ Created Date
   {
-    accessorKey: 'status',
-    header: () => <div className="font-semibold">Status</div>,
-    cell: ({ row }) => (
-      <span
-        className={`px-3 py-1 rounded-full text-sm font-semibold ${
-          row.original.status === 'Active'
-            ? 'bg-green-100 text-green-700'
-            : 'bg-red-100 text-red-700'
-        }`}
-      >
-        {row.original.status}
-      </span>
-    ),
+    accessorKey: 'created_at',
+    header: () => <div className="font-semibold">Created At</div>,
+    cell: ({ row }) => {
+      const date = new Date(row.original.created_at)
+      return <div className="text-gray-600">{date.toLocaleDateString()}</div>
+    },
   },
+
+  // ✅ Actions
   {
     id: 'action',
-    header: () => <div className="font-semibold text-center">Action</div>,
+    header: () => <div className="font-semibold">Action</div>,
     cell: ({ row }) => {
       const reseller = row.original
-      const [dialogOpen, setDialogOpen] = useState(false)
-      const [deactivateDialogOpen, setDeactivateDialogOpen] = useState(false)
+      const navigate = useNavigate()
+      const [deleteDialog, setDeleteDialog] = useState(false)
+      const [deactivateDialog, setDeactivateDialog] = useState(false)
       const [loading, setLoading] = useState(false)
-      const [deactivateLoading, setDeactivateLoading] = useState(false)
 
-      const handleDelete = async () => {
-        try {
-          setLoading(true)
-          await onDelete?.(reseller.id)
-          toast.success('Reseller deleted successfully', { duration: 3000 })
-        } catch {
-          toast.error('Failed to delete reseller')
-        } finally {
-          setLoading(false)
-          setDialogOpen(false)
-        }
+      const deleteResellerMutation = useDeleteReseller((page) => setPage(page))
+
+      const handleEdit = () => {
+        navigate({ to: `/admin/reseller/${reseller.id}` })
       }
 
-      const handleDeactivate = async () => {
-        try {
-          setDeactivateLoading(true)
-          // here you can add API call if needed
-          toast.warning(`${reseller.resellerName} has been deactivated`, { duration: 3000 })
-        } catch {
-          toast.error('Failed to deactivate reseller')
-        } finally {
-          setDeactivateLoading(false)
-          setDeactivateDialogOpen(false)
-        }
+      const handleDelete = async () => {
+        setLoading(true)
+        deleteResellerMutation.mutate(reseller.id, {
+          onSuccess: () => {
+            setDeleteDialog(false)
+            setLoading(false)
+          },
+          onError: (err: any) => {
+            toast.error(err?.response?.data?.message || 'Delete failed')
+            setLoading(false)
+          },
+        })
+      }
+
+      const handleDeactivate = () => {
+        setLoading(true)
+        setTimeout(() => {
+          toast.warning(`${reseller.name} has been deactivated`)
+          setDeactivateDialog(false)
+          setLoading(false)
+        }, 800)
       }
 
       return (
@@ -131,120 +176,71 @@ export const getResellerColumns = (
                 <MoreVertical className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-
-            <PopoverContent className="w-[250px] h-auto p-0 right-0 absolute">
+            <PopoverContent className="w-[200px] p-0 right-0 absolute">
               <div className="flex flex-col">
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    toast.info(`Edit ${reseller.resellerName}`)
-                  }}
-                >
+                <div onClick={handleEdit} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Pencil className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground font-bold text-start">Edit</span>
+                  <span className="text-sm font-bold text-muted-foreground">Edit</span>
                 </div>
 
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setDeactivateDialogOpen(true)
-                  }}
-                >
+                <div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Ban className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground font-bold text-start">
-                    Deactivate
-                  </span>
+                  <span className="text-sm font-bold text-muted-foreground">Deactivate</span>
                 </div>
 
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    toast.info(`Manage user access for ${reseller.resellerName}`)
-                  }}
-                >
+                <div onClick={() => toast.info(`Manage user access for ${reseller.name}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <UserCog className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground font-bold text-start">
-                    User Access
-                  </span>
+                  <span className="text-sm font-bold text-muted-foreground">User Access</span>
                 </div>
 
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    toast.success(`Welcome mail sent to ${reseller.email}`)
-                  }}
-                >
+                <div onClick={() => toast.success(`Welcome mail sent to ${reseller.email}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Mail className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground font-bold text-start">
-                    Send Welcome Mail
-                  </span>
+                  <span className="text-sm font-bold text-muted-foreground">Send Welcome Mail</span>
                 </div>
 
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-red-600"
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setDialogOpen(true)
-                  }}
-                >
+                <div onClick={() => setDeleteDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Trash2 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground font-bold">Delete</span>
+                  <span className="text-sm font-bold text-muted-foreground">Delete</span>
                 </div>
               </div>
             </PopoverContent>
           </Popover>
 
-          {/* Delete Confirmation Dialog */}
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          {/* Delete Dialog */}
+          <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Are you sure?</DialogTitle>
+                <DialogTitle>Delete Reseller</DialogTitle>
                 <DialogDescription>
-                  You want to delete this reseller. This action cannot be undone.
+                  Are you sure you want to delete {reseller.name}? This action cannot be undone.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>
-                    Cancel
-                  </Button>
+                  <Button variant="outline" disabled={loading}>Cancel</Button>
                 </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={handleDelete}
-                  disabled={loading}
-                >
+                <Button variant="destructive" onClick={handleDelete} disabled={loading}>
                   {loading ? 'Deleting...' : 'Delete'}
                 </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
 
-          {/* Deactivate Confirmation Dialog */}
-          <Dialog open={deactivateDialogOpen} onOpenChange={setDeactivateDialogOpen}>
+          {/* Deactivate Dialog */}
+          <Dialog open={deactivateDialog} onOpenChange={setDeactivateDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>Deactivate Reseller</DialogTitle>
                 <DialogDescription>
-                  Are you sure you want to deactivate {reseller.resellerName}? They will lose access until reactivated.
+                  Are you sure you want to deactivate {reseller.name}?
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="outline" disabled={deactivateLoading}>
-                    Cancel
-                  </Button>
+                  <Button variant="outline" disabled={loading}>Cancel</Button>
                 </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={handleDeactivate}
-                  disabled={deactivateLoading}
-                >
-                  {deactivateLoading ? 'Deactivating...' : 'Deactivate'}
+                <Button variant="destructive" onClick={handleDeactivate} disabled={loading}>
+                  {loading ? 'Deactivating...' : 'Deactivate'}
                 </Button>
               </DialogFooter>
             </DialogContent>

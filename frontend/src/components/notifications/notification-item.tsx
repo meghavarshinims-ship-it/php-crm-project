@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 import type { Notification } from '@/api/notifications';
-import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import React from 'react';
 interface NotificationItemProps {
@@ -114,12 +113,7 @@ export function NotificationItem({ notification, onClick }: NotificationItemProp
   };
 
   const getTimeAgo = () => {
-    // try {
-    //   return formatDistanceToNow(new Date(notification.created_at), { addSuffix: true });
-    // } catch {
-    //   return notification.created_at;
-    // }
-    return notification.created_at;
+       return notification.created_at;
   };
 
   const stripHtml = (html: string) => {

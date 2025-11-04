@@ -9,106 +9,17 @@ import {
   endOfWeek,
   isSameMonth,
   isSameDay,
+  parse,
 } from 'date-fns'
+import { useCalendarContext } from '../context/calendar-context'
+import { getEventColors } from '../helper'
 
 interface MonthViewProps {
   date: Date
 }
 
-const EVENTS = [
-  {
-    id: 1,
-    title: 'Weekly Report',
-    date: new Date(2025, 9, 8),
-    color: 'bg-blue-500',
-  },
-  {
-    id: 2,
-    title: 'Standup Call',
-    date: new Date(2025, 9, 9),
-    color: 'bg-blue-500',
-  },
-  {
-    id: 3,
-    title: 'Design Critique',
-    date: new Date(2025, 9, 9),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 4,
-    title: 'Design Class',
-    date: new Date(2025, 9, 8),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 5,
-    title: 'Breakfast',
-    date: new Date(2025, 9, 11),
-    color: 'bg-red-500',
-  },
-  {
-    id: 6,
-    title: 'Go to Spa',
-    date: new Date(2025, 9, 10),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 7,
-    title: 'Group-Work',
-    date: new Date(2023, 7, 11),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 8,
-    title: 'Prototyping',
-    date: new Date(2023, 7, 12),
-    color: 'bg-blue-500',
-  },
-  {
-    id: 9,
-    title: 'Lunch',
-    date: new Date(2023, 7, 12),
-    color: 'bg-red-500',
-  },
-  {
-    id: 10,
-    title: 'Your Birthday',
-    date: new Date(2023, 7, 8),
-    color: 'bg-red-500',
-  },
-  {
-    id: 11,
-    title: 'Meeting with Client',
-    date: new Date(2023, 7, 11),
-    color: 'bg-blue-500',
-  },
-  {
-    id: 12,
-    title: 'P2P Zoom',
-    date: new Date(2023, 7, 9),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 13,
-    title: 'Task Overview',
-    date: new Date(2023, 7, 10),
-    color: 'bg-blue-500',
-  },
-  {
-    id: 14,
-    title: 'Class Presentation',
-    date: new Date(2023, 7, 13),
-    color: 'bg-yellow-500',
-  },
-  {
-    id: 15,
-    title: 'Reunion with Friends',
-    date: new Date(2023, 7, 12),
-    color: 'bg-red-500',
-  },
-]
-
 export default function MonthView({ date }: MonthViewProps) {
+  const { tasks = [] } = useCalendarContext()
   const monthStart = startOfMonth(date)
   const monthEnd = endOfMonth(date)
   const calendarStart = startOfWeek(monthStart, { weekStartsOn: 0 })
@@ -120,7 +31,7 @@ export default function MonthView({ date }: MonthViewProps) {
   )
 
   const getEventsForDay = (day: Date) => {
-    return EVENTS.filter((event) => isSameDay(event.date, day))
+    return tasks.filter((event) => isSameDay(event.date, day))
   }
 
   return (
@@ -145,6 +56,8 @@ export default function MonthView({ date }: MonthViewProps) {
             >
               {week.map((day, dayIdx) => {
                 const dayEvents = getEventsForDay(day)
+
+                console.log(dayEvents)
                 const isCurrentMonth = isSameMonth(day, date)
                 const isToday = isSameDay(day, new Date())
 
@@ -167,14 +80,28 @@ export default function MonthView({ date }: MonthViewProps) {
                       {format(day, 'd')}
                     </div>
                     <div className='space-y-0.5 md:space-y-1'>
-                      {dayEvents.slice(0, 1).map((event) => (
-                        <div
-                          key={event.id}
-                          className={`truncate rounded px-1 py-0.5 text-xs text-white md:px-2 md:py-1 ${event.color}`}
-                        >
-                          {event.title}
-                        </div>
-                      ))}
+                      {dayEvents.slice(0, 1).map((event) => {
+                        const colors = getEventColors(event.color)
+                        const parseTime = (timeStr: string) => {
+                          const time = parse(timeStr, 'HH:mm', new Date())
+
+                          return format(time, 'h:mm a')
+                        }
+                        return (
+                          <div
+                            key={event.id}
+                            className={`flex truncate rounded px-1 py-0.5 text-xs text-white md:px-2 md:py-1`}
+                            style={{
+                              background: colors.bg,
+                              border: colors.border,
+                              color: colors.text,
+                            }}
+                          >
+                            <div className='flex-1 truncate'>{event.title}</div>
+                            <div>{parseTime(event.start_time)}</div>
+                          </div>
+                        )
+                      })}
                       {dayEvents.length > 1 && (
                         <div className='text-muted-foreground px-1 text-xs md:px-2'>
                           +{dayEvents.length - 1}

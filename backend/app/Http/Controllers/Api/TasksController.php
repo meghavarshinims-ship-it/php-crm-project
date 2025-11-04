@@ -7,12 +7,16 @@ use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Tenant\Task;
 use Illuminate\Http\Request;
+use App\Services\EmailSequenceService;
+
 
 class TasksController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    protected EmailSequenceService $emailSequenceService;
+
+    public function __construct(EmailSequenceService $emailSequenceService) {        
+        $this->emailSequenceService = $emailSequenceService;
+    }
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
@@ -26,8 +30,6 @@ class TasksController extends Controller
                 $q->where('created_by', $user->id);
             });
         }
-
-
         if ($request->filled('contact_id')) {
             $query->where('contact_id', $request->contact_id);
         } elseif ($request->filled('opportunity_id')) {
@@ -57,18 +59,16 @@ class TasksController extends Controller
         try {
             $task = Task::createFromRequest($request);
             $taskResource = new TaskResource($task);
-
+            $this->emailSequenceService->triggerWelcomeEmails('Task Created','Task',$taskResource->id);
             if ($request->assigned_to) {
                 $appointmentResult = createCalendarAppointmentFromTask($task);
                 if (!$appointmentResult['success']) {
-                    // Return conflict/error if appointment failed
                     return apiResponse(
                         409,
                         "Task created but appointment failed: ".$appointmentResult['message'],
                         $taskResource
                     );
                 }
-
                 return apiResponse(
                     200,
                     "Task and appointment created successfully",
@@ -78,7 +78,6 @@ class TasksController extends Controller
                     ]
                 );
             }
-
             return apiResponse(200, "Task created successfully", ['task' => $taskResource]);
 
         } catch (\Exception $e) {
@@ -93,7 +92,6 @@ class TasksController extends Controller
     public function show(Task $task)
     {
         $task = new TaskResource($task);
-
         return apiResponse(200, "Task retrived successfully", $task);
     }
 

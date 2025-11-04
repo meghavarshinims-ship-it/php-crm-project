@@ -76,7 +76,7 @@ export function SingleEmailSelect({ emails, requestEmailObj, setRequestEmailObj 
                 type="button"
                 variant="outline"
                 size="sm"
-                className="w-full flex justify-between text-muted-foreground"
+                className="w-full flex justify-between text-muted-foreground bg-white"
                 onClick={() => setOpen(!open)}
             >
                 {selectedEmail || "To"}
@@ -307,8 +307,8 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
-            <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+            <div className="flex justify-center gap-3 relative">
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
                         <>
@@ -398,7 +398,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} />
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist"/>
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -987,6 +987,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                     setBodyText={setBodyText}
                     className=""
                     textRef={textRef}
+                    label="Smart Assist"
                 />
                 <Button
                     className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"

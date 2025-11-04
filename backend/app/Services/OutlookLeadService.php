@@ -47,14 +47,13 @@ class OutlookLeadService implements LeadServiceInterface
         
         try {
             Log::info('Starting Outlook lead fetch', ['employee_id' => $this->employeeId]);
-
+            //'$search' => '"contact" OR "lead" OR "inquiry" OR "form" OR "quote" OR "request"',
             // Get messages from Outlook
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->accessToken,
                 'Content-Type' => 'application/json',
             ])->get('https://graph.microsoft.com/v1.0/me/messages', [
-                '$filter' => "isRead eq false",
-                //'$search' => '"contact" OR "lead" OR "inquiry" OR "form" OR "quote" OR "request"',
+                '$filter' => 'isRead eq false',
                 '$select' => 'id,subject,from,body,receivedDateTime',
                 '$top' => 50,
             ]);
@@ -114,15 +113,18 @@ class OutlookLeadService implements LeadServiceInterface
 
             // Use extracted name or fallback to from name
             $name = $extractedData['name'] ?? $from['name'] ?? '';
-            $name = preg_replace('/\s+/', ' ', $name);
-            $name = trim($name, ' "\'');
+            $name = $extractedData['name'] ?? null;
+            if($name){
+                $name = preg_replace('/\s+/', ' ', $name);
+                $name = trim($name, ' "\'');
+            }
 
             // Use extracted email or fallback to from email
             $email = $extractedData['email'] ?? $from['address'] ?? '';
 
             return [
-                'name' => $name ?: 'Unknown',
-                'email' => $email,
+                'name' => $name ?? null,
+                'email' => $extractedData['email'] ?? null,
                 'phone' => $extractedData['phone'] ?? null,
                 'company' => $extractedData['company'] ?? null,
                 'message' => $body,
