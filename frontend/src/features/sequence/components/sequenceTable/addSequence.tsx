@@ -228,15 +228,15 @@ export default function AddSequence({
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
                 <Dialog.Content
                     className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200 
-                     p-6 animate-slideIn z-[100000] overflow-y-auto"
+                     p-4 animate-slideIn z-[100000] overflow-y-auto"
                 >
                     {/* HEADER */}
-                    <div className="flex justify-between items-center mb-4">
+                    <div className="flex justify-between items-center mb-4 border-b pb-3">
                         <div>
                             <Dialog.Title className="text-lg font-semibold leading-none">
                                 {editData ? "Edit Email Action" : "Email Action"}
                             </Dialog.Title>
-                            <Dialog.Description className="text-sm text-gray-500 mb-0">
+                            <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
                                 {editData
                                     ? "Modify the existing email sequence details"
                                     : "Send an email to the contact"}
@@ -310,7 +310,7 @@ export default function AddSequence({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    onClick={() => setShowCc(true)}  // ✅ only open, never hide
+                                    onClick={() => setShowCc((prev) => !prev)} // ✅ toggle on/off
                                     className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
                                         }`}
                                 >
@@ -320,7 +320,7 @@ export default function AddSequence({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    onClick={() => setShowBcc(true)} // ✅ only open, never hide
+                                    onClick={() => setShowBcc((prev) => !prev)} // ✅ toggle on/off
                                     className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
                                         }`}
                                 >
@@ -330,7 +330,7 @@ export default function AddSequence({
 
                             {/* Conditional CC/BCC Fields */}
                             {showCc && (
-                                <div className="transition-all mt-2">
+                                <div className="transition-all">
                                     <Label className="text-sm font-medium mb-1 block">Cc</Label>
                                     <Input
                                         type="email"
@@ -343,7 +343,7 @@ export default function AddSequence({
                             )}
 
                             {showBcc && (
-                                <div className="transition-all mt-2">
+                                <div className="transition-all">
                                     <Label className="text-sm font-medium mb-1 block">Bcc</Label>
                                     <Input
                                         type="email"
@@ -387,7 +387,7 @@ export default function AddSequence({
                                     value={formData.step_type || ""}
                                     onValueChange={(val) => handleChange("step_type", val)}
                                 >
-                                    <SelectTrigger className="w-full bg-white border-gray-300">
+                                    <SelectTrigger className="w-full bg-white">
                                         <SelectValue placeholder="Select Step Type" />
                                     </SelectTrigger>
                                     <SelectContent className="z-111111">
@@ -410,12 +410,12 @@ export default function AddSequence({
                             <div className="flex flex-col gap-4 w-full max-w-md">
                                 {/* Wait For */}
                                 <div className="flex flex-col">
-                                    <label className="text-gray-700 text-sm font-medium mb-1">Wait for <span className="text-red-500">*</span></label>
+                                    <label className="text-sm font-medium mb-1">Wait for <span className="text-red-500">*</span></label>
                                     <Select
                                         value={formData.wait_for || ""}
                                         onValueChange={(val) => handleChange("wait_for", val)}
                                     >
-                                        <SelectTrigger className="w-full shadow-none bg-gray-100 text-black border border-gray-300 hover:bg-gray-200 
+                                        <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 
         focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
                                             <SelectValue placeholder="Select wait unit" />
                                         </SelectTrigger>
@@ -436,7 +436,7 @@ export default function AddSequence({
                                 </div>
 
                                 {/* Wait Duration */}
-                                <div className="flex flex-col">
+                                {/* <div className="flex flex-col">
                                     <label className="text-gray-700 text-sm font-medium mb-1">Wait duration <span className="text-red-500">*</span></label>
                                     <input
                                         type="text"
@@ -449,27 +449,47 @@ export default function AddSequence({
                                                 handleChange("wait_for_duration", val);
                                             }
                                         }}
-                                        placeholder="Enter wait duration"
-                                        className="w-full bg-white border border-gray-300 rounded-md px-2 py-1 text-black 
-    focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        placeholder="Enter wait duration" className="w-full"
                                     />
 
+                                    {errors.wait_for_duration && (
+                                        <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>
+                                    )}
+                                </div> */}
+                                <div>
+                                    <Label className="text-sm font-medium mb-1 block">
+                                        Wait Duration <span className="text-red-500">*</span>
+                                    </Label>
+                                    <Input
+                                        type="text"
+                                        placeholder="Enter wait duration"
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
+                                        value={formData.wait_for_duration ?? ""}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (/^\d*$/.test(val)) { // ✅ allow only digits (no letters, no symbols)
+                                                handleChange("wait_for_duration", val);
+                                            }
+                                        }}
+                                        className="w-full"
+                                    />
                                     {errors.wait_for_duration && (
                                         <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>
                                     )}
                                 </div>
 
                                 {/* Execution Time */}
-                                {(formData.step_order ?? 0) >= 2 && (
+                                {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
                                     <div className="flex flex-col">
-                                        <label className="text-gray-700 text-sm font-medium mb-1">
+                                        <label className="text-sm font-medium mb-1">
                                             Execution time
                                         </label>
                                         <Select
                                             value={formData.execution_time || ""}
                                             onValueChange={(val) => handleChange("execution_time", val)}
                                         >
-                                            <SelectTrigger className="w-full shadow-none bg-gray-100 text-black border border-gray-300 hover:bg-gray-200 
+                                            <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 
         focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
                                                 <SelectValue placeholder="Select time" />
                                             </SelectTrigger>
@@ -499,38 +519,40 @@ export default function AddSequence({
                                     </div>
                                 )}
 
+                                {/* Templates */}
+                                <div className="flex flex-col">
+                                    <Label className="text-sm font-medium mb-1 block">
+                                        Templates
+                                    </Label>
+                                    <Select
+                                        onValueChange={(val) =>
+                                            handleChange("template", val === "none" ? "" : val)
+                                        }
+                                        value={formData.template || "none"}
+                                    >
+                                        <SelectTrigger className="w-full bg-white ">
+                                            <SelectValue
+                                                placeholder={loadingTemplates ? "Loading..." : "Select Template"}
+                                            />
+                                        </SelectTrigger>
+
+                                        <SelectContent className="z-111111">
+
+                                            <SelectGroup>
+                                                <SelectItem value="none">None</SelectItem>
+                                                {!loadingTemplates &&
+                                                    templates.map((tpl) => (
+                                                        <SelectItem key={tpl.id} value={tpl.template_name}>
+                                                            {tpl.template_name}
+                                                        </SelectItem>
+                                                    ))}
+                                            </SelectGroup>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
 
 
-                            {/* Templates */}
-                            <Label className="text-sm font-medium mb-1 block">
-                                Templates
-                            </Label>
-                            <Select
-                                onValueChange={(val) =>
-                                    handleChange("template", val === "none" ? "" : val)
-                                }
-                                value={formData.template || "none"}
-                            >
-                                <SelectTrigger className="w-full bg-white border-gray-300">
-                                    <SelectValue
-                                        placeholder={loadingTemplates ? "Loading..." : "Select Template"}
-                                    />
-                                </SelectTrigger>
-
-                                <SelectContent className="z-111111">
-
-                                    <SelectGroup>
-                                        <SelectItem value="none">None</SelectItem>
-                                        {!loadingTemplates &&
-                                            templates.map((tpl) => (
-                                                <SelectItem key={tpl.id} value={tpl.template_name}>
-                                                    {tpl.template_name}
-                                                </SelectItem>
-                                            ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
 
 
                             {/* Template Preview OR Custom Textarea */}
@@ -563,7 +585,7 @@ export default function AddSequence({
                                     <Label className="text-sm font-medium mb-1 block">
                                         Message
                                     </Label>
-                                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+                                    <TextEditorToolbar className="z-[1111111111]" targetRef={textRef} setFile={setAttachedFileData} />
 
                                     <div
                                         ref={textRef}
