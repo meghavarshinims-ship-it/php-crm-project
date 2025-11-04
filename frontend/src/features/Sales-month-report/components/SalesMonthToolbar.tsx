@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Popover,
@@ -11,6 +11,7 @@ import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
 import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
 import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
+import { toast } from "sonner";
 
 interface SalesMonthToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -18,6 +19,7 @@ interface SalesMonthToolbarProps {
 
 const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) => {
     const [loading, setLoading] = useState(false);
+    const [filtersApplied, setFiltersApplied] = useState(false);
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
@@ -50,24 +52,48 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
     };
 
     const handleSearch = async () => {
+        // 🧩 Validate: require date range
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            return;
+        }
+
         try {
             setLoading(true);
+            setFiltersApplied(true);
+
             const filters = {
-                from: dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined,
-                to: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
-                ownerIds: formData.ownerIds.length ? formData.ownerIds : [],
-                sourceIds: formData.sourceIds ?? null,
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: formData.ownerIds?.length ? formData.ownerIds : [],
+                sourceIds: formData.sourceIds?.length ? formData.sourceIds : null,
             };
 
             const result = await getSalesPerformanceReport(filters);
-            console.log("✅ API Response:", result);
+            console.log("✅ Sales Performance API Response:", result);
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
+            toast.error("Failed to fetch sales performance data. Please try again.", {
+                duration: 4000,
+            });
         } finally {
             setLoading(false);
         }
     };
+
+    // ✅ Clear filters
+    const handleClearFilters = () => {
+        setDateRange({ from: undefined, to: undefined });
+        setFormData({ ownerIds: [], sourceIds: null });
+        setFiltersApplied(false);
+        onDataFetched([]); // Clear the table data
+        toast.info("Filters cleared.", { duration: 2500 });
+    };
+
+    // ✅ Determine if any filters are active
+    const hasActiveFilters =
+        dateRange?.from || dateRange?.to || formData.ownerIds.length > 0 || formData.sourceIds;
 
     return (
         <div className="flex w-full gap-4 bg-white mb-3">
@@ -78,7 +104,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[230px] justify-start text-left font-normal border-gray-300 h-[40px]"
+                            className="w-[240px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -123,19 +149,34 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
                 </div>
 
                 {/* 🔎 Search Button */}
-                <Button
-                    className="h-[40px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
-                    onClick={handleSearch}
-                    disabled={loading}
-                >
-                    <Search className="w-4 h-4" />
-                    {loading ? "Searching..." : "Search"}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        onClick={handleSearch}
+                        disabled={loading}
+                    >
+                        <Search className="w-4 h-4" />
+                        {loading ? "Searching..." : "Search"}
+                    </Button>
+
+                    {/* ❌ Clear Filters Button */}
+                    {hasActiveFilters && filtersApplied && (
+                        <Button
+                            variant="outline"
+                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
+                            onClick={handleClearFilters}
+                        >
+                            <XCircle className="w-4 h-4 text-gray-600" />
+                            Clear
+                        </Button>
+                    )}
+                </div>
+
                 {/* 📤 Export Dropdown */}
                 <div className="relative w-full sm:w-auto flex justify-end ml-auto" ref={menuRef}>
                     <Button
                         variant="outline"
-                        className="flex items-center gap-2 h-[40px] text-sm relative z-10"
+                        className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                         onClick={() => setExportMenuOpen((prev) => !prev)}
                     >
                         <FileDown className="w-4 h-4" />
@@ -158,7 +199,6 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
                     )}
                 </div>
             </div>
-
         </div>
     );
 };

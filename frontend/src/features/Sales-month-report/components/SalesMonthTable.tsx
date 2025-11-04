@@ -38,7 +38,7 @@ const SalesMonthTable: React.FC = () => {
     return (
         <div className="w-full space-y-4">
 
-            <Card className="p-3 gap-2">
+            <Card className="p-3 gap-0">
                 <SalesMonthToolbar onDataFetched={setData} />
                 <CardContent className="p-0">
                     <table className="min-w-full border border-gray-200 text-sm">

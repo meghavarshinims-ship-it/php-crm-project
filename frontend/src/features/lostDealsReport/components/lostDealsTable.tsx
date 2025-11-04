@@ -40,7 +40,7 @@ const LostDealsTable: React.FC = () => {
             <CardContent className="p-0">
                 <LostDealsTableToolbar onDataFetched={setTableData} />
 
-                <div className="overflow-x-auto rounded-xl mt-3">
+                <div className="overflow-x-auto mt-3">
                     <table className="min-w-full text-sm text-left border-collapse">
                         <thead className="bg-gray-100 text-gray-700">
                             {table.getHeaderGroups().map((headerGroup) => (

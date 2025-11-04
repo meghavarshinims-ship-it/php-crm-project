@@ -1,119 +1,98 @@
-import { useEffect, useState } from "react"
-import { toast } from "sonner"
-import { createSource } from "@/api/Opportunity"
-import { Button } from "@/components/ui/button"
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-    DialogClose,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useEffect, useState, useMemo } from "react";
+import { Button } from "@/components/ui/button";
 import {
     Popover,
     PopoverTrigger,
     PopoverContent,
-} from "@/components/ui/popover"
-import { Checkbox } from "@/components/ui/checkbox"
-import { PlusCircle } from "lucide-react"
+} from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { ChevronDown, Search } from "lucide-react";
 
-const formatSourceName = (sourceArray: any) => {
-    return sourceArray.map((item: any) => ({
+const formatSourceName = (sourceArray: any[]) => {
+    return sourceArray.map((item) => ({
         id: item.id ?? item.source_id ?? item.value ?? item._id,
         name: item.name ?? item.source_name ?? item.label ?? "Unnamed Source",
     }));
 };
 
-
 export function SourceSelect({
     value = [],
     onChange,
     sources = [],
-    onSourceAdd,
 }: {
-    value: number[]
-    onChange: (val: number[]) => void
-    sources: any[]
-    onSourceAdd?: () => void
+    value: number[];
+    onChange: (val: number[]) => void;
+    sources: any[];
 }) {
-    const [open, setOpen] = useState(false)
-    const [dialogOpen, setDialogOpen] = useState(false)
-    const [newSource, setNewSource] = useState("")
-    const [error, setError] = useState("")
-    const [localSources, setLocalSources] = useState<any[]>([])
+    const [open, setOpen] = useState(false);
+    const [localSources, setLocalSources] = useState<any[]>([]);
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         if (sources && sources.length > 0) {
-            setLocalSources(formatSourceName(sources))
+            setLocalSources(formatSourceName(sources));
         } else {
-            setLocalSources([])
+            setLocalSources([]);
         }
-    }, [sources])
-
-    const handleAddSource = async () => {
-        if (!newSource.trim()) {
-            setError("Source name is required")
-            return
-        }
-
-        try {
-            const response = await createSource({ name: newSource, status: "active" })
-            const newItem = { id: response.id || newSource, name: response.name || newSource }
-            const updated = [...localSources, newItem]
-            setLocalSources(updated)
-            onSourceAdd?.()
-            toast.success("Source created successfully", { duration: 3000 })
-            setNewSource("")
-            setDialogOpen(false)
-        } catch (error) {
-            console.error(error)
-        }
-    }
+    }, [sources]);
 
     const handleToggle = (id: number) => {
         if (value.includes(id)) {
-            onChange(value.filter((v) => v !== id))
+            onChange(value.filter((v) => v !== id));
         } else {
-            onChange([...value, id])
+            onChange([...value, id]);
         }
-    }
+    };
 
     const handleClearAll = () => {
-        onChange([])
-    }
+        onChange([]);
+    };
 
     const selectedLabels = localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
-        .join(", ")
+        .join(", ");
+
+    // ✅ Filter sources by search
+    const filteredSources = useMemo(() => {
+        if (!searchTerm.trim()) return localSources;
+        return localSources.filter((src) =>
+            src.name.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+    }, [localSources, searchTerm]);
 
     return (
         <div className="space-y-2">
-            {/* <div className="flex items-center justify-between w-full">
-                <Label>Source</Label>
-                <PlusCircle
-                    className="text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]"
-                    onClick={() => setDialogOpen(true)}
-                />
-            </div> */}
-
             {/* Multi-select Popover */}
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
-                        className="w-full justify-between text-left h-[40px]"
+                        className="w-full justify-between text-left h-[36px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]"
                     >
-                        <span className="truncate">
+                        <span className="truncate text-sm">
                             {selectedLabels || "Select Sources"}
                         </span>
+                        {/* ✅ Chevron icon with rotation animation */}
+                        <ChevronDown
+                            className={`w-4 h-4 ml-2 text-[#62748e] transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
+                                }`}
+                        />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[260px] p-2" align="start">
+
+                <PopoverContent className="w-[220px] p-2" align="start">
+                    {/* ✅ Search Input */}
+                    <div className="relative mb-2">
+                        <Input
+                            placeholder="Search sources..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none !ring-0 !outline-none"
+                        />
+                    </div>
+
                     {/* ✅ Clear All Button */}
                     {value.length > 0 && (
                         <div
@@ -124,9 +103,10 @@ export function SourceSelect({
                         </div>
                     )}
 
+                    {/* ✅ Source List */}
                     <div className="max-h-56 overflow-y-auto space-y-1">
-                        {localSources.length > 0 ? (
-                            localSources.map((src) => (
+                        {filteredSources.length > 0 ? (
+                            filteredSources.map((src) => (
                                 <div
                                     key={src.id}
                                     className="flex items-center gap-2 px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
@@ -144,45 +124,6 @@ export function SourceSelect({
                     </div>
                 </PopoverContent>
             </Popover>
-
-            {/* Dialog for adding new source */}
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                        <DialogTitle>Add New Source</DialogTitle>
-                        <DialogDescription>Enter a new source name below</DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                        <Label htmlFor="newSource">Source Name</Label>
-                        <Input
-                            id="newSource"
-                            placeholder="Enter new source"
-                            value={newSource}
-                            onChange={(e) => {
-                                setNewSource(e.target.value)
-                                setError("")
-                            }}
-                            className={
-                                error
-                                    ? "border-red-500 focus-visible:ring-red-500"
-                                    : "focus-visible:border-blue-500 focus-visible:ring-blue-500"
-                            }
-                        />
-                        {error && <p className="text-xs text-red-500">{error}</p>}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
-                        </DialogClose>
-                        <Button
-                            onClick={handleAddSource}
-                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
-                        >
-                            Add
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
         </div>
-    )
+    );
 }
