@@ -295,7 +295,6 @@ class TenantService
             "employee" => $employee
         ];
     }
-
     /**
  * ✅ Create company record only (without tenant setup)
  */
@@ -354,7 +353,10 @@ public function createCompanyOnly(array $companyData): array
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
             ]);
 
-            // Step 2: Store database credentials
+            // ✅ Step 2: Create employee record in MASTER database
+            $employee = $this->createEmployeeForCompanyInMaster($company, $companyData);
+
+            // Step 3: Store database credentials
             CompanyDatabase::on('mysql')->create([
                 'company_id' => $company->id,
                 'database_name' => $actualDatabaseName,
@@ -364,7 +366,7 @@ public function createCompanyOnly(array $companyData): array
                 'port' => $dbCredentials['port']
             ]);
 
-            // Step 3: Register with external services if in production
+            // Step 4: Register with external services if in production
             $envValue = config('app.env', 'production');
             
             if ($envValue === 'production') {
@@ -393,6 +395,7 @@ public function createCompanyOnly(array $companyData): array
 
             return [
                 'company' => $company,
+                'employee' => $employee, // ✅ Return employee data
                 'external_services' => [
                     'gotincite' => !empty($gotincite),
                     'ninja_support' => !empty($ninjaSupport)
@@ -400,7 +403,7 @@ public function createCompanyOnly(array $companyData): array
             ];
         });
 
-        // Step 4: Setup tenant database schema OUTSIDE transaction
+        // Step 5: Setup tenant database schema OUTSIDE transaction
         try {
             $this->setupTenantDatabaseForCompanyOnly($result['company']);
         } catch (Exception $e) {
@@ -414,6 +417,8 @@ public function createCompanyOnly(array $companyData): array
 
             // Cleanup master DB records
             if (isset($result['company'])) {
+                // ✅ Also delete the employee record
+                \DB::table('employees')->where('company_id', $result['company']->id)->delete();
                 CompanyDatabase::on('mysql')->where('company_id', $result['company']->id)->delete();
                 Company::on('mysql')->where('id', $result['company']->id)->delete();
             }
@@ -426,6 +431,7 @@ public function createCompanyOnly(array $companyData): array
         return [
             'success' => true,
             'company' => $result['company'],
+            'employee' => $result['employee'], // ✅ Include employee in response
             'company_url' => $companyUrl,
             'external_services' => $result['external_services'],
             'environment' => $this->isProduction ? 'production' : 'local'
@@ -440,6 +446,76 @@ public function createCompanyOnly(array $companyData): array
         $this->handleFailureCleanup($databaseName, $identifier);
         
         throw new Exception('Failed to create company: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Create employee record in MASTER database for company creation
+ */
+protected function createEmployeeForCompanyInMaster(Company $company, array $companyData)
+{
+    try {
+        // Generate default password
+        $defaultPassword = Hash::make('Welcome123!');
+        
+        // Generate employee ID
+        $lastEmployee = DB::connection('mysql')->table('employees')->orderBy('id', 'desc')->first();
+        $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
+        $employeeId = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+
+        // Get default role (Super Admin)
+        $defaultRoleId = $this->getDefaultMasterRoleId();
+
+        // Use email as username (remove @ and everything after)
+        $username = strtolower(explode('@', $companyData['email'])[0]);
+        $username = preg_replace('/[^a-z0-9._]/', '', $username);
+
+        // Employee data - include all required fields
+        $employeeData = [
+            'company_id' => $company->id,
+            'tenant_employee_id' => 0,
+            'employee_id' => $employeeId,
+            'username' => $username,
+            'first_name' => $companyData['contact_person'] ?? $companyData['name'],
+            'last_name' => '',
+            'work_email' => $companyData['email'],
+            'personal_email' => $companyData['email'],
+            'mobile_no' => $companyData['phone'] ?? null,
+            'work_phone_no' => $companyData['phone'] ?? null,
+            'password' => $defaultPassword,
+            'role_id' => $defaultRoleId,
+            'job_title' => 'Administrator',
+            'is_active' => true,
+            'record_status' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'created_ip' => request()->ip(),
+            'updated_ip' => request()->ip(),
+        ];
+
+        // Insert into master database employees table and get the ID
+        $masterEmployeeId = DB::connection('mysql')->table('employees')->insertGetId($employeeData);
+        
+        // Get the created employee
+        $employee = DB::connection('mysql')->table('employees')->where('id', $masterEmployeeId)->first();
+
+        Log::info('Employee created in master database during company creation', [
+            'company_id' => $company->id,
+            'work_email' => $companyData['email'],
+            'employee_code' => $employeeId,
+            'username' => $username
+        ]);
+
+        return $employee; // ✅ Return the employee object
+        
+    } catch (Exception $e) {
+        Log::error('Failed to create employee in master database during company creation', [
+            'company_id' => $company->id,
+            'company_name' => $company->name,
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString()
+        ]);
+        throw $e;
     }
 }
 
