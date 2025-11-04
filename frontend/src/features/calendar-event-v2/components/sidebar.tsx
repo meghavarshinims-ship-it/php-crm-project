@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { useCalendarContext } from '../context/calendar-context'
 import { useListAppointments } from '../hooks/useListAppointments'
 import MiniCalendar from './mini-calendar'
 import { ScrollableUserList } from './users-list'
@@ -16,15 +17,14 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
+  const {
+    selectedCalendars,
+    setSelectedCalendars,
+    selectedUsers,
+    setSelectedUsers,
+  } = useCalendarContext()
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
-  const [selectedCalendar, setSelectedCalendar] = useState<string[]>([])
-  // const { data: teamMembers, isLoading } = useListTeamMembers({
-  //   page: 1,
-  //   limit: 1000,
-  //   q: '',
-  // })
 
   const { data: appointments, isLoading: isLoadingAppointments } =
     useListAppointments({
@@ -40,10 +40,10 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
   }
 
   const handleCalendarToggle = (calendar: string) => {
-    const newSelection = selectedCalendar.includes(calendar)
-      ? selectedCalendar.filter((c) => c !== calendar)
-      : [...selectedCalendar, calendar]
-    setSelectedCalendar(newSelection)
+    const newSelection = selectedCalendars.includes(calendar)
+      ? selectedCalendars.filter((c) => c !== calendar)
+      : [...selectedCalendars, calendar]
+    setSelectedCalendars(newSelection)
   }
 
   return (
@@ -136,7 +136,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                 >
                   <Checkbox
                     id={appointment.id?.toString()}
-                    checked={selectedCalendar.includes(
+                    checked={selectedCalendars.includes(
                       appointment.meta?.calendar?.id?.toString()
                     )}
                     onCheckedChange={() =>

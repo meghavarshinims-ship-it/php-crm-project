@@ -1,6 +1,5 @@
-import axios from "axios"
+import axios from 'axios'
 
-// 🧩 Company model (returned by backend)
 export interface Company {
   id: number
   name: string
@@ -19,7 +18,7 @@ export interface CompanyCreatePayload {
   company_email: string
   mobile_number: string
   company_address: string
-  industry: "general" | "home-builder"
+  industry: 'general' | 'home-builder'
   password: string
 }
 
@@ -50,12 +49,13 @@ export interface CompanyListResponse {
 // ✅ Get paginated companies
 export const getCompanies = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = '',
+  reseller_id = 0
 ): Promise<CompanyListResponse> => {
-  const { data } = await axios.get("/companies", {
-    params: { page, search: searchQuery },
-  })
-  console.log("Fetched companies:", data)
+  const params: Record<string, any> = { page, search: searchQuery }
+  if (reseller_id > 0) params.reseller_id = reseller_id
+
+  const { data } = await axios.get('/companies', { params })
   return data
 }
 
@@ -69,7 +69,7 @@ export const getCompanyById = async (id: number): Promise<Company> => {
 export const createCompany = async (
   company: CompanyCreatePayload
 ): Promise<Company> => {
-  const { data } = await axios.post("/companies/create", company)
+  const { data } = await axios.post('/companies/create', company)
   return data
 }
 

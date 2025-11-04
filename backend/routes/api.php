@@ -133,9 +133,19 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
-
+Route::prefix('companies')->group(function () {
+    Route::get('/', [CompanyController::class, 'list']);
+    Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
+    Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
+    Route::get('/{id}', [CompanyController::class, 'show']);
+    Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
+    Route::delete('/{id}', [CompanyController::class, 'destroy']);
+    Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+    Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+});
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
+    
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
@@ -233,6 +243,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
             Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
             Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+            Route::post('/contact-conversion', [ReportController::class, 'getContactConversionReport']);
         });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
@@ -1036,6 +1047,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
         Route::post('import-employees', [EmployeeImportController::class, 'import']);
+
+        Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
+        Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
     });
 });
 
@@ -1084,8 +1099,8 @@ Route::prefix('facebook')->group(function () {
     Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
     
     // Integration Management
-    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
-    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+   // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+   // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
 
 Route::get('/communities', [DropdownController::class, 'communities']);

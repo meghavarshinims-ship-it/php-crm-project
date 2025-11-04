@@ -40,106 +40,128 @@ class FacebookController extends Controller
         return response()->json(['url' => $authUrl]);
     }
 
-    public function callback(Request $request)
-    {
-        $code  = $request->get('code');
-        $state = json_decode(base64_decode($request->get('state')), true);
 
-        if (!$code || !$state) {
-            return response()->json(['message' => 'Missing code or state'], 400);
-        }
-
-        $tenantIdentifier = $state['tenant_id'] ?? null;
-        $employeeId       = $state['employee_id'] ?? null;
-
-        // Switch to tenant database
-        $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
-        if (!$company) {
-            return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
-        }
-
-        Config::set('database.connections.tenant.database', $company->database_name);
-        DB::purge('tenant');
-        DB::reconnect('tenant');
-
-        // Exchange code → access token
-        $response = Http::asForm()->post('https://graph.facebook.com/v19.0/oauth/access_token', [
-            'client_id'     => config('services.facebook.client_id'),
-            'client_secret' => config('services.facebook.client_secret'),
-            'redirect_uri'  => config('services.facebook.redirect_uri'),
-            'code'          => $code,
-        ]);
-
-        $tokenResponse = $response->json();
-
-        if (isset($tokenResponse['error'])) {
-            return response()->json([
-                'message' => 'Facebook OAuth error: ' . ($tokenResponse['error']['message'] ?? 'Unknown error')
-            ], 422);
-        }
-
-        $accessToken = $tokenResponse['access_token'];
-
-        // Get Facebook user details with leads_retrieval permission
-        $userResponse = Http::get("https://graph.facebook.com/v19.0/me", [
-            'access_token' => $accessToken,
-            'fields'       => 'id,name,email,pages{id,name,access_token,category,link,leadgen_forms{id,name}}'
-        ]);
-
-        $facebookUser = $userResponse->json();
-
-        if (isset($facebookUser['error'])) {
-            return response()->json([
-                'message' => 'Failed to fetch Facebook user: ' . ($facebookUser['error']['message'] ?? 'Unknown error')
-            ], 422);
-        }
-
-        // Get user's pages and lead forms
-        $pages = $facebookUser['pages']['data'] ?? [];
-        $leadForms = [];
-
-        foreach ($pages as &$page) {
-            $pageLeadForms = $page['leadgen_forms']['data'] ?? [];
-            $leadForms = array_merge($leadForms, $pageLeadForms);
-            
-            // Set up webhook for leadgen if page has lead forms
+public function callback(Request $request)
+{
+    $code  = $request->get('code');
+    $state = json_decode(base64_decode($request->get('state')), true);
+ 
+    if (!$code || !$state) {
+        return response()->json(['message' => 'Missing code or state'], 400);
+    }
+ 
+    $tenantIdentifier = $state['tenant_id'] ?? null;
+    $employeeId       = $state['employee_id'] ?? null;
+ 
+    // 🔹 Switch to tenant database
+    $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+    if (!$company) {
+        return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
+    }
+ 
+    Config::set('database.connections.tenant.database', $company->database_name);
+    DB::purge('tenant');
+    DB::reconnect('tenant');
+ 
+    // 🔹 Exchange code → access token
+    $tokenResponse = Http::withoutVerifying()->asForm()->post('https://graph.facebook.com/v19.0/oauth/access_token', [
+        'client_id'     => config('services.facebook.client_id'),
+        'client_secret' => config('services.facebook.client_secret'),
+        'redirect_uri'  => config('services.facebook.redirect_uri'),
+        'code'          => $code,
+    ])->json();
+ 
+    if (isset($tokenResponse['error'])) {
+        return response()->json([
+            'message' => 'Facebook OAuth error: ' . ($tokenResponse['error']['message'] ?? 'Unknown error')
+        ], 422);
+    }
+ 
+    $accessToken    = $tokenResponse['access_token'];
+    $appSecretProof = hash_hmac('sha256', $accessToken, config('services.facebook.client_secret'));
+ 
+    // 🔹 Get Facebook user basic details
+    $userResponse = Http::withoutVerifying()->withToken($accessToken)->get('https://graph.facebook.com/v19.0/me', [
+        'fields'          => 'id,name,email',
+        'appsecret_proof' => $appSecretProof,
+    ])->json();
+ 
+    if (isset($userResponse['error'])) {
+        return response()->json([
+            'message' => 'Failed to fetch Facebook user: ' . ($userResponse['error']['message'] ?? 'Unknown error')
+        ], 422);
+    }
+ 
+    // 🔹 Get pages the user manages (secure with appsecret_proof)
+    $pagesResponse = Http::withoutVerifying()->withToken($accessToken)->get('https://graph.facebook.com/v19.0/me/accounts', [
+        'fields'          => 'id,name,access_token,category,link,picture{url}',
+        'appsecret_proof' => $appSecretProof,
+    ])->json();
+ 
+    if (isset($pagesResponse['error'])) {
+        return response()->json([
+            'message' => 'Failed to fetch user pages: ' . ($pagesResponse['error']['message'] ?? 'Unknown error')
+        ], 422);
+    }
+ 
+    $pages     = $pagesResponse['data'] ?? [];
+    $leadForms = [];
+ 
+    // 🔹 Fetch leadgen forms for each page
+    foreach ($pages as &$page) {
+        $pageAccessToken = $page['access_token'];
+        $pageSecretProof = hash_hmac('sha256', $pageAccessToken, config('services.facebook.client_secret'));
+ 
+        $leadFormsResponse = Http::withoutVerifying()->withToken($pageAccessToken)->get(
+            "https://graph.facebook.com/v19.0/{$page['id']}/leadgen_forms",
+            [
+                'fields'          => 'id,name',
+                'appsecret_proof' => $pageSecretProof,
+            ]
+        )->json();
+ 
+        if (!isset($leadFormsResponse['error'])) {
+            $pageLeadForms = $leadFormsResponse['data'] ?? [];
+            $leadForms     = array_merge($leadForms, $pageLeadForms);
+ 
+            // Set up leadgen webhook if forms exist
             if (!empty($pageLeadForms)) {
-                $this->setupLeadgenWebhook($page['id'], $page['access_token'], $tenantIdentifier, $employeeId);
+                $this->setupLeadgenWebhook($page['id'], $pageAccessToken, $tenantIdentifier, $employeeId);
             }
         }
-
-        // Save tenant-specific integration
-        Integration::on('tenant')->updateOrCreate(
-            [
-                'provider'  => 'facebook',
-                'key'       => 'config',
-                'master_id' => $employeeId,
-            ],
-            [
-                'value' => json_encode([
-                    'facebook_user_id' => $facebookUser['id'],
-                    'facebook_email'   => $facebookUser['email'] ?? null,
-                    'facebook_name'    => $facebookUser['name'],
-                    'access_token'     => $accessToken,
-                    'expires_at'       => now()->addSeconds($tokenResponse['expires_in'] ?? 0),
-                    'pages'            => $pages,
-                    'lead_forms'       => $leadForms,
-                    'connected_at'     => now(),
-                ]),
-                'connected_at' => now(),
-            ]
-        );
-
-        // Set up webhooks for pages
-        foreach ($pages as $page) {
-            $this->setupPageWebhook($page['id'], $page['access_token'], $tenantIdentifier, $employeeId);
-        }
-
-        // Redirect to frontend
-        $url = config('app.frontend_url') . "/$tenantIdentifier/integrations";
-        return redirect($url);
     }
-
+ 
+    // 🔹 Save tenant-specific integration
+    Integration::on('tenant')->updateOrCreate(
+        [
+            'provider'  => 'facebook',
+            'key'       => 'config',
+            'master_id' => $employeeId,
+        ],
+        [
+            'value' => json_encode([
+                'facebook_user_id' => $userResponse['id'],
+                'facebook_email'   => $userResponse['email'] ?? null,
+                'facebook_name'    => $userResponse['name'],
+                'access_token'     => $accessToken,
+                'expires_at'       => now()->addSeconds($tokenResponse['expires_in'] ?? 0),
+                'pages'            => $pages,
+                'lead_forms'       => $leadForms,
+                'connected_at'     => now(),
+            ]),
+            'connected_at' => now(),
+        ]
+    );
+ 
+    // 🔹 Setup page webhooks
+    foreach ($pages as $page) {
+        $this->setupPageWebhook($page['id'], $page['access_token'], $tenantIdentifier, $employeeId);
+    }
+ 
+    // 🔹 Redirect to frontend integration page
+    $url = rtrim(config('app.frontend_url'), '/') . "/$tenantIdentifier/integrations";
+    return redirect($url);
+}
     /**
      * Set up webhook for Facebook page
      */

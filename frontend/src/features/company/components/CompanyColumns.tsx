@@ -26,21 +26,20 @@ export interface Company {
   "Status": string
 }
 
-// const avatarPalette = [
-//   { bg: "#FEE2E2", text: "#B91C1C" },
-//   { bg: "#DCFCE7", text: "#166534" },
-//   { bg: "#DBEAFE", text: "#1E3A8A" },
-//   { bg: "#FEF9C3", text: "#92400E" },
-//   { bg: "#EDE9FE", text: "#5B21B6" },
-//   { bg: "#FCE7F3", text: "#9D174D" },
-//   { bg: "#FFEDD5", text: "#C2410C" },
-//   { bg: "#F3F4F6", text: "#111827" },
-//   { bg: "#CCFBF1", text: "#0F766E" },
-//   { bg: "#E0E7FF", text: "#3730A3" },
-// ]
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+]
 
 export const getCompanyColumns = (
-  company?: { reseller_id?: number | null },
   onDelete?: (id: number) => void
 ): ColumnDef<Company, any>[] => {
   const columns: ColumnDef<Company, any>[] = [
@@ -72,44 +71,42 @@ export const getCompanyColumns = (
       size: 40,
     },
   ]
+  {
+    columns.push({
+      accessorKey: "Reseller Name",
+      enableSorting: true,
+      header: ({ column }: { column: Column<Company, unknown> }) => (
+        <Button
+          variant="ghost"
+          className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+          onClick={() =>
+            column.toggleSorting(column.getIsSorted() === "asc")
+          }
+        >
+          Reseller Name
+          <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const name = row.original["Reseller Name"] || "—"
+        // const firstLetter = name !== "—" ? name.charAt(0).toUpperCase() : "?"
+        // const paletteIndex = row.index % avatarPalette.length
+        // const { bg, text } = avatarPalette[paletteIndex]
 
-  // 👇 Add "Reseller Name" column ONLY if user is NOT a reseller
-  // if (!company?.reseller_id) {
-  //   columns.push({
-  //     accessorKey: "Reseller Name",
-  //     enableSorting: true,
-  //     header: ({ column }: { column: Column<Company, unknown> }) => (
-  //       <Button
-  //         variant="ghost"
-  //         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
-  //         onClick={() =>
-  //           column.toggleSorting(column.getIsSorted() === "asc")
-  //         }
-  //       >
-  //         Reseller Name
-  //         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
-  //       </Button>
-  //     ),
-  //     cell: ({ row }) => {
-  //       const name = row.original["Reseller Name"] || "—"
-  //       const firstLetter = name !== "—" ? name.charAt(0).toUpperCase() : "?"
-  //       const paletteIndex = row.index % avatarPalette.length
-  //       const { bg, text } = avatarPalette[paletteIndex]
-
-  //       return (
-  //         <div className="flex items-center gap-2">
-  //           <div
-  //             className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
-  //             style={{ backgroundColor: bg, color: text }}
-  //           >
-  //             {firstLetter}
-  //           </div>
-  //           <span className="text-gray-800 font-medium">{name}</span>
-  //         </div>
-  //       )
-  //     },
-  //   })
-  // }
+        return (
+          <div className="flex items-center gap-2">
+            {/* <div
+              className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+              style={{ backgroundColor: bg, color: text }}
+            >
+              {firstLetter}
+            </div> */}
+            <span className="text-gray-800 font-medium">{name}</span>
+          </div>
+        )
+      },
+    })
+  }
 
   // ✅ Company Email
   columns.push({

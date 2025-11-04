@@ -8,6 +8,7 @@ import Pagination from "@/components/pagination/pagination"
 import { useCompanies, useDeleteCompany, } from "./hooks/useCompany"
 import CompanyTableToolbar from "./components/CompanyTableToolbar"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { useAuth } from "@/context/AuthContext"
 
 // ✅ Define expected API response type
 interface CompanyListResponse {
@@ -55,13 +56,15 @@ const CompanyListView: React.FC = () => {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
+  const { company } = useAuth()
+  
 
   // ✅ Fetch companies
   const {
     data: companies,
     isLoading,
     isError,
-  } = useCompanies(page, searchQuery) as {
+  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0) as {
     data?: CompanyListResponse
     isLoading: boolean
     isError: boolean
@@ -80,7 +83,7 @@ const CompanyListView: React.FC = () => {
   }, [identifier, navigate])
 
   const handleDelete = useCallback(
-    (id: number) => {
+    (id: number ) => {
       deleteCompany.mutate(id)
     },
     [deleteCompany]
@@ -134,7 +137,6 @@ const CompanyListView: React.FC = () => {
           {content}
         </CardContent>
       </Card>
-
       {/* 🔹 Pagination */}
       {companies?.meta && companies.data.length > 0 && (
         <Pagination
