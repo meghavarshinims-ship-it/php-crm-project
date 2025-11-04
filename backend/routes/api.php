@@ -103,6 +103,9 @@ use App\Http\Controllers\Api\FacebookController;
 use App\Http\Controllers\Api\Report\ReportController;
 
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\Api\AiMailController;
+
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -142,6 +145,10 @@ Route::prefix('v1')->group(function () {
     Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
 
 
+    //AI Mail Reply API routes
+    Route::prefix('ai')->group(function () {
+            Route::post('/email_summary', [AiMailController::class, 'getAiMailSummary']);
+    });
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
@@ -335,9 +342,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
-        Route::get('employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class,'listEmployeesWithPipeline']);
-       
-
+        
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);

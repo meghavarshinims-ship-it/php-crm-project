@@ -380,7 +380,6 @@ const Email: FC = () => {
                         ) : (
                           <SentEmailViewer
                             sentEmails={filteredSent}
-                            setSentEmails={setSentEmails}
                             setSelectedEmail={(email: Email) =>
                               setSelectedEmail(email)
                             }
