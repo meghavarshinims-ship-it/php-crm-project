@@ -219,7 +219,7 @@ public function createCompany(Request $request): JsonResponse
 {
     try {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'name' => 'required|string|unique:companies,name|max:255',
             'email' => 'required|email|unique:companies,email',
             'phone' => 'required|string|max:20',
             'address' => 'nullable|string',
