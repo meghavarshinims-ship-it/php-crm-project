@@ -23,6 +23,10 @@ import {
     Download,
     Eye,
     PlayCircle,
+    Star,
+    Reply,
+    Printer,
+    ChevronUp,
 } from "lucide-react"
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -54,7 +58,7 @@ import StartWithTemplateModal from "./dialogs/StartWithTemplateModal";
 import { WhatsAppTemplatePopup } from "./dialogs/WhatsAppTemplatePopup";
 import { Input } from "@/components/ui/input";
 import clearSvg from '@/assets/clearFilter.svg'
-import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
+// import blackReplayIcon from '@/assets/Contact/blackReplayIcon.svg'
 import { Skeleton } from "@/components/ui/skeleton";
 import { PhoneCallPopup } from "./dialogs/PhoneCallPopup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,18 +68,19 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 // import { getTwilioDetails } from "@/api/twilio";
 import AudioPlayerPopup from "./dialogs/AudioPlayerPopup";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
+// import CommonEmailCard from "@/components/commonEmailCard/CommonEmailCard";
 import { ReplyEditor } from "./common/ReplyEditor";
 import { useConnectionStatusStore } from "@/stores/connectionStatus";
 import { EmptyCardState } from "../components/EmptyCard/EmptyState";
 
 import EmptyNoCall from "@/assets/Contact/4nocall.svg"
 import EmptyNoText from "@/assets/Contact/6notext.svg"
-import EmptyNoEmail from "@/assets/Contact/1email.png"
+// import EmptyNoEmail from "@/assets/Contact/1email.png"
 import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
 import EmptyNoTask from "@/assets/Contact/3notask.svg"
 import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 import { useSearch } from "@tanstack/react-router";
+import { fallBackColorClasses } from "@/components/common-table/columns/opportunitiesColumns";
 
 type CallRecord = {
     id: number;
@@ -1148,16 +1153,16 @@ type Email = {
     isImportant?: boolean;
 }
 
-type EmailHistoryProps = {
-    groupedEmails: any;
-    onDelete?: (id: string) => void;
-    activeTab?: string
-    showCreationModel?: boolean;
-    setOpenConfirmDelete: any
-    searchValues: any
-    emails: any
-    setShowCreationModel: any
-}
+// type EmailHistoryProps = {
+//     groupedEmails: any;
+//     onDelete?: (id: string) => void;
+//     activeTab?: string
+//     showCreationModel?: boolean;
+//     setOpenConfirmDelete: any
+//     searchValues: any
+//     emails: any
+//     setShowCreationModel: any
+// }
 // export const downloadFile = async (fileUrl: string, fileName?: string) => {
 //     try {
 //         const finalUrl = normalizeFileUrl(fileUrl);
@@ -1263,123 +1268,433 @@ function groupEmailsByMonth(data: any) {
     }, {});
 }
 
-const handlePrint = (printContent: any) => {
-    if (!printContent) return;
-
+export const handlePrint = (email: any) => {
     const printWindow = window.open("", "_blank", "width=800,height=600");
-    if (printWindow) {
-        printWindow.document.write(`
-  <html>
-    <head>
-      <title>Print</title>
-      <style>
-        /* You can add Tailwind classes or custom styles here */
-        body { font-family: sans-serif; padding: 20px; }
-      </style>
-    </head>
-    <body>
-      ${printContent.innerHTML}
-    </body>
-  </html>
-`);
-        printWindow.document.close();
-        printWindow.focus();
-        printWindow.print();
-        printWindow.close();
-    }
-}
+    if (!printWindow) return;
 
+    const getAllEmails = (emailData: any): any[] => {
+        let emails = [emailData];
+        if (emailData.replies && emailData.replies.length > 0) {
+            emailData.replies.forEach((reply: any) => {
+                emails = [...emails, ...getAllEmails(reply)];
+            });
+        }
+        return emails;
+    };
 
-export interface EmailThreadProps {
+    const allEmails = getAllEmails(email);
+    const currentDate = new Date().toLocaleString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+
+    const printContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>CRM - ${email.subject}</title>
+                <style>
+                    * {
+                        margin: 0;
+                        padding: 0;
+                        box-sizing: border-box;
+                    }
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 40px;
+                        background: white;
+                        color: #000;
+                        font-size: 13px;
+                        line-height: 1.5;
+                    }
+                    .print-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 30px;
+                        padding-bottom: 10px;
+                    }
+                    .gmail-logo {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        font-size: 20px;
+                        color: #5f6368;
+                    }
+                    .print-info {
+                        text-align: right;
+                        color: #5f6368;
+                        font-size: 11px;
+                    }
+                    .email-subject {
+                        font-size: 18px;
+                        font-weight: normal;
+                        margin-bottom: 5px;
+                        color: #000;
+                    }
+                    .message-count {
+                        color: #5f6368;
+                        font-size: 12px;
+                        margin-bottom: 30px;
+                    }
+                    .email-container {
+                        margin-bottom: 30px;
+                        page-break-inside: avoid;
+                    }
+                    .email-header {
+                        margin-bottom: 15px;
+                        padding-bottom: 10px;
+                        border-bottom: 1px solid #e0e0e0;
+                    }
+                    .sender-info {
+                        font-weight: bold;
+                        margin-bottom: 3px;
+                    }
+                    .email-meta {
+                        color: #5f6368;
+                        font-size: 12px;
+                        line-height: 1.6;
+                    }
+                    .email-meta-row {
+                        margin: 2px 0;
+                    }
+                    .email-meta-label {
+                        display: inline-block;
+                        font-weight: bold;
+                        min-width: 60px;
+                    }
+                    .email-body {
+                        margin: 15px 0;
+                        line-height: 1.6;
+                        color: #000;
+                    }
+                    .email-body * {
+                        max-width: 100%;
+                    }
+                    .email-body img {
+                        max-width: 100%;
+                        height: auto;
+                    }
+                    .quoted-text {
+                        color: #888;
+                        padding-left: 10px;
+                        border-left: 2px solid #ccc;
+                        margin-top: 15px;
+                    }
+                    .separator {
+                        border-bottom: 1px solid #e0e0e0;
+                        margin: 25px 0;
+                    }
+                    @media print {
+                        body {
+                            padding: 20px;
+                        }
+                        .email-container {
+                            page-break-inside: avoid;
+                        }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="print-header">
+                    <div class="gmail-logo">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <path fill="#EA4335" d="M5 5v14h14V5H5zm12 12H7V7h10v10z"/>
+                        </svg>
+                        <span>CRM</span>
+                    </div>
+                    <div class="print-info">
+                        ${currentDate}<br>
+                        1 sheet of paper
+                    </div>
+                </div>
+
+                <div class="email-subject">${email.subject || 'No Subject'}</div>
+                <div class="message-count">${allEmails.length} message${allEmails.length > 1 ? 's' : ''}</div>
+
+                ${allEmails.map((emailItem, index) => {
+        const cleanBody = emailItem.content
+            ? emailItem.content.replace(/<span[^>]*style=['"]color:\s*gray[^>]*>[\s\S]*?<\/span>/gi, '')
+            : '';
+
+        return `
+                        <div class="email-container">
+                            <div class="email-header">
+                                <div class="sender-info">
+                                    ${emailItem.author || 'Unknown Sender'} &lt;${emailItem.emails?.to || emailItem.email || ''}&gt;
+                                </div>
+                                <div class="email-meta">
+                                    <div class="email-meta-row">
+                                        <span class="email-meta-label">Reply-To:</span> ${emailItem.emails?.to || ''}
+                                    </div>
+                                    <div class="email-meta-row">
+                                        <span class="email-meta-label">To:</span> ${emailItem.emails?.to || ''}
+                                    </div>
+                                    ${emailItem.emails?.cc ? `
+                                    <div class="email-meta-row">
+                                        <span class="email-meta-label">Cc:</span> ${emailItem.emails.cc}
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            <div class="email-body">
+                                ${cleanBody}
+                            </div>
+                            ${index < allEmails.length - 1 ? '<div class="separator"></div>' : ''}
+                        </div>
+                    `;
+    }).join('')}
+
+                <script>
+                    window.onload = function() {
+                        setTimeout(function() {
+                            window.print();
+                        }, 250);
+                    };
+                </script>
+            </body>
+            </html>
+        `;
+
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+};
+
+interface EmailThreadProps {
     email: any;
     handlePrint: (email: any) => void;
     downloadFile: (file: any) => void;
-    emailCardRef?: React.RefObject<HTMLDivElement | null>;
-    level?: number; // Track nesting level for indentation
+    onDelete?: (id: string) => void;
+    level?: number;
+    isLast?: boolean;
 }
 
-export const EmailThread: React.FC<EmailThreadProps> = ({
-    email,
-    handlePrint,
-    downloadFile,
-    emailCardRef,
-    level = 0
-}) => {
-    const [openReply, setOpenReply] = useState(false);
 
-    // Calculate left margin based on nesting level
-    const marginLeft = level > 0 ? `${level * 10}px` : '0px';
+
+// Individual Email Message Component (Gmail-like)
+const EmailMessage: React.FC<{
+    email: any;
+    handlePrint: any;
+    downloadFile: any;
+    onDelete?: any;
+    level: number;
+    isExpanded: boolean;
+    onToggleExpand: () => void;
+    onReply: () => void;
+    onStar: (isStarred: boolean) => void;
+}> = ({ email, handlePrint, downloadFile, onDelete, level, isExpanded, onToggleExpand, onReply, onStar }) => {
+    // const [showActions, setShowActions] = useState(false);
 
     return (
-        <div style={{ marginLeft }}>
-            <CommonEmailCard
-                email={email}
-                handlePrint={handlePrint}
-                downloadFile={downloadFile}
-                emailCardRef={level === 0 ? emailCardRef : undefined}
-                open={openReply}
-                setOpen={setOpenReply}
-            />
-
-            {!openReply && level > 0 && (
-                <Button
-                    variant="ghost"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenReply(true);
-                    }}
-                    className="w-auto border border-gray-300 ml-10 mt-[-5px]"
+        <div
+            className={`group relative bg-white border-b hover:shadow-sm transition-all ${level > 0 ? 'ml-12' : ''}`}
+        // onMouseEnter={() => setShowActions(true)}
+        // onMouseLeave={() => setShowActions(false)}
+        >
+            {/* Collapsed View */}
+            {!isExpanded && (
+                <div
+                    className="flex items-center gap-3 px-4 py-3 cursor-pointer"
+                    onClick={onToggleExpand}
                 >
-                    <img
-                        src={blackReplayIcon}
-                        alt="Reply"
-                        className="w-4 h-4"
-                    />
-                    Reply
-                </Button>
-            )}
+                    <Avatar className="w-10 h-10">
+                        <AvatarImage src={email.avatar} />
+                        <AvatarFallback className={`${fallBackColorClasses[email.id % fallBackColorClasses.length]} text-white text-sm font-semibold`}>
+                            {email.author?.charAt(0)?.toUpperCase()}
+                        </AvatarFallback>
+                    </Avatar>
 
-            {openReply && (
-                <div className="px-4 pb-4">
-                    <ReplyEditor
-                        open={openReply}
-                        setOpen={setOpenReply}
-                        mailId={email.id}
-                        email={email}
-                    />
+                    <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm text-gray-900">
+                                {email.author}
+                            </span>
+                            {email.tagCount > 0 && (
+                                <span className="flex items-center gap-1 bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full">
+                                    📎 {email.tagCount}
+                                </span>
+                            )}
+                        </div>
+                        <p className="text-sm text-gray-600 truncate">
+                            {email.subject}
+                        </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-500">{email.date}</span>
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onStar(!email.isStarred);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                            {email.isStarred ? (
+                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                            ) : (
+                                <Star className="w-4 h-4 text-gray-400 hover:text-gray-600" />
+                            )}
+                        </button>
+                    </div>
                 </div>
             )}
 
-            {/* Recursively render nested replies */}
-            {email?.replies?.length > 0 && (
-                <div className="px-3 py-3">
-                    {level === 0 && (
-                        <hr className="border-gray-300 border-b-1 w-full mb-2" />
+            {/* Expanded View */}
+            {isExpanded && (
+                <div className="px-4 py-4">
+                    {/* Header */}
+                    <div className="flex items-start gap-3 mb-4">
+                        <Avatar className="w-10 h-10">
+                            <AvatarImage src={email.avatar} />
+                            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-500 text-white text-sm font-semibold">
+                                {email.author?.charAt(0)?.toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+
+                        <div className="flex-1">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-semibold text-sm text-gray-900">
+                                            {email.author}
+                                        </span>
+                                        <span className="text-xs text-gray-500">
+                                            {email.date}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
+                                        <span>to</span>
+                                        <span className="font-medium">{email.emails?.to}</span>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onStar(!email.isStarred);
+                                        }}
+                                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    >
+                                        {email.isStarred ? (
+                                            <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                                        ) : (
+                                            <Star className="w-4 h-4 text-gray-400" />
+                                        )}
+                                    </button>
+                                    <button
+                                        onClick={onReply}
+                                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    >
+                                        <Reply className="w-4 h-4 text-gray-600" />
+                                    </button>
+                                    <button
+                                        onClick={() => handlePrint(email)}
+                                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    >
+                                        <Printer className="w-4 h-4 text-gray-600" />
+                                    </button>
+                                    {onDelete && (
+                                        <button
+                                            onClick={() => onDelete(email.id)}
+                                            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                        >
+                                            <Trash2 className="w-4 h-4 text-gray-600" />
+                                        </button>
+                                    )}
+                                    <button
+                                        onClick={onToggleExpand}
+                                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                    >
+                                        <ChevronUp className="w-4 h-4 text-gray-600" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Email Content */}
+                    <div className="ml-13 mb-4">
+                        <div
+                            className="text-sm text-gray-800 leading-relaxed prose prose-sm max-w-none"
+                            dangerouslySetInnerHTML={{ __html: email.content }}
+                        />
+                    </div>
+
+                    {/* Attachments */}
+                    {email.attachments && email.attachments.length > 0 && (
+                        <div className="ml-13 mb-4">
+                            <div className="flex flex-wrap gap-2">
+                                {email.attachments.map((attachment: any, idx: number) => (
+                                    <div
+                                        key={idx}
+                                        className="flex items-center gap-2 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm hover:bg-gray-100 cursor-pointer"
+                                        onClick={() => downloadFile(attachment)}
+                                    >
+                                        <span>📎</span>
+                                        <span className="text-gray-700">{attachment.name}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     )}
-                    {email.replies.map((reply: any, index: number) => (
-                        <React.Fragment key={reply.id || index}>
-                            <EmailThread
-                                email={reply}
-                                handlePrint={handlePrint}
-                                downloadFile={downloadFile}
-                                level={level + 1}
-                            />
-                        </React.Fragment>
-                    ))}
+
+                    {/* Quick Actions */}
+                    <div className="ml-13 flex gap-2">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onReply}
+                            className="text-sm"
+                        >
+                            <Reply className="w-3 h-3 mr-1" />
+                            Reply
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={onReply}
+                            className="text-sm"
+                        >
+                            Forward
+                        </Button>
+                    </div>
                 </div>
             )}
         </div>
     );
 };
 
-
-function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) => void }) {
-    const [expanded, setExpanded] = useState(false);
-    const emailCardRef = useRef<HTMLDivElement | null>(null);
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+// Recursive Email Thread Component
+export const EmailThread: React.FC<EmailThreadProps> = ({
+    email,
+    handlePrint,
+    downloadFile,
+    onDelete,
+    level = 0,
+}) => {
+    const [expandedEmails, setExpandedEmails] = useState<Set<string>>(new Set([email.id]));
+    const [replyingTo, setReplyingTo] = useState<string | null>(null);
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    // const [openReply, setOpenReply] = useState(false)
-    const handleEmailStar = async (id: any, isStarred: number) => {
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+
+    const toggleExpand = (emailId: string) => {
+        setExpandedEmails(prev => {
+            const newSet = new Set(prev);
+            if (newSet.has(emailId)) {
+                newSet.delete(emailId);
+            } else {
+                newSet.add(emailId);
+            }
+            return newSet;
+        });
+    };
+
+    const handleStar = async (id: any, isStarred: number) => {
         try {
             await updateEmailLog(id, { is_favorite: isStarred, is_read: 1 })
             setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
@@ -1389,241 +1704,176 @@ function EmailCard({ email, onDelete }: { email: any; onDelete?: (id: string) =>
         }
     }
 
+    const renderEmail = (emailData: any, currentLevel: number) => {
+        const isExpanded = expandedEmails.has(emailData.id);
+        const isReplying = replyingTo === emailData.id;
 
-
-
-    // const handleReplayPopOver = () => {
-    //     setOpenReply(!openReply)
-    // }
-
-
-
-
-
-    return (
-        <>
-            <div
-                key={email.id}
-                className="relative flex flex-col gap-2 border rounded-xl shadow-sm hover:shadow-md transition-all bg-white cursor-pointer h-full"
-                onClick={(event) => {
-                    event?.stopPropagation()
-                    setExpanded((prev) => !prev)
-                }}
-            >
-                {/* Top Section */}
-                <div className="flex flex-row gap-2 items-start justify-between p-4 w-full">
-                    <div className="flex flex-col gap-1 w-full">
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-                                <Avatar className='w-6 h-6'>
-                                    <AvatarImage src={email.avatar} />
-                                    {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
-                                    <AvatarFallback className={`font-bold text-xs`}>
-                                        {email.author?.charAt(0)}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <span className="truncate">{email.author}</span>
-
-                                {email.isStarred ? (
-                                    <img
-                                        src="/images/ClientInfoIcons/fullstar.svg"
-                                        alt="Important"
-                                        className="w-4 h-4"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleEmailStar(email.id, 0);
-                                        }}
-                                    />
-                                ) : (<img
-                                    src="/images/ClientInfoIcons/emptystar.svg"
-                                    alt="Starred"
-                                    className="w-4 h-4"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleEmailStar(email.id, 1);
-                                    }}
-                                />)}
-                                {email.tagCount && (
-                                    <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
-                                        <img
-                                            src="/images/ClientInfoIcons/linkicon.svg"
-                                            alt="Linked Tags"
-                                            className="w-3 h-3"
-                                        />
-                                        {email.tagCount.toString().padStart(2, "0")}
-                                    </span>
-                                )}
-                            </div>
-
-                            <span className="text-xs text-[#535862]">{email.date}</span>
-                        </div>
-                        {!expanded && (
-                            <>
-                                <p className="text-sm font-semibold text-gray-800 truncate sm:whitespace-normal">
-                                    {email.subject}
-                                </p>
-                                <p
-                                    className={`text-sm text-gray-600 ${expanded ? "" : "line-clamp-2 sm:line-clamp-none"}`}
-                                    dangerouslySetInnerHTML={{
-                                        __html:
-                                            email.content && email.content.length > 100
-                                                ? email.content.slice(0, 100) + "..."
-                                                : email.content || ""
-                                    }}
-                                />
-
-
-                            </>
-                        )}
-                    </div>
-
-                    <button
-                        className="text-gray-400 hover:text-red-500"
-                        onClick={(e) => {
-                            e.stopPropagation(); // prevent expand toggle
-                            onDelete?.(email.id);
-                        }}
-                    >
-                        <Trash2 className="w-4 h-4" />
-                    </button>
-                </div>
-
-                {/* {expanded && (
-                    <>
-                        <CommonEmailCard
-                            email={email}
-                            handlePrint={handlePrint}
-                            downloadFile={downloadFile}
-                            emailCardRef={emailCardRef}
-                        />
-
-                        {email?.replies?.length > 0 && (
-                            <div className="px-3 py-3">
-                                <hr className="border-gray-300 border-b-1 w-full mb-2" />
-                                {email.replies.map((reply: any, index: number) => (
-                                    <>
-                                        <CommonEmailCard
-                                            key={index}
-                                            email={reply}
-                                            handlePrint={handlePrint}
-                                            downloadFile={downloadFile}
-                                            open={openReply}
-                                            setOpen={setOpenReply}
-                                        // optional, or create separate refs for replies
-                                        />
-                                        {
-                                            !openReply && (
-                                                <Button variant={"ghost"} onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleReplayPopOver();
-                                                }} className="w-auto border border-gray-300 ml-10 mt-[-5px]">
-                                                    <img
-                                                        src={blackReplayIcon}
-                                                        alt="Reply"
-                                                        className="w-4 h-4"
-                                                    />
-                                                    Reply
-                                                </Button>
-                                            )
-                                        }
-                                        {openReply && (
-                                            <div className="px-4 pb-4">
-                                                <ReplyEditor open={openReply} setOpen={setOpenReply} mailId={reply.email} email={reply} />
-                                            </div>
-                                        )}
-                                    </>
-                                ))}
-                            </div>
-                        )}
-                    </>
-                )} */}
-                <EmailThread
-                    email={email}
+        return (
+            <div key={emailData.id}>
+                <EmailMessage
+                    email={emailData}
                     handlePrint={handlePrint}
                     downloadFile={downloadFile}
-                    emailCardRef={emailCardRef}
+                    onDelete={onDelete}
+                    level={currentLevel}
+                    isExpanded={isExpanded}
+                    onToggleExpand={() => toggleExpand(emailData.id)}
+                    onReply={() => setReplyingTo(isReplying ? null : emailData.id)}
+                    onStar={(starred) => handleStar(emailData.id, starred ? 1 : 0)}
                 />
-                {/* {openReply && (
-                    <div className="px-4 pb-4">
-                        <ReplyEditor open={openReply} setOpen={setOpenReply} mailId={email.email} email={email} />
-                    </div>
-                )} */}
-            </div>
-        </>
-    );
-}
 
-function EmailHistory({ groupedEmails, onDelete, activeTab, showCreationModel, setOpenConfirmDelete, searchValues, emails, setShowCreationModel }: EmailHistoryProps) {
-    const isEmpty =
-        Object.keys(groupedEmails).length === 0 ||
-        Object.values(groupedEmails).every((emails: any) => emails.length === 0);
-    if (isEmpty) {
-        return (
-            <div>
-                {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
-                <div className="rounded-xl p-4 text-center text-sm text-gray-500">
-                    {/* No email history available. */}
-
-                    {!showCreationModel && <EmptyCardState
-                        imageSrc={EmptyNoEmail}
-                        title="Inbox is clear"
-                        description="No new mail right now—check back later."
-                        primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                    // secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                    />}
-                </div>
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex flex-col gap-6">
-            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
-            {/* {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => (
-                <div key={month} className="space-y-3">
-                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                    {emails.map((email: any) => (
-                        <EmailCard
-                            key={email.id}
-                            email={email}
-                            onDelete={() => {
-                                setOpenConfirmDelete(true);
-                                onDelete?.(email.id);
-                            }}
+                {/* Reply Editor */}
+                {isReplying && (
+                    <div className={`px-4 py-4 bg-gray-50 ${currentLevel > 0 ? 'ml-12' : ''}`}>
+                        <ReplyEditor
+                            open={isReplying}
+                            setOpen={(open) => !open && setReplyingTo(null)}
+                            mailId={emailData.id}
+                            email={emailData}
                         />
-                    ))}
-                </div>
-            ))} */}
-            {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
-                // Filter emails for this month
-                const filteredEmails = emails.filter((email: any) =>
-                    email.subject?.toLowerCase().includes(searchValues.email.toLowerCase()) ||
-                    email.body?.toLowerCase().includes(searchValues.email.toLowerCase())
-                );
+                    </div>
+                )}
 
-                // Skip rendering if no emails match
-                if (filteredEmails.length === 0) return <div className="text-muted-foreground text-sm font-semibold text-center w-full">No emails found</div>;
-
-                return (
-                    <div key={month} className="space-y-3">
-                        <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                        {filteredEmails.map((email: any) => (
-                            <EmailCard
-                                key={email.id}
-                                email={email}
-                                onDelete={() => {
-                                    setOpenConfirmDelete(true);
-                                    onDelete?.(email.id);
-                                }}
-                            />
+                {/* Nested Replies */}
+                {emailData.replies && emailData.replies.length > 0 && (
+                    <div className="relative">
+                        {/* Connection Line for nested emails */}
+                        {currentLevel > 0 && (
+                            <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200" />
+                        )}
+                        {emailData.replies.map((reply: any, index: number) => (
+                            <React.Fragment key={reply.id || index}>
+                                {renderEmail(reply, currentLevel + 1)}
+                            </React.Fragment>
                         ))}
                     </div>
-                );
-            })}
+                )}
+            </div>
+        );
+    };
 
+    return <div className="bg-white">{renderEmail(email, level)}</div>;
+};
+
+// Updated EmailCard Component (Gmail-like container)
+export const EmailCard: React.FC<{
+    email: any;
+    onDelete?: (id: string) => void;
+    handlePrint: any;
+    downloadFile: any;
+}> = ({ email, onDelete, handlePrint, downloadFile }) => {
+    const emailCardRef = useRef<HTMLDivElement | null>(null);
+
+    return (
+        <div
+            ref={emailCardRef}
+            className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+        >
+            {/* Email Subject Header */}
+            <div className="px-6 py-4 border-b bg-gray-50">
+                <h2 className="text-xl font-semibold text-gray-900">{email.subject}</h2>
+                <div className="flex items-center gap-2 mt-1">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                        Inbox
+                    </span>
+                </div>
+            </div>
+
+            {/* Thread Container */}
+            <EmailThread
+                email={email}
+                handlePrint={() => handlePrint(email)}
+                downloadFile={downloadFile}
+                onDelete={onDelete}
+            />
         </div>
     );
-}
+};
+
+// Updated EmailHistory Component
+export const EmailHistory: React.FC<{
+    groupedEmails: any;
+    onDelete: any;
+    activeTab: string;
+    showCreationModel: boolean;
+    setOpenConfirmDelete: any;
+    searchValues: any;
+    emails: any;
+    setShowCreationModel: any;
+}> = ({
+    groupedEmails,
+    onDelete,
+    activeTab,
+    showCreationModel,
+    setOpenConfirmDelete,
+    searchValues,
+    emails,
+    setShowCreationModel
+}) => {
+        const isEmpty =
+            Object.keys(groupedEmails).length === 0 ||
+            Object.values(groupedEmails).every((emails: any) => emails.length === 0);
+
+        if (isEmpty) {
+            return (
+                <div className="flex flex-col items-center justify-center py-12">
+                    <div className="text-center">
+                        <div className="text-6xl mb-4">📭</div>
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                            Inbox is clear
+                        </h3>
+                        <p className="text-sm text-gray-500 mb-4">
+                            No new mail right now—check back later.
+                        </p>
+                        <Button onClick={() => setShowCreationModel(!showCreationModel)}>
+                            Compose
+                        </Button>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div className="flex flex-col gap-6">
+                {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+
+                {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
+                    const filteredEmails = emails.filter((email: any) =>
+                        email.subject?.toLowerCase().includes(searchValues.email.toLowerCase()) ||
+                        email.body?.toLowerCase().includes(searchValues.email.toLowerCase())
+                    );
+
+                    if (filteredEmails.length === 0) {
+                        return (
+                            <div key={month} className="text-center py-8">
+                                <p className="text-sm text-gray-500">No emails found</p>
+                            </div>
+                        );
+                    }
+
+                    return (
+                        <div key={month} className="space-y-4">
+                            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
+                                {month}
+                            </h4>
+                            {filteredEmails.map((email: any) => (
+                                <EmailCard
+                                    key={email.id}
+                                    email={email}
+                                    onDelete={() => {
+                                        setOpenConfirmDelete(true);
+                                        onDelete?.(email.id);
+                                    }}
+                                    handlePrint={handlePrint}
+                                    downloadFile={downloadFile}
+                                />
+                            ))}
+                        </div>
+                    );
+                })}
+            </div>
+        );
+    };
 
 type Note = {
     id: string;
@@ -2729,7 +2979,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
+                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id: any) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={() => { }} />
                 </TabsContent>
 

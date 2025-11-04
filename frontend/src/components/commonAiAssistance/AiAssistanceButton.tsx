@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import AiAssistancePopup from "./AiAssistancePopup";
 import { fixGrammar } from "@/api/apiAssistance";
+import { Button } from "../ui/button";
 
 interface AiAssistanceButtonProps {
   label?: string;
@@ -83,13 +84,13 @@ const handleRefine = async (type: string, label: string) => {
   return (
     <div className="relative inline-block">
       {/* Button */}
-      <button
+      <Button
         ref={buttonRef}
         onClick={(e) => {
           e.stopPropagation();
           handleButtonClick();
         }}
-        className={`flex items-center gap-2 rounded-md border border-gray-200 bg-white px-4 py-2 shadow-sm hover:shadow-md hover:bg-accent transition ${className}`}
+        className={`flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-2 shadow-sm hover:shadow-md hover:bg-accent transition ${className}`}
       >
         <svg width="19" height="18" viewBox="0 0 19 18" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M7.6897 6.44029L7.14623 4.89396C7.1356 4.86312 7.1159 4.83641 7.08984 4.81752C7.06378 4.79863 7.03264 4.78848 7.00072 4.78848C6.9688 4.78848 6.93766 4.79863 6.9116 4.81752C6.88554 4.83641 6.86584 4.86312 6.85521 4.89396L6.31174 6.44029C6.01354 7.288 5.53649 8.05788 4.9146 8.69505C4.29271 9.33222 3.54129 9.82099 2.7139 10.1265L1.20465 10.6833C1.17485 10.6945 1.14912 10.7148 1.13095 10.7415C1.11277 10.7682 1.10303 10.7999 1.10303 10.8324C1.10303 10.8649 1.11277 10.8967 1.13095 10.9233C1.14912 10.95 1.17485 10.9703 1.20465 10.9815L2.7139 11.5383C3.54129 11.8439 4.29271 12.3326 4.9146 12.9698C5.53649 13.607 6.01354 14.3768 6.31174 15.2245L6.85521 16.7709C6.86614 16.8014 6.88595 16.8278 6.91198 16.8464C6.938 16.865 6.96898 16.875 7.00072 16.875C7.03246 16.875 7.06344 16.865 7.08946 16.8464C7.11549 16.8278 7.1353 16.8014 7.14623 16.7709L7.6897 15.2245C7.9879 14.3768 8.46495 13.607 9.08684 12.9698C9.70873 12.3326 10.4601 11.8439 11.2875 11.5383L12.7968 10.9815C12.8266 10.9703 12.8523 10.95 12.8705 10.9233C12.8887 10.8967 12.8984 10.8649 12.8984 10.8324C12.8984 10.7999 12.8887 10.7682 12.8705 10.7415C12.8523 10.7148 12.8266 10.6945 12.7968 10.6833L11.2875 10.1265C10.4601 9.82099 9.70873 9.33222 9.08684 8.69505C8.46495 8.05788 7.9879 7.288 7.6897 6.44029Z" fill="url(#paint0_linear_1941_101639)"/>
@@ -107,7 +108,7 @@ const handleRefine = async (type: string, label: string) => {
         </svg>
 
         <span className="text-sm font-medium text-gray-900">{label}</span>
-      </button>
+      </Button>
 
       {/* Popup */}
       {open && (

@@ -14,7 +14,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 
 // import { AddPipelineDialog } from '@/features/opportunities/components/OpportunitiesTable/AddPipelineDialog'
 
-const fallBackColorClasses = [
+export const fallBackColorClasses = [
     'bg-[#7474CF] text-white',
     'bg-[#06A8F3] text-white',
     'bg-[#63D97D] text-white',
