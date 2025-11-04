@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
+import { useCalendarContext } from '../context/calendar-context'
 import { useListAppointments } from '../hooks/useListAppointments'
 import MiniCalendar from './mini-calendar'
 import { ScrollableUserList } from './users-list'
@@ -16,15 +17,14 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
+  const {
+    selectedCalendars,
+    setSelectedCalendars,
+    selectedUsers,
+    setSelectedUsers,
+  } = useCalendarContext()
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
   const [searchQuery, setSearchQuery] = useState('')
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([])
-  const [selectedCalendar, setSelectedCalendar] = useState<string[]>([])
-  // const { data: teamMembers, isLoading } = useListTeamMembers({
-  //   page: 1,
-  //   limit: 1000,
-  //   q: '',
-  // })
 
   const { data: appointments, isLoading: isLoadingAppointments } =
     useListAppointments({
@@ -40,14 +40,14 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
   }
 
   const handleCalendarToggle = (calendar: string) => {
-    const newSelection = selectedCalendar.includes(calendar)
-      ? selectedCalendar.filter((c) => c !== calendar)
-      : [...selectedCalendar, calendar]
-    setSelectedCalendar(newSelection)
+    const newSelection = selectedCalendars.includes(calendar)
+      ? selectedCalendars.filter((c) => c !== calendar)
+      : [...selectedCalendars, calendar]
+    setSelectedCalendars(newSelection)
   }
 
   return (
-    <div className='border-border bg-sidebar relative flex h-full w-64 flex-col overflow-hidden border-r pr-2'>
+    <div className='border-border relative flex h-full w-64 flex-col overflow-hidden border-r bg-white pr-2'>
       <div className='h-full flex-1 space-y-6 p-0'>
         <MiniCalendar
           currentDate={currentDate}
@@ -90,7 +90,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className='min-h-0 flex-1 overflow-y-auto'>
+              <div className='min-h-0 flex-1 overflow-y-auto pb-[75px]'>
                 <ScrollableUserList
                   selectedUsers={selectedUsers}
                   onUserToggle={handleUserToggle}
@@ -108,6 +108,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
 
               {Object.values(appointments || {})
                 ?.flat()
+                // @ts-ignore
                 ?.filter((appointment) => Boolean(appointment?.meta?.calendar))
                 ?.length === 0 &&
                 !isLoadingAppointments && (
@@ -135,7 +136,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                 >
                   <Checkbox
                     id={appointment.id?.toString()}
-                    checked={selectedCalendar.includes(
+                    checked={selectedCalendars.includes(
                       appointment.meta?.calendar?.id?.toString()
                     )}
                     onCheckedChange={() =>

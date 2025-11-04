@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Models\User;
 use App\Mail\EmployeeSequencesMail;
 use App\Models\Tenant\Note;
+use App\Models\Tenant\Opportunity;
 
 class EmailSequenceService
 {
@@ -48,47 +49,45 @@ class EmailSequenceService
             ->where('sequences_id', $seq_id)
             ->orderByRaw("FIELD(wait_for, 'days', 'weeks', 'months', 'years')")
             ->get();
-        foreach ($sequence_steps as $stp) {
-            $send_at = Carbon::now();
+        $send_at = Carbon::now('UTC');
+        foreach ($sequence_steps as $stp) {           
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
-                case 'days':
-                    $send_at->addDays($duration);
+                case 'Minutes':
+                    $send_at->addMinutes($duration);
                     break;
-                case 'weeks':
-                    $send_at->addDays($duration * 7);
+                case 'Hours':
+                    $totalMinutes = ($duration * 60);
+                    $send_at->addMinutes($totalMinutes);
                     break;
-                case 'months':
-                    $wholeMonths = floor($duration);
-                    $fractionMonths = $duration - $wholeMonths;
-
-                    if ($wholeMonths > 0) {
-                        $send_at->addMonths($wholeMonths);
+                case 'Days':
+                case 'Weeks':
+                case 'Months':
+                case 'Scheduled Days':
+                    if ($stp->wait_for === 'Days' || $stp->wait_for === 'Scheduled Days') {
+                        $send_at->addDays($duration);
+                    } elseif ($stp->wait_for === 'Weeks') {
+                        $send_at->addDays($duration * 7);
+                    } elseif ($stp->wait_for === 'Months') {
+                        $wholeMonths = floor($duration);
+                        $fractionMonths = $duration - $wholeMonths;
+                        if ($wholeMonths > 0) $send_at->addMonths($wholeMonths);
+                        if ($fractionMonths > 0) $send_at->addDays($fractionMonths * 30);
                     }
-                    if ($fractionMonths > 0) {
-                        $send_at->addDays($fractionMonths * 30);
-                    }
-                    break;
-                case 'years':
-                    $wholeYears = floor($duration);
-                    $fractionYears = $duration - $wholeYears;
-
-                    if ($wholeYears > 0) {
-                        $send_at->addYears($wholeYears);
-                    }
-                    if ($fractionYears > 0) {
-                        $send_at->addDays($fractionYears * 365);
+                    if (!empty($stp->execution_time)) {
+                        [$hour, $minute] = explode(':', $stp->execution_time);
+                        $send_at->setTime($hour, $minute, 0);
                     }
                     break;
             }
+            // dd($send_at->toDateTimeString());
             EmailSequencesScheduledStep::create([
-                'scheduled_id' => $schedule_id,
+                'scheduled_id'       => $schedule_id,
                 'sequences_steps_id' => $stp->id,
-                'step_order' => $stp->step_order ?? 1,
-                'execution_date' => $send_at->toDateString(),
-                'execution_time' => $stp->execution_time,
-                'created_by' => auth()->id() ?? null,
-                'created_ip' => request()->ip(),
+                'step_order'         => $stp->step_order ?? 1,
+                'execution_datetime' => $send_at->toDateTimeString(),
+                'created_by'         => auth()->id() ?? null,
+                'created_ip'         => request()->ip(),
             ]);
         }
     }
@@ -112,13 +111,13 @@ class EmailSequenceService
         }
         foreach ($scheduledItems as $data) {
             $step = $data->steps
-            ->where('sequenceStep.email_sent', false)
-            ->where('sequenceStep.step_order', 1)
-            ->first();
+                ->where('sequenceStep.email_sent', false)
+                ->where('sequenceStep.step_order', 1)
+                ->first();
             if (!$step || !$step->sequenceStep || !$step->sequenceStep->template) continue;
             $sequenceStep = $step->sequenceStep;
             $template = $sequenceStep->template;
-            
+
             $emailData = (object)[
                 'subject' => $template->subject,
                 'content' => $template->content,
@@ -144,7 +143,7 @@ class EmailSequenceService
         }
     }
     private function sendEmailToEmployee($company, $sequenceStep, $employee)
-    {        
+    {
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
             : [];
@@ -225,39 +224,48 @@ class EmailSequenceService
     }
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
+        $resolveContact = function ($model) {
+            if (!$model) return null;
+
+            if ($model->contact_id) {
+                return Contact::find($model->contact_id);
+            }
+            if ($model->opportunity_id) {
+                $opportunity = Opportunity::find($model->opportunity_id);
+                if ($opportunity && $opportunity->contact_id) {
+                    return Contact::find($opportunity->contact_id);
+                }
+            }
+            return null;
+        };
+
         switch ($module_type) {
             case 'Contact':
             case 'contactCreated':
                 $contact = Contact::find($module_id);
-                if ($contact) {
-                    return (object)[
-                        'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
-                        'email' => $contact->email,
-                    ];
-                }
                 break;
             case 'Notes':
             case 'NotesCreated':
-                $note = Note::find($module_id);
-                $contact = null;
-                if ($note->contact_id) {
-                    $contact = Contact::find($note->contact_id);
-                }                
-                // elseif ($note->opportunity_id) {
-                //     $opportunity = Opportunity::find($note->opportunity_id);
-                //     if ($opportunity && $opportunity->contact_id) {
-                //         $contact = Contact::find($opportunity->contact_id);
-                //     }
-                // }
-                if ($contact) {
-                    return (object)[
-                        'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
-                        'email' => $contact->email,
-                    ];
-                }
+            case 'NotesUpdate':
+                $contact = $resolveContact(Note::find($module_id));
+                break;
+            case 'Task':
+            case 'TaskCreated':
+                $contact = $resolveContact(\App\Models\Tenant\Task::find($module_id));
+                break;
+            case 'Appointment':
+            case 'AppointmentCreated':
+            case 'AppointmentUpdate':
+                $contact = $resolveContact(\App\Models\Tenant\Appointment::find($module_id));
                 break;
             default:
-                return null;
+                $contact = null;
+        }
+        if ($contact) {
+            return (object)[
+                'employee_name' => trim($contact->first_name . ' ' . $contact->last_name),
+                'email'         => $contact->email,
+            ];
         }
 
         return null;
