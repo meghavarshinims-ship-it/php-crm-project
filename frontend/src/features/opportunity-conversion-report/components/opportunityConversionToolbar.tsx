@@ -63,7 +63,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 status: status || undefined,
             };
 
-            const result = await getOpportunityConversionReport(filters);
+            const result = await getOpportunityConversionReport(filters as any);
             console.log("✅ API Response:", result);
             onDataFetched(result);
         } catch (error) {

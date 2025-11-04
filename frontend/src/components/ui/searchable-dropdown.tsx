@@ -25,7 +25,7 @@ interface Option {
 
 interface SearchableSelectProps {
   options?: Option[]
-  value?: string
+  value?: any
   onValueChange?: (value: string) => void
   placeholder?: string
   searchPlaceholder?: string
@@ -80,7 +80,7 @@ export function SearchableSelect({
   const displayOptions = onSearch ? searchResults : options
   const showLoading = isLoading || internalLoading
 
-  let selectedOption = displayOptions.find((option) => option.value == value)
+  let selectedOption: any = displayOptions.find((option) => option.value == value)
   if (!selectedOption && value && selectedOptionCache?.value == value) {
     selectedOption = selectedOptionCache
   }

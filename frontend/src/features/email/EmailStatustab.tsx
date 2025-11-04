@@ -1,7 +1,8 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import EmailCard from "./EmailNotificationCard";
 import { Mail, MailOpen, Plus } from "lucide-react";
-
+import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
+import EmptyNoEmail from "@/assets/Contact/1email.png"
 
 type Email = {
   id: number;
@@ -85,7 +86,7 @@ export default function EmailStatustab({
             className="overflow-y-auto"
             style={{ maxHeight: "calc(100vh - 280px)" }}
           >
-            {emails.map((email) => (
+            {emails.length > 0 && emails.map((email) => (
               <EmailCard
                 key={email.id}
                 email={email}
@@ -93,6 +94,14 @@ export default function EmailStatustab({
                 setSelectedEmail={setSelectedEmail}
               />
             ))}
+            {emails.length === 0 && (
+              <EmptyCardState
+                imageSrc={EmptyNoEmail}
+                title="Inbox is clear"
+                description="No new mail right now check back later."
+                primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
+              />
+            )}
           </div>
         </TabsContent>
 
@@ -101,7 +110,7 @@ export default function EmailStatustab({
           <div
             className="overflow-y-auto"
             style={{ maxHeight: "calc(100vh - 280px)" }}
-          >
+          > 
             {unreadEmails.length > 0 ? (
               unreadEmails.map((email) => (
                 <EmailCard
@@ -112,9 +121,12 @@ export default function EmailStatustab({
                 />
               ))
             ) : (
-              <div className="text-gray-400 text-center py-6">
-                No unread emails.
-              </div>
+              <EmptyCardState
+                imageSrc={EmptyNoEmail}
+                title="Inbox is clear"
+                description="No new mail right now check back later."
+                primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
+              />
             )}
           </div>
         </TabsContent>
