@@ -318,7 +318,7 @@ export default function SwitchTabs({ sequence }: any) {
 
                 // 🆕 Case 2: Add new sequence
                 const newSequence: Sequence = {
-                    id: Date.now(),
+                    id: 0,
                     order: insertIndex ?? t.sequences.length + 1,
                     step_order: insertIndex ?? t.sequences.length + 1,
                     title: data.actionName || `Stage ${t.sequences.length + 1}`,
@@ -373,7 +373,7 @@ export default function SwitchTabs({ sequence }: any) {
     const menuRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
-        const handleClickOutside = (event:any) => {
+        const handleClickOutside = (event: any) => {
             if (menuRef.current && !menuRef.current.contains(event.target)) {
                 setActionMenuOpen(false);
             }
@@ -812,8 +812,9 @@ export default function SwitchTabs({ sequence }: any) {
                                     // ✅ STEP 4: Save or update each sequence step
                                     const results = await Promise.all(
                                         enrichedSequences.map(async (sequenceStep) => {
+                                            console.log("sequenceStep======", sequenceStep)
                                             try {
-                                                if (sequence?.id) {
+                                                if (sequenceStep?.id && sequenceStep.id !== 0) {
                                                     // update existing step
                                                     return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
                                                 } else {
