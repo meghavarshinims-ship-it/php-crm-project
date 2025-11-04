@@ -149,7 +149,10 @@ Route::prefix('companies')->group(function () {
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
-    Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'destroy']);
+    Route::post('/companies/{id}/block', [CompanyController::class, 'blockCompany']);
+
+
 
 
 
