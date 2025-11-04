@@ -43,9 +43,9 @@ class EmailLogResource extends JsonResource
             "is_favorite" => $this->is_favorite,
             'attachments' => $this->attachments,
 
-            // "agent" => new EmployeeResource(
-            //     $this->agent
-            // ),
+            "employee" => new EmployeeResource(
+                $this->agent
+            ),
 
             // "contact" => new ContactResource(
             //     $this->contact

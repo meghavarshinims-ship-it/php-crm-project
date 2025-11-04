@@ -11,9 +11,9 @@ export default function SequenceList() {
     <>
       <PageHeader>Automation</PageHeader>
 
-      <Main className="px-4 bg-fff">
+      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-fff">
         {/* 🔘 Create Sequence Button */}
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-3">
           <h2 className="text-lg font-semibold">Workflow List</h2>
 
           <button
@@ -29,9 +29,11 @@ export default function SequenceList() {
         </div>
 
         {/* 📋 Table Section */}
-        <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12">
+        <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:flex-row lg:space-y-0 lg:space-x-12">
           {/* 👇 Show only one at a time */}
-          {!showSequenceTable && <SequenceTableList />}
+          {!showSequenceTable && (
+            <SequenceTableList setShowSequenceTable={setShowSequenceTable} />
+          )}
           {showSequenceTable && <SequenceTable />}
         </div>
       </Main>

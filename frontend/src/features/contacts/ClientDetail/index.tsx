@@ -58,7 +58,7 @@ function ClientDetail() {
       <PageHeader showBackButton backTo={`/${identifier}/contacts/`}>
         <p className="text-lg font-semibold">{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Details</p>
       </PageHeader>
-      <Main className='pt-0 pb-0'>
+      <Main className='pt-0 pb-0 bg-white pl-5'>
         <div className="flex flex-col items-center justify-start relative w-full lg:overflow-hidden">
           <div className="grid grid-cols-1 md:grid-cols-8 lg:grid-cols-12 xl:grid-cols-14 gap-4 pl-2 pr-2 lg:pl-0 lg:pr-1 sm:p-4 text-sm w-full lg:h-full lg:overflow-hidden">
 

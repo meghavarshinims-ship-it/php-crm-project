@@ -1,62 +1,8 @@
-import React from "react";
+import { useEffect, useState } from "react";
+import { aiSummary } from "@/api/aiAssistance";
 
-// ---------------- TYPES ----------------
-export type Attachment = {
-  name: string;
-  size: string;
-  url?: string;
-};
-
-export type Agent = {
-  id: number;
-  username: string;
-  first_name: string;
-  last_name?: string | null;
-  work_email: string;
-  personal_email?: string | null;
-  mobile_no?: string | null;
-  work_phone_no?: string | null;
-  country_id?: number | null;
-  state_id?: number | null;
-  city_id?: number | null;
-  address?: string | null;
-  employee_id: string;
-  profile_picture?: string | null;
-  date_of_birth?: string | null;
-  job_title?: string | null;
-  role_id?: number | null;
-  is_active: boolean;
-  to_email: string | null;
-};
-
-export type Contact = {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  profile?: string | null;
-};
-
-export type Email = {
-  id: number;
-  subject: string;
-  senderEmail: string;
-  senderAvatar: string;
-  to_email: string;
-  time: string;
-  body: string;
-  status: "read" | "unread";
-  is_favorite: boolean;
-  attachments?: Attachment[];
-  agent: Agent;
-  contact?: Contact;
-  inbox_formatted_sent_at?:any
-};
-
-// ---------------- COMPONENT ----------------
 interface SentEmailViewerProps {
   sentEmails: any[];
-  setSentEmails?: any;
   setSelectedEmail: (email: any) => void;
   searchTerm?: string;
 }
@@ -66,75 +12,190 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
   setSelectedEmail,
   searchTerm = "",
 }) => {
-  // Convert HTML to plain text
   const getTextFromHtml = (html: string) => {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
     return doc.body.textContent || "";
   };
 
-  // Filter emails
+  const [aiSummaries, setAiSummaries] = useState<{ [key: number]: any }>({});
+  const [loadingEmails, setLoadingEmails] = useState<number[]>([]);
+
+const getHealthColor = (scoreValue: number) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
+  return "#ffd7d7ff";                                 
+};
+
   const filteredEmails = sentEmails.filter(
     (email) =>
-      email.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      email.to_email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      getTextFromHtml(email.body).toLowerCase().includes(searchTerm.toLowerCase())
+      email.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      email.to_email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      getTextFromHtml(email.body)
+        ?.toLowerCase()
+        .includes(searchTerm.toLowerCase())
   );
-  
+
+  const fetchSummary = async (email: any) => {
+    if (aiSummaries[email.id] || loadingEmails.includes(email.id)) return;
+
+    setLoadingEmails((prev) => [...prev, email.id]);
+    try {
+      const summary = await aiSummary({
+        email_log_id: email.id,
+        user_id: 0,
+      });
+
+      setAiSummaries((prev) => ({
+        ...prev,
+        [email.id]: summary.error
+          ? { lead_health: "Analyzing conversation...", executive_summary: "", health_score: 0 }
+          : summary,
+      }));
+    } catch (err) {
+      console.error("Error fetching summary:", err);
+      setAiSummaries((prev) => ({
+        ...prev,
+        [email.id]: { lead_health: "Analyzing conversation...", executive_summary: "", health_score: 0 },
+      }));
+    } finally {
+      setLoadingEmails((prev) => prev.filter((id) => id !== email.id));
+    }
+  };
+
+  useEffect(() => {
+    filteredEmails.forEach(fetchSummary);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentEmails, searchTerm]);
+
   return (
-    <div className="divide-y border border-gray-100 rounded-lg overflow-hidden">
+    <div className="divide-y border border-gray-200 rounded-lg overflow-hidden">
       {filteredEmails.length > 0 ? (
-        filteredEmails.map((email) => (
-          <div
-            key={email.id}
-            onClick={() => setSelectedEmail(email)}
-            className={`p-2 cursor-pointer border border-gray-200 rounded-lg
-              flex flex-col gap-1
-              hover:bg-gray-50
-              mb-[2px] last:mb-0
-            `}
+        filteredEmails.map((email) => {
+          const summary = aiSummaries[email.id];
+          const svgColor = getHealthColor(summary?.health_score || 0);
+
+          return (
+            <div
+              key={email.id}
+              onClick={() => setSelectedEmail(email)}
+              className="p-3 cursor-pointer transition-all duration-150 border border-gray-100 rounded-lg hover:shadow-sm hover:bg-gray-50 mb-[2px]"
+            >
+              <div className="flex items-center gap-3">
+                {/* Avatar */}
+                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold text-gray-700 overflow-hidden">
+                  {email.contact?.profile ? (
+                    <img
+                      src={email.contact.profile}
+                      alt={email.contact.first_name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-sm">
+                      {email.contact?.first_name
+                        ? email.contact.first_name.charAt(0).toUpperCase()
+                        : "?"}
+                    </span>
+                  )}
+                </div>
+
+                {/* Email Info */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex justify-between items-center">
+                    <h4 className="font-semibold truncate text-gray-800">
+                      {email.to_email || email.senderEmail}
+                    </h4>
+                    <div className="text-xs text-gray-400">
+                      {email.inbox_formatted_sent_at?.split(" ")[1] || ""}
+                    </div>
+                  </div>
+
+                  
+                </div>
+              </div>
+
+              {/* ✅ Full Summary Section */}
+            {summary ? (
+  <div className="flex items-center gap-2 text-sm mt-2 ml-12">
+    <p
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "8px",
+        margin: 0,
+        fontWeight: 500,
+        fontSize: "13px",
+        color: "#111827",
+        flexWrap: "wrap",
+      }}
+    >
+      {/* Subject (bold, left side) */}
+      <h3
+                    className="font-medium text-gray-900 truncate text-sm"
+                    title={email.subject || ""}
+                  >
+                    {email.subject
+                      ? email.subject.split(" ").slice(0, 3).join(" ") +
+                        (email.subject.split(" ").length > 3 ? "..." : "")
+                      : "No Subject"}
+                  </h3>
+
+      {/* Tag-style Lead Health label */}
+      {summary.lead_health && (
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "5px",
+            backgroundColor: `${svgColor}`,
+            borderRadius: "9999px",
+            padding: "3px 8px",
+            fontSize: "12px",
+            fontWeight: 600,
+            color: "#111827",
+          }}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
           >
-            <div className="flex items-center">
-              {/* Avatar */}
-               <span className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
-                {email.profile ? (
-                  <img
-                    src={email.profile}
-                    alt={email.senderEmail || "avatar"}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-sm">
-                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
-                  </span>
-                )}
-              </span>
+            <path
+              d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+              fill="#2563eb"
+              opacity="0.95"
+            />
+          </svg>
+          {summary.lead_health}
+        </span>
+      )}
+    </p>
+  </div>
+) : (
+  <div className="text-xs text-gray-400 ml-12 animate-pulse">
+    Analyzing conversation...
+  </div>
+)}
 
-              {/* Sender name and starred */}
-               <span className="font-semibold">{email.to_email || email.senderEmail}</span>
-                 <span className={`ml-1 cursor-pointer text-yellow-500`}>{email.is_favorite ? "★" : "☆"}</span>
 
-              {/* Time */}
-              <div className="text-xs text-gray-400 ml-auto">{email.inbox_formatted_sent_at.split(" ")[1]}</div>
-            </div>
-
-            {/* Subject and body snippet */}
-            <div className="gap-2 items-center mt-1 px-[35px] overflow-hidden whitespace-nowrap">
-              <h3 className="font-semibold text-gray-900 truncate">{email.subject}</h3>
-              <ul className="list-none list-inside text-sm text-gray-600">
+              {/* Email Preview */}
+              <ul className="list-none text-sm text-gray-600 mt-2 ml-12">
                 {getTextFromHtml(email.body)
                   .split("\n")
-                  .map((line) => line.trim())
-                  .filter((line) => line.length > 0)
+                  .filter((line) => line.trim().length > 0)
+                  .slice(0, 2)
                   .map((line, idx) => (
                     <li key={idx}>{line}</li>
                   ))}
               </ul>
             </div>
-          </div>
-        ))
+          );
+        })
       ) : (
-        <p className="p-4 text-gray-500">No sent emails found.</p>
+        <p className="p-4 text-gray-500 text-center">No sent emails found.</p>
       )}
     </div>
   );

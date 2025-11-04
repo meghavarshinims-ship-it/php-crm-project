@@ -24,11 +24,19 @@ export interface Sequence {
   bounced: string;
 }
 
-export default function SequenceList() {
+interface SequenceTableListProps {
+  setShowSequenceTable: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export default function SequenceTableList({
+  setShowSequenceTable,
+}: SequenceTableListProps) {
   const [data, setData] = useState<Sequence[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "switchTabs">("list");
-  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(null);
+  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(
+    null
+  );
 
   useEffect(() => {
     const fetchSequences = async () => {
@@ -61,7 +69,6 @@ export default function SequenceList() {
     fetchSequences();
   }, []);
 
-  // ✅ Define columns *inside* the component
   const columns: ColumnDef<Sequence>[] = [
     {
       accessorFn: (row) => row.title ?? row.name,
@@ -71,9 +78,10 @@ export default function SequenceList() {
         <span
           className="font-medium text-blue-600 cursor-pointer hover:underline"
           onClick={() => {
-            // ✅ On click — show SwitchTabs
+            // ✅ On title click — open SwitchTabs and Create Sequence view
             setSelectedSequence(row.original);
             setView("switchTabs");
+            setShowSequenceTable(true); // 🔹 Tells parent to open the sequence table
           }}
         >
           {row.original.title ?? row.original.name}
@@ -99,7 +107,6 @@ export default function SequenceList() {
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
-  // ✅ Switch between List and SwitchTabs
   if (view === "switchTabs" && selectedSequence) {
     return (
       <SwitchTabs
@@ -107,6 +114,7 @@ export default function SequenceList() {
         onBack={() => {
           setView("list");
           setSelectedSequence(null);
+          setShowSequenceTable(false); // 🔹 Return to list view
         }}
       />
     );
@@ -123,7 +131,10 @@ export default function SequenceList() {
                   key={header.id}
                   className="text-gray-700 font-semibold py-2 px-3 text-center border-b"
                 >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
+                  {flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
                 </th>
               ))}
             </tr>

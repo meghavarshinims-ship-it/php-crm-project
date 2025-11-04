@@ -47,7 +47,7 @@ const EmployeeTableToolbar = React.memo(() => {
     }, [searchInput]);
 
     return (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between w-full p-4 bg-white">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between w-full pb-3 bg-white">
             <div className="flex flex-col sm:flex-row gap-2 sm:items-center w-full lg:w-auto">
                 {/* Search Field */}
                 <div className="relative w-full sm:w-72">
@@ -75,7 +75,7 @@ const EmployeeTableToolbar = React.memo(() => {
                 <div className="relative w-full sm:w-auto" ref={menuRef}>
                     <Button
                         variant="outline"
-                        className="h-10 w-full sm:w-auto flex items-center justify-between text-sm"
+                        className="h-10 w-full sm:w-auto flex items-center justify-between text-sm bg-white"
                         onClick={() => setStatusMenuOpen(prev => !prev)}
                     >
                         {statusFilter === "" ? "Status" : statusFilter}

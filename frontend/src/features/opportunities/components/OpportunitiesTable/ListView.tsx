@@ -203,11 +203,11 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
     };
     return (
-        <div className='relative'>
+        <div className='relative pl-3'>
             {tabsValue === "opportunities" ?
                 (<>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
-                        <CardContent className="pl-3 pr-0">
+                        <CardContent className="p-0">
                             <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
                             {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
                                 <p className="text-sm mt-2">No opportunities found.</p>

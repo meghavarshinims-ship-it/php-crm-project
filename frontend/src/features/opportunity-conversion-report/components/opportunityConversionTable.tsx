@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   useReactTable,
@@ -6,93 +6,31 @@ import {
   flexRender,
   ColumnDef,
 } from "@tanstack/react-table";
-import OpportunityConversionToolbar from "./opportunityConversionToolbar"; // optional toolbar if needed
+import OpportunityConversionToolbar from "./opportunityConversionToolbar";
 
-// ✅ Define interface for table data
 interface OpportunityConversionRow {
-  contactName: string;
-  source: string;
-  contactDate: string;
-  opportunities: number;
-  totalValue: string;
-  status: string;
+  Contact_Name: string;
+  Source: string;
+  Contact_Date: string;
+  Opportunities: number;
+  Total_Value: string;
+  Conversion_Status: string;
 }
 
-// ✅ Define table columns
 const columns: ColumnDef<OpportunityConversionRow>[] = [
-  {
-    accessorKey: "contactName",
-    header: "Contact Name",
-  },
-  {
-    accessorKey: "source",
-    header: "Source",
-  },
-  {
-    accessorKey: "contactDate",
-    header: "Contact Date",
-  },
-  {
-    accessorKey: "opportunities",
-    header: "Opportunities",
-  },
-  {
-    accessorKey: "totalValue",
-    header: "Total Value",
-  },
-  {
-    accessorKey: "status",
-    header: "Status",
-  },
-];
-
-// ✅ Sample static data (as per screenshot)
-const data: OpportunityConversionRow[] = [
-  {
-    contactName: "James Brooks",
-    source: "Website Form",
-    contactDate: "Oct 31, 2025",
-    opportunities: 2,
-    totalValue: "$15,000",
-    status: "Converted",
-  },
-  {
-    contactName: "Helvetica Neue",
-    source: "Website Form",
-    contactDate: "Oct 31, 2025",
-    opportunities: 0,
-    totalValue: "$0",
-    status: "Not Converted",
-  },
-  {
-    contactName: "Apple Color",
-    source: "Website Form",
-    contactDate: "Oct 28, 2025",
-    opportunities: 1,
-    totalValue: "$5,000",
-    status: "Converted",
-  },
-  {
-    contactName: "Dan Bell",
-    source: "Website Form",
-    contactDate: "Oct 29, 2025",
-    opportunities: 0,
-    totalValue: "$0",
-    status: "Not Converted",
-  },
-  {
-    contactName: "Lora Green",
-    source: "LinkedIn",
-    contactDate: "Oct 27, 2025",
-    opportunities: 3,
-    totalValue: "$12,500",
-    status: "Converted",
-  },
+  { accessorKey: "Contact_Name", header: "Contact Name" },
+  { accessorKey: "Source", header: "Source" },
+  { accessorKey: "Contact_Date", header: "Contact Date" },
+  { accessorKey: "Opportunities", header: "Opportunities" },
+  { accessorKey: "Total_Value", header: "Total Value" },
+  { accessorKey: "Conversion_Status", header: "Status" },
 ];
 
 const OpportunityConversionTable: React.FC = () => {
+  const [tableData, setTableData] = useState<OpportunityConversionRow[]>([]);
+
   const table = useReactTable<OpportunityConversionRow>({
-    data,
+    data: tableData,
     columns,
     getCoreRowModel: getCoreRowModel(),
   });
@@ -100,8 +38,7 @@ const OpportunityConversionTable: React.FC = () => {
   return (
     <Card className="w-full rounded-xl shadow-sm bg-white p-3">
       <CardContent className="p-0">
-        {/* Optional Toolbar */}
-        <OpportunityConversionToolbar />
+        <OpportunityConversionToolbar onDataFetched={setTableData} />
 
         <div className="overflow-x-auto rounded-xl mt-3">
           <table className="min-w-full text-sm text-left border-collapse">
@@ -113,10 +50,7 @@ const OpportunityConversionTable: React.FC = () => {
                       key={header.id}
                       className="px-4 py-2 font-semibold border border-gray-200 text-left"
                     >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
+                      {flexRender(header.column.columnDef.header, header.getContext())}
                     </th>
                   ))}
                 </tr>
@@ -131,19 +65,29 @@ const OpportunityConversionTable: React.FC = () => {
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
-                      className={`px-4 py-2 border border-gray-200 text-left ${
-                        cell.column.id === "status"
+                      className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
                           ? cell.getValue() === "Converted"
                             ? "text-green-600 font-medium"
                             : "text-red-600 font-medium"
                           : ""
-                      }`}
+                        }`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}
                 </tr>
               ))}
+
+              {tableData.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={columns.length}
+                    className="text-center text-gray-500 py-6"
+                  >
+                    No data available
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

@@ -1,17 +1,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import './EmailNotificationCard.css'
+import { fallBackColorClasses } from "@/components/common-table/columns/opportunitiesColumns";
+
+import {
+  aiSummary,
+} from "@/api/aiAssistance";
+import { useState, useEffect} from "react";
 
 const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
-  const getTextFromHtml = (html: string) => {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(html || "", "text/html");
-    return doc.body.textContent || "";
-  };
-
-  const fallBackColorClasses = [
-    'bg-[#F5F8FF] text-[var(--crm-btn-color)]',
-    'bg-[#FAFAFF] text-[#5925DC]',
-    'bg-[#FFFAF5] text-[#C4320A]',
-  ]
 
   // Determine background color based on read/unread and selection
   const bgColor =
@@ -21,6 +17,77 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
         ? "bg-[#F9F9FF]" // unread
         : "bg-white"; // read
 
+
+const [AISummary, setAISummary] = useState("Analyzing conversation...")
+  // const [score, setScore] = useState(0);
+  const [color, setColor] = useState("#e7edfaff");
+
+
+
+    // Function to get color based on score
+// const getHealthColor = (scoreValue: number) => {
+//   if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
+//   if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
+//   if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
+//   return "#DC2626";                                 
+// };
+
+const getHealthColor = (scoreValue: number) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
+  return "#ffd7d7ff";                                 
+};
+
+useEffect(() => {
+  if (!selectedEmail?.id) return 
+
+  // let intervalId: NodeJS.Timeout | null = null
+  let isMounted = true 
+
+  const fetchSummary = async () => {
+    try {
+      const summary = await aiSummary({
+        email_log_id: selectedEmail.id,
+        user_id: 0, 
+      })
+
+      if (!isMounted) return 
+
+      if (summary.error) {
+        setAISummary("Analyzing conversation...")
+        // const s = 1;
+        // setScore(s);
+      } else {
+        setAISummary(JSON.stringify(summary.lead_health, null, 2))
+        const s = summary.health_score;
+
+        // setScore(s);
+        setColor(getHealthColor(s));
+      }
+    } catch (err) {
+      if (isMounted) {
+        console.error("Error fetching summary:", err)
+        setAISummary("Analyzing conversation...")
+      }
+    }
+  }
+
+ 
+  fetchSummary()
+
+
+  // intervalId = setInterval(fetchSummary, 3000)
+
+  // ✅ Cleanup
+  return () => {
+    isMounted = false
+    // setAISummary("Analyzing conversation...")
+    // if (intervalId) clearInterval(intervalId)
+  }
+}, [selectedEmail])
+
+
   return (
     <div
       key={email.id}
@@ -29,25 +96,25 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       ${bgColor === email.id
           ? "border-blue-500 bg-blue-50"
           : "border-gray-200 hover:border-blue-500"}
-      ${email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
+      ${!email.is_read ? "bg-[#F9F9FF]" : "bg-white"}
       `}
     >
       <div className="flex items-center">
         {/* Email header */}
         <div className="w-full">
-          <div className={`flex justify-between items-center ${email.is_read ? "font-semibold" : "font-normal"}`}>
+          <div className={`flex justify-between items-center ${!email.is_read ? "font-semibold" : "font-normal"}`}>
             <div className="flex items-center gap-2">
-              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden">
+              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden w-10 h-10">
                 {email?.contact?.profile ? (
                   // <img
                   //   src={email?.contact?.profile}
                   //   alt={email.senderEmail || "avatar"}
                   //   className="w-full h-full object-cover"
                   // />
-                  <Avatar className='w-10 h-10'>
-                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover" />
+                  <Avatar className='h-10 w-10'>
+                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover p-3" />
                     {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
-                    <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>
+                    <AvatarFallback className={`font-bold ${fallBackColorClasses[email.id % fallBackColorClasses.length]} text-xs p-3`}>
                       {email.contact?.first_name?.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
@@ -65,7 +132,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
               <span className={`ml-1 cursor-pointer text-yellow-500`}>
                 {email.is_favorite ? "★" : "☆"}
               </span>
-
+              
               {/* Email read/unread icon */}
               {/* <span className="ml-2">
                 {email.is_read ? (
@@ -79,7 +146,7 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
                 )}
               </span> */}
             </div>
-
+           
             {/* Time */}
             <div className="flex">
               <div className="text-xs text-gray-400 pr-[5px]">
@@ -93,18 +160,77 @@ const EmailCard = ({ email, selectedEmail, setSelectedEmail }: any) => {
       </div>
 
       {/* Subject and body */}
-      <div className={`gap-2 items-center pl-[53px] overflow-hidden whitespace-nowrap ${email.is_read ? "font-semibold" : "font-normal"}`}>
-        <h3 className="text-gray-900 truncate">
-          {email.subject || "No Subject"}
-        </h3>
-        <ul className="list-none list-inside text-sm text-gray-600">
-          {getTextFromHtml(email.body)
-            .split("\n")
-            .map((line) => line.trim())
-            .filter((line) => line.length > 0)
-            .map((line, idx) => (
-              <li key={idx}>{line}</li>
-            ))}
+      <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
+         <div className="flex">
+          <h3
+            className="font-semibold text-gray-900 truncate mr-2"
+            title={email.subject || "No Subject"}
+          >
+            {email.subject
+              ? email.subject.split(" ").slice(0, 3).join(" ") +
+                (email.subject.split(" ").length > 2 ? "..." : "")
+              : "No Subject"}
+          </h3>
+
+
+              <div className="text-xs text-gray-400 pr-[5px]">
+                <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  backgroundColor: color, // soft red background
+                  color: "#1a1111ff", // dark red text/icon
+                  borderRadius: "9999px",
+                  padding: "3px 8px",
+                  fontSize: "8px",
+                  fontWeight: "800",
+                  textTransform: "capitalize",
+                }}
+              >
+            <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                  >
+                                    <path
+                                      d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                                      fill="#2563eb"
+                                      opacity="0.9"
+                                    />
+                                    <path
+                                      d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                                      fill="#3b82f6"
+                                    />
+                                  </svg>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: "12px",
+                    fontWeight: "500",
+                  }}
+                >
+                 {AISummary ? (
+        <p style={{ margin: 0 }}>
+          {AISummary.replace(/^"(.+(?="$))"$/, "$1")}
+        </p>
+      ) : (
+        <p style={{ color: "#6b7280", margin: 0 }}>Analyzing conversation...</p>
+      )}
+                </h2>
+              </span>
+              </div>
+              </div>
+        
+    
+        <ul className="gmailContHidden">
+          <li
+            className="text-gray-600 line-clamp-2 truncate"
+            dangerouslySetInnerHTML={{
+              __html: (email.body || '').slice(0, 300).trim()
+            }}></li>
         </ul>
       </div>
     </div>
