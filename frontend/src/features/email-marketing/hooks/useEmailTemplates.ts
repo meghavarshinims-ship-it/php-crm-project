@@ -4,15 +4,15 @@ import {
   getEmailTemplates,
   createEmailTemplate,
   EmailTemplateCreatePayload,
-  getEmailFolders,
-  createEmailFolder,
-  EmailFolderListResponse,
-  EmailFolderCreatePayload,
   getEmailTemplateById,
   deleteEmailTemplate,
   deleteEmailFolder,
   updateEmailTemplate,
   EmailTemplateUpdatePayload,
+  getEmailFolders,
+  createEmailFolder,
+  EmailFolderListResponse,
+  EmailFolderCreatePayload,
   getEmailFolderById,
   updateEmailFolder
 } from "../api/EmailTemplatesApi"
@@ -20,10 +20,22 @@ import {
 import { toast } from "@/lib/toast-utils"
 
 // 🧩 Fetch email template list (paginated + search)
-export const useEmailTemplates = (page: number, searchQuery: string) => {
+// export const useEmailTemplates = (page: number, searchQuery: string) => {
+//   return useQuery<EmailTemplateListResponse>({
+//     queryKey: ["email-templates", page, searchQuery],
+//     queryFn: () => getEmailTemplates(page, searchQuery),
+//   })
+// }
+
+// 🧩 Fetch email template list (paginated + search + optional folder)
+export const useEmailTemplates = (
+  page: number,
+  searchQuery: string,
+  folderId?: number | string
+) => {
   return useQuery<EmailTemplateListResponse>({
-    queryKey: ["email-templates", page, searchQuery],
-    queryFn: () => getEmailTemplates(page, searchQuery),
+    queryKey: ["email-templates", page, searchQuery, folderId ?? null],
+    queryFn: () => getEmailTemplates(page, searchQuery, folderId),
   })
 }
 

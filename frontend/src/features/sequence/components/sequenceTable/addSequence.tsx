@@ -22,7 +22,7 @@ export interface SequenceFormData {
     content_type?: string;
     template_type?: string;
     template_id?: number | null;
-    sequences_id?: number;
+    sequences_id?: number|null;
     actionName: string;
     fromName: string;
     fromEmail: string;
@@ -48,7 +48,7 @@ export interface FullSequenceData extends SequenceFormData {
     from_name: string;
     from_email: string;
     // test_email: string;
-    sequences_id: number;
+    
 }
 
 interface AddSequenceProps {
@@ -187,14 +187,14 @@ export default function AddSequence({
                 ? formData.template
                 : formData.customContent;
         // ✅ Build full backend-compatible object
-        const fullData: FullSequenceData = {
+         const fullData: FullSequenceData = {
             ...formData, // keep camelCase for UI state
             system_type: "Automated",
             step_order: formData.step_order ?? 1,
             content_type: "Email",
             template_type: formData.template ? "Manage Templates" : "New from Existing",
             template_id: formData.template ? 1 : null,
-            sequences_id: formData.sequences_id ?? Date.now(),
+            sequences_id: formData.sequences_id?? null,
             action_name: formData.actionName,
             from_name: formData.fromName,
             from_email: formData.fromEmail,
@@ -203,7 +203,6 @@ export default function AddSequence({
             finalText: finalContent,
             customContent: formData.customContent
         };
-
         // eslint-disable-next-line no-console
         console.log("🧩 Full Submitted Email Drawer Object:", fullData);
 
