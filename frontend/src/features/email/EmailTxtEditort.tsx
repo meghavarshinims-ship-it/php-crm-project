@@ -148,11 +148,11 @@ Warm regards,`;
 const [AIDraftText, setAIDraftText] = useState(MailDraftText);
 const [email_count, setEmail_count] = useState(0);
 
-const getHealthColor = (scoreValue) => {
-  if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A";  
-  if (scoreValue >= 7 && scoreValue <= 8)  return "#a0aa0eff"; 
-  if (scoreValue >= 4 && scoreValue <= 6)  return "#EA580C";  
-  return "#DC2626";                                 
+const getHealthColor = (scoreValue: number) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
+  return "#ffd7d7ff";                                 
 };
 useEffect(() => {
   if (!selectedEmail?.id) return 
@@ -319,12 +319,12 @@ const [copied, setCopied] = useState(false);
       >
         <path
           d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-          fill={color}
+          fill="#2563eb"
           opacity="0.9"
         />
         <path
           d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
-          fill={color}
+          fill="#3b82f6"
         />
       </svg>
 

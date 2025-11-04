@@ -21,12 +21,12 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
   const [aiSummaries, setAiSummaries] = useState<{ [key: number]: any }>({});
   const [loadingEmails, setLoadingEmails] = useState<number[]>([]);
 
-  const getHealthColor = (scoreValue: number) => {
-    if (scoreValue >= 9 && scoreValue <= 10) return "#16A34A"; // green
-    if (scoreValue >= 7 && scoreValue <= 8) return "#a0aa0e"; // yellow-green
-    if (scoreValue >= 4 && scoreValue <= 6) return "#EA580C"; // orange
-    return "#DC2626"; // red
-  };
+const getHealthColor = (scoreValue: number) => {
+  if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";  
+  if (scoreValue >= 7 && scoreValue <= 8)  return "#fbffc0ff"; 
+  if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
+  return "#ffd7d7ff";                                 
+};
 
   const filteredEmails = sentEmails.filter(
     (email) =>
@@ -148,7 +148,7 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
             display: "inline-flex",
             alignItems: "center",
             gap: "5px",
-            backgroundColor: "#f3f4f6",
+            backgroundColor: `${svgColor}`,
             borderRadius: "9999px",
             padding: "3px 8px",
             fontSize: "12px",
@@ -165,7 +165,7 @@ const SentEmailViewer: React.FC<SentEmailViewerProps> = ({
           >
             <path
               d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
-              fill={getHealthColor(summary.health_score || 0)}
+              fill="#2563eb"
               opacity="0.95"
             />
           </svg>
