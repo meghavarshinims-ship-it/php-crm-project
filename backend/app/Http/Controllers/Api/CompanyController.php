@@ -289,27 +289,36 @@ public function createCompany(Request $request): JsonResponse
         // ✅ Create company (uses dummy DB name internally)
         $result = $this->tenantService->createCompanyOnly($validated);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Company created successfully',
-            'data' => [
-                'company' => [
-                    'id' => $result['company']->id,
-                    'name' => $result['company']->name,
-                    'email' => $result['company']->email,
-                    'phone' => $result['company']->phone,
-                    'identifier' => $result['company']->identifier,
-                    'company_url' => $result['company_url'],
-                    'crm_type' => $result['company']->crm_type,
-                    'status' => $result['company']->status,
-                    'contact_person' => $result['company']->contact_person,
-                    'reseller_id' => $result['company']->reseller_id, // ✅ Include reseller_id in response
-                    'external_services' => $result['external_services'],
-                    'created_at' => $result['company']->created_at,
-                ]
-            ]
-        ], 201);
-
+    return response()->json([
+    'success' => true,
+    'message' => 'Company and employee created successfully',
+    'data' => [
+        'company' => [
+            'id' => $result['company']->id,
+            'name' => $result['company']->name,
+            'email' => $result['company']->email,
+            'phone' => $result['company']->phone,
+            'identifier' => $result['company']->identifier,
+            'company_url' => $result['company_url'],
+            'crm_type' => $result['company']->crm_type,
+            'status' => $result['company']->status,
+            'contact_person' => $result['company']->contact_person,
+            'reseller_id' => $result['company']->reseller_id,
+            'external_services' => $result['external_services'],
+            'created_at' => $result['company']->created_at,
+        ],
+        'employee' => [ // ✅ Include employee data in response
+            'id' => $result['employee']->id,
+            'employee_id' => $result['employee']->employee_id,
+            'first_name' => $result['employee']->first_name,
+            'work_email' => $result['employee']->work_email,
+            'mobile_no' => $result['employee']->mobile_no,
+            'company_id' => $result['employee']->company_id,
+            'role_id' => $result['employee']->role_id,
+            'is_active' => $result['employee']->is_active,
+        ]
+    ]
+], 201);
     } catch (Exception $e) {
         \Log::error('Company creation failed: ' . $e->getMessage(), [
             'request_data' => $request->all()
