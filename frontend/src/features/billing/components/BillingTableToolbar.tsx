@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import {
@@ -10,33 +10,29 @@ import {
 import { Button } from '@/components/ui/button'
 
 type Props = {
-  onSearch?: (query: string) => void
+  onSearch?: (e: React.ChangeEvent<HTMLInputElement>) => void
   onAddBilling?: () => void
   onExport?: () => void
   onImport?: () => void
+  searchQuery: string
 }
 
 const BillingTableToolbar: React.FC<Props> = ({
   onSearch,
   onAddBilling,
+  searchQuery,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setSearchQuery(value)
-    onSearch?.(value)
-  }
+ 
 
   return (
-    <div className="flex w-full items-center justify-between bg-white p-4 border-b">
+    <div className="flex w-full items-center justify-between bg-white px-0 py-4">
       <div className="relative w-full sm:w-[300px]">
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
           type="text"
-          placeholder="Search billing..."
+          placeholder="Search company..."
           value={searchQuery}
-          onChange={handleSearchChange}
+          onChange={onSearch}
           className="pl-8"
         />
       </div>

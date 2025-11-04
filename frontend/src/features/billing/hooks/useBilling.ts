@@ -1,0 +1,79 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+  getBills,
+  getBillById,
+  createBill,
+  updateBill,
+  deleteBill,
+  Billing,
+  BillingListResponse,
+} from "../api/billingApi"
+import { toast } from "@/lib/toast-utils"
+
+
+
+export const useBills = (page: number , searchQuery: string) => {
+  return useQuery<BillingListResponse>({
+    queryKey: ["billings", page , searchQuery],
+    queryFn: () => getBills(page, searchQuery),
+  })
+}
+
+export const useBill = (id: number) => {
+  return useQuery<Billing>({
+    queryKey: ["billing", id],
+    queryFn: () => getBillById(id),
+    enabled: !!id,
+  })
+}
+
+export const useCreateBill = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: createBill,
+    onSuccess: () => {
+      const id = toast.success("Billing created successfully")
+      queryClient.invalidateQueries({ queryKey: ["billings"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to create billing:", error.response?.data || error)
+      toast.error(
+        error?.response?.data?.message || "Failed to create billing. Please try again."
+      )
+    },
+  })
+}
+
+export const useUpdateBill = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, bill }: { id: number; bill: Partial<Billing> }) =>
+      updateBill(id, bill),
+    onSuccess: () => {
+      const id = toast.success("Billing updated successfully")
+      queryClient.invalidateQueries({ queryKey: ["billings"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: (error: any) => {
+      console.error("Failed to update billing:", error.response?.data || error)
+      toast.error(
+        error?.response?.data?.message || "Failed to update billing. Please try again."
+      )
+    },
+  })
+}
+
+export const useDeleteBill = (setPage : (page: number) => void) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: deleteBill,
+    onSuccess: () => { 
+      setPage(1)
+      const id = toast.success("Billing deleted successfully")
+      queryClient.invalidateQueries({ queryKey: ["billings"] })
+      setTimeout(() => toast.dismiss(id), 3000)
+    },
+    onError: () => toast.error("Failed to delete billing. Please try again."),
+  })
+}

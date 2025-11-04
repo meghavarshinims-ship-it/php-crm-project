@@ -121,6 +121,7 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Login successful',
             'data' => [
                 'is_master_admin'=>false,
+                'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                 'user' => [
                     'id' => $tenantUser->id,
                     'name' => $tenantUser->name,
@@ -158,6 +159,7 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Super Admin login successful',
             'data' => [
                 'is_master_admin'=>true,
+                'reseller_id'=> false,
                 'user' => [
                     'id' => 0,
                     'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
