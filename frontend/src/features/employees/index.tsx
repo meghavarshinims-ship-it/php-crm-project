@@ -13,7 +13,7 @@ export default function Employees() {
   return (
     <EmployeesProvider>
       <PageHeader>Employee</PageHeader>
-      <Main className="bg-white">
+      <Main className="bg-white pl-3">
         <div className='mb-2 flex flex-wrap items-center justify-between space-y-2'>
           <div>
             {/* <h2 className='text-2xl font-bold tracking-tight'>User List</h2>

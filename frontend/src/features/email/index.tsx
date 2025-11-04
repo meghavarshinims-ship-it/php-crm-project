@@ -1,4 +1,4 @@
-import { FC, useState, useEffect } from 'react'
+import { FC, useState, useEffect, useRef } from 'react'
 import { Mail, MessageCircle, Search } from 'lucide-react'
 import {
   getInboxEmail,
@@ -19,6 +19,7 @@ import EmailStatustab from './EmailStatustab'
 import EmailViewer from './EmailTxtEditort'
 import SentEmailViewer from './sentemailcard'
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
+import { fallBackColorClasses } from '@/components/common-table/columns/opportunitiesColumns'
 
 type Email = {
   id: number
@@ -34,6 +35,89 @@ type Email = {
   is_read: boolean
 }
 
+function ChatMessages({ activeChat, smsData }: any) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
+  }, [activeChat?.messages, smsData])
+
+  const chatMsgs = Array.isArray(activeChat?.messages)
+    ? activeChat!.messages
+    : []
+  const extra = smsData || []
+  const all = [...chatMsgs, ...extra]
+
+  return (
+    <div
+      ref={scrollRef}
+      className="flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[420px] scroll-smooth"
+    >
+      {all.length === 0 ? (
+        <div className="py-8 text-center text-gray-500">
+          No messages yet. Start a conversation!
+        </div>
+      ) : (
+        all.map((msg: any, i: number) => {
+          const isOutgoing = msg.direction === "outgoing"
+          const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
+              ? "bg-indigo-600 text-white"
+              : "bg-white border border-gray-200"
+            }`
+
+          let content: React.ReactNode
+          if (msg.is_template_message && msg.template_data?.components) {
+            const parts = msg.template_data.components
+              .filter((comp: any) =>
+                ["HEADER", "BODY", "FOOTER", "BUTTON"].includes(comp.type)
+              )
+              .map((comp: any, idx: number) => {
+                if (
+                  comp.type === "HEADER" &&
+                  comp.format === "IMAGE" &&
+                  comp.example.header_handle
+                ) {
+                  return (
+                    <img
+                      key={idx}
+                      src={comp.example.header_handle}
+                      alt="Header"
+                      className="w-full h-78 rounded-lg"
+                    />
+                  )
+                } else if (comp.text) {
+                  return (
+                    <p
+                      key={idx}
+                      className="whitespace-pre-wrap text-sm"
+                      dangerouslySetInnerHTML={{ __html: comp.text }}
+                    ></p>
+                  )
+                }
+                return null
+              })
+            content = <div className="space-y-1">{parts}</div>
+          } else {
+            content =
+              msg.message ?? msg.text ?? msg.body ?? JSON.stringify(msg)
+          }
+
+          return (
+            <div
+              key={msg.id ?? i}
+              className={`flex ${isOutgoing ? "justify-end" : "justify-start"}`}
+            >
+              <div className={baseClass}>{content}</div>
+            </div>
+          )
+        })
+      )}
+    </div>
+  )
+}
+
 const Email: FC = () => {
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -47,7 +131,7 @@ const Email: FC = () => {
   const [message, setMessage] = useState('')
   const [smsId, setSmsId] = useState<number | null>(null)
   const [smsData, setSmsData] = useState<any[]>([])
-  const [imgError, setImgError] = useState(false)
+  // const [imgError, setImgError] = useState(false)
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -330,10 +414,28 @@ const Email: FC = () => {
               </TabsContent>
 
               {/* Chat Tab Content */}
-              <TabsContent value='chat' className='m-0 flex-1 p-0'>
+              <TabsContent value='chat' className='m-0 flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden'>
                   {/* Sidebar - Left Content */}
                   <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white max-h-[550px]'>
+                    <div className='px-3'>
+                      <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
+                        <TabsTrigger
+                          value='email'
+                          className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                        >
+                          <Mail className='h-4 w-4' />
+                          Email
+                        </TabsTrigger>
+                        <TabsTrigger
+                          value='chat'
+                          className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
+                        >
+                          <MessageCircle className='h-4 w-4' />
+                          Chat
+                        </TabsTrigger>
+                      </TabsList>
+                    </div>
                     {/* Header - Fixed */}
                     <div className="shrink-0 border-b border-gray-200 p-4">
                       <div className="relative"> {/* <-- make parent relative */}
@@ -357,19 +459,19 @@ const Email: FC = () => {
                             }`}
                         >
                           <div className='relative h-10 w-10'>
-                            <Avatar className="h-10 w-10 r-10">
-                              {!imgError ? (
+                            <Avatar className="h-12 w-12">
+                              {/* {!imgError ? ( */}
                                 <AvatarImage
                                   src={activeChat?.loggable?.profile}
                                   alt={chat.loggable?.first_name || 'User'}
-                                  className='rounded-3xl'
-                                  onError={() => setImgError(true)} // Trigger fallback if image fails
+                                  className='rounded-3xl p-3'
+                                  // onError={() => setImgError(true)} // Trigger fallback if image fails
                                 />
-                              ) : (
-                                <AvatarFallback>
+                              {/* ) : ( */}
+                                <AvatarFallback className={`${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} rounded-2xl p-3`}>
                                   {chat.loggable?.first_name ? chat.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
                                 </AvatarFallback>
-                              )}
+                              {/* )} */}
                             </Avatar>
                             {chat.type === 'SMS' && (
                               <img
@@ -422,7 +524,7 @@ const Email: FC = () => {
                             <Avatar className="h-8 w-8 rounded-full">
                               <AvatarImage src={activeChat?.loggable?.profile} alt={activeChat?.loggable?.first_name || 'User'} />
                               <AvatarFallback>
-                                {activeChat?.loggable.first_name ? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
+                                {activeChat?.loggable?.first_name ? activeChat?.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
                               </AvatarFallback>
                             </Avatar>
                             <div className='translate-y-[-4px] translate-x-[-10px]'>
@@ -444,83 +546,7 @@ const Email: FC = () => {
                         </div>
                         {/* Messages - Scrollable */}
                         <div className='flex-1 space-y-4 overflow-y-auto px-6 py-4 max-h-[420px]'>
-                          {(() => {
-                            const chatMsgs = Array.isArray(activeChat?.messages)
-                              ? activeChat!.messages
-                              : []
-                            const extra = smsData || []
-                            const all = [...chatMsgs, ...extra]
-
-                            if (all.length === 0) {
-                              return (
-                                <div className='py-8 text-center text-gray-500'>
-                                  No messages yet. Start a conversation!
-                                </div>
-                              )
-                            }
-
-                            return all.map((msg: any, i: number) => {
-                              const isOutgoing = msg.direction === 'outgoing'
-                              const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
-                                ? 'bg-indigo-600 text-white'
-                                : 'bg-white border border-gray-200'
-                                }`
-                              let content: React.ReactNode
-                              if (
-                                msg.is_template_message &&
-                                msg.template_data?.components
-                              ) {
-                                const parts = msg.template_data.components
-                                  .filter((comp: any) =>
-                                    [
-                                      'HEADER',
-                                      'BODY',
-                                      'FOOTER',
-                                      'BUTTON',
-                                    ].includes(comp.type)
-                                  )
-                                  .map((comp: any, idx: number) => {
-                                    if (comp.type === 'HEADER' && comp.format === 'IMAGE' && comp.example.header_handle) {
-                                      return (
-                                        <img
-                                          key={idx}
-                                          src={comp.example.header_handle}
-                                          alt="Header"
-                                          className="w-full h-78 rounded-lg "
-                                        />
-                                      )
-                                    } else if (comp.text) {
-                                      return (
-                                        <p
-                                          key={idx}
-                                          className="whitespace-pre-wrap text-sm"
-                                          dangerouslySetInnerHTML={{ __html: comp.text }}
-                                        ></p>
-                                      )
-                                    }
-                                    return null
-                                  })
-                                content = (
-                                  <div className='space-y-1'>{parts}</div>
-                                )
-                              } else {
-                                content =
-                                  msg.message ??
-                                  msg.text ??
-                                  msg.body ??
-                                  JSON.stringify(msg)
-                              }
-
-                              return (
-                                <div
-                                  key={msg.id ?? i}
-                                  className={`flex ${isOutgoing ? 'justify-end' : 'justify-start'}`}
-                                >
-                                  <div className={baseClass}>{content}</div>
-                                </div>
-                              )
-                            })
-                          })()}
+                          <ChatMessages activeChat={activeChat} smsData={smsData} />
                         </div>
 
                         {/* Input Box - Fixed at bottom */}

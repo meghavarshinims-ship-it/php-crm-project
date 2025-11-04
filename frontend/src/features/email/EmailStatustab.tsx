@@ -66,7 +66,7 @@ export default function EmailStatustab({
           <button
             type="button"
             onClick={() => setShowCompose(true)}
-            className="w-full mt-0 py-2 rounded-md font-medium flex items-center justify-center gap-2
+            className="ml-2 w-full mt-0 py-2 rounded-md font-medium flex items-center justify-center gap-2
                     border border-blue-500 text-blue-600 bg-transparent
                     hover:bg-blue-50 active:bg-blue-100
                     focus:ring-2 focus:ring-blue-300 focus:outline-none"

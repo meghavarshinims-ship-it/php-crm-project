@@ -302,14 +302,14 @@ const EmailMessage: React.FC<{
                     >
                         <Avatar className="w-10 h-10 flex-shrink-0">
                             <AvatarImage src={email.avatar} />
-                            <AvatarFallback className={`${getAvatarFallbackClass(email.id)} text-sm font-semibold`}>
+                            <AvatarFallback className={`${getAvatarFallbackClass(email.id)} text-sm font-semibold capitalize`}>
                                 {email.author?.charAt(0)?.toUpperCase() || '?'}
                             </AvatarFallback>
                         </Avatar>
 
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="font-semibold text-sm text-gray-900 truncate">
+                                <span className="font-semibold text-sm text-gray-900 truncate capitalize">
                                     {email.author}
                                 </span>
                                 {email.tagCount > 0 && (
@@ -367,9 +367,9 @@ const EmailMessage: React.FC<{
                                             <span className="font-semibold text-sm text-gray-900 capitalize">
                                                 {email.author}
                                             </span>
-                                            <span className="text-xs text-gray-500">
+                                            {/* <span className="text-xs text-gray-500">
                                                 {email.date}
-                                            </span>
+                                            </span> */}
                                         </div>
                                         <div className="flex items-center gap-1 text-xs text-gray-600 mt-1">
                                             <span>to</span>
@@ -647,14 +647,14 @@ export const EmailCard: React.FC<EmailThreadConfig & {
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                             <Avatar className="w-8 h-8 flex-shrink-0">
                                 <AvatarImage src={email.avatar} />
-                                <AvatarFallback className={`text-xs font-bold ${getAvatarFallbackClass(email.id)}`}>
+                                <AvatarFallback className={`text-xs font-bold ${getAvatarFallbackClass(email.id)} capitalize`}>
                                     {email.author?.charAt(0) || '?'}
                                 </AvatarFallback>
                             </Avatar>
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2">
-                                    <span className="font-semibold text-sm truncate">{email.author}</span>
+                                    <span className="font-semibold text-sm truncate capitalize">{email.author}</span>
                                     {email.tagCount && email.tagCount > 0 && (
                                         <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full flex-shrink-0">
                                             📎 {email.tagCount}
