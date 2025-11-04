@@ -1037,6 +1037,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
         Route::post('import-employees', [EmployeeImportController::class, 'import']);
+
+        Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
+        Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
     });
 });
 
@@ -1085,8 +1089,8 @@ Route::prefix('facebook')->group(function () {
     Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
     
     // Integration Management
-    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
-    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+   // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+   // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
 
 Route::get('/communities', [DropdownController::class, 'communities']);
