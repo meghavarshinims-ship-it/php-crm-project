@@ -102,13 +102,13 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
 
 
                     {/* FOOTER */}
-                    <div className="flex justify-between mt-6 border-t pt-4">
-                        <Button
+                    <div className="flex justify-end mt-6 border-t pt-4">
+                        {/* <Button
                             variant="destructive"
                             className="bg-red-500 hover:bg-red-600 text-white"
                         >
                             Delete
-                        </Button>
+                        </Button> */}
                         <div className="flex gap-2">
                             <Button variant="outline" onClick={() => onClose(false)}>
                                 Cancel

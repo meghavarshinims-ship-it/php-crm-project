@@ -616,13 +616,13 @@ export default function AddSequence({
                         </div>
 
                         {/* Footer */}
-                        <div className="flex justify-between pt-4 border-t mt-2">
-                            <Button
+                        <div className="flex justify-end pt-4 border-t mt-3">
+                            {/* <Button
                                 variant="destructive"
                                 className="bg-red-500 hover:bg-red-600 text-white"
                             >
                                 Delete
-                            </Button>
+                            </Button> */}
                             <div className="flex gap-2">
                                 <Button variant="outline" onClick={() => onClose(false)}>
                                     Cancel
@@ -631,7 +631,7 @@ export default function AddSequence({
                                     type="submit"
                                     className="bg-blue-600 text-white hover:bg-blue-700"
                                 >
-                                    {editData ? "Edit Action" : "Save Action"}
+                                    {editData ? "Update Action" : "Save Action"}
                                 </Button>
                             </div>
                         </div>
