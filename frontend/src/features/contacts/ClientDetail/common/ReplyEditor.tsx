@@ -11,7 +11,7 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 export function ReplyEditor({
   open,
   setOpen,
-  mailId,
+  // mailId,
   email
 }: {
   open: boolean
@@ -115,7 +115,7 @@ export function ReplyEditor({
       {/* Editable area */}
       <div className="flex items-center gap-2 mb-3">
         <img src={blackReplayIcon} alt="" />
-        <span className="font-semibold text-muted-foreground">{mailId}</span>
+        <span className="font-semibold text-muted-foreground">{email.emails.to}</span>
       </div>
       <div
         ref={textRef}
@@ -173,9 +173,9 @@ export function ReplyEditor({
       </div>
 
       {/* Actions */}
-      <div className="flex justify-end gap-2 mt-4">
-        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText}  />
-        <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="flex items-center gap-2 px-8 py-[18px] shadow-sm">
+      <div className="flex justify-end gap-2 mt-4 relative">
+        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label="Smart Assist"  />
+        <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="flex items-center gap-2 px-8 py-[18px] shadow-sm bg-white">
           Cancel
         </Button>
         <Button size="sm" onClick={(e) => {

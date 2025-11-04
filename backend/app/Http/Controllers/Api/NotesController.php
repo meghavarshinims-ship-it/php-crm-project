@@ -69,8 +69,8 @@ class NotesController extends Controller
     public function update(NoteRequest $request, Note $note)
     {
         $note->updateFromRequest($request);
-
         $note = new NoteResource($note);
+        $this->emailSequenceService->triggerWelcomeEmails('NotesUpdate','Notes',$note->id);
 
         return apiResponse(200, "Note updated successfully", $note);
     }

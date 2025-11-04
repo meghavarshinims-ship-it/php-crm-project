@@ -27,6 +27,7 @@ class EmailSequencesScheduledStep extends Model
         'updated_ip',
         'deleted_by',
         'deleted_ip',
+        'execution_datetime',
     ];
 
     /**
