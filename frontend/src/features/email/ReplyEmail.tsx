@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { SearchableDropdown } from './Contactdrapdown';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import AiAssistanceButton from '@/components/commonAiAssistance/AiAssistanceButton';
+import { toast } from 'sonner';
 
 // Types
 interface EmailOption {
@@ -25,6 +26,7 @@ interface OriginalEmail {
   inbox_formatted_received_at?: string | null
   inbox_formatted_sent_at?: string | null
   employee?: any
+  parent_id?: number | any
 }   
 
 interface ReplyEmailProps {
@@ -135,8 +137,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     const formData = new FormData();
     
     // Original email reference
-    formData.append("in_reply_to", originalEmail.messageId || originalEmail.id.toString());
-    formData.append("original_email_id", originalEmail.id.toString());
+    formData.append("parent_id", originalEmail.messageId || originalEmail?.parent_id.toString() || originalEmail.id.toString());
+    // formData.append("original_email_id", originalEmail.id.toString());
     
     // Recipients
     formData.append("to_email", selectedTo?.value || "");
@@ -160,6 +162,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     try {
       await composeEmail(formData);
       // alert("Reply sent successfully!");
+      toast.success("Reply sent successfully!", { duration: 3000 });
       
       // Reset
       setSelectedTo(null);
@@ -172,7 +175,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       onClose?.();
     } catch (err) {
       console.error("Failed to send reply:", err);
-      // alert("Failed to send reply.");
+      toast.error("Failed to send reply!", { duration: 3000 });
     }
   };
 
