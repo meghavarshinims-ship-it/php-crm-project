@@ -252,8 +252,4 @@ public function store(ResellerRequest $request)
             ], 404);
         }
     }
-}           'error' => $e->getMessage()
-            ], 404);
-        }
-    }
-}
+}         
