@@ -106,42 +106,25 @@ class ReportController extends Controller
             'sources' => 'array|nullable',
             'ownerIds' => 'array|nullable',
         ]);
-
         $from = $request->from;
         $to = $request->to;
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
-
-        $results = Contact::query()
-            ->withCount([
-                'opportunities as Opportunities' => function ($query) use ($from, $to, $owners) {
-                    $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners));
-                },
-                'opportunities as Deals_Won' => function ($query) use ($from, $to, $owners) {
-                    $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
-                        ->whereNotNull('won_at');
-                },
-            ])
-            ->withSum([
-                'opportunities as Revenue' => function ($query) use ($from, $to, $owners) {
-                    $query->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
-                        ->when(!empty($owners), fn($q) => $q->whereIn('owner_id', $owners))
-                        ->whereNotNull('won_at');
-                },
-            ], 'opportunity_value')
-            ->select('source', DB::raw('COUNT(DISTINCT id) as Total_Leads'))
-            ->when(!empty($sources), fn($q) => $q->whereIn('source', $sources))
-            ->groupBy('source')
-            ->get()
-            ->map(function ($item) {
-                $item->Conversion_Rate = $item->Total_Leads > 0
-                    ? round(($item->Deals_Won / $item->Total_Leads) * 100, 2)
-                    : 0;
-                return $item;
-            });
-
+        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+        ->select(
+            'contacts.source as Source',
+            DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
+            DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
+            DB::raw('SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) as Deals_Won'),
+            DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
+            DB::raw('ROUND((SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
+        )
+        ->when($from && $to, fn($q) => $q->whereBetween('opportunities.created_at', [$from, $to]))
+        ->when(!empty($sources), fn($q) => $q->whereIn('contacts.source', $sources))
+        ->when(!empty($owners), fn($q) => $q->whereIn('opportunities.owner_id', $owners))
+        ->groupBy('contacts.source')
+        ->orderBy('contacts.source')
+        ->get();
         return response()->json([
             'status' => true,
             'message' => 'Contacts and opportunities report fetched successfully.',
