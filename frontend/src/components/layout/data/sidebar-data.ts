@@ -34,15 +34,22 @@ import { type SidebarData } from '../types'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
-  const surveyURL = useSurveyURL()
-  const ticketsURL = useTicketsURL()
-  const { data } = useDriveStatus()
 
-  const provider =
+  
+  const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
+  const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
+
+  let provider 
+  if(company?.crm_type !=='admin') {
+  const { data } = useDriveStatus()
+    provider = 
     data?.connected && data?.provider === STORAGE_PROVIDERS.GOOGLE_DRIVE
       ? STORAGE_PROVIDERS.GOOGLE_DRIVE.toLowerCase().replace('_', '-')
       : STORAGE_PROVIDERS.FILESENTRY.toLowerCase()
-  console.log('@sidebar-provider:', provider)
+      console.log('@sidebar-provider:', provider)
+  } else {
+    provider =''
+  }
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
