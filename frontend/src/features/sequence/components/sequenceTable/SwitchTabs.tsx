@@ -71,11 +71,7 @@ interface Trigger {
     name: string;
     sequences: Sequence[];
 }
-// interface SequenceTableListProps {
-//     setShowSequenceTable: React.Dispatch<React.SetStateAction<boolean>>;
-//     setSelectedSequence: React.Dispatch<React.SetStateAction<Sequence | null>>;
-//     setView: React.Dispatch<React.SetStateAction<string>>; // or a wider union
-// }
+
 interface TimePickerProps {
     label?: string;
     value: Date;
@@ -1176,6 +1172,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                     const activeIndex = triggers.findIndex(t => t.id === activeTriggerId);
 
                     if (!activeTrigger) return null;
+                    console.log("🧩 editSequence:", editSequence);
 
                     return (
                         <AddSequence
@@ -1195,12 +1192,12 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                 editSequence
                                     ? {
                                         ...editSequence,
-                                        system_type: editSequence.system_type ?? "",
+                                        actionName: editSequence.action_name ?? "", 
+                                        system_type: editSequence.system_type ?? "", 
                                         content_type: editSequence.content_type ?? "",
                                         template_type: editSequence.template_type ?? "",
-                                        template_id: editSequence.template_id ?? null,
+                                        template_id: editSequence.template_id ?? undefined, 
                                         sequences_id: editSequence.sequences_id ?? undefined,
-                                        actionName: editSequence.action_name ?? "",
                                         fromName: editSequence.fromName ?? "",
                                         fromEmail: editSequence.fromEmail ?? "",
                                         cc: editSequence.cc ?? "",
@@ -1217,6 +1214,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                     : null
                             }
                         />
+
+
                     );
                 })()
             )}
