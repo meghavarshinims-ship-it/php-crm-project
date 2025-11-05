@@ -6,10 +6,13 @@ import {
   CalendarIcon,
   DashboardIcon,
   SettingsIcon,
-  OpportunityIcon,
-  ContactIcon,
+  // OpportunityIcon,
+  OpportunityNewIcon,
+  // ContactIcon,
+  ContactNewIcon,
   MediaStorageIcon,
-  SitesIcon,
+  // SitesIcon,
+  SitesNewsidebarIcon,
   CommunityIcon,
   //HomeSvgIcon,
   UserRoleIcon,
@@ -166,13 +169,13 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
-            icon: ContactIcon,
+            icon: ContactNewIcon,
             permission: 'contacts.view',
           },
           {
             title: 'Opportunity',
             url: `/${identifier}/opportunities`,
-            icon: OpportunityIcon,
+            icon: OpportunityNewIcon,
             permission: 'opportunities.view',
           },
           {
@@ -208,7 +211,7 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Sites',
             url: `/${identifier}/Sites`,
-            icon: SitesIcon,
+            icon: SitesNewsidebarIcon,
             permission: 'settings.sites.view',
           },
           // {

@@ -47,6 +47,9 @@ import SalesmonthreportsidebarIconSvg from '@/assets/SalesmonthreportsidebarIcon
 import AutomationIconSvg from '@/assets/automation.svg'
 import SequencesidebarIconSvg from '@/assets/SequencesidebarIcon.svg'
 import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
+import ContactNewIconSvg from '@/assets/Contact/ContactnewsidebarIcon.svg'
+import OpportunityNewIconSvg from '@/assets/Opportunity/OppurtunityNewsidebarIcon.svg'
+import SitesNewsidebarIconSvg from '@/assets/SitessidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
 
@@ -61,6 +64,10 @@ export const CalendarIcon: React.ElementType = (props: any) => (
 
 export const ContactIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={contactSvg} {...props} />
+)
+
+export const ContactNewIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ContactNewIconSvg} {...props} />
 )
 
 export const DashboardIcon: React.ElementType = (props: any) => (
@@ -113,6 +120,10 @@ export const SettingsIcon: React.ElementType = (props: any) => (
 
 export const OpportunityIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={chargeBulbSvg} {...props} />
+)
+
+export const OpportunityNewIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={OpportunityNewIconSvg} {...props} />
 )
 
 export const EmailMarketingIcon: React.ElementType = (props: any) => (
@@ -215,6 +226,9 @@ export const SequencesidebarIcon: React.ElementType = (props: any) => (
 )
 export const LostDealsReportsidebarIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={LostDealsReportsidebarIconSvg} {...props} />
+)
+export const SitesNewsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SitesNewsidebarIconSvg} {...props} />
 )
 export const Helpicon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={HelpIconSvg} {...props} />
