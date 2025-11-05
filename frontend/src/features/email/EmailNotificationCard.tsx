@@ -38,54 +38,42 @@ const getHealthColor = (scoreValue: number) => {
   if (scoreValue >= 4 && scoreValue <= 6)  return "#ffeee5ff";  
   return "#ffd7d7ff";                                 
 };
-
 useEffect(() => {
-  if (!selectedEmail?.id) return 
-
-  // let intervalId: NodeJS.Timeout | null = null
-  let isMounted = true 
+  let isMounted = true;
 
   const fetchSummary = async () => {
     try {
       const summary = await aiSummary({
-        email_log_id: selectedEmail.id,
-        user_id: 0, 
-      })
+        email_log_id: email.id, // ✅ use this card’s email id
+        user_id: 0,
+      });
 
-      if (!isMounted) return 
+      if (!isMounted) return;
 
-      if (summary.error) {
-        setAISummary("Analyzing conversation...")
-        // const s = 1;
-        // setScore(s);
+      if (summary?.error) {
+        setAISummary("Analyzing conversation...");
       } else {
-        setAISummary(JSON.stringify(summary.lead_health, null, 2))
-        const s = summary.health_score;
-
-        // setScore(s);
+        // ✅ Properly display only the key summary text
+        setAISummary(summary?.lead_health || "No summary");
+        const s = summary?.health_score || 0;
         setColor(getHealthColor(s));
       }
     } catch (err) {
       if (isMounted) {
-        console.error("Error fetching summary:", err)
-        setAISummary("Analyzing conversation...")
+        console.error("Error fetching summary:", err);
+        setAISummary("Analyzing conversation...");
       }
     }
-  }
+  };
 
- 
-  fetchSummary()
+  // ✅ Load summary immediately when component mounts
+  fetchSummary();
 
-
-  // intervalId = setInterval(fetchSummary, 3000)
-
-  // ✅ Cleanup
+  // Cleanup
   return () => {
-    isMounted = false
-    // setAISummary("Analyzing conversation...")
-    // if (intervalId) clearInterval(intervalId)
-  }
-}, [selectedEmail])
+    isMounted = false;
+  };
+}, [email.id]); // ✅ Runs once per card when it mounts or email changes
 
 
   return (
