@@ -20,6 +20,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 // 🧩 Company type (matches your API)
 export interface Company {
   company_id: number
+  company_name: string
   company_email: string
   contact_person: string | null
   mobile_number: string
@@ -27,12 +28,24 @@ export interface Company {
   package: string | null
   user_count: number
   status: string
+  logo: string
 }
 
 interface GetCompanyColumnsProps {
   isReseller: boolean 
 }
-
+const avatarPalette = [
+  { bg: "#FEE2E2", text: "#B91C1C" },
+  { bg: "#DCFCE7", text: "#166534" },
+  { bg: "#DBEAFE", text: "#1E3A8A" },
+  { bg: "#FEF9C3", text: "#92400E" },
+  { bg: "#EDE9FE", text: "#5B21B6" },
+  { bg: "#FCE7F3", text: "#9D174D" },
+  { bg: "#FFEDD5", text: "#C2410C" },
+  { bg: "#F3F4F6", text: "#111827" },
+  { bg: "#CCFBF1", text: "#0F766E" },
+  { bg: "#E0E7FF", text: "#3730A3" },
+]
 export const getCompanyColumns = ({
   isReseller
 }: GetCompanyColumnsProps): ColumnDef<Company, any>[] => {
@@ -66,6 +79,55 @@ export const getCompanyColumns = ({
     },
   ]
 
+ columns.push({
+  accessorKey: "company_name",
+  enableSorting: true,
+  header: ({ column }: { column: Column<Company, unknown> }) => (
+    <Button
+      variant="ghost"
+      className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+      onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+    >
+      Company Name
+      <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+    </Button>
+  ),
+  cell: ({ row }) => {
+    const company = row.original
+
+    // ✅ Function to deterministically pick a color based on company name
+    const getColorForName = (name: string) => {
+      const index = name
+        .split("")
+        .reduce((acc, char) => acc + char.charCodeAt(0), 0) % avatarPalette.length
+      return avatarPalette[index]
+    }
+
+    const colors = company.company_name ? getColorForName(company.company_name) : { bg: "#F3F4F6", text: "#111827" }
+
+    return (
+      <div className="flex items-center gap-2">
+        {company.logo ? (
+          <img
+            src={company.logo} // make sure this is a full URL
+            alt={company.company_name}
+            className="h-8 w-8 rounded-full object-cover"
+          />
+        ) : (
+          <div
+            className="h-8 w-8 rounded-full flex items-center justify-center font-semibold"
+            style={{ backgroundColor: colors.bg, color: colors.text }}
+          >
+            {company.company_name?.[0].toUpperCase()}
+          </div>
+        )}
+        <span className="text-gray-700">{company.company_name}</span>
+      </div>
+    )
+  },
+})
+
+  
   // ✅ Show only if NOT reseller
   if (!isReseller) {
     columns.push({
@@ -88,7 +150,6 @@ export const getCompanyColumns = ({
       ),
     })
   }
-
   // ✅ Company Email
   columns.push({
     accessorKey: "company_email",

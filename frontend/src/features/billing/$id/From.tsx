@@ -168,7 +168,8 @@ const AddBillingForm: React.FC = () => {
     const fetchData = async () => {
        setLoading(true)
       try {
-        const res = await getBillingFormData(company?.reseller_id)
+      const resellerId = company?.reseller_id ?? 0;
+       const res = await getBillingFormData(resellerId);
         setFormData(res)
       }  catch {
         toast.error("Failed to load form data")
