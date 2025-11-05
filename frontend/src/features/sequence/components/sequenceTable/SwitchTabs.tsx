@@ -222,7 +222,7 @@ const SequenceTitleComponent = ({
     setTitleError,
 }: any) => {
     return (
-        <div className="bg-white z-10 w-full mx-auto mt-3 mb-4 relative">
+        <div className="bg-white z-10 w-full mx-auto mt-3 mb-6 relative">
             {/* Label (optional) */}
             {/* <Label
                 className="block text-sm font-medium mb-1"
@@ -990,10 +990,15 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                 } else {
                                     setTitleError("");
                                 }
+                                if (!triggers || triggers.length === 0) {
+                                    toast.error("Trigger required!", { duration: 3000 });
+                                    setIsSaving(false);
+                                    return;
+                                }
 
                                 const allSequences = triggers.flatMap((trigger) => trigger.sequences || []);
                                 if (allSequences.length === 0) {
-                                    toast.error("There is no sequence list to save!", { duration: 3000 });
+                                    toast.error("Sequence required!", { duration: 3000 });
                                     setIsSaving(false);
                                     return;
                                 }
@@ -1176,6 +1181,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                     const activeIndex = triggers.findIndex(t => t.id === activeTriggerId);
 
                     if (!activeTrigger) return null;
+                    console.log("🧩 editSequence:", editSequence);
 
                     return (
                         <AddSequence
@@ -1195,12 +1201,12 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                 editSequence
                                     ? {
                                         ...editSequence,
+                                        actionName: editSequence.action_name ?? "",
                                         system_type: editSequence.system_type ?? "",
                                         content_type: editSequence.content_type ?? "",
                                         template_type: editSequence.template_type ?? "",
-                                        template_id: editSequence.template_id ?? null,
+                                        template_id: editSequence.template_id ?? undefined,
                                         sequences_id: editSequence.sequences_id ?? undefined,
-                                        actionName: editSequence.action_name ?? "",
                                         fromName: editSequence.fromName ?? "",
                                         fromEmail: editSequence.fromEmail ?? "",
                                         cc: editSequence.cc ?? "",
@@ -1217,6 +1223,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                     : null
                             }
                         />
+
+
                     );
                 })()
             )}

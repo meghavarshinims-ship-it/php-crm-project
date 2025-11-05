@@ -57,6 +57,9 @@ export function useNotifications() {
   const unreadCount = data?.meta?.total_unread ?? 0;
   const hasMore = data ? data.meta.current_page < data.meta.last_page : false;
 
+  const chatUnreadCount = data?.data.filter((item: any) => item.related_model === 'MessageLog').length;
+  const emailUnreadCount = data?.data.filter((item: any) => item.related_model === 'EmailLog').length;
+
   const markAsReadMutation = useMutation({
     mutationFn: markNotificationAsRead,
     onSuccess: () => {
@@ -102,5 +105,7 @@ export function useNotifications() {
     loadMore,
     markAsRead,
     markAllAsRead,
+    emailUnreadCount,
+    chatUnreadCount
   };
 }
