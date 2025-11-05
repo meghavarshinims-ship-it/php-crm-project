@@ -39,6 +39,8 @@ import BusinessProfileSvg from '@/assets/BusinessProfile.svg'
 import SoftwareIconSvg from '@/assets/Software.svg'
 import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 import EmailsidebariconSvg from '@/assets/EmailModule/emailSidebarIcon.svg'
+import ReportssidebariconSvg from '@/assets/Reportssidebaricon.svg'
+import EmailMarketingsidebariconSvg from '@/assets/EmailModule/EmailMarketingsidebaricon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
 
@@ -183,6 +185,12 @@ export const WhatsAppBusinessIcon: React.ElementType = (props: any) => (
 )
 export const Emailsidebaricon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmailsidebariconSvg} {...props} />
+)
+export const EmailMarketingsidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={EmailMarketingsidebariconSvg} {...props} />
+)
+export const Reportssidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ReportssidebariconSvg} {...props} />
 )
 export const Helpicon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={HelpIconSvg} {...props} />

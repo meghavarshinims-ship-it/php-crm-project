@@ -231,7 +231,7 @@ const [copied, setCopied] = useState(false);
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md border h-fit border-gray-200">
+    <div className="bg-white p-6 rounded-lg shadow-md border h-full border-gray-200">
       {/* Subject */}
      
 

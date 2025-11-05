@@ -6,35 +6,23 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { getAllsequence } from "@/api/sequenceApi";
-import SwitchTabs from "./components/sequenceTable/SwitchTabs"; // ✅ Import it
 
-export interface Sequence {
-  id: number;
-  title?: string;
-  name?: string;
-  totalEnrolled: number;
-  activeEnrolled: number;
-  delivered: number;
-  Opened: string;
-  Clicked: string;
-  Replied: string;
-  lastUpdated?: string;
-  Owner: string;
-  status: string;
-  bounced: string;
+interface SequenceTableListProps {
+  setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedSequence?: React.Dispatch<React.SetStateAction<any>>;
 }
 
-export default function SequenceTableList() {
-  const [data, setData] = useState<Sequence[]>([]);
+export default function SequenceTableList({
+  setShowSequenceTable,
+  setSelectedSequence,
+}: SequenceTableListProps) {
+  const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<"list" | "switchTabs">("list");
-  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(null);
 
   useEffect(() => {
     const fetchSequences = async () => {
       try {
         const apiData = await getAllsequence();
-
         const normalized = apiData.map((item: any) => ({
           id: item.id ?? 0,
           title: item.title ?? item.name ?? "Untitled",
@@ -49,10 +37,9 @@ export default function SequenceTableList() {
           status: item.status ?? "Draft",
           lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
         }));
-
         setData(normalized);
       } catch (err) {
-        console.error("Error fetching sequences:", err);
+        console.error(err);
       } finally {
         setLoading(false);
       }
@@ -61,7 +48,7 @@ export default function SequenceTableList() {
     fetchSequences();
   }, []);
 
-  const columns: ColumnDef<Sequence>[] = [
+  const columns: ColumnDef<any>[] = [
     {
       accessorFn: (row) => row.title ?? row.name,
       id: "title",
@@ -70,9 +57,8 @@ export default function SequenceTableList() {
         <span
           className="font-medium text-blue-600 cursor-pointer hover:underline"
           onClick={() => {
-            console.log("🧩 Clicked sequence:", row.original);
-            setSelectedSequence(row.original);
-            setView("switchTabs");
+            if (setSelectedSequence) setSelectedSequence(row.original);
+            if (setShowSequenceTable) setShowSequenceTable(true); // update parent button
           }}
         >
           {row.original.title ?? row.original.name}
@@ -98,11 +84,6 @@ export default function SequenceTableList() {
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
-  // ✅ Conditionally render based on view
-  if (view === "switchTabs" && selectedSequence) {
-    return <SwitchTabs sequence={selectedSequence} setView={setView} />;
-  }
-
   return (
     <div className="p-4">
       <table className="min-w-full border border-gray-200 text-sm">
@@ -114,10 +95,7 @@ export default function SequenceTableList() {
                   key={header.id}
                   className="text-gray-700 font-semibold py-2 px-3 text-center border-b"
                 >
-                  {flexRender(
-                    header.column.columnDef.header,
-                    header.getContext()
-                  )}
+                  {flexRender(header.column.columnDef.header, header.getContext())}
                 </th>
               ))}
             </tr>

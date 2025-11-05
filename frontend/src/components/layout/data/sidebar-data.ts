@@ -23,6 +23,8 @@ import {
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
+  Reportssidebaricon,
+  EmailMarketingsidebaricon,
   Helpicon,
   QMIIcon,
 } from '@/components/icons/custom-icons'
@@ -34,15 +36,22 @@ import { type SidebarData } from '../types'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
-  const surveyURL = useSurveyURL()
-  const ticketsURL = useTicketsURL()
-  const { data } = useDriveStatus()
 
-  const provider =
+  
+  const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
+  const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
+
+  let provider 
+  if(company?.crm_type !=='admin') {
+  const { data } = useDriveStatus()
+    provider = 
     data?.connected && data?.provider === STORAGE_PROVIDERS.GOOGLE_DRIVE
       ? STORAGE_PROVIDERS.GOOGLE_DRIVE.toLowerCase().replace('_', '-')
       : STORAGE_PROVIDERS.FILESENTRY.toLowerCase()
-  console.log('@sidebar-provider:', provider)
+      console.log('@sidebar-provider:', provider)
+  } else {
+    provider =''
+  }
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {
@@ -194,35 +203,35 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Email',
             url: `/${identifier}/email`,
-            icon: Emailsidebaricon,
+            icon: EmailMarketingsidebaricon,
             permission: 'email.view',
           },
           {
             title: 'Reports',
-            icon: SurveyLinkIcon,
+            icon: Reportssidebaricon,
             items: [
               {
                 title: 'Lead Conversion',
                 url: `/${identifier}/lead-conversion-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Sales Month Report',
                 url: `/${identifier}/sales-month-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Lost Deals Report',
                 url: `/${identifier}/lostDealsReport`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Contact to Opportunity Conversion Report',
                 url: `/${identifier}/opportunity-conversion-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
             ],
