@@ -1,5 +1,7 @@
 import {
-  MoreVertical, Pencil, Trash2, UserCog, Mail, Ban, ArrowUpDown
+  MoreVertical, Pencil, Trash2,
+   //UserCog, Mail, Ban,
+    ArrowUpDown
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -182,7 +184,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
                   <Pencil className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Edit</span>
                 </div>
-                <div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
+                {/*<div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Ban className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Deactivate</span>
                 </div>
@@ -193,7 +195,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
                 <div onClick={() => toast.success(`Welcome mail sent to ${reseller.email}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Mail className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Send Welcome Mail</span>
-                </div>
+                </div>*/}
                 <div onClick={() => setDeleteDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Trash2 className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Delete</span>

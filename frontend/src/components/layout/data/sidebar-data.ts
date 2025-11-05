@@ -36,6 +36,7 @@ import {
   AutomationsidebarIcon,
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
+  DollorIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -107,8 +108,9 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Billing',
             url: `/${identifier}/billing`,
-            icon: SoftwareIcon,
+            icon: DollorIcon,
             permission: 'billing.view',
+            badge: 'Beta',
           },
           {
             title: 'Invoice',
@@ -156,16 +158,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 },
               ]
             : []),
-            ...(company?.is_reseller
-            ? [
-                {
-                  title: "Billing",
-                  url: `/${identifier}/billing`,
-                  icon: SoftwareIcon,
-                  permission: "dashboard.view",
-                },
-              ]
-            : []),
+           
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
@@ -325,6 +318,17 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
               },
+              ...(company?.is_reseller
+            ? [
+                {
+                  title: "Billing",
+                  url: `/${identifier}/billing`,
+                  icon: DollorIcon,
+                  permission: "dashboard.view",
+                  badge: 'Beta',
+                },
+              ]
+            : []),
             ],
           },
           {
@@ -332,7 +336,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: Helpicon,
             items: [
               {
-                title: 'Bug Reporting',
+                title: 'Report a Bug',
                 url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
                 icon: TicketIcon,
                 permission: 'help.bug_reporting.view',

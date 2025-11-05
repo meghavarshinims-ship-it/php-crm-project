@@ -216,6 +216,8 @@ class EmailSequenceService
                     'content'    => $template->html_content ?? 'No Content',
                     'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
                     'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
+                    'cc_email'   => $sequenceStep->cc,
+                    'bcc_email'  => $sequenceStep->bcc,
                 ];
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
                 $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
