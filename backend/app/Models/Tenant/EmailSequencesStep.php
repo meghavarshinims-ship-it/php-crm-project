@@ -35,7 +35,7 @@ class EmailSequencesStep extends Model
     ];   
     public function template()
     {
-        return $this->belongsTo(EmailTemplatesSequence::class, 'template_id');
+        return $this->belongsTo(EmailTemplate::class, 'template_id');
     }
 
     public function sequence()

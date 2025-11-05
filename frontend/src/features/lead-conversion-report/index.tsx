@@ -6,7 +6,7 @@ export default function LeadConversion() {
     return (
         <>
             <PageHeader>Lead Conversion Report</PageHeader>
-            <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 h-screen bg-white'>
+            <Main className='pt-2 px-4 h-screen bg-white'>
                 <LeadConversionTable />
             </Main>
         </>

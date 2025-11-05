@@ -136,13 +136,26 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
-
+Route::prefix('companies')->group(function () {
+    Route::get('/', [CompanyController::class, 'list']);
+    Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
+    Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
+    Route::get('/info/{id}', [CompanyController::class, 'show']);
+    Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
+    Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
+    Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+    Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+});
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
+    
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
-    Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'destroy']);
+    Route::post('/companies/{id}/block', [CompanyController::class, 'blockCompany']);
+
+
 
 
     //AI Mail Reply API routes

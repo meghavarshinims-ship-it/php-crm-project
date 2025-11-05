@@ -1,13 +1,14 @@
 import React, { useMemo, useCallback, useState } from "react"
-import { ColumnDef } from "@tanstack/react-table"
+// import { ColumnDef } from "@tanstack/react-table"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
 import { getCompanyColumns, Company } from "./components/CompanyColumns"
 import Pagination from "@/components/pagination/pagination"
-import { useCompanies, useDeleteCompany, } from "./hooks/useCompany"
+import { useCompanies, } from "./hooks/useCompany"
 import CompanyTableToolbar from "./components/CompanyTableToolbar"
 import { useNavigate, useParams } from "@tanstack/react-router"
+import { useAuth } from "@/context/AuthContext"
 
 // ✅ Define expected API response type
 interface CompanyListResponse {
@@ -55,19 +56,21 @@ const CompanyListView: React.FC = () => {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/company/" as any })
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState("")
+  const { company } = useAuth()
+  const isReseller = company?.is_reseller ? company.is_reseller : false
 
   // ✅ Fetch companies
   const {
     data: companies,
     isLoading,
     isError,
-  } = useCompanies(page, searchQuery) as {
+  } = useCompanies(page, searchQuery , company?.reseller_id ? Number(company.reseller_id) :0) as {
     data?: CompanyListResponse
     isLoading: boolean
     isError: boolean
   }
 
-  const deleteCompany = useDeleteCompany(setPage)
+  // const deleteCompany = useDeleteCompany(setPage)
 
   // ✅ Handlers
   const handleSearch = useCallback((value: string) => {
@@ -79,17 +82,17 @@ const CompanyListView: React.FC = () => {
     navigate({ to: `/${identifier}/company/add` })
   }, [identifier, navigate])
 
-  const handleDelete = useCallback(
-    (id: number) => {
-      deleteCompany.mutate(id)
-    },
-    [deleteCompany]
-  )
+  // const handleDelete = useCallback(
+  //   (id: number ) => {
+  //     deleteCompany.mutate(id)
+  //   },
+  //   [deleteCompany]
+  // )
 
   // ✅ Columns
-  const companyColumns = useMemo<ColumnDef<Company, any>[]>(
-    () => getCompanyColumns(handleDelete),
-    [handleDelete]
+ const companyColumns = useMemo(
+    () => getCompanyColumns({isReseller}),
+    [ isReseller]
   )
 
   // ✅ Error state
@@ -134,7 +137,6 @@ const CompanyListView: React.FC = () => {
           {content}
         </CardContent>
       </Card>
-
       {/* 🔹 Pagination */}
       {companies?.meta && companies.data.length > 0 && (
         <Pagination

@@ -6,7 +6,7 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { getAllsequence } from "@/api/sequenceApi";
-import SwitchTabs from "./components/sequenceTable/SwitchTabs";
+import SwitchTabs from "./components/sequenceTable/SwitchTabs"; // ✅ Import it
 
 export interface Sequence {
   id: number;
@@ -24,19 +24,11 @@ export interface Sequence {
   bounced: string;
 }
 
-interface SequenceTableListProps {
-  setShowSequenceTable: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
-export default function SequenceTableList({
-  setShowSequenceTable,
-}: SequenceTableListProps) {
+export default function SequenceTableList() {
   const [data, setData] = useState<Sequence[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "switchTabs">("list");
-  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(
-    null
-  );
+  const [selectedSequence, setSelectedSequence] = useState<Sequence | null>(null);
 
   useEffect(() => {
     const fetchSequences = async () => {
@@ -78,10 +70,9 @@ export default function SequenceTableList({
         <span
           className="font-medium text-blue-600 cursor-pointer hover:underline"
           onClick={() => {
-            // ✅ On title click — open SwitchTabs and Create Sequence view
+            console.log("🧩 Clicked sequence:", row.original);
             setSelectedSequence(row.original);
             setView("switchTabs");
-            setShowSequenceTable(true); // 🔹 Tells parent to open the sequence table
           }}
         >
           {row.original.title ?? row.original.name}
@@ -107,17 +98,9 @@ export default function SequenceTableList({
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
+  // ✅ Conditionally render based on view
   if (view === "switchTabs" && selectedSequence) {
-    return (
-      <SwitchTabs
-        sequence={selectedSequence}
-        onBack={() => {
-          setView("list");
-          setSelectedSequence(null);
-          setShowSequenceTable(false); // 🔹 Return to list view
-        }}
-      />
-    );
+    return <SwitchTabs sequence={selectedSequence} setView={setView} />;
   }
 
   return (

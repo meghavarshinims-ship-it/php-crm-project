@@ -13,6 +13,8 @@ import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getOpportunityConversionReport } from "../../../api/opportunityConversionApi";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -51,27 +53,37 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
     // ✅ API Search
     const handleSearch = async () => {
+        // 🧩 Validate: require date range
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            return;
+        }
+
         try {
             setLoading(true);
             setFiltersApplied(true);
 
             const filters = {
-                from: dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined,
-                to: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
                 sources: selectedSources.length > 0 ? selectedSources : undefined,
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
                 status: status || undefined,
             };
 
             const result = await getOpportunityConversionReport(filters as any);
-            console.log("✅ API Response:", result);
+            console.log("✅ Opportunity Conversion API Response:", result);
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
+            toast.error("Failed to fetch opportunity conversion data. Please try again.", {
+                duration: 4000,
+            });
         } finally {
             setLoading(false);
         }
     };
+
 
     // ✅ Clear filters
     const handleClearFilters = () => {
@@ -112,7 +124,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[250px] justify-start text-left font-normal border-gray-300 h-[40px]"
+                            className="w-[250px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -161,25 +173,23 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                         sources={sources}
                         value={selectedSources}
                         onChange={(vals) => setSelectedSources(vals)}
-                        onSourceAdd={() => listSources().then(setSources)}
                     />
                 </div>
 
                 {/* 🏷️ Status */}
-                <select
-                    value={status}
-                    onChange={(e) => setStatus(e.target.value)}
-                    className="border border-gray-300 rounded-md h-[40px] px-3 text-sm w-[180px]"
-                >
-                    <option value="">Select Status</option>
-                    <option value="Converted">Converted</option>
-                    <option value="Not Converted">Not Converted</option>
-                </select>
-
+                <Select value={status} onValueChange={setStatus}>
+                    <SelectTrigger className="w-[180px] h-[40px] border border-[#444ce7] font-normal text-sm text-[#62748e] data-[placeholder]:text-gray-500">
+                        <SelectValue placeholder="Select Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="Converted">Converted</SelectItem>
+                        <SelectItem value="Not Converted">Not Converted</SelectItem>
+                    </SelectContent>
+                </Select>
                 {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
                     <Button
-                        className="h-[40px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
                         disabled={loading}
                     >
@@ -190,7 +200,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     {hasActiveFilters && filtersApplied && (
                         <Button
                             variant="outline"
-                            className="h-[40px] flex items-center gap-2 text-gray-700 border-gray-300"
+                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
@@ -204,7 +214,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
                 <Button
                     variant="outline"
-                    className="flex items-center gap-2 h-[40px] text-sm relative z-10"
+                    className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
                 >
                     <FileDown className="w-4 h-4" />
