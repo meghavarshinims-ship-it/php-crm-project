@@ -20,6 +20,9 @@ import EmailViewer from './EmailTxtEditort'
 import SentEmailViewer from './sentemailcard'
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 import { fallBackColorClasses } from '@/components/common-table/columns/opportunitiesColumns'
+import WhatsAppIcon from '@/assets/WhatsAppIcon.png'
+import MessageIcon from  '@/assets/messageicon.png'
+
 
 type Email = {
   id: number
@@ -396,11 +399,11 @@ const Email: FC = () => {
                   {/* Right Section - Email Content */}
                   <div className='relative flex-1 overflow-y-auto bg-gray-50'>
                     {showCompose ? (
-                      <div className='w-full'>
+                      <div className='w-full h-full'>
                         <ComposeEmail onClose={() => setShowCompose(false)} />
                       </div>
                     ) : selectedEmail ? (
-                      <div className='w-full'>
+                      <div className='w-full h-full'>
                         <EmailViewer selectedEmail={selectedEmail} />
                       </div>
                     ) : (
@@ -474,14 +477,14 @@ const Email: FC = () => {
                             </Avatar>
                             {chat.type === 'SMS' && (
                               <img
-                                src='/src/assets/messageicon.png'
+                                src={MessageIcon}
                                 alt='Message Icon'
                                 className='absolute right-0 bottom-0 h-4 w-4'
                               />
                             )}
                             {chat.type === 'WHATSAPP' && (
                               <img
-                                src='/src/assets/WhatsAppIcon.png'
+                                src={WhatsAppIcon}
                                 alt='WhatsApp Icon'
                                 className='absolute right-0 bottom-0 h-4 w-4'
                               />
