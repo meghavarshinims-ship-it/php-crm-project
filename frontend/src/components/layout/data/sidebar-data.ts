@@ -128,12 +128,16 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: DashboardIcon,
             permission: 'dashboard.view',
           },
-          {
-            title: 'Companies',
-            url: `/${identifier}/company`,
-            icon: ManageHomeDesignIcon,
-            permission: 'dashboard.view',
-          },
+          ...(company?.reseller_id
+            ? [
+                {
+                  title: "Companies",
+                  url: `/${identifier}/company`,
+                  icon: ManageHomeDesignIcon,
+                  permission: "dashboard.view",
+                },
+              ]
+            : []),
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,

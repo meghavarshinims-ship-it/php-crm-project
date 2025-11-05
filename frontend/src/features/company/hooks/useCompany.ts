@@ -8,18 +8,18 @@ import {
   Company,
   CompanyListResponse,
   CompanyCreatePayload,
+  getResellers,
 } from "../api/companyApi"
 import { toast } from "@/lib/toast-utils"
 
 // 🧩 Fetch company list (paginated + search)
-export const useCompanies = (page: number, searchQuery: string) => {
+export const useCompanies = (page: number, searchQuery: string,  resellerId?: number) => {
   return useQuery<CompanyListResponse>({
-    queryKey: ["companies", page, searchQuery],
-    queryFn: () => getCompanies(page, searchQuery),
+    queryKey: ["companies", page, searchQuery , resellerId],
+    queryFn: () => getCompanies(page, searchQuery, resellerId),
   })
 }
 
-// 🧩 Fetch a single company by ID
 export const useCompany = (id: number) => {
   return useQuery<Company>({
     queryKey: ["company", id],
@@ -27,7 +27,6 @@ export const useCompany = (id: number) => {
     enabled: !!id,
   })
 }
-
 // 🧩 Create new company
 export const useCreateCompany = () => {
   const queryClient = useQueryClient()
@@ -81,6 +80,18 @@ export const useDeleteCompany = (setPage: (page: number) => void) => {
     },
     onError: () => {
       toast.error("Failed to delete company. Please try again.")
+    },
+  })
+}
+
+
+
+export const useResellers = () => {
+  return useQuery({
+    queryKey: ["resellers"],
+    queryFn: async () => {
+      await new Promise((r) => setTimeout(r, 500))
+      return getResellers()
     },
   })
 }

@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient, keepPreviousData   } from "@tanstack/react-query"
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query"
 import {
   getResellers,
   getResellerById,
@@ -17,7 +17,7 @@ export const useResellers = (page: number, searchQuery: string) => {
   return useQuery<ResellerListResponse>({
     queryKey: ["resellers", page, searchQuery],
     queryFn: () => getResellers(page, searchQuery),
-    placeholderData: keepPreviousData, // ✅ replaces keepPreviousData: true
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -40,12 +40,12 @@ export const useCreateReseller = () => {
   return useMutation({
     mutationFn: createReseller,
     onSuccess: () => {
-      toast.success("Reseller created successfully")
+      toast.success("Reseller created successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
     },
     onError: (error: any) => {
       console.error("Failed to create reseller:", error.response?.data || error)
-      toast.error(error?.response?.data?.message || "Failed to create reseller.")
+      toast.error(error?.response?.data?.message || "Failed to create reseller.", { duration: 3000 })
     },
   })
 }
@@ -59,12 +59,12 @@ export const useUpdateReseller = () => {
     mutationFn: ({ id, reseller }: { id: number; reseller: Partial<Reseller> | FormData }) =>
       updateReseller(id, reseller),
     onSuccess: () => {
-      toast.success("Reseller updated successfully")
+      toast.success("Reseller updated successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
     },
     onError: (error: any) => {
       console.error("Failed to update reseller:", error.response?.data || error)
-      toast.error(error?.response?.data?.message || "Failed to update reseller.")
+      toast.error(error?.response?.data?.message || "Failed to update reseller.", { duration: 3000 })
     },
   })
 }
@@ -79,11 +79,11 @@ export const useDeleteReseller = (setPage: (page: number) => void) => {
     onSuccess: () => {
       setPage(1)
       queryClient.invalidateQueries({ queryKey: ["resellers"] })
-      toast.success("Reseller deleted successfully")
+      toast.success("Reseller deleted successfully", { duration: 3000 })
     },
     onError: (error: any) => {
       console.error("Delete reseller error:", error)
-      toast.error(error?.response?.data?.message || "Failed to delete reseller.")
+      toast.error(error?.response?.data?.message || "Failed to delete reseller.", { duration: 3000 })
     },
   })
 }

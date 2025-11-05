@@ -1,20 +1,20 @@
-import { useState, useEffect } from "react"
+// import { useState, useEffect } from "react"
 import { Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
+// import { Button } from "@/components/ui/button"
+// import { Label } from "@/components/ui/label"
 import AddTemplatesDialog from "./AddTemplatesDialog"
-import { Separator } from "@radix-ui/react-separator"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { useCreateEmailFolder } from "../../hooks/useEmailTemplates"
+// import { Separator } from "@radix-ui/react-separator"
+// import {
+//   Dialog,
+//   DialogClose,
+//   DialogContent,
+//   DialogFooter,
+//   DialogHeader,
+//   DialogTitle,
+//   DialogTrigger,
+// } from "@/components/ui/dialog"
+// import { useCreateEmailFolder } from "../../hooks/useEmailTemplates"
 
 interface TableToolbarProps {
     search: string
@@ -24,61 +24,61 @@ interface TableToolbarProps {
 
 export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
 
-    const [open, setOpen] = useState(false)
-    const [folderName, setFolderName] = useState("")
-    const [errors, setErrors] = useState<Record<string, string>>({})
-    const { mutate: createFolder } = useCreateEmailFolder()
+    // const [open, setOpen] = useState(false)
+    // const [folderName, setFolderName] = useState("")
+    // const [errors, setErrors] = useState<Record<string, string>>({})
+    // const { mutate: createFolder } = useCreateEmailFolder()
 
-    // ✅ Field-specific live validation
-    const handleFieldChange = (field: string, value: string) => {
-        if (field === "folderName") setFolderName(value)
+    // // ✅ Field-specific live validation
+    // const handleFieldChange = (field: string, value: string) => {
+    //     if (field === "folderName") setFolderName(value)
 
-        setErrors((prev) => {
-        const newErrors = { ...prev }
+    //     setErrors((prev) => {
+    //     const newErrors = { ...prev }
 
-        // Remove error if value is now valid
-        if (value.trim()) {
-            delete newErrors[field]
-        } else {
-            if (field === "folderName")
-            newErrors.folderName = "Folder Name is required"
-        }
+    //     // Remove error if value is now valid
+    //     if (value.trim()) {
+    //         delete newErrors[field]
+    //     } else {
+    //         if (field === "folderName")
+    //         newErrors.folderName = "Folder Name is required"
+    //     }
 
-        return newErrors
-        })
-    }
+    //     return newErrors
+    //     })
+    // }
 
-    // ✅ Reset form
-    const resetForm = () => {
-        setFolderName("")
-        setErrors({})
-    }
+    // // ✅ Reset form
+    // const resetForm = () => {
+    //     setFolderName("")
+    //     setErrors({})
+    // }
 
-    // ✅ Reset on close
-    useEffect(() => {
-        if (!open) resetForm()
-    }, [open])
+    // // ✅ Reset on close
+    // useEffect(() => {
+    //     if (!open) resetForm()
+    // }, [open])
 
-    const handleSave = (e: React.FormEvent) => {
-        e.preventDefault()
+    // const handleSave = (e: React.FormEvent) => {
+    //     e.preventDefault()
 
-        if (!folderName.trim()) {
-        setErrors({ folderName: "Folder Name is required" })
-        return
-        }
+    //     if (!folderName.trim()) {
+    //     setErrors({ folderName: "Folder Name is required" })
+    //     return
+    //     }
 
-        // ✅ Call API (no UI change)
-        createFolder(
-        { name: folderName },
-        {
-            onSuccess: () => {
-            console.log("✅ Folder created:", folderName)
-            resetForm()
-            setOpen(false)
-            },
-        }
-        )
-    }
+    //     // ✅ Call API (no UI change)
+    //     createFolder(
+    //     { name: folderName },
+    //     {
+    //         onSuccess: () => {
+    //         console.log("✅ Folder created:", folderName)
+    //         resetForm()
+    //         setOpen(false)
+    //         },
+    //     }
+    //     )
+    // }
 
 
     return (
@@ -98,7 +98,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
 
                     <div className="relative ml-auto">
                         <div className='flex flex-wrap  gap-2'>
-                            <Dialog open={open} onOpenChange={setOpen}>
+                            {/* <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
                                         <Button variant="outline">Add Folder</Button>
@@ -136,7 +136,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                         </DialogFooter>
                                     </DialogContent>
                                 </form>
-                            </Dialog>
+                            </Dialog> */}
                         
                             <AddTemplatesDialog />
                         </div>

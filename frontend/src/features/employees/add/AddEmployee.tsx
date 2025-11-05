@@ -1520,8 +1520,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Personal Details
         </h2>
-        <div className='grid gap-6 md:grid-cols-2'>
-          <div className='col-span-2 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
+        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
+          <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
             <div className='relative h-16 w-16'>
               <Avatar className='h-16 w-16 rounded-full border bg-[#FFCC8A]'>
                 <AvatarImage
@@ -1923,7 +1923,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Work Details
         </h2>
-        <div className='grid gap-6 md:grid-cols-2'>
+        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='space-y-2'>
             <Label>
               Job Title<span className='text-destructive'></span>
@@ -1980,7 +1980,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Pay Details
         </h2>
-        <div className='grid gap-6 md:grid-cols-2'>
+        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='space-y-2'>
             <Label>Salary Type</Label>
             <Select
@@ -2024,7 +2024,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Emergency Contact
         </h2>
-        <div className='grid gap-6 md:grid-cols-2'>
+        <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           {[
             { label: 'First Name', field: 'emergency_first_name' },
             { label: 'Last Name', field: 'emergency_last_name' },

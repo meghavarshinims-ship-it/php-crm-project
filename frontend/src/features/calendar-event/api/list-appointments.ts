@@ -16,6 +16,14 @@ export const listAppointments = async (params: Params) => {
   return transformData(data.data)
 }
 
+export const listRawAppointments = async (params: Params) => {
+  const { data = [] } = await axios.get(`/calendar-appointment`, {
+    params,
+  })
+
+  return data.data
+}
+
 function transformData(data: any[]) {
   const result: Record<string, any[]> = {}
 

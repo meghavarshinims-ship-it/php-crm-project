@@ -51,20 +51,20 @@ function OpportunitiesTableSkeleton({ viewValue }: { viewValue: string }) {
     }
     return (
         <div className="flex gap-4 overflow-x-auto p-6">
-            {Array.from({ length: 1 }).map((_, colIdx) => (
+            {Array.from({ length: 5 }).map((_, colIdx) => (
                 <div
                     key={colIdx}
-                    className="min-w-[340px] p-2 shadow-sm min-h-[836px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3"
+                    className="min-w-[340px] p-2 shadow-sm min-h-[836px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-gray-100 rounded-md gap-3"
                 >
                     {/* Column Header */}
-                    <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-[#F9F9FF]" />
+                    <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-gray-100" />
 
                     {/* Cards */}
                     <div className="flex flex-col gap-3 mt-3 justify-center items-center">
                         {Array.from({ length: 1 }).map((_, i) => (
                             <div
                                 key={i}
-                                className="shadow-none border-[1.5px] border-[#F4F3FF] hover:border-[#5D5BD4] w-[308px] bg-white py-3 rounded-md h-[191px]"
+                                className="shadow-none border-[1.5px] border-[#F4F3FF] w-[308px] bg-white py-3 rounded-md h-[191px]"
                             />
                         ))}
                     </div>

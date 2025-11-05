@@ -29,7 +29,6 @@ const avatarPalette = [
 ]
 
 export const getResellerColumns = ({ setPage }: { setPage: (page: number) => void }): ColumnDef<Reseller>[] => [
-  // ✅ Checkbox
   {
     id: 'select',
     header: ({ table }) => (
@@ -53,72 +52,77 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
     size: 40,
   },
 
- // ✅ Only the avatar cell modified — everything else unchanged
+  {
+    accessorKey: 'name',
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+        onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+      >
+        Reseller Name
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    cell: ({ row }) => {
+      const reseller = row.original
+      const name = reseller.name || '—'
+      const logo = reseller.reseller_logo || null
+      const firstLetter = name !== '—' ? name.charAt(0).toUpperCase() : '?'
+      const paletteIndex = row.index % avatarPalette.length
+      const { bg, text } = avatarPalette[paletteIndex]
 
-{
-  accessorKey: 'name',
-  header: ({ column }) => (
-    <Button
-      variant="ghost"
-      className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
-      onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-    >
-      Reseller Name
-      <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
-    </Button>
-  ),
-  cell: ({ row }) => {
-    const reseller = row.original
-    const name = reseller.name || '—'
-    const logo = reseller.reseller_logo
-    const firstLetter = name !== '—' ? name.charAt(0).toUpperCase() : '?'
-    const paletteIndex = row.index % avatarPalette.length
-    const { bg, text } = avatarPalette[paletteIndex]
+      return (
+        <div className="flex items-center gap-2">
+          {logo ? (
+            <img
+              src={
+                logo.startsWith('http')
+                  ? logo
+                  : `${import.meta.env.VITE_API_BASE_URL}/storage/${logo}`
+              }
+              alt={name}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none'
+                e.currentTarget.nextElementSibling?.classList.remove('hidden')
+              }}
+              className="w-8 h-8 rounded-full object-cover border border-gray-200"
+            />
+          ) : null}
 
-    return (
-      <div className="flex items-center gap-2">
-        {logo ? (
-          <img
-            src={logo}
-            alt={name}
-            className="w-8 h-8 rounded-full object-cover border border-gray-200"
-          />
-        ) : (
-          <div
-            className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
-            style={{ backgroundColor: bg, color: text }}
-          >
-            {firstLetter}
-          </div>
-        )}
-        <span className="text-gray-800 font-medium">{name}</span>
-      </div>
-    )
+          {!logo && (
+            <div
+              className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
+              style={{ backgroundColor: bg, color: text }}
+            >
+              {firstLetter}
+            </div>
+          )}
+
+          <span className="text-gray-800 font-medium">{name}</span>
+        </div>
+      )
+    },
   },
-},
 
-  // ✅ Contact Person
   {
     accessorKey: 'contact_person',
     header: () => <div className="font-semibold">Contact Person</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.contact_person}</div>,
   },
 
-  // ✅ Email
   {
     accessorKey: 'email',
     header: () => <div className="font-semibold">Email</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.email}</div>,
   },
 
-  // ✅ Phone
   {
     accessorKey: 'phone_number',
     header: () => <div className="font-semibold">Phone</div>,
     cell: ({ row }) => <div className="text-gray-600">{row.original.phone_number}</div>,
   },
 
-  // ✅ Created Date
   {
     accessorKey: 'created_at',
     header: () => <div className="font-semibold">Created At</div>,
@@ -128,7 +132,6 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
     },
   },
 
-  // ✅ Actions
   {
     id: 'action',
     header: () => <div className="font-semibold">Action</div>,
@@ -138,12 +141,9 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
       const [deleteDialog, setDeleteDialog] = useState(false)
       const [deactivateDialog, setDeactivateDialog] = useState(false)
       const [loading, setLoading] = useState(false)
-
       const deleteResellerMutation = useDeleteReseller((page) => setPage(page))
 
-      const handleEdit = () => {
-        navigate({ to: `/admin/reseller/${reseller.id}` })
-      }
+      const handleEdit = () => navigate({ to: `/admin/reseller/${reseller.id}` })
 
       const handleDelete = async () => {
         setLoading(true)
@@ -182,22 +182,18 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
                   <Pencil className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Edit</span>
                 </div>
-
                 <div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Ban className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Deactivate</span>
                 </div>
-
                 <div onClick={() => toast.info(`Manage user access for ${reseller.name}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <UserCog className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">User Access</span>
                 </div>
-
                 <div onClick={() => toast.success(`Welcome mail sent to ${reseller.email}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Mail className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Send Welcome Mail</span>
                 </div>
-
                 <div onClick={() => setDeleteDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Trash2 className="w-5 h-5 text-muted-foreground" />
                   <span className="text-sm font-bold text-muted-foreground">Delete</span>
@@ -206,7 +202,6 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
             </PopoverContent>
           </Popover>
 
-          {/* Delete Dialog */}
           <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
@@ -226,7 +221,6 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
             </DialogContent>
           </Dialog>
 
-          {/* Deactivate Dialog */}
           <Dialog open={deactivateDialog} onOpenChange={setDeactivateDialog}>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>

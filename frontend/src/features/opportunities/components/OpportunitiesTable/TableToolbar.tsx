@@ -244,7 +244,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         )
     } else if (type === 'opportunity') {
         return (
-            <div className="flex justify-between items-center w-full p-3 flex-col lg:flex-row gap-3 lg:gap-0">
+            <div className="flex justify-between items-center w-full pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                         {/* <div className="relative">
