@@ -35,7 +35,7 @@ export default function softwareIntegrationPage() {
                     )}
                     <EmailIntegration />
                     <OutlookIntegration />
-                    <FacebookConnect />
+                    {/* <FacebookConnect /> */}
                     <SendGridConnect />
                     {["general_user","super_admin", "administrator"].includes(role.slug) && <LinqhiveCard />}
                 </Main>

@@ -67,9 +67,9 @@ class GrammarController extends Controller
         ]);
 
         if ($request->provider == "Gemini" && !$request->key) {
-            $key = "gemini-1.5-flash-latest";
+            $key = "gemini-2.5-flash";
         } elseif ($request->provider == "OpenAI" && !$request->key) {
-            $key = "gpt-4o-mini";
+            $key = "gpt-4.1-nano";
         } else {
             $key = $request->key;
         }
@@ -120,7 +120,7 @@ class GrammarController extends Controller
             ], 400);
         }
 
-        $model = $integration->key;   // e.g., gpt-4o-mini
+        $model = $integration->key;   // e.g., gpt-4.1-nano
         $apiKey = $integration->value; // your API key stored in DB
 
         if ($request->provider == "OpenAI") {

@@ -93,9 +93,11 @@ public function store(BillingRequest $request)
     }
 
     /** ✅ Add form dropdowns */
-    public function add()
+    public function add(Request $request)
     {
-        return ApiResponse::send(fn() => $this->billingService->getFormData());
+       
+
+        return ApiResponse::send(fn() => $this->billingService->getFormData($request->reseller_id));
     }
 
     /** ✅ Edit form data */
