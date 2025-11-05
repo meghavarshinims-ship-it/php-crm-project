@@ -32,6 +32,7 @@ import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
 import { toast } from "@/lib/toast-utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
+import { useAuth } from "@/context/AuthContext"
 
 
 export function AddBillingSkeleton() {
@@ -127,6 +128,8 @@ const AddBillingForm: React.FC = () => {
   const billingId = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
 
+  const { company } = useAuth()
+
 
 
   const [formData, setFormData] = useState<BillingFormData>({
@@ -165,7 +168,7 @@ const AddBillingForm: React.FC = () => {
     const fetchData = async () => {
        setLoading(true)
       try {
-        const res = await getBillingFormData()
+        const res = await getBillingFormData(company?.reseller_id)
         setFormData(res)
       }  catch {
         toast.error("Failed to load form data")
@@ -305,7 +308,7 @@ useEffect(() => {
     const total = cost + (cost * tax) / 100
     form.setValue("total", total.toFixed(2))
   }
-}, [watchBillingType, watchCost, watchTax, watchCompanyId, formData])
+}, [watchBillingType, watchCost, watchTax, watchCompanyId, formData,billingId,])
 
 
   return (
