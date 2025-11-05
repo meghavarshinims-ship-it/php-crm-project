@@ -13,6 +13,7 @@ import { getLeadConversionReport } from "../../../api/leadConversionApi";
 import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi"; // ✅ corrected path
+import { toast } from "sonner";
 
 interface LeadConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -48,13 +49,19 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
     }, []);
 
     const handleSearch = async () => {
+        // 🧩 Validate: must select a date range before searching
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            return;
+        }
+
         try {
             setLoading(true);
             setFiltersApplied(true); // ✅ Mark filters as active
 
             const filters = {
-                from: dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined,
-                to: dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined,
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
                 sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
             };
@@ -64,10 +71,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
+            toast.error("Failed to fetch data. Please try again.", { duration: 3000 });
         } finally {
             setLoading(false);
         }
     };
+
 
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
@@ -108,7 +117,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[250px] justify-start text-left font-normal border-gray-300 h-[40px]"
+                            className="w-[240px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -157,14 +166,13 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
                         sources={sources}
                         value={sourceIds}
                         onChange={(vals) => setSourceIds(vals)}
-                        onSourceAdd={() => listSources().then(setSources)}
                     />
                 </div>
 
                 {/* 🔎 Search Button */}
                 <div className="flex items-center gap-2">
                     <Button
-                        className="h-[40px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
                         disabled={loading}
                     >
@@ -176,7 +184,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
                     {hasActiveFilters && filtersApplied && (
                         <Button
                             variant="outline"
-                            className="h-[40px] flex items-center gap-2 text-gray-700 border-gray-300"
+                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
@@ -190,7 +198,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
                 <Button
                     variant="outline"
-                    className="flex items-center gap-2 h-[40px] text-sm relative z-10"
+                    className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
                 >
                     <FileDown className="w-4 h-4" />
