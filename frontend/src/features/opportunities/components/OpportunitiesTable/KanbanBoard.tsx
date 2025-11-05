@@ -526,29 +526,7 @@ export default function KanbanBoard({ data }: any) {
                                 setOpenEditDialog={setOpenEditDialog}
                             />
                         ))} */}
-                    <div className="fixed right-5 bottom-5 w-[200px] h-[60px] bg-red-900 rounded-lg">
-                        <div className="flex gap-4 overflow-x-auto p-6 pl-4">
-                            {Array.from({ length: 5 }).map((_, colIdx) => (
-                                <div
-                                    key={colIdx}
-                                    className="p-2 shadow-sm h-fit overflow-y-auto border-none pt-0 bg-gray-100 rounded-md gap-3"
-                                >
-                                    {/* Column Header */}
-                                    <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-gray-100" />
-
-                                    {/* Cards */}
-                                    <div className="flex flex-col gap-3 mt-3 justify-center items-center">
-                                        {Array.from({ length: 1 }).map((_, i) => (
-                                            <div
-                                                key={i}
-                                                className="shadow-none border-[1.5px] border-[#F4F3FF] w-[308px] bg-white py-3 rounded-md h-[191px]"
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
+                    {/* Jira like scroll need to implement */}
                 </div>
             )}
 
@@ -563,3 +541,28 @@ export default function KanbanBoard({ data }: any) {
         </div>
     )
 }
+
+
+// <div className="fixed right-5 bottom-5 w-[200px] h-[60px] bg-red-900 rounded-lg">
+//                         <div className="flex gap-4 overflow-x-auto p-6 pl-4">
+//                             {Array.from({ length: 5 }).map((_, colIdx) => (
+//                                 <div
+//                                     key={colIdx}
+//                                     className="p-2 shadow-sm h-fit overflow-y-auto border-none pt-0 bg-gray-100 rounded-md gap-3"
+//                                 >
+//                                     {/* Column Header */}
+//                                     <div className="flex items-center justify-between sticky top-0 z-10 pt-5 bg-gray-100" />
+
+//                                     {/* Cards */}
+//                                     <div className="flex flex-col gap-3 mt-3 justify-center items-center">
+//                                         {Array.from({ length: 1 }).map((_, i) => (
+//                                             <div
+//                                                 key={i}
+//                                                 className="shadow-none border-[1.5px] border-[#F4F3FF] w-[308px] bg-white py-3 rounded-md h-[191px]"
+//                                             />
+//                                         ))}
+//                                     </div>
+//                                 </div>
+//                             ))}
+//                         </div>
+//                     </div>

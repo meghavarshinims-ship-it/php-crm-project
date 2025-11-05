@@ -22,6 +22,10 @@ import { getEmployeeProfile } from '@/api/profile'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
+
+
+
+
   // const { role } = user as any
   const navigate = useNavigate()
 
@@ -128,7 +132,7 @@ export function ProfileDropdown() {
 
   useEffect(() => {
     // Load from API if not found
-    if (!profile) {
+    if (!profile && company?.crm_type !='admin') {
       getEmployeeProfile().then((data) => {
         setProfile(data.profile_picture);
         localStorage.setItem("profile_picture", data.profile_picture);

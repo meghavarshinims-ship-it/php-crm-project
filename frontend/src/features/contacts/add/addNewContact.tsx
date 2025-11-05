@@ -292,6 +292,7 @@ function AddContact(): React.ReactElement {
       owner_id: '',
       followers: [],
       contactSource: '',
+      source_id: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -553,6 +554,11 @@ function AddContact(): React.ReactElement {
           'secondary_contacts[relationship]',
           data.secondaryRelationship
         )
+
+      if(data.contactSource.length > 0){
+        formData.append('source', data.contactSource)
+        formData.append('source_id', data.source_id)
+      }
 
       // Realtor Info
       // formData.append('realtorInfo[first_name]', data.realtorFirstName)
@@ -1215,6 +1221,9 @@ function AddContact(): React.ReactElement {
                   value={contactSource}
                   onSourceAdd={async () => {
                     await fetchSources()
+                  }}
+                  setValue={(value: any) => {
+                    form.setValue('source_id', value)
                   }}
                 />
               </div>

@@ -2,13 +2,13 @@ import React from 'react'
 import { Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from '@/components/ui/select'
 import {
   Tooltip,
   TooltipContent,
@@ -27,17 +27,17 @@ type Props = {
 const CompanyTableToolbar: React.FC<Props> = ({
   onSearch,
   searchQuery = '',
-  onPackageFilter,
-  packageFilter = '',
+  // onPackageFilter,
+  // packageFilter = '',
   onAddCompany,
 }) => {
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSearch?.(e.target.value)
   }
 
-  const handlePackageChange = (value: string) => {
-    onPackageFilter?.(value)
-  }
+  // const handlePackageChange = (value: string) => {
+  //   onPackageFilter?.(value)
+  // }
 
   return (
     <div className='flex w-full items-center justify-between bg-white px-0 py-4'>
@@ -54,7 +54,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
       </div>
       <div className='flex gap-2'>
         <div className='w-full sm:w-[200px]'>
-          <Select value={packageFilter} onValueChange={handlePackageChange}>
+          {/* <Select value={packageFilter} onValueChange={handlePackageChange}>
             <SelectTrigger className='w-full'>
               <SelectValue placeholder='Filter by Package' />
             </SelectTrigger>
@@ -65,7 +65,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
               <SelectItem value='premium'>Premium</SelectItem>
               <SelectItem value='enterprise'>Enterprise</SelectItem>
             </SelectContent>
-          </Select>
+          </Select> */}
         </div>
         <div className='flex items-center gap-2'>
           <TooltipProvider delayDuration={150}>

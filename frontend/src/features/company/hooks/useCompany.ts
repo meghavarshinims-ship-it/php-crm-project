@@ -30,28 +30,44 @@ export const useCompany = (id: number) => {
 // 🧩 Create new company
 export const useCreateCompany = () => {
   const queryClient = useQueryClient()
+
   return useMutation({
-    mutationFn: (payload: CompanyCreatePayload) => createCompany(payload),
+    mutationFn: (payload: CompanyCreatePayload | FormData) => createCompany(payload), // ✅ allow FormData
+
     onSuccess: () => {
       const id = toast.success("Company created successfully")
       queryClient.invalidateQueries({ queryKey: ["companies"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
+
     onError: (error: any) => {
-      console.error("Failed to create company:", error.response?.data || error)
-      toast.error(
-        error?.response?.data?.message ||
-          "Failed to create company. Please try again."
-      )
+      const response = error?.response?.data;
+
+      if (response?.errors) {
+        const message = Object.values(response.errors).flat().join("\n");
+        const id = toast.error(message);
+        setTimeout(() => toast.dismiss(id), 3000)
+        return
+      }
+
+      if (response?.error) {
+        const id = toast.error(response.error)
+        setTimeout(() => toast.dismiss(id), 3000)
+        return
+      }
+
+      const id = toast.error(response?.message || "Failed to create company. Please try again.")
+      setTimeout(() => toast.dismiss(id), 3000)
     },
   })
 }
+
 
 // 🧩 Update company
 export const useUpdateCompany = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, company }: { id: number; company: Partial<Company> }) =>
+    mutationFn: ({ id, company }: { id: number; company: Partial<Company> | FormData }) => // ✅ allow FormData
       updateCompany(id, company),
     onSuccess: () => {
       const id = toast.success("Company updated successfully")

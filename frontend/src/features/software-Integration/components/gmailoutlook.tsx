@@ -10,6 +10,7 @@ import {
     type GmailStatusResponse
 } from "@/api/gmailoutlook"
 import { usePermissionStore } from "@/stores/permissionStore"
+import { Link2 } from "lucide-react"
 
 export default function EmailIntegration() {
     const [gmailStatus, setGmailStatus] = useState<GmailStatusResponse | null>(null)
@@ -117,19 +118,19 @@ export default function EmailIntegration() {
         }
     };
 
-    const formatConnectedDate = (dateString: string) => {
-        try {
-            return new Date(dateString).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-        } catch {
-            return 'Invalid date';
-        }
-    };
+    // const formatConnectedDate = (dateString: string) => {
+    //     try {
+    //         return new Date(dateString).toLocaleDateString('en-US', {
+    //             year: 'numeric',
+    //             month: 'short',
+    //             day: 'numeric',
+    //             hour: '2-digit',
+    //             minute: '2-digit'
+    //         });
+    //     } catch {
+    //         return 'Invalid date';
+    //     }
+    // };
 
     // const formatExpiryDate = (dateString: string) => {
     //     try {
@@ -177,11 +178,11 @@ export default function EmailIntegration() {
         title,
         icon,
         connected,
-        email,
-        connectedAt,
-       // expiresAt,
-        webhookStatus,
-        employeeName,
+        //email,
+        //connectedAt,
+        // expiresAt,
+        //webhookStatus,
+        //employeeName,
         onConnect,
         onDisconnect,
         connecting,
@@ -206,25 +207,25 @@ export default function EmailIntegration() {
     //const showWarning = connected && (tokenExpired || webhookStatus !== 'active');
  const permission = usePermissionStore((state) => state.permissions);
     return (
-       <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto h-full shadow-lg rounded-2xl">
-        <CardContent className="flex flex-col items-center p-6 space-y-6">
+       <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
+        <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
                 {/* Icon with status indicator */}
-                <div className="relative">
-                    <div className="text-white p-4 rounded-full shadow-md">
+                <div className="relative mb-4">
+                    <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
                         {icon}
                     </div>
-                    {!loading && (
+                    {/* {!loading && (
                         <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
                             connected ? 'bg-green-500' : 'bg-gray-400'
                         }`}>
                         </div>
-                    )}
+                    )} */}
                 </div>
 
                 {/* Title and Status */}
                 <div>
                     <h2 className="text-xl font-semibold ">{title}</h2>
-                    <p className={`text-sm mt-1  ${connected ? 'text-green-600' : 'text-gray-600'}`}>
+                    {/* <p className={`text-sm mt-1  ${connected ? 'text-green-600' : 'text-gray-600'}`}>
                         {loading ? 'Checking status...' :
                             connected ? 'Connected' : 'Not Connected'}
                     </p>
@@ -232,11 +233,11 @@ export default function EmailIntegration() {
                         <p className="text-xs text-gray-500  mt-1">
                             Employee: {employeeName}
                         </p>
-                    )}
+                    )} */}
                 </div>
 
                 {/* Connection Details */}
-                {connected && email && (
+                {/* {connected && email && (
                     <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
                         <div className="flex justify-between items-center">
                             <span className="text-sm text-gray-600 ">Email:</span>
@@ -259,27 +260,34 @@ export default function EmailIntegration() {
                             </div>
                         )}
                     </div>
-                )}
+                )} */}
 
                 {/* Description */}
-                <p className="text-gray-600 text-sm leading-relaxed  text-center">
+                <p className="text-gray-600 text-sm leading-relaxed text-left">
                     {connected
                         ? `Your ${title} account is connected and ready to sync emails.`
                         : description
                     }
                 </p>
 
+                <hr />
+
                 {/* Action Button - FIXED: Only check connected status */}
                 {permission.includes('settings.software_integration.add') && 
                 <Button
-                    className={`w-full font-medium  py-2 rounded-xl ${
+                    className={`w-fit font-medium py-2 rounded-md ${
                         connected
                             ? 'bg-red-600 hover:bg-red-700 text-white'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white'
+                            : 'bg-background hover:bg-blue-700 text-black hover:text-white'
                     }`}
                     onClick={connected ? onDisconnect : onConnect}
                     disabled={loading || connecting || disconnecting}
                 >
+                    {connected ? (
+                        <Link2 className="w-5 h-5 mr-2" />
+                    ) : (
+                        <Link2 className="w-5 h-5 mr-2" />
+                    )}
                     {loading ? 'Checking...' :
                         connecting ? 'Connecting...' :
                             disconnecting ? 'Disconnecting...' :
@@ -302,7 +310,7 @@ export default function EmailIntegration() {
     
 
     return (
-        <div className="flex flex-wrap gap-6 items-start justify-start bg-gray-50 p-4">
+        <div className="flex items-start justify-start">
             <EmailCard
                 title="Gmail"
                 icon={<img src={GmailIcon} alt="Gmail" className="w-12 h-12" />}
