@@ -24,7 +24,7 @@ export default function SequenceList() {
 
   return (
     <>
-      <PageHeader>Automation</PageHeader>
+      <PageHeader>Sequence</PageHeader>
 
       <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-fff">
         {/* 🔘 Create/Close Sequence Button */}
