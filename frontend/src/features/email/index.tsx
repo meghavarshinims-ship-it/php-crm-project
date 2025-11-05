@@ -149,7 +149,7 @@ const Email: FC = () => {
   const [message, setMessage] = useState('')
   const [smsId, setSmsId] = useState<number | null>(null)
   const [smsData, setSmsData] = useState<any[]>([])
-  const {unreadCount} = useNotifications()
+  const { chatUnreadCount, emailUnreadCount }: any = useNotifications()
   // const [imgError, setImgError] = useState(false)
 
   type ChatMessage = { text: string; fromMe?: boolean }
@@ -339,9 +339,9 @@ const Email: FC = () => {
                     >
                       <div className='relative'>
                         <Mail className='h-4 w-4' />
-                        {unreadCount > 0 && (
-                          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
-                            {unreadCount > 9 ? '9+' : unreadCount}
+                        {emailUnreadCount > 0 && (
+                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
+                            {emailUnreadCount > 9 ? '9+' : emailUnreadCount}
                           </span>
                         )}
                       </div>
@@ -351,7 +351,14 @@ const Email: FC = () => {
                       value='chat'
                       className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
-                      <MessageCircle className='h-4 w-4' />
+                      <div className='relative'>
+                        <MessageCircle className='h-4 w-4' />
+                        {chatUnreadCount > 0 && (
+                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
+                            {chatUnreadCount > 9 ? '9+' : chatUnreadCount}
+                          </span>
+                        )}
+                      </div>
                       Chat
                     </TabsTrigger>
                   </TabsList>
