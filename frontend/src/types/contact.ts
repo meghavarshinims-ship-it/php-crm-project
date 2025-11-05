@@ -45,6 +45,7 @@ export interface Contact {
   followers: string[]
   contactSource: string
   tags: any
+  source_id: string
 }
 export interface FormattedContact {
   id: number

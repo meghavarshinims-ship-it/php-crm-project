@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Models\Tenant\EmailTemplatesSequence;
+use App\Models\Tenant\EmailTemplate;
 use App\Models\Tenant\EmailSequence;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -25,7 +25,7 @@ class EmailSequencesStepRequest extends FormRequest
             'template_type' => 'required|in:New Template,New from Existing,Manage Templates',
 
             // Template validation (tenant-safe)
-            'template_id' => ['nullable', Rule::exists(EmailTemplatesSequence::class, 'id')],
+            'template_id' => ['nullable', Rule::exists(EmailTemplate::class, 'id')],
 
             // ✅ Sequence must exist and be required
             'sequences_id' => ['required', Rule::exists(EmailSequence::class, 'id')],

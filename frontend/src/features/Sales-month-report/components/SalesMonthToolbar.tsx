@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, Search, ChevronDown, FileDown } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Popover,
@@ -9,34 +9,28 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectItem,
-} from "@/components/ui/select";
+import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
+import { toast } from "sonner";
 
-const SalesMonthToolbar: React.FC = () => {
-    const [searchValue, setSearchValue] = useState("");
+interface SalesMonthToolbarProps {
+    onDataFetched: (data: any[]) => void;
+}
 
-    // 📅 Date range picker state
+const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) => {
+    const [loading, setLoading] = useState(false);
+    const [filtersApplied, setFiltersApplied] = useState(false);
+
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
     });
 
-    // 👤 Salesperson filter
-    const [selectedSalesperson, setSelectedSalesperson] = useState("");
-    const salespeople = [
-        { label: "John Doe", value: "john_doe" },
-        { label: "Aisha Khan", value: "aisha_khan" },
-        { label: "Michael Smith", value: "michael_smith" },
-        { label: "Sara Johnson", value: "sara_johnson" },
-        { label: "David Brown", value: "david_brown" },
-    ];
+    const [formData, setFormData] = useState({
+        ownerIds: [] as number[],
+        sourceIds: null as number[] | null,
+    });
 
-    // 📤 Export dropdown
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
     const exportOptions = ["PDF", "Excel"];
@@ -52,34 +46,65 @@ const SalesMonthToolbar: React.FC = () => {
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
 
-    const handleExport = (_type: string) => {
+    const handleExport = (type: string) => {
         setExportMenuOpen(false);
-        // TODO: Implement actual export logic here
+        console.log("Exporting as:", type);
     };
 
-    return (
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
-            {/* 🔍 Filters Row */}
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
-                {/* 🔍 Search Field */}
-                <div className="relative w-full sm:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                    <input
-                        type="text"
-                        placeholder="Search..."
-                        value={searchValue}
-                        onChange={(e) => setSearchValue(e.target.value)}
-                        className="pl-10 pr-4 h-[40px] border border-gray-300 rounded-md w-full text-sm"
-                    />
-                </div>
+    const handleSearch = async () => {
+        // 🧩 Validate: require date range
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            return;
+        }
 
+        try {
+            setLoading(true);
+            setFiltersApplied(true);
+
+            const filters = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: formData.ownerIds?.length ? formData.ownerIds : [],
+                sourceIds: formData.sourceIds?.length ? formData.sourceIds : null,
+            };
+
+            const result = await getSalesPerformanceReport(filters);
+            console.log("✅ Sales Performance API Response:", result);
+            onDataFetched(result);
+        } catch (error) {
+            console.error("❌ API Error:", error);
+            toast.error("Failed to fetch sales performance data. Please try again.", {
+                duration: 4000,
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // ✅ Clear filters
+    const handleClearFilters = () => {
+        setDateRange({ from: undefined, to: undefined });
+        setFormData({ ownerIds: [], sourceIds: null });
+        setFiltersApplied(false);
+        onDataFetched([]); // Clear the table data
+        toast.info("Filters cleared.", { duration: 2500 });
+    };
+
+    // ✅ Determine if any filters are active
+    const hasActiveFilters =
+        dateRange?.from || dateRange?.to || formData.ownerIds.length > 0 || formData.sourceIds;
+
+    return (
+        <div className="flex w-full gap-4 bg-white mb-3">
+            <div className="flex flex-wrap gap-2 w-full items-center">
                 {/* 📅 Date Range Picker */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[230px] justify-start text-left font-normal border-gray-300 h-[40px]"
+                            className="w-[240px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -107,49 +132,72 @@ const SalesMonthToolbar: React.FC = () => {
                     </PopoverContent>
                 </Popover>
 
-                {/* 👤 Salesperson Filter */}
-                <Select
-                    value={selectedSalesperson}
-                    onValueChange={setSelectedSalesperson}
-                >
-                    <SelectTrigger className="w-[180px] !h-[40px] border border-gray-300 text-sm data-[placeholder]:text-black ![&>svg]:stroke-black">
-                        <SelectValue placeholder="Select Owner" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {salespeople.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                                {s.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
+                {/* 👤 Owner Dropdown */}
+                <div className="w-[220px]">
+                    <TeamMemberSearch
+                        value={formData.ownerIds}
+                        onValueChange={(value) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                ownerIds: Array.isArray(value)
+                                    ? value.map((v) => Number(v))
+                                    : [Number(value)],
+                            }))
+                        }
+                        hideLabel={true} // 👈 Hide label ONLY here
+                    />
+                </div>
 
-            {/* 📤 Export Dropdown */}
-            <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
-                <Button
-                    variant="outline"
-                    className="flex items-center gap-2 h-[40px] text-sm relative z-10"
-                    onClick={() => setExportMenuOpen((prev) => !prev)}
-                >
-                    <FileDown className="w-4 h-4" />
-                    Export
-                    <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
+                {/* 🔎 Search Button */}
+                <div className="flex items-center gap-2">
+                    <Button
+                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        onClick={handleSearch}
+                        disabled={loading}
+                    >
+                        <Search className="w-4 h-4" />
+                        {loading ? "Searching..." : "Search"}
+                    </Button>
 
-                {exportMenuOpen && (
-                    <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                        {exportOptions.map((type) => (
-                            <div
-                                key={type}
-                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                                onClick={() => handleExport(type)}
-                            >
-                                {type}
-                            </div>
-                        ))}
-                    </div>
-                )}
+                    {/* ❌ Clear Filters Button */}
+                    {hasActiveFilters && filtersApplied && (
+                        <Button
+                            variant="outline"
+                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
+                            onClick={handleClearFilters}
+                        >
+                            <XCircle className="w-4 h-4 text-gray-600" />
+                            Clear
+                        </Button>
+                    )}
+                </div>
+
+                {/* 📤 Export Dropdown */}
+                <div className="relative w-full sm:w-auto flex justify-end ml-auto" ref={menuRef}>
+                    <Button
+                        variant="outline"
+                        className="flex items-center gap-2 h-[36px] text-sm relative z-10"
+                        onClick={() => setExportMenuOpen((prev) => !prev)}
+                    >
+                        <FileDown className="w-4 h-4" />
+                        Export
+                        <ChevronDown className="w-4 h-4 ml-1" />
+                    </Button>
+
+                    {exportMenuOpen && (
+                        <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
+                            {exportOptions.map((type) => (
+                                <div
+                                    key={type}
+                                    className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                    onClick={() => handleExport(type)}
+                                >
+                                    {type}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -6,7 +6,7 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { getAllsequence } from "@/api/sequenceApi";
-import SwitchTabs from "./components/sequenceTable/SwitchTabs";
+import SwitchTabs from "./components/sequenceTable/SwitchTabs"; // ✅ Import it
 
 export interface Sequence {
   id: number;
@@ -24,7 +24,7 @@ export interface Sequence {
   bounced: string;
 }
 
-export default function SequenceList() {
+export default function SequenceTableList() {
   const [data, setData] = useState<Sequence[]>([]);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"list" | "switchTabs">("list");
@@ -61,7 +61,6 @@ export default function SequenceList() {
     fetchSequences();
   }, []);
 
-  // ✅ Define columns *inside* the component
   const columns: ColumnDef<Sequence>[] = [
     {
       accessorFn: (row) => row.title ?? row.name,
@@ -71,7 +70,7 @@ export default function SequenceList() {
         <span
           className="font-medium text-blue-600 cursor-pointer hover:underline"
           onClick={() => {
-            // ✅ On click — show SwitchTabs
+            console.log("🧩 Clicked sequence:", row.original);
             setSelectedSequence(row.original);
             setView("switchTabs");
           }}
@@ -99,17 +98,9 @@ export default function SequenceList() {
 
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
-  // ✅ Switch between List and SwitchTabs
+  // ✅ Conditionally render based on view
   if (view === "switchTabs" && selectedSequence) {
-    return (
-      <SwitchTabs
-        sequence={selectedSequence}
-        onBack={() => {
-          setView("list");
-          setSelectedSequence(null);
-        }}
-      />
-    );
+    return <SwitchTabs sequence={selectedSequence} setView={setView} />;
   }
 
   return (
@@ -123,7 +114,10 @@ export default function SequenceList() {
                   key={header.id}
                   className="text-gray-700 font-semibold py-2 px-3 text-center border-b"
                 >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
+                  {flexRender(
+                    header.column.columnDef.header,
+                    header.getContext()
+                  )}
                 </th>
               ))}
             </tr>

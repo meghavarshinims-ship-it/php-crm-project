@@ -17,8 +17,7 @@ class EmailSequencesScheduledStep extends Model
         'scheduled_id',
         'sequences_steps_id',
         'step_order',
-        'execution_date',
-        'execution_time',
+        'execution_datetime',
         'email_sent',
         'record_status',
         'created_by',
@@ -27,6 +26,7 @@ class EmailSequencesScheduledStep extends Model
         'updated_ip',
         'deleted_by',
         'deleted_ip',
+        'execution_datetime',
     ];
 
     /**

@@ -32,7 +32,8 @@ import {
   CommandItem,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
-import FroalaEditorWrapper from "./FroalaEditorComponent"
+// import FroalaEditorWrapper from "./FroalaEditorComponent"
+import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useUpdateEmailTemplate, useEmailTemplateById, useEmailFolders } from "../../hooks/useEmailTemplates"
 
 interface EditTemplateDialogProps {
@@ -241,10 +242,16 @@ export default function EditTemplateDialog({
 
               <div>
                 <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500">*</span></Label>
-                <FroalaEditorWrapper
+                {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
                   placeholder="Enter description"
+                  error={!!errors.htmlCode}
+                /> */}
+                <RichTextEditor
+                  value={htmlCode}
+                  onChange={(val) => handleFieldChange("htmlCode", val)}
+                  placeholder="Enter Description"
                   error={!!errors.htmlCode}
                 />
                 {errors.htmlCode && (

@@ -7,7 +7,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 // ===== Type =====
 export interface DocumentFolderItem {
     id: number
-    title: string
     name: string
     updated_at?: string
     updated_by?: {

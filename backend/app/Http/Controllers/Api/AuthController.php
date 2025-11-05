@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Models\Reseller;
 
 class AuthController extends Controller
 {
@@ -29,7 +30,7 @@ class AuthController extends Controller
     {
         $this->tenantService = $tenantService;
     }
-
+ 
      
 public function login(LoginRequest $request): JsonResponse
     {
@@ -71,6 +72,13 @@ public function login(LoginRequest $request): JsonResponse
         if (!$company) {
             return response()->json(['success' => false, 'message' => 'Company not found'], 403);
         }
+        $chk_reseller=false;
+        if($company->reseller_id){
+        $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+        if($request->email==$is_reseller_chk->email){ 
+            $chk_reseller=true;
+            }
+        }   
         // 2. Find user in parent DB by email and company
         $user = User::where('company_id', $company->id)
             ->where(function ($q) use ($request) {
@@ -121,7 +129,6 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Login successful',
             'data' => [
                 'is_master_admin'=>false,
-                'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
                 'user' => [
                     'id' => $tenantUser->id,
                     'name' => $tenantUser->name,
@@ -143,6 +150,8 @@ public function login(LoginRequest $request): JsonResponse
                     'company_url' => $company->identifier_url,
                     "crm_type" => $company->crm_type,
                     "logo" => $tenantCompany->logo,
+                    'reseller_id'=>$company->reseller_id ? $company->reseller_id : false,
+                    'is_reseller'=>$chk_reseller,
                 ],
                 'token' => $token
             ]
@@ -159,7 +168,6 @@ public function login(LoginRequest $request): JsonResponse
             'message' => 'Super Admin login successful',
             'data' => [
                 'is_master_admin'=>true,
-                'reseller_id'=> false,
                 'user' => [
                     'id' => 0,
                     'name' => env('MASTER_ADMIN_NAME', 'Master Admin'),
@@ -174,6 +182,7 @@ public function login(LoginRequest $request): JsonResponse
                     'company_url' =>'',
                     "crm_type" => 'admin',
                     "logo" => '',
+                    'reseller_id'=> 0,
                 ],
                 'token' => $token,
             ]

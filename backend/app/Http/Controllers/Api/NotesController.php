@@ -48,7 +48,7 @@ class NotesController extends Controller
         $note = Note::createFromRequest($request);
 
         $note = new NoteResource($note);
-        $this->emailSequenceService->triggerWelcomeEmails('NotesCreated','Notes',$note->id);
+        $this->emailSequenceService->triggerWelcomeEmails('Notes Created','Notes',$note->id);
 
         return apiResponse(200, "Note saved successfully", $note);
     }
@@ -69,8 +69,8 @@ class NotesController extends Controller
     public function update(NoteRequest $request, Note $note)
     {
         $note->updateFromRequest($request);
-
         $note = new NoteResource($note);
+        $this->emailSequenceService->triggerWelcomeEmails('Notes Update','Notes',$note->id);
 
         return apiResponse(200, "Note updated successfully", $note);
     }

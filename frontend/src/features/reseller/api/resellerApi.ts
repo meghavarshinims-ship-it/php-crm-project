@@ -6,9 +6,8 @@ export interface Reseller {
   contact_person: string
   email: string
   phone_number: string
-  reseller_logo?: string
   created_at: string
-  no_of_companies?: number
+  reseller_logo: string
 }
 
 export interface ResellerListResponse {
@@ -28,9 +27,7 @@ export interface ResellerListResponse {
   }
 }
 
-/**
- * Get reseller list with pagination and optional search
- */
+// Get reseller list with pagination and optional search
 export const getResellers = async (
   page = 1,
   searchQuery = ""
@@ -41,40 +38,45 @@ export const getResellers = async (
   return data
 }
 
-/**
- * Get single reseller by ID
- */
+// Get single reseller by ID
 export const getResellerById = async (id: number): Promise<Reseller> => {
   const { data } = await axios.get(`/resellers/${id}`)
-  return data.data
-}
-
-/**
- * Create a new reseller
- */
-export const createReseller = async (formData: FormData): Promise<Reseller> => {
-  const { data } = await axios.post("/resellers/create", formData, {
-    headers: { "Content-Type": "multipart/form-data" },
-  })
   return data.data || data
 }
 
-/**
- * Update an existing reseller
- */
+// Create a new reseller
+export const createReseller = async (formData: FormData): Promise<any> => {
+  const { data } = await axios.post("/resellers/register", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  })
+
+  if (!data?.data?.reseller?.id) {
+    throw new Error("Invalid response: missing reseller ID")
+  }
+
+  return data
+}
+
+// Update an existing reseller
 export const updateReseller = async (
   id: number,
   reseller: Partial<Reseller> | FormData
 ): Promise<Reseller> => {
+  if (reseller instanceof FormData) reseller.append("_method", "PUT")
+
   const { data } = await axios.post(`/resellers/update/${id}`, reseller, {
-    headers: { "Content-Type": reseller instanceof FormData ? "multipart/form-data" : "application/json" },
+    headers: {
+      "Content-Type":
+        reseller instanceof FormData
+          ? "multipart/form-data"
+          : "application/json",
+    },
   })
+
   return data.data || data
 }
 
-/**
- * Delete a reseller by ID
- */
+// Delete a reseller by ID
 export const deleteReseller = async (id: number): Promise<void> => {
-  await axios.delete(`/resellers/delete/${id}`)
+  await axios.delete(`resellers/delete/${id}`)
 }

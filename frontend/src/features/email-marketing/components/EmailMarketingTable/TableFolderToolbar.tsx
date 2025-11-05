@@ -97,11 +97,11 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                     </div>
 
                     <div className="relative ml-auto">
-                        <div className='flex flex-wrap  gap-2'>
+                        <div className='flex flex-wrap gap-2'>
                             <Dialog open={open} onOpenChange={setOpen}>
                                 <form>
                                     <DialogTrigger asChild>
-                                        <Button variant="outline">Add Folder</Button>
+                                        <Button className="" variant="outline">Add Folder</Button>
                                     </DialogTrigger>
                                     <DialogContent className="sm:max-w-[425px]">
                                         <DialogHeader>

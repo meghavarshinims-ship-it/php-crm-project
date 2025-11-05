@@ -89,7 +89,8 @@ class EmailSequence extends Model
     }
     public function sequencesstep()
     {
-        return $this->hasMany(EmailSequencesStep::class, 'sequences_id');
+        return $this->hasMany(EmailSequencesStep::class, 'sequences_id')
+                ->orderBy('step_order', 'asc');
     }
     public function scopeShowType($query, $type = 'full')
     {

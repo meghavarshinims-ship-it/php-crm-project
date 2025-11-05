@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
@@ -8,121 +8,47 @@ import {
 } from "@tanstack/react-table";
 import SalesMonthToolbar from "./SalesMonthToolbar";
 
-// ✅ Define the data structure
 interface SalesPerformanceRow {
-    salesperson: string;
-    totalOpportunities: number;
-    dealsWon: number;
-    totalValue: number;
-    averageDealSize: string;
-    winRate: string;
+    Salesperson: string;
+    Total_Opportunities: number;
+    Deals_Won: number;
+    Total_Value: number;
+    Average_Deal_Size: number;
+    Win_Rate: number;
 }
 
-// ✅ Define columns
-const columns: ColumnDef<SalesPerformanceRow>[] = [
-    {
-        accessorKey: "salesperson",
-        header: "Owner",
-    },
-    {
-        accessorKey: "totalOpportunities",
-        header: "Total Opportunities",
-    },
-    {
-        accessorKey: "dealsWon",
-        header: "Deals Won",
-    },
-    {
-        accessorKey: "totalValue",
-        header: "Total Value",
-        cell: ({ getValue }) => {
-            const value = getValue<number>();
-            return `$${value.toLocaleString()}`;
-        },
-    },
-    {
-        accessorKey: "averageDealSize",
-        header: "Average Deal Size",
-    },
-    {
-        accessorKey: "winRate",
-        header: "Win Rate",
-    },
-];
+const SalesMonthTable: React.FC = () => {
+    const [data, setData] = useState<SalesPerformanceRow[]>([]);
 
-// ✅ Generate static + computed data
-const baseData = [
-    { salesperson: "John Doe", totalOpportunities: 50, dealsWon: 20, totalValue: 150000 },
-    { salesperson: "Aisha Khan", totalOpportunities: 45, dealsWon: 18, totalValue: 120000 },
-    { salesperson: "Michael Smith", totalOpportunities: 60, dealsWon: 25, totalValue: 200000 },
-    { salesperson: "Sara Johnson", totalOpportunities: 40, dealsWon: 15, totalValue: 95000 },
-    { salesperson: "David Brown", totalOpportunities: 55, dealsWon: 22, totalValue: 180000 },
-    { salesperson: "Sophia Lee", totalOpportunities: 48, dealsWon: 17, totalValue: 110000 },
-    { salesperson: "Daniel Adams", totalOpportunities: 42, dealsWon: 14, totalValue: 90000 },
-    { salesperson: "Emily Clark", totalOpportunities: 38, dealsWon: 12, totalValue: 80000 },
-    { salesperson: "William Turner", totalOpportunities: 52, dealsWon: 19, totalValue: 130000 },
-];
+    const columns: ColumnDef<SalesPerformanceRow>[] = [
+        { accessorKey: "Salesperson", header: "Salesperson" },
+        { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
+        { accessorKey: "Deals_Won", header: "Deals Won" },
+        { accessorKey: "Total_Value", header: "Total Value" },
+        { accessorKey: "Average_Deal_Size", header: "Average Deal Size" },
+        { accessorKey: "Win_Rate", header: "Win Rate (%)" },
+    ];
 
-const DocumentListView: React.FC = () => {
-    const data = useMemo(() => {
-        const rows: SalesPerformanceRow[] = baseData.map((d) => {
-            const avgSize = d.dealsWon ? d.totalValue / d.dealsWon : 0;
-            const winRate = d.totalOpportunities
-                ? (d.dealsWon / d.totalOpportunities) * 100
-                : 0;
-            return {
-                ...d,
-                averageDealSize: `$${avgSize.toLocaleString(undefined, {
-                    maximumFractionDigits: 0,
-                })}`,
-                winRate: `${winRate.toFixed(1)}%`,
-            };
-        });
-
-        // ✅ Add total row
-        const totalOpportunities = rows.reduce((sum, r) => sum + r.totalOpportunities, 0);
-        const totalDealsWon = rows.reduce((sum, r) => sum + r.dealsWon, 0);
-        const totalValue = rows.reduce((sum, r) => sum + r.totalValue, 0);
-        const avgDealSize = totalDealsWon ? totalValue / totalDealsWon : 0;
-        const winRate = totalOpportunities
-            ? (totalDealsWon / totalOpportunities) * 100
-            : 0;
-
-        rows.push({
-            salesperson: "Total",
-            totalOpportunities,
-            dealsWon: totalDealsWon,
-            totalValue,
-            averageDealSize: `$${avgDealSize.toLocaleString(undefined, {
-                maximumFractionDigits: 0,
-            })}`,
-            winRate: `${winRate.toFixed(1)}%`,
-        });
-
-        return rows;
-    }, []);
-
-    const table = useReactTable<SalesPerformanceRow>({
+    const table = useReactTable({
         data,
         columns,
         getCoreRowModel: getCoreRowModel(),
     });
 
     return (
-        <Card className="w-full rounded-xl shadow-sm bg-white p-3">
-            <CardContent className="p-0">
-                <SalesMonthToolbar />
+        <div className="w-full space-y-4">
 
-                {/* React Table - Light Theme */}
-                <div className="overflow-x-auto rounded-lg mt-3">
-                    <table className="min-w-full text-sm text-left border-collapse">
-                        <thead className="bg-gray-100 text-gray-700">
+            <Card className="p-3 gap-0">
+                <SalesMonthToolbar onDataFetched={setData} />
+                <CardContent className="p-0">
+                    <table className="min-w-full border border-gray-200 text-sm">
+                        <thead className="bg-gray-100">
                             {table.getHeaderGroups().map((headerGroup) => (
                                 <tr key={headerGroup.id}>
                                     {headerGroup.headers.map((header) => (
                                         <th
                                             key={header.id}
-                                            className="px-4 py-2 font-semibold border border-gray-200"
+                                            className="px-4 py-2 text-left border-b border-gray-200 font-medium"
                                         >
                                             {flexRender(
                                                 header.column.columnDef.header,
@@ -134,30 +60,37 @@ const DocumentListView: React.FC = () => {
                             ))}
                         </thead>
                         <tbody>
-                            {table.getRowModel().rows.map((row, index) => (
-                                <tr
-                                    key={row.id}
-                                    className={`border border-gray-200 ${index === data.length - 1
-                                            ? "font-semibold bg-gray-50"
-                                            : "hover:bg-gray-50"
-                                        } transition-colors`}
-                                >
+                            {table.getRowModel().rows.map((row) => (
+                                <tr key={row.id} className="hover:bg-gray-50">
                                     {row.getVisibleCells().map((cell) => (
                                         <td
                                             key={cell.id}
-                                            className="px-4 py-2 border border-gray-200 text-left"
+                                            className="px-4 py-2 border-b border-gray-200"
                                         >
-                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                            {flexRender(
+                                                cell.column.columnDef.cell,
+                                                cell.getContext()
+                                            )}
                                         </td>
                                     ))}
                                 </tr>
                             ))}
+                            {data.length === 0 && (
+                                <tr>
+                                    <td
+                                        colSpan={columns.length}
+                                        className="text-center py-4 text-gray-500"
+                                    >
+                                        No data available
+                                    </td>
+                                </tr>
+                            )}
                         </tbody>
                     </table>
-                </div>
-            </CardContent>
-        </Card>
+                </CardContent>
+            </Card>
+        </div>
     );
 };
 
-export default DocumentListView;
+export default SalesMonthTable;

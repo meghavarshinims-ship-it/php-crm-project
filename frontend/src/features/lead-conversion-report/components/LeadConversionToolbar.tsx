@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, Search, ChevronDown, FileDown } from "lucide-react";
+import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     Popover,
@@ -9,49 +9,89 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import {
-    Select,
-    SelectTrigger,
-    SelectValue,
-    SelectContent,
-    SelectItem,
-} from "@/components/ui/select";
+import { getLeadConversionReport } from "../../../api/leadConversionApi";
+import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { SourceSelect } from "./sourceSelect";
+import { listSources } from "../../../api/sourceApi"; // ✅ corrected path
+import { toast } from "sonner";
 
-const DocumentListToolbar: React.FC = () => {
-    const [searchValue, setSearchValue] = useState("");
+interface LeadConversionToolbarProps {
+    onDataFetched: (data: any[]) => void;
+}
 
-    // 📅 Date range picker state
+const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFetched }) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
     });
+    const [ownerIds, setOwnerIds] = useState<number[]>([]);
+    const [sourceIds, setSourceIds] = useState<number[]>([]);
+    const [sources, setSources] = useState<any[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [filtersApplied, setFiltersApplied] = useState(false);
 
-    // 📊 Source Filter
-    const [selectedSource, setSelectedSource] = useState("");
-    const sources = [
-        { label: "Google Ads", value: "google_ads" },
-        { label: "LinkedIn", value: "linkedin" },
-        { label: "Facebook", value: "facebook" },
-        { label: "Email Campaign", value: "email_campaign" },
-        { label: "Referral", value: "referral" },
-        { label: "Website Form", value: "website_form" },
-    ];
-
-    // 👤 Owner Filter
-    const [selectedOwner, setSelectedOwner] = useState("");
-    const owners = [
-        { label: "John Doe", value: "john_doe" },
-        { label: "Aisha Khan", value: "aisha_khan" },
-        { label: "Michael Smith", value: "michael_smith" },
-        { label: "Sara Johnson", value: "sara_johnson" },
-        { label: "David Brown", value: "david_brown" },
-    ];
-
-    // 📤 Export dropdown
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
     const exportOptions = ["PDF", "Excel"];
 
+    // ✅ Fetch all sources dynamically
+    useEffect(() => {
+        const fetchSources = async () => {
+            try {
+                const res = await listSources();
+                console.log("✅ Full Source List:", res);
+                setSources(res || []);
+            } catch (error) {
+                console.error("❌ Failed to fetch sources:", error);
+            }
+        };
+        fetchSources();
+    }, []);
+
+    const handleSearch = async () => {
+        // 🧩 Validate: must select a date range before searching
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            return;
+        }
+
+        try {
+            setLoading(true);
+            setFiltersApplied(true); // ✅ Mark filters as active
+
+            const filters = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+            };
+
+            const result = await getLeadConversionReport(filters);
+            console.log("✅ API Response:", result);
+            onDataFetched(result);
+        } catch (error) {
+            console.error("❌ API Error:", error);
+            toast.error("Failed to fetch data. Please try again.", { duration: 3000 });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const handleClearFilters = () => {
+        setDateRange({ from: undefined, to: undefined });
+        setOwnerIds([]);
+        setSourceIds([]);
+        setFiltersApplied(false);
+        onDataFetched([]); // Optionally clear table data
+    };
+
+    const handleExport = (type: string) => {
+        setExportMenuOpen(false);
+        console.log("Exporting as:", type);
+    };
+
+    // Close export dropdown when clicking outside
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -63,34 +103,21 @@ const DocumentListToolbar: React.FC = () => {
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
 
-    const handleExport = (_type: string) => {
-        setExportMenuOpen(false);
-        // TODO: Implement export logic here
-    };
+    // ✅ Determine if any filters are active
+    const hasActiveFilters =
+        dateRange?.from || dateRange?.to || ownerIds.length > 0 || sourceIds.length > 0;
 
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
-            {/* 🔍 Filters Row */}
+            {/* 🔍 Filters */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
-                {/* Search Field */}
-                <div className="relative w-full sm:w-72">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-                    <input
-                        type="text"
-                        placeholder="Search documents..."
-                        value={searchValue}
-                        onChange={(e) => setSearchValue(e.target.value)}
-                        className="pl-10 pr-4 h-[40px] border border-gray-300 rounded-md w-full text-sm"
-                    />
-                </div>
-
                 {/* 📅 Date Range Picker */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[230px] justify-start text-left font-normal border-gray-300 h-[40px]"
+                            className="w-[240px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -118,40 +145,60 @@ const DocumentListToolbar: React.FC = () => {
                     </PopoverContent>
                 </Popover>
 
-                {/* 📊 Source Filter */}
-                <Select value={selectedSource} onValueChange={setSelectedSource}>
-                    <SelectTrigger className="w-[180px] !h-[40px] border border-gray-300 text-sm data-[placeholder]:text-black  ![&>svg]:stroke-black">
-                        <SelectValue placeholder="Select Source" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {sources.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                                {s.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                {/* 👤 Owner */}
+                <div className="w-[220px]">
+                    <TeamMemberSearch
+                        hideLabel={true}
+                        value={ownerIds.join(",")}
+                        onValueChange={(val) =>
+                            setOwnerIds(
+                                Array.isArray(val)
+                                    ? val.map((v) => Number(v))
+                                    : [Number(val)]
+                            )
+                        }
+                    />
+                </div>
 
-                {/* 👤 Owner Filter */}
-                <Select value={selectedOwner} onValueChange={setSelectedOwner}>
-                    <SelectTrigger className="w-[180px] !h-[40px] border border-gray-300 text-sm data-[placeholder]:text-black  ![&>svg]:stroke-black">
-                        <SelectValue placeholder="Select Owner" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {owners.map((o) => (
-                            <SelectItem key={o.value} value={o.value}>
-                                {o.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                {/* 📊 Source */}
+                <div className="w-[220px]">
+                    <SourceSelect
+                        sources={sources}
+                        value={sourceIds}
+                        onChange={(vals) => setSourceIds(vals)}
+                    />
+                </div>
+
+                {/* 🔎 Search Button */}
+                <div className="flex items-center gap-2">
+                    <Button
+                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
+                        onClick={handleSearch}
+                        disabled={loading}
+                    >
+                        <Search className="w-4 h-4" />
+                        {loading ? "Searching..." : "Search"}
+                    </Button>
+
+                    {/* ❌ Clear Filters Button */}
+                    {hasActiveFilters && filtersApplied && (
+                        <Button
+                            variant="outline"
+                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
+                            onClick={handleClearFilters}
+                        >
+                            <XCircle className="w-4 h-4 text-gray-600" />
+                            Clear
+                        </Button>
+                    )}
+                </div>
             </div>
 
             {/* 📤 Export Dropdown */}
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
                 <Button
                     variant="outline"
-                    className="flex items-center gap-2 h-[40px] text-sm relative z-10"
+                    className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
                 >
                     <FileDown className="w-4 h-4" />
@@ -177,4 +224,4 @@ const DocumentListToolbar: React.FC = () => {
     );
 };
 
-export default DocumentListToolbar;
+export default LeadConversionToolbar;
