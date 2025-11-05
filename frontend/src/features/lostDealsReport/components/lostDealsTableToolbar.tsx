@@ -14,12 +14,20 @@ import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 interface LostDealsTableToolbarProps {
     onDataFetched: (data: any[]) => void;
+    onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
-const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFetched }) => {
+const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
+    onDataFetched,
+    onSearchTriggered,
+    tableData,
+}) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
@@ -29,12 +37,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
     const [sources, setSources] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
-
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
-    const exportOptions = ["PDF", "Excel"];
 
-    // ✅ Fetch sources dynamically
+    // ✅ Fetch Sources
     useEffect(() => {
         const fetchSources = async () => {
             try {
@@ -47,9 +53,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
         fetchSources();
     }, []);
 
-    // ✅ Handle Search (API call)
+    // ✅ Handle Search
     const handleSearch = async () => {
-        // 🧩 Validate: require date range before API call
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
             return;
@@ -58,6 +63,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
         try {
             setLoading(true);
             setFiltersApplied(true);
+            onSearchTriggered(true); // ✅ Mark that search is triggered
 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
@@ -71,15 +77,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error(
-                "Failed to fetch data. Please adjust your filters and try again.",
-                { duration: 4000 }
-            );
+            toast.error("Failed to fetch data. Please try again.", { duration: 4000 });
         } finally {
             setLoading(false);
         }
     };
-
 
     // ✅ Clear Filters
     const handleClearFilters = () => {
@@ -88,13 +90,37 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
         setSourceIds([]);
         setFiltersApplied(false);
         onDataFetched([]);
+        onSearchTriggered(false); // ✅ Reset the table message
     };
 
-    const handleExport = (type: string) => {
-        setExportMenuOpen(false);
-        console.log("Exporting as:", type);
+    // ✅ Export to Excel
+    const handleExport = () => {
+        try {
+            if (!tableData || tableData.length === 0) {
+                toast.warning("No data to export.", { duration: 3000 });
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(tableData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Lost Deals");
+
+            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+            const blob = new Blob([excelBuffer], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            saveAs(blob, "Lost_Deals_Report.xlsx");
+            toast.success("Excel exported successfully!", { duration: 3000 });
+        } catch (error) {
+            console.error("❌ Excel Export Error:", error);
+            toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
+        } finally {
+            setExportMenuOpen(false);
+        }
     };
 
+    // ✅ Close Export Dropdown on outside click
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -111,7 +137,6 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
 
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
-            {/* Filters */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
                 {/* 📅 Date Range */}
                 <Popover>
@@ -171,7 +196,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
                     />
                 </div>
 
-                {/* 🔎 Search + Clear */}
+                {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
@@ -189,7 +214,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
                             onClick={handleClearFilters}
                         >
                             <XCircle className="w-4 h-4 text-gray-600" />
-                            Clear Filters
+                            Clear
                         </Button>
                     )}
                 </div>
@@ -209,15 +234,12 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
 
                 {exportMenuOpen && (
                     <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                        {exportOptions.map((type) => (
-                            <div
-                                key={type}
-                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                                onClick={() => handleExport(type)}
-                            >
-                                {type}
-                            </div>
-                        ))}
+                        <div
+                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                            onClick={handleExport}
+                        >
+                            Excel
+                        </div>
                     </div>
                 )}
             </div>
