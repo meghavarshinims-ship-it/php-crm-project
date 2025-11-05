@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Contact;
+use Carbon\Carbon;
 
 class ReportController extends Controller
 {
@@ -14,14 +15,18 @@ class ReportController extends Controller
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
         ]);
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
 
-        $from = $request->from;
-        $to = $request->to;
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
 
@@ -54,24 +59,30 @@ class ReportController extends Controller
     public function getLostOpportunities(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
         ]);
 
-        $from = $request->from;
-        $to = $request->to;
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
 
         $results = Opportunity::query()
             ->with('owner:id,first_name,last_name')
+            ->join('opportunity_stages', 'opportunity_stages.id', '=', 'opportunities.opportunity_stage_id')
             ->select(
                 'opportunity_name as Opportunity',
-                'source as Source',
+                'opportunity_source as Source',
                 'opportunity_value as Value',
-                'last_stage_changed_at as Stage',
+                'opportunity_stages.name as Stage',
                 'lost_at as Lost_Date',
                 'owner_id'
             )
@@ -93,13 +104,18 @@ class ReportController extends Controller
     public function getContactsAndOpportunities(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'sources' => 'array|nullable',
             'ownerIds' => 'array|nullable',
         ]);
-        $from = $request->from;
-        $to = $request->to;
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
         $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
@@ -123,15 +139,20 @@ class ReportController extends Controller
     public function getContactConversionReport(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'sources' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'nullable|string|in:All,Converted,Not Converted',
         ]);
 
-        $from = $request->from;
-        $to = $request->to;
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
         $status = $request->status ?? 'All';

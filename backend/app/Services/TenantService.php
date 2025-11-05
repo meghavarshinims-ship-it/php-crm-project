@@ -346,8 +346,8 @@ public function createCompanyOnly(array $companyData): array
                 'address' => $companyData['address'] ?? null,
                 'status' => $companyData['status'] ?? 'active',
                 "country_code" => $companyData['country_code'] ?? null,
-                'reseller_id' => $companyData['reseller_id'] ?? null, // ✅ Make sure this is included
-
+                'reseller_id' => $companyData['reseller_id'] ?? null,
+                'is_reseller' => $companyData['is_reseller'] ?? 0, // Add this line with default value
                 "crm_type" => $companyData['crm_type'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
@@ -452,6 +452,9 @@ public function createCompanyOnly(array $companyData): array
 /**
  * Create employee record in MASTER database for company creation
  */
+/**
+ * Create employee record in MASTER database for company creation
+ */
 protected function createEmployeeForCompanyInMaster(Company $company, array $companyData)
 {
     try {
@@ -473,7 +476,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         // Employee data - include all required fields
         $employeeData = [
             'company_id' => $company->id,
-            'tenant_employee_id' => 0,
+            'tenant_employee_id' => 0, // Will be updated when tenant employee is created
             'employee_id' => $employeeId,
             'username' => $username,
             'first_name' => $companyData['contact_person'] ?? $companyData['name'],
@@ -491,6 +494,11 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
             'updated_at' => now(),
             'created_ip' => request()->ip(),
             'updated_ip' => request()->ip(),
+            // Add any other required fields for your employees table
+            'country_id' => $companyData['country_id'] ?? null,
+            'state_id' => $companyData['state_id'] ?? null,
+            'city_id' => $companyData['city_id'] ?? null,
+            'address' => $companyData['address'] ?? null,
         ];
 
         // Insert into master database employees table and get the ID
@@ -519,6 +527,12 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
     }
 }
 
+/**
+ * Setup tenant database for company-only creation (without users/employees)
+ */
+/**
+ * Setup tenant database for company-only creation (without users/employees)
+ */
 /**
  * Setup tenant database for company-only creation (without users/employees)
  */
@@ -563,8 +577,69 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
                 "timezone_id" => $company->timezone_id ?? null
             ]);
 
-            // Note: No users or employees are created in company-only mode
-            // You can add a default admin user here if needed
+            // ✅ Get the employee data from master database and create in tenant database
+            $masterEmployee = DB::connection('mysql')
+                ->table('employees')
+                ->where('company_id', $company->id)
+                ->first();
+
+            if ($masterEmployee) {
+                // Get default role for tenant (Super Admin)
+                $roleService = app(\App\Services\RoleService::class);
+                $role = $roleService->getRoleBySlug(Role::EMPLOYEEE_SUPER_ADMIN);
+
+                // Create employee in tenant database - only include fields that exist in tenant table
+                $tenantEmployeeData = [
+                    'username' => $masterEmployee->username,
+                    'first_name' => $masterEmployee->first_name,
+                    'last_name' => $masterEmployee->last_name ?? '',
+                    'work_email' => $masterEmployee->work_email,
+                    'personal_email' => $masterEmployee->personal_email,
+                    'mobile_no' => $masterEmployee->mobile_no,
+                    'work_phone_no' => $masterEmployee->work_phone_no,
+                    'password' => $masterEmployee->password, // Already hashed
+                    'role_id' => $role->id,
+                    'employee_id' => $masterEmployee->employee_id,
+                    'job_title' => $masterEmployee->job_title ?? 'Administrator',
+                    'is_active' => $masterEmployee->is_active ?? true,
+                    'record_status' => $masterEmployee->record_status ?? 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                    'created_ip' => $masterEmployee->created_ip ?? request()->ip(),
+                    'updated_ip' => $masterEmployee->updated_ip ?? request()->ip(),
+                    // Add other fields that exist in your tenant employees table
+                    'country_id' => $masterEmployee->country_id ?? null,
+                    'state_id' => $masterEmployee->state_id ?? null,
+                    'city_id' => $masterEmployee->city_id ?? null,
+                    'address' => $masterEmployee->address ?? null,
+                    'country_code' => $masterEmployee->country_code ?? null,
+                    'language_id' => $masterEmployee->language_id ?? null,
+                    'calendar_id' => $masterEmployee->calendar_id ?? null,
+                    'timezone_id' => $masterEmployee->timezone_id ?? null,
+                ];
+
+                // Remove any null values that might cause issues
+                $tenantEmployeeData = array_filter($tenantEmployeeData, function ($value) {
+                    return $value !== null;
+                });
+
+                $tenantConnection->table('employees')->insert($tenantEmployeeData);
+
+                // ✅ Update the master employee record with the tenant employee ID
+                $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
+                
+                DB::connection('mysql')
+                    ->table('employees')
+                    ->where('id', $masterEmployee->id)
+                    ->update(['tenant_employee_id' => $tenantEmployeeId]);
+
+                Log::info('Employee created in tenant database during company-only creation', [
+                    'company_id' => $company->id,
+                    'master_employee_id' => $masterEmployee->id,
+                    'tenant_employee_id' => $tenantEmployeeId,
+                    'work_email' => $masterEmployee->work_email
+                ]);
+            }
         });
 
         // Disconnect the tenant connection

@@ -31,57 +31,10 @@ class AuditsController extends Controller
             })
             ->latest("id")
             ->paginate($limit);
-        $auditsArray = AuditResource::collection($auditLogs)->response()->getData(true);
-        $auditData = $auditsArray['data'] ?? $auditsArray ?? [];
-        $contactCreatedData = $this->Contact_created($auditLogs);
-        foreach ($auditData as &$audit) {
-            if (
-                isset($audit['title']) &&
-                strtolower(trim($audit['title'])) === 'contact created' &&
-                !empty($contactCreatedData)
-            ) {
-                $audit['contact_created'] = $contactCreatedData[0];
-            }
-        }
-        return apiResponse(200, "Activities retrieved successfully", [
-            'audits' => array_values($auditData),
-        ]);
+        $audits = AuditResource::collection($auditLogs);        
+        return apiResponse(200, "Activities retrieved successfully", $audits);
     }
-    private function Contact_created(&$auditLogs)
-    {
-        foreach ($auditLogs as $key => $audit) {
-            if ($audit->event == 'created' && $audit->auditable_type == Contact::class) {
 
-                $emailsScheduled = EmailSequencesScheduled::with([
-                    'steps' => function ($q) {
-                        $q->orderBy('updated_at', 'desc')->limit(1);
-                    }
-                ])
-                    ->where('module_type', 'Contact')
-                    ->where('module_id', $audit->auditable_id)
-                    ->get();
-
-                $result = $emailsScheduled->map(function ($item) {
-                    $step = $item->steps->first();
-
-                    return [
-                        'trigger_for'        => $item->trigger_for,
-                        'module_type'        => $item->module_type,
-                        'email_sent'         => $step?->email_sent,
-                        'execution_datetime' => $step?->execution_datetime,
-                        'date_time' => $item->updated_at
-                            ? refactorDateTimezone($item->updated_at, 'M j, Y')
-                            : null,
-                        'time' => $item->updated_at
-                            ? refactorDateTimezone($item->updated_at, 'g:i A')
-                            : null,
-                    ];
-                });
-            }
-        }
-
-        return $result ?? [];
-    }
 
     public function getAuditLogs(Request $request)
     {
