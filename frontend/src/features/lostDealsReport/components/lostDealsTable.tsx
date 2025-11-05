@@ -27,7 +27,7 @@ const LostDealsTable: React.FC = () => {
         { accessorKey: "Value", header: "Value" },
         { accessorKey: "Stage", header: "Stage" },
         { accessorKey: "Lost_Date", header: "Lost Date" },
-        { accessorKey: "Owner", header: "Owner" },
+        { accessorKey: "Owner", header: "Team Member" },
     ];
 
     const table = useReactTable<LostDealRow>({
