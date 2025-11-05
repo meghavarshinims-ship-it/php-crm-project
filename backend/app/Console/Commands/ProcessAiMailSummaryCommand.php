@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Company;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\AiLog;
+use App\Models\Tenant\Integration;
 
 class ProcessAiMailSummaryCommand extends Command
 {
@@ -82,10 +83,11 @@ class ProcessAiMailSummaryCommand extends Command
      */
     private function processTenantEmails()
     {
-        $apiKey = env('OPENAI_API_KEY');
-        if (!$apiKey) {
-            throw new \Exception('OpenAI API key missing in .env file');
-        }
+        $integration = $this->getActiveIntegration();
+        $provider = $integration['provider'];
+        $model = $integration['model'];
+        $apiKey = $integration['api_key'];
+
 
         $processed = 0;
         $blocked = 0;
@@ -125,7 +127,11 @@ class ProcessAiMailSummaryCommand extends Command
                 }
 
                 // STEP 1 — Moderation
-                $moderation = $this->checkModeration($apiKey, $conversationText);
+                $moderation = ['safe' => true];
+                if ($provider === 'OpenAI') {
+                    $moderation = $this->checkModeration($apiKey, $conversationText);
+                }
+
 
                 if (!$moderation['safe']) {
                     AiLog::create([
@@ -150,38 +156,55 @@ class ProcessAiMailSummaryCommand extends Command
 
                 // STEP 2 — Build AI prompt
                 $prompt = "
-                You are a professional CRM AI assistant skilled in analyzing sales email conversations.
+                You are a professional CRM AI assistant specialized in analyzing sales email conversations and driving license conversions.
 
                 Task:
-                - Analyze the conversation below and generate both a concise summary and a professional reply.
+                - Analyze the conversation below and generate both a concise summary and a professional reply focused on converting leads to licensed customers.
 
                 JSON format:
                 {
-                  \"summary\": {
-                    \"lead_health\": \"<2 words>\",
-                    \"health_score\": <1–10>,
-                    \"executive_summary\": \"<8–10 line summary>\"
-                  },
-                  \"reply\": {
-                    \"subject\": \"<personalized follow-up subject>\",
-                    \"body\": \"<persuasive email reply>\",
-                    \"to_recipient\": \"<recipient persona>\"
-                  }
+                \"summary\": {
+                    \"lead_health\": \"<choose_from: responded|follow up|meeting scheduled|proposal sent|negotiation|awaiting reply|action required|nurturing|disqualified>\",
+                    \"health_score\": <1-10>,
+                    \"executive_summary\": \"<8-10 line summary covering: current conversation status, key opportunities for license conversion, identified pain points, recommended next steps, and conversion potential>\"
+                },
+                \"reply\": {
+                    \"subject\": \"<personalized follow-up subject with value proposition>\",
+                    \"body\": \"<persuasive email reply that: acknowledges context, addresses pain points, highlights license benefits, includes clear CTA for conversion next step>\",
+                    \"to_recipient\": \"<recipient_persona: decision_maker|influencer|end_user|blocker|champion>\"
+                }
                 }
 
                 Rules:
                 - Strictly output valid JSON only (no markdown or commentary)
-                - Professional, confident tone
-                - Reply must acknowledge context and suggest next step
+                - Professional, confident, and solution-oriented tone
+                - Focus on moving conversation toward license conversion
+                - Acknowledge specific conversation context and pain points
+                - Include clear next steps that drive toward licensing
+                - Identify and address potential conversion blockers
+
+                Key Analysis Points to Include:
+                - License conversion opportunities in the conversation
+                - Recipient's role and influence level
+                - Pain points that licensing can solve
+                - Value propositions to emphasize
+                - Clear next action for conversion progression
 
                 Conversation:
                 $conversationText
                 ";
 
                 // STEP 3 — Call OpenAI
-                $response = $this->callOpenAIChat($apiKey, $prompt);
-                $content = $response['choices'][0]['message']['content'] ?? '';
-                $usage = $response['usage']['total_tokens'] ?? 0;
+                if ($provider === 'OpenAI') {
+                    $response = $this->callOpenAIChat($apiKey, $model, $prompt);
+                    $content = $response['choices'][0]['message']['content'] ?? '';
+                    $usage = $response['usage']['total_tokens'] ?? 0;
+                } else {
+                    $response = $this->callGeminiChat($apiKey, $model, $prompt);
+                    $content = $response['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                    $usage = 0;
+                }
+
 
                 $jsonDecoded = json_decode($content, true);
                 if (json_last_error() !== JSON_ERROR_NONE && preg_match('/\{(?:[^{}]|(?R))*\}/s', $content, $matches)) {
@@ -193,17 +216,22 @@ class ProcessAiMailSummaryCommand extends Command
                 }
 
                 // STEP 4 — Save to ai_logs
-                AiLog::create([
-                    'action' => 'email_summary_reply',
-                    'request_text' => $conversationText,
-                    'response_text' => json_encode($jsonDecoded, JSON_PRETTY_PRINT),
-                    'status' => 1,
-                    'model' => 'gpt-4.1-nano',
-                    'user_id' => 0,
-                    'agent_id' => $agent_id,
-                    'contact_id' => $contact_id,
-                    'total_token_use' => $usage,
-                ]);
+                AiLog::updateOrCreate(
+                    [
+                        'action' => 'email_summary_reply',
+                        'agent_id' => $agent_id,
+                        'contact_id' => $contact_id,
+                    ],
+                    [
+                        'request_text' => $conversationText,
+                        'response_text' => json_encode($jsonDecoded, JSON_PRETTY_PRINT),
+                        'status' => 1,
+                        'model' => $model,
+                        'user_id' => 0,
+                        'total_token_use' => $usage,
+                    ]
+                );
+
 
                 EmailLog::where('agent_id', $agent_id)
                     ->where('contact_id', $contact_id)
@@ -280,11 +308,11 @@ class ProcessAiMailSummaryCommand extends Command
     /**
      * 🧠 Chat Completion — Generate Summary + Reply
      */
-    private function callOpenAIChat(string $apiKey, string $prompt): array
+   private function callOpenAIChat(string $apiKey, string $model, string $prompt): array
     {
         $url = "https://api.openai.com/v1/chat/completions";
         $payload = [
-            "model" => "gpt-4.1-nano",
+            "model" => $model,
             "messages" => [["role" => "user", "content" => $prompt]],
             "temperature" => 0.5,
         ];
@@ -302,7 +330,6 @@ class ProcessAiMailSummaryCommand extends Command
             CURLOPT_TIMEOUT => 90,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_SSL_VERIFYHOST => false,
-
         ]);
 
         $response = curl_exec($ch);
@@ -318,4 +345,110 @@ class ProcessAiMailSummaryCommand extends Command
 
         return $data;
     }
+
+/**
+ * Call the Gemini (Google Generative Language) API.
+ *
+ * Supports Gemini-2.5-Flash and future models that use the v1beta endpoint.
+ * Requires an API key from https://aistudio.google.com/app/apikey
+ */
+private function callGeminiChat(string $apiKey, string $model, string $prompt): array
+{
+    // Google’s current documented endpoint (for Gemini 2.x)
+    $url = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+
+    // Payload matches Google’s example exactly
+    $payload = [
+        "contents" => [
+            [
+                "parts" => [
+                    ["text" => $prompt]
+                ]
+            ]
+        ]
+    ];
+
+    $ch = curl_init();
+    curl_setopt_array($ch, [
+        CURLOPT_URL => $url,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST => true,
+        CURLOPT_HTTPHEADER => [
+            "x-goog-api-key: {$apiKey}",
+            "Content-Type: application/json"
+        ],
+        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_TIMEOUT => 90,
+        CURLOPT_SSL_VERIFYPEER => false, // safe to disable in local/WAMP
+        CURLOPT_SSL_VERIFYHOST => false,
+    ]);
+
+    $response = curl_exec($ch);
+    if (curl_errno($ch)) {
+        $error = curl_error($ch);
+        curl_close($ch);
+        throw new \Exception("Gemini API cURL Error: {$error}");
+    }
+    curl_close($ch);
+
+    $data = json_decode($response, true);
+
+    // Handle API-level errors cleanly
+    if (isset($data['error'])) {
+        throw new \Exception("Gemini API Error: " . $data['error']['message']);
+    }
+
+    // Extract the generated text (per docs structure)
+    $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? null;
+    if (!$text) {
+        throw new \Exception("Invalid response from Gemini: " . json_encode($data));
+    }
+
+    // Return unified structure similar to OpenAI call
+    return [
+        'candidates' => [[
+            'content' => ['parts' => [['text' => $text]]],
+        ]],
+        'raw' => $data,
+    ];
+}
+private function getActiveIntegration(): array
+{
+    // Fetch all AI-related integrations
+    $records = Integration::whereIn('provider', ['OpenAI', 'Gemini'])
+        ->get(['provider', 'key', 'value'])
+        ->groupBy('provider');
+
+    if ($records->isEmpty()) {
+        throw new \Exception("No AI integration found. Please connect OpenAI or Gemini.");
+    }
+
+    // Prefer OpenAI if both exist
+    $provider = $records->has('OpenAI') ? 'OpenAI' : ($records->has('Gemini') ? 'Gemini' : null);
+    if (!$provider) {
+        throw new \Exception("No valid AI provider found in integrations table.");
+    }
+
+    // Pick the first available model–key pair for the chosen provider
+    $record = $records[$provider]->first();
+    if (!$record) {
+        throw new \Exception("Integration record for {$provider} is missing key/value data.");
+    }
+
+    $model = $record->key;     // model name (e.g. gpt-4.1-mini)
+    $apiKey = $record->value;  // API key
+
+    if (empty($apiKey)) {
+        throw new \Exception("Missing API key for {$provider} integration.");
+    }
+
+    return [
+        'provider' => $provider,
+        'model' => $model,
+        'api_key' => $apiKey,
+    ];
+}
+
+
+
 }

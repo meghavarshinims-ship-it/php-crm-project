@@ -4,6 +4,8 @@ import { ChevronUp, Star, Reply, Printer, Trash2, Download } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { fallBackColorClasses } from './common-table/columns/opportunitiesColumns';
+import { aiSummary } from "@/api/aiAssistance";
+import { useEffect} from "react";
 
 // ============================================
 // UTILITY FUNCTIONS
@@ -611,111 +613,338 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
 // ============================================
 // EMAIL CARD WRAPPER COMPONENT
 // ============================================
-
 export const EmailCard: React.FC<EmailThreadConfig & {
-    collapsible?: boolean;
-    showSubjectHeader?: boolean;
+  collapsible?: boolean;
+  showSubjectHeader?: boolean;
 }> = ({
-    email,
-    onDelete,
-    onStar,
-    onRefresh,
-    downloadFile,
-    ReplyComponent,
-    fallBackColorClasses,
-    showPrintButton = true,
-    showDeleteButton = true,
-    showStarButton = true,
-    showReplyButton = true,
-    autoExpandFirst = true,
-    collapsible = true,
-    showSubjectHeader = true,
+  email,
+  onDelete,
+  onStar,
+  onRefresh,
+  downloadFile,
+  ReplyComponent,
+  fallBackColorClasses,
+  showPrintButton = true,
+  showDeleteButton = true,
+  showStarButton = true,
+  showReplyButton = true,
+  autoExpandFirst = true,
+  collapsible = true,
+  showSubjectHeader = true,
 }) => {
-        const [expanded, setExpanded] = useState(!collapsible || autoExpandFirst);
+  const [expanded, setExpanded] = useState(!collapsible || autoExpandFirst);
 
-        return (
-            <div
-                className={`bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden ${collapsible ? 'cursor-pointer' : ''}`}
-                onClick={(e) => {
-                    e.stopPropagation()
-                    collapsible && setExpanded(!expanded)
-                }}
-            >
-                {collapsible && !expanded ? (
-                    // Collapsed Preview
-                    <div className="flex items-center justify-between p-4">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <Avatar className="w-8 h-8 flex-shrink-0">
-                                <AvatarImage src={email.avatar} />
-                                <AvatarFallback className={`text-xs font-bold ${getAvatarFallbackClass(email.id)} capitalize`}>
-                                    {email.author?.charAt(0) || '?'}
-                                </AvatarFallback>
-                            </Avatar>
+  // 🧠 AI states
+  const [AISummary, setAISummary] = useState("Analyzing conversation...");
+  const [leadHealth, setLeadHealth] = useState("Analyzing conversation...");
+  const [AIDraftText, setAIDraftText] = useState("");
+  const [showDraft, setShowDraft] = useState(true);
+  const [showSummary, setShowSummary] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [color, setColor] = useState("#e7edfaff");
 
-                            <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2">
-                                    <span className="font-semibold text-sm truncate capitalize">{email.author}</span>
-                                    {email.tagCount && email.tagCount > 0 && (
-                                        <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full flex-shrink-0">
-                                            📎 {email.tagCount}
-                                        </span>
-                                    )}
-                                </div>
-                                <p className="text-sm font-medium text-gray-800 truncate">{email.subject}</p>
-                                <p className="text-sm text-gray-600 truncate">
-                                    {email.content?.replace(/<[^>]*>/g, '').slice(0, 100)}...
-                                </p>
-                            </div>
-                        </div>
+  const getHealthColor = (scoreValue: number) => {
+    if (scoreValue >= 9 && scoreValue <= 10) return "#d8fde6ff";
+    if (scoreValue >= 7 && scoreValue <= 8) return "#fbffc0ff";
+    if (scoreValue >= 4 && scoreValue <= 6) return "#ffeee5ff";
+    return "#ffd7d7ff";
+  };
 
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                            <span className="text-xs text-gray-500">{email.date}</span>
-                            {showDeleteButton && onDelete && (
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onDelete(email.id);
-                                    }}
-                                    className="p-1 hover:bg-gray-100 rounded-full"
-                                >
-                                    <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    // Expanded Thread View
-                    <div>
-                        {showSubjectHeader && (
-                            <div className="px-6 py-4 border-b bg-gray-50">
-                                <h2 className="text-xl font-semibold text-gray-900">{email.subject}</h2>
-                                <div className="flex items-center gap-2 mt-1">
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
-                                        Inbox
-                                    </span>
-                                </div>
-                            </div>
-                        )}
+  useEffect(() => {
+    let isMounted = true;
 
-                        <EmailThread
-                            email={email}
-                            onDelete={onDelete}
-                            onStar={onStar}
-                            onRefresh={onRefresh}
-                            downloadFile={downloadFile}
-                            ReplyComponent={ReplyComponent}
-                            fallBackColorClasses={fallBackColorClasses}
-                            showPrintButton={showPrintButton}
-                            showDeleteButton={showDeleteButton}
-                            showStarButton={showStarButton}
-                            showReplyButton={showReplyButton}
-                            autoExpandFirst={autoExpandFirst}
-                        />
-                    </div>
-                )}
-            </div>
-        );
+    const fetchSummary = async () => {
+      try {
+        const summary = await aiSummary({
+          email_log_id: email.id,
+          user_id: 0,
+        });
+
+        if (!isMounted) return;
+
+        if (summary?.error) {
+          setAISummary("Analyzing conversation...");
+        } else {
+          setAISummary(summary.executive_summary || "No summary available");
+          const s = summary?.health_score || 0;
+          setColor(getHealthColor(s));
+          setLeadHealth(summary.lead_health || "No lead health available");
+          setAIDraftText(summary.body || "");
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error("Error fetching summary:", err);
+          setAISummary("Analyzing conversation...");
+        }
+      }
     };
 
-// Default export
+    fetchSummary();
+    return () => {
+      isMounted = false;
+    };
+  }, [email.id]);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(AIDraftText || "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div
+      className={`bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden ${
+        collapsible ? "cursor-pointer" : ""
+      }`}
+      onClick={(e) => {
+        e.stopPropagation();
+        collapsible && setExpanded(!expanded);
+      }}
+    >
+      {collapsible && !expanded ? (
+        // Collapsed Preview
+        <div className="flex items-center justify-between p-4">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <Avatar className="w-8 h-8 flex-shrink-0">
+              <AvatarImage src={email.avatar} />
+              <AvatarFallback
+                className={`text-xs font-bold ${getAvatarFallbackClass(
+                  email.id
+                )} capitalize`}
+              >
+                {email.author?.charAt(0) || "?"}
+              </AvatarFallback>
+            </Avatar>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm truncate capitalize">
+                  {email.author}
+                </span>
+                {email.tagCount && email.tagCount > 0 && (
+                  <span className="flex items-center gap-1 bg-blue-100 text-blue-600 text-xs px-2 py-0.5 rounded-full flex-shrink-0">
+                    📎 {email.tagCount}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm font-medium text-gray-800 truncate">
+                {email.subject}
+              </p>
+              <p className="text-sm text-gray-600 truncate">
+                {email.content?.replace(/<[^>]*>/g, "").slice(0, 100)}...
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="text-xs text-gray-500">{email.date}</span>
+            {showDeleteButton && onDelete && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDelete(email.id);
+                }}
+                className="p-1 hover:bg-gray-100 rounded-full"
+              >
+                <Trash2 className="w-4 h-4 text-gray-400 hover:text-red-500" />
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        // Expanded Thread View
+        <div>
+          {showSubjectHeader && (
+            <div className="px-6 py-4 border-b bg-gray-50 flex items-center justify-between">
+              <div>
+                <h2
+                className="text-xl font-semibold text-gray-900 flex items-center gap-3 truncate"
+                title={email.subject || "No Subject"}
+                >
+                {email.subject
+                    ? email.subject.split(" ").slice(0, 4).join(" ") +
+                    (email.subject.split(" ").length > 4 ? "..." : "")
+                    : "No Subject"}
+
+
+                  {/* 🧠 AI Assistant Toggle Button */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowSummary(!showSummary);
+                    }}
+                    className={`text-xs font-medium px-3 py-1 rounded-md transition-colors flex items-center gap-1 ${
+                      showSummary
+                        ? "bg-blue-50 text-blue-700 border border-blue-200"
+                        : "bg-[#2563eb] text-white"
+                    }`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <path
+                        d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                        fill={showSummary ? "#2563eb" : "#ffffff"}
+                        opacity="0.9"
+                      />
+                      <path
+                        d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                        fill={showSummary ? "#3b82f6" : "#dbeafe"}
+                      />
+                    </svg>
+                    {showSummary ? "AI Assistant" : "AI Assistant"}
+                  </button>
+                </h2>
+
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                    Inbox
+                  </span>
+                </div>
+              </div>
+
+              {/* 🧠 AI Lead Health Pill */}
+              <div
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  backgroundColor: color,
+                  color: "#1a1111ff",
+                  borderRadius: "9999px",
+                  padding: "3px 8px",
+                  fontSize: "10px",
+                  fontWeight: "700",
+                  textTransform: "capitalize",
+                  maxWidth: "200px",
+                }}
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                >
+                  <path
+                    d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                    fill="#2563eb"
+                    opacity="0.9"
+                  />
+                  <path
+                    d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                    fill="#3b82f6"
+                  />
+                </svg>
+                <span style={{ margin: 0, fontSize: "12px", fontWeight: "500" }}>
+                  {leadHealth
+                    ? leadHealth.replace(/^"(.+(?="$))"$/, "$1")
+                    : "Analyzing..."}
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* 🩵 AI Executive Summary Section */}
+          {showSummary && (
+            <div className="px-6 py-4 border-b bg-white">
+              <div className="rounded-lg border border-blue-100 bg-[#f0f7ff] p-4 shadow-sm transition-all">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-semibold text-[#2563eb] flex items-center gap-2">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                    >
+                      <path
+                        d="M12 2L13.5 8.5L20 10L13.5 11.5L12 18L10.5 11.5L4 10L10.5 8.5L12 2Z"
+                        fill="#2563eb"
+                        opacity="0.9"
+                      />
+                      <path
+                        d="M6 14L6.75 17L10 18L6.75 19L6 22L5.25 19L2 18L5.25 17L6 14Z"
+                        fill="#3b82f6"
+                      />
+                    </svg>
+                    AI Summary
+                  </h3>
+
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDraft(!showDraft);
+                    }}
+                    className={`text-xs font-medium px-3 py-1 rounded-md transition-colors ${
+                      showDraft
+                        ? "bg-blue-50 text-blue-700 border border-blue-200"
+                        : "bg-[#2563eb] text-white"
+                    }`}
+                  >
+                    {showDraft ? "AI Draft" : "AI Draft"}
+                  </button>
+                </div>
+
+                <p className="text-gray-800 text-sm leading-relaxed mb-2">
+                  {AISummary ? (
+                    <span>{AISummary.replace(/^"(.+(?="$))"$/, "$1")}</span>
+                  ) : (
+                    <span className="text-gray-400">
+                      Analyzing conversation...
+                    </span>
+                  )}
+                </p>
+
+                {showDraft && (
+                  <div className="relative mt-3 border border-blue-100 rounded-md bg-white p-3">
+                    <button
+                      onClick={handleCopy}
+                      className="absolute top-2 right-2 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-md px-2 py-1 text-xs"
+                    >
+                      {copied ? "Copied!" : "Copy"}
+                    </button>
+
+                    <p
+                      style={{
+                        fontSize: "14px",
+                        color: "#374151",
+                        whiteSpace: "pre-wrap",
+                        margin: 0,
+                      }}
+                    >
+                      {AIDraftText ||
+                        "Dear Customer,\n\nThank you for reaching out. We’ll get back to you shortly.\n\nBest regards,\nAI Assistant"}
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <EmailThread
+            email={email}
+            onDelete={onDelete}
+            onStar={onStar}
+            onRefresh={onRefresh}
+            downloadFile={downloadFile}
+            ReplyComponent={ReplyComponent}
+            fallBackColorClasses={fallBackColorClasses}
+            showPrintButton={showPrintButton}
+            showDeleteButton={showDeleteButton}
+            showStarButton={showStarButton}
+            showReplyButton={showReplyButton}
+            autoExpandFirst={autoExpandFirst}
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default EmailCard;
+
