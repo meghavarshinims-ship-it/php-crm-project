@@ -148,6 +148,13 @@ export function NumbersTable() {
         </TableHeader>
 
         <TableBody>
+          {data.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <p className="text-center text-gray-500 py-6 font-bold">No data found</p>
+              </TableCell>
+            </TableRow>
+          )}
           {data.map((item) => (
             <TableRow key={item.id}>
               <TableCell>
@@ -207,7 +214,7 @@ export function NumbersTable() {
                 </DropdownMenu>
               </TableCell>
             </TableRow>
-          ))}
+          ) )}
         </TableBody>
       </Table>
 
