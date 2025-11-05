@@ -60,15 +60,14 @@ class EmailSequenceBuilder extends Builder
                                 'id',
                                 'scheduled_id',
                                 'step_order',
-                                'execution_date',
-                                'execution_time',
+                                'execution_datetime',
                                 'email_sent',
                                 'updated_at',
                                 'sequences_steps_id'
                             )
                                 ->with([
                                     'sequenceStep:id,template_id',
-                                    'sequenceStep.template:id,template_name',
+                                    'sequenceStep.template:id,name',
                                 ]);
                         },
                     ]);
