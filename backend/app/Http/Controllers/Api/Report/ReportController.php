@@ -48,11 +48,7 @@ class ReportController extends Controller
             })
             ->values();
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Sales performance report fetched successfully.',
-            'data' => $results,
-        ]);
+        return $this->jsonResponse($results, 'Sales performance report fetched successfully.', 'No data found.');
     }
 
     public function getLostOpportunities(Request $request)
@@ -91,11 +87,7 @@ class ReportController extends Controller
                 return $item;
             });
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Lost opportunities report fetched successfully.',
-            'data' => $results,
-        ]);
+        return $this->jsonResponse($results, 'Lost opportunities report fetched successfully.', 'No data found.');
     }
 
     public function getContactsAndOpportunities(Request $request)
@@ -111,25 +103,22 @@ class ReportController extends Controller
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
         $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
-        ->select(
-            'contacts.source as Source',
-            DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
-            DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
-            DB::raw('SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) as Deals_Won'),
-            DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-            DB::raw('ROUND((SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
-        )
-        ->when($from && $to, fn($q) => $q->whereBetween('opportunities.created_at', [$from, $to]))
-        ->when(!empty($sources), fn($q) => $q->whereIn('contacts.source', $sources))
-        ->when(!empty($owners), fn($q) => $q->whereIn('opportunities.owner_id', $owners))
-        ->groupBy('contacts.source')
-        ->orderBy('contacts.source')
-        ->get();
-        return response()->json([
-            'status' => true,
-            'message' => 'Contacts and opportunities report fetched successfully.',
-            'data' => $results,
-        ]);
+            ->select(
+                'contacts.source as Source',
+                DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
+                DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
+                DB::raw('SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) as Deals_Won'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
+                DB::raw('ROUND((SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
+            )
+            ->when($from && $to, fn($q) => $q->whereBetween('opportunities.created_at', [$from, $to]))
+            ->when(!empty($sources), fn($q) => $q->whereIn('contacts.source', $sources))
+            ->when(!empty($owners), fn($q) => $q->whereIn('opportunities.owner_id', $owners))
+            ->groupBy('contacts.source')
+            ->orderBy('contacts.source')
+            ->get();
+
+        return $this->jsonResponse($results, 'Contacts and opportunities report fetched successfully.', 'No data found.');
     }
     public function getContactConversionReport(Request $request)
     {
@@ -169,7 +158,7 @@ class ReportController extends Controller
             })
             ->whereBetween('contacts.created_at', [$from, $to])
             ->when(!empty($sources), function ($query) use ($sources) {
-                $query->whereIn('contacts.source', $sources);
+                $query->whereIn('contacts.source_Id', $sources);
             })
             ->groupBy('contacts.first_name', 'contacts.source', 'contacts.created_at')
             ->when($status !== 'All', function ($query) use ($status) {
@@ -182,10 +171,24 @@ class ReportController extends Controller
             ->orderByDesc('contacts.created_at')
             ->get();
 
+        return $this->jsonResponse($results, 'Contacts conversion report fetched successfully.', 'No data found.');
+    }
+
+
+    private function jsonResponse($data, string $successMessage, string $emptyMessage)
+    {
+        if ($data && count($data) > 0) {
+            return response()->json([
+                'status' => true,
+                'message' => $successMessage,
+                'data' => $data,
+            ], 200);
+        }
+
         return response()->json([
-            'status' => true,
-            'message' => 'Contacts conversion report fetched successfully.',
-            'data' => $results,
-        ]);
+            'status' => false,
+            'message' => $emptyMessage,
+            'data' => [],
+        ], 404);
     }
 }
