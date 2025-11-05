@@ -26,11 +26,10 @@ class ResellerController extends Controller
    
     try {
 
-            $validator = Validator::make($request->all(), [
+        $validator = Validator::make($request->all(), [
         'name' => 'required|string|max:100|unique:resellers,name',
         'email' => 'required|email|unique:resellers,email|unique:users,email',
-        'phone_number' => 'required|string|max:20|unique:resellers,phone_number',
-        'password' => 'required|string|min:8|confirmed',
+        'phone_number' => 'required|string|max:20|unique:resellers,phone_number',        'password' => 'required|string|min:8|confirmed',
         'contact_person' => 'required|string|max:100',
         'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
     ]);
@@ -107,11 +106,13 @@ public function store(ResellerRequest $request)
                 'id' => $result['company']->id,
                 'name' => $result['company']->name,
                 'email' => $result['company']->email,
-                'phone_number' => $result['company']->phone,
+-                'phone_number' => $result['company']->phone_number,
                 'identifier' => $result['company']->identifier,
                 'slug' => $result['company']->slug,
                 'database_name' => $result['company']->database_name, // Add database_name to response
                 'reseller_id' => $result['company']->reseller_id,
+                'is_reseller' => $result['company']->is_reseller, // Add this line
+
             ],
               
                 'employee' => $result['employee']
@@ -248,6 +249,10 @@ public function store(ResellerRequest $request)
                 'success' => false,
                 'message' => 'Reseller not found',
                 'error' => $e->getMessage()
+            ], 404);
+        }
+    }
+}           'error' => $e->getMessage()
             ], 404);
         }
     }
