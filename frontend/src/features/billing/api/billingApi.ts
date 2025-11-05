@@ -86,8 +86,8 @@ export interface BillingFormData {
   months: OptionItem[]
 }
 
-export const getBillingFormData = async (): Promise<BillingFormData> => {
-  const { data } = await axios.get("/billings/add/data")
+export const getBillingFormData = async (reseller_id:number): Promise<BillingFormData> => {
+  const { data } = await axios.get(`/billings/add/data?reseller_id=${reseller_id}`)
   const payload = data?.data || {}
 
   return {
