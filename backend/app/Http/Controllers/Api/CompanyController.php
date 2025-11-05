@@ -244,7 +244,8 @@ public function createCompany(Request $request): JsonResponse
             'status' => 'nullable|string|in:active,inactive,suspended',
             'timezone_id' => 'nullable|integer',
             'reseller_id' => 'nullable|integer|exists:resellers,id',
-            'is_reseller' => 'nullable|boolean' // Add this line
+            'is_reseller' => 'nullable|boolean', // Add this line
+            'password' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
