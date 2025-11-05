@@ -156,16 +156,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 },
               ]
             : []),
-            ...(company?.is_reseller
-            ? [
-                {
-                  title: "Billing",
-                  url: `/${identifier}/billing`,
-                  icon: SoftwareIcon,
-                  permission: "dashboard.view",
-                },
-              ]
-            : []),
+           
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
@@ -325,6 +316,16 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
               },
+              ...(company?.is_reseller
+            ? [
+                {
+                  title: "Billing",
+                  url: `/${identifier}/billing`,
+                  icon: SoftwareIcon,
+                  permission: "dashboard.view",
+                },
+              ]
+            : []),
             ],
           },
           {

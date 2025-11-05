@@ -714,7 +714,7 @@ public function updateCompany(Company $company, array $companyData): array
         throw new Exception('Failed to update company: ' . $e->getMessage());
     }
 }
-    protected function generateCompanyUrl(string $identifier): string
+    public function generateCompanyUrl(string $identifier): string
     {
         if ($this->useSubdomainForTenant) {
             if ($this->isProduction) {

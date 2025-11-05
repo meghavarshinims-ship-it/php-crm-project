@@ -156,7 +156,7 @@ public function list(Request $request): JsonResponse
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
 
-            $result = $this->tenantService->createCompanyWithTenant($companyData, $employeeData);
+            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
 
             //Send welcome email
             SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user'], $result['employee']);
