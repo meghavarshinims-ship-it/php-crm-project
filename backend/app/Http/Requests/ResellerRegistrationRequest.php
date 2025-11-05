@@ -16,7 +16,7 @@ class ResellerRegistrationRequest extends FormRequest
         return [
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:resellers,email|unique:users,email',
-            'phone' => 'required|string|max:20',
+            'phone_number' => 'required|string|max:20',
             'password' => 'required|string|min:8|confirmed',
             'contact_person' => 'required|string|max:100',
             'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -29,7 +29,7 @@ class ResellerRegistrationRequest extends FormRequest
             'name.required' => 'Reseller name is required',
             'email.required' => 'Email address is required',
             'email.unique' => 'This email is already registered',
-            'phone.required' => 'Phone number is required',
+            'phone_number.required' => 'Phone number is required',
             'password.required' => 'Password is required',
             'password.min' => 'Password must be at least 8 characters',
             'password.confirmed' => 'Password confirmation does not match',
