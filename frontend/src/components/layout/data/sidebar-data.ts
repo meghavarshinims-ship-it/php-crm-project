@@ -137,12 +137,22 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: DashboardIcon,
             permission: 'dashboard.view',
           },
-          ...(company?.reseller_id
+          ...(company?.is_reseller
             ? [
                 {
                   title: "Companies",
                   url: `/${identifier}/company`,
                   icon: ManageHomeDesignIcon,
+                  permission: "dashboard.view",
+                },
+              ]
+            : []),
+            ...(company?.is_reseller
+            ? [
+                {
+                  title: "Billing",
+                  url: `/${identifier}/billing`,
+                  icon: SoftwareIcon,
                   permission: "dashboard.view",
                 },
               ]
