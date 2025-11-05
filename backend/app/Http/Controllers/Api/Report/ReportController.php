@@ -39,8 +39,8 @@ class ReportController extends Controller
             ->groupBy(fn($opp) => $opp->owner?->username ?? 'Unknown')
             ->map(function ($group, $username) {
                 $total = $group->count();
-                $won = $group->whereNotNull('won_at')->count();
-                $totalValue = $group->whereNotNull('won_at')->sum('opportunity_value');
+                $won = $group->where('opportunity_status_id', 3)->count();
+                $totalValue = $group->where('opportunity_status_id', 3)->sum('opportunity_value');
 
                 return [
                     'Salesperson' => $username,
@@ -106,7 +106,7 @@ class ReportController extends Controller
         $request->validate([
             'from' => 'nullable|date',
             'to' => 'nullable|date',
-            'sources' => 'array|nullable',
+            'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
         ]);
         $from = $request->from
@@ -116,26 +116,28 @@ class ReportController extends Controller
         $to = $request->to
             ? Carbon::parse($request->to)->endOfDay()
             : Carbon::today()->endOfDay();
-        $sources = $request->sources ?? [];
-        $owners = $request->ownerIds ?? [];
-        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+        $sourceIds = $request->sourceIds ?? [];
+        $ownerIds = $request->ownerIds ?? [];
+        $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
                 'contacts.source as Source',
                 DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
                 DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
-                DB::raw('SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) as Deals_Won'),
-                DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-                DB::raw('ROUND((SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
+                DB::raw('SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) as Deals_Won'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
+                DB::raw('ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
             )
-            ->when($from && $to, fn($q) => $q->whereBetween('opportunities.created_at', [$from, $to]))
-            ->when(!empty($sources), fn($q) => $q->whereIn('contacts.source', $sources))
-            ->when(!empty($owners), fn($q) => $q->whereIn('opportunities.owner_id', $owners))
+            ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
+            ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
+            ->when(!empty($ownerIds), fn($q) => $q->whereIn('contacts.owner_id', $ownerIds))
             ->groupBy('contacts.source')
             ->orderBy('contacts.source')
             ->get();
 
         return $this->jsonResponse($results, 'Contacts and opportunities report fetched successfully.', 'No data found.');
     }
+
+
     public function getContactConversionReport(Request $request)
     {
         $request->validate([
@@ -163,7 +165,7 @@ class ReportController extends Controller
                 'contacts.source as Source',
                 'contacts.created_at as Contact_Date',
                 DB::raw('COUNT(opportunities.id) as Opportunities'),
-                DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
                 DB::raw("
                 CASE 
                     WHEN COUNT(opportunities.id) > 0 THEN 'Converted'
