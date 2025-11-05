@@ -64,7 +64,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
     try {
       await composeEmail(formData);
-      alert("Email sent successfully!");
+      // alert("Email sent successfully!");
       // Reset
       setSelectedTo(null);
       setSelectedCc([]);
@@ -76,7 +76,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       onClose?.();
     } catch (err) {
       console.error("Failed to send email:", err);
-      alert("Failed to send email.");
+      // alert("Failed to send email.");
     }
   };
 

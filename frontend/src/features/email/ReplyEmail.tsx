@@ -159,7 +159,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
     try {
       await composeEmail(formData);
-      alert("Reply sent successfully!");
+      // alert("Reply sent successfully!");
       
       // Reset
       setSelectedTo(null);
@@ -172,7 +172,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       onClose?.();
     } catch (err) {
       console.error("Failed to send reply:", err);
-      alert("Failed to send reply.");
+      // alert("Failed to send reply.");
     }
   };
 
