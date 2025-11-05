@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
-import { getAllTemplet } from "@/api/sequenceApi";
+import { getEmailTemplates } from "@/api/sequenceApi";
 
 // ✅ Keep SequenceFormData as your editable form model
 export interface SequenceFormData {
@@ -22,7 +22,7 @@ export interface SequenceFormData {
     content_type?: string;
     template_type?: string;
     template_id?: number | null;
-    sequences_id?: number|null;
+    sequences_id?: number | null;
     actionName: string;
     fromName: string;
     fromEmail: string;
@@ -39,7 +39,23 @@ export interface SequenceFormData {
     // testEmail: string;
     step_order?: number;
     finalText?: string;
+    id?: number;
+
 }
+interface EmailTemplate {
+    id: number;
+    name: string;
+    subject: string;
+    html_content: string;
+    email_template_folder_id: number;
+    created_at?: string;     // ✅ added this line
+    updated_at?: string;     // ✅ keep this optional as well
+    emailTemplateFolder?: {
+        id: number;
+        name: string;
+    };
+}
+
 
 
 // ✅ FullSequenceData is the final backend submission object
@@ -48,7 +64,7 @@ export interface FullSequenceData extends SequenceFormData {
     from_name: string;
     from_email: string;
     // test_email: string;
-    
+
 }
 
 interface AddSequenceProps {
@@ -75,6 +91,7 @@ export default function AddSequence({
     const [loadingTemplates, setLoadingTemplates] = useState<boolean>(true);
     const [showCc, setShowCc] = useState<boolean | null>(null);
     const [showBcc, setShowBcc] = useState<boolean | null>(null);
+    const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
 
 
     const [formData, setFormData] = useState<SequenceFormData>({
@@ -139,11 +156,11 @@ export default function AddSequence({
     useEffect(() => {
         const fetchTemplates = async () => {
             try {
-                const response = await getAllTemplet();
-                console.log("📨 Templates API Response:", response);
+                const templatesList = await getEmailTemplates();
+                console.log("🧩 Templates List:", templatesList);
 
-                // ✅ Your API has `data.data`
-                setTemplates(response.data || []);
+                // ✅ Set templates directly
+                setTemplates(templatesList);
             } catch (error) {
                 console.error("❌ Error fetching templates:", error);
             } finally {
@@ -155,10 +172,34 @@ export default function AddSequence({
     }, []);
 
 
-    const handleChange = (field: keyof SequenceFormData, value: string) => {
+
+    const handleChange = async (field: keyof SequenceFormData, value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
         setErrors((prev) => ({ ...prev, [field]: "" }));
+
+        // 👇 When user selects a template, fetch its full details
+        if (field === "template") {
+            if (value && value !== "none") {
+                try {
+                    const selected = templates.find((tpl) => tpl.id === Number(value));
+                    if (selected) {
+                        // If you already have HTML data in templates, set directly
+                        setTemplateData(selected as any);
+                    } else {
+                        // Else, fetch full template detail from API (if applicable)
+                        const fetchedTemplate = await getEmailTemplates(Number(value));
+                        setTemplateData(fetchedTemplate);
+                    }
+                } catch (error) {
+                    console.error("❌ Failed to fetch template data:", error);
+                    setTemplateData(null);
+                }
+            } else {
+                setTemplateData(null); // reset if “None” selected
+            }
+        }
     };
+
 
     const validate = () => {
         const newErrors: Record<string, string> = {};
@@ -174,6 +215,26 @@ export default function AddSequence({
         //     newErrors.testEmail = "Test email is required";
         return newErrors;
     };
+    // useEffect(() => {
+    //     const fetchTemplates = async () => {
+    //         try {
+    //             const response = await getEmailTemplates(1, ""); // page 1, no search
+    //             console.log("📨 Templates API Response:", response);
+
+    //             // ✅ Depending on your API structure:
+    //             // If your backend returns: { data: { templates: [...] } }
+    //             // update this line accordingly:
+    //             setTemplates(response?.data?.templates || response?.templates || []);
+    //         } catch (error) {
+    //             console.error("❌ Error fetching templates:", error);
+    //         } finally {
+    //             setLoadingTemplates(false);
+    //         }
+    //     };
+
+    //     fetchTemplates();
+    // }, []);
+
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -187,18 +248,19 @@ export default function AddSequence({
                 ? formData.template
                 : formData.customContent;
         // ✅ Build full backend-compatible object
-         const fullData: FullSequenceData = {
+        const fullData: FullSequenceData = {
             ...formData, // keep camelCase for UI state
             system_type: "Automated",
             step_order: formData.step_order ?? 1,
             content_type: "Email",
             template_type: formData.template ? "Manage Templates" : "New from Existing",
             template_id: formData.template ? 1 : null,
-            sequences_id: formData.sequences_id?? null,
+            sequences_id: formData.sequences_id ?? null,
             action_name: formData.actionName,
             from_name: formData.fromName,
             from_email: formData.fromEmail,
             content_tags: "{first_name}, {company_name}, {email}",
+            id: formData.id ?? Date.now(),
             // test_email: formData.testEmail,
             finalText: finalContent,
             customContent: formData.customContent
@@ -466,24 +528,34 @@ export default function AddSequence({
                                     <Label className="text-sm font-medium mb-1 block">
                                         Wait Duration <span className="text-red-500">*</span>
                                     </Label>
+
                                     <Input
                                         type="text"
                                         placeholder="Enter wait duration"
-                                        inputMode="numeric"
-                                        pattern="[0-9]*"
+                                        inputMode="decimal"
                                         value={formData.wait_for_duration ?? ""}
                                         onChange={(e) => {
-                                            const val = e.target.value;
-                                            if (/^\d*$/.test(val)) { // ✅ allow only digits (no letters, no symbols)
+                                            let val = e.target.value;
+
+                                            // ✅ Allow only digits and optional single decimal
+                                            if (/^\d*\.?\d*$/.test(val)) {
+                                                // ✅ Remove unnecessary ".00", ".0", or trailing zeros after decimal
+                                                if (val.includes(".")) {
+                                                    val = val.replace(/\.0+$/, ""); // remove .0, .00, etc.
+                                                    if (/^\d+\.0*$/.test(val)) val = val.split(".")[0]; // if only zeros after decimal
+                                                }
+
                                                 handleChange("wait_for_duration", val);
                                             }
                                         }}
                                         className="w-full"
                                     />
+
                                     {errors.wait_for_duration && (
                                         <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>
                                     )}
                                 </div>
+
 
                                 {/* Execution Time */}
                                 {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
@@ -530,68 +602,75 @@ export default function AddSequence({
                                     <Label className="text-sm font-medium mb-1 block">
                                         Templates
                                     </Label>
+
                                     <Select
                                         onValueChange={(val) =>
                                             handleChange("template", val === "none" ? "" : val)
                                         }
-                                        value={formData.template || "none"}
+                                        value={formData.template ? String(formData.template) : "none"}
                                     >
-                                        <SelectTrigger className="w-full bg-white ">
+                                        <SelectTrigger className="w-full bg-white">
                                             <SelectValue
                                                 placeholder={loadingTemplates ? "Loading..." : "Select Template"}
                                             />
                                         </SelectTrigger>
 
-                                        <SelectContent className="z-111111">
-
+                                        <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
                                             <SelectGroup>
-                                                <SelectItem value="none">None</SelectItem>
+                                                {/* <SelectItem value="none">None</SelectItem> */}
+
                                                 {!loadingTemplates &&
-                                                    templates.map((tpl) => (
-                                                        <SelectItem key={tpl.id} value={tpl.template_name}>
-                                                            {tpl.template_name}
+                                                    templates.map((tpl: any) => (
+                                                        <SelectItem key={tpl.id} value={String(tpl.id)}>
+                                                            {tpl.name}
                                                         </SelectItem>
                                                     ))}
                                             </SelectGroup>
                                         </SelectContent>
                                     </Select>
                                 </div>
+
+
                             </div>
 
 
 
 
                             {/* Template Preview OR Custom Textarea */}
-                            {formData.template ? (
+                            {formData.template && templateData ? (
                                 // ✅ Template Preview
                                 <div className="border rounded-md p-4 bg-gray-50">
-                                    <img
-                                        src="https://i.ibb.co/fQvJvCJ/email-template-preview.png"
-                                        alt="Template Preview"
-                                        className="rounded-md border mb-2"
+                                    <div
+                                        className="border rounded-md p-3 bg-white mb-3"
+                                        dangerouslySetInnerHTML={{
+                                            __html: templateData?.html_content || "<p>No content available</p>",
+                                        }}
                                     />
+
                                     <div className="text-xs text-gray-600">
                                         <p>
                                             Created On:{" "}
-                                            <span className="font-medium">November 26, 2024 11:09 PM</span>
+                                            <span className="font-medium">
+                                                {templateData?.created_at
+                                                    ? new Date(templateData.created_at).toLocaleString()
+                                                    : "N/A"}
+                                            </span>
                                         </p>
                                         <p>
                                             Updated On:{" "}
-                                            03:21
-
-
-
-                                            <span className="font-medium">November 26, 2024 11:36 PM</span>
+                                            <span className="font-medium">
+                                                {templateData?.updated_at
+                                                    ? new Date(templateData.updated_at).toLocaleString()
+                                                    : "N/A"}
+                                            </span>
                                         </p>
                                     </div>
                                 </div>
                             ) : (
                                 // ✅ Custom Email Entry
                                 <div>
-                                    <Label className="text-sm font-medium mb-1 block">
-                                        Message
-                                    </Label>
-                                    <TextEditorToolbar  targetRef={textRef} setFile={setAttachedFileData} />
+                                    <Label className="text-sm font-medium mb-1 block">Message</Label>
+                                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
                                     <div
                                         ref={textRef}
@@ -610,6 +689,7 @@ export default function AddSequence({
                                     />
                                 </div>
                             )}
+
 
 
                             {/* Test Email */}

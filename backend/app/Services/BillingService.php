@@ -238,7 +238,14 @@ public function updateBilling(Request $request, $id)
     public function getFormData()
     {
         // Get active companies for the dropdown
-        $companies = Company::orderBy('name', 'asc')->get(['id', 'name']);
+       $companies = DB::table('companies as c')
+    ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+    ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+    ->groupBy('c.id', 'c.name')
+    ->orderBy('c.name', 'asc')
+    ->get();
+
+
 
         $billingFrequencyOptions = [
             ['value' => 'monthly', 'label' => 'Monthly'],

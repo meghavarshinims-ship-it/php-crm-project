@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api;
-
+use App\Models\Company as MasterCompany;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\Integration;
@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\Company;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use App\Models\Reseller;
 class EmailIntegrationController extends Controller
 {
 
@@ -86,7 +87,7 @@ class EmailIntegrationController extends Controller
     {
         try {
             $uri = $_SERVER['REQUEST_URI'] ?? '';
-
+            
             // Parse query string manually
             $parts = parse_url($uri);
             $params = [];
@@ -95,6 +96,17 @@ class EmailIntegrationController extends Controller
             }
 
             $state = $params['state'] ?? $request->get('state');
+            $state_l = json_decode(base64_decode($state), true);
+            $tenantIdentifier = $state_l['tenant'] ?? null;
+            $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+            $reseller_url = config('app.frontend_url');
+            if(!empty($company->reseller_id)){
+                $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+                if(!empty($is_reseller_chk->reseller_url)){ 
+                    $reseller_url=$is_reseller_chk->reseller_url;
+                }
+            }
+            
             $code = $params['code'] ?? $request->get('code');
             $error = $params['error'] ?? $request->get('error');
 
@@ -106,7 +118,7 @@ class EmailIntegrationController extends Controller
                 ]);
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . '/integrations?error=' . urlencode($error));
+                return redirect($reseller_url . '/integrations?error=' . urlencode($error));
             }
 
             if (!$state || !$code) {
@@ -179,7 +191,7 @@ class EmailIntegrationController extends Controller
                 Log::error('Failed to exchange code for tokens in Gmail callback');
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('token_exchange_failed'));
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('token_exchange_failed'));
             }
 
             $accessToken = $tokenData['access_token'];
@@ -204,7 +216,7 @@ class EmailIntegrationController extends Controller
                 Log::error('Failed to get Gmail user profile in callback');
                 
                 $frontendUrl = config('app.frontend_url');
-                return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed'));
+                return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('profile_fetch_failed'));
             }
 
             // Validate Gmail email matches employee work email
@@ -267,9 +279,30 @@ class EmailIntegrationController extends Controller
 
             // Redirect to frontend with success
             $frontendUrl = config('app.frontend_url');
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?gmail=connected&email=" . urlencode($userProfile['email']));
 
         } catch (\Exception $e) {
+            
+            $uri = $_SERVER['REQUEST_URI'] ?? '';
+            
+            // Parse query string manually
+            $parts = parse_url($uri);
+            $params = [];
+            if (!empty($parts['query'])) {
+                parse_str($parts['query'], $params);
+            }
+
+            $state = $params['state'] ?? $request->get('state');
+            $state_l = json_decode(base64_decode($state), true);
+            $tenantIdentifier = $state_l['tenant'] ?? null;
+            $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+            $reseller_url = config('app.frontend_url');
+            if(!empty($company->reseller_id)){
+                $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+                if(!empty($is_reseller_chk->reseller_url)){ 
+                    $reseller_url=$is_reseller_chk->reseller_url;
+                }
+            }
             Log::error('Gmail OAuth callback failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
@@ -280,7 +313,7 @@ class EmailIntegrationController extends Controller
             $frontendUrl = config('app.frontend_url');
             $tenantIdentifier = $stateData['tenant'] ?? 'unknown';
             
-            return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
+            return redirect($reseller_url . "/$tenantIdentifier/integrations?error=" . urlencode('callback_failed'));
         }
     }
     /**

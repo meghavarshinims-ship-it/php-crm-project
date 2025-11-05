@@ -2,34 +2,60 @@
 
 namespace App\Services;
 
-use App\Models\Tenant\Company;
-use Illuminate\Http\Request;
+use App\Models\Company;
+use App\Models\Tenant\Company as TenantCompany;
+use Illuminate\Support\Facades\DB;
+use Exception;
 
 class CompanyService
 {
     /**
-     * List all companies with optional search and pagination.
+     * Create a new company record in the master database
      */
-    public function listCompanies(Request $request)
+    public function createCompany(array $companyData): Company
     {
-        $query = Company::query();
+        try {
+            return DB::transaction(function () use ($companyData) {
+                // Create company in master database
+                $company = Company::create([
+                    'name' => $companyData['name'],
+                    'email' => $companyData['email'],
+                    'phone' => $companyData['phone'],
+                    'address' => $companyData['address'] ?? null,
+                    'identifier' => $companyData['identifier'],
+                    'country_code' => $companyData['country_code'] ?? null,
+                    'crm_type' => $companyData['crm_type'] ?? 'default',
+                    'timezone_id' => $companyData['timezone_id'] ?? null,
+                    'status' => $companyData['status'] ?? 'active',
+                    'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
+                ]);
 
-        // Optional search by company name, email, or contact_person
-        if ($search = $request->get('q')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%")
-                  ->orWhere('contact_person', 'LIKE', "%{$search}%")
-                  ->orWhere('reseller_name', 'LIKE', "%{$search}%");
+                return $company;
             });
+        } catch (Exception $e) {
+            throw new Exception("Failed to create company: " . $e->getMessage());
         }
+    }
 
-        // Optional filtering by package
-        if ($package = $request->get('package')) {
-            $query->where('package', $package);
+    /**
+     * Create tenant-specific company data
+     */
+    public function createTenantCompany(array $companyData, string $tenantId): TenantCompany
+    {
+        try {
+            return TenantCompany::create([
+                'name' => $companyData['name'],
+                'email' => $companyData['email'],
+                'phone' => $companyData['phone'],
+                'address' => $companyData['address'] ?? null,
+                'identifier' => $companyData['identifier'],
+                'country_code' => $companyData['country_code'] ?? null,
+                'crm_type' => $companyData['crm_type'] ?? 'default',
+                'timezone_id' => $companyData['timezone_id'] ?? null,
+                'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
+            ]);
+        } catch (Exception $e) {
+            throw new Exception("Failed to create tenant company: " . $e->getMessage());
         }
-
-        return $query->orderBy('id', 'desc')
-            ->paginate($request->get('per_page', 15));
     }
 }

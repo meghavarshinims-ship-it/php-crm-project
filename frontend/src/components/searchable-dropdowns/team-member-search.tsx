@@ -67,11 +67,11 @@ export const TeamMemberSearch = ({
     }
 
     if (!selectedTeamMember || selectedTeamMember.value !== value) {
-      getTeamMemberById(value)
+      getTeamMemberById((value as any).toString())
         .then((response) => {
           setSelectedTeamMember({
             label: `${response?.data?.first_name ?? 'Unknown'} ${response?.data?.last_name ?? ''}`,
-            value: value,
+            value: value as any,
           })
         })
         .catch((error) => {

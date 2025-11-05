@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-
+use App\Models\Reseller;
 class OutlookController extends Controller
 {
     public function getAuthUrl(Request $request)
@@ -58,6 +58,14 @@ class OutlookController extends Controller
 
         // 1️⃣ Switch to tenant database
         $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
+        $reseller_url = config('app.frontend_url');
+        if(!empty($company->reseller_id)){
+            $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
+            if(!empty($is_reseller_chk->reseller_url)){ 
+                $reseller_url=$is_reseller_chk->reseller_url;
+            }
+        }
+        
         if (!$company) {
             return response()->json(['message' => 'Tenant not found: ' . $tenantIdentifier], 404);
         }
@@ -74,34 +82,34 @@ class OutlookController extends Controller
             'grant_type'    => 'authorization_code',
             'code'          => $code,
         ]);
-
+        
         $tokenResponse = $response->json();
-
+       
         if (isset($tokenResponse['error'])) {
             return response()->json([
                 'message' => 'Microsoft OAuth error: ' . ($tokenResponse['error_description'] ?? 'Unknown error')
             ], 422);
         }
-
+        
         if (!isset($tokenResponse['refresh_token'])) {
             return response()->json(['message' => 'Could not obtain refresh token. Make sure to approve consent.'], 422);
         }
 
         $accessToken = $tokenResponse['access_token'];
-
+        
         // 3️⃣ Get Outlook account details
         $me = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me")->json();
         $outlookEmail = $me['mail'] ?? $me['userPrincipalName'] ?? null;
-
+        
         // 4️⃣ Validate that the employee email matches
         $employee = Employee::find($employeeId);
         if ($employee && $employee->work_email !== $outlookEmail) {
-            $frontendUrl = config('app.frontend_url');
+            $frontendUrl = $reseller_url;
             return redirect($frontendUrl . "/$tenantIdentifier/integrations?error=" . urlencode('email_mismatch') .
                 '&gmail_email=' . urlencode($outlookEmail) .
                 '&work_email=' . urlencode($employee->work_email));
         }
-
+        
         // 5️⃣ Always create a new subscription (unique per tenant)
         $resource = "/me/mailFolders('inbox')/messages";
 
@@ -114,7 +122,7 @@ class OutlookController extends Controller
                 'clientState'       => $tenantIdentifier . '|' . $employeeId,
             ])
             ->json();
-
+         
         // Check for Graph API subscription errors
         if (isset($subscription['error'])) {
             return response()->json([
@@ -143,7 +151,8 @@ class OutlookController extends Controller
         );
 
         // 7️⃣ Redirect to frontend
-        $url = config('app.frontend_url') . "/$tenantIdentifier/integrations";
+        
+        $url = $reseller_url . "/$tenantIdentifier/integrations";
         return redirect($url);
     }
 
