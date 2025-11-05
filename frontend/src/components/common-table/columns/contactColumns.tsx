@@ -34,7 +34,7 @@ export const getSortIcon = (
   return <ArrowDownUpIcon className="ml-2 w-4 h-4" />
 }
 
-const avatarPalette = [
+export const avatarPalette = [
   { bg: "#FEE2E2", text: "#B91C1C" },
   { bg: "#DCFCE7", text: "#166534" },
   { bg: "#DBEAFE", text: "#1E3A8A" },

@@ -22,11 +22,19 @@ import {
 import EditOpportunities from '@/features/opportunities/dialogs/EditOpportunities'
 import { Button } from '../ui/button'
 
+// interface CommonTableProps<TData extends RowData> {
+//   columns: ColumnDef<TData>[]
+//   data: TData[] | any[]
+//   disableRowClick?: boolean
+//   toggleRow?: any
+// }
+
 interface CommonTableProps<TData extends RowData> {
-  columns: ColumnDef<TData>[]
+  columns: ColumnDef<TData, any>[]
   data: TData[] | any[]
   disableRowClick?: boolean
   toggleRow?: any
+  onRowClick?: (row: TData) => void // ✅ added optional onRowClick prop
 }
 
 export function CustomFooter() {
@@ -94,6 +102,7 @@ export function CommonTable<TData extends RowData>({
   data,
   disableRowClick,
   toggleRow,
+  onRowClick,
 }: CommonTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [openEditDialog, setOpenEditDialog] = useState(false)
@@ -123,6 +132,17 @@ export function CommonTable<TData extends RowData>({
     const target = e.target as HTMLElement
     // If the click originated from a button/link/input/select/textarea or any element marked with data-no-rowclick, ignore it.
     if (target.closest('button, a, input, select, textarea, [data-no-rowclick], [role="button"]')) {
+      return
+    }
+
+    // If an external onRowClick is provided, call it and stop further processing.
+    if (onRowClick) {
+      try {
+        onRowClick(row.original)
+      } catch (err) {
+        // swallow errors to avoid breaking other flows
+        // (you can log if you want: console.error(err))
+      }
       return
     }
 

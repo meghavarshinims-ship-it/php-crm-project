@@ -103,6 +103,9 @@ use App\Http\Controllers\Api\FacebookController;
 use App\Http\Controllers\Api\Report\ReportController;
 
 use Illuminate\Support\Facades\Artisan;
+use App\Http\Controllers\Api\AiMailController;
+
+
 Route::get('/test', function (Request $request) {
     return response()->json([
         'success' => true,
@@ -133,15 +136,32 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
-
+Route::prefix('companies')->group(function () {
+    Route::get('/', [CompanyController::class, 'list']);
+    Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
+    Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
+    Route::get('/info/{id}', [CompanyController::class, 'show']);
+    Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
+    Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
+    Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+    Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+});
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
+    
     Route::post('/companies/register', [CompanyController::class, 'register']);
     Route::get('/companies/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::put('/companies/{status}/{id}', [CompanyController::class, 'updateStatus']);
-    Route::delete('/companies/{id}', [CompanyController::class, 'delete']);
+    Route::delete('/companies/{id}', [CompanyController::class, 'destroy']);
+    Route::post('/companies/{id}/block', [CompanyController::class, 'blockCompany']);
 
 
+
+
+    //AI Mail Reply API routes
+    Route::prefix('ai')->group(function () {
+            Route::post('/email_summary', [AiMailController::class, 'getAiMailSummary']);
+    });
 
     // Authentication
     Route::post('/auth/login', [AuthController::class, 'login'])->name('login');
@@ -233,6 +253,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
             Route::post('/lost-opportunities', [ReportController::class, 'getLostOpportunities']);
             Route::post('/contacts-opportunities', [ReportController::class, 'getContactsAndOpportunities']);
+            Route::post('/contact-conversion', [ReportController::class, 'getContactConversionReport']);
         });
         Route::prefix('email-sequences')->group(function () {
             Route::get('/', [EmailSequenceController::class, 'index']);
@@ -334,9 +355,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::put('/employees/{id}/terminate', [\App\Http\Controllers\Api\EmployeeController::class, 'terminate']);
         Route::get('/employees-search', [\App\Http\Controllers\Api\EmployeeController::class, 'search']);
         Route::post("export-employees", EmployeesExportController::class);
-        Route::get('employee-pipeline', [\App\Http\Controllers\Api\EmployeeController::class,'listEmployeesWithPipeline']);
-       
-
+        
         //Contacts Routes
         // Route::get('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'index']);
         // Route::post('/contacts', [\App\Http\Controllers\Api\ContactController::class, 'store']);
@@ -1036,6 +1055,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::get('download-employee-demo', [EmployeeImportController::class, 'downloadDemo']);
         Route::post('import-employees', [EmployeeImportController::class, 'import']);
+
+        Route::get('facebookconnect/integration', [FacebookController::class, 'getFacebookIntegration']);
+        Route::delete('facebookconnect/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+
     });
 });
 
@@ -1084,8 +1107,8 @@ Route::prefix('facebook')->group(function () {
     Route::get('/lead-forms', [FacebookController::class, 'getLeadForms']);
     
     // Integration Management
-    Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
-    Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
+   // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
+   // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
 
 Route::get('/communities', [DropdownController::class, 'communities']);

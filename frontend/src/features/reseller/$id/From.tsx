@@ -24,6 +24,7 @@ import {
   useUpdateReseller,
   useReseller,
 } from '../hooks/useReseller'
+import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailform'
 
 // ==========================
 // Skeleton Loader
@@ -50,11 +51,11 @@ const resellerSchema = z
   .object({
     resellerName: z.string().nonempty('Reseller Name is required'),
     contactPerson: z.string().nonempty('Contact Person is required'),
-    phone: z
+    phone_number: z
       .string()
       .nonempty('Phone Number is required')
       .transform((val) => val.replace(/\D/g, ''))
-      .refine((val) => val.length >= 10 && val.length <= 15, {
+      .refine((val) => val.length >= 7 && val.length <= 15, {
         message: 'Phone number must be between 10 and 15 digits',
       }),
     email: z
@@ -63,6 +64,8 @@ const resellerSchema = z
       .email('Invalid email address'),
     password: z.string().optional(),
     confirmPassword: z.string().optional(),
+    phone_number_country_code: z.string().optional(),
+    reseller_logo: z.any().optional(),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -83,10 +86,12 @@ const AddResellerForm: React.FC = () => {
     defaultValues: {
       resellerName: '',
       contactPerson: '',
-      phone: '',
+      phone_number: '',
       email: '',
       password: '',
       confirmPassword: '',
+      phone_number_country_code: '',
+      reseller_logo: undefined,
     },
   })
 
@@ -102,7 +107,7 @@ const AddResellerForm: React.FC = () => {
       form.reset({
         resellerName: resellerData.name || '',
         contactPerson: resellerData.contact_person || '',
-        phone: resellerData.phone || '',
+        phone_number: resellerData.phone_number || '',
         email: resellerData.email || '',
       })
     }
@@ -118,12 +123,21 @@ const AddResellerForm: React.FC = () => {
     const formData = new FormData()
     formData.append('name', data.resellerName)
     formData.append('contact_person', data.contactPerson)
-    formData.append('phone', data.phone)
+    formData.append('phone_number', data.phone_number)
     formData.append('email', data.email)
+
     if (data.password) {
       formData.append('password', data.password)
       formData.append('password_confirmation', data.confirmPassword || '')
     }
+
+    if (data.phone_number_country_code)
+      formData.append(
+        'phone_number_country_code',
+        data.phone_number_country_code
+      )
+
+    if (data.reseller_logo) formData.append('reseller_logo', data.reseller_logo)
 
     try {
       if (resellerId) {
@@ -132,6 +146,7 @@ const AddResellerForm: React.FC = () => {
       } else {
         await createMutation.mutateAsync(formData)
       }
+
       form.reset()
       navigate({ to: `/${identifier}/reseller` })
     } catch (error: any) {
@@ -171,6 +186,7 @@ const AddResellerForm: React.FC = () => {
               onSubmit={form.handleSubmit(onSubmit)}
               className='grid grid-cols-12 gap-6'
             >
+              {/* Reseller Name */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -189,6 +205,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
+              {/* Contact Person */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -207,21 +224,27 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
+              {/* Phone Number */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='phone'
+                  name='phone_number'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
-                        Phone Number <span className='text-red-500'>*</span>
-                      </FormLabel>
                       <FormControl>
-                        <Input
-                          type='tel'
-                          maxLength={15}
-                          placeholder='Enter phone number'
-                          {...field}
+                        <PhoneInputField
+                          {...(field as any)}
+                          control={form.control as any}
+                          label={
+                            <>
+                              Phone Number{' '}
+                              <span className='text-red-500'>*</span>
+                            </>
+                          }
+                          placeholder='Enter Contact Number'
+                          onCountryCodeChange={(code: string) =>
+                            form.setValue('phone_number_country_code', code)
+                          }
                         />
                       </FormControl>
                       <FormMessage />
@@ -230,6 +253,7 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
+              {/* Email */}
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
@@ -252,9 +276,26 @@ const AddResellerForm: React.FC = () => {
                 />
               </div>
 
+              {/* ✅ Only Reseller Logo */}
+              <div className='col-span-12 sm:col-span-4'>
+                <FormItem>
+                  <FormLabel>Reseller Logo</FormLabel>
+                  <FormControl>
+                    <Input
+                      type='file'
+                      accept='image/*'
+                      onChange={(e) =>
+                        form.setValue('reseller_logo', e.target.files?.[0])
+                      }
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              </div>
+
+              {/* Password Fields */}
               {!resellerId && (
                 <>
-                  {/* Password Field */}
                   <div className='col-span-12 sm:col-span-4'>
                     <FormField
                       control={form.control}
@@ -296,7 +337,6 @@ const AddResellerForm: React.FC = () => {
                     />
                   </div>
 
-                  {/* Confirm Password Field */}
                   <div className='col-span-12 sm:col-span-4'>
                     <FormField
                       control={form.control}
@@ -343,20 +383,22 @@ const AddResellerForm: React.FC = () => {
                 </>
               )}
 
+              {/* Buttons */}
               <div className='col-span-12 mt-4 flex justify-end gap-3'>
                 <Button
                   type='reset'
                   variant='outline'
                   onClick={() => form.reset()}
+                  disabled={isSubmitting}
                 >
                   Cancel
                 </Button>
                 <Button type='submit' disabled={isSubmitting}>
                   {isSubmitting
-                    ? 'Submitting...'
+                    ? 'Loading...'
                     : resellerId
-                      ? 'Update'
-                      : 'Submit'}
+                    ? 'Update'
+                    : 'Submit'}
                 </Button>
               </div>
             </form>
@@ -366,5 +408,4 @@ const AddResellerForm: React.FC = () => {
     </>
   )
 }
-
 export default AddResellerForm

@@ -1,5 +1,5 @@
 // src/components/SwitchTabs.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import AddTrigger from "./AddTrigger";
 import AddSequence from "./addSequence";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import './sequence.css'
 import {
     Select,
     SelectContent,
@@ -19,7 +20,7 @@ import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEma
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -32,7 +33,7 @@ interface SequenceFormData {
 interface Sequence {
     id: number;
     title: string;
-    type: string;
+    type?: string;
     subject?: string;
     order: number;
     waitDuration?: string;
@@ -61,6 +62,7 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
+
 }
 
 interface Trigger {
@@ -77,6 +79,10 @@ interface TimePickerProps {
 
 export function TimePicker({ label, value, onChange }: TimePickerProps) {
     const [selectedTime, setSelectedTime] = React.useState<Date>(value ?? new Date());
+    // const [openSequence, setOpenSequence] = useState<{ open: boolean; index: number | null }>({
+    //     open: false,
+    //     index: null,
+    // });
 
     const handleTimeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const [hours, minutes] = event.target.value.split(":");
@@ -125,13 +131,15 @@ export default function SwitchTabs({ sequence }: any) {
     const [insertPosition, setInsertPosition] = useState<number | null>(null);
     const [editSequence, setEditSequence] = useState<Sequence | null>(null);
     const [triggers, setTriggers] = useState<Trigger[]>([]);
-    const [sequenceTitle, setSequenceTitle] = useState("");
+    const [sequenceTitle, setSequenceTitle] = useState<string | null>(null);
     const [allowReentry, setAllowReentry] = useState(true);
     const [allowMultiple, setAllowMultiple] = useState(true);
     const [allowStopResponse, setAllowStopResponse] = useState(true);
     const [allowSpecificTime, setAllowSpecificTime] = useState(true);
     const [allowMarkAsRead, setAllowMarkAsRead] = useState(true);
     const [selectedDays, setSelectedDays] = useState(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
+    const [titleError, setTitleError] = useState<string>("");
+
 
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -152,7 +160,7 @@ export default function SwitchTabs({ sequence }: any) {
         const fetchSequence = async () => {
             if (!sequence?.id) {
                 console.warn("⚠️ No sequence ID found, skipping API call...");
-                setSequenceTitle("Untitled Workflow");
+                setSequenceTitle(null);
                 return;
             }
 
@@ -168,15 +176,14 @@ export default function SwitchTabs({ sequence }: any) {
                             id: response.id,
                             name: response.trigger_event || "Default Trigger",
                             sequences: (response.sequencesstep || []).map((step: any, index: number) => {
-                                // 🕐 Normalize execution_time format (HH:mm:ss → HH:mm)
                                 const formattedExecutionTime = step.execution_time
-                                    ? step.execution_time.slice(0, 5) // e.g. "00:45:00" → "00:45"
+                                    ? step.execution_time.slice(0, 5)
                                     : "";
 
                                 return {
                                     id: step.id,
                                     order: step.step_order ?? index,
-                                    action_name: step.actionName || `Step ${index + 1}`,
+                                    action_name: step.action_name || `Step ${index + 1}`,
                                     type: step.content_type?.toLowerCase() || "email",
                                     fromName: step.from_name || "",
                                     fromEmail: step.from_email || "",
@@ -184,11 +191,11 @@ export default function SwitchTabs({ sequence }: any) {
                                     cc: step.cc || "",
                                     bcc: step.bcc || "",
                                     template: step.template_type || "",
-                                    customContent: step.customContent ||null,
+                                    customContent: step.customContent || null,
                                     testEmail: "",
                                     wait_for: step.wait_for || "",
                                     wait_for_duration: step.wait_for_duration || "",
-                                    execution_time: formattedExecutionTime, // ✅ use formatted value
+                                    execution_time: formattedExecutionTime,
                                     step_type: step.step_type || "",
                                     system_type: step.system_type || "",
                                     content_type: step.content_type || "",
@@ -196,27 +203,34 @@ export default function SwitchTabs({ sequence }: any) {
                                     template_id: step.template_id || null,
                                     sequences_id: step.sequences_id || null,
                                     content_tags: step.content_tags || "",
-                                    step_order: step.step_order || null
-
+                                    step_order: step.step_order || null,
                                 };
                             }),
                         },
                     ];
 
+                    // ✅ Title validation
+                    if (!response.name || response.name.trim() === "") {
+                        setSequenceTitle("Untitled Workflow");
+                        setTitleError("⚠️ Sequence title is missing. Please provide a title.");
+                    } else {
+                        setSequenceTitle(response.name);
+                        setTitleError(""); // clear any previous error
+                    }
 
-                    setSequenceTitle(response.name || "Untitled Workflow");
                     setTriggers(mappedTriggers);
                 } else {
                     console.warn("⚠️ Empty API response, using defaults...");
                     setSequenceTitle("Untitled Workflow");
-
+                    setTitleError("⚠️ Sequence title is missing. Please provide a title.");
                 }
             } catch (error) {
                 console.error("❌ Error fetching sequence:", error);
                 setSequenceTitle("Untitled Workflow");
-
+                setTitleError("⚠️ Failed to fetch sequence data.");
             }
         };
+
 
         fetchSequence();
     }, [sequence?.id]);
@@ -266,7 +280,7 @@ export default function SwitchTabs({ sequence }: any) {
     const handleOpenSequenceDrawer = (
         triggerId: number,
         insertIndex?: number,
-        seqToEdit?: Sequence
+        seqToEdit?: Sequence | null
     ) => {
         setActiveTriggerId(triggerId);
         setInsertPosition(typeof insertIndex === "number" ? insertIndex : null);
@@ -274,7 +288,8 @@ export default function SwitchTabs({ sequence }: any) {
         setDrawerOpen(true);
     };
 
-    // ✅ Save or Update Sequence
+
+
     const handleSaveSequence = (
         triggerId: number | null,
         data: SequenceFormData,
@@ -287,101 +302,111 @@ export default function SwitchTabs({ sequence }: any) {
         console.log("insertIndex:", insertIndex);
         console.log("editSequenceId:", editSequenceId);
 
-        setTriggers((prev): Trigger[] => {
-            if (editSequenceId) {
-                return prev.map((t) => ({
-                    ...t,
-                    sequences: t.sequences.map((seq) =>
-                        seq.id === editSequenceId ? { ...seq, ...data } : seq
-                    ),
-                }));
-            }
+        if (!triggerId) return;
 
-            if (!triggerId) return prev;
-
-            return prev.map((t) => {
+        setTriggers((prev): Trigger[] =>
+            prev.map((t) => {
                 if (t.id !== triggerId) return t;
 
-                const newSequence = {
-                    // id: Date.now(),
-                    order: insertIndex ?? t.sequences.length,
+                // 🛠️ Case 1: Edit existing sequence
+                if (editSequenceId) {
+                    const updatedSequences = t.sequences.map((seq) =>
+                        seq.id === editSequenceId ? { ...seq, ...data } : seq
+                    );
+                    return { ...t, sequences: updatedSequences };
+                }
+
+                // 🆕 Case 2: Add new sequence
+                const newSequence: Sequence = {
+                    id: 0,
+                    order: insertIndex ?? t.sequences.length + 1,
+                    step_order: insertIndex ?? t.sequences.length + 1,
                     title: data.actionName || `Stage ${t.sequences.length + 1}`,
+                    type: "email", // ✅ default type added
                     ...data,
-
-                } as Sequence;
-
-                return {
-                    ...t,
-                    sequences: [
-                        ...t.sequences.slice(0, insertIndex ?? t.sequences.length),
-                        newSequence,
-                        ...t.sequences.slice(insertIndex ?? t.sequences.length),
-                    ],
                 };
-            });
-        });
 
 
-        // ✅ Close drawer and reset editing state
+                const updatedSequences = [...t.sequences];
+
+                if (typeof insertIndex === "number") {
+                    // ✅ Insert at a specific index
+                    updatedSequences.splice(insertIndex, 0, newSequence);
+                } else {
+                    // ✅ Add to the end
+                    updatedSequences.push(newSequence);
+                }
+
+                // 🧩 Optional: Recalculate step_order after insertion
+                const resequenced = updatedSequences.map((seq, idx) => ({
+                    ...seq,
+                    step_order: idx + 1,
+                    order: idx + 1,
+                }));
+
+                return { ...t, sequences: resequenced };
+            })
+        );
+
+        // ✅ Reset states
         setDrawerOpen(false);
         setEditSequence(null);
+        setInsertPosition(null);
     };
+
 
 
 
     // ✅ Delete Sequence
-    const handleDeleteSequence = (triggerId: number, seqId: number) => {
+    // const handleDeleteSequence = (triggerId: number, seqId: number) => {
 
-        setTriggers((prev) =>
-            prev.map((t) =>
-                t.id === triggerId
-                    ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
-                    : t
-            )
-        );
-    };
+    //     setTriggers((prev) =>
+    //         prev.map((t) =>
+    //             t.id === triggerId
+    //                 ? { ...t, sequences: t.sequences.filter((s) => s.id !== seqId) }
+    //                 : t
+    //         )
+    //     );
+    // };
 
+    const [actionMenuOpen, setActionMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: any) => {
+            if (menuRef.current && !menuRef.current.contains(event.target)) {
+                setActionMenuOpen(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
 
     return (
         <div className="space-y-6 rounded-md bg-white">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full gap-3">
+                <TabsList className="grid w-full h-[49px] grid-cols-2 border-b bg-white sm:grid-cols-3 lg:grid-cols-12 shadow-none py-0 rounded-none px-0">
                     <TabsTrigger
                         value="overview"
-                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                        className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     >
                         Overview
                     </TabsTrigger>
-                    <TabsTrigger
+                    {/* <TabsTrigger
                         value="settings"
-                        className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
+                        className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     >
                         Settings
-                    </TabsTrigger>
+                    </TabsTrigger> */}
                 </TabsList>
 
                 {/* -------- OVERVIEW TAB -------- */}
-                <TabsContent value="overview" className="px-5">
+                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3">
                     <div>
-                        <div className="bg-white z-10 w-full mt-3 mb-4">
-                            <Label
-                                className="block text-sm font-medium mb-1 "
-                                htmlFor="seqTitle"
-                            >
-                                Sequence Title
-                            </Label>
-                            <Input
-                                type="text"
-                                id="seqTitle"
-                                placeholder="Enter sequence title"
-                                className="w-full"
-                                value={sequenceTitle}
-                                onChange={(e) => setSequenceTitle(e.target.value)}
-                            />
-                        </div>
 
-                        <div className="flex justify-between items-center mb-6">
+
+                        {/* <div className="flex justify-between items-center mb-6">
                             <h2 className="text-sm font-medium">Workflow Builder</h2>
                             <Button
                                 onClick={() => setTriggerModalOpen(true)}
@@ -389,28 +414,59 @@ export default function SwitchTabs({ sequence }: any) {
                             >
                                 + Add Trigger
                             </Button>
-                        </div>
+                        </div> */}
                     </div>
 
                     {/* -------- TRIGGER AND SEQUENCES -------- */}
                     <div className="flex justify-center mt-5 mb-10">
-                        <div className="w-2/5 relative flex flex-col items-center">
+                        <div className="w-2/3 relative flex flex-col items-center">
+                            <div className="bg-white z-10 w-full mx-auto mt-3 mb-4">
+                                {/* <Label
+                                className="block text-sm font-medium mb-1"
+                                htmlFor="seqTitle"
+                            >
+                                Sequence Title<span className="text-red-500">*</span>
+                            </Label> */}
+                                <Input
+                                    type="text"
+                                    id="seqTitle"
+                                    placeholder="Enter sequence title"
+                                    className={`w-full ${titleError ? "border-red-500" : ""}`}
+                                    value={sequenceTitle ?? ""}
+                                    onChange={(e) => {
+                                        setSequenceTitle(e.target.value);
+                                        if (titleError && e.target.value.trim()) setTitleError("");
+                                    }}
+                                />
+                                {titleError && (
+                                    <p className="text-red-500 text-xs mt-1 absolute">{titleError}</p>
+                                )}
+                            </div>
                             {triggers.length === 0 ? (
-                                <div className="text-center text-gray-500 p-5 border rounded-md bg-gray-50">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() => setTriggerModalOpen(true)}
-                                    >
-                                        Add Your First Trigger
-                                    </Button>
-                                    <div className="text-sm mt-3">No triggers added yet.</div>
+                                <div className="relative w-full">
+                                    <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
+                                        <Button
+                                            onClick={() => setTriggerModalOpen(true)}
+                                            className="flex items-center justify-start gap-2 w-full pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
+                                        >
+                                            <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
+                                            Add New Trigger
+                                        </Button>
+                                        {/* <div className="text-sm mt-3">No triggers added yet.</div> */}
+                                    </div>
+                                    <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
+                                    <div className="w-full flex justify-center mt-8">
+                                        <button className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200">
+                                            <span className="text-sm font-semibold text-gray-600 px-1">End</span>
+                                        </button>
+                                    </div>
                                 </div>
                             ) : (
                                 triggers.map((trigger) => (
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
-                                        <div className="border rounded-md px-5 py-4 bg-white shadow-sm">
-                                            <h3 className="text-base font-semibold text-blue-600 mb-2 leading-none">
+                                        <div className="border rounded-lg px-5 py-4 bg-white shadow-sm">
+                                            <h3 className="text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
                                             {/* <p className="text-sm text-gray-600 mb-0">
@@ -425,19 +481,26 @@ export default function SwitchTabs({ sequence }: any) {
                                             <div className="absolute top-0 bottom-0 left-1/2 transform -translate-x-1/2 w-px bg-gray-300"></div>
 
                                             {/* Add button before first sequence */}
-                                            <div className="w-full flex justify-center mb-5 mt-5">
-                                                <button
-                                                    onClick={() => handleOpenSequenceDrawer(trigger.id, 0)}
-                                                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
-                                                >
-                                                    <span className="text-lg font-semibold text-gray-600">+</span>
-                                                </button>
-                                            </div>
+                                            {triggers.map((trigger, index) => (
+                                                <div key={trigger.id} className="trigger-container">
+                                                    {/* Other trigger UI here */}
+
+                                                    <div className="w-full flex justify-center mb-5 mt-5">
+                                                        <button
+                                                            onClick={() => handleOpenSequenceDrawer(trigger.id, index, null)} // ✅ index is in scope
+                                                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                        >
+                                                            <span className="text-lg font-semibold text-gray-600">+</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))}
+
 
                                             {trigger.sequences.map((seq, index) => (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
-                                                    <div className="bg-[#eee] border rounded-md px-4 py-3 flex justify-between items-center w-full mt-4 mb-3 z-10">
+                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <div className="flex items-center gap-2">
                                                             <span className="text-gray-700 text-sm font-medium">Wait for</span>
@@ -445,18 +508,25 @@ export default function SwitchTabs({ sequence }: any) {
                                                             {/* Wait Duration */}
                                                             <input
                                                                 type="text"
+                                                                inputMode="numeric" // ✅ shows numeric keypad on mobile
+                                                                pattern="[0-9]*"    // ✅ only digits allowed
                                                                 value={seq.wait_for_duration ?? "1"}
-                                                                onChange={(e) =>
-                                                                    handleSequenceWaitChange(
-                                                                        trigger.id,
-                                                                        seq.id,
-                                                                        "wait_for_duration",
-                                                                        e.target.value
-                                                                    )
-                                                                }
-                                                                placeholder="Enter wait duration"
-                                                                className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                                onChange={(e) => {
+                                                                    const val = e.target.value;
+                                                                    if (/^\d*$/.test(val)) { // ✅ only allow numbers 0-9
+                                                                        handleSequenceWaitChange(
+                                                                            trigger.id,
+                                                                            seq.id,
+                                                                            "wait_for_duration",
+                                                                            val
+                                                                        );
+                                                                    }
+                                                                }}
+                                                                placeholder="duration"
+                                                                className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black 
+    focus:outline-none focus:ring-2 focus:ring-blue-500"
                                                             />
+
 
                                                             {/* Wait Unit */}
                                                             <Select
@@ -465,7 +535,7 @@ export default function SwitchTabs({ sequence }: any) {
                                                                     handleSequenceWaitChange(trigger.id, seq.id, "wait_for", val)
                                                                 }
                                                             >
-                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-gray-300 !h-[35px] hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
                                                                     <SelectValue placeholder="Days" />
                                                                 </SelectTrigger>
                                                                 <SelectContent>
@@ -480,47 +550,50 @@ export default function SwitchTabs({ sequence }: any) {
                                                         </div>
 
                                                         {/* RIGHT SIDE — Execution Time */}
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="text-gray-700 text-sm font-medium">Execution Time</span>
-                                                            <Select
-                                                                value={seq.execution_time || ""}
-                                                                onValueChange={(val) =>
-                                                                    handleSequenceWaitChange(trigger.id, seq.id, "execution_time", val)
-                                                                }
-                                                            >
-                                                                <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
-                                                                    <SelectValue placeholder="Time" />
-                                                                </SelectTrigger>
-                                                                <SelectContent className="max-h-[200px] overflow-y-auto">
-                                                                    <SelectGroup>
-                                                                        {Array.from({ length: 96 }).map((_, i) => {
-                                                                            const totalMinutes = i * 15;
-                                                                            const hours = Math.floor(totalMinutes / 60);
-                                                                            const minutes = totalMinutes % 60;
-                                                                            const time = `${hours.toString().padStart(2, "0")}:${minutes
-                                                                                .toString()
-                                                                                .padStart(2, "0")}`;
-                                                                            return (
-                                                                                <SelectItem key={time} value={time}>
-                                                                                    {time}
-                                                                                </SelectItem>
-                                                                            );
-                                                                        })}
-                                                                    </SelectGroup>
-                                                                </SelectContent>
-                                                            </Select>
-                                                        </div>
+                                                        {(seq.wait_for === "Days" || seq.wait_for === "Scheduled Days") && (
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="text-gray-700 text-sm font-medium">Execution Time</span>
+                                                                <Select
+                                                                    value={seq.execution_time || ""}
+                                                                    onValueChange={(val) =>
+                                                                        handleSequenceWaitChange(trigger.id, seq.id, "execution_time", val)
+                                                                    }
+                                                                >
+                                                                    <SelectTrigger className="w-[auto] shadow-none bg-white text-black border-white hover:bg-white focus:ring-0 focus:outline-none flex items-center justify-between pr-2">
+                                                                        <SelectValue placeholder="Time" />
+                                                                    </SelectTrigger>
+                                                                    <SelectContent className="max-h-[200px] overflow-y-auto">
+                                                                        <SelectGroup>
+                                                                            {Array.from({ length: 96 }).map((_, i) => {
+                                                                                const totalMinutes = i * 15;
+                                                                                const hours = Math.floor(totalMinutes / 60);
+                                                                                const minutes = totalMinutes % 60;
+                                                                                const time = `${hours.toString().padStart(2, "0")}:${minutes
+                                                                                    .toString()
+                                                                                    .padStart(2, "0")}`;
+                                                                                return (
+                                                                                    <SelectItem key={time} value={time}>
+                                                                                        {time}
+                                                                                    </SelectItem>
+                                                                                );
+                                                                            })}
+                                                                        </SelectGroup>
+                                                                    </SelectContent>
+                                                                </Select>
+                                                            </div>
+                                                        )}
+
                                                     </div>
 
                                                     {/* SEQUENCE CARD */}
                                                     <Card className="w-full border border-blue-500 mb-2 z-10 gap-0 p-0 rounded-md">
-                                                        <div className="flex justify-between items-center bg-blue-600 text-white px-4 py-2 rounded-t-md">
+                                                        <div className="flex justify-between items-center bg-blue-600 text-white pl-4 pr-2 py-2 rounded-t-md">
                                                             <span className="text-sm font-medium">
                                                                 {seq.action_name}: {seq.type}
                                                             </span>
 
                                                             {/* Action Select */}
-                                                            <Select
+                                                            {/* <Select
                                                                 onValueChange={(value) => {
                                                                     if (value === "edit")
                                                                         handleOpenSequenceDrawer(trigger.id, index, seq);
@@ -537,7 +610,41 @@ export default function SwitchTabs({ sequence }: any) {
                                                                         <SelectItem value="delete">Delete</SelectItem>
                                                                     </SelectGroup>
                                                                 </SelectContent>
-                                                            </Select>
+                                                            </Select> */}
+
+                                                            <div className="relative" ref={menuRef}>
+                                                                <button
+                                                                    onClick={() => setActionMenuOpen((prev) => !prev)}
+                                                                    className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 font-medium rounded-md px-2 py-2 text-sm transition-colors shadow-none border border-blue-600"
+                                                                >
+                                                                    Action
+                                                                    <ChevronDown className="w-4 h-4" />
+                                                                </button>
+
+                                                                {actionMenuOpen && (
+                                                                    <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg border border-gray-200 w-32 py-1">
+                                                                        <div
+                                                                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                                                            onClick={() => {
+                                                                                handleOpenSequenceDrawer(trigger.id, index, seq);
+                                                                                setActionMenuOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            Edit
+                                                                        </div>
+                                                                        {/* <div
+                                                                            className="px-4 py-2 text-sm text-red-600 cursor-pointer hover:bg-red-50 transition"
+                                                                            onClick={() => {
+                                                                                handleDeleteSequence(trigger.id, seq.id);
+                                                                                setActionMenuOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            Delete
+                                                                        </div> */}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+
                                                         </div>
 
                                                         <div className="p-4 bg-white text-gray-700 rounded-b-md">
@@ -572,10 +679,16 @@ export default function SwitchTabs({ sequence }: any) {
                             )}
                         </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right fixed right-[30px] bottom-[24px]">
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
                             onClick={async () => {
+                                if (!sequenceTitle || !sequenceTitle.trim()) {
+                                    setTitleError("Sequence title is required");
+                                    return;
+                                } else {
+                                    setTitleError("");
+                                }
                                 try {
                                     const defaultSequenceData = {
                                         name: null,
@@ -643,7 +756,7 @@ export default function SwitchTabs({ sequence }: any) {
                                             template_type: seq.template_type || "New Template",
                                             template_id: seq.template_id ?? null,
                                             sequences_id: response.id,
-                                            action_name: seq.actionName || seq.action_name || null,
+                                            action_name: seq.action_name || seq.action_name || null,
                                             from_name: seq.fromName || seq.from_name || null,
                                             from_email: seq.fromEmail || seq.from_email || null,
                                             cc: seq.cc || null,
@@ -699,8 +812,9 @@ export default function SwitchTabs({ sequence }: any) {
                                     // ✅ STEP 4: Save or update each sequence step
                                     const results = await Promise.all(
                                         enrichedSequences.map(async (sequenceStep) => {
+                                            console.log("sequenceStep======", sequenceStep)
                                             try {
-                                                if (sequence?.id) {
+                                                if (sequenceStep?.id && sequenceStep.id !== 0) {
                                                     // update existing step
                                                     return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
                                                 } else {
@@ -998,70 +1112,57 @@ export default function SwitchTabs({ sequence }: any) {
 
             {/* Drawer for Add/Edit */}
             {activeTriggerId && (
+                (() => {
+                    const activeTrigger = triggers.find(t => t.id === activeTriggerId);
+                    const activeIndex = triggers.findIndex(t => t.id === activeTriggerId);
 
-                <AddSequence
-                    open={drawerOpen}
-                    onClose={setDrawerOpen}
-                    onSave={(data) =>
-                        handleSaveSequence(
-                            activeTriggerId ?? null, // can be null when editing
-                            data,
-                            insertPosition ?? undefined,
-                            editSequence?.id ?? null
-                        )
-                    }
-                    editData={
-                        editSequence
-                            ? {
-                                ...editSequence,
+                    if (!activeTrigger) return null;
 
-                                // 🧩 Normalize null/undefined values to empty strings
-                                system_type: editSequence.system_type ?? "",
-                                content_type: editSequence.content_type ?? "",
-                                template_type: editSequence.template_type ?? "",
-                                template_id: editSequence.template_id ?? null,
-                                sequences_id: editSequence.sequences_id ?? undefined,
-                                actionName: editSequence.actionName ?? "",
-                                fromName: editSequence.fromName ?? "",
-                                fromEmail: editSequence.fromEmail ?? "",
-                                cc: editSequence.cc ?? "",
-                                bcc: editSequence.bcc ?? "",
-                                subject: editSequence.subject ?? "",
-                                content_tags: editSequence.content_tags ?? "",
-                                step_type: editSequence.step_type ?? "",
-                                wait_for: editSequence.wait_for ?? "",
-                                wait_for_duration: editSequence.wait_for_duration ?? "",
-                                execution_time: editSequence.execution_time ?? "",
-                                template: editSequence.template ?? "",
-                                customContent: editSequence.customContent ?? "",
-                                // testEmail: editSequence.testEmail ?? "",
+                    return (
+                        <AddSequence
+                            key={activeTrigger.id}
+                            open={drawerOpen}
+                            onClose={setDrawerOpen}
+                            index={insertPosition ?? activeIndex}
+                            onSave={(data) =>
+                                handleSaveSequence(
+                                    activeTriggerId,
+                                    data,
+                                    insertPosition ?? undefined,
+                                    editSequence?.id ?? null
+                                )
                             }
-                            : {
-                                // 🧠 Default empty data for new sequences
-                                system_type: "",
-                                content_type: "",
-                                template_type: "",
-                                template_id: null,
-                                sequences_id: undefined,
-                                actionName: "",
-                                fromName: "",
-                                fromEmail: "",
-                                cc: "",
-                                bcc: "",
-                                subject: "",
-                                content_tags: "",
-                                step_type: "",
-                                wait_for: "",
-                                wait_for_duration: "",
-                                execution_time: "",
-                                template: "",
-                                customContent: "",
-                                // testEmail: "",
+                            editData={
+                                editSequence
+                                    ? {
+                                        ...editSequence,
+                                        system_type: editSequence.system_type ?? "",
+                                        content_type: editSequence.content_type ?? "",
+                                        template_type: editSequence.template_type ?? "",
+                                        template_id: editSequence.template_id ?? null,
+                                        sequences_id: editSequence.sequences_id ?? undefined,
+                                        actionName: editSequence.action_name ?? "",
+                                        fromName: editSequence.fromName ?? "",
+                                        fromEmail: editSequence.fromEmail ?? "",
+                                        cc: editSequence.cc ?? "",
+                                        bcc: editSequence.bcc ?? "",
+                                        subject: editSequence.subject ?? "",
+                                        content_tags: editSequence.content_tags ?? "",
+                                        step_type: editSequence.step_type ?? "",
+                                        wait_for: editSequence.wait_for ?? "",
+                                        wait_for_duration: editSequence.wait_for_duration ?? "",
+                                        execution_time: editSequence.execution_time ?? "",
+                                        template: editSequence.template ?? "",
+                                        customContent: editSequence.customContent ?? "",
+                                    }
+                                    : null
                             }
-                    }
-                />
-
+                        />
+                    );
+                })()
             )}
+
+
         </div>
     );
 }

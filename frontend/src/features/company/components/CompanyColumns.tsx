@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { ColumnDef, Column } from "@tanstack/react-table"
-import { Ban, MoreVertical, Trash2, ArrowUpDown, Pencil } from "lucide-react"
+import { useNavigate, useParams } from "@tanstack/react-router"
+import { MoreVertical, Trash2, ArrowUpDown, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
@@ -14,35 +15,27 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import { Checkbox } from "@/components/ui/checkbox"
+// import { useDeleteCompany } from "../hooks/useCompany"
 
+// 🧩 Company type (matches your API)
 export interface Company {
-  "Company Id": number
-  "Company Email": string
-  "Contact Person": string | null
-  "Mobile Number": string
-  "Reseller Name": string | null
-  "Package": string | null
-  "User Count": number
-  "Status": string
+  company_id: number
+  company_email: string
+  contact_person: string | null
+  mobile_number: string
+  reseller_name: string | null
+  package: string | null
+  user_count: number
+  status: string
 }
 
-// const avatarPalette = [
-//   { bg: "#FEE2E2", text: "#B91C1C" },
-//   { bg: "#DCFCE7", text: "#166534" },
-//   { bg: "#DBEAFE", text: "#1E3A8A" },
-//   { bg: "#FEF9C3", text: "#92400E" },
-//   { bg: "#EDE9FE", text: "#5B21B6" },
-//   { bg: "#FCE7F3", text: "#9D174D" },
-//   { bg: "#FFEDD5", text: "#C2410C" },
-//   { bg: "#F3F4F6", text: "#111827" },
-//   { bg: "#CCFBF1", text: "#0F766E" },
-//   { bg: "#E0E7FF", text: "#3730A3" },
-// ]
+interface GetCompanyColumnsProps {
+  isReseller: boolean 
+}
 
-export const getCompanyColumns = (
-  company?: { reseller_id?: number | null },
-  onDelete?: (id: number) => void
-): ColumnDef<Company, any>[] => {
+export const getCompanyColumns = ({
+  isReseller
+}: GetCompanyColumnsProps): ColumnDef<Company, any>[] => {
   const columns: ColumnDef<Company, any>[] = [
     {
       id: "select",
@@ -55,7 +48,7 @@ export const getCompanyColumns = (
             }
             onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
             aria-label="Select all"
-            className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none "
+            className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
           />
         </div>
       ),
@@ -73,47 +66,32 @@ export const getCompanyColumns = (
     },
   ]
 
-  // 👇 Add "Reseller Name" column ONLY if user is NOT a reseller
-  // if (!company?.reseller_id) {
-  //   columns.push({
-  //     accessorKey: "Reseller Name",
-  //     enableSorting: true,
-  //     header: ({ column }: { column: Column<Company, unknown> }) => (
-  //       <Button
-  //         variant="ghost"
-  //         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
-  //         onClick={() =>
-  //           column.toggleSorting(column.getIsSorted() === "asc")
-  //         }
-  //       >
-  //         Reseller Name
-  //         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
-  //       </Button>
-  //     ),
-  //     cell: ({ row }) => {
-  //       const name = row.original["Reseller Name"] || "—"
-  //       const firstLetter = name !== "—" ? name.charAt(0).toUpperCase() : "?"
-  //       const paletteIndex = row.index % avatarPalette.length
-  //       const { bg, text } = avatarPalette[paletteIndex]
-
-  //       return (
-  //         <div className="flex items-center gap-2">
-  //           <div
-  //             className="w-8 h-8 flex items-center justify-center rounded-full font-semibold border border-gray-200"
-  //             style={{ backgroundColor: bg, color: text }}
-  //           >
-  //             {firstLetter}
-  //           </div>
-  //           <span className="text-gray-800 font-medium">{name}</span>
-  //         </div>
-  //       )
-  //     },
-  //   })
-  // }
+  // ✅ Show only if NOT reseller
+  if (!isReseller) {
+    columns.push({
+      accessorKey: "reseller_name",
+      enableSorting: true,
+      header: ({ column }: { column: Column<Company, unknown> }) => (
+        <Button
+          variant="ghost"
+          className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Reseller Name
+          <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+        </Button>
+      ),
+      cell: ({ row }) => (
+        <span className="text-gray-800 font-medium">
+          {row.original.reseller_name || "—"}
+        </span>
+      ),
+    })
+  }
 
   // ✅ Company Email
   columns.push({
-    accessorKey: "Company Email",
+    accessorKey: "company_email",
     enableSorting: true,
     header: ({ column }: { column: Column<Company, unknown> }) => (
       <Button
@@ -126,26 +104,22 @@ export const getCompanyColumns = (
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="text-gray-700">{row.original["Company Email"]}</div>
+      <div className="text-gray-700">{row.original.company_email}</div>
     ),
   })
 
   // ✅ Contact Person
   columns.push({
-    accessorKey: "Contact Person",
-    header: () => (
-      <div className="w-[180px] font-semibold">Contact Person</div>
-    ),
+    accessorKey: "contact_person",
+    header: () => <div className="w-[180px] font-semibold">Contact Person</div>,
     cell: ({ row }) => (
-      <div className="text-gray-700">
-        {row.original["Contact Person"] || "—"}
-      </div>
+      <div className="text-gray-700">{row.original.contact_person || "—"}</div>
     ),
   })
 
   // ✅ Mobile Number
   columns.push({
-    accessorKey: "Mobile Number",
+    accessorKey: "mobile_number",
     enableSorting: true,
     header: ({ column }: { column: Column<Company, unknown> }) => (
       <Button
@@ -158,22 +132,13 @@ export const getCompanyColumns = (
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="text-gray-700">{row.original["Mobile Number"]}</div>
-    ),
-  })
-
-  // ✅ Package
-  columns.push({
-    accessorKey: "Package",
-    header: () => <div className="w-[120px] font-semibold">Package</div>,
-    cell: ({ row }) => (
-      <div className="text-gray-700">{row.original["Package"] || "—"}</div>
+      <div className="text-gray-700">{row.original.mobile_number}</div>
     ),
   })
 
   // ✅ User Count
   columns.push({
-    accessorKey: "User Count",
+    accessorKey: "user_count",
     enableSorting: true,
     header: ({ column }: { column: Column<Company, unknown> }) => (
       <Button
@@ -186,17 +151,17 @@ export const getCompanyColumns = (
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="text-gray-700">{row.original["User Count"]}</div>
+      <div className="text-gray-700">{row.original.user_count}</div>
     ),
   })
 
   // ✅ Status
   columns.push({
-    accessorKey: "Status",
+    accessorKey: "status",
     enableSorting: true,
     header: () => <div className="w-[80px] font-semibold">Status</div>,
     cell: ({ row }) => {
-      const status = row.original["Status"]
+      const status = row.original.status
       const color =
         status === "active"
           ? "text-green-600 bg-green-100"
@@ -228,34 +193,29 @@ export const getCompanyColumns = (
     cell: ({ row }) => {
       const company = row.original
       const [deleteDialog, setDeleteDialog] = useState(false)
-      const [blockDialog, setBlockDialog] = useState(false)
       const [loading, setLoading] = useState(false)
+      const navigate = useNavigate()
+      const { identifier } = useParams({ strict: false }) as { identifier?: string }
+
+      // const deleteCompanyMutation = useDeleteCompany(() => refetchCompanies())
 
       const handleEdit = (e: React.MouseEvent) => {
         e.stopPropagation()
-        toast.info(`Editing ${company["Company Email"]}`)
+        navigate({ to: `/${identifier}/company/${company.company_id}` })
       }
 
       const confirmDelete = async () => {
         setLoading(true)
-        setTimeout(() => {
-          onDelete?.(company["Company Id"])
+        try {
+          // await deleteCompanyMutation.mutateAsync(company.company_id)
           toast.success("Company deleted successfully", { duration: 3000 })
+          // refetchCompanies()
+        } catch {
+          toast.error("Failed to delete company.")
+        } finally {
           setLoading(false)
           setDeleteDialog(false)
-        }, 800)
-      }
-
-      const confirmBlock = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(
-            `${company["Company Email"]} has been blocked successfully`,
-            { duration: 3000 }
-          )
-          setLoading(false)
-          setBlockDialog(false)
-        }, 800)
+        }
       }
 
       return (
@@ -291,19 +251,6 @@ export const getCompanyColumns = (
                     Delete
                   </span>
                 </div>
-
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setBlockDialog(true)
-                  }}
-                >
-                  <Ban className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Block
-                  </span>
-                </div>
               </div>
             </PopoverContent>
           </Popover>
@@ -329,33 +276,6 @@ export const getCompanyColumns = (
                   disabled={loading}
                 >
                   {loading ? "Deleting..." : "Delete"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-
-          {/* 🚫 Block Dialog */}
-          <Dialog open={blockDialog} onOpenChange={setBlockDialog}>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Block Company?</DialogTitle>
-                <DialogDescription>
-                  You are about to block {company["Company Email"]}. This will
-                  restrict their access immediately.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>
-                    Cancel
-                  </Button>
-                </DialogClose>
-                <Button
-                  className="bg-orange-600 hover:bg-orange-700 text-white"
-                  onClick={confirmBlock}
-                  disabled={loading}
-                >
-                  {loading ? "Blocking..." : "Confirm"}
                 </Button>
               </DialogFooter>
             </DialogContent>

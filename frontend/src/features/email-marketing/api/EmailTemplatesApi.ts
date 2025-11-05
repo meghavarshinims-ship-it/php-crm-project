@@ -6,7 +6,7 @@ export interface EmailTemplate {
   name: string
   subject: string
   html_content: string
-  email_template_folder_id?: string
+  email_template_folder_id?: string | number
   updated_at?: string
   updated_by?: string
 }
@@ -66,12 +66,30 @@ export interface EmailTemplateListResponse {
 }
 
 // ✅ Get paginated email templates
+// export const getEmailTemplates = async (
+//   page = 1,
+//   searchQuery = ""
+// ): Promise<EmailTemplateListResponse> => {
+//   const { data } = await axios.get("/email-templates", {
+//     params: { page, search: searchQuery },
+//   })
+//   console.log("Fetched email templates:", data)
+//   return data
+// }
+
+// ✅ Get paginated email templates
 export const getEmailTemplates = async (
   page = 1,
-  searchQuery = ""
+  searchQuery = "",
+  folderId?: number | string
 ): Promise<EmailTemplateListResponse> => {
+  const params: any = { page, search: searchQuery }
+  if (folderId !== undefined && folderId !== null) {
+    params.email_template_folder_id = folderId
+  }
+
   const { data } = await axios.get("/email-templates", {
-    params: { page, search: searchQuery },
+    params,
   })
   console.log("Fetched email templates:", data)
   return data
@@ -100,7 +118,10 @@ export interface EmailFolder {
   id: number
   name: string
   updated_at?: string
-  updated_by?: string
+  updated_by?: {
+      first_name: string
+      profile_picture?: string
+  }
 }
 
 // 🧩 Payload for creating a folder

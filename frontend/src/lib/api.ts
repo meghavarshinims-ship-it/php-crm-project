@@ -16,6 +16,7 @@ export interface User {
   name: string
   email: string
   role: any
+  is_master_admin?: boolean
   permissions: string[]
 }
 
@@ -27,7 +28,7 @@ export interface Company {
   company_url: string,
   crm_type: string
   reseller_id: number
-  is_master_admin?: boolean
+  is_reseller?:boolean
 }
 
 export interface LoginResponse {
