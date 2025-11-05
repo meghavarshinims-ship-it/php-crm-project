@@ -7,6 +7,7 @@ import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
+// import FacebookConnect from './components/Facebook'
 
 export default function softwareIntegrationPage() {
     const role = usePermissionStore((state) => state.role);

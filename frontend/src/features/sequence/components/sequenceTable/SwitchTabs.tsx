@@ -71,7 +71,11 @@ interface Trigger {
     name: string;
     sequences: Sequence[];
 }
-
+// interface SequenceTableListProps {
+//     setShowSequenceTable: React.Dispatch<React.SetStateAction<boolean>>;
+//     setSelectedSequence: React.Dispatch<React.SetStateAction<Sequence | null>>;
+//     setView: React.Dispatch<React.SetStateAction<string>>; // or a wider union
+// }
 interface TimePickerProps {
     label?: string;
     value: Date;
