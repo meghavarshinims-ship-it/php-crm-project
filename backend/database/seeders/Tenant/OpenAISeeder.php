@@ -15,7 +15,7 @@ class OpenAISeeder extends Seeder
     {
         Integration::updateOrCreate(
             ['provider' => "OpenAI"],
-            ['key' => "gpt-3.5-turbo", 'value' => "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"]
+            ['key' => "gpt-4.1-nano", 'value' => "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"]
         );
     }
 }

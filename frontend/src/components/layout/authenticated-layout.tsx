@@ -5,7 +5,7 @@ import { SearchProvider } from '@/context/search-context'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { AuthGuard } from '@/components/AuthGuard'
 import { AppSidebar } from '@/components/layout/app-sidebar'
-import SkipToMain from '@/components/skip-to-main'
+// import SkipToMain from '@/components/skip-to-main'
 
 interface Props {
   children?: React.ReactNode
@@ -20,7 +20,7 @@ export function AuthenticatedLayout({ children }: Props) {
     <AuthGuard>
       <SearchProvider>
         <SidebarProvider defaultOpen={defaultOpen}>
-          <SkipToMain />
+          {/* <SkipToMain /> */}
           <AppSidebar />
           <div
             id='content'
