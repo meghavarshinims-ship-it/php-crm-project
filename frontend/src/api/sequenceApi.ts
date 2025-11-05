@@ -55,6 +55,20 @@ export const updateEmailSequenceStep= async (emailId: number,payload:any) => {
   const { data } = await axios.put(`email-sequences-steps/${emailId}`,payload);
   return data.data;
 };
+export const getEmailTemplates = async (
+  page = 1,
+  searchQuery = ""
+): Promise<any> => {
+  const { data } = await axios.get("/email-templates", {
+    params: { page, search: searchQuery },
+  });
+
+  console.log("Fetched email templates:", data);
+
+  // ✅ Return only the actual list (the `data` array inside)
+  return data.data;
+};
+
 
 
 
