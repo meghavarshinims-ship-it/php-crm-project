@@ -173,7 +173,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                         sources={sources}
                         value={selectedSources}
                         onChange={(vals) => setSelectedSources(vals)}
-                        onSourceAdd={() => listSources().then(setSources)}
                     />
                 </div>
 

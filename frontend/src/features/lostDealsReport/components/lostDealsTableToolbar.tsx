@@ -168,7 +168,6 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({ onDataFet
                         sources={sources}
                         value={sourceIds}
                         onChange={(vals) => setSourceIds(vals)}
-                        onSourceAdd={() => listSources().then(setSources)}
                     />
                 </div>
 
