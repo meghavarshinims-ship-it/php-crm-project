@@ -174,7 +174,7 @@ const SidebarMenuCollapsible = ({
             {item.icon && <item.icon />}
             <span className='text-black'>{item.title}</span>
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
-            {/* <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' /> */}
+            <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
         </CollapsibleTrigger>
         <CollapsibleContent className='CollapsibleContent'>

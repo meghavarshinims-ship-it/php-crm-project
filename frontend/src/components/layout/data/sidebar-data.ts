@@ -6,17 +6,20 @@ import {
   CalendarIcon,
   DashboardIcon,
   SettingsIcon,
-  OpportunityIcon,
-  ContactIcon,
+  // OpportunityIcon,
+  OpportunityNewIcon,
+  // ContactIcon,
+  ContactNewIcon,
   MediaStorageIcon,
-  SitesIcon,
+  // SitesIcon,
+  SitesNewsidebarIcon,
   CommunityIcon,
   //HomeSvgIcon,
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
   TicketIcon,
-  PhoneIcon,
+  // PhoneIcon,
   EmployeeSideBarIcon,
   HomeBuilderIcon,
   BusinessProfileIcon,
@@ -24,9 +27,15 @@ import {
   WhatsAppBusinessIcon,
   Emailsidebaricon,
   Reportssidebaricon,
+  PhonesidebarIcon,
   EmailMarketingsidebaricon,
   Helpicon,
   QMIIcon,
+  LeadConversionsidebarIcon,
+  SalesmonthreportsidebarIcon,
+  AutomationsidebarIcon,
+  SequencesidebarIcon,
+  LostDealsReportsidebarIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -137,7 +146,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: DashboardIcon,
             permission: 'dashboard.view',
           },
-          ...(company?.reseller_id
+          ...(company?.is_reseller
             ? [
                 {
                   title: "Companies",
@@ -147,16 +156,26 @@ export function getSidebarData(identifier: any): SidebarData {
                 },
               ]
             : []),
+            ...(company?.is_reseller
+            ? [
+                {
+                  title: "Billing",
+                  url: `/${identifier}/billing`,
+                  icon: SoftwareIcon,
+                  permission: "dashboard.view",
+                },
+              ]
+            : []),
           {
             title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
             url: `/${identifier}/contacts`,
-            icon: ContactIcon,
+            icon: ContactNewIcon,
             permission: 'contacts.view',
           },
           {
             title: 'Opportunity',
             url: `/${identifier}/opportunities`,
-            icon: OpportunityIcon,
+            icon: OpportunityNewIcon,
             permission: 'opportunities.view',
           },
           {
@@ -184,10 +203,39 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
+            title: 'Inboxes',
+            url: `/${identifier}/email`,
+            icon: EmailMarketingsidebaricon,
+            permission: 'email.view',
+          },
+          {
+            title: 'Sites',
+            url: `/${identifier}/Sites`,
+            icon: SitesNewsidebarIcon,
+            permission: 'settings.sites.view',
+          },
+          // {
+          //   title: 'Automation',
+          //   url: `/${identifier}/sequence`,
+          //   icon: SurveyLinkIcon,
+          //   permission: 'employees.view',
+          // },
+          {
             title: 'Automation',
-            url: `/${identifier}/sequence`,
-            icon: SurveyLinkIcon,
-            permission: 'employees.view',
+            icon: AutomationsidebarIcon,
+            items: [
+              {
+                title: 'Sequence',
+                url: `/${identifier}/sequence`,
+                icon: SequencesidebarIcon,
+                permission: 'employees.view',
+              },
+              {
+                title: 'Email Templates',
+                url: `/${identifier}/email-marketing`,
+                icon: Emailsidebaricon,
+              },
+            ],
           },
           // {
           // title: 'Tickets',
@@ -196,42 +244,31 @@ export function getSidebarData(identifier: any): SidebarData {
           // permission: 'tickets.view',
           // },
           {
-            title: 'Email Marketing',
-            url: `/${identifier}/email-marketing`,
-            icon: Emailsidebaricon,
-          },
-          {
-            title: 'Email',
-            url: `/${identifier}/email`,
-            icon: EmailMarketingsidebaricon,
-            permission: 'email.view',
-          },
-          {
             title: 'Reports',
             icon: Reportssidebaricon,
             items: [
               {
                 title: 'Lead Conversion',
                 url: `/${identifier}/lead-conversion-report`,
-                // icon: BusinessProfileIcon,
+                icon: LeadConversionsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Sales Month Report',
                 url: `/${identifier}/sales-month-report`,
-                // icon: BusinessProfileIcon,
+                icon: SalesmonthreportsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Lost Deals Report',
                 url: `/${identifier}/lostDealsReport`,
-                // icon: BusinessProfileIcon,
+                icon: LostDealsReportsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Contact to Opportunity Conversion Report',
                 url: `/${identifier}/opportunity-conversion-report`,
-                // icon: BusinessProfileIcon,
+                icon: SalesmonthreportsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
             ],
@@ -272,15 +309,9 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.software_integration.view',
               },
               {
-                title: 'Sites',
-                url: `/${identifier}/Sites`,
-                icon: SitesIcon,
-                permission: 'settings.sites.view',
-              },
-              {
                 title: 'Phone',
                 url: `/${identifier}/phone`,
-                icon: PhoneIcon,
+                icon: PhonesidebarIcon,
               },
               {
                 title: 'WhatsApp',
