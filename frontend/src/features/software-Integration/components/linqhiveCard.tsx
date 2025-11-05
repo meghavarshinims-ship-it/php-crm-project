@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Loader2, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { usePermissionStore } from "@/stores/permissionStore";
+import { Link2 } from "lucide-react"
 
 const LinqhiveCard = () => {
     const [loading, setLoading] = useState(false);
@@ -95,8 +96,8 @@ const permission = usePermissionStore((state) => state.permissions);
                 <div className="flex-shrink-0 flex items-center justify-center md:w-48 m-auto">
                     <img src={LinqhiveCover} alt="Linqhive Cover" />
                 </div>
-                <div className="flex flex-col ml-0 md:ml-6">
-                    <CardHeader>
+                <div className="flex flex-col">
+                    <CardHeader className="px-0">
                         <img src={Linqhive} alt="Linqhive Logo" className="mb-4 md:mb-0" />
                         <CardTitle className="text-md font-bold">Create your Own Website</CardTitle>
                         <CardDescription className="text-sm">
@@ -104,10 +105,10 @@ const permission = usePermissionStore((state) => state.permissions);
                         </CardDescription>
                     </CardHeader>
 
-                    <CardContent className="mt-4 flex flex-col gap-3">
+                    <CardContent className="mt-3 flex flex-row flex-wrap gap-3 px-0">
                         {permission.includes('settings.software_integration.add') && 
                         <Button
-                            className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"
+                            className="w-fit bg-white hover:bg-black text-black hover:text-white border shadow-sm"
                             onClick={handleCreateClick}
                             disabled={loading}
                         >
@@ -117,8 +118,8 @@ const permission = usePermissionStore((state) => state.permissions);
 
                         {status?.exists && status?.status === "created" && (
                             <>
-                                <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-8 bg-red-600 text-white hover:bg-red-700  w-full hover:text-white" onClick={() => setDisconnectModalOpen(true)}>Disconnect</Button>
-                                <Button size="sm" variant="outline" className="text-xs px-2 py-1 h-8" onClick={handleSyncProfile}>Sync Profile Links</Button>
+                                <Button variant="outline" className="text-xs px-2 py-1 bg-red-600 text-white hover:bg-red-700 w-fit hover:text-white" onClick={() => setDisconnectModalOpen(true)}><Link2 className="w-5 h-5 mr-2" />Disconnect</Button>
+                                <Button variant="outline" className="text-xs px-2 py-1" onClick={handleSyncProfile}>Sync Profile Links</Button>
                             </>
                         )}
 

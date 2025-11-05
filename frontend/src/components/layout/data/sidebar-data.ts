@@ -23,6 +23,8 @@ import {
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
+  Reportssidebaricon,
+  EmailMarketingsidebaricon,
   Helpicon,
   QMIIcon,
 } from '@/components/icons/custom-icons'
@@ -190,12 +192,12 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Email',
             url: `/${identifier}/email`,
-            icon: Emailsidebaricon,
+            icon: EmailMarketingsidebaricon,
             permission: 'email.view',
           },
           {
             title: 'Reports',
-            icon: SurveyLinkIcon,
+            icon: Reportssidebaricon,
             items: [
               {
                 title: 'Lead Conversion',

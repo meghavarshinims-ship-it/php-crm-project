@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import OutlookIcon from '@/assets/softwareIntegration/facebook.png';
 import { getFacebookIntegration,getFacebookAuthUrl } from '@/api/facebook';
+import { Link2 } from "lucide-react"
 
 declare global {
   interface Window {
@@ -58,28 +59,30 @@ try {
 
 
   return (
-    <div style={{ textAlign: 'center', padding: '20px' }}>
+    <div style={{ textAlign: 'left', display: 'flex' }}>
  
 
       {!connected ? (
-        <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center shadow-lg rounded-2xl">
-          <CardContent className="flex flex-col items-center p-6 space-y-6">
-            <div className="relative">
-              <div className="text-white p-4 rounded-full shadow-md">
-                <img src={OutlookIcon} alt="Facebook" className="w-12 h-12" />
+        <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left shadow-lg rounded-2xl py-3 gap-4">
+          <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
+            <div className="relative mb-4">
+              <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
+                <img src={OutlookIcon} alt="Facebook" className="" />
               </div>
-              <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-gray-400`}>
-              </div>
+              {/* <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-gray-400`}>
+              </div> */}
             </div>
 
             <div>
               <h2 className="text-xl font-semibold">Facebook</h2>
-              <p className="text-sm mt-1 text-gray-600">Not Connected</p>
+              {/* <p className="text-sm mt-1 text-gray-600">Not Connected</p> */}
             </div>
             
-            <p className="text-gray-600 text-sm leading-relaxed font-funnel text-center">
+            <p className="text-gray-600 text-sm leading-relaxed font-funnel text-left">
               Connect your Facebook with Arches CRM to sync and manage all pages and leads seamlessly.
             </p>
+
+            <hr />
             
             <Button
               onClick={() => {
@@ -87,8 +90,9 @@ try {
                 window.location.href = authUrl;
               }}
               disabled={loading || !authUrl}
-              className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white"
+              className="w-fit py-2 rounded-md bg-background hover:bg-blue-700 text-black hover:text-white"
             >
+              <Link2 className="w-5 h-5 mr-2" />
               {loading ? 'Connecting...' : 'Connect'}
             </Button>
 
@@ -96,31 +100,33 @@ try {
           </CardContent>
         </Card>
       ) : (
-        <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center shadow-lg rounded-2xl">
-          <CardContent className="flex flex-col items-center p-6 space-y-6">
-            <div className="relative">
-              <div className="text-white p-4 rounded-full shadow-md">
-                <img src={OutlookIcon} alt="Facebook" className="w-12 h-12" />
+        <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left shadow-lg rounded-2xl py-3 gap-4">
+          <CardContent className="flex flex-col items-center px-4 pt-3 pb-2 space-y-2">
+            <div className="relative mb-4">
+              <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
+                <img src={OutlookIcon} alt="Facebook" className="" />
               </div>
-              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-green-500">
-              </div>
+              {/* <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white bg-green-500">
+              </div> */}
             </div>
 
             <div>
               <h2 className="text-xl font-semibold">Facebook</h2>
-              <p className="text-sm mt-1 text-green-600">Connected</p>
+              {/* <p className="text-sm mt-1 text-green-600">Connected</p> */}
             </div>
 
-            <div className="text-center">
+            {/* <div className="text-center">
               <h3 className="font-semibold">Facebook Account Connected</h3>
               
-            </div>
+            </div> */}
 
+            <hr />
           
             <Button
               onClick={() => alert()}
-              className="w-full py-2 rounded-xl bg-gray-600 hover:bg-gray-700 text-white"
+              className="w-fit py-2 rounded-md bg-gray-600 hover:bg-gray-700 text-white"
             >
+              <Link2 className="w-5 h-5 mr-2" />
               Disconnect
             </Button>
           </CardContent>
