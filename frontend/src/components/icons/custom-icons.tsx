@@ -52,7 +52,7 @@ import OpportunityNewIconSvg from '@/assets/Opportunity/OppurtunityNewsidebarIco
 import SitesNewsidebarIconSvg from '@/assets/SitessidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
-
+import Dollor from '@/assets/dollor-currency.svg'
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={addEmployeeSvg} {...props} />
@@ -235,4 +235,8 @@ export const Helpicon: React.ElementType = (props: any) => (
 )
 export const QMIIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={QMIIconSvg} {...props} />
+)
+
+export const DollorIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={Dollor} {...props} />
 )
