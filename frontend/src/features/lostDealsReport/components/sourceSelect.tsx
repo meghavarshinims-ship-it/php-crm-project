@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ChevronDown } from "lucide-react";
 
 const formatSourceName = (sourceArray: any) => {
