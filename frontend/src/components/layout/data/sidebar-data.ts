@@ -333,7 +333,7 @@ export function getSidebarData(identifier: any): SidebarData {
             icon: Helpicon,
             items: [
               {
-                title: 'Bug Reporting',
+                title: 'Report a Bug',
                 url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
                 icon: TicketIcon,
                 permission: 'help.bug_reporting.view',
