@@ -169,7 +169,7 @@ export default function AddSequence({
         };
 
         fetchTemplates();
-    }, [open]);
+    }, []);
 
 
 
@@ -215,25 +215,25 @@ export default function AddSequence({
         //     newErrors.testEmail = "Test email is required";
         return newErrors;
     };
-    useEffect(() => {
-        const fetchTemplates = async () => {
-            try {
-                const response = await getEmailTemplates(1, ""); // page 1, no search
-                console.log("📨 Templates API Response:", response);
+    // useEffect(() => {
+    //     const fetchTemplates = async () => {
+    //         try {
+    //             const response = await getEmailTemplates(1, ""); // page 1, no search
+    //             console.log("📨 Templates API Response:", response);
 
-                // ✅ Depending on your API structure:
-                // If your backend returns: { data: { templates: [...] } }
-                // update this line accordingly:
-                setTemplates(response?.data?.templates || response?.templates || []);
-            } catch (error) {
-                console.error("❌ Error fetching templates:", error);
-            } finally {
-                setLoadingTemplates(false);
-            }
-        };
+    //             // ✅ Depending on your API structure:
+    //             // If your backend returns: { data: { templates: [...] } }
+    //             // update this line accordingly:
+    //             setTemplates(response?.data?.templates || response?.templates || []);
+    //         } catch (error) {
+    //             console.error("❌ Error fetching templates:", error);
+    //         } finally {
+    //             setLoadingTemplates(false);
+    //         }
+    //     };
 
-        fetchTemplates();
-    }, []);
+    //     fetchTemplates();
+    // }, []);
 
 
     const handleSubmit = (e: React.FormEvent) => {
@@ -617,7 +617,7 @@ export default function AddSequence({
 
                                         <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
                                             <SelectGroup>
-                                                <SelectItem value="none">None</SelectItem>
+                                                {/* <SelectItem value="none">None</SelectItem> */}
 
                                                 {!loadingTemplates &&
                                                     templates.map((tpl: any) => (
