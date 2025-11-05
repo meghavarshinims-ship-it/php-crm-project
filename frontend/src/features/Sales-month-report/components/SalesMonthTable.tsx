@@ -22,7 +22,7 @@ const SalesMonthTable: React.FC = () => {
     const [searchTriggered, setSearchTriggered] = useState(false); // ✅ track search
 
     const columns: ColumnDef<SalesPerformanceRow>[] = [
-        { accessorKey: "Salesperson", header: "Salesperson" },
+        { accessorKey: "Salesperson", header: "Team Member" },
         { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
         { accessorKey: "Deals_Won", header: "Deals Won" },
         { accessorKey: "Total_Value", header: "Total Value" },
