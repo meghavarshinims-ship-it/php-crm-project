@@ -5,6 +5,7 @@ import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichText
 import { composeEmail, fetchContactEmails } from "@/api/emailApi";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";  // **import using exact same casing**
+import { toast } from "sonner";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -64,7 +65,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
     try {
       await composeEmail(formData);
-      alert("Email sent successfully!");
+      // alert("Email sent successfully!");
+      toast.success("Email sent successfully!", { duration: 3000 });
       // Reset
       setSelectedTo(null);
       setSelectedCc([]);
@@ -76,7 +78,8 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       onClose?.();
     } catch (err) {
       console.error("Failed to send email:", err);
-      alert("Failed to send email.");
+      // alert("Failed to send email.");
+      toast.error("Failed to send email.", { duration: 3000 });
     }
   };
 
