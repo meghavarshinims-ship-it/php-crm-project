@@ -19,9 +19,10 @@ interface SalesPerformanceRow {
 
 const SalesMonthTable: React.FC = () => {
     const [data, setData] = useState<SalesPerformanceRow[]>([]);
+    const [searchTriggered, setSearchTriggered] = useState(false); // ✅ track search
 
     const columns: ColumnDef<SalesPerformanceRow>[] = [
-        { accessorKey: "Salesperson", header: "Salesperson" },
+        { accessorKey: "Salesperson", header: "Team Member" },
         { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
         { accessorKey: "Deals_Won", header: "Deals Won" },
         { accessorKey: "Total_Value", header: "Total Value" },
@@ -37,9 +38,12 @@ const SalesMonthTable: React.FC = () => {
 
     return (
         <div className="w-full space-y-4">
-
-            <Card className="p-3 gap-2">
-                <SalesMonthToolbar onDataFetched={setData} />
+            <Card className="p-3 gap-0">
+                <SalesMonthToolbar
+                    onDataFetched={setData}
+                    tableData={data}
+                    onSearchTriggered={setSearchTriggered} // ✅ connect trigger
+                />
                 <CardContent className="p-0">
                     <table className="min-w-full border border-gray-200 text-sm">
                         <thead className="bg-gray-100">
@@ -79,9 +83,11 @@ const SalesMonthTable: React.FC = () => {
                                 <tr>
                                     <td
                                         colSpan={columns.length}
-                                        className="text-center py-4 text-gray-500"
+                                        className="text-center py-6 text-gray-500"
                                     >
-                                        No data available
+                                        {searchTriggered
+                                            ? "No data available"
+                                            : "Click the filters above to view data."}
                                     </td>
                                 </tr>
                             )}

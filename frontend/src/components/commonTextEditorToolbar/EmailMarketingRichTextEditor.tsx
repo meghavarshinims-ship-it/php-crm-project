@@ -31,6 +31,7 @@ interface RichTextEditorProps {
   onChange: (val: string) => void
   placeholder?: string
   error?: boolean
+  className?: string
 }
 
 const TEMPLATE_VARIABLES: Record<string, string> = {
@@ -280,7 +281,7 @@ export default function RichTextEditor({
             <div
                 ref={editorRef}
                 className={cn(
-                    "min-h-[250px] p-3 outline-none text-left",
+                    "min-h-[250px] p-3 outline-none text-left border border-[#155dfc]",
                     error && "border border-red-500"
                 )}
                 contentEditable

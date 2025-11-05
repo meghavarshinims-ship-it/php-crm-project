@@ -9,6 +9,7 @@ import {
     disconnectOutlook
 } from "@/api/gmailoutlook";
 import { usePermissionStore } from "@/stores/permissionStore";
+import { Link2 } from "lucide-react"
 
 export default function OutlookIntegration() {
   const [outlookStatus, setOutlookStatus] = useState<{ id: number | null } | null>(null);
@@ -136,26 +137,26 @@ export default function OutlookIntegration() {
     }) => {
         const permission = usePermissionStore((state) => state.permissions);
         return (
-            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto h-full shadow-lg rounded-2xl">
-                <CardContent className="flex flex-col items-center p-6 space-y-6">
-                    <div className="relative">
-                        <div className="text-white p-4 rounded-full shadow-md">
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
+                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
+                    <div className="relative mb-4">
+                        <div className="text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center">
                             {icon}
                         </div>
-                        {!loading && (
+                        {/* {!loading && (
                             <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
                                 outlookStatus?.id ? 'bg-green-500' : 'bg-gray-400'
                             }`}>
                             </div>
-                        )}
+                        )} */}
                     </div>
 
                     <div>
                         <h2 className="text-xl font-semibold ">{title}</h2>
-                        <p className={`text-sm mt-1  ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
+                        {/* <p className={`text-sm mt-1  ${outlookStatus?.id ? 'text-green-600' : 'text-gray-600'}`}>
                             {loading ? 'Checking status...' :
                                 outlookStatus?.id ? 'Connected' : 'Not Connected'}
-                        </p>
+                        </p> */}
                         {/*employeeName && (
                             <p className="text-xs text-gray-500  mt-1">
                                 Employee: {employeeName}
@@ -188,22 +189,30 @@ export default function OutlookIntegration() {
                         </div>
                     )*/}
 
-                    <p className="text-gray-600 text-sm leading-relaxed  text-center">
+                    <p className="text-gray-600 text-sm leading-relaxed text-left">
                         {outlookStatus?.id
                             ? `Your ${title} account is connected and ready to sync emails.`
                             : description
                         }
                     </p>
+
+                    <hr />
+
                     {permission.includes('settings.software_integration.add') && 
                     <Button
-                        className={`w-full font-medium  py-2 rounded-xl ${
+                        className={`w-fit font-medium py-2 rounded-md ${
                             outlookStatus?.id
                                 ? 'bg-red-600 hover:bg-red-700 text-white'
-                                : 'bg-blue-600 hover:bg-blue-700 text-white'
+                                : 'bg-background hover:bg-blue-700 text-black hover:text-white'
                         }`}
                         onClick={outlookStatus?.id ? onDisconnect : onConnect}
                         disabled={loading || connecting || disconnecting}
                     >
+                        {outlookStatus?.id ? (
+                            <Link2 className="w-5 h-5 mr-2" />
+                        ) : (
+                            <Link2 className="w-5 h-5 mr-2" />
+                        )}
                         {loading ? 'Checking...' :
                             connecting ? 'Connecting...' :
                                 disconnecting ? 'Disconnecting...' :
@@ -216,10 +225,10 @@ export default function OutlookIntegration() {
     };
 
     return (
-        <div className="flex flex-wrap gap-6 items-start justify-start bg-gray-50 p-4">
+        <div className="flex items-left justify-left">
             <EmailCard
                 title="Outlook"
-                icon={<img src={OutlookIcon} alt="Outlook" className="w-12 h-12" />}
+                icon={<img src={OutlookIcon} alt="Outlook" className="" />}
                 outlookStatus={outlookStatus}
            
                 onConnect={handleOutlookLogin}

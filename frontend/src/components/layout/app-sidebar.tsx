@@ -17,6 +17,8 @@ import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
 // import { ProfileDropdown } from '../profile-dropdown';
 import { setFavicon } from '@/utils/setFavicon';
+import { useSubdomain } from '@/hooks/useSubdomain';
+import GoBuildSiteLogo from '/images/goBuildIcon.png';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -105,6 +107,9 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const sidebarData = getSidebarData(identifier)
   const { data: businessLogo } = useGetLogo()
   const { state } = useSidebar()
+
+   const subdomain = useSubdomain();
+
   // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
   // useEffect(() => {
@@ -154,7 +159,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any}>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
               <div className='bg-background flex h-32 w-full items-center justify-between overflow-hidden rounded-md m-2'>
-                <BusinessLogo businessLogo={businessLogo} state={state} />
+                <BusinessLogo businessLogo={subdomain ==='gobuild' ? GoBuildSiteLogo : businessLogo} state={state} />
               </div>
             </div>
           </Link>
