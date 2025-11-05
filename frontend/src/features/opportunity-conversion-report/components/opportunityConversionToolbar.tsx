@@ -15,13 +15,19 @@ import { listSources } from "../../../api/sourceApi";
 import { getOpportunityConversionReport } from "../../../api/opportunityConversionApi";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
+    onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
     onDataFetched,
+    onSearchTriggered,
+    tableData,
 }) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
@@ -33,10 +39,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [status, setStatus] = useState<string>("");
     const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
-
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
-    const exportOptions = ["PDF", "Excel"];
 
     // ✅ Fetch dynamic sources
     useEffect(() => {
@@ -53,7 +57,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
     // ✅ API Search
     const handleSearch = async () => {
-        // 🧩 Validate: require date range
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
             return;
@@ -62,6 +65,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         try {
             setLoading(true);
             setFiltersApplied(true);
+            onSearchTriggered(true);
 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
@@ -71,7 +75,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 status: status || undefined,
             };
 
-            const result = await getOpportunityConversionReport(filters as any);
+            const result = await getOpportunityConversionReport(filters);
             console.log("✅ Opportunity Conversion API Response:", result);
             onDataFetched(result);
         } catch (error) {
@@ -84,7 +88,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         }
     };
 
-
     // ✅ Clear filters
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
@@ -93,13 +96,37 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         setStatus("");
         setFiltersApplied(false);
         onDataFetched([]);
+        onSearchTriggered(false);
     };
 
-    const handleExport = (type: string) => {
-        setExportMenuOpen(false);
-        console.log("Exporting as:", type);
+    // ✅ Export only Excel
+    const handleExport = () => {
+        try {
+            if (!tableData || tableData.length === 0) {
+                toast.warning("No data to export.", { duration: 3000 });
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(tableData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Opportunity Conversion");
+
+            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+            const blob = new Blob([excelBuffer], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            saveAs(blob, "Opportunity_Conversion_Report.xlsx");
+            toast.success("Excel exported successfully!", { duration: 3000 });
+        } catch (error) {
+            console.error("❌ Excel Export Error:", error);
+            toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
+        } finally {
+            setExportMenuOpen(false);
+        }
     };
 
+    // ✅ Close export dropdown when clicking outside
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -130,8 +157,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             {dateRange?.from ? (
                                 dateRange.to ? (
                                     <>
-                                        {format(dateRange.from, "dd MMM yyyy")} -{" "}
-                                        {format(dateRange.to, "dd MMM yyyy")}
+                                        {format(dateRange.from, "dd MMM yyyy")} - {format(dateRange.to, "dd MMM yyyy")}
                                     </>
                                 ) : (
                                     format(dateRange.from, "dd MMM yyyy")
@@ -158,11 +184,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                         hideLabel={true}
                         value={ownerIds.join(",")}
                         onValueChange={(val) =>
-                            setOwnerIds(
-                                Array.isArray(val)
-                                    ? val.map((v) => Number(v))
-                                    : [Number(val)]
-                            )
+                            setOwnerIds(Array.isArray(val) ? val.map((v) => Number(v)) : [Number(val)])
                         }
                     />
                 </div>
@@ -186,6 +208,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                         <SelectItem value="Not Converted">Not Converted</SelectItem>
                     </SelectContent>
                 </Select>
+
                 {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
                     <Button
@@ -224,15 +247,12 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                 {exportMenuOpen && (
                     <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                        {exportOptions.map((type) => (
-                            <div
-                                key={type}
-                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                                onClick={() => handleExport(type)}
-                            >
-                                {type}
-                            </div>
-                        ))}
+                        <div
+                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                            onClick={handleExport}
+                        >
+                            Excel
+                        </div>
                     </div>
                 )}
             </div>
