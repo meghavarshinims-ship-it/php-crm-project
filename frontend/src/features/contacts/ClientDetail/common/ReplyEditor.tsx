@@ -16,7 +16,7 @@ export function ReplyEditor({
 }: {
   open: boolean
   setOpen: (value: boolean) => void
-  mailId: string,
+  mailId?: string,
   email: any
 }) {
   const textRef = useRef<HTMLDivElement>(null)

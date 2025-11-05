@@ -69,6 +69,12 @@ export const getEmailTemplates = async (
   return data.data;
 };
 
+export const getTempletById = async (TempletId?: number) => {
+  if (!TempletId) return; // optional safety
+  const { data } = await axios.get(`/email-templates/${TempletId}`);
+  return data.data;
+};
+
 
 
 

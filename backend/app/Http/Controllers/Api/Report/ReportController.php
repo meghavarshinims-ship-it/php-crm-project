@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Contact;
+use Carbon\Carbon;
 
 class ReportController extends Controller
 {
@@ -14,14 +15,18 @@ class ReportController extends Controller
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
         ]);
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
 
-        $from = $request->from;
-        $to = $request->to;
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
 
@@ -34,8 +39,8 @@ class ReportController extends Controller
             ->groupBy(fn($opp) => $opp->owner?->username ?? 'Unknown')
             ->map(function ($group, $username) {
                 $total = $group->count();
-                $won = $group->whereNotNull('won_at')->count();
-                $totalValue = $group->whereNotNull('won_at')->sum('opportunity_value');
+                $won = $group->where('opportunity_status_id', 3)->count();
+                $totalValue = $group->where('opportunity_status_id', 3)->sum('opportunity_value');
 
                 return [
                     'Salesperson' => $username,
@@ -48,34 +53,36 @@ class ReportController extends Controller
             })
             ->values();
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Sales performance report fetched successfully.',
-            'data' => $results,
-        ]);
+        return $this->jsonResponse($results, 'Sales performance report fetched successfully.', 'No data found.');
     }
 
     public function getLostOpportunities(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
         ]);
 
-        $from = $request->from;
-        $to = $request->to;
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
 
         $results = Opportunity::query()
             ->with('owner:id,first_name,last_name')
+            ->join('opportunity_stages', 'opportunity_stages.id', '=', 'opportunities.opportunity_stage_id')
             ->select(
                 'opportunity_name as Opportunity',
-                'source as Source',
+                'opportunity_source as Source',
                 'opportunity_value as Value',
-                'last_stage_changed_at as Stage',
+                'opportunity_stages.name as Stage',
                 'lost_at as Lost_Date',
                 'owner_id'
             )
@@ -91,58 +98,63 @@ class ReportController extends Controller
                 return $item;
             });
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Lost opportunities report fetched successfully.',
-            'data' => $results,
-        ]);
+        return $this->jsonResponse($results, 'Lost opportunities report fetched successfully.', 'No data found.');
     }
 
     public function getContactsAndOpportunities(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
-            'sources' => 'array|nullable',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+            'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
         ]);
-        $from = $request->from;
-        $to = $request->to;
-        $sources = $request->sources ?? [];
-        $owners = $request->ownerIds ?? [];
-        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
-        ->select(
-            'contacts.source as Source',
-            DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
-            DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
-            DB::raw('SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) as Deals_Won'),
-            DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-            DB::raw('ROUND((SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
-        )
-        ->when($from && $to, fn($q) => $q->whereBetween('opportunities.created_at', [$from, $to]))
-        ->when(!empty($sources), fn($q) => $q->whereIn('contacts.source', $sources))
-        ->when(!empty($owners), fn($q) => $q->whereIn('opportunities.owner_id', $owners))
-        ->groupBy('contacts.source')
-        ->orderBy('contacts.source')
-        ->get();
-        return response()->json([
-            'status' => true,
-            'message' => 'Contacts and opportunities report fetched successfully.',
-            'data' => $results,
-        ]);
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
+        $sourceIds = $request->sourceIds ?? [];
+        $ownerIds = $request->ownerIds ?? [];
+        $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+            ->select(
+                'contacts.source as Source',
+                DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
+                DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
+                DB::raw('SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) as Deals_Won'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
+                DB::raw('ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
+            )
+            ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
+            ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
+            ->when(!empty($ownerIds), fn($q) => $q->whereIn('contacts.owner_id', $ownerIds))
+            ->groupBy('contacts.source')
+            ->orderBy('contacts.source')
+            ->get();
+
+        return $this->jsonResponse($results, 'Contacts and opportunities report fetched successfully.', 'No data found.');
     }
+
+
     public function getContactConversionReport(Request $request)
     {
         $request->validate([
-            'from' => 'required|date',
-            'to' => 'required|date',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
             'sources' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'nullable|string|in:All,Converted,Not Converted',
         ]);
 
-        $from = $request->from;
-        $to = $request->to;
+        $from = $request->from
+            ? Carbon::parse($request->from)->startOfDay()
+            : Carbon::today()->startOfDay();
+
+        $to = $request->to
+            ? Carbon::parse($request->to)->endOfDay()
+            : Carbon::today()->endOfDay();
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
         $status = $request->status ?? 'All';
@@ -153,7 +165,7 @@ class ReportController extends Controller
                 'contacts.source as Source',
                 'contacts.created_at as Contact_Date',
                 DB::raw('COUNT(opportunities.id) as Opportunities'),
-                DB::raw('COALESCE(SUM(CASE WHEN opportunities.won_at IS NOT NULL THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
                 DB::raw("
                 CASE 
                     WHEN COUNT(opportunities.id) > 0 THEN 'Converted'
@@ -169,7 +181,7 @@ class ReportController extends Controller
             })
             ->whereBetween('contacts.created_at', [$from, $to])
             ->when(!empty($sources), function ($query) use ($sources) {
-                $query->whereIn('contacts.source', $sources);
+                $query->whereIn('contacts.source_Id', $sources);
             })
             ->groupBy('contacts.first_name', 'contacts.source', 'contacts.created_at')
             ->when($status !== 'All', function ($query) use ($status) {
@@ -182,10 +194,24 @@ class ReportController extends Controller
             ->orderByDesc('contacts.created_at')
             ->get();
 
+        return $this->jsonResponse($results, 'Contacts conversion report fetched successfully.', 'No data found.');
+    }
+
+
+    private function jsonResponse($data, string $successMessage, string $emptyMessage)
+    {
+        if ($data && count($data) > 0) {
+            return response()->json([
+                'status' => true,
+                'message' => $successMessage,
+                'data' => $data,
+            ], 200);
+        }
+
         return response()->json([
-            'status' => true,
-            'message' => 'Contacts conversion report fetched successfully.',
-            'data' => $results,
-        ]);
+            'status' => false,
+            'message' => $emptyMessage,
+            'data' => [],
+        ], 404);
     }
 }

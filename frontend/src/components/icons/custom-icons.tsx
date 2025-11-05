@@ -39,6 +39,14 @@ import BusinessProfileSvg from '@/assets/BusinessProfile.svg'
 import SoftwareIconSvg from '@/assets/Software.svg'
 import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 import EmailsidebariconSvg from '@/assets/EmailModule/emailSidebarIcon.svg'
+import ReportssidebariconSvg from '@/assets/Reportssidebaricon.svg'
+import EmailMarketingsidebariconSvg from '@/assets/EmailModule/EmailMarketingsidebaricon.svg'
+import PhonesidebarIconSvg from '@/assets/phoneNumber/PhonesidebarIcon.svg'
+import LeadConversionsidebarIconSvg from '@/assets/LeadConversionsidebarIcon.svg'
+import SalesmonthreportsidebarIconSvg from '@/assets/SalesmonthreportsidebarIcon.svg'
+import AutomationIconSvg from '@/assets/automation.svg'
+import SequencesidebarIconSvg from '@/assets/SequencesidebarIcon.svg'
+import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
 
@@ -183,6 +191,30 @@ export const WhatsAppBusinessIcon: React.ElementType = (props: any) => (
 )
 export const Emailsidebaricon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmailsidebariconSvg} {...props} />
+)
+export const EmailMarketingsidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={EmailMarketingsidebariconSvg} {...props} />
+)
+export const PhonesidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={PhonesidebarIconSvg} {...props} />
+)
+export const Reportssidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ReportssidebariconSvg} {...props} />
+)
+export const LeadConversionsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={LeadConversionsidebarIconSvg} {...props} />
+)
+export const SalesmonthreportsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SalesmonthreportsidebarIconSvg} {...props} />
+)
+export const AutomationsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={AutomationIconSvg} {...props} />
+)
+export const SequencesidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SequencesidebarIconSvg} {...props} />
+)
+export const LostDealsReportsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={LostDealsReportsidebarIconSvg} {...props} />
 )
 export const Helpicon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={HelpIconSvg} {...props} />

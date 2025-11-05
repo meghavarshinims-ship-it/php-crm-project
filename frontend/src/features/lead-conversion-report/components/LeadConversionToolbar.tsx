@@ -12,14 +12,22 @@ import { format } from "date-fns";
 import { getLeadConversionReport } from "../../../api/leadConversionApi";
 import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
 import { SourceSelect } from "./sourceSelect";
-import { listSources } from "../../../api/sourceApi"; // ✅ corrected path
+import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 interface LeadConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
+    tableData: any[]; // ✅ added prop for visible table data
+    onSearchTriggered: (status: boolean) => void;
 }
 
-const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFetched }) => {
+const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
+    onDataFetched,
+    tableData,
+    onSearchTriggered,
+}) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
@@ -32,14 +40,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
 
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
-    const exportOptions = ["PDF", "Excel"];
 
-    // ✅ Fetch all sources dynamically
+    // ✅ Fetch sources dynamically
     useEffect(() => {
         const fetchSources = async () => {
             try {
                 const res = await listSources();
-                console.log("✅ Full Source List:", res);
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -48,8 +54,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
         fetchSources();
     }, []);
 
+    // ✅ Handle search
     const handleSearch = async () => {
-        // 🧩 Validate: must select a date range before searching
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
             return;
@@ -57,7 +63,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
 
         try {
             setLoading(true);
-            setFiltersApplied(true); // ✅ Mark filters as active
+            setFiltersApplied(true);
+            onSearchTriggered(true);
 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
@@ -77,21 +84,44 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
         }
     };
 
-
+    // ✅ Clear filters
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
         setSourceIds([]);
         setFiltersApplied(false);
-        onDataFetched([]); // Optionally clear table data
+        onDataFetched([]);
+        onSearchTriggered(false);
     };
 
-    const handleExport = (type: string) => {
-        setExportMenuOpen(false);
-        console.log("Exporting as:", type);
+    // ✅ Export only visible table data to Excel
+    const handleExport = () => {
+        try {
+            if (!tableData || tableData.length === 0) {
+                toast.warning("No data to export.", { duration: 3000 });
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(tableData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Lead Conversion");
+
+            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+            const blob = new Blob([excelBuffer], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            saveAs(blob, "Lead_Conversion_Report.xlsx");
+            toast.success("Excel exported successfully!", { duration: 3000 });
+        } catch (error) {
+            console.error("❌ Excel Export Error:", error);
+            toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
+        } finally {
+            setExportMenuOpen(false);
+        }
     };
 
-    // Close export dropdown when clicking outside
+    // Close export dropdown on outside click
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -103,7 +133,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
 
-    // ✅ Determine if any filters are active
     const hasActiveFilters =
         dateRange?.from || dateRange?.to || ownerIds.length > 0 || sourceIds.length > 0;
 
@@ -169,7 +198,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
                     />
                 </div>
 
-                {/* 🔎 Search Button */}
+                {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
@@ -180,7 +209,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
                         {loading ? "Searching..." : "Search"}
                     </Button>
 
-                    {/* ❌ Clear Filters Button */}
                     {hasActiveFilters && filtersApplied && (
                         <Button
                             variant="outline"
@@ -208,15 +236,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({ onDataFet
 
                 {exportMenuOpen && (
                     <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                        {exportOptions.map((type) => (
-                            <div
-                                key={type}
-                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                                onClick={() => handleExport(type)}
-                            >
-                                {type}
-                            </div>
-                        ))}
+                        <div
+                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                            onClick={handleExport}
+                        >
+                            Excel
+                        </div>
                     </div>
                 )}
             </div>

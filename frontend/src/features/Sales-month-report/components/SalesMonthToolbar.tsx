@@ -12,15 +12,22 @@ import { format } from "date-fns";
 import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
 import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
 import { toast } from "sonner";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 interface SalesMonthToolbarProps {
     onDataFetched: (data: any[]) => void;
+    onSearchTriggered: (status: boolean) => void; // ✅ added for table msg
+    tableData: any[];
 }
 
-const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) => {
+const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
+    onDataFetched,
+    onSearchTriggered,
+    tableData,
+}) => {
     const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
-
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
@@ -28,13 +35,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
 
     const [formData, setFormData] = useState({
         ownerIds: [] as number[],
-        sourceIds: null as number[] | null,
     });
 
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
-    const exportOptions = ["PDF", "Excel"];
 
+    // ✅ Close export dropdown on outside click
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -46,13 +52,35 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
 
-    const handleExport = (type: string) => {
-        setExportMenuOpen(false);
-        console.log("Exporting as:", type);
+    // ✅ Handle Excel export
+    const handleExport = () => {
+        try {
+            if (!tableData || tableData.length === 0) {
+                toast.warning("No data to export.", { duration: 3000 });
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(tableData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Sales Performance");
+
+            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+            const blob = new Blob([excelBuffer], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            saveAs(blob, "Sales_Performance_Report.xlsx");
+            toast.success("Excel exported successfully!", { duration: 3000 });
+        } catch (error) {
+            console.error("❌ Excel Export Error:", error);
+            toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
+        } finally {
+            setExportMenuOpen(false);
+        }
     };
 
+    // ✅ Search handler
     const handleSearch = async () => {
-        // 🧩 Validate: require date range
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
             return;
@@ -61,12 +89,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
         try {
             setLoading(true);
             setFiltersApplied(true);
+            onSearchTriggered(true); // ✅ mark that search started
 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: formData.ownerIds?.length ? formData.ownerIds : [],
-                sourceIds: formData.sourceIds?.length ? formData.sourceIds : null,
+                ownerIds: formData.ownerIds.length ? formData.ownerIds : [],
             };
 
             const result = await getSalesPerformanceReport(filters);
@@ -85,15 +113,15 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
     // ✅ Clear filters
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
-        setFormData({ ownerIds: [], sourceIds: null });
+        setFormData({ ownerIds: [] });
         setFiltersApplied(false);
-        onDataFetched([]); // Clear the table data
+        onDataFetched([]); // clear table
+        onSearchTriggered(false); // ✅ reset message
         toast.info("Filters cleared.", { duration: 2500 });
     };
 
-    // ✅ Determine if any filters are active
     const hasActiveFilters =
-        dateRange?.from || dateRange?.to || formData.ownerIds.length > 0 || formData.sourceIds;
+        dateRange?.from || dateRange?.to || formData.ownerIds.length > 0;
 
     return (
         <div className="flex w-full gap-4 bg-white mb-3">
@@ -144,11 +172,11 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
                                     : [Number(value)],
                             }))
                         }
-                        hideLabel={true} // 👈 Hide label ONLY here
+                        hideLabel={true}
                     />
                 </div>
 
-                {/* 🔎 Search Button */}
+                {/* 🔎 Search + Clear Buttons */}
                 <div className="flex items-center gap-2">
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
@@ -159,7 +187,6 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
                         {loading ? "Searching..." : "Search"}
                     </Button>
 
-                    {/* ❌ Clear Filters Button */}
                     {hasActiveFilters && filtersApplied && (
                         <Button
                             variant="outline"
@@ -186,15 +213,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({ onDataFetched }) 
 
                     {exportMenuOpen && (
                         <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
-                            {exportOptions.map((type) => (
-                                <div
-                                    key={type}
-                                    className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
-                                    onClick={() => handleExport(type)}
-                                >
-                                    {type}
-                                </div>
-                            ))}
+                            <div
+                                className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                                onClick={handleExport}
+                            >
+                                Excel
+                            </div>
                         </div>
                     )}
                 </div>

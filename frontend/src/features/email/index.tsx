@@ -8,6 +8,7 @@ import {
   ThreadEmail,
   getSmsType,
   getListMessage,
+  fetchContactEmails,
 } from '@/api/emailApi'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { PageHeader } from '@/components/ui/page-header'
@@ -21,7 +22,13 @@ import SentEmailViewer from './sentemailcard'
 import { Avatar, AvatarFallback, AvatarImage } from '@radix-ui/react-avatar'
 import { fallBackColorClasses } from '@/components/common-table/columns/opportunitiesColumns'
 import WhatsAppIcon from '@/assets/WhatsAppIcon.png'
-import MessageIcon from  '@/assets/messageicon.png'
+import MessageIcon from '@/assets/messageicon.png'
+import { deleteMailLog, updateEmailLog } from '@/api/contact'
+import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
+import EmptyNoText from "@/assets/Contact/6notext.svg"
+import EmptyNoEmail from "@/assets/Contact/1email.png"
+import { useNotifications } from '@/hooks/use-notifications'
+
 
 
 type Email = {
@@ -66,8 +73,8 @@ function ChatMessages({ activeChat, smsData }: any) {
         all.map((msg: any, i: number) => {
           const isOutgoing = msg.direction === "outgoing"
           const baseClass = `max-w-[70%] rounded-2xl px-4 py-2 text-sm ${isOutgoing
-              ? "bg-indigo-600 text-white"
-              : "bg-white border border-gray-200"
+            ? "bg-indigo-600 text-white"
+            : "bg-white border border-gray-200"
             }`
 
           let content: React.ReactNode
@@ -121,6 +128,14 @@ function ChatMessages({ activeChat, smsData }: any) {
   )
 }
 
+const handleDeleteEmail = async (id: number | string) => {
+  try {
+    await deleteMailLog(Number(id))
+  } catch (error) {
+    console.error(error)
+  }
+}
+
 const Email: FC = () => {
   const [inboxEmails, setInboxEmails] = useState<Email[]>([])
   const [sentEmails, setSentEmails] = useState<Email[]>([])
@@ -134,6 +149,7 @@ const Email: FC = () => {
   const [message, setMessage] = useState('')
   const [smsId, setSmsId] = useState<number | null>(null)
   const [smsData, setSmsData] = useState<any[]>([])
+  const {unreadCount} = useNotifications()
   // const [imgError, setImgError] = useState(false)
 
   type ChatMessage = { text: string; fromMe?: boolean }
@@ -321,7 +337,14 @@ const Email: FC = () => {
                       value='email'
                       className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                     >
-                      <Mail className='h-4 w-4' />
+                      <div className='relative'>
+                        <Mail className='h-4 w-4' />
+                        {unreadCount > 0 && (
+                          <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
+                            {unreadCount > 9 ? '9+' : unreadCount}
+                          </span>
+                        )}
+                      </div>
                       Email
                     </TabsTrigger>
                     <TabsTrigger
@@ -404,11 +427,26 @@ const Email: FC = () => {
                       </div>
                     ) : selectedEmail ? (
                       <div className='w-full h-full'>
-                        <EmailViewer selectedEmail={selectedEmail} />
+                        <EmailViewer
+                          selectedEmail={selectedEmail}
+                          onRefresh={() => fetchContactEmails({ limit: 50, search: "", page: 1 })}
+                          onDelete={(id) => {
+                            handleDeleteEmail(id);
+                            setSelectedEmail(null);
+                          }}
+                          onStar={async (id: any, isStarred) => {
+                            await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0 })
+                          }}
+                        />
                       </div>
                     ) : (
                       <div className='flex h-full items-center justify-center text-base text-gray-400'>
-                        Select an email to view its content
+                        <EmptyCardState
+                          imageSrc={EmptyNoEmail}
+                          title="Inbox is clear"
+                          description="No new mail right now check back later."
+                          primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
+                        />
                       </div>
                     )}
                   </div>
@@ -419,7 +457,7 @@ const Email: FC = () => {
               <TabsContent value='chat' className='m-0  h-full flex-1 overflow-hidden'>
                 <div className='flex flex-1 overflow-hidden h-full'>
                   {/* Sidebar - Left Content */}
-                  <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white max-h-[550px]'>
+                  <div className='flex w-[428px] flex-col border-r border-gray-200 bg-white'>
                     <div className='px-3'>
                       <TabsList className='flex w-full justify-between rounded-lg bg-gray-100 p-1'>
                         <TabsTrigger
@@ -463,16 +501,16 @@ const Email: FC = () => {
                           <div className='relative h-10 w-10'>
                             <Avatar className="h-12 w-12">
                               {/* {!imgError ? ( */}
-                                <AvatarImage
-                                  src={activeChat?.loggable?.profile}
-                                  alt={chat.loggable?.first_name || 'User'}
-                                  className='h-10 w-10 rounded-full flex items-center justify-center'
-                                  // onError={() => setImgError(true)} // Trigger fallback if image fails
-                                />
+                              <AvatarImage
+                                src={activeChat?.loggable?.profile}
+                                alt={chat.loggable?.first_name || 'User'}
+                                className='h-10 w-10 rounded-full flex items-center justify-center'
+                              // onError={() => setImgError(true)} // Trigger fallback if image fails
+                              />
                               {/* ) : ( */}
-                                <AvatarFallback className={`${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} h-10 w-10 rounded-full flex items-center justify-center`}>
-                                  {chat.loggable?.first_name ? chat.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
-                                </AvatarFallback>
+                              <AvatarFallback className={`${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} h-10 w-10 rounded-full flex items-center justify-center`}>
+                                {chat.loggable?.first_name ? chat.loggable?.first_name.charAt(0).toUpperCase() : 'U'}
+                              </AvatarFallback>
                               {/* )} */}
                             </Avatar>
                             {chat.type === 'SMS' && (
@@ -573,7 +611,12 @@ const Email: FC = () => {
                       </div>
                     ) : (
                       <div className='flex h-full items-center justify-center text-base text-gray-400'>
-                        Select a chat to view its content
+                        <EmptyCardState
+                          imageSrc={EmptyNoText}
+                          title="No messages yet."
+                          description="Start a new chat to stay connected."
+                        />
+                        {/* Select a chat to view its content */}
                       </div>
                     )}
                   </div>
