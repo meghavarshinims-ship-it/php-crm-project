@@ -30,6 +30,7 @@ export interface CompanyCreatePayload {
   timezone_id?: number
   reseller_id?: number
   password?: string
+  logo?: File  // ✅ now you can send a File
 }
 // 🧩 Pagination metadata
 export interface Meta {
@@ -62,7 +63,6 @@ export const getCompanies = async (
 ): Promise<CompanyListResponse> => {
   const params: Record<string, any> = { page, search: searchQuery }
   if (reseller_id > 0) params.reseller_id = reseller_id
-
   const { data } = await axios.get('/companies', { params })
   return data
 }
@@ -75,19 +75,24 @@ export const getCompanyById = async (id: number): Promise<Company> => {
 }
 
 // ✅ Create a new company
+// api/companyApi.ts
 export const createCompany = async (
-  company: CompanyCreatePayload
+  company: CompanyCreatePayload | FormData
 ): Promise<Company> => {
-  const { data } = await axios.post('/companies/create', company)
+  const { data } = await axios.post('/companies/create', company, {
+    headers: company instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+  })
   return data
 }
 
 // ✅ Update a company
 export const updateCompany = async (
   id: number,
-  company: Partial<Company>
+  company: Partial<Company> | FormData
 ): Promise<Company> => {
-  const { data } = await axios.put(`/companies/update/${id}`, company)
+  const { data } = await axios.put(`/companies/update/${id}`, company, {
+    headers: company instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
+  })
   return data
 }
 
