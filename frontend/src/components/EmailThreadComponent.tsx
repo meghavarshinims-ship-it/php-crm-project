@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { fallBackColorClasses } from './common-table/columns/opportunitiesColumns';
 import { aiSummary } from "@/api/aiAssistance";
 import { useEffect} from "react";
-import { set } from 'date-fns';
 
 // ============================================
 // UTILITY FUNCTIONS
