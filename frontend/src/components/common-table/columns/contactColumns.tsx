@@ -313,23 +313,23 @@ export const getContactColumns = ({
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col">
                     {canEdit && (
                       <div
-                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                         onClick={() => {
                           toggleRow(contact);
                           navigate(`/${identifier}/contacts/edit/${contact.id}`);
                         }}
                       >
-                        <img src={EditIcon} alt="" className="w-6 h-6" />
-                        <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
+                        <img src={EditIcon} alt="" className="w-5 h-5" />
+                        <span className="text-sm font-bold text-muted-foreground text-start">Edit</span>
                       </div>
                     )}
 
                     {canDelete && (
                       <div
-                        className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                        className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                         onClick={(event) => {
                           event.stopPropagation();
                           setOpenDelete(true);
@@ -338,7 +338,7 @@ export const getContactColumns = ({
                         }}
                       >
                         <Trash2 className="w-5 h-5" />
-                        <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
+                        <span className="text-sm text-muted-foreground font-bold text-start">Delete</span>
                       </div>
                     )}
                   </div>

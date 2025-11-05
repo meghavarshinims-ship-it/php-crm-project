@@ -23,6 +23,8 @@ import {
   SoftwareIcon,
   WhatsAppBusinessIcon,
   Emailsidebaricon,
+  Reportssidebaricon,
+  EmailMarketingsidebaricon,
   Helpicon,
   QMIIcon,
 } from '@/components/icons/custom-icons'
@@ -201,35 +203,35 @@ export function getSidebarData(identifier: any): SidebarData {
           {
             title: 'Email',
             url: `/${identifier}/email`,
-            icon: Emailsidebaricon,
+            icon: EmailMarketingsidebaricon,
             permission: 'email.view',
           },
           {
             title: 'Reports',
-            icon: SurveyLinkIcon,
+            icon: Reportssidebaricon,
             items: [
               {
                 title: 'Lead Conversion',
                 url: `/${identifier}/lead-conversion-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Sales Month Report',
                 url: `/${identifier}/sales-month-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Lost Deals Report',
                 url: `/${identifier}/lostDealsReport`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
                 title: 'Contact to Opportunity Conversion Report',
                 url: `/${identifier}/opportunity-conversion-report`,
-                icon: BusinessProfileIcon,
+                // icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
             ],
