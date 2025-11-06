@@ -132,7 +132,7 @@ export function NumbersTable() {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 ml-auto">
         <BuyNumberDialog onSuccess={handleReload}>
-          <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-lg px-4 py-2 ml-auto">
+          <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
             <span className="text-xl">＋</span> Add number
           </Button>
         </BuyNumberDialog>

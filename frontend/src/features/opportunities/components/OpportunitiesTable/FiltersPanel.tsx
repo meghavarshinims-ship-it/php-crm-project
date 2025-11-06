@@ -21,6 +21,11 @@ import { useFiltersData } from "@/hooks/useOpportunityFiltersData"
 import { getOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -284,15 +289,23 @@ export function FiltersPanel({ type, data }: any) {
     return (
         <>
             {/* Toggle Button */}
-            <Button
-                variant="outline"
-                size="icon"
-                className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-2 border-gray-300 border bg-white`}
-                onClick={() => setIsOpen(true)}
-            >
-                <ListFilter className="w-[24px] h-[24px] text-black" />
-                {/* {type === "grid" && <span>Filters</span>} */}
-            </Button>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-2 border-gray-300 border bg-white`}
+                        onClick={() => setIsOpen(true)}
+                    >
+                        <ListFilter className="w-[24px] h-[24px] text-black" />
+                        {/* {type === "grid" && <span>Filters</span>} */}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Filters</p>
+                </TooltipContent>
+            </Tooltip>
+            
 
             {/* Overlay */}
             {isOpen && (
