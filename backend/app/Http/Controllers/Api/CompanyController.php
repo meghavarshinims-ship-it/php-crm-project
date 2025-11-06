@@ -127,7 +127,7 @@ public function list(Request $request): JsonResponse
 
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'crm_type']);
             $ip = $request->ip();
-            \Log::error('Company creation failed: ' . $companyData);
+          //  \Log::error('Company creation failed: ' . $companyData);
             // Handle localhost or LAN IPs
             if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
                 // Get your public IP for accurate location

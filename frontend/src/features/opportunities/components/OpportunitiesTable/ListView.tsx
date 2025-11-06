@@ -270,7 +270,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                 ) :
                 (
                     <>
-                        <Card className="w-full rounded-xl shadow-sm py-[-1px]">
+                        <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
                             <CardContent className="p-0">
                                 <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
                                 {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
