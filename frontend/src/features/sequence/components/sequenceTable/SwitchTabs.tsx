@@ -883,7 +883,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
 
                     {/* -------- TRIGGER AND SEQUENCES -------- */}
                     <div className="flex justify-center mt-5 mb-10">
-                        <div className="w-2/3 relative flex flex-col items-center">
+                        <div className="w-[575px] relative flex flex-col items-center">
                             <SequenceTitleComponent
                                 titleError={titleError}
                                 sequenceTitle={sequenceTitle}
@@ -926,7 +926,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                             {trigger.sequences.map((seq, index) => (
                                                 <div key={seq.id} className="flex flex-col items-center w-full">
                                                     {/* WAIT STEP (below each sequence) */}
-                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10">
+                                                    <div className="bg-[#eee] shadow-sm border rounded-md px-4 py-3 flex justify-between items-center w-full mt-0 mb-3 z-10 gap-4">
                                                         {/* LEFT SIDE — Wait for X Days/Hours/etc */}
                                                         <WaitDurationSelector
                                                             triggerId={trigger.id}
