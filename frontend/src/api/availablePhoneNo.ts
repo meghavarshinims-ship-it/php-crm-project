@@ -33,11 +33,12 @@ export const getOrganisationNumbers = async () => {
     const formattedData = Object.entries(rawData).map(([number, info]:any) => ({
       id: number.startsWith('+') ? number : `+${number}`, // normalize
       flagUrl: info.flagUrl,
-      phoneNumber: number.startsWith('+') ? number : `+${number}`,
+      friendly_name: info.friendly_name.startsWith('+') ? info.friendly_name : `+${info.friendly_name}`,
       country: info.country,
       name: info.friendlyName,
       sms: info.sms,
       mms: info.mms,
+      phoneNumber: info.phone_no,
       voice: info.voice,
       status: 'Active',
       enabledApps: info?.enabled_apps || [],

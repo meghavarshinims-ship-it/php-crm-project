@@ -376,7 +376,7 @@ function SidebarContent({ className, ...props }: React.ComponentProps<'div'>) {
         msOverflowStyle: 'none',
       }}
       className={cn(
-        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden w-[200px]',
+        'flex min-h-0 flex-1 flex-col gap-2 overflow-auto  w-[200px]',
         className
       )}
       {...props}

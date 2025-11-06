@@ -1,11 +1,24 @@
 import { Card } from "@/components/ui/card"
 import { DollarSign, Wallet, CircleDollarSign, ArrowLeft, ArrowRight } from "lucide-react"
+//import { InvoiceSummaryProps } from "../api/invoice";
 
-const InvoiceSummary = () => {
+
+interface InvoiceSummaryProps {
+  summary?: {
+    over_total?: number | string;
+    over_paid_amount?: number | string;
+    un_paid_amount?: number | string;
+    due_in_7_days?: number | string;
+  };
+}
+
+const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
+
+
   const stats = [
     {
       title: "Total Invoices",
-      value: "$2,307.40",
+      value: `$${summary?.over_total ?? 0}`,
       icon: (
         <div className="flex items-center">
           <DollarSign className="w-5 h-5 text-green-600" />
@@ -17,7 +30,7 @@ const InvoiceSummary = () => {
     },
     {
       title: "Total Paid",
-      value: "$34,307.40",
+      value: `$${summary?.over_paid_amount ?? 0}`,
       icon: (
         <div className="flex items-center">
           <DollarSign className="w-5 h-5 text-blue-600" />
@@ -29,7 +42,7 @@ const InvoiceSummary = () => {
     },
     {
       title: "Total Unpaid",
-      value: "$34,307.40",
+      value: `$${summary?.un_paid_amount ?? 0}`,
       icon: <Wallet className="w-5 h-5 text-amber-500" />,
       color: "text-amber-500",
       lastUpdate: "Jan 24",

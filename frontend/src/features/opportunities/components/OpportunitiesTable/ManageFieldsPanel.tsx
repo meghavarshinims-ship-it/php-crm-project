@@ -7,6 +7,11 @@ import { toast } from "sonner"
 import { getOpportunitiesColumns } from "@/components/common-table/columns/opportunitiesColumns"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const defaultFields = [
     "Opportunity Name",
@@ -295,10 +300,17 @@ export function ManageFieldsPanel({
     return (
         <>
             {/* Toggle Button */}
-            <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border bg-white`} onClick={() => setIsOpen(true)}>
-                <Settings className="w-6 h-6 text-black" />
-                {type === "grid" ? "Manage Fields" : ""}
-            </Button>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" size="icon" className={`hover:bg-gray-400 hover:shadow ${type === "grid" ? "w-auto" : ""} px-4 border-gray-300 border bg-white`} onClick={() => setIsOpen(true)}>
+                        <Settings className="w-6 h-6 text-black" />
+                        {type === "grid" ? "Manage Fields" : ""}
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Manage Fields</p>
+                </TooltipContent>
+            </Tooltip>
 
             {/* Overlay */}
             {isOpen && (

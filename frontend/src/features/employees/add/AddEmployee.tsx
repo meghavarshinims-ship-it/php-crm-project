@@ -21,6 +21,7 @@ import {
   getCitiesByState,
   getCountries,
   getStatesByCountry,
+  getAllocatedPhones,
 } from '@/api/contact'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarImage } from '@/components/ui/avatar'
@@ -218,11 +219,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     is_signature_enabled: '',
     is_signature_quoted: '',
     is_sales_agent: "0",
+    phone_no:''
   })
 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
   const [loadingStatic, setLoadingStatic] = useState(true)
+  const [loadingPhone, setloadingPhone] = useState(true)
   const companyData = JSON.parse(localStorage.getItem('company_data') || '{}')
 
   // New: detect user country and phone dial code (same approach as sign-up)
@@ -235,24 +238,32 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [countries, setCountries] = useState<
     { label: string; value: string }[]
   >([])
+
+  // Options for Allocated Phone
+  const [allocatedphone, setAllocatePhone] = useState<
+    { label: string; value: string }[]
+  >([])
   const [states, setStates] = useState<{ label: string; value: string }[]>([])
   const [cities, setCities] = useState<{ label: string; value: string }[]>([])
 
   // Selected ids for dynamic fetching
   const [selectedCountryId, setSelectedCountryId] = useState<string>('')
+  const [, setSelectedPhoneId] = useState<string>('')
   const [selectedStateId, setSelectedStateId] = useState<string>('')
   const [profileFile, setProfileFile] = useState<File | null>(null) // actual file for API
   // const [preview, setPreview] = useState<string | null>(null)
   const [currentEmployeeId, setCurrentEmployeeId] = useState<number | null>(
     employeeId
   )
-  // const [initialFormData, setInitialFormData] = useState<typeof formData | null>(null);
+
   const [removeProfile, setRemoveProfile] = useState(false)
   const [countrySearchTerm, setCountrySearchTerm] = useState('')
+  const [phoneSearchTerm, setPhoneSearchTerm] = useState('')
   const [stateSearchTerm, setStateSearchTerm] = useState('')
   const [citySearchTerm, setCitySearchTerm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [countrySelectOpen, setCountrySelectOpen] = useState(false)
+  const [phoneSelectOpen, setPhoneSelectOpen] = useState(false)
   const [stateSelectOpen, setStateSelectOpen] = useState(false)
   const [citySelectOpen, setCitySelectOpen] = useState(false)
   const [selectedTimeZone, setSelectedTimeZone] = useState<Array<any>>(
@@ -260,6 +271,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   )
   const [selectedRoleId, setSelectedRoleId] = useState<Array<any>>([] as any)
   const [userCountry, setUserCountry] = useState('');
+  const [userPhoneNo, setUserPhone] = useState('');
   const [userTimezone, setUserTimezone] = useState('');
   const [passwordTouched, setPasswordTouched] = useState(false)
   console.log("usertimezoneee=====>>>", userTimezone);
@@ -311,6 +323,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       console.log("resssss=====>>>", res);
       setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '')
       setUserCountry(res?.country?.name)
+      
       setUserTimezone(res?.timezone?.name)
       // if server returns calling code, use it as fallback
       if (res?.country?.phone_code) {
@@ -341,6 +354,41 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     fetchStaticOptions()
   }, [])
 
+    useEffect(() => {
+    const fetchPhoneOptions = async () => {
+      try {
+        const phoneRes = await getAllocatedPhones()
+        console.log('phoneRes',phoneRes);
+        setAllocatePhone(
+          phoneRes.map((c: { friendly_name: string }) => ({
+            label: c.friendly_name,
+            value: String(c.friendly_name),
+          }))
+        )
+      } catch (err) {
+        toast.error('Failed to load phone nos.', { duration: 3000 })
+      } finally {
+        setloadingPhone(false)
+      }
+    }
+    fetchPhoneOptions()
+  }, [])
+
+   const fetchPhoneOptionsbySearch = async (val: string) => {
+      try {
+        const phoneRes = await getAllocatedPhones(val)
+        setAllocatePhone(
+          phoneRes.map((c: { friendly_name: string }) => ({
+            label: c.friendly_name,
+            value: String(c.friendly_name),
+          }))
+        )
+      } catch (err) {
+        toast.error('Failed to load phone nos.', { duration: 3000 })
+      } finally {
+        setloadingPhone(false)
+      }
+    }
   // ...rest of original code unchanged until PhoneInput instances...
 
   // Filtered arrays for options
@@ -355,6 +403,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     c.label.toLowerCase().includes(countrySearchTerm.toLowerCase())
   )
 
+  const filteredPhones = allocatedphone.filter((c) =>
+    c.label.toLowerCase().includes(phoneSearchTerm.toLowerCase())
+  )
+
       useEffect(() => {
     if (!currentEmployeeId) return
 
@@ -362,7 +414,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       setLoading(true)
       try {
         const emp = await getEmployeeById(currentEmployeeId)
-
+        setUserPhone(emp.phone_no)
         // Normalize phone values to digits only (no '+' or '-') and ensure they
         // are prefixed with a dial code fallback when missing.
         const ensureDialPrefixed = (raw: any, dialFallback: string) => {
@@ -521,17 +573,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     loadEmployeeAndCascadeData()
   }, [currentEmployeeId])
 
-  // useEffect(() => {
-  //     if (formData.country && countries.length && selectedCountryId !== formData.country) {
-  //         setSelectedCountryId(formData.country);
-  //     }
-  // }, [formData.country, countries, selectedCountryId]);
 
-  // useEffect(() => {
-  //     if (formData.state && states.length && !selectedStateId) {
-  //         setSelectedStateId(formData.state);
-  //     }
-  // }, [formData.state, states, selectedStateId]);
   useEffect(() => {
     // Force re-render of Select components when states are loaded and we have a state value
     if (
@@ -1086,6 +1128,11 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           setSelectedStateId('')
         }
       }
+      // Reset state and city when phone changes (except during initial load)
+      if (field === 'phone_no') {
+        setSelectedPhoneId(value)
+       
+      }
 
       // Handle state change
       if (field === 'state') {
@@ -1278,6 +1325,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           emergency_mobile_no: formData.emergency_mobile_no || undefined,
           emergency_relationship: formData.emergency_relationship || undefined,
           is_sales_agent: formData.is_sales_agent === '1' ? 1 : 0,
+          phone_no: formData.phone_no || undefined,
         }
 
         // Add password only if provided
@@ -1422,7 +1470,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   ]
 
   if (loadingStatic) return <AddEmployeeSkeleton />
-
+  if (loadingPhone) return <AddEmployeeSkeleton />
   return (
     <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate>
       <section className='px-2'>
@@ -1629,7 +1677,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               )}
             </div>
           ))}
-          <div className='space-y-2'>
+            <div className='space-y-2'>
             <Label>
               Country<span className='text-destructive'></span>
             </Label>
@@ -1970,6 +2018,79 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               >
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
+              </p>
+            )}
+          </div>
+          
+          <div className='space-y-2'>
+            <Label>
+              Allocated Phone<span className='text-destructive'></span>
+            </Label>
+            <Select
+              value={formData.phone_no}
+              open={phoneSelectOpen}
+              onOpenChange={(open) => {
+                setPhoneSelectOpen(open)
+                if (!open) {
+                  setPhoneSearchTerm('') // Clear search when dropdown closes
+                }
+              }}
+              onValueChange={(val) => {
+                handleChange('phone_no', val)
+                setSelectedPhoneId(val) 
+                setPhoneSearchTerm('')
+                setPhoneSelectOpen(false)
+              }}
+            >
+              <SelectTrigger className='w-full'>
+                <SelectValue placeholder={
+                  userPhoneNo ? (
+                    <span className="text-black">{userPhoneNo}</span>
+                  ) : (
+                    'Select Phone'
+                  )
+                }
+                />
+              </SelectTrigger>
+              <SelectContent side='bottom'>
+                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                  <input
+                    className='w-full rounded border p-1 text-sm'
+                    placeholder='Search...'
+                    value={phoneSearchTerm}
+                    onChange={(e) => {
+                      e.stopPropagation()
+                      setPhoneSearchTerm(e.target.value)
+                      fetchPhoneOptionsbySearch(e.target.value)
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Escape') {
+                        setPhoneSelectOpen(false)
+                      }
+                    }}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoFocus={false}
+                  />
+                </div>
+                {filteredPhones.length > 0 ? (
+                  filteredPhones.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {c.label}
+                    </SelectItem>
+                  ))
+                ) : (
+                  <div className='text-muted-foreground px-4 py-2 text-sm'>
+                    No data found
+                  </div>
+                )}
+              </SelectContent>
+            </Select>
+            {errors.phoneNo && (
+              <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                <AlertCircle className='h-4 w-4' />
+                {errors.phoneNo}
               </p>
             )}
           </div>

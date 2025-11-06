@@ -65,12 +65,12 @@ const EdificeCard = () => {
 const permission = usePermissionStore((state) => state.permissions);
     return (
         <>
-            <Card className="flex-1 flex flex-col bg-white rounded-lg px-4">
+            <Card className="flex-1 flex flex-col bg-white rounded-lg px-4 ml-3">
                 <div className="flex-shrink-0 flex items-center justify-center md:w-48 m-auto">
                     <img src={edificeCover} alt="Edifice Cover" />
                 </div>
-                <div className="flex flex-col ml-0 md:ml-6">
-                    <CardHeader>
+                <div className="flex flex-col">
+                    <CardHeader className="px-3">
                         <img src={edifice} alt="Edifice Logo" className="mb-4 md:mb-0" />
                         <CardTitle className="text-md font-bold">Create your Own Website</CardTitle>
                         <CardDescription className="text-sm">
@@ -78,7 +78,7 @@ const permission = usePermissionStore((state) => state.permissions);
                         </CardDescription>
                     </CardHeader>
                     {permission.includes('settings.sites.add') && 
-                    <CardContent className="mt-4">
+                    <CardContent className="mt-4 px-3">
                         <Button
                             className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"
                             onClick={handleCreateClick}

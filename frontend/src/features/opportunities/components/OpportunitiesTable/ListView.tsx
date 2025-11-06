@@ -203,7 +203,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
     };
     return (
-        <div className='relative pl-3'>
+        <div className='relative pl-3 pr-3'>
             {tabsValue === "opportunities" ?
                 (<>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">

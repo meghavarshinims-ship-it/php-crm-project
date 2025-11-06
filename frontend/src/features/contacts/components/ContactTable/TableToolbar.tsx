@@ -197,7 +197,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
     return (
         <div className='pt-1'>
-            <div className="relative">
+            <div className="relative mr-3 md:mr-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                 <input
                     type="text"
@@ -258,7 +258,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                             {permission.includes('contacts.add') &&
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-lg hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
+                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
                                             <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
                                         </Button>
                                     </TooltipTrigger>
