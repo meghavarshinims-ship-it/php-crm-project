@@ -46,7 +46,7 @@ class InvoiceService implements InvoiceServiceInterface
         $query->where(function($q) {
                 $today = now()->toDateString();
                 $q->whereRaw('paid_amount < total_amount')
-                ->where('due_date', '>', $today);
+                ->where('due_date', '<', $today);
             });
         }
 

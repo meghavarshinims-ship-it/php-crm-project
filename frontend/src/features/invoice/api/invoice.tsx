@@ -68,3 +68,9 @@ export const createPayment = async (payload: Record<string, any>): Promise<Invoi
   const { data } = await axios.post(`/stripe/payments`, payload);
   return data;
 };
+
+
+export const getInvoiceById = async (invoice_id:number): Promise<InvoiceListResponse> => {
+  const { data } = await axios.get(`invoice/${invoice_id}`);
+  return data;
+};
