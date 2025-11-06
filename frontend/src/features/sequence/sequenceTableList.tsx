@@ -167,7 +167,7 @@ export default function SequenceTableList({
 
       {/* ✅ Dialog for View Details */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className="max-w-6xl p-4">
+        <DialogContent className="!max-w-[95vw] p-4 bg-white">
           <DialogHeader>
             <DialogTitle>Sequence Details</DialogTitle>
             <DialogDescription>
@@ -178,37 +178,39 @@ export default function SequenceTableList({
           {detailsLoading ? (
             <div className="text-center py-6 text-gray-500">Loading details...</div>
           ) : Array.isArray(details) && details.length > 0 ? (
-            <div className="overflow-x-auto">
+            <div className="overflow-auto max-h-[85vh]">
               <table className="min-w-full border border-gray-200 text-sm">
                 <thead className="bg-gray-100">
                   <tr>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Sequence Name</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Module Type</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Trigger For</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Step Order</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Email Sent</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Email Sent At</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Email Schedule Datetime</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Action Name</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Template Name</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Contact Name</th>
-                    <th className="py-2 px-3 text-center border-b font-semibold">Contact Email</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Trigger For</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Step Order</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Sent</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Sent At</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Schedule Datetime</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Action Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Template Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Contact Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Contact Email</th>
                   </tr>
                 </thead>
                 <tbody>
                   {details.map((item: any, index: number) => (
                     <tr key={index} className="border-b hover:bg-gray-50">
-                      <td className="py-2 px-3 text-center">{item.sequence_name ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.module_type ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.trigger_for ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.step_order ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.email_sent ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.email_sent_at ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.email_schedule_datetime ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.action_name ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.template_name ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.contact_name ?? "—"}</td>
-                      <td className="py-2 px-3 text-center">{item.contact_email ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.trigger_for ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">Step {item.step_order ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">
+                        {item.email_sent === 1
+                          ? "Email Sent"
+                          : item.email_sent === 0
+                            ? "Pending"
+                            : "—"}
+                      </td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_sent_at ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_schedule_datetime ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.action_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.template_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.contact_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.contact_email ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
