@@ -198,18 +198,20 @@ export default function SequenceTableList({
                     <tr key={index} className="border-b hover:bg-gray-50">
                       <td className="py-2 px-4 text-left whitespace-nowrap">{item.trigger_for ?? "—"}</td>
                       <td className="py-2 px-4 text-left whitespace-nowrap">Step {item.step_order ?? "—"}</td>
-                      <td className={`py-2 px-4 text-left whitespace-nowrap font-medium
+                      <td className="py-2 px-4 text-left">
+                        <span className={`whitespace-nowrap rounded-sm text-xs font-semibold px-2 py-1 font-medium
     ${item.email_sent === 1
-                          ? "text-green-600 bg-green-50"
-                          : item.email_sent === 0
-                            ? "text-yellow-600 bg-yellow-50"
-                            : "text-gray-500"
-                        }`}>
-                        {item.email_sent === 1
-                          ? "Email Sent"
-                          : item.email_sent === 0
-                            ? "Pending"
-                            : "—"}
+                            ? "text-[#2AAE6C] bg-[#E3F8EA]"
+                            : item.email_sent === 0
+                              ? "text-yellow-600 bg-[#f8f3b7]"
+                              : "text-gray-500"
+                          }`}>
+                          {item.email_sent === 1
+                            ? "Email Sent"
+                            : item.email_sent === 0
+                              ? "Pending"
+                              : "—"}
+                        </span>
                       </td>
                       <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_sent_at ?? "—"}</td>
                       <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_schedule_datetime ?? "—"}</td>
