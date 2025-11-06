@@ -7,6 +7,9 @@ import AddTrigger from "./AddTrigger";
 import AddSequence from "./addSequence";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+
+// import { format, isValid } from "date-fns";
+// import { TimePicker } from "@/components/ui/timepicker";
 import './sequence.css'
 import {
     Select,
@@ -16,7 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable } from "@/api/sequenceApi";
+import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -71,62 +74,102 @@ interface Trigger {
     name: string;
     sequences: Sequence[];
 }
-// interface SequenceTableListProps {
-//     setShowSequenceTable: React.Dispatch<React.SetStateAction<boolean>>;
-//     setSelectedSequence: React.Dispatch<React.SetStateAction<Sequence | null>>;
-//     setView: React.Dispatch<React.SetStateAction<string>>; // or a wider union
-// }
+
 interface TimePickerProps {
     label?: string;
-    value: Date;
+    value: any;
     onChange: (value: Date) => void;
 }
 
 export function TimePicker({ label, value, onChange }: TimePickerProps) {
-    const [selectedTime, setSelectedTime] = React.useState<Date>(value ?? new Date());
-    // const [openSequence, setOpenSequence] = useState<{ open: boolean; index: number | null }>({
-    //     open: false,
-    //     index: null,
-    // });
+    const [selectedTime, setSelectedTime] = React.useState<Date>(
+        value instanceof Date ? new Date(1970, 0, 1, value.getHours(), value.getMinutes()) : new Date(1970, 0, 1, 0, 0)
+    );
+    const [open, setOpen] = React.useState(false);
 
-    const handleTimeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const [hours, minutes] = event.target.value.split(":");
-        const updatedDate = new Date(selectedTime);
-        updatedDate.setHours(Number(hours));
-        updatedDate.setMinutes(Number(minutes));
-        setSelectedTime(updatedDate);
-        onChange(updatedDate);
+    // Sync with prop changes
+    React.useEffect(() => {
+        if (value instanceof Date) {
+            setSelectedTime(new Date(1970, 0, 1, value.getHours(), value.getMinutes()));
+        }
+    }, [value]);
+
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const minutes = Array.from({ length: 60 }, (_, i) => i);
+
+    const handleSelect = (hour: number, minute: number) => {
+        const updated = new Date(1970, 0, 1, hour, minute);
+        setSelectedTime(updated);
+        onChange(updated);
+        setOpen(false);
     };
+
+    const selectedHour = selectedTime.getHours();
+    const selectedMinute = selectedTime.getMinutes();
 
     return (
         <div className="flex flex-col gap-1">
-            {label && (
-                <Label className="text-sm font-medium text-gray-700">{label}</Label>
-            )}
+            {label && <Label className="text-sm font-medium text-gray-700">{label}</Label>}
 
-            <Popover>
+            <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
                         className="w-[140px] justify-between text-left font-normal"
                     >
-                        <span>{format(selectedTime, "hh:mm a")}</span>
+                        <span>{format(selectedTime, "HH:mm")}</span>
                         <Clock className="h-4 w-4 opacity-50" />
                     </Button>
                 </PopoverTrigger>
 
-                <PopoverContent className="w-auto p-2" align="start">
-                    <input
-                        type="time"
-                        className="border border-gray-300 rounded-md p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        value={format(selectedTime, "HH:mm")}
-                        onChange={handleTimeChange}
-                    />
+                <PopoverContent className="w-[280px] p-3" align="start">
+                    <div className="flex gap-4">
+                        {/* Hours */}
+                        <div className="flex-1">
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Hours</p>
+                            <div className="h-[150px] border rounded-md overflow-auto">
+                                <div className="flex flex-col">
+                                    {hours.map((h) => (
+                                        <Button
+                                            key={h}
+                                            variant={selectedHour === h ? "default" : "ghost"}
+                                            className="w-full justify-center text-sm"
+                                            onClick={() => handleSelect(h, selectedMinute)}
+                                        >
+                                            {h.toString().padStart(2, "0")}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Minutes */}
+                        <div className="flex-1">
+                            <p className="text-xs font-semibold mb-2 text-gray-600 text-center">Minutes</p>
+                            <div className="h-[150px] border rounded-md overflow-auto">
+                                <div className="flex flex-col">
+                                    {minutes.map((m) => (
+                                        <Button
+                                            key={m}
+                                            variant={selectedMinute === m ? "default" : "ghost"}
+                                            className="w-full justify-center text-sm"
+                                            onClick={() => handleSelect(selectedHour, m)}
+                                        >
+                                            {m.toString().padStart(2, "0")}
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </PopoverContent>
             </Popover>
         </div>
     );
 }
+
+
+
 
 const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index }: any) => {
     return (
@@ -221,6 +264,7 @@ const SequenceTitleComponent = ({
     setSequenceTitle,
     setTitleError,
 }: any) => {
+
     return (
         <div className="bg-white z-10 w-full mx-auto mt-3 mb-6 relative">
             {/* Label (optional) */}
@@ -325,7 +369,85 @@ const WorkflowSettings = ({
     days,
     taskReq,
     setTaskReq,
+    sequenceId,
+    sequenceData,
+    setSelectedDays
 }: any) => {
+
+    // ✅ Initialize state from sequenceData if available
+    React.useEffect(() => {
+        if (sequenceData) {
+            setAllowReentry(sequenceData.allow_reentry);
+            setAllowMultiple(sequenceData.allow_multiple_opportunities);
+            setAllowStopResponse(sequenceData.stop_on_response);
+            setAllowSpecificTime(sequenceData.specific_time);
+            setAllowMarkAsRead(sequenceData.mark_as_read);
+
+            setSelectedDays([
+                ...(sequenceData.include_sunday ? ["Sunday"] : []),
+                ...(sequenceData.include_monday ? ["Monday"] : []),
+                ...(sequenceData.include_tuesday ? ["Tuesday"] : []),
+                ...(sequenceData.include_wednesday ? ["Wednesday"] : []),
+                ...(sequenceData.include_thursday ? ["Thursday"] : []),
+                ...(sequenceData.include_friday ? ["Friday"] : []),
+                ...(sequenceData.include_saturday ? ["Saturday"] : []),
+            ]);
+
+            setTaskReq((prev: any) => ({
+                ...prev,
+                from_name: sequenceData.from_name,
+                from_email: sequenceData.from_email,
+                from_number: sequenceData.from_number,
+                slot: {
+                    start_time: new Date(`1970-01-01T${sequenceData.start_time}`),
+                    end_time: new Date(`1970-01-01T${sequenceData.end_time}`),
+                },
+            }));
+        }
+    }, [sequenceData]);
+
+    // ✅ Function to apply changes
+    const handleApply = async () => {
+        const payload = {
+            emails_delivered: 100,   // example static values (replace if dynamic)
+            emails_opened: 100,
+            emails_clicked: 40,
+            emails_replied: 10,
+            emails_bounced: 5,
+
+            allow_reentry: allowReentry,
+            allow_multiple_opportunities: allowMultiple,
+            stop_on_response: allowStopResponse,
+            timezone_id: 2,
+            specific_time: allowSpecificTime,
+            start_time: taskReq?.slot?.start_time.toTimeString().slice(0, 5), // HH:mm
+            end_time: taskReq?.slot?.end_time.toTimeString().slice(0, 5),     // HH:mm
+
+            include_sunday: selectedDays.includes("Sunday"),
+            include_monday: selectedDays.includes("Monday"),
+            include_tuesday: selectedDays.includes("Tuesday"),
+            include_wednesday: selectedDays.includes("Wednesday"),
+            include_thursday: selectedDays.includes("Thursday"),
+            include_friday: selectedDays.includes("Friday"),
+            include_saturday: selectedDays.includes("Saturday"),
+
+            from_name: taskReq?.from_name || "Marketing Team",
+            from_email: taskReq?.from_email || "marketing@example.com",
+            from_number: taskReq?.from_number || "+15551234567",
+            mark_as_read: allowMarkAsRead,
+        };
+
+        console.log("✅ Final Workflow Settings Payload:", payload);
+        try {
+            const res = await updateSetting(sequenceId, payload);
+            toast.success("Workflow settings updated successfully!");
+            console.log("🟢 Response:", res);
+        } catch (err) {
+            toast.error("Failed to update workflow settings!");
+            console.error(err);
+        }
+    };
+
     return (
         <div className="flex flex-col gap-10 py-3 px-1">
             {/* CONTACT SECTION */}
@@ -452,20 +574,21 @@ const WorkflowSettings = ({
                             <TimePicker
                                 label="Start Time"
                                 value={taskReq.slot.start_time}
-                                onChange={(e) =>
+                                onChange={(val: Date) =>
                                     setTaskReq((prev: any) => ({
                                         ...prev,
-                                        slot: { start_time: e, end_time: e },
+                                        slot: { ...prev.slot, start_time: val },
                                     }))
                                 }
                             />
+
                             <TimePicker
                                 label="End Time"
                                 value={taskReq.slot.end_time}
-                                onChange={(e) =>
+                                onChange={(val: Date) =>
                                     setTaskReq((prev: any) => ({
                                         ...prev,
-                                        slot: { ...prev.slot, end_time: e },
+                                        slot: { ...prev.slot, end_time: val },
                                     }))
                                 }
                             />
@@ -505,22 +628,50 @@ const WorkflowSettings = ({
                 <div>
                     <Label className="text-sm font-medium text-gray-800 block mb-2">Sender Details</Label>
                     <div className="flex items-center gap-3 mb-2">
-                        <Input placeholder="From Name" className="w-[240px] border-gray-300 text-sm" />
-                        <Input placeholder="From Email" className="w-[240px] border-gray-300 text-sm" />
+                        <Input
+                            placeholder="From Name"
+                            className="w-[240px] border-gray-300 text-sm"
+                            value={taskReq?.from_name || ""}
+                            onChange={(e) =>
+                                setTaskReq((prev: any) => ({
+                                    ...prev,
+                                    from_name: e.target.value,
+                                }))
+                            }
+                        />
+                        <Input
+                            placeholder="From Email"
+                            className="w-[240px] border-gray-300 text-sm"
+                            value={taskReq?.from_email || ""}
+                            onChange={(e) =>
+                                setTaskReq((prev: any) => ({
+                                    ...prev,
+                                    from_email: e.target.value,
+                                }))
+                            }
+                        />
                     </div>
                 </div>
 
                 {/* From Number */}
                 <div>
                     <Label className="text-sm font-medium text-gray-800 block mb-1">From Number</Label>
-                    <Select>
+                    <Select
+                        value={taskReq?.from_number || ""}
+                        onValueChange={(val) =>
+                            setTaskReq((prev: any) => ({
+                                ...prev,
+                                from_number: val,
+                            }))
+                        }
+                    >
                         <SelectTrigger className="w-[260px] bg-white border-gray-300">
                             <SelectValue placeholder="Select From Number" />
                         </SelectTrigger>
                         <SelectContent className="z-[2000]">
                             <SelectGroup>
-                                <SelectItem value="num1">+1 (555) 555-1234</SelectItem>
-                                <SelectItem value="num2">+44 20 7946 0958</SelectItem>
+                                <SelectItem value="+15551234567">+1 (555) 555-1234</SelectItem>
+                                <SelectItem value="+442079460958">+44 20 7946 0958</SelectItem>
                             </SelectGroup>
                         </SelectContent>
                     </Select>
@@ -546,10 +697,23 @@ const WorkflowSettings = ({
                         </p>
                     </div>
                 </div>
+
+                {/* Apply Button */}
+                <div className="flex justify-end items-center mb-6 mr-10">
+                    <Button onClick={handleApply} className="bg-blue-600">
+                        Apply
+                    </Button>
+                </div>
             </section>
         </div>
     );
 };
+
+
+
+
+
+
 
 
 const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
@@ -587,6 +751,8 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 
+
+
 export default function SwitchTabs({ sequence, setView }: any) {
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
@@ -604,6 +770,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
     const [selectedDays, setSelectedDays] = useState(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]);
     const [titleError, setTitleError] = useState<string>("");
     const [isSaving, setIsSaving] = useState(false);
+    const [sequenceData, setSequenceData] = useState<any>(null);
 
 
 
@@ -617,14 +784,13 @@ export default function SwitchTabs({ sequence, setView }: any) {
 
     const [taskReq, setTaskReq] = useState({
         slot: {
-            start_time: new Date(),
-            end_time: new Date(),
+            start_time: "00:00",
+            end_time: "00:00",
         },
     });
 
 
     useEffect(() => {
-        console.log("sequence=====", sequence)
         const fetchSequence = async () => {
             if (!sequence?.id) {
                 console.warn("⚠️ No sequence ID found, skipping API call...");
@@ -636,6 +802,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 console.log("📡 Fetching sequence from backend...");
                 const response = await getSequenceById(sequence.id);
                 console.log("✅ Sequence fetched:", response);
+                setSequenceData(response);
 
                 if (response) {
                     // 🧠 Transform backend → frontend structure
@@ -757,11 +924,11 @@ export default function SwitchTabs({ sequence, setView }: any) {
         insertIndex?: number,
         editSequenceId?: number | null
     ) => {
-        console.log("🔹 handleSaveSequence called with:");
-        console.log("triggerId:", triggerId);
-        console.log("data:", data);
-        console.log("insertIndex:", insertIndex);
-        console.log("editSequenceId:", editSequenceId);
+        // console.log("🔹 handleSaveSequence called with:");
+        // console.log("triggerId:", triggerId);
+        // console.log("data:", data);
+        // console.log("insertIndex:", insertIndex);
+        // console.log("editSequenceId:", editSequenceId);
 
         if (!triggerId) return;
 
@@ -857,12 +1024,13 @@ export default function SwitchTabs({ sequence, setView }: any) {
                     >
                         Overview
                     </TabsTrigger>
-                    {/* <TabsTrigger
+                    <TabsTrigger
                         value="settings"
+                        disabled={!sequence?.id}
                         className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     >
                         Settings
-                    </TabsTrigger> */}
+                    </TabsTrigger>
                 </TabsList>
 
                 {/* -------- OVERVIEW TAB -------- */}
@@ -982,6 +1150,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                             onClick={async () => {
                                 if (isSaving) return; // prevent double click
                                 setIsSaving(true); // ⏳ Start loading
+                                // console.log("allSequences====", sequenceData);
 
                                 if (!sequenceTitle || !sequenceTitle.trim()) {
                                     setTitleError("Sequence title is required");
@@ -997,6 +1166,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                 }
 
                                 const allSequences = triggers.flatMap((trigger) => trigger.sequences || []);
+
+                                // console.log("allSequences====",response)
                                 if (allSequences.length === 0) {
                                     toast.error("Sequence required!", { duration: 3000 });
                                     setIsSaving(false);
@@ -1020,20 +1191,21 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                         stop_on_response: false,
                                         timezone_id: 1,
                                         specific_time: false,
-                                        start_time: "09:00",
-                                        end_time: "18:00",
-                                        include_sunday: false,
-                                        include_monday: true,
-                                        include_tuesday: true,
-                                        include_wednesday: true,
-                                        include_thursday: true,
-                                        include_friday: true,
-                                        include_saturday: false,
-                                        from_name: null,
-                                        from_email: null,
-                                        from_number: null,
-                                        mark_as_read: false,
+                                        start_time: sequenceData?.start_time ?? "09:00",
+                                        end_time: sequenceData?.end_time ?? "18:00",
+                                        include_sunday: sequenceData?.include_sunday ?? false,
+                                        include_monday: sequenceData?.include_monday ?? true,
+                                        include_tuesday: sequenceData?.include_tuesday ?? true,
+                                        include_wednesday: sequenceData?.include_wednesday ?? true,
+                                        include_thursday: sequenceData?.include_thursday ?? true,
+                                        include_friday: sequenceData?.include_friday ?? true,
+                                        include_saturday: sequenceData?.include_saturday ?? false,
+                                        from_name: sequenceData?.from_name ?? null,
+                                        from_email: sequenceData?.from_email ?? null,
+                                        from_number: sequenceData?.from_number ?? null,
+                                        mark_as_read: sequenceData?.mark_as_read ?? false,
                                     };
+
 
                                     const finalData = {
                                         ...defaultSequenceData,
@@ -1041,7 +1213,6 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                         trigger_event: triggers[0].name,
                                     };
 
-                                    console.log("🧩 Final JSON Payload (Sequence):", finalData);
 
                                     let response;
                                     if (sequence?.id) {
@@ -1160,8 +1331,11 @@ export default function SwitchTabs({ sequence, setView }: any) {
                         selectedDays={selectedDays}
                         toggleDay={toggleDay}
                         days={days}
+                        setSelectedDays={setSelectedDays}
                         taskReq={taskReq}
                         setTaskReq={setTaskReq}
+                        sequenceId={sequence?.id}
+                        sequenceData={sequenceData}
                     />
                 </TabsContent>
             </Tabs>
