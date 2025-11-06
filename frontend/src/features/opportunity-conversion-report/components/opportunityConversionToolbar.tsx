@@ -16,6 +16,7 @@ import axios from "axios";
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
