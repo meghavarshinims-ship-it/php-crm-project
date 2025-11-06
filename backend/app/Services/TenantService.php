@@ -485,7 +485,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
             'personal_email' => $companyData['email'],
             'mobile_no' => $companyData['phone'] ?? null,
             'work_phone_no' => $companyData['phone'] ?? null,
-            'password' => $defaultPassword,
+            'password' =>  Hash::make($companyData['password']),
             'role_id' => $defaultRoleId,
             'job_title' => 'Administrator',
             'is_active' => true,

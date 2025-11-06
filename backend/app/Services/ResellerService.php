@@ -104,6 +104,7 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
         'contact_person' => $request->contact_person ?? $request->name,
         'reseller_id' => $reseller->id,
         'is_reseller' => 1,
+        'password' => $request->password
     ];
 
     $employeeData = [
