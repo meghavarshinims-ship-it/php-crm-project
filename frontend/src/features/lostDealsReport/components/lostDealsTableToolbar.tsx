@@ -14,19 +14,16 @@ import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import axios from "axios";
 
 interface LostDealsTableToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
-    tableData: any[];
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
-    tableData,
 }) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
@@ -36,6 +33,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
+    const [exporting, setExporting] = useState(false); // 🔹 new state for Export
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
@@ -54,6 +52,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     }, []);
 
     // ✅ Handle Search
+    // ✅ Search
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
@@ -61,9 +60,9 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         }
 
         try {
-            setLoading(true);
+            setLoading(true); // 🔹 only affects the Search button
             setFiltersApplied(true);
-            onSearchTriggered(true); // ✅ Mark that search is triggered
+            onSearchTriggered(true);
 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
@@ -90,32 +89,49 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         setSourceIds([]);
         setFiltersApplied(false);
         onDataFetched([]);
-        onSearchTriggered(false); // ✅ Reset the table message
+        onSearchTriggered(false);
     };
 
-    // ✅ Export to Excel
-    const handleExport = () => {
+    // ✅ Backend Excel Export
+    // ✅ Export
+    const handleExport = async () => {
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before exporting.", { duration: 3000 });
+            return;
+        }
+
         try {
-            if (!tableData || tableData.length === 0) {
-                toast.warning("No data to export.", { duration: 3000 });
-                return;
-            }
+            setExporting(true); // 🔹 new state used for export only
+            toast.info("Preparing Excel file...", { duration: 3000 });
 
-            const worksheet = XLSX.utils.json_to_sheet(tableData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Lost Deals");
+            const payload = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+                export: "excel",
+            };
 
-            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-            const blob = new Blob([excelBuffer], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            const response = await axios.post("/reports/lost-opportunities", payload, {
+                responseType: "blob",
             });
 
-            saveAs(blob, "Lost_Deals_Report.xlsx");
-            toast.success("Excel exported successfully!", { duration: 3000 });
+            const blob = new Blob([response.data], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Lost_Deals_Report.xlsx";
+            link.click();
+            window.URL.revokeObjectURL(url);
+
+            toast.success("Excel downloaded successfully!", { duration: 3000 });
         } catch (error) {
             console.error("❌ Excel Export Error:", error);
             toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
         } finally {
+            setExporting(false); // 🔹 reset
             setExportMenuOpen(false);
         }
     };
@@ -198,10 +214,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                 {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
+                    {/* 🔍 Search Button */}
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
-                        disabled={loading}
+                        disabled={loading || exporting} // 🔹 prevent both actions at once
                     >
                         <Search className="w-4 h-4" />
                         {loading ? "Searching..." : "Search"}
@@ -222,13 +239,15 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
             {/* 📤 Export */}
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
+                {/* 📤 Export Button */}
                 <Button
                     variant="outline"
                     className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
+                    disabled={exporting || loading} // 🔹 prevent clicks while working
                 >
                     <FileDown className="w-4 h-4" />
-                    Export
+                    {exporting ? "Exporting..." : "Export"} {/* 🔹 updated text */}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
