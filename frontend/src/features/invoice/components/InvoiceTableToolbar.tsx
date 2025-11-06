@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 interface InvoiceFilterBarProps {
   onStatusChange?: (status: string) => void
   onSearch?: (query: string) => void
+
+  
 }
 
 const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
@@ -59,7 +61,7 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search..."
+            placeholder="Search clients..."
             value={searchQuery}
             onChange={handleSearchChange}
             className="pl-9 h-[38px] rounded-md"

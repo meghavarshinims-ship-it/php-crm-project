@@ -156,7 +156,7 @@ const AddBillingForm: React.FC = () => {
       billing_due_days: "",
       tax_percentage: "",
       invoice_notes: "",
-      total:''
+      total:'0'
     },
   })
 
@@ -220,6 +220,7 @@ const AddBillingForm: React.FC = () => {
       billing_due_days: Number(data.billing_due_days),
       tax_percentage: Number(data.tax_percentage),
       invoice_notes: data.invoice_notes || "N/A",
+      total:Number(data.total)
     }
 
     try {
@@ -309,7 +310,7 @@ useEffect(() => {
     const total = cost + (cost * tax) / 100
     form.setValue("total", total.toFixed(2))
   }
-}, [watchBillingType, watchCost, watchTax, watchCompanyId, formData,billingId,])
+}, [watchBillingType, watchCost, watchTax, watchCompanyId, formData])
 
 
   return (
@@ -451,7 +452,7 @@ useEffect(() => {
                       name="cost"
                       render={({ field }) => (
                         <FormItem>
-                                                    <div className="flex justify-between items-center">
+                        <div className="flex justify-between items-center">
                             <FormLabel>
                               {costText ? costText : "Cost ($)"} <span className="text-red-500">*</span>
                             </FormLabel>

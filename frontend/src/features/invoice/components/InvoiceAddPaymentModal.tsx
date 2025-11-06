@@ -28,17 +28,21 @@ import {
   SelectItem,
 } from "@/components/ui/select"
 import { FormDatePicker } from "../components/DatePicker"
+import { useCreatePayment } from "../hooks/useInvoice"
+
 
 const paymentSchema = z.object({
-  paymentDate: z.date({ required_error: "Payment Date is required" }),
-  paymentMode: z.string().nonempty("Payment Mode is required"),
-  transactionId: z.string().nonempty("Transaction ID is required"),
-  amountPaid: z
+  payment_date: z.date({ required_error: "Payment Date is required" }),
+  payment_method: z.string().nonempty("Payment Mode is required"),
+  transaction_id: z.string().nonempty("Transaction ID is required"),
+  amount: z
     .string()
     .nonempty("Amount Paid is required")
     .refine((val) => Number(val) > 0, "Amount must be greater than 0"),
-  invoiceStatus: z.string().nonempty("Invoice Status is required"),
-  notes: z.string().optional(),
+   status: z.string().nonempty("Invoice Status is required"),
+   notes: z.string().optional(),
+   invoice_id: z.number().optional(),
+   company_id: z.number().optional(),
 })
 
 type PaymentFormValues = z.infer<typeof paymentSchema>
@@ -47,7 +51,9 @@ interface AddPaymentModalProps {
   open: boolean
   onClose: () => void
   clientName: string
-  onSave?: (data: PaymentFormValues) => void
+
+  invoiceID:number
+  companyID:number
 }
 
 const paymentModes = [
@@ -60,35 +66,44 @@ const paymentModes = [
 const invoiceStatuses = [
   { label: "Paid", value: "paid" },
   { label: "Partially Paid", value: "partially_paid" },
-  { label: "Pending", value: "pending" },
+ //invoiceStatus { label: "Pending", value: "pending" },
 ]
+
+  
 
 const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
   open,
   onClose,
   clientName,
-  onSave,
+  invoiceID,
+  companyID
 }) => {
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
-      paymentDate: undefined,
-      paymentMode: "",
-      transactionId: "",
-      amountPaid: "",
-      invoiceStatus: "",
+      payment_date: undefined,
+      payment_method: "",
+      transaction_id: "",
+      amount: "",
+      status: "",
       notes: "",
+      company_id: companyID,
+      invoice_id:invoiceID
     },
   })
 
+  const createPayment = useCreatePayment();
+
+
   const handleSubmit = (data: PaymentFormValues) => {
-    onSave?.(data)
-    alert(
-      `✅ Payment of ₹${data.amountPaid} for ${clientName} via ${data.paymentMode} (${data.invoiceStatus})`
-    )
-    form.reset()
-    onClose()
-  }
+    createPayment.mutate(data, {
+      onSuccess: () => {
+        form.reset();
+        onClose();
+      }
+    });
+  };
+
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -107,7 +122,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
           >
             <FormField
               control={form.control}
-              name="paymentDate"
+              name="payment_date"
               render={() => (
                 <FormItem>
                   <FormLabel>
@@ -115,11 +130,11 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                   </FormLabel>
                   <div
                     className={`${
-                      form.formState.errors.paymentDate ? "border border-red-500 rounded-md" : ""
+                      form.formState.errors.payment_date ? "border border-red-500 rounded-md" : ""
                     }`}
                   >
                     <FormDatePicker
-                      name="paymentDate"
+                      name="payment_date"
                       placeholder="Select Payment Date"
                       control={form.control}
                     />
@@ -131,7 +146,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
 
             <FormField
               control={form.control}
-              name="paymentMode"
+              name="payment_method"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
@@ -144,7 +159,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                     >
                       <SelectTrigger
                         className={`w-full ${
-                          form.formState.errors.paymentMode
+                          form.formState.errors.payment_method
                             ? "border-red-500"
                             : ""
                         }`}
@@ -167,7 +182,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
 
             <FormField
               control={form.control}
-              name="transactionId"
+              name="transaction_id"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
@@ -177,7 +192,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                     <Input
                       placeholder="Enter Transaction ID"
                       className={`${
-                        form.formState.errors.transactionId
+                        form.formState.errors.transaction_id
                           ? "border-red-500"
                           : ""
                       }`}
@@ -191,7 +206,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
 
             <FormField
               control={form.control}
-              name="amountPaid"
+              name="amount"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
@@ -206,7 +221,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                         type="number"
                         placeholder="Enter amount paid"
                         className={`pl-7 ${
-                          form.formState.errors.amountPaid
+                          form.formState.errors.amount
                             ? "border-red-500"
                             : ""
                         }`}
@@ -221,7 +236,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
 
             <FormField
               control={form.control}
-              name="invoiceStatus"
+              name="status"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
@@ -234,7 +249,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                     >
                       <SelectTrigger
                         className={`w-full ${
-                          form.formState.errors.invoiceStatus
+                          form.formState.errors.status
                             ? "border-red-500"
                             : ""
                         }`}
