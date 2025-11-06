@@ -36,9 +36,10 @@ import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 interface NumberItem {
   id: number;
   flagUrl: string;
+
+  country_name: string;
+  friendly_name: string;
   phoneNumber: string;
-  country: string;
-  name: string;
   approvalStatus: string;
   sms: boolean,
   mms: boolean,
@@ -167,20 +168,20 @@ export function NumbersTable() {
                 <div className="flex items-center gap-3">
                   <img
                     src={item.flagUrl}
-                    alt={item.country}
+                    alt={item.country_name}
                     className="w-5 h-5 rounded-full"
                   />
                   <div>
-                    <div className="font-medium">{item.phoneNumber}</div>
+                    <div className="font-medium">{item.friendly_name}  </div>
                     <div className="text-sm text-muted-foreground">
-                      {item.country}
+                      {item.country_name}
                     </div>
                   </div>
                 </div>
               </TableCell>
 
               <TableCell>
-                <span className="font-medium">{item.name}</span>
+                <span className="font-medium">{item.friendly_name}</span>
               </TableCell>
 
               <TableCell>
@@ -194,6 +195,7 @@ export function NumbersTable() {
                   {item.voice && (
                     <img src={callIcon} alt="Voice" className="w-4 h-4" />
                   )}
+          
                 </div>
               </TableCell>
 

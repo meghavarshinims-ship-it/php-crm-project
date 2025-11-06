@@ -105,6 +105,16 @@ export const getCountries = async () => {
   return data.data
 }
 
+export const getAllocatedPhones = async (term = '') => {
+  const url = term
+    ? `/get-all-phone-number?term=${encodeURIComponent(term)}`
+    : `/get-all-phone-number`
+
+  const { data } = await axios.get(url)
+  return data.data
+}
+
+
 export const getStatesByCountry = async (countryId: number) => {
   const { data } = await axios.get(`/states/${countryId}`)
   return data.data
