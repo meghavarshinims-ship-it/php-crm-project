@@ -23,7 +23,13 @@ class TwilioSetupController extends Controller
     public function getTwilioDetails(Request $request)
     {
         $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
-
+        $twilio_details = (isset($integration->value) && !empty($integration->value))?json_decode($integration->value):[];
+        
+        if(!empty($twilio_details) && (!empty(auth()->user()->phone_no))){
+            $twilio_details->TWILIO_FROM = auth()->user()->phone_no;
+            $integration->value = json_encode($twilio_details, JSON_UNESCAPED_SLASHES);
+            $integration->save();
+        }
         return response()->json([
             "code" => 200,
             "message" => "Twilio details fetched successfully",
