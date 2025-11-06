@@ -6,6 +6,15 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import { getAllsequence } from "@/api/sequenceApi";
+import { getSequenceDetails } from "@/api/sequenceDetailApi"; // ✅ new API import
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 interface SequenceTableListProps {
   setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -18,6 +27,12 @@ export default function SequenceTableList({
 }: SequenceTableListProps) {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // ✅ Dialog-related states
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedSequence, setSelectedSequenceData] = useState<any | null>(null);
+  const [details, setDetails] = useState<any | null>(null);
+  const [detailsLoading, setDetailsLoading] = useState(false);
 
   useEffect(() => {
     const fetchSequences = async () => {
@@ -48,6 +63,22 @@ export default function SequenceTableList({
     fetchSequences();
   }, []);
 
+  // ✅ Fetch details & open dialog
+  const handleViewDetails = async (row: any) => {
+    setSelectedSequenceData(row);
+    setOpenDialog(true);
+    setDetailsLoading(true);
+
+    try {
+      const res = await getSequenceDetails(row.id);
+      setDetails(res);
+    } catch (error) {
+      console.error("❌ Error loading sequence details:", error);
+    } finally {
+      setDetailsLoading(false);
+    }
+  };
+
   const columns: ColumnDef<any>[] = [
     {
       accessorFn: (row) => row.title ?? row.name,
@@ -55,10 +86,10 @@ export default function SequenceTableList({
       header: "Title",
       cell: ({ row }) => (
         <span
-          className="font-medium text-blue-600 cursor-pointer hover:underline"
+          className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
           onClick={() => {
             if (setSelectedSequence) setSelectedSequence(row.original);
-            if (setShowSequenceTable) setShowSequenceTable(true); // update parent button
+            if (setShowSequenceTable) setShowSequenceTable(true);
           }}
         >
           {row.original.title ?? row.original.name}
@@ -73,6 +104,20 @@ export default function SequenceTableList({
     { accessorKey: "Replied", header: "Replied" },
     { accessorKey: "bounced", header: "Bounced" },
     { accessorKey: "Owner", header: "Owner" },
+    {
+      accessorKey: "action",
+      header: "Action",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
+          onClick={() => handleViewDetails(row.original)} // ✅ new dialog trigger
+        >
+          View
+        </Button>
+      ),
+    },
     { accessorKey: "status", header: "Status" },
   ];
 
@@ -85,7 +130,7 @@ export default function SequenceTableList({
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
   return (
-    <div className="p-4">
+    <div>
       <table className="min-w-full border border-gray-200 text-sm">
         <thead className="bg-gray-100">
           {table.getHeaderGroups().map((headerGroup) => (
@@ -119,6 +164,71 @@ export default function SequenceTableList({
           No sequence data available.
         </div>
       )}
+
+      {/* ✅ Dialog for View Details */}
+      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+        <DialogContent className="!max-w-[95vw] p-4 bg-white">
+          <DialogHeader>
+            <DialogTitle>Sequence Details</DialogTitle>
+            <DialogDescription>
+              Detailed information for this sequence.
+            </DialogDescription>
+          </DialogHeader>
+
+          {detailsLoading ? (
+            <div className="text-center py-6 text-gray-500">Loading details...</div>
+          ) : Array.isArray(details) && details.length > 0 ? (
+            <div className="overflow-auto max-h-[85vh]">
+              <table className="min-w-full border border-gray-200 text-sm">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Trigger For</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Step Order</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Sent</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Sent At</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Email Schedule Datetime</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Action Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Template Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Contact Name</th>
+                    <th className="py-2 px-4 text-left border-b font-semibold whitespace-nowrap">Contact Email</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {details.map((item: any, index: number) => (
+                    <tr key={index} className="border-b hover:bg-gray-50">
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.trigger_for ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">Step {item.step_order ?? "—"}</td>
+                      <td className={`py-2 px-4 text-left whitespace-nowrap font-medium
+    ${item.email_sent === 1
+                          ? "text-green-600 bg-green-50"
+                          : item.email_sent === 0
+                            ? "text-yellow-600 bg-yellow-50"
+                            : "text-gray-500"
+                        }`}>
+                        {item.email_sent === 1
+                          ? "Email Sent"
+                          : item.email_sent === 0
+                            ? "Pending"
+                            : "—"}
+                      </td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_sent_at ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.email_schedule_datetime ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.action_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.template_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.contact_name ?? "—"}</td>
+                      <td className="py-2 px-4 text-left whitespace-nowrap">{item.contact_email ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="text-center text-gray-500 py-6 border border-gray-200 rounded-md">
+              No data available
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

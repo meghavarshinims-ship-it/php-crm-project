@@ -197,40 +197,40 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
 
     return (
         <div className='pt-1'>
-            <div className='pr-4 pt-3'>
-                <div className="relative">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                    <input
-                        type="text"
-                        placeholder="Search"
-                        value={searchInput}
-                        onChange={e => setSearchInput(e.target.value)}
-                        // onKeyUp={() => handleSearchContact(searchInput)}
-                        // onKeyDown={e => {
-                        //     if (e.key === "Enter") handleSearchContact(searchInput)
-                        // }}
-                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
-                    />
-                </div>
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
+                <input
+                    type="text"
+                    placeholder="Search"
+                    value={searchInput}
+                    onChange={e => setSearchInput(e.target.value)}
+                    // onKeyUp={() => handleSearchContact(searchInput)}
+                    // onKeyDown={e => {
+                    //     if (e.key === "Enter") handleSearchContact(searchInput)
+                    // }}
+                    className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
+                />
             </div>
             <div className="flex justify-between items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
-                {/* Left: Search + Filters */}
-                <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-3 lg:justify-start">
+                <div className='flex gap-2'>
+                    {/* Left: Search + Filters */}
+                    <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
-                    {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                    {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />}
-                    <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
-                    {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
-                    {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                    <Button
-                        variant="ghost"
-                        className={`text-sm text-black flex items-center gap-0`}
-                        onClick={() => { setClearAllFilters(true) }}
-                    >
-                        <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
-                        Clear Filter
-                    </Button>
+                        {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
+                        {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />}
+                        <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                        {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
+                        {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
+                        <Button
+                            variant="ghost"
+                            className={`text-sm text-black flex items-center gap-0`}
+                            onClick={() => { setClearAllFilters(true) }}
+                        >
+                            <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
+                            Clear Filter
+                        </Button>
 
+                    </div>
                 </div>
 
                 {/* Right: Icon Buttons */}

@@ -30,6 +30,8 @@ import {
   DialogDescription,
   DialogClose,
 } from "@/components/ui/dialog";
+import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 
 interface NumberItem {
   id: number;
@@ -152,7 +154,11 @@ export function NumbersTable() {
           {data.length === 0 && (
             <TableRow>
               <TableCell colSpan={4}>
-                <p className="text-center text-gray-500 py-6 font-bold">No data found</p>
+                <EmptyCardState
+                    imageSrc={showEmptyIconUserRole}
+                    title="No data found"
+                />
+                {/* <p className="text-center text-gray-500 py-6 font-bold">No data found</p> */}
               </TableCell>
             </TableRow>
           )}
