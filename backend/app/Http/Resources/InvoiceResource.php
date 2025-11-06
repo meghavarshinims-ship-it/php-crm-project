@@ -33,13 +33,13 @@ class InvoiceResource extends JsonResource
         }
         elseif ($paidAmount > 0 && $paidAmount < $grandTotal) {
     
-            if ($dueDate && $dueDate->gt($today)) {
+            if ($dueDate && $today->gt($dueDate)) {
                 $computedStatus = 'overdue';
             } else {
                 $computedStatus = 'partially_paid';
             }
         }
-        elseif ($dueDate && $dueDate->gt($today)) {
+        elseif ($dueDate && $today->gt($dueDate)) {
             $computedStatus = 'overdue';
         }
         else {

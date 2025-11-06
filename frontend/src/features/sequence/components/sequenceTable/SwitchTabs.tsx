@@ -407,46 +407,47 @@ const WorkflowSettings = ({
     }, [sequenceData]);
 
     // ✅ Function to apply changes
-    const handleApply = async () => {
-        const payload = {
-            emails_delivered: 100,   // example static values (replace if dynamic)
-            emails_opened: 100,
-            emails_clicked: 40,
-            emails_replied: 10,
-            emails_bounced: 5,
+    const handleApply
+        = async () => {
+            const payload = {
+                emails_delivered: 100,   // example static values (replace if dynamic)
+                emails_opened: 100,
+                emails_clicked: 40,
+                emails_replied: 10,
+                emails_bounced: 5,
 
-            allow_reentry: allowReentry,
-            allow_multiple_opportunities: allowMultiple,
-            stop_on_response: allowStopResponse,
-            timezone_id: 2,
-            specific_time: allowSpecificTime,
-            start_time: taskReq?.slot?.start_time.toTimeString().slice(0, 5), // HH:mm
-            end_time: taskReq?.slot?.end_time.toTimeString().slice(0, 5),     // HH:mm
+                allow_reentry: allowReentry,
+                allow_multiple_opportunities: allowMultiple,
+                stop_on_response: allowStopResponse,
+                timezone_id: 2,
+                specific_time: allowSpecificTime,
+                start_time: taskReq?.slot?.start_time.toTimeString().slice(0, 5), // HH:mm
+                end_time: taskReq?.slot?.end_time.toTimeString().slice(0, 5),     // HH:mm
 
-            include_sunday: selectedDays.includes("Sunday"),
-            include_monday: selectedDays.includes("Monday"),
-            include_tuesday: selectedDays.includes("Tuesday"),
-            include_wednesday: selectedDays.includes("Wednesday"),
-            include_thursday: selectedDays.includes("Thursday"),
-            include_friday: selectedDays.includes("Friday"),
-            include_saturday: selectedDays.includes("Saturday"),
+                include_sunday: selectedDays.includes("Sunday"),
+                include_monday: selectedDays.includes("Monday"),
+                include_tuesday: selectedDays.includes("Tuesday"),
+                include_wednesday: selectedDays.includes("Wednesday"),
+                include_thursday: selectedDays.includes("Thursday"),
+                include_friday: selectedDays.includes("Friday"),
+                include_saturday: selectedDays.includes("Saturday"),
 
-            from_name: taskReq?.from_name || "Marketing Team",
-            from_email: taskReq?.from_email || "marketing@example.com",
-            from_number: taskReq?.from_number || "+15551234567",
-            mark_as_read: allowMarkAsRead,
+                from_name: taskReq?.from_name || "Marketing Team",
+                from_email: taskReq?.from_email || "marketing@example.com",
+                from_number: taskReq?.from_number || "+15551234567",
+                mark_as_read: allowMarkAsRead,
+            };
+
+            console.log("✅ Final Workflow Settings Payload:", payload);
+            try {
+                const res = await updateSetting(sequenceId, payload);
+                toast.success("Workflow settings updated successfully!");
+                console.log("🟢 Response:", res);
+            } catch (err) {
+                toast.error("Failed to update workflow settings!");
+                console.error(err);
+            }
         };
-
-        console.log("✅ Final Workflow Settings Payload:", payload);
-        try {
-            const res = await updateSetting(sequenceId, payload);
-            toast.success("Workflow settings updated successfully!");
-            console.log("🟢 Response:", res);
-        } catch (err) {
-            toast.error("Failed to update workflow settings!");
-            console.error(err);
-        }
-    };
 
     return (
         <div className="flex flex-col gap-10 py-3 px-1">
@@ -1186,13 +1187,13 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                         emails_clicked: 0,
                                         emails_replied: 0,
                                         emails_bounced: 0,
-                                        allow_reentry: false,
-                                        allow_multiple_opportunities: false,
-                                        stop_on_response: false,
-                                        timezone_id: 1,
-                                        specific_time: false,
-                                        start_time: sequenceData?.start_time ?? "09:00",
-                                        end_time: sequenceData?.end_time ?? "18:00",
+                                        allow_reentry: sequenceData?.allow_reentry ?? false,
+                                        allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
+                                        stop_on_response: sequenceData?.stop_on_response ?? false,
+                                        timezone_id: sequenceData?.timezone_id ?? 1,
+                                        specific_time: sequenceData?.specific_time ?? false,
+                                        start_time: sequenceData?.start_time?.slice(0, 5) ?? "09:00", // HH:mm
+                                        end_time: sequenceData?.end_time?.slice(0, 5) ?? "18:00",       // HH:mm
                                         include_sunday: sequenceData?.include_sunday ?? false,
                                         include_monday: sequenceData?.include_monday ?? true,
                                         include_tuesday: sequenceData?.include_tuesday ?? true,
@@ -1205,6 +1206,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                         from_number: sequenceData?.from_number ?? null,
                                         mark_as_read: sequenceData?.mark_as_read ?? false,
                                     };
+
 
 
                                     const finalData = {

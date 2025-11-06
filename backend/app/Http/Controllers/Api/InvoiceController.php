@@ -45,7 +45,12 @@ class InvoiceController extends Controller
         }
 
 
-        $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date) : null;
+       $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date) : null;
+
+if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
+    $dueIn7Days += $remaining;
+}
+
       
       //  if ($dueDate && $dueDate->lt($today) && $remaining > 0) {
 
@@ -53,9 +58,7 @@ class InvoiceController extends Controller
         //}
 
 
-        if ($dueDate && $dueDate->between($today, $today->copy()->addDays(7))) {
-            $dueIn7Days += $remaining;
-        }
+  
     }
 
     // Wrap paginator in ResourceCollection with meta
