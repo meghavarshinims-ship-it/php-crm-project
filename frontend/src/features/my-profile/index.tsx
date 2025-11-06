@@ -9,7 +9,7 @@ export default function MyProfiles() {
             <PageHeader>
                 User Profile
             </PageHeader>
-            <Main className='pt-3 '>
+            <Main className='pt-3 bg-white'>
                 <MyProfile />
             </Main>
         </EmployeesProvider>

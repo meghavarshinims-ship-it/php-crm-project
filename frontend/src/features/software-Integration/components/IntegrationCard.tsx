@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ReactNode } from "react";
 import { usePermissionStore } from "@/stores/permissionStore";
+import { Link2 } from "lucide-react"
 
 type IntegrationCardProps = {
     name: string;
@@ -25,7 +26,7 @@ export default function IntegrationCard({
     isLoading = false,
     isConnecting = false,
     isDisconnecting = false,
-    credentials,
+    //credentials,
     onConnect,
     onDisconnect,
     expiryDate
@@ -38,32 +39,32 @@ export default function IntegrationCard({
         return isConnected ? "Disconnect" : "Connect";
     };
 
-    const getStatusColor = () => {
-        if (isLoading) return "text-gray-500";
-        return isConnected ? "text-green-600" : "text-gray-600";
-    };
+    // const getStatusColor = () => {
+    //     if (isLoading) return "text-gray-500";
+    //     return isConnected ? "text-green-600" : "text-gray-600";
+    // };
  const permission = usePermissionStore((state) => state.permissions);
     return (
-        <div className="flex items-left justify-left bg-gray-50 p-4">
-            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-center min-h-auto shadow-lg rounded-2xl">
-                <CardContent className="flex flex-col items-center p-6 space-y-6">
+        <div className="flex items-left justify-left">
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
+                <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
                     {/* Icon with status indicator */}
-                    <div className="relative">
-                        <div className={`${name === "WhatsApp" ? "bg-green-500 text-white" : "bg-white text-blue-500"} bg-blue-500 text-white p-4 rounded-full shadow-md`}>
+                    <div className="relative mb-4">
+                        <div className={`${name === "WhatsApp" ? "bg-green-500 text-white" : "bg-white text-blue-500"} bg-blue-500 text-white p-3 rounded-lg shadow-md w-16 h-16 flex items-center`}>
                             {icon}
                         </div>
-                        {!isLoading && (
+                        {/* {!isLoading && (
                             <div
                                 className={`absolute -top-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${isConnected ? "bg-green-500" : "bg-gray-400"
                                     }`}
                             />
-                        )}
+                        )} */}
                     </div>
 
                     {/* Title + Status */}
                     <div>
                         <h2 className="text-xl font-semibold ">{name}</h2>
-                        <p
+                        {/* <p
                             className={`text-sm mt-1  ${getStatusColor()}`}
                         >
                             {isLoading
@@ -71,11 +72,11 @@ export default function IntegrationCard({
                                 : isConnected
                                     ? "Connected"
                                     : "Not Connected"}
-                        </p>
+                        </p> */}
                     </div>
 
                     {/* Credentials Info */}
-                    {isConnected && credentials && (
+                    {/* {isConnected && credentials && (
                         <div className="w-full space-y-2 text-left bg-gray-50 p-3 rounded-lg">
                             {Object.entries(credentials).map(([key, value]) => (
                                 <div
@@ -91,25 +92,32 @@ export default function IntegrationCard({
                                 </div>
                             ))}
                         </div>
-                    )}
+                    )} */}
 
                     {/* Description */}
-                    <p className="text-gray-600 text-sm leading-relaxed ">
+                    <p className="text-gray-600 text-sm leading-relaxed mb-3">
                         {description}
                     </p>
+
+                    <hr />
 
                     {/* Action Button */}
                     {permission.includes('settings.software_integration.add') && 
                     <Button
-                        className={`w-full font-medium  py-2 rounded-xl ${name === "Twilio"
-                                ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        className={`w-fit font-medium py-2 rounded-md ${name === "Twilio"
+                                ? "bg-background hover:bg-blue-700 text-black hover:text-white"
                                 : isConnected
                                     ? "bg-red-600 hover:bg-red-700 text-white"
-                                    : "bg-blue-600 hover:bg-blue-700 text-white"
+                                    : "bg-background hover:bg-blue-700 text-black hover:text-white"
                             }`}
                         onClick={isConnected ? onDisconnect : onConnect}
                         disabled={isLoading || isConnecting || isDisconnecting}
                     >
+                        {isConnected ? (
+                            <Link2 className="w-5 h-5 mr-2" />
+                        ) : (
+                            <Link2 className="w-5 h-5 mr-2" />
+                        )}
                         {getButtonText(name)}
                     </Button>
                     }

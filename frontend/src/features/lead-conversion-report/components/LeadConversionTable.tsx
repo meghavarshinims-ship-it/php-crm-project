@@ -28,6 +28,7 @@ const columns: ColumnDef<LeadConversionRow>[] = [
 
 const LeadConversionTable: React.FC = () => {
     const [data, setData] = useState<LeadConversionRow[]>([]);
+    const [searchTriggered, setSearchTriggered] = useState(false); // ✅ track search
 
     const table = useReactTable({
         data,
@@ -38,9 +39,13 @@ const LeadConversionTable: React.FC = () => {
     return (
         <Card className="w-full rounded-xl shadow-sm bg-white p-3">
             <CardContent className="p-0">
-                <LeadConversionToolbar onDataFetched={setData} />
+                <LeadConversionToolbar
+                    onDataFetched={setData}
+                    tableData={data}
+                    onSearchTriggered={setSearchTriggered} // ✅ pass it
+                />
 
-                <div className="overflow-x-auto rounded-xl mt-3">
+                <div className="overflow-x-auto mt-3">
                     <table className="min-w-full text-sm text-left border-collapse">
                         <thead className="bg-gray-100 text-gray-700">
                             {table.getHeaderGroups().map((headerGroup) => (
@@ -59,6 +64,7 @@ const LeadConversionTable: React.FC = () => {
                                 </tr>
                             ))}
                         </thead>
+
                         <tbody>
                             {table.getRowModel().rows.map((row) => (
                                 <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
@@ -75,13 +81,17 @@ const LeadConversionTable: React.FC = () => {
                                     ))}
                                 </tr>
                             ))}
+
+                            {/* ✅ Show messages based on state */}
                             {data.length === 0 && (
                                 <tr>
                                     <td
                                         colSpan={columns.length}
-                                        className="text-center py-4 text-gray-500"
+                                        className="text-center py-6 text-gray-500"
                                     >
-                                        No data available
+                                        {searchTriggered
+                                            ? "No data available"
+                                            : "Click the filters above to view data."}
                                     </td>
                                 </tr>
                             )}

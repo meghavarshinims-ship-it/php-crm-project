@@ -235,10 +235,22 @@ public function updateBilling(Request $request, $id)
     }
 
     // Get form data for billing creation
-    public function getFormData()
+    public function getFormData($reseller_id)
     {
+
+   
         // Get active companies for the dropdown
-        $companies = Company::orderBy('name', 'asc')->get(['id', 'name']);
+       $companies = DB::table('companies as c')
+        ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+         ->when($reseller_id, function ($query) use ($reseller_id) {
+            return $query->where('c.reseller_id', $reseller_id);  // ✅ filter if reseller_id provided
+         })
+        ->groupBy('c.id', 'c.name')
+        ->orderBy('c.name', 'asc')
+        ->get();
+
+
 
         $billingFrequencyOptions = [
             ['value' => 'monthly', 'label' => 'Monthly'],

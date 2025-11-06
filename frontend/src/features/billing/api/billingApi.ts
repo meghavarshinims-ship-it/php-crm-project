@@ -4,6 +4,7 @@ export interface Company {
   id: number
   name: string
   logo?: string | null
+  employees_count: number
 }
 
 export interface OptionItem {
@@ -85,8 +86,8 @@ export interface BillingFormData {
   months: OptionItem[]
 }
 
-export const getBillingFormData = async (): Promise<BillingFormData> => {
-  const { data } = await axios.get("/billings/add/data")
+export const getBillingFormData = async (reseller_id:number): Promise<BillingFormData> => {
+  const { data } = await axios.get(`/billings/add/data?reseller_id=${reseller_id}`)
   const payload = data?.data || {}
 
   return {
@@ -94,6 +95,7 @@ export const getBillingFormData = async (): Promise<BillingFormData> => {
       id: c.id,
       name: c.name || "N/A",
       logo: c.logo || null,
+      employees_count: c.employees_count
     })) || [],
     billing_frequency_options: payload.billing_frequency_options || [],
     billing_type_options: payload.billing_type_options || [],

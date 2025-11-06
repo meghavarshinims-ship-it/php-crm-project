@@ -25,6 +25,14 @@ import {
   useReseller,
 } from '../hooks/useReseller'
 import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailform'
+// import {
+//   Select,
+//   SelectContent,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from '@/components/ui/select'
+// import { Separator } from '@/components/ui/separator'
 
 // ==========================
 // Skeleton Loader
@@ -47,31 +55,34 @@ export function AddResellerSkeleton() {
 // ==========================
 // Validation Schema
 // ==========================
-const resellerSchema = z
+const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/  
+
+export const resellerSchema = z
   .object({
-    resellerName: z.string().nonempty('Reseller Name is required'),
-    contactPerson: z.string().nonempty('Contact Person is required'),
+    name: z.string().nonempty('Reseller Name is required'),
+    contact_person: z.string().nonempty('Contact Person is required'),
     phone_number: z
       .string()
       .nonempty('Phone Number is required')
       .transform((val) => val.replace(/\D/g, ''))
       .refine((val) => val.length >= 7 && val.length <= 15, {
-        message: 'Phone number must be between 10 and 15 digits',
+        message: 'Phone number must be between 7 and 15 digits',
       }),
-    email: z
+    email: z.string().nonempty('Email is required').email('Invalid email address'),
+    password: z
       .string()
-      .nonempty('Email is required')
-      .email('Invalid email address'),
-    password: z.string().optional(),
+      .optional()
+      .refine(
+        (val) => !val || passwordRegex.test(val),
+        'Password must contain at least one uppercase letter and one special character'
+      ),
     confirmPassword: z.string().optional(),
-    phone_number_country_code: z.string().optional(),
     reseller_logo: z.any().optional(),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
   })
-
 type ResellerFormValues = z.infer<typeof resellerSchema>
 
 // ==========================
@@ -84,13 +95,12 @@ const AddResellerForm: React.FC = () => {
   const form = useForm<ResellerFormValues>({
     resolver: zodResolver(resellerSchema),
     defaultValues: {
-      resellerName: '',
-      contactPerson: '',
+      name: '',
+      contact_person: '',
       phone_number: '',
       email: '',
       password: '',
       confirmPassword: '',
-      phone_number_country_code: '',
       reseller_logo: undefined,
     },
   })
@@ -105,8 +115,8 @@ const AddResellerForm: React.FC = () => {
   useEffect(() => {
     if (resellerId && resellerData) {
       form.reset({
-        resellerName: resellerData.name || '',
-        contactPerson: resellerData.contact_person || '',
+        name: resellerData.name || '',
+        contact_person: resellerData.contact_person || '',
         phone_number: resellerData.phone_number || '',
         email: resellerData.email || '',
       })
@@ -121,8 +131,8 @@ const AddResellerForm: React.FC = () => {
 
   const onSubmit = async (data: ResellerFormValues) => {
     const formData = new FormData()
-    formData.append('name', data.resellerName)
-    formData.append('contact_person', data.contactPerson)
+    formData.append('name', data.name)
+    formData.append('contact_person', data.contact_person)
     formData.append('phone_number', data.phone_number)
     formData.append('email', data.email)
 
@@ -130,12 +140,6 @@ const AddResellerForm: React.FC = () => {
       formData.append('password', data.password)
       formData.append('password_confirmation', data.confirmPassword || '')
     }
-
-    if (data.phone_number_country_code)
-      formData.append(
-        'phone_number_country_code',
-        data.phone_number_country_code
-      )
 
     if (data.reseller_logo) formData.append('reseller_logo', data.reseller_logo)
 
@@ -146,23 +150,34 @@ const AddResellerForm: React.FC = () => {
       } else {
         await createMutation.mutateAsync(formData)
       }
-
       form.reset()
       navigate({ to: `/${identifier}/reseller` })
     } catch (error: any) {
-      const apiErrors = error?.response?.data?.errors
-      const message = error?.response?.data?.message || 'Operation failed.'
-      toast.error(message)
-      if (apiErrors) {
+      const response = error?.response?.data
+
+      // ✅ Backend validation errors
+      const apiErrors = response?.errors
+      if (apiErrors && typeof apiErrors === 'object') {
+        // Show all error messages in toast
+        const messages = Object.values(apiErrors)
+          .flat()
+          .map((msg) => String(msg))
+          .join("\n")
+        toast.error(messages, { duration: 5000 })
+
+        // Set errors inline below each field
         Object.entries(apiErrors).forEach(([field, messages]) => {
           form.setError(field as keyof ResellerFormValues, {
             type: 'manual',
             message: Array.isArray(messages) ? messages[0] : String(messages),
           })
         })
+        return
       }
+      toast.error(response?.message || 'Operation failed.', { duration: 3000 })
     }
   }
+
 
   const isSubmitting =
     form.formState.isSubmitting ||
@@ -190,7 +205,7 @@ const AddResellerForm: React.FC = () => {
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='resellerName'
+                  name='name'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
@@ -209,7 +224,7 @@ const AddResellerForm: React.FC = () => {
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='contactPerson'
+                  name='contact_person'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>
@@ -242,9 +257,6 @@ const AddResellerForm: React.FC = () => {
                             </>
                           }
                           placeholder='Enter Contact Number'
-                          onCountryCodeChange={(code: string) =>
-                            form.setValue('phone_number_country_code', code)
-                          }
                         />
                       </FormControl>
                       <FormMessage />
@@ -382,6 +394,168 @@ const AddResellerForm: React.FC = () => {
                   </div>
                 </>
               )}
+
+
+              {/* <div className='col-span-12'>
+                <h3 className='font-bold mb-3'>Business Details</h3>
+              <Separator/>
+                          
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='business_name'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter business name' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='business_niche'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Niche</FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter business niche' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='business_phone'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Business Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter business phone' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='address'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter address' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='country'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Country</FormLabel>
+                      <FormControl>
+                        <Select value={field.value || ''} onValueChange={field.onChange}>
+                          <SelectTrigger className='w-full'>
+                            <SelectValue placeholder='Select Country' />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='India'>India</SelectItem>
+                            <SelectItem value='UK'>UK</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='state'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>State</FormLabel>
+                      <FormControl>
+                        <Select value={field.value || ''} onValueChange={field.onChange}>
+                          <SelectTrigger className='w-full'>
+                            <SelectValue placeholder='Select State' />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='Maharashtra'>Maharashtra</SelectItem>
+                            <SelectItem value='Karnataka'>Karnataka</SelectItem>
+                            <SelectItem value='Delhi'>Delhi</SelectItem>
+                            <SelectItem value='England'>England</SelectItem>
+                            <SelectItem value='Scotland'>Scotland</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='city'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>City</FormLabel>
+                      <FormControl>
+                        <Select value={field.value || ''} onValueChange={field.onChange}>
+                          <SelectTrigger className='w-full'>
+                            <SelectValue placeholder='Select City' />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value='Mumbai'>Mumbai</SelectItem>
+                            <SelectItem value='Pune'>Pune</SelectItem>
+                            <SelectItem value='Bangalore'>Bangalore</SelectItem>
+                            <SelectItem value='Mysore'>Mysore</SelectItem>
+                            <SelectItem value='New Delhi'>New Delhi</SelectItem>
+                            <SelectItem value='London'>London</SelectItem>
+                            <SelectItem value='Manchester'>Manchester</SelectItem>
+                            <SelectItem value='Edinburgh'>Edinburgh</SelectItem>
+                            <SelectItem value='Glasgow'>Glasgow</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className='col-span-12 sm:col-span-4'>
+                <FormField
+                  control={form.control}
+                  name='zip'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Zip</FormLabel>
+                      <FormControl>
+                        <Input placeholder='Enter zip code' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div> */}
 
               {/* Buttons */}
               <div className='col-span-12 mt-4 flex justify-end gap-3'>
