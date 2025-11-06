@@ -322,7 +322,7 @@ const Email: FC = () => {
   return (
     <>
       <PageHeader>Email</PageHeader>
-      <Main>
+      <Main className='py-0'>
         <div className='flex flex-col h-full'>
           <Tabs
             defaultValue='email'

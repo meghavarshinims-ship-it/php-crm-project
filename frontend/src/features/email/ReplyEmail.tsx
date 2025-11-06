@@ -27,7 +27,7 @@ interface OriginalEmail {
   inbox_formatted_sent_at?: string | null
   employee?: any
   parent_id?: number | any
-}   
+}
 
 interface ReplyEmailProps {
   originalEmail: OriginalEmail;
@@ -37,36 +37,36 @@ interface ReplyEmailProps {
   setOpen?: (open: boolean) => void
 }
 
-export const ReplyEmail: React.FC<ReplyEmailProps> = ({ 
-  originalEmail, 
+export const ReplyEmail: React.FC<ReplyEmailProps> = ({
+  originalEmail,
   onClose,
-  replyType = 'reply' ,
+  replyType = 'reply',
   open = false,
   setOpen
 }) => {
-    
-    if (!open) {
-        return null
-    }
-    const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
-    const [bodyText, setBodyText] = useState("");
-  
-    const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
-    const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
-    const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
-  
-    const [subject, setSubject] = useState("");
-    const [showCcBcc, setShowCcBcc] = useState(false);
-  
-    const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
-  
-    const textRef = useRef<HTMLDivElement>(null);
+
+  if (!open) {
+    return null
+  }
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
+  const [bodyText, setBodyText] = useState("");
+
+  const [selectedTo, setSelectedTo] = useState<EmailOption | null>(null);
+  const [selectedCc, setSelectedCc] = useState<EmailOption[]>([]);
+  const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
+
+  const [subject, setSubject] = useState("");
+  const [showCcBcc, setShowCcBcc] = useState(false);
+
+  const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
+
+  const textRef = useRef<HTMLDivElement>(null);
 
   // Initialize reply data
   useEffect(() => {
     // Set subject with "Re: " prefix
-    const replySubject = originalEmail.subject.startsWith('Re: ') 
-      ? originalEmail.subject 
+    const replySubject = originalEmail.subject.startsWith('Re: ')
+      ? originalEmail.subject
       : `Re: ${originalEmail.subject}`;
     setSubject(replySubject);
 
@@ -117,8 +117,8 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
   const formatQuotedEmail = (email: OriginalEmail): string => {
     const date = email.inbox_formatted_received_at
-                  ? email.inbox_formatted_received_at?.split(" ")[1] || ""
-                  : email.inbox_formatted_sent_at?.split(" ")[1] || "";
+      ? email.inbox_formatted_received_at?.split(" ")[1] || ""
+      : email.inbox_formatted_sent_at?.split(" ")[1] || "";
     return `
       <div style="border-left: 3px solid #ccc; padding-left: 10px; margin-top: 20px; color: #666;">
         <p style="margin: 0; font-size: 12px;">
@@ -135,11 +135,11 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     const body = textRef.current?.innerHTML || "";
 
     const formData = new FormData();
-    
+
     // Original email reference
-    formData.append("parent_id", originalEmail.messageId || originalEmail?.parent_id.toString() || originalEmail.id.toString());
+    formData.append("parent_id", originalEmail?.parent_id?.toString() || originalEmail?.id.toString());
     // formData.append("original_email_id", originalEmail.id.toString());
-    
+
     // Recipients
     formData.append("to_email", selectedTo?.value || "");
     if (selectedTo) {
@@ -149,7 +149,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
     formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
     formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
-    
+
     // Content
     formData.append("subject", subject);
     formData.append("body", body);
@@ -163,7 +163,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       await composeEmail(formData);
       // alert("Reply sent successfully!");
       toast.success("Reply sent successfully!", { duration: 3000 });
-      
+
       // Reset
       setSelectedTo(null);
       setSelectedCc([]);
@@ -184,8 +184,28 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   };
 
   const handleDiscard = () => {
-      onClose?.();
-      setOpen?.(false);
+    onClose?.();
+    setOpen?.(false);
+  };
+
+  const handleSearchContacts = async (query: string): Promise<EmailOption[]> => {
+    try {
+      const response = await fetchContactEmails({
+        search: query,
+        limit: 20,
+        page: 1
+      });
+
+      // Transform your API response to EmailOption format
+      return response.contacts.data.map((contact: any) => ({
+        id: contact.id,
+        value: contact.email,
+        label: contact.name || contact.email,
+      }));
+    } catch (error) {
+      console.error('Search error:', error);
+      return [];
+    }
   };
 
   return (
@@ -205,11 +225,12 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       {/* To */}
       <div className="px-4 py-3 border-b">
         <SearchableDropdown
-          options={dropdownOptions}
           value={selectedTo}
           onChange={(val) => setSelectedTo(val as EmailOption | null)}
-          placeholder="To"
-          multiple={false}
+          placeholder="Add recipient"
+          multiple={true}
+          debounceMs={300}
+          onSearch={handleSearchContacts}
         />
       </div>
 
@@ -231,6 +252,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               onChange={(val) => setSelectedCc(val as EmailOption[])}
               placeholder="Cc"
               multiple={true}
+              onSearch={handleSearchContacts}
             />
           </div>
           <div className="px-4 py-3 border-b">
@@ -240,6 +262,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
               placeholder="Bcc"
               multiple={true}
+              onSearch={handleSearchContacts}
             />
           </div>
         </>

@@ -108,7 +108,9 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           value={selectedTo}
           onChange={(val) => setSelectedTo(val as EmailOption | null)}
           placeholder="To"
-          multiple={false}
+          multiple={true}
+          debounceMs={300}
+          onSearch={(query) => fetchContactEmails({ search: query })}
         />
       </div>
 
@@ -130,6 +132,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               onChange={(val) => setSelectedCc(val as EmailOption[])}
               placeholder="Cc"
               multiple={true}
+              onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
           <div className="px-4 py-3 border-b">
@@ -139,6 +142,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
               placeholder="Bcc"
               multiple={true}
+              onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
         </>
