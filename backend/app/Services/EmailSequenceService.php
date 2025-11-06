@@ -47,7 +47,8 @@ class EmailSequenceService
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
-            ->orderByRaw("FIELD(wait_for, 'days', 'weeks', 'months', 'years')")
+            ->orderByRaw('step_order ASC')
+            ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
         $send_at = Carbon::now('UTC');
         foreach ($sequence_steps as $stp) {
@@ -127,7 +128,7 @@ class EmailSequenceService
 
             $emailData = (object)[
                 'subject' => $template->subject,
-                'content' => $template->content,
+                'content' => $template->html_content,
                 'from_email' => $sequenceStep->from_email,
                 'from_name' => $sequenceStep->from_name,
                 'cc_email' => $sequenceStep->cc,
@@ -212,9 +213,11 @@ class EmailSequenceService
                 $template = $sequenceStep->template;
                 $emailData = (object)[
                     'subject'    => $template->subject ?? 'No Subject',
-                    'content'    => $template->content ?? 'No Content',
+                    'content'    => $template->html_content ?? 'No Content',
                     'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
                     'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
+                    'cc_email'   => $sequenceStep->cc,
+                    'bcc_email'  => $sequenceStep->bcc,
                 ];
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
                 $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);

@@ -32,7 +32,7 @@ import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
 import { toast } from "@/lib/toast-utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
-
+import { useAuth } from "@/context/AuthContext"
 
 
 export function AddBillingSkeleton() {
@@ -118,6 +118,7 @@ const billingSchema = z.object({
     }),
   tax_percentage: z.string().nonempty("Tax percentage is required"),
   invoice_notes: z.string().optional(),
+  total: z.string().optional(),
 })
 
 type BillingFormValues = z.infer<typeof billingSchema>
@@ -127,6 +128,10 @@ const AddBillingForm: React.FC = () => {
   const billingId = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
 
+  const { company } = useAuth()
+
+
+
   const [formData, setFormData] = useState<BillingFormData>({
     companies: [],
     billing_frequency_options: [],
@@ -134,6 +139,11 @@ const AddBillingForm: React.FC = () => {
     months: [],
   })
   const [loading, setLoading] = useState(false)
+  const [costText, setCostText] = useState('')
+   const [employeeCount, setEmployeeCount] = useState(0)
+
+
+
   const form = useForm<BillingFormValues>({
     resolver: zodResolver(billingSchema),
     defaultValues: {
@@ -146,6 +156,7 @@ const AddBillingForm: React.FC = () => {
       billing_due_days: "",
       tax_percentage: "",
       invoice_notes: "",
+      total:''
     },
   })
 
@@ -157,7 +168,8 @@ const AddBillingForm: React.FC = () => {
     const fetchData = async () => {
        setLoading(true)
       try {
-        const res = await getBillingFormData()
+      const resellerId = company?.reseller_id ?? 0;
+       const res = await getBillingFormData(resellerId);
         setFormData(res)
       }  catch {
         toast.error("Failed to load form data")
@@ -245,6 +257,60 @@ const AddBillingForm: React.FC = () => {
 
   // ✅ Generate 1–30 options for billing date
   const billingDateOptions = Array.from({ length: 30 }, (_, i) => i + 1)
+
+
+  const watchBillingFrequency = form.watch("billing_frequency")
+  const watchBillingType = form.watch("billing_type")
+  const watchCost = form.watch("cost")
+  const watchTax = form.watch("tax_percentage")
+  const watchCompanyId = form.watch("company_id")
+
+  const toTitleCase = (str:string) =>
+    str
+      .toLowerCase()
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+
+  useEffect(() => {
+      if(watchBillingFrequency && watchBillingType){
+        if(watchBillingType ==='employee'){
+            setCostText(`Cost per ${watchBillingFrequency} per Employee`)
+        } else {
+          setCostText(`${toTitleCase(watchBillingType)} - Cost per ${watchBillingFrequency}`)
+        }
+      }
+
+  }, [watchBillingFrequency,watchBillingType])
+
+useEffect(() => {
+  const cost = Number(watchCost) || 0
+  const tax = Number(watchTax) || 0
+  const companyId = Number(watchCompanyId)
+
+  
+    const selectedCompany = formData?.companies?.find(
+    (c: any) => Number(c.id) === companyId
+  )
+    const employeeCount = selectedCompany?.employees_count || 0
+      setEmployeeCount(employeeCount)
+
+  if (!watchBillingType || !cost) {
+    form.setValue("total", "")
+    return
+  }
+
+
+  if (watchBillingType === "employee") { 
+
+    const subtotal = cost * employeeCount
+    const total = subtotal + (subtotal * tax) / 100
+
+    form.setValue("total", total.toFixed(2))
+  } else {
+    const total = cost + (cost * tax) / 100
+    form.setValue("total", total.toFixed(2))
+  }
+}, [watchBillingType, watchCost, watchTax, watchCompanyId, formData,billingId,])
+
 
   return (
     <>
@@ -385,9 +451,18 @@ const AddBillingForm: React.FC = () => {
                       name="cost"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>
-                            Cost ($) <span className="text-red-500">*</span>
-                          </FormLabel>
+                                                    <div className="flex justify-between items-center">
+                            <FormLabel>
+                              {costText ? costText : "Cost ($)"} <span className="text-red-500">*</span>
+                            </FormLabel>
+
+                            {/* ✅ Show employee count only if billing type is employee */}
+                            {watchBillingType === "employee" && (
+                              <span className="text-sm font-medium text-gray-600">
+                                Total Employee(s): {employeeCount}
+                              </span>
+                            )}
+                          </div>
                           <FormControl>
                             <Input type="number" placeholder="Enter Cost" {...field} />
                           </FormControl>
@@ -423,6 +498,25 @@ const AddBillingForm: React.FC = () => {
                       />
                     </div>
                   ))}
+
+              <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="total"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>
+                            Total ($) <span className="text-red-500">*</span>
+                          </FormLabel>
+                          <FormControl>
+                            <Input type="number" disabled placeholder="" className="disabled:text-black disabled:bg-gray-100" {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
 
                   {/* Notes */}
                   <div className="col-span-12">

@@ -17,17 +17,18 @@ interface LostDealRow {
     Owner: string;
 }
 
-const columns: ColumnDef<LostDealRow>[] = [
-    { accessorKey: "Opportunity", header: "Opportunity" },
-    { accessorKey: "Source", header: "Source" },
-    { accessorKey: "Value", header: "Value" },
-    { accessorKey: "Stage", header: "Stage" },
-    { accessorKey: "Lost_Date", header: "Lost Date" },
-    { accessorKey: "Owner", header: "Owner" },
-];
-
 const LostDealsTable: React.FC = () => {
     const [tableData, setTableData] = useState<LostDealRow[]>([]);
+    const [searchTriggered, setSearchTriggered] = useState(false); // ✅ Track search
+
+    const columns: ColumnDef<LostDealRow>[] = [
+        { accessorKey: "Opportunity", header: "Opportunity" },
+        { accessorKey: "Source", header: "Source" },
+        { accessorKey: "Value", header: "Value" },
+        { accessorKey: "Stage", header: "Stage" },
+        { accessorKey: "Lost_Date", header: "Lost Date" },
+        { accessorKey: "Owner", header: "Team Member" },
+    ];
 
     const table = useReactTable<LostDealRow>({
         data: tableData,
@@ -38,9 +39,13 @@ const LostDealsTable: React.FC = () => {
     return (
         <Card className="w-full rounded-xl shadow-sm bg-white p-3">
             <CardContent className="p-0">
-                <LostDealsTableToolbar onDataFetched={setTableData} />
+                <LostDealsTableToolbar
+                    onDataFetched={setTableData}
+                    onSearchTriggered={setSearchTriggered}
+                    tableData={tableData}
+                />
 
-                <div className="overflow-x-auto rounded-xl mt-3">
+                <div className="overflow-x-auto mt-3">
                     <table className="min-w-full text-sm text-left border-collapse">
                         <thead className="bg-gray-100 text-gray-700">
                             {table.getHeaderGroups().map((headerGroup) => (
@@ -76,7 +81,9 @@ const LostDealsTable: React.FC = () => {
                                         colSpan={columns.length}
                                         className="text-center text-gray-500 py-6"
                                     >
-                                        No data available
+                                        {searchTriggered
+                                            ? "No data available"
+                                            : "Click the filters above to view data."}
                                     </td>
                                 </tr>
                             )}

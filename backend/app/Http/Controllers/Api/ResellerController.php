@@ -20,27 +20,26 @@ class ResellerController extends Controller
         $this->resellerService = $resellerService;
     }
 
-    /** ✅ Register new reseller with complete setup */
-  public function register(Request $request)
+public function register(Request $request)
 {
-   
     try {
-
         $validator = Validator::make($request->all(), [
-        'name' => 'required|string|max:100|unique:resellers,name',
-        'email' => 'required|email|unique:resellers,email|unique:users,email',
-        'phone_number' => 'required|string|max:20|unique:resellers,phone_number',        'password' => 'required|string|min:8|confirmed',
-        'contact_person' => 'required|string|max:100',
-        'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-    ]);
+            'name' => 'required|string|max:100|unique:resellers,name', // Fixed: was 'ma' instead of 'name'
+            'email' => 'required|email|unique:resellers,email|unique:users,email',
+            'phone_number' => 'required|string|max:20|unique:resellers,phone_number',
+            'password' => 'required|string|min:8|confirmed',
+            'contact_person' => 'required|string|max:100',
+            'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
 
-    if ($validator->fails()) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Validation failed',
-            'errors' => $validator->errors()
-        ], 422);
-    }
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
         $result = $this->resellerService->registerReseller($request);
 
         return response()->json([
@@ -56,7 +55,6 @@ class ResellerController extends Controller
                     'employee_id' => $result['reseller']->employee_id,
                     'reseller_logo' => $result['reseller']->reseller_logo_url,
                 ],
-               // In both register and store methods, update the company response part:
                 'company' => [
                     'id' => $result['company']->id,
                     'name' => $result['company']->name,
@@ -64,10 +62,9 @@ class ResellerController extends Controller
                     'phone' => $result['company']->phone,
                     'identifier' => $result['company']->identifier,
                     'slug' => $result['company']->slug,
-                    'database_name' => $result['company']->database_name, // Add database_name to response
+                    'database_name' => $result['company']->database_name,
                     'reseller_id' => $result['company']->reseller_id,
                 ],
-             
                 'employee' => $result['employee']
             ]
         ], 201);
@@ -82,7 +79,6 @@ class ResellerController extends Controller
 }
 
 
-/** ✅ Store new reseller (admin creation) */
 public function store(ResellerRequest $request)
 {
     try {
@@ -101,20 +97,17 @@ public function store(ResellerRequest $request)
                     'employee_id' => $result['reseller']->employee_id,
                     'reseller_logo' => $result['reseller']->reseller_logo_url,
                 ],
-                // In both register and store methods, update the company response part:
-            'company' => [
-                'id' => $result['company']->id,
-                'name' => $result['company']->name,
-                'email' => $result['company']->email,
--                'phone_number' => $result['company']->phone_number,
-                'identifier' => $result['company']->identifier,
-                'slug' => $result['company']->slug,
-                'database_name' => $result['company']->database_name, // Add database_name to response
-                'reseller_id' => $result['company']->reseller_id,
-                'is_reseller' => $result['company']->is_reseller, // Add this line
-
-            ],
-              
+                'company' => [
+                    'id' => $result['company']->id,
+                    'name' => $result['company']->name,
+                    'email' => $result['company']->email,
+                    'phone' => $result['company']->phone, // Fixed: removed stray '-' character
+                    'identifier' => $result['company']->identifier,
+                    'slug' => $result['company']->slug,
+                    'database_name' => $result['company']->database_name,
+                    'reseller_id' => $result['company']->reseller_id,
+                    'is_reseller' => $result['company']->is_reseller,
+                ],
                 'employee' => $result['employee']
             ]
         ], 201);

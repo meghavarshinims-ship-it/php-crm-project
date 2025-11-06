@@ -39,9 +39,20 @@ import BusinessProfileSvg from '@/assets/BusinessProfile.svg'
 import SoftwareIconSvg from '@/assets/Software.svg'
 import WhatsAppBusinessSvg from '@/assets/WhatsappBusiness.svg'
 import EmailsidebariconSvg from '@/assets/EmailModule/emailSidebarIcon.svg'
+import ReportssidebariconSvg from '@/assets/Reportssidebaricon.svg'
+import EmailMarketingsidebariconSvg from '@/assets/EmailModule/EmailMarketingsidebaricon.svg'
+import PhonesidebarIconSvg from '@/assets/phoneNumber/PhonesidebarIcon.svg'
+import LeadConversionsidebarIconSvg from '@/assets/LeadConversionsidebarIcon.svg'
+import SalesmonthreportsidebarIconSvg from '@/assets/SalesmonthreportsidebarIcon.svg'
+import AutomationIconSvg from '@/assets/automation.svg'
+import SequencesidebarIconSvg from '@/assets/SequencesidebarIcon.svg'
+import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
+import ContactNewIconSvg from '@/assets/Contact/ContactnewsidebarIcon.svg'
+import OpportunityNewIconSvg from '@/assets/Opportunity/OppurtunityNewsidebarIcon.svg'
+import SitesNewsidebarIconSvg from '@/assets/SitessidebarIcon.svg'
 import HelpIconSvg from '@/assets/HelpIcon.svg'
 import QMIIconSvg from '@/assets/QMI.svg'
-
+import Dollor from '@/assets/dollor-currency.svg'
 // Export all icon components
 export const AddEmployeeIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={addEmployeeSvg} {...props} />
@@ -53,6 +64,10 @@ export const CalendarIcon: React.ElementType = (props: any) => (
 
 export const ContactIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={contactSvg} {...props} />
+)
+
+export const ContactNewIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ContactNewIconSvg} {...props} />
 )
 
 export const DashboardIcon: React.ElementType = (props: any) => (
@@ -105,6 +120,10 @@ export const SettingsIcon: React.ElementType = (props: any) => (
 
 export const OpportunityIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={chargeBulbSvg} {...props} />
+)
+
+export const OpportunityNewIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={OpportunityNewIconSvg} {...props} />
 )
 
 export const EmailMarketingIcon: React.ElementType = (props: any) => (
@@ -184,9 +203,40 @@ export const WhatsAppBusinessIcon: React.ElementType = (props: any) => (
 export const Emailsidebaricon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={EmailsidebariconSvg} {...props} />
 )
+export const EmailMarketingsidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={EmailMarketingsidebariconSvg} {...props} />
+)
+export const PhonesidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={PhonesidebarIconSvg} {...props} />
+)
+export const Reportssidebaricon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={ReportssidebariconSvg} {...props} />
+)
+export const LeadConversionsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={LeadConversionsidebarIconSvg} {...props} />
+)
+export const SalesmonthreportsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SalesmonthreportsidebarIconSvg} {...props} />
+)
+export const AutomationsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={AutomationIconSvg} {...props} />
+)
+export const SequencesidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SequencesidebarIconSvg} {...props} />
+)
+export const LostDealsReportsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={LostDealsReportsidebarIconSvg} {...props} />
+)
+export const SitesNewsidebarIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={SitesNewsidebarIconSvg} {...props} />
+)
 export const Helpicon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={HelpIconSvg} {...props} />
 )
 export const QMIIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={QMIIconSvg} {...props} />
+)
+
+export const DollorIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={Dollor} {...props} />
 )

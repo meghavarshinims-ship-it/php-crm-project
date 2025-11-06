@@ -15,6 +15,7 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use App\Models\Timezone;
 use App\Jobs\SendCompanyRegistrationWelcomeJob;
+use Illuminate\Support\Facades\Log;
 class CompanyController extends Controller
 {
     protected TenantService $tenantService;
@@ -117,8 +118,7 @@ public function list(Request $request): JsonResponse
     public function register(CompanyRegistrationRequest $request): JsonResponse
     {
         try {
-
-
+        
             // $identifier = explode('.', $request->getHost())[0];
 
             // if ($identifier !== 'crm' && $identifier !== 'localhost') {
@@ -127,7 +127,7 @@ public function list(Request $request): JsonResponse
 
             $companyData = $request->only(['name', 'email', 'phone', 'address','identifier', 'country_code', 'crm_type']);
             $ip = $request->ip();
-
+            \Log::error('Company creation failed: ' . $companyData);
             // Handle localhost or LAN IPs
             if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
                 // Get your public IP for accurate location
@@ -156,7 +156,7 @@ public function list(Request $request): JsonResponse
                 $employeeData['timezone_id'] = $timezone->id  ?? NULL;
             }
 
-            $result = $this->tenantService->createCompanyWithTenant($companyData, $employeeData);
+            $result = $this->tenantService->createCompanyWithTenant($companyData, $userData, $employeeData);
 
             //Send welcome email
             SendCompanyRegistrationWelcomeJob::dispatch($result['company'], $result['user'], $result['employee']);
@@ -231,6 +231,7 @@ public function list(Request $request): JsonResponse
 public function createCompany(Request $request): JsonResponse
 {
     try {
+        
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|unique:companies,name|max:255',
             'email' => 'required|email|unique:companies,email',
@@ -243,7 +244,8 @@ public function createCompany(Request $request): JsonResponse
             'status' => 'nullable|string|in:active,inactive,suspended',
             'timezone_id' => 'nullable|integer',
             'reseller_id' => 'nullable|integer|exists:resellers,id',
-            'is_reseller' => 'nullable|boolean' // Add this line
+            'is_reseller' => 'nullable|boolean', // Add this line
+            'password' => 'nullable|string'
         ]);
 
         if ($validator->fails()) {
