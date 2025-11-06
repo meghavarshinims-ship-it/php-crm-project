@@ -19,6 +19,7 @@ import axios from "axios";
 interface LostDealsTableToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({

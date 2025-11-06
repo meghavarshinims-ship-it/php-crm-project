@@ -19,6 +19,7 @@ import axios from "axios";
 interface LeadConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({

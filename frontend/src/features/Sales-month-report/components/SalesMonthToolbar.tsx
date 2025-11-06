@@ -16,6 +16,7 @@ import { toast } from "sonner";
 interface SalesMonthToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
+    tableData: any[];
 }
 
 const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
