@@ -110,7 +110,7 @@ const EmployeeTableToolbar = React.memo(() => {
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button
-                                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
                                     onClick={handleAddemployee}
                                     variant="default"
                                 >
@@ -127,11 +127,11 @@ const EmployeeTableToolbar = React.memo(() => {
                         <TooltipTrigger asChild>
                             <button
                                 onClick={() => handleExport("CSV")}
-                                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 aria-label="Export employees"
                             >
                                 <svg
-                                    width="14"
+                                    width="16"
                                     height="16"
                                     viewBox="0 0 14 16"
                                     fill="none"
@@ -158,7 +158,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                 onClick={() => {
                                     setOpenImportExport(true)
                                 }}
-                                className="p-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 aria-label="Import employees"
                             >
                                 <Download className="w-4 h-4" />

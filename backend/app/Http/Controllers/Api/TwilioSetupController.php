@@ -2,19 +2,34 @@
 
 namespace App\Http\Controllers\Api;
 use Illuminate\Support\Facades\Http;
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Controller;//////////////////////////////////////////////////////////////////////////////////////////////////////////
 use App\Models\Tenant\Company;
 use App\Models\Tenant\Integration;
 use Illuminate\Http\Request;
 use Twilio\Rest\Client;
 use App\Models\Country;
+use App\Models\Tenant\PhoneNo;
+use App\Helpers\ApiResponse;
+use App\Services\PhoneNoService;
 use Illuminate\Support\Facades\Log;
 class TwilioSetupController extends Controller
 {
+    protected PhoneNoService $phoneService;
+    public function __construct(PhoneNoService $phoneService)
+    {
+        $this->phoneService = $phoneService;
+    }
+
     public function getTwilioDetails(Request $request)
     {
         $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
-
+        $twilio_details = (isset($integration->value) && !empty($integration->value))?json_decode($integration->value):[];
+        
+        if(!empty($twilio_details) && (!empty(auth()->user()->phone_no))){
+            $twilio_details->TWILIO_FROM = auth()->user()->phone_no;
+            $integration->value = json_encode($twilio_details, JSON_UNESCAPED_SLASHES);
+            $integration->save();
+        }
         return response()->json([
             "code" => 200,
             "message" => "Twilio details fetched successfully",
@@ -54,15 +69,56 @@ class TwilioSetupController extends Controller
         );
 
         $company = Company::first();
-
         $company->update(["twilio_number" => $request->TWILIO_FROM]);
-
-        $company->masterCompany->update(["twilio_number" => $request->TWILIO_FROM]);
-
-        return response()->json([
-            "code" => 200,
-            "message" => "Twilio details updated successfully",
-        ]);
+        $twilioAcc = (object) [
+            'TWILIO_SID'   => $request->TWILIO_SID,
+            'TWILIO_TOKEN' => $request->TWILIO_TOKEN,
+        ];
+        try {
+            $twilio = new Client($twilioAcc->TWILIO_SID, $twilioAcc->TWILIO_TOKEN);
+            $number = $request->TWILIO_FROM;
+            if (!str_starts_with($number, '+')) {
+                $number = '+'.$number; // quick fix if you know it’s a valid country code number
+            }
+           
+            $data = ['phone_no'=>$request->TWILIO_FROM,'friendly_name'=>$request->TWILIO_FROM];
+            $data['sms'] = 0;
+            $data['mms'] = 0;
+            $data['voice'] = 0;
+            $lookup = $twilio->lookups->v1->phoneNumbers($number)->fetch();
+            $countryCode = $lookup->countryCode; 
+            $incomingNumbers = $twilio->incomingPhoneNumbers->read(['phoneNumber' => $number]);
+            $countryName = \Locale::getDisplayRegion('-' . strtolower($countryCode), 'en'); 
+            if (!empty($incomingNumbers)) {
+                $capabilities = $incomingNumbers[0]->capabilities;
+                if($capabilities->sms==true){
+                    $data['sms'] = 1;
+                }
+                if($capabilities->sms==true){
+                    $data['mms'] = 1;
+                }
+                if($capabilities->sms==true){
+                    $data['voice'] = 1;
+                }
+            }
+            if(!empty($countryName)) {
+                $data['country_name'] = $countryName;
+            }
+            $phone_no_exist = PhoneNo::where('phone_no',$request->TWILIO_FROM)->exists();
+            if($phone_no_exist==false)
+                PhoneNo::insert($data);
+            $company->masterCompany->update(["twilio_number" => $request->TWILIO_FROM]);
+            return response()->json([
+                "code" => 200,
+                "message" => "Twilio details updated successfully",
+            ]);
+         } catch (\Exception $e) {
+            return response()->json([
+                "code" => 400,
+                "message" => "Incorrect details",
+            ]);
+        }
+        
     }
 
     public function removeTwilioDetails()
@@ -210,17 +266,36 @@ class TwilioSetupController extends Controller
             $phone_no = trim($request->params['phone_no']);
             if(!empty($twilio_acc_details)){
                 $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
-                $purchased = $twilio->incomingPhoneNumbers->create([
-                    'phoneNumber' => $phone_no,
-                    'smsUrl' => route('twilio.sms.handler'),
-                    'voiceUrl' => route('twilio.voice.handler'),
-                ]);
                 // $purchased = $twilio->incomingPhoneNumbers->create([
                 //     'phoneNumber' => $phone_no,
-                //     'smsUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/sms-handler',
-                //     'voiceUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/voice-handler',
+                //     'smsUrl' => route('twilio.sms.handler'),
+                //     'voiceUrl' => route('twilio.voice.handler'),
                 // ]);
+                $purchased = $twilio->incomingPhoneNumbers->create([
+                    'phoneNumber' => $phone_no,
+                    'smsUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/sms-handler',
+                    'voiceUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/voice-handler',
+                ]);
                 $capabilities = (array) $purchased->capabilities;
+                $data = ['phone_no'=>$phone_no,'friendly_name'=>$phone_no];
+                $data['sms'] = 0;
+                $data['mms'] = 0;
+                $data['voice'] = 0;
+                if($purchased->capabilities->sms==true){
+                    $data['sms'] = 1;
+                }
+                if($purchased->capabilities->mms==true){
+                    $data['mms'] = 1;
+                }
+                if($purchased->capabilities->voice==true){
+                    $data['voice'] = 1;
+                }
+                $lookup = $twilio->lookups->v1->phoneNumbers($phone_no)->fetch();
+                $countryName = \Locale::getDisplayRegion('-' . strtolower($lookup->countryCode), 'en'); 
+                if(!empty($countryName)) {
+                    $data['country_name'] = $countryName;
+                }
+                PhoneNo::insert($data);
                 if(count($phone_l)>0){
                   foreach($phone_l as $pk=>$pv){
                     if($pk=='sms'){
@@ -281,109 +356,11 @@ class TwilioSetupController extends Controller
         if(!empty($integration->value)){
             $twilio_acc_details = json_decode($integration->value);
             if(!empty($twilio_acc_details)){
-                $available_twilio_nos = [];
-                $mobile_l = [];
-                $all_phone_nos = [];
-                $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
-                $numbers = $twilio->incomingPhoneNumbers->read([], 1000); // increase limit if needed
-                $available_numbers_in = [];
-                $phoneList = [];
-                foreach ($numbers as $num) {
-                    if (!empty($num->sid) && !empty($num->phoneNumber)) {
-                        $available_numbers_in[] = $num->phoneNumber;
-                        $phone_no=preg_replace('/\s+/', '', $num->phoneNumber);
-                        $friendlyPhone = ltrim($num->phoneNumber,'+'); 
-                        $capabilities = (array) $num->capabilities;
-                        
-                        $sms = $num->capabilities->sms ?? false;
-                        $mms = $num->capabilities->mms ?? false;
-                        $voice = $num->capabilities->voice ?? false;
-                        $fax = $num->capabilities->fax ?? false;
-                        $phoneList[$friendlyPhone] = [
-                            "sid"          => $num->sid,
-                            "phoneNumber"  => $friendlyPhone,
-                            "friendlyName" => $num->friendlyName,
-                            "sms" => $sms,
-                            "mms" => $mms,
-                            "voice" => $voice,
-                            "dateCreated"  => $num->dateCreated ? $num->dateCreated->format('Y-m-d H:i:s') : null,
-                        ];
-                    }
-                }
-                
-                if(isset($twilio_acc_details->available_no)){
-                    $twilio_phones = $twilio_acc_details->available_no;
-                // dd($available_numbers_in,$twilio_phones);
-                    foreach($twilio_phones as $k=>$v){
-                        foreach($v as $vk=>$vv){
-                            $vv=preg_replace('/\s+/', '', $vv);
-                            $friendlyPhone = ltrim($vv,'+');
-                        // dd($friendlyPhone,$phoneList);
-                            if(in_array($vv,$available_numbers_in)){
-                                
-                                $lookup = $twilio->lookups->v1->phoneNumbers($vv)->fetch();
-                                $countryName = \Locale::getDisplayRegion('-' . strtolower($lookup->countryCode), 'en'); 
-                                
-                                if((in_array($vv,$all_phone_nos)==false)&&(in_array(trim('+'.$k),$available_numbers_in))){
-                                    $mobile_l[$vv] = array('enabled_apps'=>[$k],'flagUrl'=>'https://flagcdn.com/w40/'.strtolower($lookup->countryCode).'.png',
-                                    'country'=>$countryName,'friendlyName'=>$phoneList[$friendlyPhone]['friendlyName'],'sms'=>$phoneList[$friendlyPhone]['sms'],
-                                    'mms'=>$phoneList[$friendlyPhone]['mms'],'voice'=>$phoneList[$friendlyPhone]['voice']);
-                                }
-                                else{
-                                    $mobile_l[$vv]['enabled_apps'][] = $k;
-                                    $mobile_l[$vv]['flagUrl'] = 'https://flagcdn.com/w40/'.strtolower($lookup->countryCode).'.png';
-                                    $mobile_l[$vv]['country'] = $countryName;
-                                    $mobile_l[$vv]['friendlyName'] = $phoneList[$friendlyPhone]['friendlyName'];
-                                    $mobile_l[$vv]['sms'] = $phoneList[$friendlyPhone]['sms'];
-                                    $mobile_l[$vv]['mms'] = $phoneList[$friendlyPhone]['mms'];
-                                    $mobile_l[$vv]['voice'] = $phoneList[$friendlyPhone]['voice'];
-                                }
-                                $all_phone_nos[]=$vv;
-                            }
-                        }
-                    }
-                }else{
-                    
-                    if(in_array($twilio_acc_details->TWILIO_FROM,$available_numbers_in)){
-                        $lookup = $twilio->lookups->v1->phoneNumbers($twilio_acc_details->TWILIO_FROM)->fetch();
-                        $countryName = \Locale::getDisplayRegion('-' . strtolower($lookup->countryCode), 'en'); 
-                        
-                        if((in_array($available_numbers_in,$all_phone_nos)==false)&&(in_array(trim('+'.$twilio_acc_details->TWILIO_FROM),$available_numbers_in))){
-                            $mobile_l[$available_numbers_in] = array('enabled_apps'=>[$available_numbers_in],'flagUrl'=>'https://flagcdn.com/w40/'.strtolower($lookup->countryCode).'.png',
-                            'country'=>$countryName,'friendlyName'=>$phoneList[$friendlyPhone]['friendlyName'],'sms'=>$phoneList[$friendlyPhone]['sms'],
-                            'mms'=>$phoneList[$friendlyPhone]['mms'],'voice'=>$phoneList[$friendlyPhone]['voice']);
-                        }
-                        else{
-                        
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['enabled_apps'][] = $twilio_acc_details->TWILIO_FROM;
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['flagUrl'] = 'https://flagcdn.com/w40/'.strtolower($lookup->countryCode).'.png';
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['country'] = $countryName;
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['friendlyName'] = $phoneList[$friendlyPhone]['friendlyName'];
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['sms'] = $phoneList[$friendlyPhone]['sms'];
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['mms'] = $phoneList[$friendlyPhone]['mms'];
-                            $mobile_l[$twilio_acc_details->TWILIO_FROM]['voice'] = $phoneList[$friendlyPhone]['voice'];
-                        }
-                        $all_phone_nos[]=$twilio_acc_details->TWILIO_FROM;
-                    }
-                    
-                }
-                if(count($mobile_l)==0){
-                    $available_no = $twilio_acc_details->TWILIO_FROM;
-                    $friendlyPhone = ltrim($available_no,'+'); 
-                    $lookup = $twilio->lookups->v1->phoneNumbers($available_no)->fetch();
-                    $countryName = \Locale::getDisplayRegion('-' . strtolower($lookup->countryCode), 'en'); 
-                    if(!empty($countryName)){
-                        $mobile_l[$available_no] = array('enabled_apps'=>[$available_no],'flagUrl'=>'https://flagcdn.com/w40/'.strtolower($lookup->countryCode).'.png',
-                            'country'=>$countryName,'friendlyName'=>$phoneList[$friendlyPhone]['friendlyName'],'sms'=>$phoneList[$friendlyPhone]['sms'],
-                            'mms'=>$phoneList[$friendlyPhone]['mms'],'voice'=>$phoneList[$friendlyPhone]['voice']);
-                    }
-                }
-                return response()->json([
-                    "code" => 200,
-                    "message" => "Phone no successfully retrieved from your account",
-                    "data"    => $mobile_l
-                ]); 
-            }  
+                return ApiResponse::send(function () use ($request, $twilio_acc_details) {
+                    return $this->phoneService->listPhoneNos($request, $twilio_acc_details);
+                });
+            }
+             
         }else{
             return response()->json([
                     "code" => 400,
@@ -396,6 +373,7 @@ class TwilioSetupController extends Controller
     public function releaseBySid(Request $request){
         try{
             $phone_no = $request->phone_no;
+            
             $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
             $twilio_acc_details = json_decode($integration->value);
             $sms = $twilio_acc_details->available_no->sms;
@@ -414,17 +392,19 @@ class TwilioSetupController extends Controller
                 if ($matches) {
                     $sid = $matches[0]->sid;
                     $twilio->incomingPhoneNumbers($sid)->delete();
-                    if(in_array($phone_no,$sms)){
-                        $key = array_search($phone_no, $sms);
-                        unset($sms[$key]);
-                    }
-                    if(in_array($phone_no,$voice)){
-                        $key = array_search($phone_no, $voice);
-                        unset($voice[$key]);
-                    }
-                    $twilio_acc_details->available_no->sms = array_values($sms);
-                    $twilio_acc_details->available_no->voice = array_values($voice);
-                    Integration::where("provider", Integration::PROVIDER_TWILIO)->where('id',$integration->id)->update(['value'=>json_encode($twilio_acc_details)]);
+                    PhoneNo::where('phone_no',$phone_no)->update(['record_status'=>0]);
+                    // if(in_array($phone_no,$sms)){
+                    //     $key = array_search($phone_no, $sms);
+                    //     unset($sms[$key]);
+                    // }
+                    // if(in_array($phone_no,$voice)){
+                    //     $key = array_search($phone_no, $voice);
+                    //     unset($voice[$key]);
+                    // }
+                    // $twilio_acc_details->available_no->sms = array_values($sms);
+                    // $twilio_acc_details->available_no->voice = array_values($voice);
+                    // Integration::where("provider", Integration::PROVIDER_TWILIO)->where('id',$integration->id)->update(['value'=>json_encode($twilio_acc_details)]);
+                    
                     return response()->json([
                         "code" => 200,
                         "message" => "Phone no successfully deleted"
