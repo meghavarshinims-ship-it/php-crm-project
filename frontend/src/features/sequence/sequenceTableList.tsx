@@ -86,7 +86,7 @@ export default function SequenceTableList({
       header: "Title",
       cell: ({ row }) => (
         <span
-          className="font-medium text-blue-600 cursor-pointer hover:underline"
+          className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
           onClick={() => {
             if (setSelectedSequence) setSelectedSequence(row.original);
             if (setShowSequenceTable) setShowSequenceTable(true);
@@ -198,7 +198,13 @@ export default function SequenceTableList({
                     <tr key={index} className="border-b hover:bg-gray-50">
                       <td className="py-2 px-4 text-left whitespace-nowrap">{item.trigger_for ?? "—"}</td>
                       <td className="py-2 px-4 text-left whitespace-nowrap">Step {item.step_order ?? "—"}</td>
-                      <td className="py-2 px-4 text-left whitespace-nowrap">
+                      <td className={`py-2 px-4 text-left whitespace-nowrap font-medium
+    ${item.email_sent === 1
+                          ? "text-green-600 bg-green-50"
+                          : item.email_sent === 0
+                            ? "text-yellow-600 bg-yellow-50"
+                            : "text-gray-500"
+                        }`}>
                         {item.email_sent === 1
                           ? "Email Sent"
                           : item.email_sent === 0
