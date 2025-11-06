@@ -28,6 +28,7 @@ import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import EmptyNoText from "@/assets/Contact/6notext.svg"
 import EmptyNoEmail from "@/assets/Contact/1email.png"
 import { useNotifications } from '@/hooks/use-notifications'
+import { ChatListSkeleton, EmailListSkeleton, EmailViewerSkeleton } from './EmailSkeleton'
 
 
 
@@ -151,6 +152,8 @@ const Email: FC = () => {
   const [smsData, setSmsData] = useState<any[]>([])
   const { chatUnreadCount, emailUnreadCount }: any = useNotifications()
   // const [imgError, setImgError] = useState(false)
+  const [isLoadingEmails, setIsLoadingEmails] = useState(false)
+  const [isLoadingChats, setIsLoadingChats] = useState(false)
 
   type ChatMessage = { text: string; fromMe?: boolean }
   type Chat = {
@@ -178,11 +181,17 @@ const Email: FC = () => {
 
   useEffect(() => {
     if (activeTab === 'chat') {
-      getListMessage().then((res) => {
-        setchatDetails(res)
-      })
+      setIsLoadingChats(true)
+      getListMessage()
+        .then((res) => {
+          setchatDetails(res)
+        })
+        .finally(() => {
+          setIsLoadingChats(false)
+        })
     } else if (activeTab === 'email') {
       const fetchEmails = async () => {
+        setIsLoadingEmails(true)
         try {
           const [inboxData, sentData] = await Promise.all([
             getInboxEmail(),
@@ -192,6 +201,8 @@ const Email: FC = () => {
           setSentEmails(sentData)
         } catch (err) {
           console.error('Error fetching emails:', err)
+        } finally {
+          setIsLoadingEmails(false)
         }
       }
 
@@ -340,7 +351,7 @@ const Email: FC = () => {
                       <div className='relative'>
                         <Mail className='h-4 w-4' />
                         {emailUnreadCount > 0 && (
-                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
+                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-medium text-white">
                             {emailUnreadCount > 9 ? '9+' : emailUnreadCount}
                           </span>
                         )}
@@ -354,7 +365,7 @@ const Email: FC = () => {
                       <div className='relative'>
                         <MessageCircle className='h-4 w-4' />
                         {chatUnreadCount > 0 && (
-                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-xs flex items-center justify-center font-medium text-white">
+                          <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-medium text-white">
                             {chatUnreadCount > 9 ? '9+' : chatUnreadCount}
                           </span>
                         )}
@@ -402,8 +413,11 @@ const Email: FC = () => {
                       )}
 
                       {/* Email List */}
+                      {/* Email List */}
                       <div className='mt-3 flex-1 overflow-auto'>
-                        {emailSubTab === 'inbox' ? (
+                        {isLoadingEmails ? (
+                          <EmailListSkeleton />
+                        ) : emailSubTab === 'inbox' ? (
                           <EmailStatustab
                             emails={filteredInbox}
                             selectedEmail={selectedEmail}
@@ -428,7 +442,9 @@ const Email: FC = () => {
 
                   {/* Right Section - Email Content */}
                   <div className='relative flex-1 overflow-y-auto bg-gray-50'>
-                    {showCompose ? (
+                    {isLoadingEmails ? (
+                      <EmailViewerSkeleton />
+                    ) : showCompose ? (
                       <div className='w-full h-full'>
                         <ComposeEmail onClose={() => setShowCompose(false)} />
                       </div>
@@ -447,11 +463,11 @@ const Email: FC = () => {
                         />
                       </div>
                     ) : (
-                      <div className='flex h-full items-center justify-center text-base text-gray-400'>
+                      <div className='h-full text-base text-gray-400'>
                         <EmptyCardState
                           imageSrc={EmptyNoEmail}
-                          title="Inbox is clear"
-                          description="No new mail right now check back later."
+                          title="Please select an email to view"
+                          description="No email selected to view"
                           primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
                         />
                       </div>
@@ -498,7 +514,9 @@ const Email: FC = () => {
                       <div className="sticky top-0 z-10 bg-white px-5 py-3 border-b border-gray-200">
                         <h4 className="text-sm font-funnel text-gray-600">All Chats</h4>
                       </div>
-                      {chatDetails.map((chat: any) => (
+                      {isLoadingChats ? (
+                        <ChatListSkeleton />
+                      ) : (chatDetails.map((chat: any) => (
                         <div
                           key={chat.id}
                           onClick={() => setActiveChat(chat)}
@@ -556,7 +574,7 @@ const Email: FC = () => {
                             </p>
                           </div>
                         </div>
-                      ))}
+                      )))}
                     </div>
                   </div>
 
@@ -617,7 +635,7 @@ const Email: FC = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className='flex h-full items-center justify-center text-base text-gray-400'>
+                      <div className='h-full text-base text-gray-400'>
                         <EmptyCardState
                           imageSrc={EmptyNoText}
                           title="No messages yet."
