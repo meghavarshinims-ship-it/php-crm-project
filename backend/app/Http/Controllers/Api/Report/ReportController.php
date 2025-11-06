@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Contact;
 use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\GenericReportExport;
 
 class ReportController extends Controller
 {
-
+   
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
@@ -19,16 +21,15 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
+            'limit' => 'nullable|integer|min:1',
+            'export' => 'nullable|string|in:excel'
         ]);
-        $from = $request->from
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::today()->startOfDay();
-
-        $to = $request->to
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::today()->endOfDay();
+        $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
+        $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
+        $limit = $request->limit ?? 1000;
+        $page = $request->input('page', 1);
 
         $results = Opportunity::query()
             ->with('owner:id,username')
@@ -53,9 +54,35 @@ class ReportController extends Controller
             })
             ->values();
 
-        return $this->jsonResponse($results, 'Sales performance report fetched successfully.', 'No data found.');
+        if ($request->export === 'excel') {
+            $filters = [
+                'From' => $from->format('Y-m-d'),
+                'To' => $to->format('Y-m-d'),
+                'Owner IDs' => !empty($ownerIds) ? implode(', ', $ownerIds) : 'All',
+                'Source IDs' => !empty($sourceIds) ? implode(', ', $sourceIds) : 'All',
+            ];
+            return Excel::download(new GenericReportExport($results, [
+                'Salesperson',
+                'Total Opportunities',
+                'Deals Won',
+                'Total Value',
+                'Average Deal Size',
+                'Win Rate (%)'
+            ],$filters), 'sales_performance_report.xlsx');
+        }
+
+        $offset = ($page - 1) * $limit;
+        $paginatedData = $results->slice($offset, $limit)->values();
+
+        return $this->jsonResponse([
+            'data' => $paginatedData,
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+        ], 'Sales performance report fetched successfully.', 'No data found.');
     }
 
+    /**
+     * 📉 2️⃣ Lost Opportunities Report
+     */
     public function getLostOpportunities(Request $request)
     {
         $request->validate([
@@ -63,17 +90,16 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
+            'limit' => 'nullable|integer|min:1',
+            'export' => 'nullable|string|in:excel'
         ]);
 
-        $from = $request->from
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::today()->startOfDay();
-
-        $to = $request->to
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::today()->endOfDay();
+        $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
+        $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
+        $limit = $request->limit ?? 1000;
+        $page = $request->input('page', 1);
 
         $results = Opportunity::query()
             ->with('owner:id,first_name,last_name')
@@ -96,11 +122,38 @@ class ReportController extends Controller
                 $item->Owner = trim(($item->owner->first_name ?? '') . ' ' . ($item->owner->last_name ?? ''));
                 unset($item->owner, $item->owner_id);
                 return $item;
-            });
+            })
+            ->values();
 
-        return $this->jsonResponse($results, 'Lost opportunities report fetched successfully.', 'No data found.');
+        if ($request->export === 'excel') {
+            $filters = [
+                'From' => $from->format('Y-m-d'),
+                'To' => $to->format('Y-m-d'),
+                'Owner IDs' => !empty($ownerIds) ? implode(', ', $ownerIds) : 'All',
+                'Source IDs' => !empty($sourceIds) ? implode(', ', $sourceIds) : 'All',
+            ];
+            return Excel::download(new GenericReportExport($results, [
+                'Opportunity',
+                'Source',
+                'Value',
+                'Stage',
+                'Lost Date',
+                'Owner'
+            ],$filters), 'lost_opportunities_report.xlsx');
+        }
+
+        $offset = ($page - 1) * $limit;
+        $paginatedData = $results->slice($offset, $limit)->values();
+
+        return $this->jsonResponse([
+            'data' => $paginatedData,
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+        ], 'Lost opportunities report fetched successfully.', 'No data found.');
     }
 
+    /**
+     * 👥 3️⃣ Contacts vs Opportunities Report
+     */
     public function getContactsAndOpportunities(Request $request)
     {
         $request->validate([
@@ -108,17 +161,18 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
+            'limit' => 'nullable|integer|min:1',
+            'export' => 'nullable|string|in:excel'
         ]);
-        $from = $request->from
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::today()->startOfDay();
 
-        $to = $request->to
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::today()->endOfDay();
+        $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
+        $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
         $sourceIds = $request->sourceIds ?? [];
         $ownerIds = $request->ownerIds ?? [];
-        $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+        $limit = $request->limit ?? 1000;
+        $page = $request->input('page', 1);
+
+        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
                 'contacts.source as Source',
                 DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
@@ -134,10 +188,35 @@ class ReportController extends Controller
             ->orderBy('contacts.source')
             ->get();
 
-        return $this->jsonResponse($results, 'Contacts and opportunities report fetched successfully.', 'No data found.');
+        if ($request->export === 'excel') {
+            $filters = [
+                'From' => $from->format('Y-m-d'),
+                'To' => $to->format('Y-m-d'),
+                'Owner IDs' => !empty($owners) ? implode(', ', $owners) : 'All',
+                'Source IDs' => !empty($sources) ? implode(', ', $sources) : 'All',
+            ];
+            return Excel::download(new GenericReportExport($results, [
+                'Source',
+                'Total Leads',
+                'Opportunities',
+                'Deals Won',
+                'Revenue',
+                'Conversion Rate (%)'
+            ],$filters), 'contacts_opportunities_report.xlsx');
+        }
+
+        $offset = ($page - 1) * $limit;
+        $paginatedData = $results->slice($offset, $limit)->values();
+
+        return $this->jsonResponse([
+            'data' => $paginatedData,
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+        ], 'Contacts and opportunities report fetched successfully.', 'No data found.');
     }
 
-
+    /**
+     * 🔁 4️⃣ Contact Conversion Report
+     */
     public function getContactConversionReport(Request $request)
     {
         $request->validate([
@@ -146,18 +225,17 @@ class ReportController extends Controller
             'sources' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'nullable|string|in:All,Converted,Not Converted',
+            'limit' => 'nullable|integer|min:1',
+            'export' => 'nullable|string|in:excel'
         ]);
 
-        $from = $request->from
-            ? Carbon::parse($request->from)->startOfDay()
-            : Carbon::today()->startOfDay();
-
-        $to = $request->to
-            ? Carbon::parse($request->to)->endOfDay()
-            : Carbon::today()->endOfDay();
+        $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
+        $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
         $sources = $request->sources ?? [];
         $owners = $request->ownerIds ?? [];
         $status = $request->status ?? 'All';
+        $limit = $request->limit ?? 1000;
+        $page = $request->input('page', 1);
 
         $results = Contact::query()
             ->select([
@@ -193,18 +271,45 @@ class ReportController extends Controller
             })
             ->orderByDesc('contacts.created_at')
             ->get();
+        // dd($results);
+        if ($request->export === 'excel') {
+            $filters = [
+                'From' => $from->format('Y-m-d'),
+                'To' => $to->format('Y-m-d'),
+                'Owner IDs' => !empty($owners) ? implode(', ', $owners) : 'All',
+                'Source IDs' => !empty($sources) ? implode(', ', $sources) : 'All',
+                'Status' => $status,
+            ];
+            return Excel::download(new GenericReportExport($results, [
+                'Contact Name',
+                'Source',
+                'Contact Date',
+                'Opportunities',
+                'Total Value',
+                'Conversion Status'
+            ],$filters), 'contact_conversion_report.xlsx');
+        }
 
-        return $this->jsonResponse($results, 'Contacts conversion report fetched successfully.', 'No data found.');
+        $offset = ($page - 1) * $limit;
+        $paginatedData = $results->slice($offset, $limit)->values();
+
+        return $this->jsonResponse([
+            'data' => $paginatedData,
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+        ], 'Contacts conversion report fetched successfully.', 'No data found.');
     }
 
-
+    /**
+     * ✅ Common JSON Response
+     */
     private function jsonResponse($data, string $successMessage, string $emptyMessage)
     {
-        if ($data && count($data) > 0) {
+        if (!empty($data['data']) && count($data['data']) > 0) {
             return response()->json([
                 'status' => true,
                 'message' => $successMessage,
-                'data' => $data,
+                'data' => $data['data'],
+                'pagination' => $data['pagination'],
             ], 200);
         }
 
@@ -213,5 +318,18 @@ class ReportController extends Controller
             'message' => $emptyMessage,
             'data' => [],
         ], 404);
+    }
+
+    /**
+     * 📄 Common Pagination Metadata
+     */
+    private function paginateMeta($total, $page, $limit)
+    {
+        return [
+            'current_page' => $page,
+            'per_page' => $limit,
+            'total' => $total,
+            'last_page' => ceil($total / $limit),
+        ];
     }
 }
