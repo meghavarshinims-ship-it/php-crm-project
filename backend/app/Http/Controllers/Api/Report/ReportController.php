@@ -172,7 +172,7 @@ class ReportController extends Controller
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
 
-        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+        $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
                 'contacts.source as Source',
                 DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
