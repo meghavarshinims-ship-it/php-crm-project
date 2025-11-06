@@ -27,6 +27,7 @@ interface OriginalEmail {
   inbox_formatted_sent_at?: string | null
   employee?: any
   parent_id?: number | any
+  contact?: any
 }
 
 interface ReplyEmailProps {
@@ -71,12 +72,12 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setSubject(replySubject);
 
     // Set the "To" field to the original sender
-    const toOption: EmailOption = {
-      id: 0, // You may need to fetch the actual contact ID
-      value: originalEmail.from,
-      label: originalEmail.fromName || originalEmail.from,
-    };
-    setSelectedTo(toOption);
+    // const toOption: EmailOption = {
+    //   id: 0, // You may need to fetch the actual contact ID
+    //   value: originalEmail.from,
+    //   label: originalEmail.fromName || originalEmail.from,
+    // };
+    // setSelectedTo(toOption);
 
     // For "Reply All", include CC recipients
     if (replyType === 'replyAll' && originalEmail.cc && originalEmail.cc.length > 0) {
@@ -100,7 +101,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
   useEffect(() => {
     const loadContacts = async () => {
       try {
-        const res = await fetchContactEmails({ limit: 50, search: "", page: 1 });
+        const res = await fetchContactEmails({ limit: 3, search: "", page: 1 });
         const contactsArray = res.contacts?.data ?? [];
         const opts: EmailOption[] = contactsArray.map((c: any) => ({
           id: c.id,
@@ -140,10 +141,13 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     formData.append("parent_id", originalEmail?.parent_id?.toString() || originalEmail?.id.toString());
     // formData.append("original_email_id", originalEmail.id.toString());
 
-    // Recipients
-    formData.append("to_email", selectedTo?.value || "");
-    if (selectedTo) {
-      formData.append("contact_id", selectedTo.id.toString());
+    if (Array.isArray(selectedTo)) {
+      const toArray = selectedTo.map((c) => c.value);
+      formData.append("to_email", toArray.join(","));
+      formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
+    } else {
+      formData.append("to_email", selectedTo?.value || "");
+      formData.append("contact_id", originalEmail?.contact?.id || "");
     }
     formData.append("cc", selectedCc.map((c) => c.value).join(","));
     formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
@@ -188,26 +192,6 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
     setOpen?.(false);
   };
 
-  const handleSearchContacts = async (query: string): Promise<EmailOption[]> => {
-    try {
-      const response = await fetchContactEmails({
-        search: query,
-        limit: 20,
-        page: 1
-      });
-
-      // Transform your API response to EmailOption format
-      return response.contacts.data.map((contact: any) => ({
-        id: contact.id,
-        value: contact.email,
-        label: contact.name || contact.email,
-      }));
-    } catch (error) {
-      console.error('Search error:', error);
-      return [];
-    }
-  };
-
   return (
     <div className="max-w-4xl mx-auto mt-10 p-4 border rounded-lg shadow-sm bg-white relative flex flex-col h-[80vh]">
       <button
@@ -223,14 +207,15 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
       </div>
 
       {/* To */}
-      <div className="px-4 py-3 border-b">
+      <div className="px-4 py-3">
         <SearchableDropdown
+          options={dropdownOptions}
           value={selectedTo}
           onChange={(val) => setSelectedTo(val as EmailOption | null)}
-          placeholder="Add recipient"
+          placeholder="To"
           multiple={true}
           debounceMs={300}
-          onSearch={handleSearchContacts}
+          onSearch={(query) => fetchContactEmails({ search: query })}
         />
       </div>
 
@@ -245,24 +230,24 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
 
       {showCcBcc && (
         <>
-          <div className="px-4 py-3 border-b">
+          <div className="px-4 py-2">
             <SearchableDropdown
               options={dropdownOptions}
               value={selectedCc}
               onChange={(val) => setSelectedCc(val as EmailOption[])}
               placeholder="Cc"
               multiple={true}
-              onSearch={handleSearchContacts}
+              onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
-          <div className="px-4 py-3 border-b">
+          <div className="px-4 py-2">
             <SearchableDropdown
               options={dropdownOptions}
               value={selectedBcc}
               onChange={(val) => setSelectedBcc(val as EmailOption[])}
               placeholder="Bcc"
               multiple={true}
-              onSearch={handleSearchContacts}
+              onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
         </>
@@ -309,7 +294,7 @@ export const ReplyEmail: React.FC<ReplyEmailProps> = ({
             onClick={handleDiscard}
             className="text-sm text-red-500 hover:text-red-700"
           >
-            🗑️ Discard
+            Discard
           </button>
           <AiAssistanceButton
             textRef={textRef}

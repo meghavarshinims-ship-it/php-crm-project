@@ -42,7 +42,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   onStar
 }) => {
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
-  const [showSummary, setShowSummary] = useState(true)
+  const [showSummary, setShowSummary] = useState(false)
   const [showDraft, setShowDraft] = useState(false)
   const [AIDraftText, setAIDraftText] = useState("")
   const [copied, setCopied] = useState(false)

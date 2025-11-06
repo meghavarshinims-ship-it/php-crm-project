@@ -30,7 +30,7 @@ export default function SequenceTableList({
 
   // ✅ Dialog-related states
   const [openDialog, setOpenDialog] = useState(false);
-  const [selectedSequence, setSelectedSequenceData] = useState<any | null>(null);
+  // const [selectedSequence, setSelectedSequenceData] = useState<any | null>(null);
   const [details, setDetails] = useState<any | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
 
@@ -65,7 +65,7 @@ export default function SequenceTableList({
 
   // ✅ Fetch details & open dialog
   const handleViewDetails = async (row: any) => {
-    setSelectedSequenceData(row);
+    // setSelectedSequenceData(row);
     setOpenDialog(true);
     setDetailsLoading(true);
 

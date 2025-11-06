@@ -211,6 +211,12 @@ const Email: FC = () => {
   }, [activeTab])
 
   useEffect(() => {
+    if (activeTab === 'chat' && chatDetails.length > 0 && !activeChat) {
+      setActiveChat(chatDetails[0]);
+    }
+  }, [chatDetails, activeTab]);
+
+  useEffect(() => {
     if (smsId == null) return
     let mounted = true
     getSmsType(smsId)
@@ -293,6 +299,12 @@ const Email: FC = () => {
 
   const filteredInbox = filterEmails(inboxEmails)
   const filteredSent = filterEmails(sentEmails)
+
+  useEffect(() => {
+    if (activeTab === 'email' && emailSubTab === 'inbox' && filteredInbox.length > 0 && !selectedEmail && !showCompose) {
+      handleSelectEmail(filteredInbox[0]);
+    }
+  }, [filteredInbox, activeTab, emailSubTab]);
 
   const handleSelectEmail = async (email: Email | null) => {
     // 👇 Close compose when opening any email
@@ -458,7 +470,10 @@ const Email: FC = () => {
                             setSelectedEmail(null);
                           }}
                           onStar={async (id: any, isStarred) => {
+                            setIsLoadingEmails(true)
                             await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0 })
+                            await fetchContactEmails({ limit: 50, search: "", page: 1 })
+                            setIsLoadingEmails(false)
                           }}
                         />
                       </div>
@@ -487,14 +502,28 @@ const Email: FC = () => {
                           value='email'
                           className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                         >
-                          <Mail className='h-4 w-4' />
+                          <div className='relative'>
+                            <Mail className='h-4 w-4' />
+                            {emailUnreadCount > 0 && (
+                              <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-medium text-white">
+                                {emailUnreadCount > 9 ? '9+' : emailUnreadCount}
+                              </span>
+                            )}
+                          </div>
                           Email
                         </TabsTrigger>
                         <TabsTrigger
                           value='chat'
                           className={`flex-1 rounded-md border border-transparent py-2 text-center font-medium text-gray-700 data-[state=active]:border-blue-500 data-[state=active]:text-blue-600`}
                         >
-                          <MessageCircle className='h-4 w-4' />
+                          <div className='relative'>
+                            <MessageCircle className='h-4 w-4' />
+                            {chatUnreadCount > 0 && (
+                              <span className="absolute right-[-10px] top-[-10px] h-4 w-4 rounded-full bg-destructive text-destructive-foreground text-[9px] flex items-center justify-center font-medium text-white">
+                                {chatUnreadCount > 9 ? '9+' : chatUnreadCount}
+                              </span>
+                            )}
+                          </div>
                           Chat
                         </TabsTrigger>
                       </TabsList>

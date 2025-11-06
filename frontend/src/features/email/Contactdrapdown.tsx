@@ -50,9 +50,8 @@ export function SearchableDropdown({
   const [searchQuery, setSearchQuery] = React.useState("");
   const [searchResults, setSearchResults] = React.useState<EmailOption[]>(propOptions);
   const [isLoading, setIsLoading] = React.useState(false);
-  // const triggerRef = React.useRef<HTMLButtonElement>(null);
-
   const [isFocused, setIsFocused] = React.useState(false);
+  const inputRef = React.useRef<HTMLInputElement>(null);
 
   const hasValue = multiple
     ? Array.isArray(value) && value.length > 0
@@ -63,7 +62,6 @@ export function SearchableDropdown({
   // Handle API search with debounce
   React.useEffect(() => {
     if (!onSearch) {
-      // If no API search, just filter local options
       const filtered = propOptions.filter((opt) =>
         opt.label.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
         opt.value.toLowerCase().includes(debouncedSearch.toLowerCase())
@@ -72,7 +70,6 @@ export function SearchableDropdown({
       return;
     }
 
-    // API search
     if (debouncedSearch.trim().length === 0) {
       setSearchResults(propOptions);
       return;
@@ -153,59 +150,6 @@ export function SearchableDropdown({
     return trimmed.substring(0, 1).toUpperCase();
   };
 
-  // const renderChips = () => {
-  //   if (multiple && Array.isArray(value) && value.length > 0) {
-  //     return (
-  //       <div className="flex flex-wrap gap-2">
-  //         {value.map((v, index) => (
-  //           <div
-  //             key={`${v.id}-${v.value}`}
-  //             className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-3 py-1 text-sm"
-  //           >
-  //             <div className={`w-6 h-6 rounded-full ${getAvatarColor(index)} flex items-center justify-center text-white text-xs font-semibold`}>
-  //               {getInitials(v.value)}
-  //             </div>
-  //             <span className="text-gray-800">{v.value}</span>
-  //             <button
-  //               type="button"
-  //               onClick={(e) => handleRemove(v, e)}
-  //               className="hover:bg-blue-100 rounded-full p-0.5"
-  //             >
-  //               <X className="w-3 h-3 text-gray-600" />
-  //             </button>
-  //           </div>
-  //         ))}
-  //       </div>
-  //     );
-  //   }
-
-  //   if (!multiple && value) {
-  //     const v = value as EmailOption;
-  //     return (
-  //       <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-3 py-1 text-sm">
-  //         <div className={`w-6 h-6 rounded-full ${getAvatarColor(0)} flex items-center justify-center text-white text-xs font-semibold`}>
-  //           {getInitials(v.label)}
-  //         </div>
-  //         <span className="text-gray-800">{v.value}</span>
-  //         <button
-  //           type="button"
-  //           onClick={(e) => handleRemove(v, e)}
-  //           className="hover:bg-blue-100 rounded-full p-0.5"
-  //         >
-  //           <X className="w-3 h-3 text-gray-600" />
-  //         </button>
-  //       </div>
-  //     );
-  //   }
-
-  //   return null;
-  // };
-
-  // const hasValue = multiple
-  //   ? Array.isArray(value) && value.length > 0
-  //   : value !== null;
-
-
   const renderChips = () => {
     if (multiple && Array.isArray(value) && value.length > 0) {
       return (
@@ -234,40 +178,63 @@ export function SearchableDropdown({
       );
     }
 
-    // if (!multiple && value) {
-    //   const v = value;
-    //   return (
-    //     <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-3 py-1 text-sm">
-    //       <div
-    //         className={`w-6 h-6 rounded-full ${getAvatarColor(0)} flex items-center justify-center text-white text-xs font-semibold`}
-    //       >
-    //         {getInitials(v.label)}
-    //       </div>
-    //       <span className="text-gray-800">{v.value}</span>
-    //       <button
-    //         type="button"
-    //         onClick={(e) => handleRemove(v, e)}
-    //         className="hover:bg-blue-100 rounded-full p-0.5"
-    //       >
-    //         <X className="w-3 h-3 text-gray-600" />
-    //       </button>
-    //     </div>
-    //   );
-    // }
-
     return null;
   };
+
+  const renderCompactView = () => {
+    if (!multiple || !Array.isArray(value) || value.length === 0) {
+      return <span className="text-gray-500">{placeholder}</span>;
+    }
+
+    const displayLimit = 2;
+    const emails = value.map(v => v.value).slice(0, displayLimit).join(", ");
+    const remaining = value.length - displayLimit;
+
+    return (
+      <div className="flex items-center gap-1 text-sm text-gray-700">
+        <span className="truncate">{emails}</span>
+        {remaining > 0 && (
+          <span className="text-blue-600 font-medium whitespace-nowrap">
+            +{remaining} more
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Command shouldFilter={false}>
         <PopoverTrigger asChild>
-          <div className="flex-1 flex flex-wrap gap-2 items-center text-left w-full">
-            {hasValue ? renderChips() : <span className="text-gray-500">{placeholder}</span>}
-            <CommandInput
-              value={searchQuery}
-              className="w-full [&_[data-slot=command-input-wrapper]>svg]:hidden"
-              onValueChange={setSearchQuery}
-            />
+          <div 
+            className="flex-1 flex flex-wrap gap-2 items-center text-left w-full cursor-text min-h-[36px]"
+            onClick={() => {
+              setIsFocused(true);
+              setOpen(true);
+              inputRef.current?.focus();
+            }}
+            onFocus={() => setIsFocused(true)}
+            onBlur={(e) => {
+              // Check if the blur is due to clicking outside
+              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                setIsFocused(false);
+              }
+            }}
+          >
+            {isFocused || open ? (
+              <>
+                {hasValue && renderChips()}
+                <CommandInput
+                  ref={inputRef}
+                  value={searchQuery}
+                  className="flex-1 min-w-[100px] [&_[data-slot=command-input-wrapper]>svg]:hidden"
+                  onValueChange={setSearchQuery}
+                  placeholder={hasValue ? "" : placeholder}
+                />
+              </>
+            ) : (
+              renderCompactView()
+            )}
           </div>
         </PopoverTrigger>
         <PopoverContent
@@ -293,7 +260,7 @@ export function SearchableDropdown({
                   className="flex items-center gap-3 cursor-pointer"
                 >
                   <div className={`w-8 h-8 rounded-full ${getAvatarColor(index)} flex items-center justify-center text-white text-sm font-semibold flex-shrink-0`}>
-                    {getInitials(opt.label)}
+                    {getInitials(opt.value)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-gray-900">{opt.label}</div>
@@ -306,6 +273,6 @@ export function SearchableDropdown({
           </CommandList>
         </PopoverContent>
       </Command>
-    </Popover >
+    </Popover>
   );
 }
