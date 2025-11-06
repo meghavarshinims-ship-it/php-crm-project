@@ -29,7 +29,7 @@ export default function IntegrationCard({
     //credentials,
     onConnect,
     onDisconnect,
-    expiryDate
+    // expiryDate
 }: IntegrationCardProps) {
     const getButtonText = (moduleName: string) => {
         if (isLoading) return "Checking...";
@@ -122,13 +122,13 @@ export default function IntegrationCard({
                     </Button>
                     }
 
-                    {isConnected && expiryDate && (
+                    {/* {isConnected && expiryDate && (
                         <div className="w-full text-center">
                             <p className="text-xs text-gray-500 ">
                                 Token expires: {expiryDate}
                             </p>
                         </div>
-                    )}
+                    )} */}
                 </CardContent>
             </Card>
         </div>
