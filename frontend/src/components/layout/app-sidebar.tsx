@@ -54,7 +54,7 @@ export default function BusinessLogo({
   const sizeClass =
     state === "collapsed"
       ? "max-h-[40px]"
-      : "max-h-[60px] max-w-[180px]";
+      : "max-h-[60px] max-w-[150px]";
 
   // 🔄 Reset state when new image URL is received
   useEffect(() => {
@@ -155,10 +155,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   return (
     <Sidebar collapsible='icon' variant='floating' {...props} className='w-[200px]'>
       <SidebarHeader>
-        <div className='flex items-center justify-between'>
-          <Link to={`/${identifier}/` as any}>
+        <div className='flex items-center justify-between gap-1'>
+          <Link to={`/${identifier}/` as any} className='ml-2'>
             <div className='bg-background flex h-12 w-full items-center justify-center overflow-hidden rounded-md'>
-              <div className='bg-background flex h-32 w-full items-center justify-between overflow-hidden rounded-md m-2'>
+              <div className='bg-background flex w-full items-center justify-between overflow-hidden rounded-md'>
                 <BusinessLogo businessLogo={subdomain ==='gobuild' ? GoBuildSiteLogo : businessLogo} state={state} />
               </div>
             </div>
