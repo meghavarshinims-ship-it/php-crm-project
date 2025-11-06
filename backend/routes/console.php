@@ -9,5 +9,4 @@ Schedule::command('appointments:send-reminders')->withoutOverlapping()->everyMin
 Schedule::command('process-import-contact-jobs')->withoutOverlapping()->everyFiveMinutes();
 Schedule::command('process-import-employee-jobs')->withoutOverlapping()->everyFiveMinutes(); //Comment 
 Schedule::command('process-import-opportunity-jobs')->withoutOverlapping()->everyFiveMinutes(); //Comment 
-
-Schedule::command('process:ai-mail-summary')->withoutOverlapping()->everyFiveMinutes();
+Schedule::command('process:ai-mail-summary')->withoutOverlapping()->everyMinute();
