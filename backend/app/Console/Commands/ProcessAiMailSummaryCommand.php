@@ -240,14 +240,22 @@ class ProcessAiMailSummaryCommand extends Command
                 DB::commit();
                 $processed++;
 
-            } catch (\Exception $e) {
+           } catch (\Exception $e) {
                 DB::rollBack();
                 $errors++;
-                Log::error("AI Cron Error (agent_id={$agent_id}, contact_id={$contact_id}): " . $e->getMessage());
+
+                $errorMsg = $e->getMessage();
+                Log::error("AI Cron Error (agent_id={$agent_id}, contact_id={$contact_id}): " . $errorMsg);
+
                 EmailLog::where('agent_id', $agent_id)
                     ->where('contact_id', $contact_id)
                     ->update(['ai_status' => 3]);
+
+                // Send SendGrid alert email
+                $this->sendErrorAlert(DB::connection('tenant')->getDatabaseName(), $agent_id, $contact_id, $errorMsg);
             }
+
+
         }
 
         $this->info("✅ Processed={$processed}, Blocked={$blocked}, Errors={$errors}");
@@ -447,6 +455,56 @@ private function getActiveIntegration(): array
         'model' => $model,
         'api_key' => $apiKey,
     ];
+}
+
+
+/**
+ * 📧 Send error alert via SendGrid
+ */
+/**
+ * 📧 Send error alert via SendGrid (.env based)
+ */
+/**
+ * 📧 Send error alert via SendGrid (.env based)
+ */
+private function sendErrorAlert($tenantDb, $agent_id, $contact_id, $errorMessage)
+{
+    try {
+        // ✅ Apply SendGrid SMTP configuration directly from .env
+        \Config::set([
+            'mail.mailers.smtp.host' => env('MAIL_HOST', 'smtp.sendgrid.net'),
+            'mail.mailers.smtp.port' => env('MAIL_PORT', 587),
+            'mail.mailers.smtp.username' => env('MAIL_USERNAME', 'apikey'),
+            'mail.mailers.smtp.password' => env('MAIL_PASSWORD'),
+            'mail.from.address' => env('MAIL_FROM_ADDRESS', 'noreply@skadits.com'),
+            'mail.from.name' => env('MAIL_FROM_NAME', config('app.name')),
+        ]);
+
+        // 📨 Prepare email subject & body
+        $subject = "🚨 AI Mail Summary Cron Failed for Tenant: {$tenantDb}";
+        $body = "
+            <h2>AI Mail Summary Cron Error</h2>
+            <p><strong>Tenant DB:</strong> {$tenantDb}</p>
+            <p><strong>Agent ID:</strong> {$agent_id}</p>
+            <p><strong>Contact ID:</strong> {$contact_id}</p>
+            <p><strong>Error Message:</strong></p>
+            <pre style='background:#f8f9fa;padding:10px;border-radius:5px;border:1px solid #ddd;color:#c00;font-size:13px;'>{$errorMessage}</pre>
+            <p><small>Generated at: " . now()->format('Y-m-d H:i:s') . "</small></p>
+        ";
+
+        // 🧠 Send email using Laravel Mail (Symfony Mailer compatible)
+        \Mail::send([], [], function ($message) use ($subject, $body) {
+            $message->to('ragulkumar@skadits.com')
+                ->cc([ 'subburaj@skadits.com']) 
+                ->subject($subject)
+                ->html($body); 
+        });
+
+
+        Log::info("📨 Alert email sent successfully for tenant DB: {$tenantDb}");
+    } catch (\Throwable $ex) {
+        Log::error("❌ Failed to send alert email for tenant DB: {$tenantDb} — " . $ex->getMessage());
+    }
 }
 
 
