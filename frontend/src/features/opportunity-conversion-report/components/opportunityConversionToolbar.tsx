@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { CalendarIcon, Search, ChevronDown, FileDown, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
@@ -15,19 +11,16 @@ import { listSources } from "../../../api/sourceApi";
 import { getOpportunityConversionReport } from "../../../api/opportunityConversionApi";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
-import * as XLSX from "xlsx";
-import { saveAs } from "file-saver";
+import axios from "axios";
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
     onSearchTriggered: (status: boolean) => void;
-    tableData: any[];
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
-    tableData,
 }) => {
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
@@ -37,7 +30,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [sources, setSources] = useState<any[]>([]);
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
     const [status, setStatus] = useState<string>("");
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(false); // 🔹 for search
+    const [exporting, setExporting] = useState(false); // 🔹 for export
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
@@ -55,7 +49,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         fetchSources();
     }, []);
 
-    // ✅ API Search
+    // ✅ Handle search
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
@@ -70,19 +64,17 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                sources: selectedSources.length > 0 ? selectedSources : undefined,
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sourceIds: selectedSources.length > 0 ? selectedSources : undefined,
                 status: status || undefined,
             };
 
-            const result = await getOpportunityConversionReport(filters as any);
+            const result = await getOpportunityConversionReport(filters);
             console.log("✅ Opportunity Conversion API Response:", result);
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error("Failed to fetch opportunity conversion data. Please try again.", {
-                duration: 4000,
-            });
+            toast.error("Failed to fetch opportunity conversion data.", { duration: 4000 });
         } finally {
             setLoading(false);
         }
@@ -99,34 +91,51 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         onSearchTriggered(false);
     };
 
-    // ✅ Export only Excel
-    const handleExport = () => {
+    // ✅ Backend Excel Export
+    const handleExport = async () => {
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range before exporting.", { duration: 3000 });
+            return;
+        }
+
         try {
-            if (!tableData || tableData.length === 0) {
-                toast.warning("No data to export.", { duration: 3000 });
-                return;
-            }
+            setExporting(true); // ✅ separate export state
+            toast.info("Preparing Excel file...", { duration: 3000 });
 
-            const worksheet = XLSX.utils.json_to_sheet(tableData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Opportunity Conversion");
+            const payload = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sourceIds: selectedSources.length > 0 ? selectedSources : undefined,
+                status: status || undefined,
+                export: "excel", // ✅ added
+            };
 
-            const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
-            const blob = new Blob([excelBuffer], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            const response = await axios.post("/reports/opportunities-conversion", payload, {
+                responseType: "blob",
             });
 
-            saveAs(blob, "Opportunity_Conversion_Report.xlsx");
-            toast.success("Excel exported successfully!", { duration: 3000 });
+            const blob = new Blob([response.data], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "Opportunity_Conversion_Report.xlsx";
+            link.click();
+            window.URL.revokeObjectURL(url);
+
+            toast.success("Excel downloaded successfully!", { duration: 3000 });
         } catch (error) {
             console.error("❌ Excel Export Error:", error);
-            toast.error("Failed to export Excel. Please try again.", { duration: 4000 });
+            toast.error("Failed to export Excel.", { duration: 4000 });
         } finally {
+            setExporting(false); // ✅ separate stop
             setExportMenuOpen(false);
         }
     };
 
-    // ✅ Close export dropdown when clicking outside
+    // ✅ Close export dropdown
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -157,7 +166,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             {dateRange?.from ? (
                                 dateRange.to ? (
                                     <>
-                                        {format(dateRange.from, "dd MMM yyyy")} - {format(dateRange.to, "dd MMM yyyy")}
+                                        {format(dateRange.from, "dd MMM yyyy")} -{" "}
+                                        {format(dateRange.to, "dd MMM yyyy")}
                                     </>
                                 ) : (
                                     format(dateRange.from, "dd MMM yyyy")
@@ -214,7 +224,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
-                        disabled={loading}
+                        disabled={loading || exporting}
                     >
                         <Search className="w-4 h-4" />
                         {loading ? "Searching..." : "Search"}
@@ -239,9 +249,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     variant="outline"
                     className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
+                    disabled={loading || exporting}
                 >
                     <FileDown className="w-4 h-4" />
-                    Export
+                    {exporting ? "Exporting..." : "Export"}
                     <ChevronDown className="w-4 h-4 ml-1" />
                 </Button>
 
