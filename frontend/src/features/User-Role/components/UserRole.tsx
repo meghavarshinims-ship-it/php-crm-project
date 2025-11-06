@@ -462,7 +462,7 @@ export default function UserRole() {
                     )
                     setOpenDialog(true)
                     }}
-                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow"
+                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-md shadow"
                 >
                     <Plus className="w-5 h-5" />
                 </Button>

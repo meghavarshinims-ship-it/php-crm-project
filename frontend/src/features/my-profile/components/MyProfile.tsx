@@ -1297,7 +1297,7 @@ const MyProfile = () => {
             </div>
 
             {/* Update button with call */}
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex justify-end pr-4 sm:pr-6">
                 <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
                     {loading ? (
                         <>
