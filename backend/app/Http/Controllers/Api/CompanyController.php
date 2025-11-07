@@ -243,6 +243,10 @@ public function list(Request $request): JsonResponse
  
 public function createCompany(Request $request): JsonResponse
 {
+
+    if ($request->reseller_id == "0" || $request->reseller_id === "" || $request->reseller_id === "0") {
+        $request->merge(['reseller_id' => null]);
+    }
     try {
        
         $validator = Validator::make($request->all(), [
