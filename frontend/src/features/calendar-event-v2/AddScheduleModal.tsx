@@ -1,17 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import dayjs from "dayjs";
+import { getAppointmentAvailability } from "./api/get-calendar-availability";
+import utc from "dayjs/plugin/utc";
+dayjs.extend(utc);
 
-// Mock fetch function - replace with actual API call
-async function fetchAvailability(calendarId: string, dateYmd: string, timezone?: string) {
-  // Should return [{ start: "2025-11-06 03:21", end: "2025-11-06 03:51" }, ...]
-  return [];
+function adjustToLocalDate(date: Date | undefined): string {
+  if (!date) return "";
+  const adjusted = dayjs(date).add(1, "day");
+  return adjusted.format("YYYY-MM-DD");
 }
+
 
 export default function AddScheduleModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [selectedCalendarId, setSelectedCalendarId] = useState<string>("");
@@ -27,7 +31,7 @@ export default function AddScheduleModal({ open, onClose }: { open: boolean; onC
   };
 
   const loadSlots = async (calendarId: string, dateYmd: string, timezone?: string) => {
-    const raw = await fetchAvailability(calendarId, dateYmd, timezone);
+    const raw = await getAppointmentAvailability(calendarId, dateYmd, timezone);
     const normalized = raw.map((s: any) => ({
       start: s.start,
       end: s.end,
@@ -37,7 +41,7 @@ export default function AddScheduleModal({ open, onClose }: { open: boolean; onC
   };
 
   const handleDateChange = (ymd: string) => {
-    setPopDate(ymd);
+    setPopDate(adjustToLocalDate(ymd as any));
     if (selectedCalendarId && popTimezone) {
       loadSlots(selectedCalendarId, ymd, popTimezone);
     }
@@ -75,7 +79,10 @@ export default function AddScheduleModal({ open, onClose }: { open: boolean; onC
         <Calendar
           mode="single"
           selected={popDate ? new Date(popDate) : undefined}
-          onSelect={(date: Date) => handleDateChange(dayjs(date).format("YYYY-MM-DD"))}
+          onSelect={(date) => {
+            if (!date) return;
+            handleDateChange(dayjs.utc(date).format("YYYY-MM-DD"));
+          }}
         />
 
         {/* Timezone Select */}

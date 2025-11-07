@@ -107,7 +107,7 @@ export const ContactSearch = ({
     return Array.from(optionsMap.values())
   }
 
-  console.log('Merged Options:', mergedOptions())
+  // console.log('Merged Options:', mergedOptions())
 
   return (
     <div>
