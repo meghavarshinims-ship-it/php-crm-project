@@ -27,22 +27,40 @@ export const getAvailableNumbers = async (id: any) => {
 export const getOrganisationNumbers = async () => {
   try {
     const response = await axios.get("/get-all-phone-number");
-     const rawData = response.data?.data || {};
-
+    const rawData = response.data?.data || {};
+   
     // Convert object into array for easier mapping in React
+    if(response.data.code==400){
+      return [{
+        id:'', // normalize
+        flagUrl: '',
+        friendly_name: '',
+        country: '',
+        name: '',
+        sms: '',
+        mms: '',
+        phoneNumber: '',
+        voice: '',
+        status: '',
+        enabledApps: [],
+        code: 400
+      }];
+    }
     const formattedData = Object.entries(rawData).map(([number, info]:any) => ({
       id: number.startsWith('+') ? number : `+${number}`, // normalize
       flagUrl: info.flagUrl,
-      phoneNumber: number.startsWith('+') ? number : `+${number}`,
+      friendly_name: info.friendly_name.startsWith('+') ? info.friendly_name : `+${info.friendly_name}`,
       country: info.country,
       name: info.friendlyName,
       sms: info.sms,
       mms: info.mms,
+      phoneNumber: info.phone_no,
       voice: info.voice,
       status: 'Active',
       enabledApps: info?.enabled_apps || [],
+      code: 200
+      //code: 
     }));
-    console.log('formattedData',formattedData);
     return formattedData;
   } catch (error) {
     console.error("Error fetching phone numbers", error);

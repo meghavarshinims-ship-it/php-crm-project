@@ -213,7 +213,10 @@ Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']
 Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testInvoiceEmail']);
 
 // Handle payment success (after Stripe checkout)
-Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+Route::post('/stripe/payments', [BillingController::class, 'PaymentUpdate']);
+Route::get('/remainder/invoice/{id}', [BillingController::class, 'SendInvoiceWithStripe']);
+
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess'])->name('billing.payment.success');
 
 // Stripe checkout
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
@@ -982,7 +985,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
         Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
-       
+        
         Route::delete("delete-selected-phone", [TwilioSetupController::class, 'releaseBySid']);
         Route::post('/twilio/sms-handler', function () {
             return response('SMS received');

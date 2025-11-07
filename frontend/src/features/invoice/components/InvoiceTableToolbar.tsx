@@ -1,11 +1,15 @@
 import React, { useState } from "react"
-import { Search, Filter, CloudUpload } from "lucide-react"
+import { Search,
+  // Filter, 
+CloudUpload } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
 interface InvoiceFilterBarProps {
   onStatusChange?: (status: string) => void
   onSearch?: (query: string) => void
+
+  
 }
 
 const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
@@ -59,7 +63,7 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search..."
+            placeholder="Search clients..."
             value={searchQuery}
             onChange={handleSearchChange}
             className="pl-9 h-[38px] rounded-md"
@@ -68,12 +72,12 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Button variant="outline" size="sm" className="flex items-center gap-1 h-[38px] bg-gray-50 text-gray-700 hover:bg-gray-100">
             <CloudUpload className="w-4 h-4" /> Export
           </Button>
-        <Button
+       {/* <Button
           variant="outline"
           className="flex items-center gap-2 h-9 px-3 text-sm font-medium h-[38px]"
         >
           <Filter className="w-4 h-4" /> Filter
-        </Button>
+        </Button> */}
       </div>
     </div>
   )

@@ -1,0 +1,7 @@
+[data-slot="command-input-wrapper"] > svg {
+  display: none;
+}
+
+[data-slot="command-input-wrapper"] {
+    width: 100% !important;
+}

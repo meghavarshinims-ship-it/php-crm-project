@@ -1182,7 +1182,7 @@ const downloadFile = createDownloadHandler(normalizeFileUrl)
 function formatEmail(email: any) {
   return {
     id: String(email.id),
-    author: `${email.employee.first_name} ${email.employee.last_name}`.trim(),
+    author: email.status === "SENT" ? `${email.employee?.first_name} ${email.employee?.last_name || ''}` : `${email.contact?.first_name} ${email.contact?.last_name || ''}`.trim(),
     avatar: email.contact?.profile || "",
     subject: email.subject,
     content: email.body,
@@ -1199,7 +1199,8 @@ function formatEmail(email: any) {
     contactId: email?.contact?.id,
     attachments: email.attachments || [],
     replies: email.replies.map((reply: any) => formatEmail(reply)),
-    employee: email?.employee
+    employee: email?.employee,
+    status: email.status
   }
 }
 
@@ -1257,7 +1258,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
 
   if (isEmpty) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className="flex flex-col py-12">
         <div className="text-center">
           {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
           {!showCreationModel && (

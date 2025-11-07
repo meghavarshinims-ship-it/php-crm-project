@@ -96,7 +96,7 @@ class EmailSequence extends Model
     {
         $query->withTrashed();
         if (strtolower($type) === 'sequencetabel') {
-            return $query->select('id', 'name')
+            return $query->select('id', 'name','timezone_id')
                 ->withBasicRelations()
                 ->active();
         }

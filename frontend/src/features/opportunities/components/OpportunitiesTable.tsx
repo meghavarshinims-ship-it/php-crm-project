@@ -17,6 +17,11 @@ import { Popover } from '@radix-ui/react-popover'
 import { PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import ExportImportDialog from '../dialogs/ExportImportDialog'
 import TableToolbar from './OpportunitiesTable/TableToolbar'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 // import ShowAllTagsDialog from './ContactTable/dialogs/ShowAllTagsDialog'
 // import DeleteConfirmDialog from './ContactTable/dialogs/DeleteConfirmDialog'
 // import { getParams } from './ContactTable/TableToolbar/toolBar'
@@ -190,26 +195,41 @@ export default function OpportunitiesTable() {
     }
     return (
         <>
-            <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3'>
+            <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3 pr-3'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
                 {/* {tabsValue === "opportunities" && <SwitchView setViewValue={setViewValue} />} */}
                 {viewValue === "grid" ? (
                     <>
                         <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
                             <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
-                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
-                                onClick={handleDirectExport}
-                            >
-                                <Upload className="w-6 h-6 text-black" />
-                                {/* <span>Export</span> */}
-                            </Button>
-                            <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
-                                onClick={() => handleImportExport("import")}
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
+                                        onClick={handleDirectExport}
+                                    >
+                                        <Upload className="w-6 h-6 text-black" />
+                                        {/* <span>Export</span> */}
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Export</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
+                                        onClick={() => handleImportExport("import")}
 
-                            >
-                                <Download className="w-6 h-6 text-black" />
-                                {/* <span>Import</span> */}
-                            </Button>
+                                    >
+                                        <Download className="w-6 h-6 text-black" />
+                                        {/* <span>Import</span> */}
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Import</p>
+                                </TooltipContent>
+                            </Tooltip>
+                            
                             {/* <ManageFieldsPanel type={type} /> */}
                             <FiltersPanel type={viewValue} data={opportunitiesData} />
                             <AddOpportunityDialog
@@ -266,9 +286,16 @@ export default function OpportunitiesTable() {
                 ) : (
                     <div className="flex items-center gap-3 h-[-webkit-fill-available]">
                         <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
-                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
-                            <Upload className="w-6 h-6 text-black" />
-                        </Button>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
+                                    <Upload className="w-6 h-6 text-black" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>Export</p>
+                            </TooltipContent>
+                        </Tooltip>
                         <FiltersPanel type={viewValue} data={opportunitiesData} />
                         <ManageFieldsPanel
                             currentFieldsConfig={reorderedOpportunitiesTableHeaders}

@@ -63,6 +63,7 @@ import { usePermissionStore } from '@/stores/permissionStore'
 import { useAuth } from '@/context/AuthContext'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
+import { Separator } from "@radix-ui/react-separator"
 
 interface Role {
   id: number
@@ -461,7 +462,7 @@ export default function UserRole() {
                     )
                     setOpenDialog(true)
                     }}
-                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-lg shadow"
+                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-md shadow"
                 >
                     <Plus className="w-5 h-5" />
                 </Button>
@@ -478,9 +479,9 @@ export default function UserRole() {
       <div className='overflow-hidden rounded-lg border'>
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>User Role</TableHead>
-              <TableHead className='text-right'>Actions</TableHead>
+            <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'>
+              <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>User Role</TableHead>
+              <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -543,111 +544,114 @@ export default function UserRole() {
 
       {/* Add/Edit Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-        <DialogContent className='max-h-[80vh] max-w-xl overflow-y-auto sm:max-w-6xl'>
-          <DialogHeader>
-            <DialogTitle>
-              {update_id ? 'Edit User Role' : 'Add User Role'}
-            </DialogTitle>
-          </DialogHeader>
+        <DialogContent className='max-w-xl sm:max-w-6xl overflow-hidden'>
+          <div className='max-h-[80vh] max-w-xl sm:max-w-6xl grid grid-rows-[auto,1fr,auto]'>
+              <DialogHeader className='mb-3'>
+                <DialogTitle>
+                  {update_id ? 'Edit User Role' : 'Add User Role'}
+                </DialogTitle>
+              </DialogHeader>
 
-          <div className='space-y-4'>
-            <div>
-              <Label>Role Name</Label>
-              <Input
-                type='text'
-                placeholder='Enter role name'
-                readOnly={payload?.is_protected === 1}
-                value={selectedRole}
-                onChange={(e) => setSelectedRole(e.target.value)}
-                className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
-              />
-              {payload?.is_protected === 1 && (
-                <p className='mt-1 text-sm text-gray-500'>
-                  This is a protected role and cannot be renamed.
-                </p>
-              )}
-            </div>
+              <Separator className="bg-gray-300 h-[1px] mb-3" />
+              <div className='space-y-4 overflow-y-auto'>
+                <div>
+                  <Label>Role Name</Label>
+                  <Input
+                    type='text'
+                    placeholder='Enter role name'
+                    readOnly={payload?.is_protected === 1}
+                    value={selectedRole}
+                    onChange={(e) => setSelectedRole(e.target.value)}
+                    className='mt-1 w-full sm:w-[70%] md:w-[50%] lg:w-[40%]'
+                  />
+                  {payload?.is_protected === 1 && (
+                    <p className='mt-1 text-sm text-gray-500'>
+                      This is a protected role and cannot be renamed.
+                    </p>
+                  )}
+                </div>
 
-            {/* Permissions Table */}
-            <div className='mt-6 space-y-3'>
-              <div className='grid grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
-                <span>Module Permissions</span>
-                <span className='text-center'>Add</span>
-                <span className='text-center'>Edit</span>
-                <span className='text-center'>View</span>
-                <span className='text-center'>Delete</span>
-                <span className='text-center'>All</span>
+                {/* Permissions Table */}
+                <div className='mt-6 space-y-3'>
+                  <div className='grid grid-cols-[auto_repeat(5,100px)] border-b pb-2 text-sm font-medium text-gray-600'>
+                    <span>Module Permissions</span>
+                    <span className='text-center'>Add</span>
+                    <span className='text-center'>Edit</span>
+                    <span className='text-center'>View</span>
+                    <span className='text-center'>Delete</span>
+                    <span className='text-center'>All</span>
+                  </div>
+
+                  {permissionList.map(({ groupName, modules }) => (
+                    <div key={groupName} className="space-y-2">
+                      {modules.length > 1 && (
+                        <div className="bg-gray-100 font-medium px-4 py-2 rounded flex items-center justify-between">
+                          <span>{groupName}</span>
+                        </div>
+                      )}
+
+                      {modules.map((module) => {
+                        const perms = permissions[module.key] || {}
+
+                        return (
+                          <div
+                            key={module.key}
+                            className={`grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
+                              modules.length > 1 ? "pl-6" : ""
+                            }`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <module.icon className="w-5 h-5 text-gray-500" />
+                              <span className="font-medium">{module.label}</span>
+                            </div>
+
+                            {(["add", "edit", "view", "delete", "access"] as (
+                              keyof PermissionActionMap
+                            )[]).map((action) => (
+                              <div key={action} className="flex justify-center">
+                                {/* <Switch
+                                  checked={perms[action] || false}
+                                  onCheckedChange={() => handleTogglePermission(module.key, action)}
+                                  disabled={
+                                    action !== "access" && !module.actions?.[action]
+                                  }
+                                /> */}
+
+                                <Switch
+                                    checked={
+                                      action === "access"
+                                        ? isAllChecked(module.key)
+                                        : perms[action] || false
+                                    }
+                                    onCheckedChange={() => handleTogglePermission(module.key, action)}
+                                    disabled={
+                                      action !== "access" && !module.actions?.[action]
+                                    }
+                                  />
+                              </div>
+                            ))}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {permissionList.map(({ groupName, modules }) => (
-                <div key={groupName} className="space-y-2">
-                  {modules.length > 1 && (
-                    <div className="bg-gray-100 font-medium px-4 py-2 rounded flex items-center justify-between">
-                      <span>{groupName}</span>
-                    </div>
-                  )}
-
-                  {modules.map((module) => {
-                    const perms = permissions[module.key] || {}
-
-                    return (
-                      <div
-                        key={module.key}
-                        className={`grid grid-cols-[auto_repeat(5,100px)] items-center border-b py-3 text-sm ${
-                          modules.length > 1 ? "pl-6" : ""
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <module.icon className="w-5 h-5 text-gray-500" />
-                          <span className="font-medium">{module.label}</span>
-                        </div>
-
-                        {(["add", "edit", "view", "delete", "access"] as (
-                          keyof PermissionActionMap
-                        )[]).map((action) => (
-                          <div key={action} className="flex justify-center">
-                            {/* <Switch
-                              checked={perms[action] || false}
-                              onCheckedChange={() => handleTogglePermission(module.key, action)}
-                              disabled={
-                                action !== "access" && !module.actions?.[action]
-                              }
-                            /> */}
-
-                            <Switch
-                                checked={
-                                  action === "access"
-                                    ? isAllChecked(module.key)
-                                    : perms[action] || false
-                                }
-                                onCheckedChange={() => handleTogglePermission(module.key, action)}
-                                disabled={
-                                  action !== "access" && !module.actions?.[action]
-                                }
-                              />
-                          </div>
-                        ))}
-                      </div>
-                    )
-                  })}
-                </div>
-              ))}
+              <DialogFooter className="flex justify-end space-x-2 mt-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setOpenDialog(false)
+                    setUpdate_id(null)
+                    setSelectedRole("")
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleSaveRole}>{update_id ? "Update" : "Add"}</Button>
+              </DialogFooter>
             </div>
-          </div>
-
-          <DialogFooter className="flex justify-end space-x-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setOpenDialog(false)
-                setUpdate_id(null)
-                setSelectedRole("")
-              }}
-            >
-              Cancel
-            </Button>
-            <Button onClick={handleSaveRole}>{update_id ? "Update" : "Add"}</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

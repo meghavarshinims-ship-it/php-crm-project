@@ -81,7 +81,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
       const response = await getOpportunityData()
       // const data: FormattedOpportunity[] = transformContactData(response as unknown as RawOpportunity[]);
       useOpportunitiesStore.setState({ opportunities: response })
-      toast.success("Opportunity imported successfully")
+      toast.success("File uploaded successfully. The import will be processed in the background shortly.", { duration: 3000 })
       setOpen(false)
       setFile(null)
     } catch (error) {
@@ -130,7 +130,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
           <div className="text-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
             <p className="mt-2 text-gray-600 text-sm">
-              {mode === 'import' ? 'Importing contacts...' : 'Preparing download...'}
+              {mode === 'import' ? 'Importing opportunities...' : 'Preparing download...'}
             </p>
           </div>
         ) : (

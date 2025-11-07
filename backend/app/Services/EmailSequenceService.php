@@ -39,11 +39,11 @@ class EmailSequenceService
                 'created_by' => auth()->id() ?? null,
                 'created_ip' => request()->ip(),
             ]);
-            $this->scheduleEmailStep($seq->id, $schedule->id);
+            $this->scheduleEmailStep($seq->id, $schedule->id, $seq);
             $this->updateSequences($seq->id);
         }
     }
-    private function scheduleEmailStep($seq_id, $schedule_id)
+    private function scheduleEmailStep($seq_id, $schedule_id, $seq)
     {
         $sequence_steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
@@ -62,25 +62,38 @@ class EmailSequenceService
                     $send_at->addMinutes($totalMinutes);
                     break;
                 case 'Days':
-                case 'Weeks':
-                case 'Months':
-                case 'Scheduled Days':
-                    if ($stp->wait_for === 'Days' || $stp->wait_for === 'Scheduled Days') {
-                        $send_at->addDays($duration);
-                    } elseif ($stp->wait_for === 'Weeks') {
-                        $send_at->addDays($duration * 7);
-                    } elseif ($stp->wait_for === 'Months') {
-                        $wholeMonths = floor($duration);
-                        $fractionMonths = $duration - $wholeMonths;
-                        if ($wholeMonths > 0) $send_at->addMonths($wholeMonths);
-                        if ($fractionMonths > 0) $send_at->addDays($fractionMonths * 30);
-                    }
+                    $send_at->addDays($duration);
                     if (!empty($stp->execution_time)) {
                         [$hour, $minute] = explode(':', $stp->execution_time);
-                        $send_at->setTime($hour, $minute, 0);
+                        $send_at->addHours((int) $hour)->addMinutes((int) $minute);
                     }
                     break;
             }
+            $daysOfWeek = [
+                0 => $seq->include_sunday ?? false,
+                1 => $seq->include_monday ?? false,
+                2 => $seq->include_tuesday ?? false,
+                3 => $seq->include_wednesday ?? false,
+                4 => $seq->include_thursday ?? false,
+                5 => $seq->include_friday ?? false,
+                6 => $seq->include_saturday ?? false,
+            ];
+            while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                $send_at->addDay();
+            }
+            if (!empty($stp->start_time) && !empty($stp->end_time)) {
+                $start = Carbon::parse($seq->start_time, 'UTC');
+                $end = Carbon::parse($seq->end_time, 'UTC');
+                if ($send_at->format('H:i') < $start->format('H:i')) {
+                    $send_at->setTimeFrom($start);
+                } elseif ($send_at->format('H:i') > $end->format('H:i')) {
+                    $send_at->addDay()->setTimeFrom($start);
+                    while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                        $send_at->addDay();
+                    }
+                }
+            }
+            $send_at->setTimezone('UTC');
             EmailSequencesScheduledStep::create([
                 'scheduled_id'       => $schedule_id,
                 'sequences_steps_id' => $stp->id,
@@ -197,7 +210,6 @@ class EmailSequenceService
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
                 ->where('steps.email_sent', false);
-
             if ($pendingSteps->isEmpty()) {
                 continue;
             }
@@ -242,12 +254,13 @@ class EmailSequenceService
             if (!$model) return null;
 
             if ($model->contact_id) {
-                return Contact::find($model->contact_id);
+                return Contact::with('tags')->find($model->contact_id);
             }
+
             if ($model->opportunity_id) {
                 $opportunity = Opportunity::find($model->opportunity_id);
                 if ($opportunity && $opportunity->contact_id) {
-                    return Contact::find($opportunity->contact_id);
+                    return Contact::with('tags')->find($opportunity->contact_id);
                 }
             }
             return null;
@@ -256,32 +269,172 @@ class EmailSequenceService
         switch ($module_type) {
             case 'Contact':
             case 'Contact Created':
-                $contact = Contact::find($module_id);
+                $contact = Contact::with('tags')->find($module_id);
                 break;
+
             case 'Notes':
             case 'Notes Created':
             case 'Notes Update':
-                $contact = $resolveContact(Note::find($module_id));
+                $note = Note::find($module_id);
+                $contact = $resolveContact($note);
                 break;
+
             case 'Task':
             case 'Task Created':
-                $contact = $resolveContact(\App\Models\Tenant\Task::find($module_id));
+                $task = \App\Models\Tenant\Task::with('assignedTo')->find($module_id);
+                $contact = $resolveContact($task);
                 break;
+
             case 'Appointment':
             case 'Appointment Created':
             case 'Appointment Update':
-                $contact = $resolveContact(\App\Models\Tenant\Appointment::find($module_id));
+                $appointment = \App\Models\Tenant\Appointment::find($module_id);
+                $contact = $resolveContact($appointment);
                 break;
+
             default:
                 $contact = null;
         }
         if ($contact) {
-            return (object)[
-                'employee_name' => trim($contact->first_name . ' ' . $contact->last_name),
-                'email'         => $contact->email,
+            $contactDetails = (object)[
+                'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
+                'email'          => $contact->email,
+                'source'         => $contact->source,
+                'tag'            => $contact->tags->pluck('name')->implode(', '),
+                'project_budget' => $contact->home_budget,
+                'job_title'      => $contact->job_title,
+                'facebook_url'   => $contact->facebook_url,
+                'instagram_url'  => $contact->instagram_url,
+                'linkedin_url'   => $contact->linkedin_url,
             ];
+            if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($note)) {
+                $contactDetails->note = $note->note ?? '';
+            }
+            if (in_array($module_type, ['Task', 'Task Created']) && isset($task)) {
+                $contactDetails->Task_Assigned_to = trim(($task->assignedTo?->first_name ?? '') . ' ' . ($task->assignedTo?->last_name ?? ''));
+                $contactDetails->Task_due_date = $task->due_date ?? '';
+                $contactDetails->Task_start_time = $task->start_time ?? '';
+                $contactDetails->Task_description = $task->description ?? '';
+            }
+            if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($appointment)) {
+                $contactDetails->Appointment_meeting_link = $appointment->meeting_link ?? '';
+                $contactDetails->Appointment_title = $appointment->title ?? '';
+                $contactDetails->time = $appointment->time ?? '';
+                $contactDetails->Appointment_date = $appointment->date ?? '';
+                $contactDetails->Appointment_description = $appointment->description ?? '';
+                $contactDetails->Appointment_location = $appointment->location ?? '';
+            }
+
+            return $contactDetails;
         }
 
         return null;
+    }
+
+    public function formatSequenceSteps(EmailSequence $sequence)
+    {
+        // Format steps
+        $formattedSteps = $sequence->sequencesstep
+            ->sortBy('step_order')
+            ->map(function ($step) {
+                return [
+                    'id' => $step->id,
+                    'system_type' => $step->system_type,
+                    'step_order' => $step->step_order,
+                    'content_type' => $step->content_type,
+                    'template_type' => $step->template_type,
+                    'template_id' => $step->template_id,
+                    'sequences_id' => $step->sequences_id,
+                    'action_name' => $step->action_name,
+                    'from_name' => $step->from_name,
+                    'from_email' => $step->from_email,
+                    'cc' => $step->cc,
+                    'bcc' => $step->bcc,
+                    'subject' => $step->subject,
+                    'content_tags' => $step->content_tags,
+                    'step_type' => $step->step_type,
+                    'wait_for' => $step->wait_for,
+                    'wait_for_duration' => $step->wait_for_duration,
+                    'execution_time' => $step->execution_time,
+                    'template' => $step->template,
+                ];
+            })
+            ->values();
+        $treeData = [
+            'id' => $sequence->id,
+            'name' => $sequence->name ?? 'Default Trigger',
+            'title' => $sequence->trigger_event ?? 'Default Trigger',
+            'sequences' => $formattedSteps,
+        ];
+        return $treeData;
+    }
+    public function formatSequencetable($response)
+    {
+        $sequence = $response['data'];
+        $flattened = [];
+        $timezone = $response['data']['timezone']['name']??'Asia/Kolkata';
+        foreach ($sequence['schedules'] as $schedule) {
+            $contact = $schedule['contact'] ?? null;
+            $contactName = $contact
+                ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
+                : null;
+
+            foreach ($schedule['steps'] as $step) {
+                $sequenceStep = $step['sequenceStep'] ?? null;
+                $template = $sequenceStep['template'] ?? null;
+                $executionDatetime = null;
+                if (!empty($step['execution_datetime'])) {
+                    $executionDatetime = Carbon::parse($step['execution_datetime'], 'UTC')
+                        ->setTimezone($timezone)
+                        ->format('Y-m-d H:i:s');
+                }
+                $emailSentAt = null;
+                if (!empty($step['updated_at'])) {
+                    $emailSentAt = Carbon::parse($step['updated_at'], 'UTC')
+                        ->setTimezone($timezone)
+                        ->format('Y-m-d H:i:s');
+                }
+                $flattened[] = [
+                    'sequence_name'            => $sequence['name'] ?? null,
+                    'module_type'              => $schedule['module_type'] ?? null,
+                    'trigger_for'              => $schedule['trigger_for'] ?? null,
+                    'step_order'               => $step['step_order'] ?? null,
+                    'email_sent'               => $step['email_sent'] ?? null,
+                    'email_sent_at'            => $emailSentAt,
+                    'email_sent_at_utc'            => $step['updated_at'],
+                    'email_schedule_datetime_utc'  => $step['execution_datetime'],
+                    'email_schedule_datetime'  => $executionDatetime,
+                    'action_name'              => $sequenceStep['action_name'] ?? null,
+                    'template_name'            => $template['name'] ?? null,
+                    'contact_name'             => $contactName,
+                    'contact_email'            => $contact['email'] ?? null,
+                ];
+            }
+        }
+        return $flattened;
+    }
+    public function jsonResponse($data, string $successMessage, string $emptyMessage)
+    {
+        $records = $data['data'] ?? [];
+        $hasData = false;
+        if (is_array($records)) {
+            $hasData = count($records) > 0;
+        } elseif ($records instanceof \Illuminate\Support\Collection) {
+            $hasData = $records->isNotEmpty();
+        } elseif (!empty($records)) {
+            $hasData = true;
+        }
+        if ($hasData) {
+            return response()->json([
+                'status' => true,
+                'message' => $successMessage,
+                'data' => $records,
+            ], 200);
+        }
+        return response()->json([
+            'status' => false,
+            'message' => $emptyMessage,
+            'data' => [],
+        ], 404);
     }
 }

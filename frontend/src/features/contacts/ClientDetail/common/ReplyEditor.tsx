@@ -115,7 +115,7 @@ export function ReplyEditor({
       {/* Editable area */}
       <div className="flex items-center gap-2 mb-3">
         <img src={blackReplayIcon} alt="" />
-        <span className="font-semibold text-muted-foreground">{email.emails.to}</span>
+        <span className="font-semibold text-muted-foreground">{email.status === "SENT" ? email.emails.to : email?.email}</span>
       </div>
       <div
         ref={textRef}
