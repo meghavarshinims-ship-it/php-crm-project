@@ -30,6 +30,7 @@ import {
   Command,
   CommandGroup,
   CommandItem,
+  CommandInput
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
 // import FroalaEditorWrapper from "./FroalaEditorComponent"
@@ -211,182 +212,211 @@ export default function TemplateSelect() {
       {/* ===== New Template Dialog ===== */}
       <Dialog open={openNew} onOpenChange={setOpenNew}>
         <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
-            <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
-                <div className="px-6 pt-6 pb-2">
-                    <DialogHeader className="mb-4 text-left">
-                        <DialogTitle>New Email Template</DialogTitle>
-                    </DialogHeader>
+          <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
+            <div className="px-6 pt-6 pb-2">
+              <DialogHeader className="mb-4 text-left">
+                <DialogTitle>New Email Template</DialogTitle>
+              </DialogHeader>
+            </div>
+            <Separator className="bg-gray-300 h-[1px]" />
+            <div className="pt-4 pb-0 overflow-y-auto px-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
+                {/* Template Name */}
+                <div className="pb-3">
+                  <Label htmlFor="templateName" className="pb-2">
+                    Template Name<span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="templateName"
+                    placeholder="Enter template name"
+                    value={templateName}
+                    onChange={(e) =>
+                      handleFieldChange("templateName", e.target.value)
+                    }
+                    className={cn(errors.templateName && "border-red-500")}
+                  />
+                  {errors.templateName && (
+                    <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
+                  )}
                 </div>
-                <Separator className="bg-gray-300 h-[1px]" />
-                <div className="pt-4 pb-0 overflow-y-auto px-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
-                      {/* Template Name */}
-                      <div className="pb-3">
-                          <Label htmlFor="templateName" className="pb-2">
-                              Template Name<span className="text-red-500">*</span>
-                          </Label>
-                          <Input
-                              id="templateName"
-                              placeholder="Enter template name"
-                              value={templateName}
-                              onChange={(e) =>
-                                handleFieldChange("templateName", e.target.value)
-                              }
-                              className={cn(errors.templateName && "border-red-500")}
-                          />
-                          {errors.templateName && (
-                            <p className="text-xs text-red-500 mt-1">{errors.templateName}</p>
-                          )}
-                      </div>
-                          
-                      <div className="pb-3">
-                          <Label htmlFor="folder" className="pb-2">
-                              Folder<span className="text-red-500">*</span>
-                          </Label>
-                          <Select
-                            value={folder}
-                            onValueChange={(value) =>
-                              handleFieldChange("folder", value)
-                            }
+
+                <div className="pb-3">
+                  <Label htmlFor="folder" className="pb-2">
+                    Folder<span className="text-red-500">*</span>
+                  </Label>
+                  <Select
+                    value={folder}
+                    onValueChange={(value) =>
+                      handleFieldChange("folder", value)
+                    }
+                  >
+                    <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
+                      <SelectValue placeholder="Select a folder" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {foldersLoading ? (
+                          <SelectItem value="loading" disabled>
+                            Loading folders...
+                          </SelectItem>
+                        ) : foldersData?.data?.length ? (
+                          foldersData.data.map((folder) => (
+                            <SelectItem key={folder.id} value={String(folder.id)}>
+                              {folder.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <SelectItem value="empty" disabled>
+                            No folders found
+                          </SelectItem>
+                        )}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {errors.folder && (
+                    <p className="text-xs text-red-500 mt-1">{errors.folder}</p>
+                  )}
+                </div>
+
+              </div>
+
+              {/* Subject */}
+              <div className="flex justify-between gap-2 pb-3 items-center">
+                <div className="w-full">
+                  <Label htmlFor="subject" className="pb-2">
+                    Subject<span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    id="subject"
+                    ref={subjectRef} // ✅ Added ref
+                    placeholder="Enter email subject"
+                    value={subject}
+                    onChange={(e) =>
+                      handleFieldChange("subject", e.target.value)
+                    }
+                    className={cn(errors.subject && "border-red-500")}
+                  />
+                  {errors.subject && (
+                    <p className="text-xs text-red-500 mt-1">{errors.subject}</p>
+                  )}
+                </div>
+
+                {/* Variable Selector Trigger */}
+                <div>
+                  <Label className="pb-2">&nbsp;</Label>
+                  <Popover open={openVariables} onOpenChange={setOpenVariables}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        size="icon"
+                        variant="outline"
+                        className="mt-auto mb-[2px]"
+                      >
+                        <Braces className="h-4 w-4" />
+                      </Button>
+                    </PopoverTrigger>
+
+                    <PopoverContent className="w-[250px] p-0">
+                      <Command>
+                        <CommandGroup heading="Basic Attributes">
+                          <hr className="pb-2" />
+
+                          {/* 🔍 Search Input */}
+                          <div className="px-2 pb-2">
+                            <CommandInput placeholder="Search attributes..." />
+                          </div>
+
+                          {/* ✅ Scrollable area (fixed mouse wheel issue) */}
+                          <div
+                            className="max-h-56 overflow-y-auto custom-scroll"
+                            style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                            onWheel={(e) => e.stopPropagation()}
                           >
-                            <SelectTrigger id="folder" className={cn("w-full", errors.folder && "border-red-500")}>
-                              <SelectValue placeholder="Select a folder" />
-                            </SelectTrigger>
-                            <SelectContent> 
-                              <SelectGroup>
-                                {foldersLoading ? (
-                                  <SelectItem value="loading" disabled>
-                                    Loading folders...
-                                  </SelectItem>
-                                ) : foldersData?.data?.length ? (
-                                  foldersData.data.map((folder) => (
-                                    <SelectItem key={folder.id} value={String(folder.id)}>
-                                      {folder.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="empty" disabled>
-                                    No folders found
-                                  </SelectItem>
-                                )}
-                              </SelectGroup>
-                            </SelectContent>
-                          </Select>
-                          {errors.folder && (
-                            <p className="text-xs text-red-500 mt-1">{errors.folder}</p>
-                          )}
-                      </div>
+                            {OPTIONS.map((option) => (
+                              <CommandItem
+                                key={option.value}
+                                onSelect={() => {
+                                  const token = TEMPLATE_VARIABLES[option.value]
+                                  if (token) {
+                                    handleFieldChange(
+                                      "subject",
+                                      subject ? subject + " " + token : token
+                                    )
+                                  }
+                                }}
+                                className="cursor-pointer"
+                              >
+                                <span>{option.label}</span>
+                              </CommandItem>
+                            ))}
+                          </div>
+                        </CommandGroup>
+                      </Command>
 
-                    </div>
+                      {/* Inline scrollbar styling */}
+                      <style>
+                        {`
+        .custom-scroll::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+          background-color: rgba(0, 0, 0, 0.2);
+          border-radius: 3px;
+        }
+        .custom-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+        }
+      `}
+                      </style>
+                    </PopoverContent>
+                  </Popover>
 
-                    {/* Subject */}
-                    <div className="flex justify-between gap-2 pb-3 items-center">
-                        <div className="w-full">
-                            <Label htmlFor="subject" className="pb-2">
-                            Subject<span className="text-red-500">*</span>
-                            </Label>
-                            <Input
-                              id="subject"
-                              ref={subjectRef} // ✅ Added ref
-                              placeholder="Enter email subject"
-                              value={subject}
-                              onChange={(e) =>
-                                handleFieldChange("subject", e.target.value)
-                              }
-                              className={cn(errors.subject && "border-red-500")}
-                            />
-                            {errors.subject && (
-                              <p className="text-xs text-red-500 mt-1">{errors.subject}</p>
-                            )}
-                        </div>
 
-                        {/* Variable Selector Trigger */}
-                        <div>
-                            <Label className="pb-2">&nbsp;</Label>
-                            <Popover open={openVariables} onOpenChange={setOpenVariables}>
-                                <PopoverTrigger asChild>
-                                <Button
-                                    size="icon"
-                                    variant="outline"
-                                    className="mt-auto mb-[2px]"
-                                >
-                                    <Braces className="h-4 w-4" />
-                                </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[220px] p-0">
-                                <Command>
-                                    <CommandGroup heading="Basic Attributes">
-                                        <hr className="pb-2"></hr>
-                                    {OPTIONS.map((option) => (
-                                        <CommandItem
-                                            key={option.value}
-                                            onSelect={() => {
-                                            // just append token when clicked
-                                            const token = TEMPLATE_VARIABLES[option.value]
-                                            if (token) {
-                                                handleFieldChange(
-                                                  "subject",
-                                                  subject
-                                                    ? subject + " " + token
-                                                    : token
-                                                )
-                                            }
-                                            }}
-                                            className="cursor-pointer"
-                                        >
-                                            <span>{option.label}</span>
-                                        </CommandItem>
-                                    ))}
-                                    </CommandGroup>
-                                </Command>
-                                </PopoverContent>
-                            </Popover>
-                            
-                        </div>
-                    </div>
+                </div>
+              </div>
 
-                    {/* Editor */}
-                    <div>
-                        <Label htmlFor="editor" className="pb-2">
-                            Main Content<span className="text-red-500">*</span>
-                        </Label>
-                        {/* <FroalaEditorWrapper
+              {/* Editor */}
+              <div>
+                <Label htmlFor="editor" className="pb-2">
+                  Main Content<span className="text-red-500">*</span>
+                </Label>
+                {/* <FroalaEditorWrapper
                           value={htmlCode}
                           onChange={(val) => handleFieldChange("htmlCode", val)}
                           placeholder="Enter Description"
                           error={!!errors.htmlCode}
                         /> */}
-                        <RichTextEditor
-                          value={htmlCode}
-                          onChange={(val) => handleFieldChange("htmlCode", val)}
-                          placeholder="Enter Description"
-                          error={!!errors.htmlCode}
-                        />
+                <RichTextEditor
+                  value={htmlCode}
+                  onChange={(val) => handleFieldChange("htmlCode", val)}
+                  placeholder="Enter Description"
+                  error={!!errors.htmlCode}
+                />
 
-                        {errors.htmlCode && (
-                          <p className="text-xs text-red-500 mt-1">{errors.htmlCode}</p>
-                        )}
-                    </div>
-                </div>
+                {errors.htmlCode && (
+                  <p className="text-xs text-red-500 mt-1">{errors.htmlCode}</p>
+                )}
+              </div>
+            </div>
 
-                {/* Buttons */}
-                <div className="bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row">
-                    <DialogFooter className="flex  justify-end gap-2 pt-2">
-                        
-                        {/* <Button
+            {/* Buttons */}
+            <div className="bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row">
+              <DialogFooter className="flex  justify-end gap-2 pt-2">
+
+                {/* <Button
                             variant="outline"
                             onClick={handleSavePreview}
                         >
                         Save & Preview
                         </Button> */}
-                        <Button variant="outline" onClick={() => setOpenNew(false)}>
-                        Cancel
-                        </Button>
-                        <Button variant="default" onClick={handleSave}>
-                        Save
-                        </Button>
-                    </DialogFooter>
-                </div>
+                <Button variant="outline" onClick={() => setOpenNew(false)}>
+                  Cancel
+                </Button>
+                <Button variant="default" onClick={handleSave}>
+                  Save
+                </Button>
+              </DialogFooter>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
