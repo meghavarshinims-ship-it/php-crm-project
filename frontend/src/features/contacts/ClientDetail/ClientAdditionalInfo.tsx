@@ -1258,7 +1258,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
 
   if (isEmpty) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className="flex flex-col py-12">
         <div className="text-center">
           {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
           {!showCreationModel && (
