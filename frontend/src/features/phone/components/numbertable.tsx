@@ -21,6 +21,7 @@ import { getOrganisationNumbers, deletePhoneNumber } from "@/api/availablePhoneN
 import chattingIcon from "@/assets/phoneNumber/chatting.svg";
 import mmsIcon from "@/assets/phoneNumber/mms.svg";
 import callIcon from "@/assets/phoneNumber/phone-call.svg";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import {
   Dialog,
   DialogContent,
@@ -36,7 +37,6 @@ import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 interface NumberItem {
   id: number;
   flagUrl: string;
-
   country_name: string;
   friendly_name: string;
   phoneNumber: string;
@@ -45,14 +45,17 @@ interface NumberItem {
   mms: boolean,
   voice: boolean,
   status: "Active" | "Inactive",
-  enabledApps: "";
+  enabledApps: "",
+  code: BigInteger;
 }
 
 export function NumbersTable() {
   const [data, setData] = useState<NumberItem[]>([]);
   const [openDelete, setOpenDelete] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
-   const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const { identifier } = useParams({ strict: false })
+  const navigate = useNavigate()
   // ✅ Make fetchNumbers reusable
   const fetchNumbers = async () => {
     try {
@@ -132,11 +135,14 @@ export function NumbersTable() {
     <div className="rounded-lg border bg-white shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 ml-auto">
+        {data[0]?.code !== 400 ? (
         <BuyNumberDialog onSuccess={handleReload}>
           <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
             <span className="text-xl">＋</span> Add number
           </Button>
         </BuyNumberDialog>
+        ) : ''
+      }
       </div>
 
       {/* Table */}
@@ -151,6 +157,7 @@ export function NumbersTable() {
         </TableHeader>
 
         <TableBody>
+          
           {data.length === 0 && (
             <TableRow>
               <TableCell colSpan={4}>
@@ -162,67 +169,74 @@ export function NumbersTable() {
               </TableCell>
             </TableRow>
           )}
-          {data.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>
-                <div className="flex items-center gap-3">
-                  <img
-                    src={item.flagUrl}
-                    alt={item.country_name}
-                    className="w-5 h-5 rounded-full"
-                  />
-                  <div>
-                    <div className="font-medium">{item.friendly_name}  </div>
-                    <div className="text-sm text-muted-foreground">
-                      {item.country_name}
+         {data[0]?.code !== 400 ? (
+            data.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <img
+                      src={item.flagUrl}
+                      alt={item.country_name}
+                      className="w-5 h-5 rounded-full"
+                    />
+                    <div>
+                      <div className="font-medium">{item.friendly_name}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {item.country_name}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </TableCell>
+                </TableCell>
 
-              <TableCell>
-                <span className="font-medium">{item.friendly_name}</span>
-              </TableCell>
+                <TableCell>
+                  <span className="font-medium">{item.friendly_name}</span>
+                </TableCell>
 
-              <TableCell>
-                <div className="flex gap-2">
-                  {item.sms && (
-                    <img src={chattingIcon} alt="SMS" className="w-4 h-4" />
-                  )}
-                  {item.mms && (
-                    <img src={mmsIcon} alt="MMS" className="w-4 h-4" />
-                  )}
-                  {item.voice && (
-                    <img src={callIcon} alt="Voice" className="w-4 h-4" />
-                  )}
-          
-                </div>
-              </TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    {item.sms && <img src={chattingIcon} alt="SMS" className="w-4 h-4" />}
+                    {item.mms && <img src={mmsIcon} alt="MMS" className="w-4 h-4" />}
+                    {item.voice && <img src={callIcon} alt="Voice" className="w-4 h-4" />}
+                  </div>
+                </TableCell>
 
-              <TableCell>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuItem
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setSelectedNumber(item.phoneNumber);
-                        setOpenDelete(true);
-                      }}
-                      className="text-destructive"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                      <span className="text-md font-bold ml-2">Delete</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </TableCell>
-            </TableRow>
-          ) )}
+                <TableCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon">
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40">
+                      <DropdownMenuItem
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setSelectedNumber(item.phoneNumber);
+                          setOpenDelete(true);
+                        }}
+                        className="text-destructive"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                        <span className="text-md font-bold ml-2">Delete</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={4}>
+                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                        <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                        >
+                            Connect Twillio
+                        </Button>
+                    </div>
+                </TableCell>
+              </TableRow>
+            )}
         </TableBody>
       </Table>
 
