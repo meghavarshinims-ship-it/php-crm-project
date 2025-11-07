@@ -1,5 +1,7 @@
 import React, { useState } from "react"
-import { Search, Filter, CloudUpload } from "lucide-react"
+import { Search,
+  // Filter, 
+CloudUpload } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 
@@ -70,12 +72,12 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Button variant="outline" size="sm" className="flex items-center gap-1 h-[38px] bg-gray-50 text-gray-700 hover:bg-gray-100">
             <CloudUpload className="w-4 h-4" /> Export
           </Button>
-        <Button
+       {/* <Button
           variant="outline"
           className="flex items-center gap-2 h-9 px-3 text-sm font-medium h-[38px]"
         >
           <Filter className="w-4 h-4" /> Filter
-        </Button>
+        </Button> */}
       </div>
     </div>
   )

@@ -353,6 +353,13 @@ class TwilioSetupController extends Controller
     public function getAllPhoneNo(Request $request)
     {
         $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
+        if(empty($integration)){
+            return response()->json([
+                "code" => 400,
+                "message" => "Account not connect",
+                "data"    => []
+            ]); 
+        }
         if(!empty($integration->value)){
             $twilio_acc_details = json_decode($integration->value);
             if(!empty($twilio_acc_details)){

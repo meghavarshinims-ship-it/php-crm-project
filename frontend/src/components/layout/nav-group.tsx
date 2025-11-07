@@ -30,6 +30,7 @@ import {
 } from '../ui/dropdown-menu'
 import './nav-grp.css'
 import { NavCollapsible, NavItem, NavLink, type NavGroup } from './types'
+import { useIsMobile } from '@/hooks/use-mobile'
 
 export function NavGroup({ items, title }: NavGroup) {
   const { state } = useSidebar()
@@ -210,6 +211,8 @@ const SidebarMenuCollapsedDropdown = ({
   href: string
 }) => {
   const { state } = useSidebar()
+  const isMobile = useIsMobile() 
+
   return (
     <SidebarMenuItem>
       <DropdownMenu>
@@ -220,7 +223,7 @@ const SidebarMenuCollapsedDropdown = ({
             className='ml-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4'
           >
             {item.icon && <item.icon />}
-            {state === 'expanded' && <span className='text-black'>{item.title}</span>}
+            {(state === 'expanded' || isMobile) && <span className='text-black'>{item.title}</span>}
             {item.badge && <NavBadge>{item.badge}</NavBadge>}
             <ChevronRight className='ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90' />
           </SidebarMenuButton>
