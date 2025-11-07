@@ -28,7 +28,7 @@ export interface Company {
   package: string | null
   user_count: number
   status: string
-  logo: string
+  logo?: string | null
 }
 
 interface GetCompanyColumnsProps {
@@ -121,7 +121,7 @@ export const getCompanyColumns = ({
             {company.company_name?.[0].toUpperCase()}
           </div>
         )}
-        <span className="text-gray-700">{company.company_name}</span>
+        <span className="text-gray-800 font-medium">{company.company_name}</span>
       </div>
     )
   },
@@ -144,7 +144,7 @@ export const getCompanyColumns = ({
         </Button>
       ),
       cell: ({ row }) => (
-        <span className="text-gray-800 font-medium">
+        <span className="text-gray-700">
           {row.original.reseller_name || "—"}
         </span>
       ),
