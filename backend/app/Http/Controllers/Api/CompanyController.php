@@ -63,7 +63,8 @@ public function list(Request $request): JsonResponse
                   ->orWhere('r.name', 'like', "%{$search}%");
             })
             ->when($request->filled('reseller_id'), function ($q) use ($request) {
-                $q->where('c.reseller_id', $request->reseller_id);
+                $q->where('c.reseller_id', $request->reseller_id)
+                ->where('c.is_reseller', '!=', 1);
             })
             ->groupBy(
                 'c.id',
