@@ -29,7 +29,7 @@ export default function IntegrationCard({
     //credentials,
     onConnect,
     onDisconnect,
-    expiryDate
+    // expiryDate
 }: IntegrationCardProps) {
     const getButtonText = (moduleName: string) => {
         if (isLoading) return "Checking...";
@@ -46,7 +46,7 @@ export default function IntegrationCard({
  const permission = usePermissionStore((state) => state.permissions);
     return (
         <div className="flex items-left justify-left">
-            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4">
+            <Card className="w-full max-w-full sm:max-w-md lg:max-w-lg text-left min-h-auto shadow-lg rounded-2xl py-3 gap-4 h-full">
                 <CardContent className="flex flex-col items-left px-4 pt-3 pb-2 space-y-2">
                     {/* Icon with status indicator */}
                     <div className="relative mb-4">
@@ -122,13 +122,13 @@ export default function IntegrationCard({
                     </Button>
                     }
 
-                    {isConnected && expiryDate && (
+                    {/* {isConnected && expiryDate && (
                         <div className="w-full text-center">
                             <p className="text-xs text-gray-500 ">
                                 Token expires: {expiryDate}
                             </p>
                         </div>
-                    )}
+                    )} */}
                 </CardContent>
             </Card>
         </div>

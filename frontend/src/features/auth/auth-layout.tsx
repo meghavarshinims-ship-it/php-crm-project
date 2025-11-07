@@ -5,6 +5,7 @@ import { useSubdomain } from '@/hooks/useSubdomain';
 
 export const subdomainIcons: Record<string, any> = {
   crm: SiteLogo,
+  app: SiteLogo,
   gobuild: GoBuildSiteLogo,
   // hr: { icon: Briefcase, color: "#22C55E" },
   // sales: { icon: Rocket, color: "#F97316" },

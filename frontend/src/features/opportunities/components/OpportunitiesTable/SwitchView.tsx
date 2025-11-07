@@ -8,10 +8,10 @@ export default function SwitchView({ setViewValue }: { setViewValue: (value: str
     const viewValue = useOpportunitiesStore((state) => state.viewValue)
     return (
         <Tabs defaultValue={viewValue} className="w-fit">
-            <TabsList className="bg-white rounded-lg flex items-center border p-0">
+            <TabsList className="bg-white rounded-md flex items-center border p-0">
                 <TabsTrigger
                     value="list"
-                    className="flex items-center justify-center w-10 h-10 rounded-md 
+                    className="flex items-center justify-center w-10 h-9 rounded-md 
             data-[state=active]:bg-(--crm-btn-color) data-[state=active]:text-white 
             text-(--crm-btn-hover) transition-colors rounded-r-none"
                     onClick={() => { setViewValue("list"); setSelectedPipeline(pipelineData?.[0]?.id?.toString() || "") }}
@@ -20,7 +20,7 @@ export default function SwitchView({ setViewValue }: { setViewValue: (value: str
                 </TabsTrigger>
                 <TabsTrigger
                     value="grid"
-                    className="flex items-center justify-center w-10 h-10 rounded-md 
+                    className="flex items-center justify-center w-10 h-9 rounded-md 
             data-[state=active]:bg-(--crm-btn-color) data-[state=active]:text-white 
             text-(--crm-btn-hover) transition-colors rounded-l-none"
                     onClick={() => { setViewValue("grid"); setSelectedPipeline(pipelineData?.[0]?.id?.toString() || "") }}

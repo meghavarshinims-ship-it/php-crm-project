@@ -14,7 +14,7 @@ class CompanyRegistrationRequest extends FormRequest
             'phone' => 'required|string|max:20',
             'identifier' => 'required|string|unique:companies,identifier',
             'password' => 'required|string|min:8',
-            'crm_type' => 'required|in:sales,service,marketing,complete',
+            // 'crm_type' => 'required|in:sales,service,marketing,complete',
         ];
     }
 }

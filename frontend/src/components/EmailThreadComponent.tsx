@@ -638,8 +638,8 @@ export const EmailCard: React.FC<EmailThreadConfig & {
   const [AISummary, setAISummary] = useState("Analyzing conversation...");
   const [leadHealth, setLeadHealth] = useState("Analyzing conversation...");
   const [AIDraftText, setAIDraftText] = useState("");
-  const [showDraft, setShowDraft] = useState(true);
-  const [showSummary, setShowSummary] = useState(true);
+  const [showDraft, setShowDraft] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
   const [copied, setCopied] = useState(false);
   const [color, setColor] = useState("#e7edfaff");
 

@@ -146,6 +146,24 @@ public function store(BillingRequest $request)
         });
     }
 
+    public function PaymentUpdate(Request $request)
+{
+
+     try {
+        $result = $this->billingService->PaymentUpdate($request);
+        return $result;
+
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to add payment: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+
+}
+
  /** ✅ Add payment to existing invoice */
 public function addPaymentToInvoice(Request $request, $invoiceId)
 {
@@ -445,7 +463,7 @@ $stripePayment = StripePayment::create([
         }
 
         // 8. Return appropriate response based on request type
-        if ($request->expectsJson() || $request->is('api/*')) {
+       /* if ($request->expectsJson() || $request->is('api/*')) {
             // API/Postman response
             return response()->json([
                 'success' => true,
@@ -464,17 +482,18 @@ $stripePayment = StripePayment::create([
                     'company_email' => $invoice->company->email ?? null,
                 ]
             ]);
-        } else {
+        } else {*/
+
             // Web request - redirect to frontend
             if ($paymentStatus === 'succeeded') {
                 $frontendUrl = config('app.frontend_url') . '/payment-success?' . http_build_query([
                     'invoice_id' => $invoice->id,
-                    'session_id' => $sessionId,
-                    'payment_id' => $stripePayment->id,
-                    'status' => $invoiceStatus ?? $invoice->status,
-                    'amount_paid' => $newPaymentAmount,
-                    'total_paid' => $newPaidAmount,
-                    'payment_status' => 'paid'
+                  //  'session_id' => $sessionId,
+                  //  'payment_id' => $stripePayment->id,
+                  //  'status' => $invoiceStatus ?? $invoice->status,
+                  //  'amount_paid' => $newPaymentAmount,
+                  //  'total_paid' => $newPaidAmount,
+                  //  'payment_status' => 'paid'
                 ]);
 
                 return redirect()->away($frontendUrl);
@@ -488,7 +507,7 @@ $stripePayment = StripePayment::create([
 
                 return redirect()->away($errorUrl);
             }
-        }
+      //  }
 
     } catch (\Exception $e) {
         DB::rollBack();

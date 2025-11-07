@@ -319,7 +319,9 @@ export default function ContactTable() {
                             <ContactTableContentSkeleton />
                         </div>
                     ) : (
-                        <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />
+                        <div className='pr-3'>
+                            <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />
+                        </div>
                     )}
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />

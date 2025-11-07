@@ -485,7 +485,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
             'personal_email' => $companyData['email'],
             'mobile_no' => $companyData['phone'] ?? null,
             'work_phone_no' => $companyData['phone'] ?? null,
-            'password' => $defaultPassword,
+            'password' =>  Hash::make($companyData['password']),
             'role_id' => $defaultRoleId,
             'job_title' => 'Administrator',
             'is_active' => true,
@@ -714,7 +714,7 @@ public function updateCompany(Company $company, array $companyData): array
         throw new Exception('Failed to update company: ' . $e->getMessage());
     }
 }
-    protected function generateCompanyUrl(string $identifier): string
+    public function generateCompanyUrl(string $identifier): string
     {
         if ($this->useSubdomainForTenant) {
             if ($this->isProduction) {

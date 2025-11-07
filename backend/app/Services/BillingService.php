@@ -393,7 +393,8 @@ public function getInvoiceWithPayments($invoiceId)
         $employeeCount = 1;
         if ($data['billing_type'] === 'employee') {
             $employeeCount = $this->getEmployeeCount($data['company_id']);
-            \Log::info("Creating invoice - Company ID: {$data['company_id']}, Employee Count: {$employeeCount}");
+         
+           // \Log::info("Creating invoice - Company ID: {$data['company_id']}, Employee Count: {$employeeCount}");
         }
 
         $baseCost = $data['cost'];
@@ -568,10 +569,10 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
         try {
             $employeeCount = DB::table('employees')
                 ->where('company_id', $companyId)
-                ->where('status', 'active')
+                ->where('is_active', 1)
                 ->count();
 
-            \Log::info("Employee count for company {$companyId}: {$employeeCount}");
+           // \Log::info("Employee count for company {$companyId}: {$employeeCount}");
 
             // Ensure at least 1 employee for billing calculation
             return $employeeCount > 0 ? $employeeCount : 1;
@@ -696,13 +697,18 @@ private function sendInvoiceMail($invoice, $company, $data)
             'Arches CRM Invoice'        // $subjectLine parameter
         );
 
-        // Send email
-        Mail::to('meghavarshini@skadits.com')
-            ->bcc('test@gmail.com')
+
+         $company_email = $company->email;
+        $bccEmail = explode(',', env('INVOICE_BCC_EMAIL')); // supports multiple
+
+        Mail::to($company_email)
+            ->bcc($bccEmail)
             ->send($invoiceMail);
 
-        \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
-        \Log::info("💳 Stripe payment link in email: " . ($stripePaymentLink ? '✅ INCLUDED' : '❌ NOT INCLUDED'));
+
+
+     //   \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
+       // \Log::info("💳 Stripe payment link in email: " . ($stripePaymentLink ? '✅ INCLUDED' : '❌ NOT INCLUDED'));
 
     } catch (\Exception $e) {
         \Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
@@ -748,7 +754,10 @@ private function sendInvoiceMail($invoice, $company, $data)
                     'quantity' => 1,
                 ]],
                 'mode' => 'payment',
-                'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+                //'success_url' => config('app.frontend_url') . '/payment-success?session_id={CHECKOUT_SESSION_ID}',
+                'success_url' => url('/api/v1/billings/payment/success') . '?session_id={CHECKOUT_SESSION_ID}',
+
+
                 'cancel_url' => config('app.frontend_url') . '/payment/cancel?session_id={CHECKOUT_SESSION_ID}',
                 'metadata' => [
                     'invoice_id' => $invoice->id,
@@ -758,6 +767,16 @@ private function sendInvoiceMail($invoice, $company, $data)
             ];
 
             $session = \Stripe\Checkout\Session::create($payload);
+
+            StripeLog::create([
+                    'invoice_id' => $invoice->id,
+                    'stripe_session_id' => $session->id,
+                    'status' => 'unpaid', // Initial status
+                    'request_payload' => $payload,
+                    'response_payload' => $session->toArray(),
+                ]);
+
+
 
             \Log::info("✅ Stripe checkout session created for invoice ID: {$invoice->id}");
             \Log::info("🔗 Session ID: {$session->id}");
@@ -770,4 +789,46 @@ private function sendInvoiceMail($invoice, $company, $data)
             throw $e;
         }
     }
+
+
+public function PaymentUpdate(Request $request)
+{
+    $validated = $request->validate([
+        'invoice_id' => 'required',
+        'company_id' => 'required|exists:companies,id',
+        'amount' => 'required|numeric|min:0',
+        'payment_method' => 'nullable|string',
+        'payment_date' => 'nullable|date',
+        'transaction_id' => 'nullable|string',
+        'status' => 'required|string',
+        'stripe_session_id' => 'nullable|string',
+        'notes' => 'nullable|string',
+    ]);
+
+
+
+     $invoice = Invoice::findOrFail($validated['invoice_id']);
+     $invoice->payment_date = $validated['payment_date'];
+        $invoice->payment_method = $validated['payment_method'];
+      $invoice->paid_amount += $validated['amount'];
+    if ($invoice->paid_amount >= $invoice->total_amount) {
+        $invoice->status = 'paid';
+    } else {
+         $invoice->status = $validated['status'];
+    }
+    $invoice->save();
+
+
+
+    $payment = \App\Models\StripePayment::create($validated);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Payment recorded successfully',
+        'payment' => $payment,
+    ], 201);
+
+
+}
+
 }

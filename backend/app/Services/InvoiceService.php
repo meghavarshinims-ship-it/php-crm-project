@@ -10,27 +10,50 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class InvoiceService implements InvoiceServiceInterface
 {
-    public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
-    {
-        $query = Invoice::query();
+        public function list(array $filters = [], int $perPage = 15): LengthAwarePaginator
+        {
+            $query = Invoice::query();
 
-        if (isset($filters['company_id'])) {
-            $query->where('company_id', $filters['company_id']);
-        }
+            if (isset($filters['company_id'])) {
+                $query->where('company_id', $filters['company_id']);
+            }
 
-        if (isset($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+            if (isset($filters['status'])) {
+                $query->where('status', $filters['status']);
+            }
 
-        if (!empty($filters['q'])) {
-            $query->where(function($q) use ($filters) {
-                $q->where('invoice_notes', 'like', '%'.$filters['q'].'%')
-                  ->orWhere('status', 'like', '%'.$filters['q'].'%');
+            if (!empty($filters['q'])) {
+                $query->where(function($q) use ($filters) {
+                    $q->where('invoice_notes', 'like', '%'.$filters['q'].'%')
+                    ->orWhere('status', 'like', '%'.$filters['q'].'%')
+                    // Search company name
+                    ->orWhereHas('company', function($q2) use ($filters) {
+                        $q2->where('name', 'like', '%'.$filters['q'].'%');
+                    });
+                });
+            }
+
+        if (isset($filters['tab']) && $filters['tab'] != 'all') {
+
+        if ($filters['tab'] == 'paid') {
+            $query->where('status', 'paid');
+        } else if ($filters['tab'] == 'unpaid') {
+            $query->where(function($q) {
+                $q->where('status', 'unpaid')
+                ->orWhere('status', 'partially_paid');
+            });
+        } else if ($filters['tab'] == 'overdue') {
+        $query->where(function($q) {
+                $today = now()->toDateString();
+                $q->whereRaw('paid_amount < total_amount')
+                ->where('due_date', '<', $today);
             });
         }
 
-        $perPage = max(1, (int) ($filters['per_page'] ?? $perPage));
-        return $query->orderBy('id', 'desc')->paginate($perPage);
+    }
+
+    return $query->orderBy('id', 'desc')->paginate($perPage); 
+
     }
 
     public function find(int $id): ?Invoice

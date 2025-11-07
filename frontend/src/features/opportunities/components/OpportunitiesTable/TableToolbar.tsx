@@ -23,6 +23,11 @@ import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { usePermissionStore } from "@/stores/permissionStore"
 import SwitchView from "./SwitchView"
 // import { FilterBlock } from "@/features/contacts/components/ContactTable/TableToolbar/ContactFilter"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type TableToolbarProps = {
     selectedRowsData: Record<number, boolean>
@@ -232,11 +237,18 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                     <div className="flex gap-2 items-center">
                         {/* <AddPipelineDialog /> */}
                         {permission.includes('opportunities.add') &&
-                            <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
-                                onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
-                            >
-                                <CirclePlus className="h-4 w-4" />
-                            </Button>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Button variant="default" size="icon" className='hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow'
+                                        onClick={() => navigate({ to: `/${identifier}/opportunities/add/pipeline` })}
+                                    >
+                                        <CirclePlus className="h-4 w-4" />
+                                    </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>Add Pipeline</p>
+                                </TooltipContent>
+                            </Tooltip>
                         }
                     </div>
                 </div>

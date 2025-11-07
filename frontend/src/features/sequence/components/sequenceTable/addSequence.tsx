@@ -210,10 +210,13 @@ export default function AddSequence({
     const newErrors: Record<string, string> = {};
     if (!formData.actionName.trim())
       newErrors.actionName = "Action name is required";
-    if (!formData.subject.trim()) newErrors.subject = "Subject is required";
+    // if (!formData.subject.trim()) newErrors.subject = "Subject is required";
     if (!formData.wait_for) newErrors.wait_for = "Wait field is required";
     if (!formData.wait_for_duration)
       newErrors.wait_for_duration = "Wait duration is required";
+    if (!formData.step_type)
+      newErrors.step_type = "step_type is required";
+
     return newErrors;
   };
 
@@ -349,9 +352,8 @@ export default function AddSequence({
                   type="button"
                   variant="outline"
                   onClick={() => setShowCc((prev) => !prev)}
-                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${
-                    showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
-                  }`}
+                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
+                    }`}
                 >
                   Cc
                 </Button>
@@ -360,9 +362,8 @@ export default function AddSequence({
                   type="button"
                   variant="outline"
                   onClick={() => setShowBcc((prev) => !prev)}
-                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${
-                    showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
-                  }`}
+                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
+                    }`}
                 >
                   Bcc
                 </Button>
@@ -412,6 +413,11 @@ export default function AddSequence({
                     </SelectGroup>
                   </SelectContent>
                 </Select>
+
+                {/* Validation Message */}
+                {errors.step_type && (
+                  <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>
+                )}
               </div>
 
               {/* Wait For & Duration */}
@@ -466,23 +472,49 @@ export default function AddSequence({
                     <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>
                   )}
                 </div>
-              </div>
-               {/* Subject */}
-              <div>
-                <Label className="text-sm font-medium mb-1 block">
-                  Subject <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  type="text"
-                  placeholder="Subject"
-                  value={formData.subject}
-                  readOnly
-                  className="w-full bg-gray-100 cursor-not-allowed"
-                />
-                {errors.subject && (
-                  <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
+                {/* Execution Time (conditional) */}
+                {/* Execution Time */}
+                {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
+                  <div className="flex flex-col">
+                    <label className="text-sm font-medium mb-1">
+                      Execution time
+                    </label>
+                    <Select
+                      value={formData.execution_time || ""}
+                      onValueChange={(val) => handleChange("execution_time", val)}
+                    >
+                      <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 
+        focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
+                        <SelectValue placeholder="Select time" />
+                      </SelectTrigger>
+
+                      <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
+                        <SelectGroup>
+                          {Array.from({ length: 96 }).map((_, i) => {
+                            const totalMinutes = i * 15;
+                            const hours = Math.floor(totalMinutes / 60);
+                            const minutes = totalMinutes % 60;
+                            const time = `${hours.toString().padStart(2, "0")}:${minutes
+                              .toString()
+                              .padStart(2, "0")}`;
+                            return (
+                              <SelectItem key={time} value={time}>
+                                {time}
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+
+                    {errors.execution_time && (
+                      <p className="text-red-500 text-xs mt-1">{errors.execution_time}</p>
+                    )}
+                  </div>
                 )}
+
               </div>
+
 
               {/* Template Selection */}
               <div className="flex flex-col">
@@ -505,6 +537,22 @@ export default function AddSequence({
                     </SelectGroup>
                   </SelectContent>
                 </Select>
+              </div>
+              {/* Subject */}
+              <div>
+                <Label className="text-sm font-medium mb-1 block">
+                  Subject 
+                </Label>
+                <Input
+                  type="text"
+                  placeholder="Subject"
+                  value={formData.subject}
+                  readOnly
+                  className="w-full bg-gray-100 cursor-not-allowed"
+                />
+                {errors.subject && (
+                  <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
+                )}
               </div>
 
               {/* Template Preview / Custom Content */}

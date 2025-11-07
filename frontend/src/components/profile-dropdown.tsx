@@ -19,6 +19,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useParams } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { getEmployeeProfile } from '@/api/profile'
+import { useIsMobile } from '@/hooks/use-mobile'
 export function ProfileDropdown() {
   const { identifier } = useParams({ strict: false })
   const { user, logout, company } = useAuth()
@@ -64,6 +65,7 @@ export function ProfileDropdown() {
   }
 
   const [profile, setProfile] = useState<any | null>(null);
+  const ismobile = useIsMobile();
   
 
   // const fetchFavicon = async () => {
@@ -153,7 +155,7 @@ export function ProfileDropdown() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant='ghost' className='flex items-center gap-2 px-3 py-2 h-auto'>
+        <Button variant='ghost' className='flex items-center gap-2 px-0 py-2 h-auto has-[>svg]:px-0 lg:has-[>svg]:px-3'>
           <Avatar className="h-8 w-8">
             {profile ? (
               <AvatarImage src={profile} alt={profile || 'User'} />
@@ -163,7 +165,9 @@ export function ProfileDropdown() {
               </AvatarFallback>
             )}
           </Avatar>
+          {!ismobile && (
           <span className="text-sm font-medium">{user.name}</span>
+          )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </DropdownMenuTrigger>

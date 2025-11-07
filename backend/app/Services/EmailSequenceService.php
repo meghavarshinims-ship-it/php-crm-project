@@ -197,7 +197,6 @@ class EmailSequenceService
         foreach ($scheduledItems as $data) {
             $pendingSteps = $data->steps
                 ->where('steps.email_sent', false);
-
             if ($pendingSteps->isEmpty()) {
                 continue;
             }
@@ -216,6 +215,8 @@ class EmailSequenceService
                     'content'    => $template->html_content ?? 'No Content',
                     'from_email' => $sequenceStep->from_email ?? 'noreply@demo-company.com',
                     'from_name'  => $sequenceStep->from_name ?? 'Demo Company',
+                    'cc_email'   => $sequenceStep->cc,
+                    'bcc_email'  => $sequenceStep->bcc,
                 ];
                 $this->sendEmailToEmployee($companydata, $emailData, $employee);
                 $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
@@ -281,5 +282,100 @@ class EmailSequenceService
         }
 
         return null;
+    }
+    public function formatSequenceSteps(EmailSequence $sequence)
+    {
+        // Format steps
+        $formattedSteps = $sequence->sequencesstep
+            ->sortBy('step_order')
+            ->map(function ($step) {
+                return [
+                    'id' => $step->id,
+                    'system_type' => $step->system_type,
+                    'step_order' => $step->step_order,
+                    'content_type' => $step->content_type,
+                    'template_type' => $step->template_type,
+                    'template_id' => $step->template_id,
+                    'sequences_id' => $step->sequences_id,
+                    'action_name' => $step->action_name,
+                    'from_name' => $step->from_name,
+                    'from_email' => $step->from_email,
+                    'cc' => $step->cc,
+                    'bcc' => $step->bcc,
+                    'subject' => $step->subject,
+                    'content_tags' => $step->content_tags,
+                    'step_type' => $step->step_type,
+                    'wait_for' => $step->wait_for,
+                    'wait_for_duration' => $step->wait_for_duration,
+                    'execution_time' => $step->execution_time,
+                    'template' => $step->template,
+                ];
+            })
+            ->values();
+        $treeData = [
+            'id' => $sequence->id,
+            'name' => $sequence->name ?? 'Default Trigger',
+            'title' => $sequence->trigger_event ?? 'Default Trigger',
+            'sequences' => $formattedSteps,
+        ];
+        return $treeData;
+    }
+    public function formatSequencetable($response)
+    {
+        $sequence = $response['data'];
+        $flattened = [];
+
+        foreach ($sequence['schedules'] as $schedule) {
+            $contact = $schedule['contact'] ?? null;
+            $contactName = $contact
+                ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
+                : null;
+            foreach ($schedule['steps'] as $step) {
+                // dd($step);
+                $sequenceStep = $step['sequenceStep'] ?? null;
+                $template = $sequenceStep['template'] ?? null;
+                $flattened[] = [
+                    // 'sequence_id'      => $sequence['id'] ?? null,
+                    'sequence_name'    => $sequence['name'] ?? null,
+                    'module_type'      => $schedule['module_type'] ?? null,
+                    'trigger_for'      => $schedule['trigger_for'] ?? null,
+                    // 'step_id'          => $step['id'] ?? null,
+                    'step_order'       => $step['step_order'] ?? null,
+                    'email_sent'       => $step['email_sent'] ?? null,
+                    'email_sent_at'       => $step['updated_at'] ?? null,
+                    'email_schedule_datetime'   => $step['execution_datetime'] ?? null,
+                    'action_name'      => $sequenceStep['action_name'] ?? null,
+                    'template_name'    => $template['name'] ?? null,
+                    'contact_name'     => $contactName,
+                    'contact_email'    => $contact['email'] ?? null,
+                ];
+            }
+        }
+        return $flattened;
+    }
+    public function jsonResponse($data, string $successMessage, string $emptyMessage)
+    {
+        $records = $data['data'] ?? [];
+        $hasData = false;
+        if (is_array($records)) {
+            $hasData = count($records) > 0;
+        } elseif ($records instanceof \Illuminate\Support\Collection) {
+            $hasData = $records->isNotEmpty();
+        } elseif (!empty($records)) {
+            $hasData = true;
+        }
+        if ($hasData) {
+            return response()->json([
+                'status' => true,
+                'message' => $successMessage,
+                'data' => $records,
+            ], 200);
+        }
+
+        return response()->json([
+            'status' => false,
+            'message' => $emptyMessage,
+            'data' => [],
+        ], 404);
     }
 }
