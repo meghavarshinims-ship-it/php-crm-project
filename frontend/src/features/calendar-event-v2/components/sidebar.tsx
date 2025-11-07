@@ -136,14 +136,12 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
                 >
                   <Checkbox
                     id={appointment.id?.toString()}
-                    checked={selectedCalendars.includes(
-                      appointment.meta?.calendar?.id?.toString()
-                    )}
-                    onCheckedChange={() =>
-                      handleCalendarToggle(
-                        appointment.meta?.calendar?.id?.toString()
-                      )
-                    }
+                    checked={selectedCalendars.includes(appointment.meta?.calendar?.id?.toString())}
+                    onCheckedChange={() => handleCalendarToggle(appointment.meta?.calendar?.id?.toString())}
+                    style={{
+                      "--calendar-color": appointment?.meta?.calendar?.meeting_colour || "#4DB251",
+                    } as React.CSSProperties}
+                    className="border-2 border-gray-400 data-[state=checked]:bg-[var(--calendar-color)] data-[state=checked]:border-[var(--calendar-color)]"
                   />
                   <label
                     htmlFor={appointment.id?.toString()}
