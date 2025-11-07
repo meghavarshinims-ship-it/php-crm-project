@@ -140,7 +140,7 @@ class ProcessAiMailSummaryCommand extends Command
                         'response_text' => json_encode($moderation, JSON_PRETTY_PRINT),
                         'status' => 2,
                         'model' => 'omni-moderation-latest',
-                        'user_id' => 0,
+                        'user_id' => null,
                         'agent_id' => $agent_id,
                         'contact_id' => $contact_id,
                     ]);
@@ -227,7 +227,7 @@ class ProcessAiMailSummaryCommand extends Command
                         'response_text' => json_encode($jsonDecoded, JSON_PRETTY_PRINT),
                         'status' => 1,
                         'model' => $model,
-                        'user_id' => 0,
+                        'user_id' => null,
                         'total_token_use' => $usage,
                     ]
                 );

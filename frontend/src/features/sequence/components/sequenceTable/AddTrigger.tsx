@@ -92,7 +92,7 @@ export default function AddTrigger({ open, onClose, onSave }: AddTriggerProps) {
                                         <SelectItem value="Notes Created">Notes Created</SelectItem>
                                         <SelectItem value="Task Created">Task Created</SelectItem>
                                         <SelectItem value="Appointment Created">Appointment Created</SelectItem>
-                                        <SelectItem value="Appointment Created">Appointment Update</SelectItem>
+                                        <SelectItem value="Appointment Update">Appointment Update</SelectItem>
                                         {/* <SelectItem value="appointmentBooked">Appointment Booked</SelectItem>
           <SelectItem value="formSubmitted">Form Submitted</SelectItem> */}
                                     </SelectGroup>

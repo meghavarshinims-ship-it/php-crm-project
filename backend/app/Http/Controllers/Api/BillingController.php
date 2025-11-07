@@ -164,6 +164,26 @@ public function store(BillingRequest $request)
 
 }
 
+
+public function SendInvoiceWithStripe($id) {
+
+      try {
+        $result = $this->billingService->SendInvoiceWithStripe($id);
+        return $result;
+
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to add payment: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+
+
+}
+
+
  /** ✅ Add payment to existing invoice */
 public function addPaymentToInvoice(Request $request, $invoiceId)
 {
