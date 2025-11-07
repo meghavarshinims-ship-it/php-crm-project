@@ -89,7 +89,7 @@ export const companySchema = z
   )
 type CompanyFormValues = z.infer<typeof companySchema>
 
-const AddEditCompanyForm: React.FC = () => {
+const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
   const isEditMode = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
@@ -169,7 +169,7 @@ const AddEditCompanyForm: React.FC = () => {
         contact_person: data.contact_person,
         status: "active",
         timezone_id: 1,
-        reseller_id: data.reseller ? Number(data.reseller) : company?.reseller_id,
+        reseller_id: data.reseller === "" || data.reseller === "0" ? null : Number(data.reseller),
         password: data.password,
       };
     }
@@ -544,4 +544,4 @@ const AddEditCompanyForm: React.FC = () => {
   )
 }
 
-export default AddEditCompanyForm
+export default AddCompanyForm

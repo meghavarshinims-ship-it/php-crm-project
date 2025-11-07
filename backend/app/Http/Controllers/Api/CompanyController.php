@@ -256,7 +256,7 @@ public function createCompany(Request $request): JsonResponse
             'contact_person' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,suspended',
             'timezone_id' => 'nullable|integer',
-            // 'reseller_id' => 'nullable|integer|exists:resellers,id',
+            'reseller_id' => 'nullable|integer|exists:resellers,id',
             'is_reseller' => 'nullable|boolean',
             'password' => 'required|string',
             'logo' => 'nullable|image'
@@ -347,7 +347,7 @@ public function createCompany(Request $request): JsonResponse
                     'crm_type' => $result['company']->crm_type,
                     'status' => $result['company']->status,
                     'contact_person' => $result['company']->contact_person,
-                    // 'reseller_id' => $result['company']->reseller_id,
+                    'reseller_id' => $result['company']->reseller_id,
                     'is_reseller' => $result['company']->is_reseller,
                     'logo' => $companyLogo, // Full URL for response
                     'external_services' => $result['external_services'],

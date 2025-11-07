@@ -346,7 +346,7 @@ public function createCompanyOnly(array $companyData): array
                 'address' => $companyData['address'] ?? null,
                 'status' => $companyData['status'] ?? 'active',
                 "country_code" => $companyData['country_code'] ?? null,
-                // 'reseller_id' => $companyData['reseller_id'] ?? null,
+                'reseller_id' => $companyData['reseller_id'] ?? null,
                 'is_reseller' => $companyData['is_reseller'] ?? 0, // Add this line with default value
                 "crm_type" => $companyData['crm_type'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
