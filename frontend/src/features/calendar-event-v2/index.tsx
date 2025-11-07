@@ -8,6 +8,7 @@ import Header from './components/header'
 import MonthView from './components/month-view'
 import Sidebar from './components/sidebar'
 import WeekView from './components/week-view'
+import AddScheduleModal from "./components/AddScheduleModal"
 import {
   CalendarProvider,
   useCalendarContext,
@@ -26,6 +27,7 @@ function CalendarHome() {
     useCalendarContext()
 
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [openModal, setOpenModal] = useState(false)
 
   return (
     <>
@@ -47,6 +49,7 @@ function CalendarHome() {
               onClick={() => setSidebarOpen(false)}
             />
           )}
+          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} />
           <div className='flex h-[90vh] w-full flex-1 flex-col'>
             <Header
               view={calendarType}
@@ -54,6 +57,7 @@ function CalendarHome() {
               currentDate={currentDate}
               setCurrentDate={setCurrentDate}
               onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+              onAddSchedule={() => setOpenModal(true)}
             />
             <div className='flex-1 overflow-auto rounded-xl border border-[#EEEEEE]'>
               {calendarType === 'day' && <DayView date={currentDate} />}

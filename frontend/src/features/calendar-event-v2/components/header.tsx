@@ -9,6 +9,7 @@ interface HeaderProps {
   currentDate: Date
   setCurrentDate: (date: Date) => void
   onMenuClick: () => void
+  onAddSchedule: () => void 
 }
 
 export default function Header({
@@ -17,6 +18,7 @@ export default function Header({
   currentDate,
   setCurrentDate,
   onMenuClick,
+  onAddSchedule,
 }: HeaderProps) {
   const handlePrevious = () => {
     const newDate = new Date(currentDate)
@@ -116,7 +118,10 @@ export default function Header({
         </div>
 
         <div className='flex items-center gap-1 md:gap-2'>
-          <Button className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'>
+          <Button
+            className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'
+            onClick={onAddSchedule}
+          >
             <span className='hidden sm:inline'>+ Add Schedule</span>
             <span className='sm:hidden'>+</span>
           </Button>
