@@ -104,7 +104,10 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
         'contact_person' => $request->contact_person ?? $request->name,
         'reseller_id' => $reseller->id,
         'is_reseller' => 1,
-        'password' => $request->password
+        'password' => $request->password,
+        'logo' => $reseller->reseller_logo // This copies the same logo path
+
+
     ];
 
     $employeeData = [
@@ -131,12 +134,17 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
     // Call createCompanyOnly
     $tenantResult = $this->tenantService->createCompanyOnly($companyData);
     
-    // TEMPORARY FIX: Force update to ensure values are set
-    $tenantResult['company']->update([
+    $updateData = [
         'reseller_id' => $reseller->id,
         'is_reseller' => 1
-    ]);
+    ];
     
+    // Also update logo if it exists
+    if ($reseller->reseller_logo) {
+        $updateData['logo'] = $reseller->reseller_logo;
+    }
+    
+    $tenantResult['company']->update($updateData);
     // Refresh the company instance
     $tenantResult['company'] = $tenantResult['company']->fresh();
 
@@ -335,6 +343,9 @@ public function createReseller(Request $request): array
                 Storage::disk('public')->delete($reseller->reseller_logo);
             }
             $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
+
+            $this->syncResellerLogoWithCompany($reseller, $data['reseller_logo']);
+
         }
 
         $reseller->update($data);
@@ -344,6 +355,22 @@ public function createReseller(Request $request): array
             'message' => 'Reseller updated successfully'
         ];
     }
+
+    private function syncResellerLogoWithCompany(Reseller $reseller, string $logoPath): void
+{
+    if ($reseller->companies()->exists()) {
+        $company = $reseller->companies()->first();
+        
+        // Delete old company logo if exists
+        if ($company->logo) {
+            Storage::disk('public')->delete($company->logo);
+        }
+        
+        // Update company with same logo
+        $company->update(['logo' => $logoPath]);
+    }
+}
+
 
     /** ✅ Delete reseller */
     public function deleteReseller($id)
