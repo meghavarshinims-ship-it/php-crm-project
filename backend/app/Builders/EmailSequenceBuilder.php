@@ -48,12 +48,11 @@ class EmailSequenceBuilder extends Builder
     public function withBasicRelations()
     {
         return $this->with([
+            'timezone:id,name',
             'schedules' => function ($query) {
                 $query->select('id', 'sequences_id', 'module_type', 'module_id', 'trigger_for')
                     ->with([
-                        'contact' => function ($contactQuery) {
-                            $contactQuery->select('id','first_name', 'last_name', 'email');
-                        },
+                        'contact:id,first_name,last_name,email',
                         'steps' => function ($stepQuery) {
                             $stepQuery->select(
                                 'id',
