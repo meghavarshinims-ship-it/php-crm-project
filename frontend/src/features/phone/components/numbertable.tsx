@@ -135,7 +135,7 @@ export function NumbersTable() {
     <div className="rounded-lg border bg-white shadow-sm">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 ml-auto">
-        {data[0]?.code !== 400 ? (
+        {Number(data[0]?.code) !== 400 ? (
         <BuyNumberDialog onSuccess={handleReload}>
           <Button className="bg-[#4a4ff6] hover:bg-[#3d43e3] text-white flex items-center gap-2 rounded-md px-4 py-2 ml-auto">
             <span className="text-xl">＋</span> Add number
@@ -169,7 +169,7 @@ export function NumbersTable() {
               </TableCell>
             </TableRow>
           )}
-         {data[0]?.code !== 400 ? (
+         {Number(data[0]?.code) !== 400 ? (
             data.map((item) => (
               <TableRow key={item.id}>
                 <TableCell>
