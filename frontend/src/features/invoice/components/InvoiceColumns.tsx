@@ -19,19 +19,18 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
+import { sendInvoiceRemainder } from "../api/invoice"
 
 export interface Invoice {
   id: number
-  client: string
-  frequency: string
-  total: string
-  paid: string
-  due: string
-  createdDate: string
-  billDate: string
-  dueDate: string
+  company_id: number
+  company_name:string
+  billing_frequency: string
+  total_amount: string
+  tax_percentage:string
   status: string
-  paymentDate: string
+  payment_date: string
+  paid_amount:string
 }
 
 export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
@@ -104,7 +103,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
           </Button>
     ),
     cell: ({ row }) => (
-      <div className="font-medium text-gray-700">{row.original.client}</div>
+      <div className="font-medium text-gray-700">{row.original.company_name}</div>
     ),
   },
   {
@@ -123,41 +122,64 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">{row.original.frequency}</div>
+      <div className="text-gray-600">{row.original.billing_frequency.toUpperCase()}</div>
     ),
   },
   {
     accessorKey: "total",
     header: () => <div className="w-15 font-semibold">$Total</div>,
-    cell: ({ row }) => (
-      <div className="font-semibold">{row.original.total}</div>
-    ),
+      cell: ({ row }) => {
+      // Convert string to numbers
+      const total = Number(row.original.total_amount);
+      return (
+        <div className="font-semibold">
+          {total.toFixed(2)}
+        </div>
+      );
+    },
+
   },
   {
     accessorKey: "paid",
     header: () => <div className="w-15 font-semibold">$Paid</div>,
-    cell: ({ row }) => (
-      <div className="font-semibold text-green-600">{row.original.paid}</div>
-    ),
+    cell: ({ row }) => { 
+      
+      return (
+      <div className="font-semibold text-green-600">{row.original.paid_amount}</div>
+    )} ,
   },
   {
     accessorKey: "due",
     header: () => <div className="w-15 font-semibold">$Due</div>,
-    cell: ({ row }) => (
-      <div className="font-semibold text-red-600">{row.original.due}</div>
-    ),
+    cell: ({ row }) => {
+      // Convert string to numbers
+        const total = Number(row.original.total_amount);
+     
+      const PaidTotal = Number(row.original.paid_amount);
+      const dueAmount = total - PaidTotal
+
+      return (
+        <div className="font-semibold">
+          {dueAmount.toFixed(2)}
+        </div>
+      );
+    },
   },
   {
     accessorKey: "status",
     header: () => <div className="w-15 font-semibold">Status</div>,
     cell: ({ row }) => {
-      const status = row.original.status as "Paid" | "Pending" | "Overdue"
+  const status = row.original.status; // 'paid', 'unpaid', etc.
 
-      // Define color mapping
-      const colorMap: Record<
-        "Paid" | "Pending" | "Overdue",
-        { bg: string; text: string; dot: string }
-      > = {
+
+     const statusLabelMap: Record<string, keyof typeof colorMap> = {
+        paid: "Paid",
+        unpaid: "Pending",
+        partially_paid: "Partially Paid", // ✅
+        overdue: "Overdue",
+      };
+
+      const colorMap = {
         Paid: {
           bg: "bg-green-100",
           text: "text-green-700",
@@ -168,21 +190,26 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
           text: "text-yellow-700",
           dot: "bg-yellow-500",
         },
+        "Partially Paid": { // ✅ Added
+          bg: "bg-blue-100",
+          text: "text-blue-700",
+          dot: "bg-blue-500",
+        },
         Overdue: {
           bg: "bg-red-100",
           text: "text-red-700",
           dot: "bg-red-500",
         },
-      }
-
-      const colors = colorMap[status] || colorMap.Overdue
+      };
+      const uiStatus = statusLabelMap[status] ?? "Pending";
+      const colors = colorMap[uiStatus] ?? colorMap["Pending"];
 
       return (
         <div
           className={`flex items-center justify-center capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
         >
           <span className={`w-2 h-2 rounded-full ${colors.dot}`} />
-          {status}
+          {uiStatus}
         </div>
       )
     },
@@ -204,7 +231,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">{row.original.paymentDate}</div>
+      <div className="text-gray-600">{row.original.payment_date}</div>
     ),
   },
   {
@@ -212,6 +239,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     header: () => <div className="text-center font-semibold">Action</div>,
     cell: ({ row }) => {
       const invoice = row.original
+       const status = row.original.status; 
       const [open, setOpen] = useState(false)
       const [confirmPDF, setConfirmPDF] = useState(false)
       const [confirmReminder, setConfirmReminder] = useState(false)
@@ -228,16 +256,28 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
         }, 1000)
       }
 
-      const handleReminder = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(`Reminder sent to ${invoice.client}`, {
-            duration: 3000,
-          })
-          setLoading(false)
-          setConfirmReminder(false)
-        }, 1000)
-      }
+    const handleReminder = async () => {
+    if (!invoice?.id) return;
+
+    try {
+      setLoading(true);
+
+      await sendInvoiceRemainder(invoice.id);
+
+      toast.success(`Reminder sent to invoice #INV-${invoice.id}`, {
+        duration: 3000,
+      });
+      
+      setConfirmReminder(false);
+    } catch (error) {
+      console.error("Failed to send reminder:", error);
+      toast.error("Failed to send reminder. Please try again.", {
+        duration: 3000,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
       return (
         <div className="flex justify-center">
@@ -262,7 +302,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                   </span>
                 </div>
 
-                <div
+               { status !=='paid' && <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -274,8 +314,9 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                     Send Reminder
                   </span>
                 </div>
+               }
 
-                <div
+               { status !=='paid' &&  <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -287,6 +328,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                     Add Payment
                   </span>
                 </div>
+                }
               </div>
             </PopoverContent>
           </Popover>
@@ -295,7 +337,9 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
           <InvoiceAddPaymentModal
             open={open}
             onClose={() => setOpen(false)}
-            clientName={invoice.client}
+            clientName={"INV-"+invoice.id}
+            invoiceID={invoice.id}
+            companyID={invoice.company_id}
           />
 
           {/* Confirm Export Dialog */}
@@ -305,7 +349,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                 <DialogTitle>Export as PDF?</DialogTitle>
                 <DialogDescription>
                   You are about to export the invoice for{" "}
-                  <strong>{invoice.client}</strong> as a PDF.
+                  <strong>{invoice.id}</strong> as a PDF.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
@@ -332,7 +376,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                 <DialogTitle>Send Reminder?</DialogTitle>
                 <DialogDescription>
                   You are about to send a payment reminder to{" "}
-                  <strong>{invoice.client}</strong>.
+                  <strong> INV-{invoice.id}</strong>.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>

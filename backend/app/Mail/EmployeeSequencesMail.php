@@ -41,17 +41,47 @@ class EmployeeSequencesMail extends Mailable
             ->html($htmlContent);
     }
 
-    
+
     protected function replaceTags(string $html): string
     {
+        $employee = $this->employee ?? (object)[];
+        $company  = $this->company ?? (object)[];
+
         $replacements = [
-            '{{contact_name}}' => $this->employee->employee_name ?? '',
-            '{{email}}' => $this->employee->email ?? '',
-            '{{company_name}}' => $this->company->company_name ?? '',
-            '{{year}}'=>$this->company->year ?? '',
-            '{{support_email}}'=>$this->company->email ?? '',
+            '{{Contact Name}}'              => $employee->employee_name ?? '',
+            '{{Email}}'                     => $employee->email ?? '',
+            '{{Source}}'                    => $employee->source ?? '',
+            '{{Tag}}'                       => $employee->tag ?? '',
+            '{{Project Budget}}'            => $employee->project_budget ?? '',
+            '{{Job Title}}'                 => $employee->job_title ?? '',
+            '{{Facebook Url}}'              => $employee->facebook_url ?? '',
+            '{{Instagram Url}}'             => $employee->instagram_url ?? '',
+            '{{Linkedin Url}}'              => $employee->linkedin_url ?? '',
+
+            // 📝 Notes
+            '{{Note}}'                      => $employee->note ?? '',
+
+            // ✅ Task
+            '{{Task Assigned To}}'          => $employee->Task_Assigned_to ?? '',
+            '{{Task Due Date}}'             => $employee->Task_due_date ?? '',
+            '{{Task Start Time}}'           => $employee->Task_start_time ?? '',
+            '{{Task Description}}'          => $employee->Task_description ?? '',
+
+            // 📅 Appointment
+            '{{Appointment Meeting Link}}'  => $employee->Appointment_meeting_link ?? '',
+            '{{Appointment Title}}'         => $employee->Appointment_title ?? '',
+            '{{Appointment Time}}'          => $employee->time ?? '',
+            '{{Appointment Date}}'          => $employee->Appointment_date ?? '',
+            '{{Appointment Description}}'   => $employee->Appointment_description ?? '',
+            '{{Appointment Location}}'      => $employee->Appointment_location ?? '',
+
+            // 🏢 Company Info
+            '{{Company Name}}'              => $company->company_name ?? '',
+            '{{Support Email}}'             => $company->email ?? '',
+            '{{Year}}'                      => $company->year ?? now()->year,
         ];
 
+        // Replace all placeholders in the HTML content
         return str_replace(array_keys($replacements), array_values($replacements), $html);
     }
 }

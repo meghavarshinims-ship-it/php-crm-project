@@ -2,6 +2,7 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger, useSidebar } from '../ui/sidebar'
+import { useIsMobile } from '@/hooks/use-mobile'
 // import { SidebarTrigger } from '@/components/ui/sidebar'
 
 interface HeaderProps extends React.HTMLAttributes<HTMLElement> {
@@ -31,6 +32,7 @@ export const Header = ({
     return () => document.removeEventListener('scroll', onScroll)
   }, [])
   const { state } = useSidebar()
+  const ismobile = useIsMobile()
 
   return (
     <header
@@ -44,7 +46,7 @@ export const Header = ({
     >
       {!hideSidebar && (
         <>
-          {state === "collapsed" && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
+          {(state === "collapsed" || ismobile) && <SidebarTrigger variant='outline' className='scale-125 sm:scale-100' />}
           {state === "collapsed" && <Separator orientation='vertical' className='h-6' />}
         </>
       )}

@@ -1,11 +1,12 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react'
+import React, { useState, useMemo, useCallback } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CommonTable } from '@/components/common-table/CommonTable'
 import Pagination from '@/components/pagination/pagination'
-import { getInvoiceColumns, type Invoice } from './components/InvoiceColumns'
+import { getInvoiceColumns } from './components/InvoiceColumns'
 import InvoiceTableToolbar from './components/InvoiceTableToolbar'
 import InvoiceSummary from './components/InvoiceSummaryCharts'
+import { useInvoice } from './hooks/useInvoice'
 
 // ✅ Skeleton while loading
 const InvoiceTableSkeleton: React.FC = () => (
@@ -37,63 +38,14 @@ const InvoiceTableSkeleton: React.FC = () => (
 )
 
 const InvoiceListView: React.FC = () => {
-  const [loading, setLoading] = useState(true)
-  const [invoices, setInvoices] = useState<Invoice[]>([])
+
+
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const [perPage] = useState(10)
+  const [activeTab, setActiveTab] = useState("all")
+ 
+  const { data: invoiceInfo, isLoading } = useInvoice(page, search,activeTab)
 
-  // ✅ Simulated API load
-  useEffect(() => {
-    setLoading(true)
-    const timer = setTimeout(() => {
-      const data: Invoice[] = [
-        {
-          id: 1,
-          client: 'TechNova Solutions',
-          frequency: 'Monthly',
-          total: '$2,500',
-          paid: '$2,000',
-          due: '$500',
-          createdDate: '2025-01-10',
-          billDate: '2025-01-15',
-          dueDate: '2025-01-25',
-          status: 'Pending',
-          paymentDate: '-',
-        },
-        {
-          id: 2,
-          client: 'BuildSmart Contractors',
-          frequency: 'Quarterly',
-          total: '$1,200',
-          paid: '$1,200',
-          due: '$0',
-          createdDate: '2025-02-01',
-          billDate: '2025-02-05',
-          dueDate: '2025-02-20',
-          status: 'Paid',
-          paymentDate: '2025-02-18',
-        },
-        {
-          id: 3,
-          client: 'GreenWorld Energy',
-          frequency: 'Yearly',
-          total: '$5,000',
-          paid: '$3,000',
-          due: '$2,000',
-          createdDate: '2025-03-20',
-          billDate: '2025-03-25',
-          dueDate: '2025-04-05',
-          status: 'Overdue',
-          paymentDate: '-',
-        },
-      ]
-      setInvoices(data)
-      setLoading(false)
-    }, 600)
-
-    return () => clearTimeout(timer)
-  }, [])
 
   // ✅ Search handler
   const handleSearch = useCallback((query: string) => {
@@ -101,21 +53,11 @@ const InvoiceListView: React.FC = () => {
     setPage(1)
   }, [])
 
-  // ✅ Filtered invoices
-  const filteredInvoices = useMemo(() => {
-    return invoices.filter((i) =>
-      [i.client,  i.frequency, i.status]
-        .join(' ')
-        .toLowerCase()
-        .includes(search)
-    )
-  }, [invoices, search])
+  const handleTab = useCallback((query: string) => {
+    setActiveTab(query.toLowerCase())
+    setPage(1)
+  }, [])
 
-  // ✅ Paginated data
-  const paginatedData = useMemo(
-    () => filteredInvoices.slice((page - 1) * perPage, page * perPage),
-    [filteredInvoices, page, perPage]
-  )
 
   // ✅ Columns definition (no delete now)
   const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
@@ -123,36 +65,37 @@ const InvoiceListView: React.FC = () => {
   return (
     <>
       <div className='w-full mb-5'>
-        <InvoiceSummary />
+        <InvoiceSummary summary={invoiceInfo?.meta?.summary} />
       </div>
       <Card className="w-full rounded-xl bg-white py-0 shadow-sm">
         <CardContent className="p-0">
-          <InvoiceTableToolbar onSearch={handleSearch} />
-          {loading ? (
+          <InvoiceTableToolbar onSearch={handleSearch} onStatusChange={handleTab} />
+          {isLoading ? (
             <InvoiceTableSkeleton />
-          ) : filteredInvoices.length === 0 ? (
+          ) : invoiceInfo?.data.length === 0 ? (
             <Card className="shadow-none border-none">
               <p className="py-6 text-center text-gray-500">No invoices found</p>
             </Card>
           ) : (
             <CommonTable
               columns={invoiceColumns}
-              data={paginatedData}
+              data={invoiceInfo?.data ?? []}
               disableRowClick
             />
           )}
         </CardContent>
       </Card>
 
-      {filteredInvoices.length > 0 && (
-        <Pagination
-          page={page}
-          total={filteredInvoices.length}
-          pageSize={perPage}
-          lastSize={Math.ceil(filteredInvoices.length / perPage)}
-          onPageChange={setPage}
-        />
-      )}
+      {invoiceInfo?.meta && invoiceInfo.data.length > 0 && (
+             <Pagination
+               page={invoiceInfo.meta.current_page}
+               total={invoiceInfo.meta.total}
+               pageSize={invoiceInfo.meta.per_page}
+               lastSize={invoiceInfo.meta.last_page}
+               onPageChange={setPage}
+             />
+           )}
+
     </>
   )
 }

@@ -9,8 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ChevronDown } from "lucide-react";
 
-const formatSourceName = (sourceArray: any) => {
-    return sourceArray.map((item: any) => ({
+const formatSourceName = (sourceArray: any[]) => {
+    return sourceArray.map((item) => ({
         id: item.id ?? item.source_id ?? item.value ?? item._id,
         name: item.name ?? item.source_name ?? item.label ?? "Unnamed Source",
     }));
@@ -45,19 +45,36 @@ export function SourceSelect({
         }
     };
 
+    // ⚡ NEW: Select All / Clear All Handler
+    const handleSelectAll = () => {
+        if (value.length === localSources.length) {
+            // all selected → clear all
+            onChange([]);
+        } else {
+            // select all
+            onChange(localSources.map((src) => src.id));
+        }
+    };
+
+    // ✅ Clear All Button (manual clear)
     const handleClearAll = () => {
         onChange([]);
         setSearchTerm("");
     };
 
+    // ✅ Filter by search term
     const filteredSources = localSources.filter((src) =>
         src.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    // ✅ Determine selected labels
     const selectedLabels = localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
+
+    // ⚡ NEW: Check if all options are selected
+    const allSelected = value.length === localSources.length && localSources.length > 0;
 
     return (
         <div className="space-y-2">
@@ -71,7 +88,7 @@ export function SourceSelect({
                         <span className="truncate text-sm">
                             {selectedLabels || "Select Sources"}
                         </span>
-                        {/* ✅ Chevron icon with rotation animation */}
+                        {/* Chevron icon */}
                         <ChevronDown
                             className={`w-4 h-4 ml-2 text-[#62748e] transition-transform duration-200 ${open ? "rotate-180" : "rotate-0"
                                 }`}
@@ -80,24 +97,38 @@ export function SourceSelect({
                 </PopoverTrigger>
 
                 <PopoverContent className="w-[220px] p-2" align="start">
-                    {/* 🔎 Search Field */}
+                    {/* 🔍 Search Field */}
                     <Input
                         placeholder="Search source..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none !ring-0 !outline-none"
+                        className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none"
                     />
 
-                    {/* ✅ Clear All Button */}
-                    {value.length > 0 && (
+                    {/* ⚡ NEW: Select All / Clear All Toggle */}
+                    {localSources.length > 0 && (
+                        <div
+                            className="flex items-center gap-2 px-2 py-1 mb-1 hover:bg-gray-50 rounded cursor-pointer"
+                            onClick={handleSelectAll}
+                        >
+                            <Checkbox checked={allSelected} />
+                            <span className="text-sm font-medium text-blue-600">
+                                {allSelected ? "Clear All" : "Select All"}
+                            </span>
+                        </div>
+                    )}
+
+                    {/* ✅ Clear All Button (only visible when some selected) */}
+                    {value.length > 0 && !allSelected && (
                         <div
                             onClick={handleClearAll}
                             className="text-xs text-blue-600 hover:underline cursor-pointer mb-2 px-2"
                         >
-                            Clear All
+                            Clear Selection
                         </div>
                     )}
 
+                    {/* ✅ Source List */}
                     <div className="max-h-56 overflow-y-auto space-y-1">
                         {filteredSources.length > 0 ? (
                             filteredSources.map((src) => (
