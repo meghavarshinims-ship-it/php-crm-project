@@ -74,3 +74,8 @@ export const getInvoiceById = async (invoice_id:number): Promise<InvoiceListResp
   const { data } = await axios.get(`invoice/${invoice_id}`);
   return data;
 };
+
+export const sendInvoiceRemainder = async (invoice_id:number) => {
+  const { data } = await axios.get(`remainder/invoice/${invoice_id}`);
+  return data;
+};

@@ -594,7 +594,7 @@ private function createPaymentRecord($invoice, $paymentData, $billingData)
         return max(0, $grandTotal - $paidAmount);
     }
     // Add this public method to your BillingService
-public function testSendInvoiceWithStripe($invoiceId)
+public function SendInvoiceWithStripe($invoiceId)
 {
     try {
         $invoice = Invoice::with('company')->findOrFail($invoiceId);

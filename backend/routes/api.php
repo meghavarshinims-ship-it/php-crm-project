@@ -214,6 +214,8 @@ Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testIn
 
 // Handle payment success (after Stripe checkout)
 Route::post('/stripe/payments', [BillingController::class, 'PaymentUpdate']);
+Route::get('/remainder/invoice/{id}', [BillingController::class, 'SendInvoiceWithStripe']);
+
 Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess'])->name('billing.payment.success');
 
 // Stripe checkout

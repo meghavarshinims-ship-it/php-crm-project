@@ -3,12 +3,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Info } from "lucide-react";
 import { getInvoiceById } from "../api/invoice";
 import { InvoiceListResponse } from "../api/invoice";
+import { useSearch } from "@tanstack/react-router";
 
 const PaymentSuccess = () => {
   const [invoice, setInvoice] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const invoiceId=44;
+   const { invoice_id }: any = useSearch({
+       from: '/(auth)/payment-success/',
+     })
+
+     const invoiceId = invoice_id;
+
 
   useEffect(() => {
     const fetchInvoice = async () => {

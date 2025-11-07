@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
+import { sendInvoiceRemainder } from "../api/invoice"
 
 export interface Invoice {
   id: number
@@ -255,16 +256,28 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
         }, 1000)
       }
 
-      const handleReminder = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(`Reminder sent to ${invoice.id}`, {
-            duration: 3000,
-          })
-          setLoading(false)
-          setConfirmReminder(false)
-        }, 1000)
-      }
+    const handleReminder = async () => {
+    if (!invoice?.id) return;
+
+    try {
+      setLoading(true);
+
+      await sendInvoiceRemainder(invoice.id);
+
+      toast.success(`Reminder sent to invoice #INV-${invoice.id}`, {
+        duration: 3000,
+      });
+      
+      setConfirmReminder(false);
+    } catch (error) {
+      console.error("Failed to send reminder:", error);
+      toast.error("Failed to send reminder. Please try again.", {
+        duration: 3000,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
       return (
         <div className="flex justify-center">
@@ -363,7 +376,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                 <DialogTitle>Send Reminder?</DialogTitle>
                 <DialogDescription>
                   You are about to send a payment reminder to{" "}
-                  <strong>{invoice.id}</strong>.
+                  <strong> INV-{invoice.id}</strong>.
                 </DialogDescription>
               </DialogHeader>
               <DialogFooter>
