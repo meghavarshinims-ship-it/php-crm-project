@@ -22,7 +22,7 @@ class CalendarAppointmentScheduleMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct($company, $employee, $appointment, $contact,$calendar)
+    public function __construct($company, $employee, $appointment, $contact = null,$calendar)
     {
         $this->company = $company;
         $this->employee = $employee;
@@ -37,7 +37,7 @@ class CalendarAppointmentScheduleMail extends Mailable
         // Generate ICS content dynamically
         $this->icsContent = generateICS([
             'title' => $this->appointment->appointment_title ?? 'Appointment with ' . $this->company['name'],
-            'description' => $this->appointment->additional_info ?? 'Appointment with ' . $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
+            'description' => $this->appointment->additional_info ?? 'Appointment Scheduled',
             'location' => $this->appointment->person_address ?? 'Online',
             'start_time'  => $startTime,
             'end_time'    => $endTime,
@@ -91,11 +91,12 @@ class CalendarAppointmentScheduleMail extends Mailable
                                          .' - '.date('h:i A', strtotime($this->appointment->end_time)),
                 'appoinment_description' => $this->appointment->additional_info ?? '',
                 'meeting_location'       => $this->appointment->meeting_url ?  $this->appointment->meeting_url : $this->appointment->person_address,
-                'contact_name' => $this->contact->first_name.' '.($this->contact->last_name ?? ''),
+                'contact_name' => $this->contact
+                                        ? trim(($this->contact->first_name ?? '') . ' ' . ($this->contact->last_name ?? ''))
+                                        : 'User',
                 'company' => $this->company,
                 'employee' => $this->employee,
                 'appointment' => $this->appointment,
-                'contact' => $this->contact,
             ],
         );
     }
