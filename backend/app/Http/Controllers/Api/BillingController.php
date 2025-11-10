@@ -165,6 +165,80 @@ public function store(BillingRequest $request)
 }
 
 
+public function getOrganizations(Request $request)
+{
+    $type = $request->query('type', 'companies'); // Default to companies
+    
+    if ($type === 'resellers') {
+        return $this->getResellers();
+    } else {
+        return $this->getCompanies();
+    }
+}
+/** ✅ Get companies without reseller */
+public function getCompanies()
+{
+    try {
+        $companies = $this->billingService->getCompanies();
+        return $companies; // This returns the response directly from service
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch companies: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
+
+/** ✅ Get resellers only */
+public function getResellers()
+{
+    try {
+        $resellers = $this->billingService->getResellers();
+        return $resellers; // This returns the response directly from service
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch resellers: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+/** ✅ Get resellers with companies */
+public function getResellersWithCompanies()
+{
+    try {
+        $resellers = $this->billingService->getResellersWithCompanies();
+        return $resellers; // This returns the response directly from service
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch resellers: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
+
+/** ✅ Get companies by specific reseller */
+public function getCompaniesByReseller($reseller_id)
+{
+    try {
+        $companies = $this->billingService->getCompaniesByReseller($reseller_id);
+        return $companies; // This returns the response directly from service
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch companies by reseller: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
 public function SendInvoiceWithStripe($id) {
 
       try {

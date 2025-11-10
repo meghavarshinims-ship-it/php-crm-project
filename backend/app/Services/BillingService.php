@@ -285,7 +285,68 @@ public function updateBilling(Request $request, $id)
             'months' => $months,
         ];
     }
+    
 
+    public function getCompanies()
+{
+    $companies = DB::table('companies as c')
+        ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+        ->whereNull('c.reseller_id') // Only companies without reseller
+        ->groupBy('c.id', 'c.name')
+        ->orderBy('c.name', 'asc')
+        ->get();
+
+    return response()->json([
+        'companies' => $companies
+    ]);
+}
+
+
+
+// Alternative: Get all resellers (if you have a separate resellers table)
+public function getResellers()
+{
+    // Fetch only from resellers table (not companies with reseller_id)
+    $resellers = DB::table('resellers')
+        ->select('id', 'name')
+        ->orderBy('name', 'asc')
+        ->get();
+
+    return ['resellers' => $resellers];
+}
+
+// Get resellers and their related companies
+public function getResellersWithCompanies()
+{
+    $resellers = DB::table('companies as c')
+        ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+        ->whereNotNull('c.reseller_id') // Only companies with reseller
+        ->groupBy('c.id', 'c.name')
+        ->orderBy('c.name', 'asc')
+        ->get();
+
+    return response()->json([
+        'resellers' => $resellers
+    ]);
+}
+
+// Get companies by specific reseller
+public function getCompaniesByReseller($reseller_id)
+{
+    $companies = DB::table('companies as c')
+        ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+        ->where('c.reseller_id', $reseller_id)
+        ->groupBy('c.id', 'c.name')
+        ->orderBy('c.name', 'asc')
+        ->get();
+
+    return response()->json([
+        'companies' => $companies
+    ]);
+}
     // Get form data for editing a billing record
     public function getEditData($id)
     {

@@ -15,21 +15,14 @@ class Company extends Model
     protected $guarded = ["id"];
     protected $casts = ['settings' => 'array'];
     
-    // ❌ REMOVE this line - don't append logo automatically
+    // ✅ GOOD: Removed logo from appends
     // protected $appends = ['logo'];
     
     protected $dates = ['deleted_at'];
 
-    // ❌ REMOVE or COMMENT OUT this accessor
-    /*
-    public function getLogoAttribute()
-    {
-        $logo = $this->attributes['logo'] ?? null;
-        return $logo ? url("storage/{$logo}") : null;
-    }
-    */
+    // ✅ GOOD: Removed the logo accessor that was causing issues
+    // No getLogoAttribute method - let controller handle URL formatting
 
-    // Keep all your other methods...
     public function getCompanyUrlAttribute(): string
     {
         $domain = config('app.domain', 'yourdomain.com');

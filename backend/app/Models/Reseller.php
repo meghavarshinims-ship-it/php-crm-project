@@ -29,6 +29,14 @@ class Reseller extends Authenticatable
         'reseller_logo',
          'employee_id',
         'status',
+          'business_name',
+        'business_niche',
+        'business_phone',
+        'address',
+        'city',
+        'state',
+        'country',
+        'zip'
     ];
 
     /**

@@ -91,7 +91,7 @@ export const updateCompany = async (
   id: number,
   company: Partial<Company> | FormData
 ): Promise<Company> => {
-  const { data } = await axios.put(`/companies/update/${id}`, company, {
+  const { data } = await axios.post(`/companies/update/${id}`, company, {
     headers: company instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
   })
   return data

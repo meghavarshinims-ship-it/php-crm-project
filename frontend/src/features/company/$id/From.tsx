@@ -141,7 +141,7 @@ const AddCompanyForm: React.FC = () => {
   try {
     let payload: CompanyCreatePayload | FormData;
 
-    if (data.logo) {
+    if (data.logo instanceof File) {
       // Create FormData for file upload
       const formData = new FormData();
       formData.append("name", data.name);

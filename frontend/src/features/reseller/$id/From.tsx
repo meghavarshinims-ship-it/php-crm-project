@@ -144,7 +144,7 @@ const AddResellerForm: React.FC = () => {
       formData.append('password_confirmation', data.confirmPassword || '')
     }
 
-    if (data.reseller_logo) formData.append('reseller_logo', data.reseller_logo)
+    if (data.reseller_logo instanceof File) formData.append('reseller_logo', data.reseller_logo)
 
     try {
       if (resellerId) {
