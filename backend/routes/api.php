@@ -286,10 +286,15 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/', [EmailSequencesStepController::class, 'store']);
             Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
             Route::get('/{id}', [EmailSequencesStepController::class, 'show']);
-            Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
+            // Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
             Route::delete('/{id}', [EmailSequencesStepController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequencesStepController::class, 'restore']);
             Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
+            Route::post('/bulk-store', [EmailSequencesStepController::class, 'bulkStore']);
+            Route::put('/bulk-update', [EmailSequencesStepController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [EmailSequencesStepController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [EmailSequencesStepController::class, 'bulkRestore']);
+            Route::delete('/bulk-force-delete', [EmailSequencesStepController::class, 'bulkForceDelete']);
         });
         // New email box routes
         // Share Piplines
