@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 interface SequenceTableListProps {
   setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -66,51 +67,92 @@ export default function SequenceTableList({
 
 
   const StatusSwitchComponent = ({
-  id,
-  status,
-  handleToggleStatus,
-}: {
-  id: number;
-  status: number | string | null | undefined;
-  handleToggleStatus: (id: number, checked: boolean) => void;
-}) => {
-  const normalizeStatus = String(status) === "1" || status === 1;
-  const [isActive, setIsActive] = useState(normalizeStatus);
+    id,
+    status,
+    handleToggleStatus,
+  }: {
+    id: number;
+    status: number | string | null | undefined;
+    handleToggleStatus: (id: number, checked: boolean) => void;
+  }) => {
+    const normalizeStatus = String(status) === "1" || status === 1;
+    const [isActive, setIsActive] = useState(normalizeStatus);
+    const [openConfirm, setOpenConfirm] = useState(false);
+    const [pendingChecked, setPendingChecked] = useState<boolean | null>(null);
 
-  useEffect(() => {
-    setIsActive(String(status) === "1" || status === 1);
-  }, [status]);
+    // ✅ Keep in sync when API updates
+    useEffect(() => {
+      setIsActive(String(status) === "1" || status === 1);
+    }, [status]);
 
-  const handleChange = useCallback(
-    (checked: boolean) => {
-      setIsActive(checked);
-      handleToggleStatus(id, checked);
-    },
-    [id, handleToggleStatus]
-  );
+    // 🔄 Called when user clicks switch
+    const handleChange = useCallback((checked: boolean) => {
+      setPendingChecked(checked);
+      setOpenConfirm(true); // open confirm dialog
+    }, []);
 
-  console.log("✅ Render Switch:", { id, status, isActive });
+    // ✅ When user confirms
+    const handleConfirm = () => {
+      if (pendingChecked === null) return;
+      setIsActive(pendingChecked);
+      handleToggleStatus(id, pendingChecked);
+      setOpenConfirm(false);
+    };
 
-  return (
-    <div className="flex justify-center">
-      <Switch
-        id={`status-${id}`}
-        checked={isActive}
-        onCheckedChange={handleChange}
-        className={`${
-          isActive
+    // ❌ When user cancels
+    const handleCancel = () => {
+      setPendingChecked(null);
+      setOpenConfirm(false);
+    };
+
+    return (
+      <div className="flex justify-center">
+        <Switch
+          id={`status-${id}`}
+          checked={isActive}
+          onCheckedChange={handleChange}
+          className={`${isActive
             ? "bg-blue-600 data-[state=checked]:bg-blue-600"
             : "!bg-gray-400"
-        }`}
-      />
-    </div>
-  );
-};
+            }`}
+        />
+
+        {/* ⚡ Confirmation Dialog */}
+        <Dialog open={openConfirm} onOpenChange={setOpenConfirm}>
+          <DialogContent className="max-w-sm p-5 bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-lg font-semibold">
+                {pendingChecked
+                  ? "Activate Sequence"
+                  : "Deactivate Sequence"}
+              </DialogTitle>
+              <DialogDescription className="text-gray-600 mt-2">
+                {pendingChecked
+                  ? "Are you sure you want to activate this sequence?"
+                  : "Are you sure you want to deactivate this sequence?"}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex justify-end gap-2 mt-5">
+              <Button variant="outline" onClick={handleCancel}>
+                Cancel
+              </Button>
+              <Button
+                variant={pendingChecked ? "default" : "destructive"}
+                onClick={handleConfirm}
+              >
+                {pendingChecked ? "Activate" : "Deactivate"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  };
 
 
 
 
-  // ✅ Fetch details & open dialog
   const handleViewDetails = async (row: any) => {
     setOpenDialog(true);
     setDetailsLoading(true);
@@ -137,11 +179,18 @@ export default function SequenceTableList({
       // API call based on toggle state
       if (checked) {
         await updateSequenceActive(id);
-        console.log(`✅ Sequence ${id} activated`);
+        toast.success("Sequence activated successfully", {
+          description: "The sequence is now active.",
+          duration: 3000,
+        });
       } else {
         await updateSequenceInActive(id);
-        console.log(`❌ Sequence ${id} deactivated`);
+        toast.success("Sequence deactivated successfully", {
+          description: "The sequence is now inactive.",
+           duration: 3000,
+        });
       }
+
     } catch (error) {
       console.error("⚠️ Failed to update status:", error);
 
