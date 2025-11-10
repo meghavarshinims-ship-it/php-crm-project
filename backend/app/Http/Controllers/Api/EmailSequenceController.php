@@ -123,24 +123,18 @@ class EmailSequenceController extends Controller
     /**
      * Soft delete a sequence.
      */
-    public function destroy(Request $request, $id)
-    {
-        $sequence = EmailSequence::findOrFail($id);
+public function destroy(Request $request, $id)
+{
+    $sequence = EmailSequence::findOrFail($id);
 
-        $sequence->update([
-            'deleted_by' => auth()->id() ?? null,
-            'deleted_ip' => $request->ip(),
-            'record_status' => 0,
-            'deleted_at' => Carbon::now('UTC'),
-        ]);
+    // Just call delete — our overridden delete() handles record_status, deleted_by, deleted_ip
+    $sequence->delete();
 
-        $sequence->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Email sequence soft deleted successfully.'
-        ]);
-    }
+    return response()->json([
+        'success' => true,
+        'message' => 'Email sequence soft deleted successfully.'
+    ]);
+}
 
     /**
      * Restore a soft-deleted sequence.

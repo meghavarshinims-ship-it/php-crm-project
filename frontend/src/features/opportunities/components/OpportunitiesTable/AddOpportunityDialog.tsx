@@ -840,7 +840,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white'
+                        className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white border-input'
                       >
                         {!formData.followers ||
                         formData.followers.length === 0 ? (
@@ -946,7 +946,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between bg-white'
+                        className='w-full justify-between bg-white border-input'
                       >
                         {formData.tags.length === 0 ? (
                           <span className='text-slate-500'>Select Tags</span>
