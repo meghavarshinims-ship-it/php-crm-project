@@ -19,7 +19,7 @@ export const sendSequence = async (payload: any) => {
 
 
 export const sequenceSteps = async (payload: any) => {
-  const { data } = await axios.post("email-sequences-steps", payload, {
+  const { data } = await axios.post("email-sequences-steps/bulk-store", payload, {
     headers: {
       "Content-Type": "application/json",
     },
@@ -51,8 +51,8 @@ export const updateEmailTable = async (emailId: number,payload:any) => {
   const { data } = await axios.put(`email-sequences/${emailId}`,payload);
   return data.data;
 };
-export const updateEmailSequenceStep= async (emailId: number,payload:any) => {
-  const { data } = await axios.put(`email-sequences-steps/${emailId}`,payload);
+export const updateEmailSequenceStep= async (payload:any) => {
+  const { data } = await axios.put(`email-sequences-steps/bulk-update`,payload);
   return data.data;
 };
 export const getEmailTemplates = async (
@@ -99,6 +99,20 @@ export const updateSetting = async (seqId?: number, payload?: any) => {
 //     throw error;
 //   }
 // };
+
+
+export const updateSequenceInActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.delete(`email-sequences/${seqId}`);
+  return data.data;
+};
+
+export const updateSequenceActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.patch(`email-sequences/${seqId}/restore`);
+  return data.data;
+};
+
 
 
 

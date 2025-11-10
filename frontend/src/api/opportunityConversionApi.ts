@@ -19,6 +19,6 @@ export const getOpportunityConversionReport = async (filters: OpportunityConvers
         export: filters.export || null, // ✅ include when needed
     };
 
-    const { data } = await axios.post(`/reports/opportunities-conversion`, payload);
+    const { data } = await axios.post(`/reports/contact-conversion`, payload);
     return data.data; // return only report data array
 };

@@ -25,7 +25,7 @@ class EmailSequenceService
     private function emailsequencesscheduled($model, $model_type, $model_id)
     {
         $sequence = EmailSequence::select('id')
-            ->active()
+            ->active()->where('publish_at', 1)
             ->where('trigger_event', $model)
             ->get();
         foreach ($sequence as $seq) {
@@ -78,18 +78,22 @@ class EmailSequenceService
                 5 => $seq->include_friday ?? false,
                 6 => $seq->include_saturday ?? false,
             ];
-            while (!$daysOfWeek[$send_at->dayOfWeek]) {
-                $send_at->addDay();
+            if (in_array(true, $daysOfWeek, true)) {
+                while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                    $send_at->addDay();
+                }
             }
-            if (!empty($stp->start_time) && !empty($stp->end_time)) {
-                $start = Carbon::parse($seq->start_time, 'UTC');
-                $end = Carbon::parse($seq->end_time, 'UTC');
-                if ($send_at->format('H:i') < $start->format('H:i')) {
-                    $send_at->setTimeFrom($start);
-                } elseif ($send_at->format('H:i') > $end->format('H:i')) {
-                    $send_at->addDay()->setTimeFrom($start);
-                    while (!$daysOfWeek[$send_at->dayOfWeek]) {
-                        $send_at->addDay();
+            if (!empty($sequence->start_time) && !empty($sequence->end_time)) {
+                if (!empty($stp->start_time) && !empty($stp->end_time)) {
+                    $start = Carbon::parse($seq->start_time, 'UTC');
+                    $end = Carbon::parse($seq->end_time, 'UTC');
+                    if ($send_at->format('H:i') < $start->format('H:i')) {
+                        $send_at->setTimeFrom($start);
+                    } elseif ($send_at->format('H:i') > $end->format('H:i')) {
+                        $send_at->addDay()->setTimeFrom($start);
+                        while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                            $send_at->addDay();
+                        }
                     }
                 }
             }
@@ -197,14 +201,25 @@ class EmailSequenceService
     public function CronsendEmail($companydata)
     {
         $now = Carbon::now('UTC');
-        $scheduledItems = EmailSequencesScheduled::with(['steps' => function ($q) use ($now) {
-            $q->where('email_sent', false)
-                ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
-        }, 'steps.sequenceStep.template'])
+        $scheduledItems = EmailSequencesScheduled::with([
+            'steps' => function ($q) use ($now) {
+                $q->where('email_sent', false)
+                    ->where('record_status', 1)
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
+                    ->with([
+                        'sequenceStep.sequence',  // load the parent sequence
+                        'sequenceStep.template'   // load the template
+                    ]);
+            }
+        ])
             ->where('status', 'opened')
             ->whereHas('steps', function ($query) use ($now) {
                 $query->where('email_sent', false)
-                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
+                    ->where('record_status', 1)
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
+                    ->whereHas('sequenceStep.sequence', function ($q) {
+                        $q->where('publish_at', 1); // only active sequences
+                    });
             })
             ->get();
         foreach ($scheduledItems as $data) {
@@ -372,7 +387,7 @@ class EmailSequenceService
     {
         $sequence = $response['data'];
         $flattened = [];
-        $timezone = $response['data']['timezone']['name']??'Asia/Kolkata';
+        $timezone = $response['data']['timezone']['name'] ?? 'Asia/Kolkata';
         foreach ($sequence['schedules'] as $schedule) {
             $contact = $schedule['contact'] ?? null;
             $contactName = $contact
@@ -436,5 +451,129 @@ class EmailSequenceService
             'message' => $emptyMessage,
             'data' => [],
         ], 404);
+    }
+    public function jsonError($errors = [], string $message = 'Validation failed.', int $statusCode = 422)
+    {
+        return response()->json([
+            'status' => false,
+            'message' => $message,
+            'errors' => $errors,
+        ], $statusCode);
+    }
+    public function recalculate(int $sequenceId): void
+    {
+        $sequence = EmailSequence::find($sequenceId)->where('record_status', 1)->where('publish_at', 1)->first();
+        if (!$sequence) {
+            return;
+        }
+        $sequenceSteps = EmailSequencesStep::where('sequences_id', $sequence->id)->where('record_status', 1)
+            ->orderBy('step_order', 'asc')
+            ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
+            ->get();
+
+        if ($sequenceSteps->isEmpty()) {
+            return;
+        }
+        $scheduleIds = EmailSequencesScheduled::where('sequences_id', $sequence->id)
+            ->pluck('id')
+            ->toArray();
+
+        if (!empty($scheduleIds)) {
+            EmailSequencesScheduledStep::whereIn('scheduled_id', $scheduleIds)
+                ->where('email_sent', false)
+                ->update([
+                    'record_status' => 0,
+                    'updated_at'    => now('UTC'),
+                ]);
+        }
+
+        // Fetch all schedules for this sequence
+        $schedules = EmailSequencesScheduled::where('sequences_id', $sequence->id)->get();
+
+        foreach ($schedules as $schedule) {
+            $existingSteps = EmailSequencesScheduledStep::where('scheduled_id', $schedule->id)
+                ->orderBy('execution_datetime', 'asc')
+                ->get();
+
+            $baseTime = $existingSteps->isNotEmpty()
+                ? Carbon::parse($existingSteps->first()->execution_datetime, 'UTC')
+                : Carbon::now('UTC');
+
+            $send_at = $baseTime->copy();
+
+            foreach ($sequenceSteps as $stp) {
+                $existing = $existingSteps->firstWhere('sequences_steps_id', $stp->id);
+                $duration = (float) $stp->wait_for_duration;
+
+                // --- Calculate Send Time ---
+                switch ($stp->wait_for) {
+                    case 'Minutes':
+                        $send_at->addMinutes($duration);
+                        break;
+
+                    case 'Hours':
+                        $send_at->addMinutes($duration * 60);
+                        break;
+
+                    case 'Days':
+                        $send_at->addDays($duration);
+                        if (!empty($stp->execution_time)) {
+                            [$hour, $minute] = explode(':', $stp->execution_time);
+                            $send_at->setTime((int) $hour, (int) $minute);
+                        }
+                        break;
+                }
+
+                // --- Handle Allowed Days ---
+                $daysOfWeek = [
+                    0 => $sequence->include_sunday ?? false,
+                    1 => $sequence->include_monday ?? false,
+                    2 => $sequence->include_tuesday ?? false,
+                    3 => $sequence->include_wednesday ?? false,
+                    4 => $sequence->include_thursday ?? false,
+                    5 => $sequence->include_friday ?? false,
+                    6 => $sequence->include_saturday ?? false,
+                ];
+
+                if (in_array(true, $daysOfWeek, true)) {
+                    while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                        $send_at->addDay();
+                    }
+                }
+
+                // --- Handle Time Window ---
+                if (!empty($sequence->start_time) && !empty($sequence->end_time)) {
+                    $start = Carbon::parse($sequence->start_time, 'UTC');
+                    $end = Carbon::parse($sequence->end_time, 'UTC');
+
+                    if ($send_at->format('H:i') < $start->format('H:i')) {
+                        $send_at->setTimeFrom($start);
+                    } elseif ($send_at->format('H:i') > $end->format('H:i')) {
+                        $send_at->addDay()->setTimeFrom($start);
+                        if (in_array(true, $daysOfWeek, true)) {
+                            while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                                $send_at->addDay();
+                            }
+                        }
+                    }
+                }
+
+                // Skip if already sent
+                if ($existing && $existing->email_sent) {
+                    continue;
+                }
+
+                // Create new scheduled step
+                EmailSequencesScheduledStep::create([
+                    'scheduled_id'       => $schedule->id,
+                    'sequences_steps_id' => $stp->id,
+                    'step_order'         => $stp->step_order ?? 1,
+                    'execution_datetime' => $send_at->toDateTimeString(),
+                    'is_active'          => true,
+                    'created_by'         => auth()->id() ?? null,
+                    'created_ip'         => request()->ip(),
+                ]);
+            }
+        }
     }
 }

@@ -53,6 +53,9 @@ class CalendarAppointmentResource extends JsonResource
             'calendar'          => new CalendarResource($this->whenLoaded('calendar')),
             'team_member'       => new EmployeeResource($this->whenLoaded('teamMember')),
             'contact'           => new ContactResource($this->whenLoaded('contact')),
+            'guest_list'         => $this->guest_list,
+            'guest_contacts'     => ContactResource::collection($this->whenLoaded('contacts')),
+            'guest_non_contacts' => $this->non_contact_guest_emails,
         ];
     }
 }

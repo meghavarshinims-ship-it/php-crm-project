@@ -337,23 +337,23 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
       }
     }}>
       <DialogContent
-        className="p-0 rounded-lg bg-white max-w-[650px] w-full"
-        style={{ height: "85vh" }}
+        className="p-0 rounded-lg bg-white !max-w-[600px]"
+        style={{ width: "600px", maxHeight: "85vh" }}
       >
-        <div className="h-full overflow-y-auto p-6 space-y-6">
-          <div>
+        <div className="h-full p-0 space-y-8">
+          <div className="mb-2 sticky top-0 bg-white p-3 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">Add Schedule</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription>
+            {/* <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription> */}
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-3">
             {/* Calendar selector */}
             <div className="grid grid-cols-[140px_1fr] items-center gap-4">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Calendar className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Calendar <span className="text-red-600">*</span></label>
+                </div> */}
+                <label className="text-sm font-medium">Choose Calendar <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0">
                 <Select
@@ -382,10 +382,10 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             {/* Title Name */}
             <div className="grid grid-cols-[140px_1fr] items-center gap-4">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Calendar className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label>
+                </div> */}
+                <label className="text-sm font-medium">Title name <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0">
                 <Input
@@ -399,50 +399,6 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
               </div>
             </div>
 
-            {/* Description with Rich Text Editor */}
-            <div className="grid grid-cols-[140px_1fr] items-start gap-4">
-              <label className="text-sm font-medium pt-2">Description <span className="text-red-600">*</span></label>
-              <div className="min-w-0">
-                <div className="rounded-md border border-gray-300 p-2">
-                  <div
-                    ref={textRef}
-                    contentEditable
-                    onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
-                    className="empty:before:text-muted-foreground max-h-[200px] min-h-[90px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]"
-                    suppressContentEditableWarning
-                    aria-disabled={!selectedCalendarId}
-                    data-placeholder="Add description"
-                    onPaste={(e) => {
-                      e.preventDefault()
-                      const text = e.clipboardData.getData('text/plain')
-                      document.execCommand('insertText', false, text)
-                    }}
-                  />
-                  <TextEditorToolbar targetRef={textRef} />
-                </div>
-                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
-              </div>
-            </div>
-
-            {/* Team Member */}
-            <div className="grid grid-cols-[140px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <User className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Team Member <span className="text-red-600">*</span></label>
-              </div>
-              <div className="min-w-0">
-                <TeamMemberSearch
-                  value={teamMember}
-                  onValueChange={(value) => setTeamMember(value)}
-                  errorMessage={errors.teamMember}
-                  label=" "
-                  required
-                />
-              </div>
-            </div>
-
             {/* Contact - Multi-select */}
             {!contactId && (
               <div className="grid grid-cols-[140px_1fr] items-start gap-4">
@@ -450,7 +406,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                     <User className="w-3 h-3 text-muted-foreground" />
                   </div>
-                  <label className="text-sm font-medium">Contacts1 <span className="text-red-600">*</span></label>
+                  <label className="text-sm font-medium">Guests <span className="text-red-600">*</span></label>
                 </div>
                 <div className="min-w-0 space-y-2">
                   <ContactSearch
@@ -483,6 +439,103 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
               </div>
             )}
 
+            {/* Location Type */}
+            <div className="grid grid-cols-[140px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Location <span className="text-red-600">*</span></label>
+              </div>
+              <div className="min-w-0">
+                <Select
+                  value={locationType}
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}
+                  disabled={contacts.length === 0}
+                >
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder="Choose Location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="In Person">In person</SelectItem>
+                    <SelectItem value="Online">Online</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+              </div>
+            </div>
+
+            {/* Meeting URL for Online */}
+            {locationType === 'Online' && (
+              <div className="grid grid-cols-[140px_1fr] items-start gap-4">
+                <div className="flex items-center gap-2 pt-2">
+                  <label className="text-sm font-medium">Meeting Link <span className="text-red-600">*</span></label>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
+                      <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                      <Input
+                        placeholder="https://zoom.us/..."
+                        value={meetingLink}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                        disabled={contacts.length === 0}
+                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                      />
+                    </div>
+                    <button className="p-1 flex-shrink-0"><Info className="w-4 h-4" /></button>
+                  </div>
+                  {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                </div>
+              </div>
+            )}
+
+            {/* Description with Rich Text Editor */}
+            <div className="grid grid-cols-[140px_1fr] items-start gap-4">
+              <label className="text-sm font-medium pt-2">Description <span className="text-red-600">*</span></label>
+              <div className="min-w-0">
+                <div className="rounded-md border border-gray-300 p-2">
+                  <div
+                    ref={textRef}
+                    contentEditable
+                    onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
+                    className="empty:before:text-muted-foreground max-h-[200px] min-h-[90px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]"
+                    suppressContentEditableWarning
+                    aria-disabled={!selectedCalendarId}
+                    data-placeholder="Add description"
+                    onPaste={(e) => {
+                      e.preventDefault()
+                      const text = e.clipboardData.getData('text/plain')
+                      document.execCommand('insertText', false, text)
+                    }}
+                  />
+                  <TextEditorToolbar targetRef={textRef} />
+                </div>
+                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+              </div>
+            </div>
+
+            {/* Team Member */}
+            {/* <div className="grid grid-cols-[140px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <User className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Team Member <span className="text-red-600">*</span></label>
+              </div>
+              <div className="min-w-0">
+                <TeamMemberSearch
+                  value={teamMember}
+                  onValueChange={(value) => setTeamMember(value)}
+                  errorMessage={errors.teamMember}
+                  label=" "
+                  required
+                />
+              </div>
+            </div> */}
+
+
+
             {/* Timezone */}
             <div className="grid grid-cols-[140px_1fr] items-center gap-4">
               <div className="flex items-center gap-2">
@@ -509,14 +562,14 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
 
             {/* Date and Time */}
             <div className="grid grid-cols-[140px_1fr] items-start gap-4">
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <Calendar className="w-3 h-3 text-muted-foreground" />
                 </div>
                 <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
               </div>
               <div className="space-y-2 min-w-0">
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-muted-foreground flex">
                   {startDate && endDate ? (
                     <>
                       <Popover open={popOpen} onOpenChange={(open) => {
@@ -532,7 +585,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                         <PopoverTrigger asChild>
                           <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
                             <div className="flex items-center gap-1">
-                              <Calendar className="w-4 h-4 flex-shrink-0" />
+                              {/* <Calendar className="w-4 h-4 flex-shrink-0" /> */}
                               <span>{format(new Date(startDate), "p, MMM d")}</span>
                             </div>
                           </div>
@@ -632,7 +685,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                         }}
                       >
                         <div className="flex items-center gap-1">
-                          <Clock className="w-4 h-4 inline flex-shrink-0" />
+                          {/* <Clock className="w-4 h-4 inline flex-shrink-0" /> */}
                           <span>{format(new Date(endDate), "p, MMM d")}</span>
                         </div>
                       </div>
@@ -643,57 +696,6 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                 {errors.slot && <p className="text-xs text-red-600 mt-1">{errors.slot}</p>}
               </div>
             </div>
-
-            {/* Location Type */}
-            <div className="grid grid-cols-[140px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Location <span className="text-red-600">*</span></label>
-              </div>
-              <div className="min-w-0">
-                <Select
-                  value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}
-                  disabled={contacts.length === 0}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Choose Location" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="In Person">In person</SelectItem>
-                    <SelectItem value="Online">Online</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-              </div>
-            </div>
-
-            {/* Meeting URL for Online */}
-            {locationType === 'Online' && (
-              <div className="grid grid-cols-[140px_1fr] items-start gap-4">
-                <div className="flex items-center gap-2 pt-2">
-                  <label className="text-sm font-medium">Meeting Link <span className="text-red-600">*</span></label>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
-                      <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                      <Input
-                        placeholder="https://zoom.us/..."
-                        value={meetingLink}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
-                        disabled={contacts.length === 0}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
-                      />
-                    </div>
-                    <button className="p-1 flex-shrink-0"><Info className="w-4 h-4" /></button>
-                  </div>
-                  {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
-                </div>
-              </div>
-            )}
 
             {/* Address for In Person */}
             {locationType === 'In Person' && (
@@ -753,7 +755,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-end gap-3 pt-4">
+          <div className="flex justify-end gap-3 pt-4 p-3">
             <Button
               variant="outline"
               onClick={() => {

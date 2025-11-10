@@ -227,4 +227,9 @@ class Opportunity extends Model implements HasMedia, AuditableContract
     {
         return $this->belongsTo(LeadSource::class, 'source_id');
     }
+
+    public function opportunity_stage()
+    {
+        return $this->belongsTo(OpportunityStage::class, 'opportunity_stage_id');
+    }
 }

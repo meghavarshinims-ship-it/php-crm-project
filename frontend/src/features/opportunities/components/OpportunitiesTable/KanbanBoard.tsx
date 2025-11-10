@@ -210,10 +210,12 @@ function Column({ column, onDrop, setOpenEditDialog, onAddOpportunity }: { colum
 
 function mapApiDataToColumns(
     apiData: any[],
-    stages: { id: number; name: string }[],
+    stages: {
+        value: number; id: number; name: string 
+}[],
     pipeline_id: string
 ): Column[] {
-    let opportunityTotalAmount = 0;
+   // let opportunityTotalAmount = 0;
     const stageColors: string[] = [
         "bg-blue-500",
         "bg-yellow-500",
@@ -231,7 +233,7 @@ function mapApiDataToColumns(
             color: stageColors[stage.id % 5],
             deals: [],
             pipeline: { id: 0, name: "", stages: [] },
-            totalAmount: 0
+            totalAmount: stage.value
         };
     });
 
@@ -241,7 +243,7 @@ function mapApiDataToColumns(
         .forEach((item) => {
             const stageName = item.opportunityStage?.name || "Unknown";
             const statusName = item.opportunityStatus?.status || "New";
-            opportunityTotalAmount = opportunityTotalAmount + Number(item.opportunity_value)
+            //opportunityTotalAmount = 10
             const normalizedStatus =
                 statusName.toLowerCase().includes("abandon")
                     ? "Abandon"
@@ -287,7 +289,7 @@ function mapApiDataToColumns(
 
             stageMap[stageName].deals.push(deal);
             stageMap[stageName].pipeline = item?.pipline;
-            stageMap[stageName].totalAmount = opportunityTotalAmount;
+            //stageMap[stageName].totalAmount = opportunityTotalAmount;
         });
     // Step 3: Return all stages in order
     // return Object.values(stageMap);

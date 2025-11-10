@@ -43,6 +43,8 @@ class CalendarAppointmentRequest extends FormRequest
             'user_timezone'    => 'nullable|string',
             'reminder_type'     => 'nullable|string',
             'person_address'   => 'nullable|string|max:255',
+            'guest_list'   => ['nullable', 'array'],
+            'guest_list.*' => ['email'],
         ];
     }
 }

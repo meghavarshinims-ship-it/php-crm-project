@@ -51,13 +51,43 @@ class CalendarAppointment extends Model implements AuditableContract
         'person_address',
         'reminder_sent',
         'reminder_sent_at',
+        'guest_list',
 
     ];
 
-    // protected $casts = [
-    //     'start_time' => 'datetime',
-    //     'end_time'   => 'datetime',
-    // ];
+    protected $casts = [
+        'guest_list' => 'array'
+    ];
+    public function contacts()
+    {
+        return $this->belongsToMany(Contact::class, 'appointment_contacts', 'appointment_id', 'contact_id');
+    }
+
+    public function getContactGuestsAttribute()
+    {
+        if (!$this->guest_list) {
+            return [];
+        }
+
+        return collect($this->guest_list)
+            ->whereNotNull('contact_id')
+            ->pluck('contact_id')
+            ->values()
+            ->toArray();
+    }
+
+    public function getNonContactGuestEmailsAttribute()
+    {
+        if (!$this->guest_list || !is_array($this->guest_list)) {
+            return [];
+        }
+
+        return collect($this->guest_list)
+            ->where('contact_id', null)
+            ->pluck('email')
+            ->values()
+            ->toArray();
+    }
 
     public function calendar()
     {
@@ -67,11 +97,6 @@ class CalendarAppointment extends Model implements AuditableContract
     public function teamMember()
     {
         return $this->belongsTo(Employee::class, 'team_member'); 
-    }
-
-    public function contact()
-    {
-        return $this->belongsTo(Contact::class, 'contact_id');
     }
     public function opportunity()
     {

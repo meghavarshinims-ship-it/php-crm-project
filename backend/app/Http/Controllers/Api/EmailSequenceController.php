@@ -9,12 +9,14 @@ use App\Http\Requests\EmailSequenceStatusUpdateRequest;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\EmailSequenceService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class EmailSequenceController extends Controller
 {
     protected EmailSequenceService $emailSequenceService;
 
-    public function __construct(EmailSequenceService $emailSequenceService) {        
+    public function __construct(EmailSequenceService $emailSequenceService)
+    {
         $this->emailSequenceService = $emailSequenceService;
     }
     public function index(Request $request)
@@ -74,11 +76,10 @@ class EmailSequenceController extends Controller
         ];
         if (strtolower($type) === 'sequencestep') {
             $responseData['tree_data'] = $this->emailSequenceService->formatSequenceSteps($sequence);
-        }elseif (strtolower($type) === 'sequencetabel') {
-            $responseData['data'] = $this->emailSequenceService->formatSequencetable($responseData);            
-        
+        } elseif (strtolower($type) === 'sequencetabel') {
+            $responseData['data'] = $this->emailSequenceService->formatSequencetable($responseData);
         }
-        return $this->emailSequenceService->jsonResponse($responseData, 'Email sequence retrieved successfully.','No email sequence data found.');
+        return $this->emailSequenceService->jsonResponse($responseData, 'Email sequence retrieved successfully.', 'No email sequence data found.');
     }
 
     public function update(EmailSequenceRequest $request, $id)
@@ -106,19 +107,40 @@ class EmailSequenceController extends Controller
     {
         $sequence = EmailSequence::findOrFail($id);
         $validated = $request->validated();
-
         $validated['updated_by'] = auth()->id() ?? null;
         $validated['updated_ip'] = $request->ip();
         $validated['updated_at'] = Carbon::now('UTC');
-
+        $recalcFields = [
+            'specific_time',
+            'start_time',
+            'end_time',
+            'include_sunday',
+            'include_monday',
+            'include_tuesday',
+            'include_wednesday',
+            'include_thursday',
+            'include_friday',
+            'include_saturday',
+        ];
+        $shouldRecalculate = false;
+        foreach ($recalcFields as $field) {
+            if (array_key_exists($field, $validated) && $sequence->{$field} != $validated[$field]) {
+                $shouldRecalculate = true;
+                break;
+            }
+        }
         $sequence->update($validated);
-
+        if ($shouldRecalculate) {
+            $this->emailSequenceService->recalculate($sequence->id);
+        }
         return response()->json([
             'success' => true,
-            'message' => 'Email sequence status updated successfully.',
+            'message' => 'Email sequence status updated successfully.'
+                . ($shouldRecalculate ? ' Recalculation triggered.' : ' No recalculation needed.'),
             'data' => $sequence
         ]);
     }
+
 
     /**
      * Soft delete a sequence.
@@ -131,7 +153,7 @@ class EmailSequenceController extends Controller
             'deleted_by' => auth()->id() ?? null,
             'deleted_ip' => $request->ip(),
             'record_status' => 0,
-            'deleted_at' => Carbon::now('UTC'),
+            //'deleted_at' => Carbon::now('UTC'),
         ]);
 
         $sequence->delete();
@@ -147,7 +169,15 @@ class EmailSequenceController extends Controller
      */
     public function restore($id)
     {
-        $sequence = EmailSequence::onlyTrashed()->findOrFail($id);
+        $sequence = EmailSequence::withTrashed()->findOrFail($id);
+
+        $sequence->update([
+            'record_status' => 1,
+            'deleted_by' => null,
+            'deleted_ip' => null,
+        ]);
+
+        // This will set deleted_at = null
         $sequence->restore();
 
         return response()->json([
@@ -168,5 +198,39 @@ class EmailSequenceController extends Controller
             'success' => true,
             'message' => 'Email sequence permanently deleted.'
         ]);
+    }
+    public function togglePublish($id, Request $request)
+    {
+        $action = $request->input('publish_at');
+
+        if (!is_bool($action)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid value for publish_at. Must be boolean.',
+                'data' => null
+            ], 422);
+        }
+        try {
+            // dd($action);
+            $sequence = EmailSequence::findOrFail($id);
+            $sequence->update([
+                'publish_at' => ($action== true) ? 1 : 0,
+                'updated_at' => now('UTC'),
+            ]);
+            $status = $action ? 'activated' : 'deactivated';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Email sequence {$status} successfully.",
+                'data' => $sequence
+            ]);
+
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => "Email sequence with ID {$id} not found.",
+                'data' => null
+            ], 404);
+        }
     }
 }
