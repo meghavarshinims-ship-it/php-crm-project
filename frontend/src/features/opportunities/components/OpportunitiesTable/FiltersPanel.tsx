@@ -85,11 +85,13 @@ export function MultiSelect({
     options,
     selected,
     onChange,
+    className,
 }: {
     label: string
     options: string[]
     selected: string[]
     onChange: (val: string[]) => void
+    className?: string
 }) {
     const [selectedValues, setSelectedValues] = useState<string[]>([])
     const toggleOption = (val: string) => {
@@ -110,7 +112,11 @@ export function MultiSelect({
             <label className="text-sm font-medium">{label}</label>
             <Popover>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" className="w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)] overflow-clip">
+                    <Button variant="outline" 
+                            className={cn(
+                                "w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)] overflow-clip",
+                                className // ✅ FIXED — now className is used
+                            )}>
                         {selectedValues.length > 0 ? selectedValues.join(", ") : `Select ${label}`}
                     </Button>
                 </PopoverTrigger>
@@ -191,24 +197,28 @@ export function PannelContent({ isOpen, setIsOpen, data}: any) {
                     options={owners}
                     selected={selectedFilters.Owner ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
+                    className="bg-white"
                 />
                 <MultiSelect
                     label="Follower"
                     options={owners}
                     selected={selectedFilters.Followers ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
+                    className="bg-white"
                 />
                 <MultiSelect
                     label="Status"
                     options={statuses}
                     selected={selectedFilters.Status ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
+                    className="bg-white"
                 />
                 <MultiSelect
                     label="Opportunity Source"
                     options={sources}
                     selected={selectedFilters['Opportunity Source'] ?? []}
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
+                    className="bg-white"
                 />
                 {Object.entries(filterConfig).map(([label, accessor]) => {
                     let allValues: string[] = []
@@ -230,6 +240,7 @@ export function PannelContent({ isOpen, setIsOpen, data}: any) {
                             onChange={(val) =>
                                 setSelectedFilters((prev) => ({ ...prev, [label]: val }))
                             }
+                            className="bg-white"
                         />
                     )
                 })}
