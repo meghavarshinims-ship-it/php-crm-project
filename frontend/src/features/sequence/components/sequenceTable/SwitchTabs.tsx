@@ -1153,7 +1153,7 @@ const handleEditTrigger = (trigger: any, index: number) => {
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
                                         <div className="border rounded-lg px-5 py-4 bg-white shadow-sm flex justify-between">
-                                            <h3 className="text-center font-semibold text-blue-600 mb-0 leading-none">
+                                            <h3 className="w-[90%] flex items-center justify-center text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
                                             <span> <Button
