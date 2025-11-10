@@ -32,17 +32,17 @@ interface AddScheduleModalProps {
 
 export default function AddScheduleModal({ open, onClose, contactId }: AddScheduleModalProps) {
   const queryClient = useQueryClient()
-  
+
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date());
   const [title, setTitle] = useState("")
   const [contacts, setContacts] = useState<Array<{ id: number; name: string; avatar?: string }>>([])
   const [selectedGuests, setSelectedGuests] = useState<number[]>([]);
-  
+
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
     const pad = (n: number) => n.toString().padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
   }
   const now = new Date()
   const [startDate, setStartDate] = useState<string>(toLocalInput(now))
@@ -69,9 +69,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   const [meetingLink, setMeetingLink] = useState("")
   const [description, setDescription] = useState("")
   const [reminderTime, setReminderTime] = useState<number>(5)
-  const [errors, setErrors] = useState<{ 
-    title?: string; 
-    date?: string; 
+  const [errors, setErrors] = useState<{
+    title?: string;
+    date?: string;
     location?: string;
     calendarId?: string;
     description?: string;
@@ -144,9 +144,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     try {
       const tz = popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
       const res = await getAppointmentAvailability(calendarId, dateYmd, tz)
-      
+
       const rawSlots = res?.slots || []
-      
+
       const normalized = rawSlots.map((s: any) => {
         const start = s.calendar_timezone_time?.start || s.start_time || s.start;
         const end = s.calendar_timezone_time?.end || s.end_time || s.end;
@@ -190,17 +190,17 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
       const start = `${dateYmd}T${startH}:${startM}:00`
       const d = new Date(dateYmd + 'T' + `${startH}:${startM}:00`)
       d.setMinutes(d.getMinutes() + durMin)
-      const end = `${dateYmd}T${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:00`
-      return { 
-        start, 
-        end, 
+      const end = `${dateYmd}T${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:00`
+      return {
+        start,
+        end,
         start_time: `${startH}:${startM}`,
-        end_time: `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`,
-        label: `${startH}:${startM} - ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`,
+        end_time: `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`,
+        label: `${startH}:${startM} - ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`,
         calendar_timezone_time: { start, end }
       }
     }
-    return [make('09','00',30), make('11','00',30), make('14','00',30)]
+    return [make('09', '00', 30), make('11', '00', 30), make('14', '00', 30)]
   }
 
   useEffect(() => {
@@ -276,7 +276,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     if (!startDate || !endDate) newErrors.date = "Start + End time required"
     if (!popSelectedSlot) newErrors.slot = "Please select a slot"
     if (!locationType) newErrors.location = "Location is required"
-    
+
     if (locationType === 'Online' && !meetingLink.trim()) {
       newErrors.meetingUrl = "Meeting link is required for online events"
     }
@@ -294,7 +294,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     setIsSaving(true)
 
     // Find selected slot
-    const selectedSlot = slots.find((s) => 
+    const selectedSlot = slots.find((s) =>
       s.label === popSelectedSlot || `${s.start}-${s.end}` === popSelectedSlot
     )
 
@@ -372,64 +372,32 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   }, [description])
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => { 
+    <Dialog open={open} onOpenChange={(isOpen) => {
       if (!isOpen) {
         clearForm()
         onClose()
       }
     }}>
       <DialogContent
-        className="p-0 rounded-lg bg-white"
-        style={{ width: "650px", height: "85vh" }}
+        className="p-0 rounded-lg bg-white !max-w-[600px]"
+        style={{ width: "600px", height: "85vh" }}
       >
-        <div className="h-full overflow-y-auto p-6 space-y-8">
-          <div>
+        <div className="h-full overflow-y-auto p-0 space-y-8">
+          <div className="mb-2 sticky top-0 bg-white p-3 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">Add Schedule</DialogTitle>
-            <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription>
+            {/* <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription> */}
           </div>
 
-          <div className="space-y-6">
-            {/* Calendar selector */}
-            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                  <Calendar className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Calendar <span className="text-red-600">*</span></label>
-              </div>
-              <div>
-                <Select
-                  value={selectedCalendarId}
-                  onValueChange={(v) => {
-                    setSelectedCalendarId(v)
-                    const dateYmd = popDate || (startDate ? startDate.split('T')[0] : '')
-                    if (v && dateYmd) {
-                      setSelectedDateForAvailability(dateYmd)
-                      fetchAvailability(v, dateYmd)
-                    }
-                  }}
-                >
-                  <SelectTrigger className="h-10">
-                    <SelectValue placeholder="Select calendar" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {calendars.map((c) => (
-                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
-              </div>
-            </div>
+          <div className="space-y-6 p-3 pt-0">
 
             {/* Title Name */}
-            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
+            <div className="grid items-center gap-4">
+              {/* <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
                   <Calendar className="w-3 h-3 text-muted-foreground" />
                 </div>
                 <label className="text-sm font-medium">Title name <span className="text-red-600">*</span></label>
-              </div>
+              </div> */}
               <div>
                 <Input
                   className="h-10"
@@ -441,115 +409,32 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                 {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
               </div>
             </div>
-
-            {/* Description with Rich Text Editor */}
-            <div className="grid grid-cols-[150px_1fr] items-start gap-4">
-              <label className="text-sm font-medium pt-2">Description <span className="text-red-600">*</span></label>
-              <div>
-                <div className="rounded-md border border-gray-300 p-2">
-                  <div
-                    ref={textRef}
-                    contentEditable
-                    onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
-                    className="empty:before:text-muted-foreground max-h-[200px] min-h-[90px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]"
-                    suppressContentEditableWarning
-                    aria-disabled={!selectedCalendarId}
-                    data-placeholder="Add description"
-                    onPaste={(e) => {
-                      e.preventDefault()
-                      const text = e.clipboardData.getData('text/plain')
-                      document.execCommand('insertText', false, text)
-                    }}
-                  />
-                  <TextEditorToolbar targetRef={textRef} />
-                </div>
-                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
-              </div>
-            </div>
-
-            {/* Team Member */}
-            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                  <User className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Team Member <span className="text-red-600">*</span></label>
-              </div>
-              <div>
-                <TeamMemberSearch
-                  value={teamMember}
-                  onValueChange={(value) => setTeamMember(value)}
-                  errorMessage={errors.teamMember}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Contact */}
-            {!contactId && (
-              <div className="grid grid-cols-[150px_1fr] items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                    <User className="w-3 h-3 text-muted-foreground" />
-                  </div>
-                  <label className="text-sm font-medium">Contact <span className="text-red-600">*</span></label>
-                </div>
-                <div>
-                  <ContactSearch
-                    value={contact}
-                    onValueChange={(value) => setContact(value)}
-                    errorMessage={errors.contact}
-                    required
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Timezone */}
-            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                  <Clock className="w-3 h-3 text-muted-foreground" />
-                </div>
-                <label className="text-sm font-medium">Timezone <span className="text-red-600">*</span></label>
-              </div>
-              <div>
-                <TimezoneSearch
-                  value={popTimezone}
-                  onValueChange={(value) => {
-                    setPopTimezone(value)
-                    setPopSelectedSlot("")
-                  }}
-                  errorMessage={errors.timezone}
-                  required
-                />
-              </div>
-            </div>
-
             {/* Date and Time */}
             <div className="grid grid-cols-[150px_1fr] items-start gap-4">
-              <div className="flex items-center gap-2 pt-2">
+              <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
                   <Calendar className="w-3 h-3 text-muted-foreground" />
                 </div>
                 <label className="text-sm font-medium">Date and Time <span className="text-red-600">*</span></label>
               </div>
               <div className="space-y-2">
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-muted-foreground flex">
                   {startDate && endDate ? (
                     <>
                       <Popover open={popOpen} onOpenChange={(open) => {
                         if (open) {
                           const s = new Date(startDate)
-                          setPopDate(`${s.getFullYear()}-${(s.getMonth()+1).toString().padStart(2,'0')}-${s.getDate().toString().padStart(2,'0')}`)
+                          setPopDate(`${s.getFullYear()}-${(s.getMonth() + 1).toString().padStart(2, '0')}-${s.getDate().toString().padStart(2, '0')}`)
                           setPopSelectedSlot('')
                           if (selectedCalendarId) fetchAvailability(selectedCalendarId, (startDate || '').split('T')[0])
                         }
                         setPopOpen(open)
                       }}>
                         <PopoverTrigger>
-                          <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
-                            <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> <span>{format(new Date(startDate), "p, MMM d")}</span></div>
+                          <div className="underline text-[#444CE7] flex items-center gap-3 cursor-pointer">
+                            <div className="flex items-center gap-1">
+                              {/* <Calendar className="w-4 h-4" />  */}
+                              <span>{format(new Date(startDate), "p, MMM d")}</span></div>
                           </div>
                         </PopoverTrigger>
 
@@ -621,24 +506,79 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                           </div>
                         </PopoverContent>
                       </Popover>
-                      <span className="text-muted-foreground pl-3">to</span>
+                      <span className="text-black pl-3">to</span>
                       <div
-                        className="inline-block underline ml-3 text-blue-600 cursor-pointer"
+                        className="inline-block underline ml-3 text-[#444CE7] cursor-pointer"
                         onClick={() => {
                           const s = new Date(startDate)
-                          setPopDate(`${s.getFullYear()}-${(s.getMonth()+1).toString().padStart(2,'0')}-${s.getDate().toString().padStart(2,'0')}`)
+                          setPopDate(`${s.getFullYear()}-${(s.getMonth() + 1).toString().padStart(2, '0')}-${s.getDate().toString().padStart(2, '0')}`)
                           setPopSelectedSlot('')
                           if (selectedCalendarId) fetchAvailability(selectedCalendarId, (startDate || '').split('T')[0])
                           setPopOpen(true)
                         }}
-                      > 
-                        <div className="flex items-center gap-1"><Clock className="w-4 h-4 inline" /> <span>{format(new Date(endDate), "p, MMM d")}</span></div>
+                      >
+                        <div className="flex items-center gap-1">
+                          {/* <Clock className="w-4 h-4 inline" /> */}
+                          <span>{format(new Date(endDate), "p, MMM d")}</span></div>
                       </div>
                     </>
                   ) : null}
                 </div>
                 {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
                 {errors.slot && <p className="text-xs text-red-600 mt-1">{errors.slot}</p>}
+              </div>
+            </div>
+
+            {/* Calendar selector */}
+            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <Calendar className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Calendar <span className="text-red-600">*</span></label>
+              </div>
+              <div>
+                <Select
+                  value={selectedCalendarId}
+                  onValueChange={(v) => {
+                    setSelectedCalendarId(v)
+                    const dateYmd = popDate || (startDate ? startDate.split('T')[0] : '')
+                    if (v && dateYmd) {
+                      setSelectedDateForAvailability(dateYmd)
+                      fetchAvailability(v, dateYmd)
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-10">
+                    <SelectValue placeholder="Select calendar" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {calendars.map((c) => (
+                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+              </div>
+            </div>
+
+            {/* Team Member */}
+            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <User className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Guests <span className="text-red-600">*</span></label>
+              </div>
+              <div>
+                <TeamMemberSearch
+                  value={teamMember}
+                  onValueChange={(value) => setTeamMember(value)}
+                  errorMessage={errors.teamMember}
+                  required
+                  hideLabel={true}
+                  placeholder="Add guests"
+                />
               </div>
             </div>
 
@@ -651,12 +591,12 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                 <label className="text-sm font-medium">Location <span className="text-red-600">*</span></label>
               </div>
               <div>
-                <Select 
-                  value={locationType} 
+                <Select
+                  value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}
                   disabled={!contact}
                 >
-                  <SelectTrigger className="h-10">
+                  <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder="Choose Location" />
                   </SelectTrigger>
                   <SelectContent>
@@ -668,6 +608,47 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
               </div>
             </div>
 
+            {/* Contact */}
+            {/* {!contactId && (
+              <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                    <User className="w-3 h-3 text-muted-foreground" />
+                  </div>
+                  <label className="text-sm font-medium">Contact <span className="text-red-600">*</span></label>
+                </div>
+                <div>
+                  <ContactSearch
+                    value={contact}
+                    onValueChange={(value) => setContact(value)}
+                    errorMessage={errors.contact}
+                    required
+                  />
+                </div>
+              </div>
+            )} */}
+
+            {/* Timezone */}
+            {/* <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
+                  <Clock className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Timezone <span className="text-red-600">*</span></label>
+              </div>
+              <div>
+                <TimezoneSearch
+                  value={popTimezone}
+                  onValueChange={(value) => {
+                    setPopTimezone(value)
+                    setPopSelectedSlot("")
+                  }}
+                  errorMessage={errors.timezone}
+                  required
+                />
+              </div>
+            </div> */}
+
             {/* Meeting URL for Online */}
             {locationType === 'Online' && (
               <div className="grid grid-cols-[150px_1fr] items-start gap-4">
@@ -678,9 +659,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full">
                       <Video className="w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        placeholder="https://zoom.us/..." 
-                        value={meetingLink} 
+                      <Input
+                        placeholder="https://zoom.us/..."
+                        value={meetingLink}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
                         disabled={!contact}
                       />
@@ -693,7 +674,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             )}
 
             {/* Address for In Person */}
-            {locationType === 'In Person' && (
+            {/* {locationType === 'In Person' && (
               <div className="grid grid-cols-[150px_1fr] items-start gap-4">
                 <div className="flex items-center gap-2 pt-2">
                   <label className="text-sm font-medium">Address <span className="text-red-600">*</span></label>
@@ -702,9 +683,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full">
                       <MapPin className="w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        placeholder="Enter address" 
-                        value={location} 
+                      <Input
+                        placeholder="Enter address"
+                        value={location}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                         disabled={!contact}
                       />
@@ -713,10 +694,10 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* Reminder Time */}
-            <div className="grid grid-cols-[150px_1fr] items-center gap-4">
+            {/* <div className="grid grid-cols-[150px_1fr] items-center gap-4">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
                   <Clock className="w-3 h-3 text-muted-foreground" />
@@ -745,6 +726,31 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   </SelectContent>
                 </Select>
               </div>
+            </div> */}
+
+            {/* Description with Rich Text Editor */}
+            <div className="grid grid-cols-[150px_1fr] items-start gap-4">
+              <label className="text-sm font-medium pt-2">Description <span className="text-red-600">*</span></label>
+              <div>
+                <div className="rounded-md border border-gray-300 p-2">
+                  <div
+                    ref={textRef}
+                    contentEditable
+                    onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
+                    className="empty:before:text-muted-foreground max-h-[200px] min-h-[90px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]"
+                    suppressContentEditableWarning
+                    aria-disabled={!selectedCalendarId}
+                    data-placeholder="Add description"
+                    onPaste={(e) => {
+                      e.preventDefault()
+                      const text = e.clipboardData.getData('text/plain')
+                      document.execCommand('insertText', false, text)
+                    }}
+                  />
+                  <TextEditorToolbar targetRef={textRef} />
+                </div>
+                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+              </div>
             </div>
           </div>
 
@@ -760,9 +766,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             >
               Cancel
             </Button>
-            <Button 
-              className="h-11 px-6 text-base" 
-              onClick={handleSave} 
+            <Button
+              className="h-11 px-6 text-base"
+              onClick={handleSave}
               disabled={isSaving}
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
