@@ -101,6 +101,7 @@ use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
 use App\Http\Controllers\Api\Report\ReportController;
+use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
@@ -295,6 +296,14 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::delete('/bulk-delete', [EmailSequencesStepController::class, 'bulkDelete']);
             Route::patch('/bulk-restore', [EmailSequencesStepController::class, 'bulkRestore']);
             Route::delete('/bulk-force-delete', [EmailSequencesStepController::class, 'bulkForceDelete']);
+        });
+        Route::prefix('default-email-templates')->group(function () {
+            Route::get('/', [DefaultEmailTemplateController::class, 'index']);           // List all active templates
+            Route::get('{id}', [DefaultEmailTemplateController::class, 'show']);        // Get single template
+            Route::post('/', [DefaultEmailTemplateController::class, 'store']);         // Create template
+            Route::put('{id}', [DefaultEmailTemplateController::class, 'update']);      // Update template
+            Route::delete('{id}', [DefaultEmailTemplateController::class, 'destroy']);  // Soft delete / deactivate
+            Route::post('{id}/activate', [DefaultEmailTemplateController::class, 'activate']); // Activate template
         });
         // New email box routes
         // Share Piplines
