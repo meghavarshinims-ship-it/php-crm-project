@@ -51,6 +51,7 @@ class EmailSequence extends Model
         'updated_ip',
         'deleted_by',
         'deleted_ip',
+        'publish_at'
     ];
 
     protected $casts = [

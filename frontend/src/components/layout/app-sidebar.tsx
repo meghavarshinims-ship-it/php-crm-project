@@ -18,7 +18,9 @@ import { getSidebarData } from './data/sidebar-data'
 // import { ProfileDropdown } from '../profile-dropdown';
 import { setFavicon } from '@/utils/setFavicon';
 import { useSubdomain } from '@/hooks/useSubdomain';
-import GoBuildSiteLogo from '/images/goBuildIcon.png';
+// import GoBuildSiteLogo from '/images/goBuildIcon.png';
+import GoBuildFavIcon from '/images/goBuildFav.png';
+import { subdomainIcons } from '@/features/auth/auth-layout';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -54,7 +56,7 @@ export default function BusinessLogo({
   const sizeClass =
     state === "collapsed"
       ? "max-h-[40px]"
-      : "max-h-[60px] max-w-[150px]";
+      : "max-h-[60px] max-w-full w-[130px]";
 
   // 🔄 Reset state when new image URL is received
   useEffect(() => {
@@ -110,6 +112,8 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
 
    const subdomain = useSubdomain();
 
+   const entry = subdomain ? subdomainIcons[subdomain] : businessLogo;
+
   // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
 
   // useEffect(() => {
@@ -159,7 +163,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any} className=''>
             <div className=' flex h-12 w-full items-center justify-center overflow-hidden'>
               <div className='bg-background flex w-full items-center justify-between overflow-hidden mr-2 ml-1'>
-                <BusinessLogo businessLogo={subdomain ==='gobuild' ? GoBuildSiteLogo : businessLogo} state={state} />
+                {(state === 'collapsed' && subdomain ==='gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={entry} state={state} /> }
               </div>
             </div>
           </Link>
