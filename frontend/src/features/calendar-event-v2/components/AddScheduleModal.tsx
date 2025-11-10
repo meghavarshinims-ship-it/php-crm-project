@@ -40,15 +40,15 @@ interface TimeSlot {
 
 export default function AddScheduleModal({ open, onClose, contactId }: AddScheduleModalProps) {
   const queryClient = useQueryClient()
-  
+
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
   const [title, setTitle] = useState("")
-  
+
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
     const pad = (n: number) => n.toString().padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
   }
   const now = new Date()
   const [startDate, setStartDate] = useState<string>(toLocalInput(now))
@@ -75,7 +75,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   const [meetingLink, setMeetingLink] = useState("")
   const [description, setDescription] = useState("")
   const [reminderTime, setReminderTime] = useState<number>(5)
-  const [errors, setErrors] = useState<{ 
+  const [errors, setErrors] = useState<{
     title?: string
     date?: string
     location?: string
@@ -141,9 +141,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     try {
       const tz = popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone
       const res = await getAppointmentAvailability(calendarId, dateYmd, tz)
-      
+
       const rawSlots = res?.slots || []
-      
+
       if (!rawSlots || rawSlots.length === 0) {
         setSlots([])
         setHasLoadedSlots(true)
@@ -215,7 +215,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     if (!startDate || !endDate) newErrors.date = "Start + End time required"
     if (!popSelectedSlot) newErrors.slot = "Please select a slot"
     if (!locationType) newErrors.location = "Location is required"
-    
+
     if (locationType === 'Online' && !meetingLink.trim()) {
       newErrors.meetingUrl = "Meeting link is required for online events"
     }
@@ -233,7 +233,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     setIsSaving(true)
 
     // Find selected slot
-    const selectedSlot = slots.find((s) => 
+    const selectedSlot = slots.find((s) =>
       s.label === popSelectedSlot || `${s.start}-${s.end}` === popSelectedSlot
     )
 
@@ -330,7 +330,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   }
 
   return (
-    <Dialog open={open} onOpenChange={(isOpen) => { 
+    <Dialog open={open} onOpenChange={(isOpen) => {
       if (!isOpen) {
         clearForm()
         onClose()
@@ -463,7 +463,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   {contacts.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {contacts.map((contactId) => (
-                        <div 
+                        <div
                           key={contactId}
                           className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
                         >
@@ -532,7 +532,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                         <PopoverTrigger asChild>
                           <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
                             <div className="flex items-center gap-1">
-                              <Calendar className="w-4 h-4 flex-shrink-0" /> 
+                              <Calendar className="w-4 h-4 flex-shrink-0" />
                               <span>{format(new Date(startDate), "p, MMM d")}</span>
                             </div>
                           </div>
@@ -579,13 +579,13 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                                 >
                                   <SelectTrigger className="h-10">
                                     <SelectValue placeholder={
-                                      slotLoading 
-                                        ? 'Loading...' 
+                                      slotLoading
+                                        ? 'Loading...'
                                         : !hasLoadedSlots
-                                        ? 'Select date first'
-                                        : slots.length 
-                                        ? 'Select time' 
-                                        : 'No slots available'
+                                          ? 'Select date first'
+                                          : slots.length
+                                            ? 'Select time'
+                                            : 'No slots available'
                                     } />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -630,9 +630,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                           setPopSelectedSlot('')
                           setPopOpen(true)
                         }}
-                      > 
+                      >
                         <div className="flex items-center gap-1">
-                          <Clock className="w-4 h-4 inline flex-shrink-0" /> 
+                          <Clock className="w-4 h-4 inline flex-shrink-0" />
                           <span>{format(new Date(endDate), "p, MMM d")}</span>
                         </div>
                       </div>
@@ -653,8 +653,8 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                 <label className="text-sm font-medium">Location <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0">
-                <Select 
-                  value={locationType} 
+                <Select
+                  value={locationType}
                   onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}
                   disabled={contacts.length === 0}
                 >
@@ -680,9 +680,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
                       <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                      <Input 
-                        placeholder="https://zoom.us/..." 
-                        value={meetingLink} 
+                      <Input
+                        placeholder="https://zoom.us/..."
+                        value={meetingLink}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
                         disabled={contacts.length === 0}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -705,9 +705,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
                       <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-                      <Input 
-                        placeholder="Enter address" 
-                        value={location} 
+                      <Input
+                        placeholder="Enter address"
+                        value={location}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
                         disabled={contacts.length === 0}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -764,9 +764,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             >
               Cancel
             </Button>
-            <Button 
-              className="h-10 px-6" 
-              onClick={handleSave} 
+            <Button
+              className="h-10 px-6"
+              onClick={handleSave}
               disabled={isSaving}
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
