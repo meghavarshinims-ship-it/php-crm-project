@@ -7,6 +7,7 @@ import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButt
 import { SearchableDropdown, EmailOption } from "../email/Contactdrapdown";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ComposeEmailProps {
   onClose?: () => void;
@@ -57,9 +58,63 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setBodyText("");
   };
 
+  // const handleSend = async () => {
+  //   if (!selectedTo?.value) {
+  //     toast.error("Please add at least one recipient");
+  //     return;
+  //   }
+
+  //   if (!subject.trim()) {
+  //     toast.error("Please add a subject");
+  //     return;
+  //   }
+
+  //   const body = textRef.current?.innerHTML || "";
+
+  //   const formData = new FormData();
+  //   if (Array.isArray(selectedTo)) {
+  //     const toArray = selectedTo.map((c) => c.value);
+  //     formData.append("to_email", toArray.join(","));
+  //     formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
+  //   } else {
+  //     formData.append("to_email", selectedTo?.value || "");
+  //     formData.append("contact_id", selectedTo.id.toString());
+  //   }
+  //   formData.append("cc", selectedCc.map((c) => c.value).join(","));
+  //   formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
+  //   formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
+  //   formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
+  //   formData.append("subject", subject);
+  //   formData.append("body", body);
+
+  //   attachedFiles.forEach((file) => {
+  //     formData.append("attachments[]", file);
+  //   });
+
+  //   setIsSending(true);
+  //   try {
+  //     await composeEmail(formData);
+  //     toast.success("Email sent successfully!", { duration: 3000 });
+  //     resetForm();
+  //     onClose?.();
+  //   } catch (err) {
+  //     console.error("Failed to send email:", err);
+  //     toast.error("Failed to send email.", { duration: 3000 });
+  //   } finally {
+  //     setIsSending(false);
+  //   }
+  // };
+
   const handleSend = async () => {
-    if (!selectedTo?.value) {
-      toast.error("Please add at least one recipient");
+    // --- Basic validation ---
+    const hasTo =
+      (Array.isArray(selectedTo) && selectedTo.length > 0) ||
+      (!!selectedTo && typeof selectedTo === "object");
+    const hasCc = selectedCc.length > 0;
+    const hasBcc = selectedBcc.length > 0;
+
+    if (!hasTo || (!hasCc && !hasBcc)) {
+      toast.error("Please add a recipient", { duration: 3000 });
       return;
     }
 
@@ -69,20 +124,28 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     }
 
     const body = textRef.current?.innerHTML || "";
-
     const formData = new FormData();
-    if (Array.isArray(selectedTo)) {
-      const toArray = selectedTo.map((c) => c.value);
-      formData.append("to_email", toArray.join(","));
-      formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
-    } else {
-      formData.append("to_email", selectedTo?.value || "");
-      formData.append("contact_id", selectedTo.id.toString());
-    }
-    formData.append("cc", selectedCc.map((c) => c.value).join(","));
-    formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
-    formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
-    formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
+
+    // --- Helper to append recipients uniformly ---
+    const appendRecipients = (
+      keyEmail: string,
+      keyId: string,
+      value: any | any[]
+    ) => {
+      const items = Array.isArray(value) ? value : value ? [value] : [];
+      const emails = items.map((i) => i.value).filter(Boolean);
+      const ids = items.map((i) => i.id).filter(Boolean);
+
+      emails.forEach((email) => formData.append(keyEmail, email));
+      ids.forEach((id) => formData.append(keyId, id.toString()));
+    };
+
+    // --- Add recipients ---
+    appendRecipients("to_email", "contact_id", selectedTo);
+    appendRecipients("cc[]", "cc_contact_id", selectedCc);
+    appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
+
+    // --- Add other fields ---
     formData.append("subject", subject);
     formData.append("body", body);
 
@@ -90,6 +153,7 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       formData.append("attachments[]", file);
     });
 
+    // --- Send logic ---
     setIsSending(true);
     try {
       await composeEmail(formData);
@@ -209,13 +273,14 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
 
       <div className="border-t px-4 py-2 mt-auto">
         <div className="flex justify-end items-center space-x-4">
-          <button
+          <Button
+            variant={'ghost'}
             onClick={resetForm}
-            className="text-sm text-red-500 hover:text-red-700"
+            className="text-sm border"
             disabled={isSending}
           >
             Discard
-          </button>
+          </Button>
           <AiAssistanceButton
             textRef={textRef}
             setBodyText={setBodyText}
