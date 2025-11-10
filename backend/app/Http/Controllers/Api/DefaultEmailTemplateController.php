@@ -1,8 +1,7 @@
 <?php
-
 namespace App\Http\Controllers\Api;
-use App\Http\Controllers\Controller;
 
+use App\Http\Controllers\Controller;
 use App\Models\DefaultEmailTemplate;
 use Illuminate\Http\Request;
 
@@ -30,14 +29,20 @@ class DefaultEmailTemplateController extends Controller
     // READ (all active)
     public function index()
     {
-        $templates = DefaultEmailTemplate::active()->get();
+        $templates = DefaultEmailTemplate::select('id', 'template_name', 'content', 'record_status', 'created_at')
+            ->active()
+            ->get();
+
         return response()->json($templates);
     }
 
     // READ (single)
     public function show($id)
     {
-        $template = DefaultEmailTemplate::active()->findOrFail($id);
+        $template = DefaultEmailTemplate::select('id', 'template_name', 'content', 'record_status', 'created_at')
+            ->active()
+            ->findOrFail($id);
+
         return response()->json($template);
     }
 
