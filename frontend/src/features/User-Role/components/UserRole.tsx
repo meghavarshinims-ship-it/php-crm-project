@@ -50,11 +50,13 @@ import {
 } from '@/components/ui/tooltip'
 import {
   CalendarIcon,
-  ContactIcon,
+  // ContactIcon,
+  ContactNewIcon,
   DashboardIcon,
   HomeSvgIcon,
   MediaStorageIcon,
-  OpportunityIcon,
+  EmployeeSideBarIcon,
+  OpportunityNewIcon,
   SettingsIcon,
   UserSettingIcon,
 } from '@/components/icons/custom-icons'
@@ -261,10 +263,10 @@ export default function UserRole() {
           dashboard: DashboardIcon,
           calendar: CalendarIcon,
           media_storage: MediaStorageIcon,
-          contacts: ContactIcon,
-          employees: UserSettingIcon,
+          contacts: ContactNewIcon,
+          employees: EmployeeSideBarIcon,
           sites: SettingsIcon,
-          opportunities: OpportunityIcon,
+          opportunities: OpportunityNewIcon,
           "model-homes": HomeSvgIcon,
           settings: SettingsIcon,
           integrations: UserSettingIcon,
@@ -441,7 +443,7 @@ export default function UserRole() {
             placeholder='Search roles...'
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className='pl-10'
+            className='pl-10 border-gray-300 border'
           />
         </div>
 

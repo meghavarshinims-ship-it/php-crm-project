@@ -16,6 +16,7 @@ type Props = {
   label?: string | React.ReactNode
   required?: boolean
   hideLabel?: boolean // 👈 NEW prop
+  placeholder?: string // 👈 NEW prop
 }
 
 const useListTeamMembers = (params: any) => {
@@ -32,6 +33,7 @@ export const TeamMemberSearch = ({
   label,
   required,
   hideLabel = false, // 👈 default: show label
+  placeholder = 'Select Team Member', // 👈 default: show label
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
@@ -113,7 +115,7 @@ export const TeamMemberSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Team Member'}
+        placeholder={placeholder}
         searchPlaceholder='Search team members...'
         emptyMessage='No team member found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
