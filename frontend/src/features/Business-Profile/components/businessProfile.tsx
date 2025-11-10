@@ -995,7 +995,7 @@ export const BusinessProfile = () => {
                 disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-md border  py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Industry' />
                 </SelectTrigger>
@@ -1025,7 +1025,7 @@ export const BusinessProfile = () => {
               <Textarea
                 id='street'
                 placeholder='Enter Street Address'
-                className=' min-h-9 rounded-lg py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                className=' min-h-9 rounded-md py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
                   setBusiness((prev: any) => ({
@@ -1076,7 +1076,7 @@ export const BusinessProfile = () => {
                   onBlur={() => setIsFocusedCountry(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className={`!placeholder:text-sm w-full rounded-lg border border-gray-300 py-4.5 pr-20 
+                  className={`!placeholder:text-sm w-full rounded-md border py-4.5 pr-20 
                               !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 
                               focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm
                               ${userCountry ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
@@ -1135,7 +1135,7 @@ export const BusinessProfile = () => {
                   onBlur={() => setIsFocusedState(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
@@ -1190,7 +1190,7 @@ export const BusinessProfile = () => {
                   onBlur={() => setIsFocusedCity(false)}
                   autoComplete='off'
                   disabled={!hasAccess}
-                  className='!placeholder:text-xs w-full rounded-lg border border-gray-300 py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
+                  className='!placeholder:text-xs w-full rounded-md border py-4.5 pr-20 !text-sm text-xs placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm'
                 />
 
                 <div className='absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1'>
@@ -1429,7 +1429,7 @@ export const BusinessProfile = () => {
                 disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Type' />
                 </SelectTrigger>
@@ -1452,7 +1452,7 @@ export const BusinessProfile = () => {
                 disabled={!hasAccess}
               >
                 <SelectTrigger
-                  className={` w-full rounded-lg border border-gray-300 py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
+                  className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
                   <SelectValue placeholder='Select Company Registration ID' />
                 </SelectTrigger>

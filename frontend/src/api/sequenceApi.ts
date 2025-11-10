@@ -101,5 +101,19 @@ export const updateSetting = async (seqId?: number, payload?: any) => {
 // };
 
 
+export const updateSequenceInActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.delete(`email-sequences/${seqId}`);
+  return data.data;
+};
+
+export const updateSequenceActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.patch(`email-sequences/${seqId}/restore`);
+  return data.data;
+};
+
+
+
 
 

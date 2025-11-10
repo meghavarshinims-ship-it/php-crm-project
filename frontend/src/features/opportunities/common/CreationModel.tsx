@@ -641,8 +641,8 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 {/* <Input type="email" placeholder="To" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none text-semibold" value={requestEmailObj.to_email} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, to_email: e.target.value })} disabled /> */}
                 <SingleEmailSelect emails={profileData} requestEmailObj={requestEmailObj} setRequestEmailObj={setRequestEmailObj} />
                 <div className="w-1/6 flex items-start gap-5">
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800 translate-x-5" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
-                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800 translate-x-[-50px]" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setCcToggle(!ccToggle)}>Cc</p>
+                    <p className="text-muted-foreground cursor-pointer hover:text-gray-800" onClick={() => setBccToggle(!bccToggle)}>Bcc</p>
                 </div>
             </div>
             {ccToggle && <Input type="email" placeholder="Cc" className="border-2 rounded-none border-t-0 border-l-0 border-r-0 shadow-none focus:shadow-none focus:rounded-md focus:border-none" value={requestEmailObj.cc} onChange={(e) => setRequestEmailObj({ ...requestEmailObj, cc: [e.target.value] })} />}
@@ -652,12 +652,17 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                 <div
                     ref={textRef}
                     onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.textContent || "")
+                        setBodyText(e.currentTarget.innerHTML || "")
                     }
                     contentEditable
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
+                    // onPaste={(e) => {
+                    //     e.preventDefault();
+                    //     const text = e.clipboardData.getData("text/plain"); // get only plain text
+                    //     document.execCommand("insertText", false, text);
+                    // }}
                 >
 
                 </div>

@@ -222,7 +222,7 @@ class ReportController extends Controller
         $request->validate([
             'from' => 'nullable|date',
             'to' => 'nullable|date',
-            'sources' => 'array|nullable',
+            'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'nullable|string|in:All,Converted,Not Converted',
             'limit' => 'nullable|integer|min:1',
@@ -231,7 +231,7 @@ class ReportController extends Controller
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
-        $sources = $request->sources ?? [];
+        $sources = $request->sourceIds ?? [];
         $owners = $request->ownerIds ?? [];
         $status = $request->status ?? 'All';
         $limit = $request->limit ?? 1000;

@@ -112,7 +112,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 export: "excel", // ✅ added
             };
 
-            const response = await axios.post("/reports/opportunities-conversion", payload, {
+            const response = await axios.post("/reports/contact-conversion", payload, {
                 responseType: "blob",
             });
 
