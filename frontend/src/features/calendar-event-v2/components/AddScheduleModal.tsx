@@ -2,16 +2,13 @@
 
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
-import { useState, useEffect, ChangeEvent, useMemo, useRef } from "react"
+import { useState, useEffect, ChangeEvent, useRef } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
-import { getTimeZones } from "../api/get-timezone"
-import { getContactsForAppointment } from "@/api/contact"
+// import { getTimeZones } from "../api/get-timezone"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { X, Calendar, Clock, MapPin, Video, User, Info, Loader2, LoaderCircle } from "lucide-react"
+import { Calendar, Clock, MapPin, Video, User, Info, Loader2, LoaderCircle } from "lucide-react"
 import { format } from "date-fns"
 import { getAppointmentAvailability } from "../api/get-calendar-availability"
 import { createAppointment } from "../api/create-appointment"
@@ -36,9 +33,9 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date());
   const [title, setTitle] = useState("")
-  const [contacts, setContacts] = useState<Array<{ id: number; name: string; avatar?: string }>>([])
-  const [selectedGuests, setSelectedGuests] = useState<number[]>([]);
-
+  // const [contacts, setContacts] = useState<Array<{ id: number; name: string; avatar?: string }>>([])
+  // const [selectedGuests, setSelectedGuests] = useState<number[]>([]);
+  
   // Date/time as local-datetime strings (for <input type="datetime-local">)
   const toLocalInput = (d: Date) => {
     const pad = (n: number) => n.toString().padStart(2, '0')
@@ -61,7 +58,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   const [slots, setSlots] = useState<Array<{ start: string; end: string; label?: string; start_time?: string; end_time?: string; calendar_timezone_time?: any }>>([])
   const [slotLoading, setSlotLoading] = useState<boolean>(false)
   const [selectedDateForAvailability, setSelectedDateForAvailability] = useState<string | null>(null)
-  const [timezoneList, setTimezoneList] = useState([]);
+  // const [timezoneList, setTimezoneList] = useState([]);
 
   // Location type: 'in_person' shows address, 'online' shows meeting link
   const [locationType, setLocationType] = useState<'In Person' | 'Online'>('In Person')
@@ -88,17 +85,17 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   const [teamMember, setTeamMember] = useState<string>('')
   const [contact, setContact] = useState<string>('')
 
-  useEffect(() => {
-    async function loadTimezones() {
-      try {
-        const res = await getTimeZones();
-        setTimezoneList(res);
-      } catch (error) {
-        console.error("Timezone load error:", error);
-      }
-    }
-    loadTimezones();
-  }, []);
+  // useEffect(() => {
+  //   async function loadTimezones() {
+  //     try {
+  //       const res = await getTimeZones();
+  //       setTimezoneList(res);
+  //     } catch (error) {
+  //       console.error("Timezone load error:", error);
+  //     }
+  //   }
+  //   loadTimezones();
+  // }, []);
 
   useEffect(() => {
     getUserLocation().then((res) => {
@@ -115,7 +112,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   // Fetch calendars
   async function fetchCalendars() {
     try {
-      const items = await getAllCalendarsList()
+      const items: any = await getAllCalendarsList()
       if (Array.isArray(items.data) && items.data.length > 0) {
         setCalendars(items.data)
       } else {
@@ -222,46 +219,46 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   }, [selectedCalendarId, selectedDateForAvailability, popTimezone])
 
   // Fetch contacts
-  async function fetchContacts() {
-    try {
-      const items = await getContactsForAppointment()
-      if (Array.isArray(items) && items.length > 0) {
-        setContacts(items.map(c => ({
-          id: c.id,
-          name: `${c.first_name} ${c.last_name}`.trim(),
-          avatar: ""
-        })))
-      }
-    } catch (err) {
-      console.error('fetchContacts error:', err)
-      setContacts([])
-    }
-  }
+  // async function fetchContacts() {
+  //   try {
+  //     const items = await getContactsForAppointment()
+  //     if (Array.isArray(items) && items.length > 0) {
+  //       setContacts(items.map(c => ({
+  //         id: c.id,
+  //         name: `${c.first_name} ${c.last_name}`.trim(),
+  //         avatar: ""
+  //       })))
+  //     }
+  //   } catch (err) {
+  //     console.error('fetchContacts error:', err)
+  //     setContacts([])
+  //   }
+  // }
 
-  useEffect(() => {
-    fetchContacts()
-  }, [])
+  // useEffect(() => {
+  //   fetchContacts()
+  // }, [])
 
-  const addGuest = (value: string) => {
-    const id = Number(value);
-    setSelectedGuests((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  };
+  // const addGuest = (value: string) => {
+  //   const id = Number(value);
+  //   setSelectedGuests((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  // };
 
-  const handleRemoveGuest = (id: number) => {
-    setSelectedGuests((prev) => prev.filter((g) => g !== id));
-  };
+  // const handleRemoveGuest = (id: number) => {
+  //   setSelectedGuests((prev) => prev.filter((g) => g !== id));
+  // };
 
-  const getInitials = (name: string = "") => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
-  };
+  // const getInitials = (name: string = "") => {
+  //   return name
+  //     .split(" ")
+  //     .map((n) => n[0])
+  //     .join("")
+  //     .toUpperCase();
+  // };
 
-  const removeMeridiem = (time: string) => {
-    return time.replace(/\s?(AM|PM)$/i, '')
-  }
+  // const removeMeridiem = (time: string) => {
+  //   return time.replace(/\s?(AM|PM)$/i, '')
+  // }
 
   const handleSave = async () => {
     // Comprehensive validation
@@ -351,7 +348,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     setDescription("")
     setTeamMember("")
     setContact("")
-    setSelectedGuests([])
+    // setSelectedGuests([])
     setLocationType("In Person")
     setLocation("")
     setMeetingLink("")

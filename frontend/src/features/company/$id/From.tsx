@@ -3,7 +3,7 @@ import { z } from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate, useParams } from "@tanstack/react-router"
-import { Eye, EyeOff } from "lucide-react"
+import { Eye, EyeOff, Trash2, Upload } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -30,7 +30,7 @@ import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "..
 import { PhoneInputField } from "@/features/contacts/ClientDetail/ClientDetailform"
 import { useAuth } from "@/context/AuthContext"
 import { CompanyCreatePayload } from "../api/companyApi"
-
+import userPlaceholder from '@/assets/user.png';
 export function AddCompanySkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
@@ -89,7 +89,7 @@ export const companySchema = z
   )
 type CompanyFormValues = z.infer<typeof companySchema>
 
-const AddEditCompanyForm: React.FC = () => {
+const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
   const isEditMode = id && id !== "add" ? Number(id) : null
   const navigate = useNavigate()
@@ -127,11 +127,11 @@ const AddEditCompanyForm: React.FC = () => {
         phone: existingCompany.phone || "",
         address: existingCompany.address || "",
         reseller_id: existingCompany.reseller_id || undefined,
-        crm_type: existingCompany.crm_type || "general",
+        crm_type: existingCompany.crm_type || "default",
         contact_person: existingCompany.contact_person || "",
         status: existingCompany.status || "active",
         timezone_id: existingCompany.timezone_id || 1,
-        logo: null,
+        logo: existingCompany.logo || null,
       })
     }
     setLoading(false)
@@ -169,7 +169,7 @@ const AddEditCompanyForm: React.FC = () => {
         contact_person: data.contact_person,
         status: "active",
         timezone_id: 1,
-        reseller_id: data.reseller ? Number(data.reseller) : company?.reseller_id,
+        reseller_id: data.reseller === "" || data.reseller === "0" ? null : Number(data.reseller),
         password: data.password,
       };
     }
@@ -210,9 +210,7 @@ const AddEditCompanyForm: React.FC = () => {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6">
-
-              
-
+            
               {/* Reseller */}
               {!company?.reseller_id && (
                 <div className="col-span-12 sm:col-span-4">
@@ -221,26 +219,49 @@ const AddEditCompanyForm: React.FC = () => {
                     name="reseller"
                     render={({ field }) => {
                       const { data: resellers = [], isLoading, isError } = useResellers()
+                      const [searchTerm, setSearchTerm] = React.useState("")
+
+                      const filteredResellers = React.useMemo(() => {
+                        if (!searchTerm) return resellers
+                        return resellers.filter((r) =>
+                          r.name.toLowerCase().includes(searchTerm.toLowerCase())
+                        )
+                      }, [searchTerm, resellers])
+
                       return (
                         <FormItem>
                           <FormLabel>Reseller Name</FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange} disabled={isLoading || isError}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Reseller (optional)" />
+                                <SelectValue placeholder="Select Reseller" />
                               </SelectTrigger>
-                              <SelectContent>
+
+                              <SelectContent className="max-h-80 overflow-y-auto">
+                                {/* Sticky Search Input */}
+                                {!isLoading && !isError && resellers?.length > 0 && (
+                                  <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                    <input
+                                      type="text"
+                                      placeholder="Search reseller..."
+                                      className="w-full px-2 py-1 border rounded"
+                                      value={searchTerm}
+                                      onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                  </div>
+                                )}
                                 {isLoading && <SelectItem value="loading" disabled>Loading resellers...</SelectItem>}
                                 {isError && <SelectItem value="error" disabled>Failed to load resellers</SelectItem>}
-                                {!isLoading && !isError && resellers?.length > 0 ? (
-                                  resellers.map((r) => (
-                                    <SelectItem key={r.id} value={String(r.id)}>
-                                      {r.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="na" disabled>No resellers available</SelectItem>
-                                )}
+                                
+                                {!isLoading && !isError && filteredResellers.length > 0
+                                  ? filteredResellers.map((r) => (
+                                      <SelectItem key={r.id} value={String(r.id)}>
+                                        {r.name}
+                                      </SelectItem>
+                                    ))
+                                  : !isLoading && !isError && (
+                                      <SelectItem value="na" disabled>No resellers available</SelectItem>
+                                    )}
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -251,6 +272,7 @@ const AddEditCompanyForm: React.FC = () => {
                   />
                 </div>
               )}
+
 
               {/* Company Name */}
               <div className="col-span-12 sm:col-span-4">
@@ -275,10 +297,99 @@ const AddEditCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Email <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input type="email" placeholder="Enter company email" {...field} /></FormControl>
+                      <FormControl><Input type="email" placeholder="Enter company email" {...field} disabled={!!isEditMode}
+                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
+                />
+              </div>
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="logo"
+                  render={({ field }) => {
+                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                    const isFile = field.value instanceof File;
+
+                    // Generate preview for uploaded file and cleanup object URL
+                    React.useEffect(() => {
+                      if (isFile) {
+                        const url = URL.createObjectURL(field.value);
+                        setFilePreview(url);
+
+                        return () => URL.revokeObjectURL(url); // cleanup
+                      } else {
+                        setFilePreview(null);
+                      }
+                    }, [field.value, isFile]);
+
+                    // Final image source: uploaded file > existing URL > placeholder
+                    const imageSrc = filePreview || field.value || userPlaceholder;
+
+                    return (
+                      <FormItem className="flex items-center gap-4">
+                        {/* Image Preview */}
+                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
+                        </div>
+
+                        <div className="flex flex-col w-full">
+                          <FormLabel className="text-sm font-medium text-gray-800">
+                            Company Logo
+                          </FormLabel>
+
+                          {/* Upload + Remove */}
+                          <div className="flex items-center gap-2 mt-1 w-full">
+                            {/* Upload Button */}
+                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                              <Upload className="h-4 w-4" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {/* Remove Button */}
+                            {field.value && (
+                              <button
+                                type="button"
+                                onClick={() => field.onChange(null)}
+                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* View existing uploaded image in edit mode */}
+                          {isEditMode && field.value && !isFile && (
+                            <div className="flex items-center gap-2 mt-2 text-sm">
+                              <span className="truncate max-w-[120px] text-gray-600">Uploaded Image</span>
+
+                              <a
+                                href={imageSrc}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1 border rounded hover:bg-gray-50 transition"
+                              >
+                                <Eye className="h-4 w-4" />
+                              </a>
+                            </div>
+                          )}
+
+                          <p className="text-xs text-gray-500 mt-1">
+                            We support PNG, JPG, GIF under 2MB.
+                          </p>
+                        </div>
+
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
                 />
               </div>
 
@@ -333,26 +444,7 @@ const AddEditCompanyForm: React.FC = () => {
                   )}
                 />
               </div>
-              {/* Company Logo (Optional) */}
-              <div className="col-span-12 sm:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="logo"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Company Logo</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => field.onChange(e.target.files?.[0])}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+             
 
               {/* Industry (crm_type) */}
               <div className="col-span-12 sm:col-span-4">
@@ -369,7 +461,7 @@ const AddEditCompanyForm: React.FC = () => {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="default">General</SelectItem>
-                            <SelectItem value="home_builder">Home Builder</SelectItem>
+                            <SelectItem value="homeBuilder">Home Builder</SelectItem>
                           </SelectContent>
                         </Select>
                       </FormControl>
@@ -428,7 +520,7 @@ const AddEditCompanyForm: React.FC = () => {
 
               {/* Buttons */}
               <div className="col-span-12 mt-4 flex justify-end gap-3">
-                <Button type="reset" variant="outline" onClick={() => form.reset()}>
+                <Button type="reset" variant="outline" onClick={() => navigate({ to: `/${identifier}/company` })}>
                   Cancel
                 </Button>
                 <Button
@@ -452,4 +544,4 @@ const AddEditCompanyForm: React.FC = () => {
   )
 }
 
-export default AddEditCompanyForm
+export default AddCompanyForm

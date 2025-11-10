@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
-
+use Illuminate\Support\Facades\Log;
 class EmailLog extends Model implements HasMedia, AuditableContract
 {
     use SoftDeletes, AuditableFieldsTrait, AuditableTrait, InteractsWithMedia;
@@ -135,7 +135,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         $sendGridIntegration = Integration::where('provider', Integration::PROVIDER_SENDGRID)
             ->where('key', 'config')
             ->first();
-
+        
         if ($sendGridIntegration) {
             $result = self::sendViaSendGrid($emailLog, $replyToEmail, $sendGridIntegration);
             if ($result['success']) {
@@ -150,8 +150,9 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 ->where('key', 'config')
                 ->where('master_id', $user?->id)
                 ->first();
-
+           
             if ($outlookIntegration) {
+                
                 $result = self::sendViaOutlook($user, $emailLog, $request);
                 if ($result['success']) {
                     $mailSent     = true;
@@ -161,11 +162,13 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                         'message_id' => $result['message_id'] ?? null,
                         'references' => $result['references'] ?? null,
                         'thread_id'  => $result['thread_id'] ?? null,
+                        'mail_user_id'=>$result['mail_user_id'] ?? null,
                     ]);
                     self::enableAuditing();
                 }
             }
         }
+        
 
         // ✅ 3️⃣ Gmail
         if (!$mailSent) {
@@ -423,153 +426,167 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     }
 
     private static function sendViaOutlook($user, $emailLog, $request)
-{
-    $integration = Integration::where('provider', 'outlook')
-        ->where('key', 'config')
-        ->where('master_id', $user?->id)
-        ->first();
-
-    if (!$integration) {
-        return ['success' => false];
-    }
-
-    try {
-        $config = json_decode($integration->value, true);
-        $accessToken = $config['access_token'];
-
-        $mediaItems = $emailLog->getMedia('attachments');
-        $attachments = [];
-
-        foreach ($mediaItems as $attachment) {
-            if ($attachment->size <= 4194304) { // ≤ 4MB
-                $attachments[] = [
-                    '@odata.type'  => '#microsoft.graph.fileAttachment',
-                    'name'         => $attachment->file_name,
-                    'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
-                ];
+    {
+        $integration = Integration::where('provider', 'outlook')
+            ->where('key', 'config')
+            ->where('master_id', $user?->id)
+            ->first();
+    
+        if (!$integration) {
+            return ['success' => false];
+        }
+     
+        try {
+            $config = json_decode($integration->value, true);
+            
+            $accessToken = $config['access_token'];
+            $mediaItems = $emailLog->getMedia('attachments');
+            $attachments = [];
+    
+            foreach ($mediaItems as $attachment) {
+                if ($attachment->size <= 4194304) { // ≤ 4MB
+                    $attachments[] = [
+                        '@odata.type'  => '#microsoft.graph.fileAttachment',
+                        'name'         => $attachment->file_name,
+                        'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
+                    ];
+                }
             }
-        }
-
-        $messageId = null;
-        $threadId  = null;
-
-        // 🧠 Detect if this is a reply
-        $parent = null;
-        if (!empty($emailLog->in_reply_to)) {
-            $parent = self::where('message_id', $emailLog->in_reply_to)->first();
-        } elseif (!empty($emailLog->parent_id)) {
-            $parent = self::find($emailLog->parent_id);
-        }
-
-        $graphMessageId = $parent?->references; // Graph internal ID from webhook
-
-        if (!empty($graphMessageId)) {
-            /**
-             * ✅ Reply using Microsoft Graph’s native reply flow
-             * This automatically preserves conversationId & threading.
-             */
-            // Step 1: Create a reply draft
-            $createReply = Http::withToken($accessToken)
+    
+            $messageId = null;
+            $threadId  = null;
+    
+            // 🧠 Detect if this is a reply
+            $parent = null;
+            if (!empty($emailLog->in_reply_to)) {
+                $parent = self::where('message_id', $emailLog->in_reply_to)->first();
+            } elseif (!empty($emailLog->parent_id)) {
+                $parent = self::find($emailLog->parent_id);
+            }
+    
+            $graphMessageId = $parent?->references; // Graph internal ID from webhook
+            $graphMessageId = rawurlencode($graphMessageId);
+            $mail_user_id = $parent?->mail_user_id;
+            if (!empty($graphMessageId)) {
+                /**
+                 * ✅ Reply using Microsoft Graph’s native reply flow
+                 * This automatically preserves conversationId & threading.
+                 */
+                // Step 1: Create a reply draft
+                $createReply = Http::withToken($accessToken)
                 ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
                 ->json();
-
-            $draftId = $createReply['id'] ?? null;
-            if (!$draftId) {
-                throw new \Exception("Failed to create Outlook reply draft");
-            }
-
-            // Step 2: Update draft with our content + attachments
-            $updatePayload = [
-                'body' => [
-                    'contentType' => 'HTML',
-                    'content' => $emailLog->body,
-                ],
-                'attachments' => $attachments,
-            ];
-
-            Http::withToken($accessToken)
-                ->patch("https://graph.microsoft.com/v1.0/me/messages/{$draftId}", $updatePayload);
-
-            // Step 3: Send it
-            $sendResponse = Http::withToken($accessToken)
-                ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
-
-            if ($sendResponse->status() === 401) {
-                $accessToken = self::refreshAccessToken($integration);
+            
+                Log::info('createReply response', $createReply);
+                $mailuserId = $mail_user_id;
+                // $createReply = Http::withToken($accessToken)
+                // ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$graphMessageId}/createReply")
+                // ->json();
+                $draftId = $createReply['id'] ?? null;
+                Log::info('Draft Id',[$draftId, $graphMessageId]);
+                if (!$draftId) {
+                    throw new \Exception("Failed to create Outlook reply draft");
+                }
+    
+                // Step 2: Update draft with our content + attachments
+                $updatePayload = [
+                    'body' => [
+                        'contentType' => 'HTML',
+                        'content' => $emailLog->body,
+                    ],
+                    'attachments' => $attachments,
+                ];
+    
+                Http::withToken($accessToken)
+                ->patch("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}", $updatePayload);
+    
+                // Step 3: Send it
                 $sendResponse = Http::withToken($accessToken)
-                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+                ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}/send");
+    
+                if ($sendResponse->status() === 401) {
+                    $accessToken = self::refreshAccessToken($integration);
+                    $sendResponse = Http::withToken($accessToken)
+                        ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+                }
+    
+                if ($sendResponse->successful()) {
+                    // Fetch sent message metadata
+                    $sentMessage = Http::withToken($accessToken)
+                        ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                        ->json();
+    
+                    $msg = $sentMessage['value'][0] ?? null;
+    
+                    return [
+                        'success' => true,
+                        'message_id' => $msg['internetMessageId'] ?? null,
+                        'references' => $msg['id'] ?? null,
+                        'thread_id'  => $msg['conversationId'] ?? null,
+                    ];
+                }
+    
+                logger()->error('Outlook reply send failed', ['response' => $sendResponse->json()]);
+                return ['success' => false];
             }
-
-            if ($sendResponse->successful()) {
-                // Fetch sent message metadata
+    
+            /**
+             * ✅ Fallback: new email (not a reply)
+             */
+            $payload = [
+                'message' => [
+                    'subject' => $emailLog->subject,
+                    'body' => [
+                        'contentType' => 'HTML',
+                        'content' => $emailLog->body,
+                    ],
+                    'toRecipients' => [
+                        ['emailAddress' => ['address' => $emailLog->to_email]],
+                    ],
+                    'attachments' => $attachments,
+                ],
+                'saveToSentItems' => true,
+            ];
+    
+            $response = Http::withToken($accessToken)
+                ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+    
+            if ($response->status() === 401) {
+                $accessToken = self::refreshAccessToken($integration);
+                $response = Http::withToken($accessToken)
+                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+            }
+    
+            if ($response->successful()) {
+                $userResponse = Http::withToken($accessToken)->get('https://graph.microsoft.com/v1.0/me');
+                $mailUserId = null;
+                if ($userResponse->successful()) {
+                    $userData = $userResponse->json();
+                    $mailUserId = $userData['id'] ?? null; // ← Your mail user ID (GUID)
+                }
                 $sentMessage = Http::withToken($accessToken)
                     ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
                     ->json();
-
+    
                 $msg = $sentMessage['value'][0] ?? null;
-
+    
                 return [
                     'success' => true,
                     'message_id' => $msg['internetMessageId'] ?? null,
                     'references' => $msg['id'] ?? null,
                     'thread_id'  => $msg['conversationId'] ?? null,
+                    'mail_user_id'=> $mailUserId
                 ];
             }
-
-            logger()->error('Outlook reply send failed', ['response' => $sendResponse->json()]);
+    
+            logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
+            return ['success' => false];
+    
+        } catch (\Throwable $e) {
+            logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage()." , Line".$e->getLine());
             return ['success' => false];
         }
-
-        /**
-         * ✅ Fallback: new email (not a reply)
-         */
-        $payload = [
-            'message' => [
-                'subject' => $emailLog->subject,
-                'body' => [
-                    'contentType' => 'HTML',
-                    'content' => $emailLog->body,
-                ],
-                'toRecipients' => [
-                    ['emailAddress' => ['address' => $emailLog->to_email]],
-                ],
-                'attachments' => $attachments,
-            ],
-            'saveToSentItems' => true,
-        ];
-
-        $response = Http::withToken($accessToken)
-            ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
-
-        if ($response->status() === 401) {
-            $accessToken = self::refreshAccessToken($integration);
-            $response = Http::withToken($accessToken)
-                ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
-        }
-
-        if ($response->successful()) {
-            $sentMessage = Http::withToken($accessToken)
-                ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
-                ->json();
-
-            $msg = $sentMessage['value'][0] ?? null;
-
-            return [
-                'success' => true,
-                'message_id' => $msg['internetMessageId'] ?? null,
-                'references' => $msg['id'] ?? null,
-                'thread_id'  => $msg['conversationId'] ?? null,
-            ];
-        }
-
-        logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
-        return ['success' => false];
-
-    } catch (\Throwable $e) {
-        logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage());
-        return ['success' => false];
     }
-}
 
 
 

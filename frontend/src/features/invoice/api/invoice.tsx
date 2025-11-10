@@ -9,9 +9,13 @@ export interface Meta {
   total: number
   summary?: {
     over_total?: number | string;
+    over_total_date:string | null
     over_paid_amount?: number | string;
+    over_paid_amount_date?:string | null
     un_paid_amount?: number | string;
+    un_paid_date?: string | null
     due_in_7_days?: number | string;
+    due_in_7_days_date?:string | null
   };
 }
 
