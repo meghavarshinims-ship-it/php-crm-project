@@ -15,6 +15,7 @@ export interface Company {
   crm_type?: string
   contact_person?: string
   timezone_id?: number
+  logo?: string | File | null 
 }
 
 // 🧩 Payload for creating a new company
@@ -28,9 +29,9 @@ export interface CompanyCreatePayload {
   contact_person?: string
   status?: string
   timezone_id?: number
-  reseller_id?: number
+  reseller_id?: number | null 
   password?: string
-  logo?: File  // ✅ now you can send a File
+  logo?: string | File | null 
 }
 // 🧩 Pagination metadata
 export interface Meta {

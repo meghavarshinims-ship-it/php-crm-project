@@ -9,9 +9,13 @@ export interface Meta {
   total: number
   summary?: {
     over_total?: number | string;
+    over_total_date:string | null
     over_paid_amount?: number | string;
+    over_paid_amount_date?:string | null
     un_paid_amount?: number | string;
+    un_paid_date?: string | null
     due_in_7_days?: number | string;
+    due_in_7_days_date?:string | null
   };
 }
 
@@ -72,5 +76,10 @@ export const createPayment = async (payload: Record<string, any>): Promise<Invoi
 
 export const getInvoiceById = async (invoice_id:number): Promise<InvoiceListResponse> => {
   const { data } = await axios.get(`invoice/${invoice_id}`);
+  return data;
+};
+
+export const sendInvoiceRemainder = async (invoice_id:number) => {
+  const { data } = await axios.get(`remainder/invoice/${invoice_id}`);
   return data;
 };

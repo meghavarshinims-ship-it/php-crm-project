@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, Trash2, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -25,6 +25,8 @@ import {
   useReseller,
 } from '../hooks/useReseller'
 import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailform'
+import userPlaceholder from '@/assets/user.png';
+
 // import {
 //   Select,
 //   SelectContent,
@@ -119,6 +121,7 @@ const AddResellerForm: React.FC = () => {
         contact_person: resellerData.contact_person || '',
         phone_number: resellerData.phone_number || '',
         email: resellerData.email || '',
+        reseller_logo: resellerData.reseller_logo || null,
       })
     }
   }, [resellerId, resellerData, form])
@@ -186,7 +189,7 @@ const AddResellerForm: React.FC = () => {
 
   return (
     <>
-      <PageHeader showBackButton backTo='/reseller'>
+      <PageHeader showBackButton backTo={`/${identifier}/reseller`}>
         <p className='text-lg font-semibold'>
           {resellerId ? 'Edit Reseller' : 'Add Reseller'}
         </p>
@@ -280,31 +283,102 @@ const AddResellerForm: React.FC = () => {
                           type='email'
                           placeholder='Enter email address'
                           {...field}
-                        />
+                          disabled={!!resellerId}
+                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="reseller_logo"
+                  render={({ field }) => {
+                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                    const isFile = field.value instanceof File;
 
-              {/* ✅ Only Reseller Logo */}
-              <div className='col-span-12 sm:col-span-4'>
-                <FormItem>
-                  <FormLabel>Reseller Logo</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='file'
-                      accept='image/*'
-                      onChange={(e) =>
-                        form.setValue('reseller_logo', e.target.files?.[0])
+                    // Generate preview for uploaded file and cleanup object URL
+                    React.useEffect(() => {
+                      if (isFile) {
+                        const url = URL.createObjectURL(field.value);
+                        setFilePreview(url);
+
+                        return () => URL.revokeObjectURL(url); // cleanup
+                      } else {
+                        setFilePreview(null);
                       }
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              </div>
+                    }, [field.value, isFile]);
 
+                    // Final image source: uploaded file > existing URL > placeholder
+                    const imageSrc = filePreview || field.value || userPlaceholder;
+
+                    return (
+                      <FormItem className="flex items-center gap-4">
+                        {/* Image Preview */}
+                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
+                        </div>
+
+                        <div className="flex flex-col w-full">
+                          <FormLabel className="text-sm font-medium text-gray-800">
+                            Reseller Logo
+                          </FormLabel>
+
+                          {/* Upload + Remove */}
+                          <div className="flex items-center gap-2 mt-1 w-full">
+                            {/* Upload Button */}
+                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                              <Upload className="h-4 w-4" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {/* Remove Button */}
+                            {field.value && (
+                              <button
+                                type="button"
+                                onClick={() => field.onChange(null)}
+                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* View existing uploaded image in edit mode */}
+                          {resellerId && field.value && !isFile && (
+                            <div className="flex items-center gap-2 mt-2 text-sm">
+                              <span className="truncate max-w-[120px] text-gray-600">Uploaded Image</span>
+
+                              <a
+                                href={imageSrc}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-1 border rounded hover:bg-gray-50 transition"
+                              >
+                                <Eye className="h-4 w-4" />
+                              </a>
+                            </div>
+                          )}
+
+                          <p className="text-xs text-gray-500 mt-1">
+                            We support PNG, JPG, GIF under 2MB.
+                          </p>
+                        </div>
+
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
               {/* Password Fields */}
               {!resellerId && (
                 <>
@@ -562,8 +636,7 @@ const AddResellerForm: React.FC = () => {
                 <Button
                   type='reset'
                   variant='outline'
-                  onClick={() => form.reset()}
-                  disabled={isSubmitting}
+                  onClick={() => navigate({ to: `/${identifier}/reseller` })}
                 >
                   Cancel
                 </Button>

@@ -241,6 +241,8 @@ Route::post('resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
 Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
+Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadResellerLogo']);
+
 
 // Routes with ID parameters - use constraints
 Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
@@ -983,7 +985,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post("store-additional-number", [TwilioSetupController::class, 'storeAdditionalNumber']);
         Route::get("get-available-number", [TwilioSetupController::class, 'pullAvailablePhone']);
         Route::get("get-all-phone-number", [TwilioSetupController::class, 'getAllPhoneNo']);
-        
+       
         Route::delete("delete-selected-phone", [TwilioSetupController::class, 'releaseBySid']);
         Route::post('/twilio/sms-handler', function () {
             return response('SMS received');
