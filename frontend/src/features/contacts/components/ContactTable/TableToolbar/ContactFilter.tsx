@@ -8,6 +8,7 @@ import { transformContactData } from '../table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { handleSearchContact } from '../TableToolbar'
+import { Input } from "@/components/ui/input"
 
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
@@ -106,7 +107,7 @@ export function FilterBlock() {
         <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-100px)] pb-32">
           <div>
             <label className="text-sm font-medium">First Name</label>
-            <input
+            <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter First Name"
               value={advancedFilter.first_name}
@@ -115,7 +116,7 @@ export function FilterBlock() {
           </div>
           <div>
             <label className="text-sm font-medium">Last Name</label>
-            <input
+            <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Last Name"
               value={advancedFilter.last_name}
@@ -124,7 +125,7 @@ export function FilterBlock() {
           </div>
           <div>
             <label className="text-sm font-medium">Email Address</label>
-            <input
+            <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Email Address"
               value={advancedFilter.email}
@@ -133,7 +134,7 @@ export function FilterBlock() {
           </div>
           <div>
             <label className="text-sm font-medium">Phone No</label>
-            <input
+            <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Phone No"
               value={advancedFilter.phone_no}
@@ -142,7 +143,7 @@ export function FilterBlock() {
           </div>
           <div>
             <label className="text-sm font-medium">Logs/ Notes</label>
-            <input
+            <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Logs/ Notes"
               value={advancedFilter.logNotes}
@@ -152,7 +153,7 @@ export function FilterBlock() {
           {industryType === 'homeBuilder' && (
             <div>
               <label className="text-sm font-medium">Realtor</label>
-              <input
+              <Input
                 className="w-full mt-1 border rounded px-3 py-2 text-sm"
                 placeholder="Enter Realtor"
                 value={advancedFilter.realtor}
