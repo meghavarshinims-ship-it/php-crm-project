@@ -38,6 +38,11 @@ class OpportunityStage extends Model implements AuditableContract
         return $this->belongsTo(Pipline::class, "pipline_id");
     }
 
+    public function opportunities()
+    {
+        return $this->hasMany(Opportunity::class, 'opportunity_stage_id');
+    }
+
     public static function createFromRequest(OpportunityStageRequest $request)
     {
         $data = $request->validated();

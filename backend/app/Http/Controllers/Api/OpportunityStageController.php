@@ -18,12 +18,12 @@ class OpportunityStageController extends Controller
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
-        $opportunityStages = OpportunityStage::applyFilters($request->all())
+        $opportunityStages = OpportunityStage::withSum('opportunities', 'opportunity_value')->applyFilters($request->all())
             ->orderBy('order')
             ->paginateData($limit);
-
+        //dd($opportunityStages);
+        //dd($opportunityStages,'Stage');
         $opportunityStages = OpportunityStageResource::collection($opportunityStages);
-
         return apiResponse(200, "Stages retrived successfully", $opportunityStages);
     }
 
@@ -45,7 +45,7 @@ class OpportunityStageController extends Controller
     public function show(OpportunityStage $opportunityStage)
     {
         $opportunityStage = new OpportunityStageResource($opportunityStage);
-
+        
         return apiResponse(200, "Stage retrived successfully", $opportunityStage);
     }
 
