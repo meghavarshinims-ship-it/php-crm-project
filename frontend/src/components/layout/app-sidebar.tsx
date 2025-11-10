@@ -52,6 +52,7 @@ export default function BusinessLogo({
 }) {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const subdomain = useSubdomain();
 
   const sizeClass =
     state === "collapsed"
@@ -63,7 +64,7 @@ export default function BusinessLogo({
     if (businessLogo) {
       setIsImageLoaded(false);
       setHasError(false);
-      setFavicon(businessLogo);
+      setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : businessLogo);
     }
   }, [businessLogo]);
 
