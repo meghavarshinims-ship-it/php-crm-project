@@ -123,32 +123,46 @@ class EmailSequenceController extends Controller
     /**
      * Soft delete a sequence.
      */
-public function destroy(Request $request, $id)
-{
-    $sequence = EmailSequence::findOrFail($id);
+    public function destroy(Request $request, $id)
+    {
+        $sequence = EmailSequence::findOrFail($id);
 
-    // Just call delete — our overridden delete() handles record_status, deleted_by, deleted_ip
-    $sequence->delete();
+        $sequence->update([
+            'deleted_by' => auth()->id() ?? null,
+            'deleted_ip' => $request->ip(),
+            'record_status' => 0,
+            //'deleted_at' => Carbon::now('UTC'),
+        ]);
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Email sequence soft deleted successfully.'
-    ]);
-}
+        $sequence->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence soft deleted successfully.'
+        ]);
+    }
 
     /**
      * Restore a soft-deleted sequence.
      */
-    public function restore($id)
-    {
-        $sequence = EmailSequence::onlyTrashed()->findOrFail($id);
-        $sequence->restore();
+public function restore($id)
+{
+    $sequence = EmailSequence::withTrashed()->findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Email sequence restored successfully.'
-        ]);
-    }
+    $sequence->update([
+        'record_status' => 1,
+        'deleted_by' => null,
+        'deleted_ip' => null,
+    ]);
+
+    // This will set deleted_at = null
+    $sequence->restore();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Email sequence restored successfully.'
+    ]);
+}
 
     /**
      * Permanently delete a sequence.
