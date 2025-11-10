@@ -23,7 +23,7 @@ import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEma
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
-import { Check, ChevronDown, Clock } from "lucide-react";
+import { Check, ChevronDown, Clock, Edit } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { format } from "date-fns";
 import React from "react";
@@ -825,44 +825,44 @@ export default function SwitchTabs({ sequence, setView }: any) {
 
 
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const [selectedTrigger, setSelectedTrigger] = useState<any>(null);
-const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+    const [selectedTrigger, setSelectedTrigger] = useState<any>(null);
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-// ✅ Add or Update Trigger
-const handleAddTrigger = (triggerData: { name: string }) => {
-  if (selectedIndex !== null) {
-    // Update existing trigger at index
-    setTriggers((prev) =>
-      prev.map((t, i) =>
-        i === selectedIndex ? { ...t, name: triggerData.name } : t
-      )
-    );
-  } else {
-    // Add new trigger
-    setTriggers((prev) => [
-      ...prev,
-      { id: Date.now(), name: triggerData.name, sequences: [] },
-    ]);
-  }
+    // ✅ Add or Update Trigger
+    const handleAddTrigger = (triggerData: { name: string }) => {
+        if (selectedIndex !== null) {
+            // Update existing trigger at index
+            setTriggers((prev) =>
+                prev.map((t, i) =>
+                    i === selectedIndex ? { ...t, name: triggerData.name } : t
+                )
+            );
+        } else {
+            // Add new trigger
+            setTriggers((prev) => [
+                ...prev,
+                { id: Date.now(), name: triggerData.name, sequences: [] },
+            ]);
+        }
 
-  setTriggerModalOpen(false);
-  setSelectedTrigger(null);
-  setSelectedIndex(null);
-};
+        setTriggerModalOpen(false);
+        setSelectedTrigger(null);
+        setSelectedIndex(null);
+    };
 
-// ✅ Open Add Modal
-// const handleAddNewTrigger = () => {
-//   setSelectedTrigger(null);
-//   setSelectedIndex(null);
-//   setTriggerModalOpen(true);
-// };
+    // ✅ Open Add Modal
+    // const handleAddNewTrigger = () => {
+    //   setSelectedTrigger(null);
+    //   setSelectedIndex(null);
+    //   setTriggerModalOpen(true);
+    // };
 
-// ✅ Open Edit Modal (based on index)
-const handleEditTrigger = (trigger: any, index: number) => {
-  setSelectedTrigger(trigger);
-  setSelectedIndex(index);
-  setTriggerModalOpen(true);
-};
+    // ✅ Open Edit Modal (based on index)
+    const handleEditTrigger = (trigger: any, index: number) => {
+        setSelectedTrigger(trigger);
+        setSelectedIndex(index);
+        setTriggerModalOpen(true);
+    };
 
     const toggleDay = (day: string) => {
         setSelectedDays((prev: string[]) =>
@@ -1149,7 +1149,7 @@ const handleEditTrigger = (trigger: any, index: number) => {
                             {triggers.length === 0 ? (
                                 <AddTrigar setTriggerModalOpen={setTriggerModalOpen} />
                             ) : (
-                                triggers.map((trigger,index) => (
+                                triggers.map((trigger, index) => (
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
                                         <div className="border rounded-lg px-5 py-4 bg-white shadow-sm flex justify-between">
@@ -1157,12 +1157,13 @@ const handleEditTrigger = (trigger: any, index: number) => {
                                                 {trigger.name}
                                             </h3>
                                             <span> <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
-                                                >
-                                                    Edit
-                                                </Button></span>
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
+                                            >
+
+                                                <Edit className="w-4 h-4" />
+                                            </Button></span>
 
                                             {/* <p className="text-sm text-gray-600 mb-0">
                                                 {trigger.type.replace(/([A-Z])/g, " $1")}
@@ -1375,20 +1376,56 @@ const handleEditTrigger = (trigger: any, index: number) => {
                                         })
                                     );
 
-                                    await Promise.all(
-                                        enrichedSequences.map(async (sequenceStep) => {
-                                            try {
-                                                if (sequenceStep?.id && !(sequenceStep.id > 9999)) {
-                                                    return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
-                                                } else {
-                                                    return await sequenceSteps(sequenceStep);
-                                                }
-                                            } catch (err) {
-                                                console.error("❌ Failed to save sequence step:", err);
-                                                return null;
-                                            }
-                                        })
-                                    );
+                                    // await Promise.all(
+
+
+                                    // enrichedSequences.map(async (sequenceStep) => {
+
+
+                                    //     try {
+                                    //         if (sequenceStep?.id && !(sequenceStep.id > 9999)) {
+                                    //              updatedata.
+                                    //             return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
+                                    //         } else {
+                                    //             return await sequenceSteps(sequenceStep);
+                                    //         }
+                                    //     } catch (err) {
+                                    //         console.error("❌ Failed to save sequence step:", err);
+                                    //         return null;
+                                    //     }
+                                    // })
+
+                                    // );
+                                    const updateArray = [];
+                                    const createArray = [];
+
+                                    for (const sequenceStep of enrichedSequences) {
+                                        if (sequenceStep?.id && !(sequenceStep.id > 9999)) {
+                                            // ✅ Existing record → push as is
+                                            updateArray.push(sequenceStep);
+                                        } else {
+                                            // 🆕 New record → remove id before pushing
+                                            const { id, ...rest } = sequenceStep; // remove 'id'
+                                            createArray.push(rest);
+                                        }
+                                    }
+
+                                    // Step 2: Call APIs for each group
+                                    try {
+                                        // ✅ For existing records (update)
+                                        if (updateArray.length > 0) {
+                                            await updateEmailSequenceStep(updateArray);
+                                        }
+
+                                        // ✅ For new records (create)
+                                        if (createArray.length > 0) {
+                                            await sequenceSteps(createArray);
+                                        }
+
+                                        console.log("✅ All sequence steps processed successfully");
+                                    } catch (err) {
+                                        console.error("❌ Failed to process sequence steps:", err);
+                                    }
 
                                     toast.success(`Workflow ${sequence?.id ? "updated" : "created"} successfully!`, { duration: 2000 });
                                     setTimeout(() => {
@@ -1438,12 +1475,12 @@ const handleEditTrigger = (trigger: any, index: number) => {
             </Tabs>
 
             {/* Modals */}
-           <AddTrigger
-  open={triggerModalOpen}
-  onClose={setTriggerModalOpen}
-  onSave={handleAddTrigger}
-  existingTrigger={selectedTrigger}
-/>
+            <AddTrigger
+                open={triggerModalOpen}
+                onClose={setTriggerModalOpen}
+                onSave={handleAddTrigger}
+                existingTrigger={selectedTrigger}
+            />
 
 
             {/* Drawer for Add/Edit */}
