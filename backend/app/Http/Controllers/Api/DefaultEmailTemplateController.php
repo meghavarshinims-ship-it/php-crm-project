@@ -21,12 +21,12 @@ class DefaultEmailTemplateController extends Controller
     {
         $request->validate([
             'template_name' => 'required|string|max:191',
-            'content' => 'nullable|string',
+            'content'       => 'nullable|string', // full HTML allowed
         ]);
 
         $template = DefaultEmailTemplate::create([
-            'template_name' => $request->template_name,
-            'content'       => $request->content,
+            'template_name' => $request->input('template_name'),
+            'content'       => $request->input('content'), // HTML inserted as raw text
             'record_status' => 1,
             'created_by'    => auth()->id(),
             'created_ip'    => $request->ip(),
@@ -80,22 +80,21 @@ class DefaultEmailTemplateController extends Controller
     {
         $request->validate([
             'template_name' => 'required|string|max:191',
-            'content' => 'nullable|string',
+            'content'       => 'nullable|string',
         ]);
 
-        $template = DefaultEmailTemplate::find($id);
+        $template = DefaultEmailTemplate::withTrashed()->find($id);
 
         if (!$template) {
             return response()->json([
                 'success' => false,
                 'message' => 'Template not found',
-                'data'    => [],
             ], 404);
         }
 
         $template->update([
-            'template_name' => $request->template_name,
-            'content'       => $request->content,
+            'template_name' => $request->input('template_name'),
+            'content'       => $request->input('content'),
             'updated_by'    => auth()->id(),
             'updated_ip'    => $request->ip(),
         ]);
@@ -104,7 +103,7 @@ class DefaultEmailTemplateController extends Controller
             'success' => true,
             'message' => 'Template updated successfully',
             'data'    => $template,
-        ], 200);
+        ]);
     }
 
     // DELETE (soft delete + set inactive)

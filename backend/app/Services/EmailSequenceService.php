@@ -25,7 +25,7 @@ class EmailSequenceService
     private function emailsequencesscheduled($model, $model_type, $model_id)
     {
         $sequence = EmailSequence::select('id')
-            ->active()
+            ->active()->where('publish_at', 1)
             ->where('trigger_event', $model)
             ->get();
         foreach ($sequence as $seq) {
@@ -201,15 +201,25 @@ class EmailSequenceService
     public function CronsendEmail($companydata)
     {
         $now = Carbon::now('UTC');
-        $scheduledItems = EmailSequencesScheduled::with(['steps' => function ($q) use ($now) {
-            $q->where('email_sent', false)
-                ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
-        }, 'steps.sequenceStep.template'])
+        $scheduledItems = EmailSequencesScheduled::with([
+            'steps' => function ($q) use ($now) {
+                $q->where('email_sent', false)
+                    ->where('record_status', 1)
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
+                    ->with([
+                        'sequenceStep.sequence',  // load the parent sequence
+                        'sequenceStep.template'   // load the template
+                    ]);
+            }
+        ])
             ->where('status', 'opened')
             ->whereHas('steps', function ($query) use ($now) {
                 $query->where('email_sent', false)
                     ->where('record_status', 1)
-                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5));
+                    ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
+                    ->whereHas('sequenceStep.sequence', function ($q) {
+                        $q->where('publish_at', 1); // only active sequences
+                    });
             })
             ->get();
         foreach ($scheduledItems as $data) {
@@ -452,12 +462,12 @@ class EmailSequenceService
     }
     public function recalculate(int $sequenceId): void
     {
-        $sequence = EmailSequence::find($sequenceId)->where('record_status', 1)->first();
+        $sequence = EmailSequence::find($sequenceId)->where('record_status', 1)->where('publish_at', 1)->first();
         if (!$sequence) {
             return;
         }
         $sequenceSteps = EmailSequencesStep::where('sequences_id', $sequence->id)->where('record_status', 1)
-            ->orderBy('step_order', 'asc')            
+            ->orderBy('step_order', 'asc')
             ->orderByRaw("FIELD(wait_for, 'Minutes', 'Hours', 'Days')")
             ->get();
 

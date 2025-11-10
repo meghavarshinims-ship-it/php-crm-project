@@ -268,7 +268,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::post('/{id}/publish', [EmailSequenceController::class, 'togglePublish']);
         });
         Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
