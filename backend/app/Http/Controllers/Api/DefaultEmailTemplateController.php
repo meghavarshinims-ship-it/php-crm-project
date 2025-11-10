@@ -1,12 +1,21 @@
 <?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\DefaultEmailTemplate;
 use Illuminate\Http\Request;
+use App\Services\EmailSequenceService;
 
 class DefaultEmailTemplateController extends Controller
 {
+    protected EmailSequenceService $emailSequenceService;
+
+    public function __construct(EmailSequenceService $emailSequenceService)
+    {
+        $this->emailSequenceService = $emailSequenceService;
+    }
+
     // CREATE
     public function store(Request $request)
     {
@@ -23,7 +32,11 @@ class DefaultEmailTemplateController extends Controller
             'created_ip'    => $request->ip(),
         ]);
 
-        return response()->json($template, 201);
+        return response()->json([
+            'success' => true,
+            'message' => 'Template created successfully',
+            'data'    => $template,
+        ], 201);
     }
 
     // READ (all active)
@@ -33,7 +46,11 @@ class DefaultEmailTemplateController extends Controller
             ->active()
             ->get();
 
-        return response()->json($templates);
+        return response()->json([
+            'success' => $templates->isNotEmpty(),
+            'message' => $templates->isNotEmpty() ? 'Templates retrieved successfully' : 'No templates found',
+            'data'    => $templates,
+        ], 200);
     }
 
     // READ (single)
@@ -41,9 +58,21 @@ class DefaultEmailTemplateController extends Controller
     {
         $template = DefaultEmailTemplate::select('id', 'template_name', 'content', 'record_status', 'created_at')
             ->active()
-            ->findOrFail($id);
+            ->find($id);
 
-        return response()->json($template);
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+                'data'    => [],
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Template retrieved successfully',
+            'data'    => $template,
+        ], 200);
     }
 
     // UPDATE
@@ -54,7 +83,16 @@ class DefaultEmailTemplateController extends Controller
             'content' => 'nullable|string',
         ]);
 
-        $template = DefaultEmailTemplate::findOrFail($id);
+        $template = DefaultEmailTemplate::find($id);
+
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+                'data'    => [],
+            ], 404);
+        }
+
         $template->update([
             'template_name' => $request->template_name,
             'content'       => $request->content,
@@ -62,36 +100,68 @@ class DefaultEmailTemplateController extends Controller
             'updated_ip'    => $request->ip(),
         ]);
 
-        return response()->json($template);
+        return response()->json([
+            'success' => true,
+            'message' => 'Template updated successfully',
+            'data'    => $template,
+        ], 200);
     }
 
     // DELETE (soft delete + set inactive)
     public function destroy(Request $request, $id)
     {
-        $template = DefaultEmailTemplate::findOrFail($id);
+        $template = DefaultEmailTemplate::find($id);
+
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+                'data'    => [],
+            ], 404);
+        }
+
         $template->update([
             'record_status' => 0,
             'deleted_by'    => auth()->id(),
             'deleted_ip'    => $request->ip(),
         ]);
+
         $template->delete(); // soft delete
 
-        return response()->json(['message' => 'Template deactivated successfully']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Template deactivated successfully',
+            'data'    => $template,
+        ], 200);
     }
 
     // ACTIVATE (set record_status = 1)
     public function activate(Request $request, $id)
     {
-        $template = DefaultEmailTemplate::withTrashed()->findOrFail($id);
+        $template = DefaultEmailTemplate::withTrashed()->find($id);
+
+        if (!$template) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Template not found',
+                'data'    => [],
+            ], 404);
+        }
+
         $template->update([
             'record_status' => 1,
             'updated_by'    => auth()->id(),
             'updated_ip'    => $request->ip(),
         ]);
+
         if ($template->trashed()) {
             $template->restore();
         }
 
-        return response()->json(['message' => 'Template activated successfully']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Template activated successfully',
+            'data'    => $template,
+        ], 200);
     }
 }
