@@ -19,7 +19,7 @@ export const sendSequence = async (payload: any) => {
 
 
 export const sequenceSteps = async (payload: any) => {
-  const { data } = await axios.post("email-sequences-steps", payload, {
+  const { data } = await axios.post("email-sequences-steps/bulk-store", payload, {
     headers: {
       "Content-Type": "application/json",
     },
@@ -51,8 +51,8 @@ export const updateEmailTable = async (emailId: number,payload:any) => {
   const { data } = await axios.put(`email-sequences/${emailId}`,payload);
   return data.data;
 };
-export const updateEmailSequenceStep= async (emailId: number,payload:any) => {
-  const { data } = await axios.put(`email-sequences-steps/${emailId}`,payload);
+export const updateEmailSequenceStep= async (payload:any) => {
+  const { data } = await axios.put(`email-sequences-steps/bulk-update`,payload);
   return data.data;
 };
 export const getEmailTemplates = async (
