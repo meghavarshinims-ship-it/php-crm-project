@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import { Checkbox } from "@/components/ui/checkbox"
-// import { useDeleteCompany } from "../hooks/useCompany"
+import { useDeleteCompany } from "../hooks/useCompany"
 
 // 🧩 Company type (matches your API)
 export interface Company {
@@ -248,103 +248,103 @@ export const getCompanyColumns = ({
   })
 
   // ✅ Actions
-  columns.push({
-    id: "action",
-    header: () => <div className="font-semibold text-center">Action</div>,
-    cell: ({ row }) => {
-      const company = row.original
-      const [deleteDialog, setDeleteDialog] = useState(false)
-      const [loading, setLoading] = useState(false)
-      const navigate = useNavigate()
-      const { identifier } = useParams({ strict: false }) as { identifier?: string }
+  // ✅ Actions
+columns.push({
+  id: "action",
+  header: () => <div className="font-semibold text-center">Action</div>,
+  cell: ({ row }) => {
+    const company = row.original
+    const [deleteDialog, setDeleteDialog] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const navigate = useNavigate()
+    const { identifier } = useParams({ strict: false }) as { identifier?: string }
 
-      // const deleteCompanyMutation = useDeleteCompany(() => refetchCompanies())
+    // ✅ Correct: Call the hook, don’t access mutate on the hook itself
+    const deleteCompanyMutation = useDeleteCompany(() => {})
 
-      const handleEdit = (e: React.MouseEvent) => {
-        e.stopPropagation()
-        navigate({ to: `/${identifier}/company/${company.company_id}` })
-      }
+    const handleEdit = (e: React.MouseEvent) => {
+      e.stopPropagation()
+      navigate({ to: `/${identifier}/company/${company.company_id}` })
+    }
 
-      const confirmDelete = async () => {
-        setLoading(true)
-        try {
-          // await deleteCompanyMutation.mutateAsync(company.company_id)
-          toast.success("Company deleted successfully", { duration: 3000 })
-          // refetchCompanies()
-        } catch {
-          toast.error("Failed to delete company.")
-        } finally {
-          setLoading(false)
+    const handleDelete = async () => {
+      setLoading(true)
+      deleteCompanyMutation.mutate(company.company_id, {
+        onSuccess: () => {
           setDeleteDialog(false)
-        }
-      }
+          setLoading(false)
+        },
+        onError: (err: any) => {
+          toast.error(err?.response?.data?.message || "Delete failed")
+          setLoading(false)
+        },
+      })
+    }
 
-      return (
-        <>
-          <Popover>
-            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <Button size="icon" variant="ghost">
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
+    return (
+      <>
+        <Popover>
+          <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <Button size="icon" variant="ghost">
+              <MoreVertical className="w-4 h-4" />
+            </Button>
+          </PopoverTrigger>
 
-            <PopoverContent className="w-[160px] p-0 right-0 absolute">
-              <div className="flex flex-col">
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={handleEdit}
-                >
-                  <Pencil className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground ml-1">
-                    Edit
-                  </span>
-                </div>
-
-                <div
-                  className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setDeleteDialog(true)
-                  }}
-                >
-                  <Trash2 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">
-                    Delete
-                  </span>
-                </div>
+          <PopoverContent className="w-[160px] p-0 right-0 absolute">
+            <div className="flex flex-col">
+              <div
+                className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
+                onClick={handleEdit}
+              >
+                <Pencil className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground ml-1">
+                  Edit
+                </span>
               </div>
-            </PopoverContent>
-          </Popover>
 
-          {/* 🗑 Delete Dialog */}
-          <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Are you sure?</DialogTitle>
-                <DialogDescription>
-                  You want to delete this company. This action cannot be undone.
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>
-                    Cancel
-                  </Button>
-                </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={confirmDelete}
-                  disabled={loading}
-                >
-                  {loading ? "Deleting..." : "Delete"}
+              <div
+                className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
+                onClick={() => setDeleteDialog(true)}
+              >
+                <Trash2 className="w-5 h-5 text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground">
+                  Delete
+                </span>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        {/* 🗑 Delete Dialog */}
+        <Dialog open={deleteDialog} onOpenChange={setDeleteDialog}>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Are you sure?</DialogTitle>
+              <DialogDescription>
+                You want to delete this company. This action cannot be undone.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline" disabled={loading}>
+                  Cancel
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </>
-      )
-    },
-  })
+              </DialogClose>
+              <Button
+                variant="destructive"
+                onClick={handleDelete}
+                disabled={loading}
+              >
+                {loading ? "Deleting..." : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
+    )
+  },
+})
+
 
   return columns
 }

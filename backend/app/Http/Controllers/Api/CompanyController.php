@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Timezone;
 use App\Jobs\SendCompanyRegistrationWelcomeJob;
 use App\Jobs\SendCompanyCreationWelcomeJob;
-
+use Illuminate\Support\Str; // ✅ ADDED THIS IMPORT
 use Illuminate\Support\Facades\Log;
 class CompanyController extends Controller
  
@@ -30,106 +30,8 @@ class CompanyController extends Controller
         $this->tenantService = $tenantService;
         $this->companyService = $companyService;
     }
- 
-    /**
-     * ✅ List all companies from the master DB
-     */
-public function list(Request $request): JsonResponse
-{
-    try {
-        // Query companies from master DB with employee count and reseller name
-        $companies = \DB::table('companies as c')
-            ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
-            ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id')
-            ->select(
-                'c.id',
-                'c.name',
-                'c.email',
-                'c.contact_person',
-                'c.phone',
-                'c.reseller_id',
-                'c.package',
-                'c.status',
-                'c.logo',
-                'r.name as reseller_name',
-                \DB::raw('COUNT(e.id) as employee_count')
-            )
-            ->whereIn('c.status', ['active', 'suspended'])
-            ->when($request->get('search'), function ($q, $search) {
-                $q->where('c.name', 'like', "%{$search}%")
-                  ->orWhere('c.email', 'like', "%{$search}%")
-                  ->orWhere('c.contact_person', 'like', "%{$search}%")
-                  ->orWhere('c.reseller_id', 'like', "%{$search}%")
-                  ->orWhere('r.name', 'like', "%{$search}%");
-            })
-            ->when($request->filled('reseller_id'), function ($q) use ($request) {
-                $q->where('c.reseller_id', $request->reseller_id)
-                ->where('c.is_reseller', '!=', 1);
-            })
-            ->groupBy(
-                'c.id',
-                'c.name',
-                'c.email',
-                'c.contact_person',
-                'c.phone',
-                'c.reseller_id',
-                'c.package',
-                'c.status',
-                'c.logo',
-                'r.name'
-            )
-            ->orderBy('c.created_at', 'desc')
-            ->paginate($request->get('per_page', 10));
- 
-        $data = $companies->getCollection()->map(function ($company) {
-            // If logo is stored as path, convert to full URL
-            $logoUrl = $company->logo;
-           // More specific check - only convert if it's clearly a file path
-            if (!empty($logoUrl) && !preg_match('/^https?:\/\//', $logoUrl)) {
-                $logoUrl = asset('storage/' . $logoUrl);
-            }
-                        return [
-                'company_id'     => $company->id,
-                'company_name'   => $company->name,
-                'company_email'  => $company->email,
-                'contact_person' => $company->contact_person,
-                'mobile_number'  => $company->phone,
-                'reseller_id'    => $company->reseller_id,
-                'reseller_name'  => $company->reseller_name,
-                'package'        => $company->package,
-                'user_count'     => $company->employee_count,
-                'status'         => $company->status,
-                'logo'           => $logoUrl, // Full URL
-            ];
-        });
- 
-        return response()->json([
-            'success' => true,
-            'message' => 'Companies retrieved successfully',
-            'data'    => $data,
-            'meta'    => [
-                'current_page' => $companies->currentPage(),
-                'last_page'    => $companies->lastPage(),
-                'per_page'     => $companies->perPage(),
-                'total'        => $companies->total(),
-            ],
-        ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Failed to fetch companies',
-            'error'   => $e->getMessage(),
-        ], 500);
-    }
-}
- 
- 
- 
- 
- 
- 
- 
-    public function register(CompanyRegistrationRequest $request): JsonResponse
+
+ public function register(CompanyRegistrationRequest $request): JsonResponse
     {
         try {
        
@@ -237,6 +139,195 @@ public function list(Request $request): JsonResponse
     } catch (\Exception $e) {
         return apiResponse(500, "Failed to update company status: " . $e->getMessage());
     }
+}
+public function list(Request $request): JsonResponse
+{
+    try {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+
+        // Query companies from master DB with employee count and reseller name
+        $companiesQuery = \DB::table('companies as c')
+            ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id')
+            ->select(
+                'c.id',
+                'c.name',
+                'c.email',
+                'c.contact_person',
+                'c.phone',
+                'c.reseller_id',
+                'c.package',
+                'c.status',
+                'c.logo',
+                'r.name as reseller_name',
+                \DB::raw('COUNT(e.id) as employee_count')
+            )
+                ->whereNull('c.deleted_at') 
+                ->whereIn('c.status', ['active', 'suspended'])
+            ->when($request->get('search'), function ($q, $search) {
+                $q->where(function ($query) use ($search) {
+                    $query->where('c.name', 'like', "%{$search}%")
+                          ->orWhere('c.email', 'like', "%{$search}%")
+                          ->orWhere('c.contact_person', 'like', "%{$search}%")
+                          ->orWhere('c.reseller_id', 'like', "%{$search}%")
+                          ->orWhere('r.name', 'like', "%{$search}%");
+                });
+            })
+            ->when($request->filled('reseller_id'), function ($q) use ($request) {
+                $q->where('c.reseller_id', $request->reseller_id)
+                  ->where('c.is_reseller', '!=', 1);
+            })
+            ->groupBy(
+                'c.id',
+                'c.name',
+                'c.email',
+                'c.contact_person',
+                'c.phone',
+                'c.reseller_id',
+                'c.package',
+                'c.status',
+                'c.logo',
+                'r.name'
+            )
+            ->orderBy('c.created_at', 'desc');
+
+        // Handle "all" limit
+        if ($limit === 'all') {
+            $companies = $companiesQuery->get()->map(function ($company) {
+                // FIXED: Use consistent formatLogoUrl method
+                $logoUrl = $this->formatLogoUrl($company->logo);
+                return [
+                    'company_id'     => $company->id,
+                    'company_name'   => $company->name,
+                    'company_email'  => $company->email,
+                    'contact_person' => $company->contact_person,
+                    'mobile_number'  => $company->phone,
+                    'reseller_id'    => $company->reseller_id,
+                    'reseller_name'  => $company->reseller_name,
+                    'package'        => $company->package,
+                    'user_count'     => $company->employee_count,
+                    'status'         => $company->status,
+                    'logo'           => $logoUrl,
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Companies retrieved successfully',
+                'data'    => $companies,
+                'meta'    => [
+                    'current_page' => 1,
+                    'last_page'    => 1,
+                    'per_page'     => $companies->count(),
+                    'total'        => $companies->count(),
+                ],
+                'links' => [],
+            ]);
+        }
+
+        // Paginate for limited results
+        $companiesPaginated = $companiesQuery->paginate($limit);
+        $companiesPaginated->withPath(request()->url());
+
+        $data = $companiesPaginated->getCollection()->map(function ($company) {
+            // FIXED: Use consistent formatLogoUrl method
+            $logoUrl = $this->formatLogoUrl($company->logo);
+            return [
+                'company_id'     => $company->id,
+                'company_name'   => $company->name,
+                'company_email'  => $company->email,
+                'contact_person' => $company->contact_person,
+                'mobile_number'  => $company->phone,
+                'reseller_id'    => $company->reseller_id,
+                'reseller_name'  => $company->reseller_name,
+                'package'        => $company->package,
+                'user_count'     => $company->employee_count,
+                'status'         => $company->status,
+                'logo'           => $logoUrl,
+            ];
+        });
+
+        // Build pagination links (like Laravel resource)
+        $links = [
+            [
+                'url' => $companiesPaginated->previousPageUrl(),
+                'label' => '&laquo; Previous',
+                'page' => $companiesPaginated->currentPage() > 1 ? $companiesPaginated->currentPage() - 1 : null,
+                'active' => false,
+            ],
+        ];
+
+        for ($page = 1; $page <= $companiesPaginated->lastPage(); $page++) {
+            $links[] = [
+                'url' => $companiesPaginated->url($page),
+                'label' => (string) $page,
+                'page' => $page,
+                'active' => $page === $companiesPaginated->currentPage(),
+            ];
+        }
+
+        $links[] = [
+            'url' => $companiesPaginated->nextPageUrl(),
+            'label' => 'Next &raquo;',
+            'page' => $companiesPaginated->currentPage() < $companiesPaginated->lastPage()
+                ? $companiesPaginated->currentPage() + 1
+                : null,
+            'active' => false,
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Companies retrieved successfully',
+            'data'    => $data,
+            'meta'    => [
+                'current_page' => $companiesPaginated->currentPage(),
+                'last_page'    => $companiesPaginated->lastPage(),
+                'per_page'     => $companiesPaginated->perPage(),
+                'total'        => $companiesPaginated->total(),
+            ],
+            'links' => $links,
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch companies',
+            'error'   => $e->getMessage(),
+        ], 500);
+    }
+}
+/**
+ * Format logo URL consistently across all methods
+ */
+/**
+ * Format logo URL consistently across all methods
+ */
+private function formatLogoUrl($logoValue): ?string
+{
+    if (empty($logoValue)) {
+        \Log::debug('formatLogoUrl: Empty logo value, returning null');
+        return null;
+    }
+    
+    \Log::debug('formatLogoUrl: Processing', ['input' => $logoValue]);
+    
+    // If it's already a full URL, return as-is (this might happen with old data)
+    if (filter_var($logoValue, FILTER_VALIDATE_URL)) {
+        \Log::debug('formatLogoUrl: Already URL, returning as-is');
+        return $logoValue;
+    }
+    
+    // If it contains 'company-logos/', it's a storage path that needs conversion
+    if (strpos($logoValue, 'company-logos/') !== false) {
+        $logoUrl = asset('storage/' . $logoValue);
+        \Log::debug('formatLogoUrl: Converted storage path to URL', ['path' => $logoValue, 'url' => $logoUrl]);
+        return $logoUrl;
+    }
+    
+    // For any other string, assume it's a storage path
+    $logoUrl = asset('storage/' . $logoValue);
+    \Log::debug('formatLogoUrl: Default conversion', ['path' => $logoValue, 'url' => $logoUrl]);
+    return $logoUrl;
 }
 /**
  * ✅ Create company record only (without tenant setup)
@@ -427,10 +518,10 @@ public function blockCompany($id): JsonResponse
         ], 500);
     }
 }
-
 public function updateCompany(Request $request, $id): JsonResponse
 {
     try {
+
         $company = MasterCompany::find($id);
 
         if (!$company) {
@@ -440,9 +531,7 @@ public function updateCompany(Request $request, $id): JsonResponse
             ], 404);
         }
 
-        \Log::debug('Starting company update', ['company_id' => $id, 'current_logo' => $company->getRawOriginal('logo')]);
-
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => 'sometimes|string|max:255',
             'email' => 'sometimes|email|unique:companies,email,' . $id,
             'phone' => 'sometimes|string|max:20',
@@ -453,81 +542,83 @@ public function updateCompany(Request $request, $id): JsonResponse
             'contact_person' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,suspended',
             'timezone_id' => 'nullable|integer',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'logo' => 'nullable|image',
             'remove_logo' => 'nullable|boolean'
         ]);
-          if (
-            empty($validated['timezone_id']) ||
-            !Timezone::where('id', $validated['timezone_id'])->exists()
-        ) {
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()->toArray()
+            ], 422);
+        }
+
+        $validated = $validator->validated();
+
+        // Handle timezone fallback
+        if (empty($validated['timezone_id']) || !Timezone::where('id', $validated['timezone_id'])->exists()) {
             $fallbackTimezone = Timezone::where('name', 'UTC')->first() ?? Timezone::first();
-            if (!$fallbackTimezone) {
-                $fallbackTimezone = Timezone::create(['name' => 'UTC']);
-            }
             $validated['timezone_id'] = $fallbackTimezone->id;
         }
 
-        \Log::debug('Validated data', ['validated' => $validated]);
+        $data = [
+            'name' => $validated['name'] ?? $company->name,
+            'email' => $validated['email'] ?? $company->email,
+            'phone' => $validated['phone'] ?? $company->phone,
+            'address' => $validated['address'] ?? $company->address,
+            'country_code' => $validated['country_code'] ?? $company->country_code,
+            'crm_type' => $validated['crm_type'] ?? $company->crm_type,
+            'timezone_id' => $validated['timezone_id'] ?? $company->timezone_id,
+            'status' => $validated['status'] ?? $company->status,
+            'contact_person' => $validated['contact_person'] ?? $company->contact_person,
+        ];
 
-        // Handle logo upload/removal
+        // Handle identifier if name changed
+        if (isset($validated['name']) && $validated['name'] !== $company->name) {
+            $data['slug'] = Str::slug($validated['name']);
+            $data['identifier'] = $validated['identifier'] ?? $this->generateUniqueSubdomain($data['slug']);
+        }
+
+        // Handle logo upload/removal - SIMPLE like reseller
         if ($request->has('remove_logo') && $request->boolean('remove_logo')) {
-            \Log::debug('Removing logo');
-            
-            // Remove existing logo file using RAW database value
-            $currentLogo = $company->getRawOriginal('logo');
-            if (!empty($currentLogo)) {
-                $logoPath = $this->extractLogoPath($currentLogo);
-                \Log::debug('Deleting logo file', ['path' => $logoPath]);
+            // Delete old logo if exists
+        
+            if ($company->logo) {
+                $logoPath = $this->extractLogoPath($company->logo);
                 if (Storage::disk('public')->exists($logoPath)) {
                     Storage::disk('public')->delete($logoPath);
                 }
             }
-            $validated['logo'] = null;
+            $data['logo'] = null;
             
         } elseif ($request->hasFile('logo') && $request->file('logo')->isValid()) {
-            \Log::debug('Uploading new logo');
-            
-            $logoFile = $request->file('logo');
-            
-            // Delete old logo if exists using RAW database value
-            $currentLogo = $company->getRawOriginal('logo');
-            if (!empty($currentLogo)) {
-                $oldLogoPath = $this->extractLogoPath($currentLogo);
-                \Log::debug('Deleting old logo file', ['path' => $oldLogoPath]);
+            // Delete old logo if exists
+            if ($company->logo) {
+                $oldLogoPath = $this->extractLogoPath($company->logo);
                 if (Storage::disk('public')->exists($oldLogoPath)) {
                     Storage::disk('public')->delete($oldLogoPath);
                 }
             }
             
-            // Store ONLY the path
-            $logoPath = $logoFile->store('company-logos', 'public');
-            $validated['logo'] = $logoPath; // Store: 'company-logos/filename.png'
-            \Log::debug('New logo stored', ['path' => $logoPath]);
+            // Store new logo
+            $logoPath = $request->file('logo')->store('company-logos', 'public');
+            $data['logo'] = $logoPath;
         }
+        // If no logo changes, logo field won't be in $data, so it preserves current value
 
-        \Log::debug('Data being sent to TenantService', ['logo_value' => $validated['logo'] ?? 'not set']);
+        // SIMPLE UPDATE - just like reseller
+        $company->update($data);
 
-        
+        // Get fresh instance
+        $updatedCompany = $company->fresh();
 
-        // ✅ Update company using TenantService
-        $result = $this->tenantService->updateCompany($company, $validated);
-
-        // ✅ Get fresh instance and RAW logo value
-        $updatedCompany = MasterCompany::find($id);
-        $rawLogo = $updatedCompany->getRawOriginal('logo');
-        
-        \Log::debug('After update - raw logo from DB', ['raw_logo' => $rawLogo]);
-
-        // Convert path to URL for response ONLY
-        $companyLogo = null;
-        if (!empty($rawLogo)) {
-            $companyLogo = asset('storage/' . $rawLogo);
-            \Log::debug('Converted logo URL', ['url' => $companyLogo]);
-        }
+        // Format logo URL for response
+        $logoUrl = $this->formatLogoUrl($updatedCompany->logo);
 
         return response()->json([
             'success' => true,
-            'message' => $result['message'],
+            'message' => 'Company updated successfully',
             'data' => [
                 'company' => [
                     'id' => $updatedCompany->id,
@@ -539,7 +630,7 @@ public function updateCompany(Request $request, $id): JsonResponse
                     'crm_type' => $updatedCompany->crm_type,
                     'status' => $updatedCompany->status,
                     'contact_person' => $updatedCompany->contact_person,
-                    'logo' => $companyLogo, // Properly formatted URL
+                    'logo' => $logoUrl,
                     'updated_at' => $updatedCompany->updated_at
                 ]
             ]
@@ -549,7 +640,6 @@ public function updateCompany(Request $request, $id): JsonResponse
         \Log::error('Company update failed: ' . $e->getMessage(), [
             'company_id' => $id,
             'request_data' => $request->all(),
-            'trace' => $e->getTraceAsString()
         ]);
 
         return response()->json([
@@ -558,6 +648,22 @@ public function updateCompany(Request $request, $id): JsonResponse
             'error' => $e->getMessage()
         ], 500);
     }
+}
+
+/**
+ * Generate unique subdomain (if you need this method in controller)
+ */
+private function generateUniqueSubdomain($baseSlug): string
+{
+    $identifier = $baseSlug;
+    $counter = 1;
+    
+    while (MasterCompany::where('identifier', $identifier)->exists()) {
+        $identifier = $baseSlug . '-' . $counter;
+        $counter++;
+    }
+    
+    return $identifier;
 }
 
 
@@ -601,12 +707,8 @@ public function show($id): JsonResponse
             ], 404);
         }
 
-        // Handle logo URL conversion
-        $logoUrl = $company->logo;
-        // More specific check - only convert if it's clearly a file path
-        if (!empty($logoUrl) && !preg_match('/^https?:\/\//', $logoUrl)) {
-            $logoUrl = asset('storage/' . $logoUrl);
-        }
+             $logoUrl = $this->formatLogoUrl($company->logo);
+
  
         return response()->json([
             'success' => true,
@@ -649,29 +751,22 @@ public function show($id): JsonResponse
 public function destroy($id): JsonResponse
 {
     try {
-        $company = MasterCompany::find($id);
-       
-        if (!$company) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Company not found'
-            ], 404);
+        $company = MasterCompany::findOrFail($id);
+
+        // 🗑️ Delete logo if exists - EXACTLY like reseller
+        if ($company->logo && Storage::disk('public')->exists($company->logo)) {
+            Storage::disk('public')->delete($company->logo);
         }
- 
-        $result = $this->tenantService->deleteTenant($company);
- 
-        if ($result) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Company deleted successfully'
-            ]);
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete company'
-            ], 500);
-        }
- 
+
+        // Simple delete - EXACTLY like reseller
+        $company->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Company deleted successfully',
+            'data' => null
+        ]);
+        
     } catch (Exception $e) {
         return response()->json([
             'success' => false,

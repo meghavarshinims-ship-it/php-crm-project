@@ -32,7 +32,7 @@ class ResellerService
     }
 
     /** ✅ Register reseller with complete setup - WITH ACTUAL DATABASE CREATION */
-  public function registerReseller(Request $request): array
+public function registerReseller(Request $request): array
 {
     try {
         // Prepare reseller data
@@ -42,6 +42,16 @@ class ResellerService
             'phone_number' => $request->phone_number ?? $request->phone,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            // New required fields
+            'business_name' => $request->business_name,
+            'business_phone' => $request->business_phone,
+            'address' => $request->address,
+            'city' => $request->city,
+            'country' => $request->country,
+            'zip' => $request->zip,
+            // New optional fields
+            'business_niche' => $request->business_niche,
+            'state' => $request->state,
         ];
 
         // Handle logo upload
@@ -68,7 +78,7 @@ class ResellerService
         return [
             'reseller' => $reseller,
             'company' => $tenantResult['company'],
-            'employee' => $tenantResult['employee'], // Use employee instead of user
+            'employee' => $tenantResult['employee'],
             'message' => 'Reseller registered successfully with company and tenant database'
         ];
 
@@ -85,7 +95,6 @@ class ResellerService
         throw new Exception('Reseller registration failed: ' . $e->getMessage());
     }
 }
-
 private function createTenantForReseller(Request $request, Reseller $reseller): array
 {
     // Prepare company data for tenant creation

@@ -142,7 +142,7 @@ Route::prefix('companies')->group(function () {
     Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
     Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
     Route::get('/info/{id}', [CompanyController::class, 'show']);
-    Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
+    Route::post('/update/{id}', [CompanyController::class, 'updateCompany']);
     Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
     Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
@@ -199,6 +199,12 @@ Route::get('/billings/list/all', [BillingController::class, 'list']);
 Route::get('/billings/options/frequency', [BillingController::class, 'getBillingFrequencyOptions']); 
 Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeOptions']); 
 Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
+
+Route::get('/billing-organizations', [BillingController::class, 'getOrganizations']);
+Route::get('/form-data/{reseller_id?}', [YourController::class, 'getFormData']);
+Route::get('/billing-companies', [BillingController::class, 'getCompanies']);
+Route::get('/billing-resellers', [BillingController::class, 'getResellers']);
+Route::get('/resellers/{reseller_id}/companies', [YourController::class, 'getCompaniesByReseller']);
 
 // Tenant Info
 Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
