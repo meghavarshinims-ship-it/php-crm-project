@@ -53,6 +53,27 @@ class EmailSequence extends Model
         'deleted_ip',
     ];
 
+    public function delete()
+    {
+        $this->record_status = 0;
+        $this->deleted_by = auth()->id() ?? null;
+        $this->deleted_ip = request()->ip();
+        $this->save();
+
+        return parent::delete();
+    }
+
+    public function restore()
+    {
+        $this->record_status = 1;
+        $this->deleted_by = null;
+        $this->deleted_ip = null;
+        $this->save();
+
+        return parent::restore();
+    }
+
+
     protected $casts = [
         'allow_reentry' => 'boolean',
         'allow_multiple_opportunities' => 'boolean',
@@ -90,18 +111,18 @@ class EmailSequence extends Model
     public function sequencesstep()
     {
         return $this->hasMany(EmailSequencesStep::class, 'sequences_id')
-                ->orderBy('step_order', 'asc');
+            ->orderBy('step_order', 'asc');
     }
     public function scopeShowType($query, $type = 'full')
     {
         $query->withTrashed();
         if (strtolower($type) === 'sequencetabel') {
-            return $query->select('id', 'name','timezone_id')
+            return $query->select('id', 'name', 'timezone_id')
                 ->withBasicRelations()
                 ->active();
         }
         if (strtolower($type) === 'sequencestep') {
-            
+
             return $query->withSequencesStepRelation();
         }
     }
