@@ -121,6 +121,23 @@ class EmailSequencesStepController extends Controller
         DB::beginTransaction();
         try {
             foreach ($groupedSteps as $sequenceId => $stepsForSequence) {
+                $sequence = \App\Models\Tenant\EmailSequence::where('id', $sequenceId)
+                    ->where('publish_at', 1)
+                    ->first();
+
+                if (!$sequence) {
+                    // Sequence does not exist or is inactive
+                    foreach ($stepsForSequence as $index => $stepData) {
+                        $allErrors[] = [
+                            'sequence_id' => $sequenceId,
+                            'step_index'  => $index,
+                            'errors'      => ['sequences_id' => ['Cannot create step: the email sequence is not active or does not exist.']],
+                        ];
+                    }
+                    continue; // Skip all steps for this sequence
+                }
+
+                // Get current max step_order for this sequence
                 $maxOrder = EmailSequencesStep::where('sequences_id', $sequenceId)->max('step_order') ?? 0;
                 $counter = $maxOrder + 1;
                 foreach ($stepsForSequence as $index => $stepData) {
