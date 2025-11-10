@@ -45,7 +45,6 @@ class OpportunityStageController extends Controller
     public function show(OpportunityStage $opportunityStage)
     {
         $opportunityStage = new OpportunityStageResource($opportunityStage);
-        
         return apiResponse(200, "Stage retrived successfully", $opportunityStage);
     }
 

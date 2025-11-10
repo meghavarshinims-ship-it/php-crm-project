@@ -472,4 +472,8 @@ class Contact extends Model implements HasMedia, AuditableContract
 
         return true;
     }
+    public function appointments()
+    {
+        return $this->belongsToMany(CalendarAppointment::class, 'appointment_contacts', 'contact_id', 'appointment_id');
+    }
 }
