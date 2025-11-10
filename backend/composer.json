@@ -18,9 +18,11 @@
         "laravel/tinker": "^2.10.1",
         "maatwebsite/excel": "^3.1",
         "masbug/flysystem-google-drive-ext": "^2.4",
+        "mpdf/mpdf": "^8.2",
         "owen-it/laravel-auditing": "^14.0",
         "sendgrid/sendgrid": "^8.1",
         "spatie/laravel-medialibrary": "^11.13",
+        "stripe/stripe-php": "^18.1",
         "twilio/sdk": "^8.6"
     },
     "require-dev": {

@@ -6,9 +6,13 @@ import { DollarSign, Wallet, CircleDollarSign, ArrowLeft, ArrowRight } from "luc
 interface InvoiceSummaryProps {
   summary?: {
     over_total?: number | string;
+    over_total_date:string | null
     over_paid_amount?: number | string;
+    over_paid_amount_date?:string | null
     un_paid_amount?: number | string;
+    un_paid_date?: string | null
     due_in_7_days?: number | string;
+    due_in_7_days_date?:string | null
   };
 }
 
@@ -26,7 +30,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
         </div>
       ),
       color: "text-green-600",
-      lastUpdate: "Jan 24",
+      lastUpdate: summary?.over_total_date ?? '-',
     },
     {
       title: "Total Paid",
@@ -38,21 +42,21 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
         </div>
       ),
       color: "text-blue-600",
-      lastUpdate: "Jan 24",
+      lastUpdate: summary?.over_paid_amount_date ?? '-',
     },
     {
       title: "Total Unpaid",
       value: `$${summary?.un_paid_amount ?? 0}`,
       icon: <Wallet className="w-5 h-5 text-amber-500" />,
       color: "text-amber-500",
-      lastUpdate: "Jan 24",
+       lastUpdate: summary?.un_paid_date ?? '-',
     },
     {
       title: "Upcoming Due (Next 7 Days)",
        value: `$${summary?.due_in_7_days ?? 0}`,
       icon: <CircleDollarSign className="w-5 h-5 text-red-500" />,
       color: "text-red-500",
-      lastUpdate: "Jan 24",
+     lastUpdate: summary?.due_in_7_days_date ?? '-',
     },
   ]
 
