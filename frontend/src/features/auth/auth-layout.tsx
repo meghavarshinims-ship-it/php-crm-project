@@ -1,14 +1,14 @@
 import { useRouter } from '@tanstack/react-router';
 import SiteLogo from '/images/logo-img.png';
 import GoBuildSiteLogo from '/images/goBuildIcon.png';
-import adamselectricIcon from '/images/adamselectricIcon.avif';
+import adamselectricIcon from '/images/adamselectricIcon.jpg';
 import { useSubdomain } from '@/hooks/useSubdomain';
 
 export const subdomainIcons: Record<string, any> = {
   crm: SiteLogo,
   app: SiteLogo,
   gobuild: GoBuildSiteLogo,
-  adamselectric: adamselectricIcon,
+  admelectric: adamselectricIcon,
   // hr: { icon: Briefcase, color: "#22C55E" },
   // sales: { icon: Rocket, color: "#F97316" },
   // marketing: { icon: Star, color: "#EAB308" },
