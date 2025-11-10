@@ -374,6 +374,25 @@ const WorkflowSettings = ({
     setSelectedDays
 }: any) => {
 
+    const validateTimes = (start: Date, end: Date) => {
+        if (start && end && end < start) {
+            const resetTime = new Date();
+            resetTime.setHours(0, 0, 0, 0);
+
+            setTaskReq((prev: any) => ({
+                ...prev,
+                slot: {
+                    ...prev.slot,
+                    end_time: resetTime,
+                },
+            }));
+
+            setErrorMsg("End time cannot be earlier than start time.");
+        } else {
+            setErrorMsg("");
+        }
+    };
+
     // ✅ Initialize state from sequenceData if available
     React.useEffect(() => {
         if (sequenceData) {
@@ -448,6 +467,7 @@ const WorkflowSettings = ({
                 console.error(err);
             }
         };
+    const [errorMsg, setErrorMsg] = useState("");
 
     return (
         <div className="flex flex-col gap-10 py-3 px-1">
@@ -571,28 +591,56 @@ const WorkflowSettings = ({
 
                 {allowSpecificTime && (
                     <div>
-                        <div className="flex gap-6 mb-3">
-                            <TimePicker
-                                label="Start Time"
-                                value={taskReq.slot.start_time}
-                                onChange={(val: Date) =>
-                                    setTaskReq((prev: any) => ({
-                                        ...prev,
-                                        slot: { ...prev.slot, start_time: val },
-                                    }))
-                                }
-                            />
+                        <div className="flex flex-col gap-2 mb-3">
+                            <div className="flex gap-6">
+                                {/* Start Time */}
+                                <div className="flex flex-col gap-2 mb-3">
+                                    <div className="flex gap-6">
+                                        {/* Start Time */}
+                                        <div className="flex flex-col">
+                                            <Label className="mb-1">Start Time</Label>
+                                            <TimePicker
+                                                value={taskReq.slot.start_time}
+                                                onChange={(val: Date) => {
+                                                    setTaskReq((prev: any) => ({
+                                                        ...prev,
+                                                        slot: {
+                                                            ...prev.slot,
+                                                            start_time: val,
+                                                        },
+                                                    }));
+                                                    // re-validate both times
+                                                    validateTimes(val, taskReq.slot.end_time);
+                                                }}
+                                            />
+                                        </div>
 
-                            <TimePicker
-                                label="End Time"
-                                value={taskReq.slot.end_time}
-                                onChange={(val: Date) =>
-                                    setTaskReq((prev: any) => ({
-                                        ...prev,
-                                        slot: { ...prev.slot, end_time: val },
-                                    }))
-                                }
-                            />
+                                        {/* End Time */}
+                                        <div className="flex flex-col">
+                                            <Label className="mb-1">End Time</Label>
+                                            <TimePicker
+                                                value={taskReq.slot.end_time}
+                                                onChange={(val: Date) => {
+                                                    setTaskReq((prev: any) => ({
+                                                        ...prev,
+                                                        slot: { ...prev.slot, end_time: val },
+                                                    }));
+                                                    // validate when end time changes
+                                                    validateTimes(taskReq.slot.start_time, val);
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Validation message */}
+                                    {errorMsg && (
+                                        <p className="text-red-500 text-sm mt-1 font-medium">{errorMsg}</p>
+                                    )}
+                                </div>
+                            </div>
+
+
+
                         </div>
 
                         <Label className="block text-sm font-medium mb-2 text-gray-800">Include Days</Label>
@@ -775,7 +823,46 @@ export default function SwitchTabs({ sequence, setView }: any) {
 
 
 
+
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const [selectedTrigger, setSelectedTrigger] = useState<any>(null);
+const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+// ✅ Add or Update Trigger
+const handleAddTrigger = (triggerData: { name: string }) => {
+  if (selectedIndex !== null) {
+    // Update existing trigger at index
+    setTriggers((prev) =>
+      prev.map((t, i) =>
+        i === selectedIndex ? { ...t, name: triggerData.name } : t
+      )
+    );
+  } else {
+    // Add new trigger
+    setTriggers((prev) => [
+      ...prev,
+      { id: Date.now(), name: triggerData.name, sequences: [] },
+    ]);
+  }
+
+  setTriggerModalOpen(false);
+  setSelectedTrigger(null);
+  setSelectedIndex(null);
+};
+
+// ✅ Open Add Modal
+// const handleAddNewTrigger = () => {
+//   setSelectedTrigger(null);
+//   setSelectedIndex(null);
+//   setTriggerModalOpen(true);
+// };
+
+// ✅ Open Edit Modal (based on index)
+const handleEditTrigger = (trigger: any, index: number) => {
+  setSelectedTrigger(trigger);
+  setSelectedIndex(index);
+  setTriggerModalOpen(true);
+};
 
     const toggleDay = (day: string) => {
         setSelectedDays((prev: string[]) =>
@@ -873,16 +960,16 @@ export default function SwitchTabs({ sequence, setView }: any) {
 
 
     // ✅ Add Trigger
-    const handleAddTrigger = (newTrigger: { name: string }) => {
-        setTriggers((prev) => [
-            ...prev,
-            {
-                id: Date.now(),
-                name: newTrigger.name,
-                sequences: [],
-            },
-        ]);
-    };
+    // const handleAddTrigger = (newTrigger: { name: string }) => {
+    //     setTriggers((prev) => [
+    //         ...prev,
+    //         {
+    //             id: Date.now(),
+    //             name: newTrigger.name,
+    //             sequences: [],
+    //         },
+    //     ]);
+    // };
     const handleSequenceWaitChange = (
         triggerId: number,
         seqId: number,
@@ -1062,13 +1149,21 @@ export default function SwitchTabs({ sequence, setView }: any) {
                             {triggers.length === 0 ? (
                                 <AddTrigar setTriggerModalOpen={setTriggerModalOpen} />
                             ) : (
-                                triggers.map((trigger) => (
+                                triggers.map((trigger,index) => (
                                     <div key={trigger.id} className="w-full mb-10">
                                         {/* Trigger header */}
-                                        <div className="border rounded-lg px-5 py-4 bg-white shadow-sm">
+                                        <div className="border rounded-lg px-5 py-4 bg-white shadow-sm flex justify-between">
                                             <h3 className="text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
+                                            <span> <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
+                                                >
+                                                    Edit
+                                                </Button></span>
+
                                             {/* <p className="text-sm text-gray-600 mb-0">
                                                 {trigger.type.replace(/([A-Z])/g, " $1")}
                                             </p> */}
@@ -1343,11 +1438,12 @@ export default function SwitchTabs({ sequence, setView }: any) {
             </Tabs>
 
             {/* Modals */}
-            <AddTrigger
-                open={triggerModalOpen}
-                onClose={setTriggerModalOpen}
-                onSave={handleAddTrigger}
-            />
+           <AddTrigger
+  open={triggerModalOpen}
+  onClose={setTriggerModalOpen}
+  onSave={handleAddTrigger}
+  existingTrigger={selectedTrigger}
+/>
 
 
             {/* Drawer for Add/Edit */}
