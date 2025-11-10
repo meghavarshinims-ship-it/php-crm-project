@@ -609,11 +609,11 @@ export default function CreateTemplate(type: any) {
                                       suppressContentEditableWarning
                                     //   aria-disabled={!isCalendarSelected}
                                       data-placeholder='Body Text'
-                                      onPaste={(e) => {
-                                        e.preventDefault()
-                                        const text = e.clipboardData.getData('text/plain')
-                                        document.execCommand('insertText', false, text)
-                                      }}
+                                    //   onPaste={(e) => {
+                                    //     e.preventDefault()
+                                    //     const text = e.clipboardData.getData('text/plain')
+                                    //     document.execCommand('insertText', false, text)
+                                    //   }}
                                 ></div>
                                     <TextEditorToolbar targetRef={textRef} disabled={false}
                                         // onContentChange={handleContentChange}

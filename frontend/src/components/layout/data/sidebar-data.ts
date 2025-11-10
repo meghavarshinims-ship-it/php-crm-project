@@ -196,7 +196,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
-            title: 'Inboxes',
+            title: 'Inbox',
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',

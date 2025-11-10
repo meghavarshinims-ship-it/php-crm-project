@@ -128,12 +128,12 @@ export function ReplyEditor({
                    min-h-[200px] max-h-[400px] 
                    overflow-y-auto whitespace-pre-wrap 
                    break-words border rounded-md p-2"
-        onPaste={(e) => {
-          e.preventDefault()
-          e.stopPropagation()
-          const text = e.clipboardData.getData("text/plain")
-          document.execCommand("insertText", false, text)
-        }}
+        // onPaste={(e) => {
+        //   e.preventDefault()
+        //   e.stopPropagation()
+        //   const text = e.clipboardData.getData("text/plain")
+        //   document.execCommand("insertText", false, text)
+        // }}
         onClick={(e) => {
           e.stopPropagation()
         }}
