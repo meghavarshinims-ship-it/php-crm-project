@@ -11,6 +11,7 @@ type Props = {
   onValueChange: (value: string) => void
   errorMessage?: string
   required?: boolean
+  showLabel?: boolean
 }
 
 const useListTimezones = (params: any) => {
@@ -36,6 +37,7 @@ export const TimezoneSearch = ({
   onValueChange,
   errorMessage,
   required,
+  showLabel = true,
 }: Props) => {
   const [timezoneSearch, setTimezoneSearch] = useState('')
   const [selectedTimezone, setSelectedTimezone] = useState<{
@@ -108,7 +110,11 @@ export const TimezoneSearch = ({
   return (
     <div>
       <Label>
-        Timezone {required && <span className='text-destructive'>*</span>}
+        {showLabel && ( // <--- Only show if showLabel is true
+        <Label>
+          Timezone {required && <span className='text-destructive'>*</span>}
+        </Label>
+      )}
       </Label>
       <SearchableSelect
         value={value}

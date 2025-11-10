@@ -684,7 +684,7 @@ const MyProfile = () => {
                         </label>
                         <Input
                             placeholder="Enter First name"
-                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                     focus-visible:bg-blue-50 !text-sm placeholder:text-xs  !placeholder:text-xs
                     ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
@@ -719,7 +719,7 @@ const MyProfile = () => {
                         </label>
                         <Input
                             placeholder="Enter Last name"
-                            className={`w-full text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5 
+                            className={`w-full text-xs sm:text-sm rounded-md border py-4.5 
                 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                 focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
                             value={lastName}
@@ -765,9 +765,9 @@ const MyProfile = () => {
                             placeholder="Enter Email"
                             value={email}
                             onChange={handleEmailChange}
-                            className={`w-full text-xs sm:text-sm rounded-lg border  border-gray-300 py-4.5
+                            className={`w-full text-xs sm:text-sm rounded-md border py-4.5
                     focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : "border-[#CBD5E1]"}`}
+                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : " "}`}
                             
                         />
                         {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
@@ -873,7 +873,7 @@ const MyProfile = () => {
                                 onChange={(e) => handleCalendarSearch(e.target.value)}
                                 onFocus={handleCalendarFocus}
                                 autoComplete="off"
-                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
@@ -933,7 +933,7 @@ const MyProfile = () => {
                                 onChange={(e) => handleLanguageSearch(e.target.value)}
                                 onFocus={handleLanguageFocus}
                                 autoComplete="off"
-                                className="w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
@@ -993,7 +993,7 @@ const MyProfile = () => {
                                 onChange={(e) => handleTimezoneSearch(e.target.value)}
                                 onFocus={handleTimezoneFocus}
                                 autoComplete="off"
-                                className={`w-full pr-20 text-xs sm:text-sm rounded-lg border border-gray-300 py-4.5
+                                className={`w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
                                             focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                                             focus-visible:bg-blue-50 !text-sm placeholder:text-xs 
                                             ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
@@ -1056,7 +1056,7 @@ const MyProfile = () => {
                                     placeholder="Enter current password"
                                     name="current-password"
                                     autoComplete="new-password"
-                                    className="w-full text-xs sm:text-sm rounded-lg border border-gray-300 pr-10 py-4.5
+                                    className="w-full text-xs sm:text-sm rounded-md border pr-10 py-4.5
                                         focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
                                         focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
                                  
@@ -1092,7 +1092,7 @@ const MyProfile = () => {
                                     placeholder='Enter new password'
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
-                                    className={`pr-10  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
                                    
                                 />
                                 <button
@@ -1162,7 +1162,7 @@ const MyProfile = () => {
                                     placeholder='Confirm new password'
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                    className={`pr-12  !placeholder:text-xs w-full rounded-lg border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
                                   
                                 />
                                 <button
@@ -1297,7 +1297,7 @@ const MyProfile = () => {
             </div>
 
             {/* Update button with call */}
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex justify-end pr-4 sm:pr-6">
                 <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
                     {loading ? (
                         <>

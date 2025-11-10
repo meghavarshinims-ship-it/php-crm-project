@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('companies', function (Blueprint $table) {
-            $table->boolean('is_reseller')->default(0);
+        Schema::table('employees', function (Blueprint $table) {
            
+            // Add new boolean columns
+            $table->string('phone_no', 20)->nullable()->after('emergency_mobile_no');
+                   
         });
     }
 
@@ -22,10 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('companies', function (Blueprint $table) {
-            $table->dropColumn([
-                'is_reseller',
-            ]);
-        });
+        //
     }
 };

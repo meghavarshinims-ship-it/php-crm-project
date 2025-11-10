@@ -167,7 +167,7 @@ class OutlookController extends Controller
         foreach ($request->value as $notification) {
             [$tenantIdentifier, $employeeId] = explode('|', $notification['clientState']);
             
-            logger("hi from outlook webhook", [$tenantIdentifier, $employeeId]);
+            
 
             // Switch tenant DB
             $company = MasterCompany::where('identifier', $tenantIdentifier)->first();
@@ -201,8 +201,13 @@ class OutlookController extends Controller
             }
 
             $message = $response->json();
-
-
+            $userResponse = Http::withToken($accessToken)
+    ->get('https://graph.microsoft.com/v1.0/me');
+            $mailUserId = null;
+            if ($userResponse->successful()) {
+                $userData = $userResponse->json();
+                $mailUserId = $userData['id'] ?? null; // ← Your mail user ID (GUID)
+            }
             // 3️⃣ Identify if this is a REPLY to an email we sent
             $inReplyToId = $message['inReplyTo'] ?? null;
             $conversationId = $message['conversationId'] ?? null;
@@ -245,7 +250,7 @@ class OutlookController extends Controller
                 $contactId = $contact?->id;
             }
 
-
+            logger("hi from outlook webhook", [$message,$mailUserId]);
             $emailLog = EmailLog::updateOrCreate(
                 [
                     'message_id' => $message['internetMessageId'] ?? null,
@@ -263,6 +268,7 @@ class OutlookController extends Controller
                     'in_reply_to'  => $message['inReplyTo'] ?? $inReplyToId ?? null,
                     'provider'    => 'outlook',
                     'references' => $message['id'] ?? null,
+                    'mail_user_id' => $mailUserId,
                     'received_at' => !empty($message['receivedDateTime'])
                         ? \Carbon\Carbon::parse($message['receivedDateTime'])->format('Y-m-d H:i:s')
                         : now(),

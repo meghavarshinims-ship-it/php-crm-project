@@ -42,7 +42,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   onStar
 }) => {
   const [AISummary, setAISummary] = useState("Analyzing conversation...")
-  const [showSummary, setShowSummary] = useState(true)
+  const [showSummary, setShowSummary] = useState(false)
   const [showDraft, setShowDraft] = useState(false)
   const [AIDraftText, setAIDraftText] = useState("")
   const [copied, setCopied] = useState(false)
@@ -53,9 +53,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
   const formatReply = (reply: any): any => {
     return {
       id: String(reply.id),
-      author: reply.employee?.first_name
-        ? `${reply.employee.first_name} ${reply.employee.last_name || ''}`.trim()
-        : reply.employee?.work_email?.split('@')[0] || 'employee',
+      author: reply.status === "SENT" ? `${reply.employee?.first_name} ${reply.employee?.last_name || ''}` : `${reply.contact?.first_name} ${reply.contact?.last_name || ''}`,
       avatar: reply.employee?.profile_picture || '',
       subject: reply.subject || 'Re: ' + selectedEmail.subject,
       content: reply.body || '',
@@ -85,8 +83,8 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
 
     return {
       id: String(selectedEmail.id),
-      author: selectedEmail.contact?.first_name
-        ? `${selectedEmail.contact.first_name} ${selectedEmail.contact.last_name || ''}`.trim()
+      author: selectedEmail.employee
+        ? `${selectedEmail.employee?.first_name} ${selectedEmail.employee.last_name || ''}`.trim()
         : selectedEmail.contact?.email?.split('@')[0] || 'Unknown',
       avatar: selectedEmail.contact?.profile || '',
       subject: selectedEmail.subject || 'No Subject',
@@ -109,6 +107,7 @@ const EmailViewer: React.FC<EmailViewerProps> = ({
         type: att.type || 'application/octet-stream'
       })) || [],
       replies: selectedEmail.replies?.map((reply: any) => formatReply(reply)) || [],
+      status: selectedEmail.status
     }
   }, [selectedEmail])
 

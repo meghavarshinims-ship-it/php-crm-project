@@ -213,7 +213,8 @@ Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']
 Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testInvoiceEmail']);
 
 // Handle payment success (after Stripe checkout)
-Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess']);
+Route::post('/stripe/payments', [BillingController::class, 'PaymentUpdate']);
+Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess'])->name('billing.payment.success');
 
 // Stripe checkout
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
@@ -240,6 +241,8 @@ Route::post('resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
 Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
+Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadResellerLogo']);
+
 
 // Routes with ID parameters - use constraints
 Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
@@ -283,10 +286,15 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/', [EmailSequencesStepController::class, 'store']);
             Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
             Route::get('/{id}', [EmailSequencesStepController::class, 'show']);
-            Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
+            // Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
             Route::delete('/{id}', [EmailSequencesStepController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequencesStepController::class, 'restore']);
             Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
+            Route::post('/bulk-store', [EmailSequencesStepController::class, 'bulkStore']);
+            Route::put('/bulk-update', [EmailSequencesStepController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [EmailSequencesStepController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [EmailSequencesStepController::class, 'bulkRestore']);
+            Route::delete('/bulk-force-delete', [EmailSequencesStepController::class, 'bulkForceDelete']);
         });
         // New email box routes
         // Share Piplines

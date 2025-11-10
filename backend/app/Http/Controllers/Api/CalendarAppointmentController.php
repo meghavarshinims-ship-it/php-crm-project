@@ -89,8 +89,12 @@ class CalendarAppointmentController extends Controller
             // --- Handle Contact ---
             $contactId = $validated['contact_id'] ?? null;
 
-            $profileResponse = (new BusinessProfileController())->getBusinessProfile($request);
-            $company = $profileResponse->getData(true)['data']['company'];
+            // $profileResponse = (new BusinessProfileController())->getBusinessProfile($request);
+            // $company = $profileResponse->getData(true)['data']['company'];
+
+            $company = getUserCompanyDetails();
+
+            // dd($company->id);
 
             $contactEmail = $validated['email'] ?? null;
 

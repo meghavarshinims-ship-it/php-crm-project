@@ -5,14 +5,16 @@ export interface LeadConversionFilters {
     to?: string;
     ownerIds?: number[];
     sourceIds?: number[];
+    export?: string; // ✅ added for backend Excel export
 }
 
 export const getLeadConversionReport = async (filters: LeadConversionFilters = {}) => {
     const payload = {
         from: filters.from || null,
         to: filters.to || null,
-        ownerIds: filters.ownerIds || [],
-        sourceIds: filters.sourceIds || [],
+        ownerIds: filters.ownerIds || null,
+        sourceIds: filters.sourceIds || null,
+        export: filters.export || null, // ✅ include when exporting
     };
 
     const { data } = await axios.post(`/reports/contacts-opportunities`, payload);

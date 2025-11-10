@@ -333,13 +333,13 @@ export default function UpdateCalendar() {
                           <FormControl>
                             <div className='flex items-center gap-3'>
                               {[
-                                '#ef4444',
-                                '#22c55e',
-                                '#3b82f6',
-                                '#f59e0b',
-                                '#8b5cf6',
+                                '#4DB251',
+                                '#FFBF00',
+                                '#02BCD9',
+                                '#DF2D75',
+                                '#DE682C',
                                 '#fb923c',
-                                '#4d7c0f',
+                                '#A32CDE',
                               ].map((color) => (
                                 <Button
                                   key={color}

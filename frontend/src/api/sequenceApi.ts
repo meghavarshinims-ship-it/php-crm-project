@@ -75,6 +75,45 @@ export const getTempletById = async (TempletId?: number) => {
   return data.data;
 };
 
+export const updateSetting = async (seqId?: number, payload?: any) => {
+  if (!seqId) throw new Error("Sequence ID is required");
+  if (!payload) throw new Error("Payload is missing");
+
+  try {
+    const { data } = await axios.patch(`email-sequences/${seqId}/status`, payload);
+    return data?.data || data;
+  } catch (error: any) {
+    console.error("❌ Error updating workflow settings:", error);
+    throw error;
+  }
+};
+
+// export const getSettingByID = async (seqId?: number) => {
+//   if (!seqId) throw new Error("Sequence ID is required");
+//   // /email-sequences/34/sequencestep
+//   try {
+//     const { data } = await axios.get(`email-sequences/${seqId}/sequencestep`);
+//     return data?.data || data;
+//   } catch (error: any) {
+//     console.error("❌ Error updating workflow settings:", error);
+//     throw error;
+//   }
+// };
+
+
+export const updateSequenceInActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.delete(`email-sequences/${seqId}`);
+  return data.data;
+};
+
+export const updateSequenceActive = async (seqId?: number) => {
+  if (!seqId) return; // optional safety
+  const { data } = await axios.patch(`email-sequences/${seqId}/restore`);
+  return data.data;
+};
+
+
 
 
 

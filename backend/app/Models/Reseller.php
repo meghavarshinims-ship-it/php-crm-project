@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\Storage;
+
 
 class Reseller extends Authenticatable
 {
@@ -23,7 +25,7 @@ class Reseller extends Authenticatable
         'contact_person',
         'phone_number',
         'email',
-        'password', // ✅ Add password field
+        'password', 
         'reseller_logo',
          'employee_id',
         'status',
@@ -49,19 +51,20 @@ class Reseller extends Authenticatable
     /**
      * ✅ Relationship: one reseller has many companies
      */
-    public function companies()
+  public function getResellerLogoUrlAttribute()
     {
-        return $this->hasMany(Company::class, 'reseller_id');
+        if (!$this->reseller_logo) {
+            return null;
+        }
+        
+        return Storage::disk('public')->url($this->reseller_logo);
     }
 
     /**
-     * ✅ Accessor: get logo full URL
+     * Relationship with companies
      */
-    public function getResellerLogoUrlAttribute(): ?string
+    public function companies()
     {
-        if ($this->reseller_logo) {
-            return asset('storage/' . $this->reseller_logo);
-        }
-        return null;
+        return $this->hasMany(Company::class);
     }
 }

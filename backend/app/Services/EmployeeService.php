@@ -253,7 +253,7 @@ class EmployeeService
             $employee = Employee::findOrFail($id);
             $data = $request->all();
             $data["first_name"] = ucfirst(strtolower($request->first_name));
-
+            $data["phone_no"] = !empty($request->phone_no)?$request->phone_no:null;
             // Handle profile picture upload
             if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
                 $data['profile_picture'] = $data['profile_picture']->store('employee_profiles', 'public');

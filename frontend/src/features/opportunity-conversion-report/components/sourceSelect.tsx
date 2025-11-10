@@ -5,8 +5,8 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChevronDown } from "lucide-react"; // ✅ import chevron
 
-const formatSourceName = (sourceArray: any) => {
-    return sourceArray.map((item: any) => ({
+const formatSourceName = (sourceArray: any[]) => {
+    return sourceArray.map((item) => ({
         id: item.id ?? item.source_id ?? item.value ?? item._id,
         name: item.name ?? item.source_name ?? item.label ?? "Unnamed Source",
     }));
@@ -41,6 +41,15 @@ export function SourceSelect({
         }
     };
 
+    // ⚡ NEW: Select All / Clear All toggle
+    const handleSelectAll = () => {
+        if (value.length === localSources.length) {
+            onChange([]); // Clear all
+        } else {
+            onChange(localSources.map((src) => src.id)); // Select all
+        }
+    };
+
     const handleClearAll = () => {
         onChange([]);
         setSearchTerm("");
@@ -54,6 +63,9 @@ export function SourceSelect({
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
+
+    // ⚡ NEW: Check if all are selected
+    const allSelected = value.length === localSources.length && localSources.length > 0;
 
     return (
         <div className="space-y-2">
@@ -83,17 +95,30 @@ export function SourceSelect({
                         className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:outline-none !ring-0 !outline-none"
                     />
 
+                    {/* ⚡ NEW: Select All / Clear All toggle */}
+                    {localSources.length > 0 && (
+                        <div
+                            className="flex items-center gap-2 px-2 py-1 mb-1 hover:bg-gray-50 rounded cursor-pointer"
+                            onClick={handleSelectAll}
+                        >
+                            <Checkbox checked={allSelected} />
+                            <span className="text-sm font-medium text-blue-600">
+                                {allSelected ? "Clear All" : "Select All"}
+                            </span>
+                        </div>
+                    )}
 
-                    {/* 🧹 Clear All */}
-                    {value.length > 0 && (
+                    {/* 🧹 Clear All Button */}
+                    {value.length > 0 && !allSelected && (
                         <div
                             onClick={handleClearAll}
                             className="text-xs text-blue-600 hover:underline cursor-pointer mb-2 px-2"
                         >
-                            Clear All
+                            Clear Selection
                         </div>
                     )}
 
+                    {/* ✅ Source List */}
                     <div className="max-h-56 overflow-y-auto space-y-1">
                         {filteredSources.length > 0 ? (
                             filteredSources.map((src) => (

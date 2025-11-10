@@ -10,6 +10,7 @@ use App\Http\Resources\InvoiceResource;
 use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Carbon\Carbon;
 
 class InvoiceController extends Controller
 {
@@ -19,10 +20,90 @@ class InvoiceController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['company_id', 'status', 'q', 'per_page']);
-        $invoices = $this->service->list($filters, (int) ($request->query('per_page', 15)));
+        $filters = $request->only(['company_id','status','q','tab','per_page']);
+    $perPage = (int) ($filters['per_page'] ?? 15);
 
-        return InvoiceResource::collection($invoices);
+    $paginatedInvoices = $this->service->list($filters, $perPage);
+
+
+    $latestUpdateAll = null;
+    $latestPaidUpdate = null;
+    $latestUnpaidUpdate = null;
+    $latestDueSoonUpdate = null;
+
+    // Compute summary on current page
+    $today = Carbon::today();
+    $overTotal = $overPaidAmount = $unPaidAmount = $dueIn7Days = 0;
+
+    foreach ($paginatedInvoices->items() as $invoice) {
+
+    $updatedAt = Carbon::parse($invoice->updated_at);
+    $latestUpdateAll = $latestUpdateAll ? max($latestUpdateAll, $updatedAt) : $updatedAt;
+
+
+        $baseAmount = (float) $invoice->total_amount;
+        $taxPercent = (float) $invoice->tax_percentage;
+        $taxAmount = ($baseAmount * $taxPercent) / 100;
+        $grandTotal = $baseAmount + $taxAmount;
+        $overTotal += $grandTotal;
+
+
+        $paidAmount = (float)$invoice->paid_amount;
+        $remaining = max($grandTotal - $paidAmount, 0);
+        if ($remaining > 0) {
+            $unPaidAmount += $remaining;
+        }
+
+
+       $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date) : null;
+
+        if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
+            $dueIn7Days += $remaining;
+        }
+
+      
+      //  if ($dueDate && $dueDate->lt($today) && $remaining > 0) {
+
+            $overPaidAmount += $paidAmount;
+        //}
+
+
+          if ($paidAmount > 0) {
+        $latestPaidUpdate = $latestPaidUpdate ? max($latestPaidUpdate, $updatedAt) : $updatedAt;
+    }
+    if ($remaining > 0) {
+        $latestUnpaidUpdate = $latestUnpaidUpdate ? max($latestUnpaidUpdate, $updatedAt) : $updatedAt;
+    }
+
+    $dueDate = Carbon::parse($invoice->due_date);
+    if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
+        $latestDueSoonUpdate = $latestDueSoonUpdate ? max($latestDueSoonUpdate, $updatedAt) : $updatedAt;
+    }
+
+
+  
+    }
+
+    $format = fn($date) => $date ? Carbon::parse($date)->format('M d') : null;
+
+
+    // Wrap paginator in ResourceCollection with meta
+    return InvoiceResource::collection($paginatedInvoices)
+        ->additional([
+            'meta' => [
+                'summary' => [
+                    'over_total' => number_format($overTotal,2),
+                    'over_total_date' => $format($latestUpdateAll),
+                    'over_paid_amount' => number_format($overPaidAmount,2),
+                    'over_paid_amount_date' => $format($latestPaidUpdate),
+                    'un_paid_amount' => number_format($unPaidAmount,2),
+                     'un_paid_date' => $format($latestUnpaidUpdate),
+                    'due_in_7_days' => number_format($dueIn7Days,2),
+                    'due_in_7_days_date' =>  $format($latestDueSoonUpdate),
+                ]
+            ]
+        ]);
+
     }
 
     public function show(int $id)

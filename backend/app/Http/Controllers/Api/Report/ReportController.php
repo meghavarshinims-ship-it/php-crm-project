@@ -172,7 +172,7 @@ class ReportController extends Controller
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
 
-        $results = Contact::join('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
+        $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
                 'contacts.source as Source',
                 DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
@@ -222,7 +222,7 @@ class ReportController extends Controller
         $request->validate([
             'from' => 'nullable|date',
             'to' => 'nullable|date',
-            'sources' => 'array|nullable',
+            'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'nullable|string|in:All,Converted,Not Converted',
             'limit' => 'nullable|integer|min:1',
@@ -231,7 +231,7 @@ class ReportController extends Controller
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
-        $sources = $request->sources ?? [];
+        $sources = $request->sourceIds ?? [];
         $owners = $request->ownerIds ?? [];
         $status = $request->status ?? 'All';
         $limit = $request->limit ?? 1000;

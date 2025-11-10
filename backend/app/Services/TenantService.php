@@ -351,6 +351,8 @@ public function createCompanyOnly(array $companyData): array
                 "crm_type" => $companyData['crm_type'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
+                 'logo' => $companyData['logo'] ?? null,
+
             ]);
 
             // ✅ Step 2: Create employee record in MASTER database
@@ -562,7 +564,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
                 "email" => $company->email,
                 "phone" => $company->phone,
                 "address" => $company->address,
-                "country_code" => $company->country_code,
+                "logo"  => $company->getRawOriginal('logo'), // Use raw database value                "country_code" => $company->country_code,
                 'created_at' => now(),
                 'updated_at' => now(),
                 "gotincite_company_id" => $company->gotincite_company_id,
@@ -672,6 +674,7 @@ public function updateCompany(Company $company, array $companyData): array
                 'timezone_id' => $companyData['timezone_id'] ?? $company->timezone_id,
                 'status' => $companyData['status'] ?? $company->status,
                 'contact_person' => $companyData['contact_person'] ?? $company->contact_person,
+                'logo' => array_key_exists('logo', $companyData) ? $companyData['logo'] : $company->logo,
             ];
 
             // Update slug and identifier if name changed
@@ -761,7 +764,7 @@ public function updateCompany(Company $company, array $companyData): array
                     "email" => $company->email,
                     "phone" => $company->phone,
                     "address" => $company->address,
-                    "country_code" => $company->country_code,
+                    "logo"  => $company->getRawOriginal('logo'), // Use raw database value                    "country_code" => $company->country_code,
                     'created_at' => now(),
                     'updated_at' => now(),
                     "gotincite_company_id" => $company->gotincite_company_id,

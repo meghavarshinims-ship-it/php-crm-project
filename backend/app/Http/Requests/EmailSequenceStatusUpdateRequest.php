@@ -16,11 +16,11 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'emails_delivered' => 'nullable|integer|min:0',
-            'emails_opened' => 'nullable|integer|min:0',
-            'emails_clicked' => 'nullable|integer|min:0',
-            'emails_replied' => 'nullable|integer|min:0',
-            'emails_bounced' => 'nullable|integer|min:0',
+            // 'emails_delivered' => 'nullable|integer|min:0',
+            // 'emails_opened' => 'nullable|integer|min:0',
+            // 'emails_clicked' => 'nullable|integer|min:0',
+            // 'emails_replied' => 'nullable|integer|min:0',
+            // 'emails_bounced' => 'nullable|integer|min:0',
             'allow_reentry' => 'nullable|boolean',
             'allow_multiple_opportunities' => 'nullable|boolean',
             'stop_on_response' => 'nullable|boolean',
