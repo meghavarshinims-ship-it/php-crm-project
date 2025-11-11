@@ -443,7 +443,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     return (
         <div className="flex items-center gap-4 w-1/2">
             <div className="w-full">
-                <p className="font-semibold text-sm rounded-lg">Due Date <span className="text-red-500">*</span></p>
+                <p className="font-semibold text-sm rounded-lg">Start Date <span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
