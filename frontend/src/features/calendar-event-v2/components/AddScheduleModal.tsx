@@ -957,6 +957,38 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
               </div>
             )}
 
+            {/* Calendar selector */}
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={calendarSvg} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">Choose Calendar</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={selectedCalendarId}
+                  onValueChange={(v) => {
+                    setSelectedCalendarId(v)
+                    const dateYmd = popDate || (startDate ? startDate.split('T')[0] : '')
+                    if (v && dateYmd) {
+                      setSelectedDateForAvailability(dateYmd)
+                    }
+                  }}
+                >
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder="Select calendar" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {calendars.map((c) => (
+                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+              </div>
+            </div>
+
             {/* Description with Rich Text Editor */}
             <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2 pt-2">
@@ -991,38 +1023,6 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                   {/* <TextEditorToolbar targetRef={textRef} /> */}
                 {/* </div> */}
                 {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
-              </div>
-            </div>
-
-            {/* Calendar selector */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={calendarSvg} className="w-3 h-3" />
-                </div>
-                <label className="text-sm font-medium">Choose Calendar</label>
-              </div>
-              <div className="min-w-0 w-full">
-                <Select
-                  value={selectedCalendarId}
-                  onValueChange={(v) => {
-                    setSelectedCalendarId(v)
-                    const dateYmd = popDate || (startDate ? startDate.split('T')[0] : '')
-                    if (v && dateYmd) {
-                      setSelectedDateForAvailability(dateYmd)
-                    }
-                  }}
-                >
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Select calendar" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {calendars.map((c) => (
-                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
               </div>
             </div>
 
