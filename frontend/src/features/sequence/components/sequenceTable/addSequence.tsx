@@ -39,6 +39,7 @@ export interface SequenceFormData {
   finalText?: string;
   id?: number;
   templates: string;
+
 }
 
 interface EmailTemplate {
@@ -269,6 +270,7 @@ export default function AddSequence({
       step_type: "",
       step_order: (formData.step_order ?? 0) + 1,
       templates: "",
+      
     });
     setTemplateData(null);
     onClose(false);
