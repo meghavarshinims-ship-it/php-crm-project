@@ -177,7 +177,7 @@ class CalendarAppointmentController extends Controller
                 );
 
                 // Send to employee in CALENDAR timezone
-                Mail::to($employee?->work_email)->send(
+                Mail::to($employee->work_email)->send(
                     new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar)
                 );
             } catch (\Exception $mailException) {
@@ -222,17 +222,17 @@ class CalendarAppointmentController extends Controller
             
 
             // --- Conflict Check ---
-            $exists = CalendarAppointment::where('calendar_id', $calendar->id)
-                ->where('record_status', 1)
-                ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
-                    $q->where('start_time', '<', $endTimeUTC)
-                    ->where('end_time', '>', $startTimeUTC);
-                })
-                ->exists();
+            // $exists = CalendarAppointment::where('calendar_id', $calendar->id)
+            //     ->where('record_status', 1)
+            //     ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
+            //         $q->where('start_time', '<', $endTimeUTC)
+            //         ->where('end_time', '>', $startTimeUTC);
+            //     })
+            //     ->exists();
 
-            if ($exists) {
-                return apiResponse(409, "Selected slot is already booked");
-            }
+            // if ($exists) {
+            //     return apiResponse(409, "Selected slot is already booked");
+            // }
 
 
             // --- Handle guest ---
@@ -284,7 +284,7 @@ class CalendarAppointmentController extends Controller
                 'guest_list'        => $finalGuestList,
             ]);
 
-             if (!empty($contactIdsToAttach)) {
+            if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
             }
 
