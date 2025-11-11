@@ -37,6 +37,8 @@ import { cn } from "@/lib/utils"
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor"
 import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
 import { useEmailFolders } from "../../hooks/useEmailTemplates"
+import EmailTemplateCard from "./EmailTemplateCard"
+import { DefaultEmailTemplate, getDefaultEmailTemplates } from "@/api/defaultEmailTemplatesApi"
 
 // ✅ Variable token mapping
 const TEMPLATE_VARIABLES: Record<string, string> = {
@@ -94,6 +96,7 @@ const OPTIONS = [
 
 export default function TemplateSelect() {
   const [openNew, setOpenNew] = useState(false)
+  const [openTemplate, setOpenTemplate] = useState(false)
   const [openPreview, setOpenPreview] = useState(false)
   const [selected, setSelected] = useState("")
   const [templateName, setTemplateName] = useState("")
@@ -185,6 +188,46 @@ export default function TemplateSelect() {
     }
   }, [openNew, openPreview])
 
+  useEffect(() => {
+    if (openTemplate) {
+      setSelected("")
+      resetForm();                    // 🔹 reset your form
+      fetchTemplates();               // 🔹 trigger API only when dialog opens
+    }
+  }, [openTemplate]);
+
+  const [templates, setTemplates] = useState<DefaultEmailTemplate[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchTemplates = async () => {
+    setLoading(true);                 // 🔹 moved here for clarity
+    try {
+      const response = await getDefaultEmailTemplates();
+      setTemplates(response);
+    } catch (error) {
+      console.error("❌ Failed to fetch templates", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ When user chooses a template, open the new template dialog pre-filled
+  const handleUseTemplate = (template: DefaultEmailTemplate) => {
+    // Close the template chooser
+    setOpenTemplate(false);
+
+    // Pre-fill new template dialog fields
+    setTemplateName(template.template_name || "");
+    setHtmlCode(template.content || "");
+
+    // Open the "New Template" dialog
+    setOpenNew(true);
+  };
+
+  // if (loading) {
+  //   return <div className="text-center py-6 text-gray-500">Loading templates...</div>;
+  // }
+
   return (
     <div className="w-[210px]">
       {/* ===== Select Dropdown ===== */}
@@ -193,7 +236,7 @@ export default function TemplateSelect() {
         onValueChange={(value) => {
           setSelected(value)
           if (value === "new") setOpenNew(true)
-          if (value === "choose") alert("Choose Template clicked!")
+          if (value === "choose") setOpenTemplate(true)
         }}
       >
         <SelectTrigger
@@ -410,6 +453,65 @@ export default function TemplateSelect() {
                         Save & Preview
                         </Button> */}
                 <Button variant="outline" onClick={() => setOpenNew(false)}>
+                  Cancel
+                </Button>
+                <Button variant="default" onClick={handleSave}>
+                  Save
+                </Button>
+              </DialogFooter>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===== View Template Dialog ===== */}
+      <Dialog open={openTemplate} onOpenChange={setOpenTemplate}>
+        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[90vw] lg:max-w-[90vw] xl:max-w-[90vw] overflow-hidden">
+          <div className="flex flex-col max-h-[95vh]">
+            {/* Header */}
+            <div className="px-6 pt-6 pb-5 flex-shrink-0">
+              <DialogHeader className="mb-0 text-left">
+                <DialogTitle>Choose a Template</DialogTitle>
+              </DialogHeader>
+            </div>
+
+            <Separator className="bg-gray-300 h-[1px] flex-shrink-0" />
+
+            {/* Scrollable Template Section */}
+            <div className="flex-1 overflow-y-auto min-h-0">
+              <div className="flex-1 overflow-y-auto px-6 py-5 min-h-0">
+                {loading ? (
+                  <div className="text-center py-10 text-gray-500">Loading templates...</div>
+                ) : templates.length === 0 ? (
+                  <div className="text-center py-10 text-gray-400">No templates available</div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {templates.map((template) => (
+                      <EmailTemplateCard
+                        key={template.id}
+                        template={{
+                          id: template.id,
+                          title: template.template_name,
+                          htmlCode: template.content,
+                          footerTitle: template.template_name,
+                          buttonText: "Use Template",
+                          gradientFrom: "from-indigo-900",
+                          gradientTo: "to-indigo-700",
+                        }}
+                        onUseTemplate={() => handleUseTemplate(template)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <Separator className="bg-gray-300 h-[1px] flex-shrink-0" />
+
+            {/* Footer Buttons */}
+            <div className="bg-background flex-shrink-0 w-full px-6 py-3 border-t border-gray-200">
+              <DialogFooter className="flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setOpenTemplate(false)}>
                   Cancel
                 </Button>
                 <Button variant="default" onClick={handleSave}>
