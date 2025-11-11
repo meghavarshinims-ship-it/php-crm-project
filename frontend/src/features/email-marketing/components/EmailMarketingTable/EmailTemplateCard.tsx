@@ -1,5 +1,3 @@
-import React from "react";
-
 const EmailTemplateCard = ({ template, onUseTemplate }) => {
     const {
         title = "Untitled Template",
@@ -14,7 +12,7 @@ const EmailTemplateCard = ({ template, onUseTemplate }) => {
         <div className="w-full bg-white border border-gray-200 rounded-xl shadow-md overflow-hidden transition hover:shadow-lg">
             {/* HTML Preview */}
             <div
-                className={`w-full min-h-[16rem] max-h-[256px] overflow-hidden p-6 block text-center bg-gradient-to-b ${gradientFrom} ${gradientTo} text-white`}
+                className={`w-full min-h-[16rem] max-h-[256px] overflow-hidden p-4 block text-center bg-[#ddd] text-white`}
                 dangerouslySetInnerHTML={{ __html: htmlCode }}
             />
 
