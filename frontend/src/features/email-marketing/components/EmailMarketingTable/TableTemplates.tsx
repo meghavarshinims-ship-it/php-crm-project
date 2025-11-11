@@ -91,7 +91,7 @@ const DocumentListView: React.FC = () => {
 
   return (
     <>
-      <PageHeader>Email Marketing</PageHeader>
+      <PageHeader showBackButton>Email Marketing</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
               <div className="space-y-6 rounded-md bg-white">

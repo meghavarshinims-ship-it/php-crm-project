@@ -114,7 +114,7 @@ export default function TemplateSelect() {
   const validateForm = () => {
     const newErrors: { [key: string]: string } = {}
     if (!templateName.trim()) newErrors.templateName = "Template Name is required"
-    if (!subject.trim()) newErrors.subject = "Subject is required"
+    if (!subject.trim()) newErrors.subject = "Email Subject is required"
     if (!folder.trim()) newErrors.folder = "Folder selection is required"
     if (!htmlCode.trim() || htmlCode === "<p><br></p>") newErrors.htmlCode = "Main content is required"
 
@@ -137,7 +137,7 @@ export default function TemplateSelect() {
       else {
         if (field === "templateName") newErrors.templateName = "Template Name is required"
         if (field === "folder") newErrors.folder = "Folder selection is required"
-        if (field === "subject") newErrors.subject = "Subject is required"
+        if (field === "subject") newErrors.subject = "Email Subject is required"
         if (field === "htmlCode") newErrors.htmlCode = "Main content is required"
       }
       return newErrors
@@ -247,8 +247,18 @@ export default function TemplateSelect() {
           <SelectValue placeholder="Select Template Option" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="new">New Template</SelectItem>
-          <SelectItem value="choose">Choose a Template</SelectItem>
+          <SelectItem
+            value="new"
+            className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black"
+          >
+            New Template
+          </SelectItem>
+          <SelectItem
+            value="choose"
+            className="cursor-pointer data-[highlighted]:bg-[#F3F4F8] data-[highlighted]:text-black"
+          >
+            Choose a Template
+          </SelectItem>
         </SelectContent>
       </Select>
 
@@ -329,75 +339,71 @@ export default function TemplateSelect() {
                   <Label htmlFor="subject" className="pb-2">
                     Subject<span className="text-red-500">*</span>
                   </Label>
-                  <Input
-                    id="subject"
-                    ref={subjectRef} // ✅ Added ref
-                    placeholder="Enter email subject"
-                    value={subject}
-                    onChange={(e) =>
-                      handleFieldChange("subject", e.target.value)
-                    }
-                    className={cn(errors.subject && "border-red-500")}
-                  />
-                  {errors.subject && (
-                    <p className="text-xs text-red-500 mt-1">{errors.subject}</p>
-                  )}
-                </div>
-
-                {/* Variable Selector Trigger */}
-                <div>
-                  <Label className="pb-2">&nbsp;</Label>
-                  <Popover open={openVariables} onOpenChange={setOpenVariables}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        size="icon"
-                        variant="outline"
-                        className="mt-auto mb-[2px]"
-                      >
-                        <Braces className="h-4 w-4" />
-                      </Button>
-                    </PopoverTrigger>
-
-                    <PopoverContent className="w-[250px] p-0">
-                      <Command>
-                        <CommandGroup heading="Basic Attributes">
-                          <hr className="pb-2" />
-
-                          {/* 🔍 Search Input */}
-                          <div className="px-2 pb-2">
-                            <CommandInput placeholder="Search attributes..." />
-                          </div>
-
-                          {/* ✅ Scrollable area (fixed mouse wheel issue) */}
-                          <div
-                            className="max-h-56 overflow-y-auto custom-scroll"
-                            style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
-                            onWheel={(e) => e.stopPropagation()}
+                  <div className="flex gap-2">
+                    <Input
+                      id="subject"
+                      ref={subjectRef} // ✅ Added ref
+                      placeholder="Enter email subject"
+                      value={subject}
+                      onChange={(e) =>
+                        handleFieldChange("subject", e.target.value)
+                      }
+                      className={cn(errors.subject && "border-red-500")}
+                    />
+                    {/* Variable Selector Trigger */}
+                    <div>
+                      {/* <Label className="pb-2">&nbsp;</Label> */}
+                      <Popover open={openVariables} onOpenChange={setOpenVariables}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            size="icon"
+                            variant="outline"
+                            className="mt-auto mb-[2px]"
                           >
-                            {OPTIONS.map((option) => (
-                              <CommandItem
-                                key={option.value}
-                                onSelect={() => {
-                                  const token = TEMPLATE_VARIABLES[option.value]
-                                  if (token) {
-                                    handleFieldChange(
-                                      "subject",
-                                      subject ? subject + " " + token : token
-                                    )
-                                  }
-                                }}
-                                className="cursor-pointer"
-                              >
-                                <span>{option.label}</span>
-                              </CommandItem>
-                            ))}
-                          </div>
-                        </CommandGroup>
-                      </Command>
+                            <Braces className="h-4 w-4" />
+                          </Button>
+                        </PopoverTrigger>
 
-                      {/* Inline scrollbar styling */}
-                      <style>
-                        {`
+                        <PopoverContent className="w-[250px] p-0">
+                          <Command>
+                            <CommandGroup heading="Basic Attributes">
+                              <hr className="pb-2" />
+
+                              {/* 🔍 Search Input */}
+                              <div className="px-2 pb-2">
+                                <CommandInput placeholder="Search attributes..." />
+                              </div>
+
+                              {/* ✅ Scrollable area (fixed mouse wheel issue) */}
+                              <div
+                                className="max-h-56 overflow-y-auto custom-scroll"
+                                style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                                onWheel={(e) => e.stopPropagation()}
+                              >
+                                {OPTIONS.map((option) => (
+                                  <CommandItem
+                                    key={option.value}
+                                    onSelect={() => {
+                                      const token = TEMPLATE_VARIABLES[option.value]
+                                      if (token) {
+                                        handleFieldChange(
+                                          "subject",
+                                          subject ? subject + " " + token : token
+                                        )
+                                      }
+                                    }}
+                                    className="cursor-pointer"
+                                  >
+                                    <span>{option.label}</span>
+                                  </CommandItem>
+                                ))}
+                              </div>
+                            </CommandGroup>
+                          </Command>
+
+                          {/* Inline scrollbar styling */}
+                          <style>
+                            {`
         .custom-scroll::-webkit-scrollbar {
           width: 6px;
         }
@@ -410,11 +416,16 @@ export default function TemplateSelect() {
           scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
         }
       `}
-                      </style>
-                    </PopoverContent>
-                  </Popover>
+                          </style>
+                        </PopoverContent>
+                      </Popover>
 
 
+                    </div>
+                  </div>
+                  {errors.subject && (
+                    <p className="text-xs text-red-500 mt-1">{errors.subject}</p>
+                  )}
                 </div>
               </div>
 
