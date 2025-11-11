@@ -278,7 +278,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
       if(watchBillingFrequency && watchBillingType){
         if(watchBillingType ==='employee'){
-            setCostText(`Cost per ${watchBillingFrequency} per ${watchType ==='companies' ? "Employees": "Comapanies" }`)
+            setCostText(`Cost per ${watchBillingFrequency} per `)
         } else {
           setCostText(`${toTitleCase(watchBillingType)} - Cost per ${watchBillingFrequency}`)
         }
@@ -328,11 +328,13 @@ useEffect(() => {
         ...orgData,
       }));
       setClients(orgData.data);
+
       form.setValue('company_id', '');
     } catch (err) {
       console.error("Failed to fetch organizations", err);
     }
   };
+
   fetchAndSetClients();
 }, [type]);
 
@@ -507,11 +509,18 @@ useEffect(() => {
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {options.map((opt) => (
-                                    <SelectItem key={opt.value} value={String(opt.value)}>
-                                      {opt.label}
-                                    </SelectItem>
-                                  ))}
+                                  {options.map((opt) => {
+                                    let displayLabel = opt.label;
+                                    if (name === "billing_type" && opt.value === "employee") {
+                                      displayLabel =
+                                      watchType === "companies" ? "Per Employees" : "Per Companies";
+                                    }
+                                    return (
+                                      <SelectItem key={opt.value} value={String(opt.value)}>
+                                        {displayLabel}
+                                      </SelectItem>
+                                    );
+                                  })}
                                 </SelectContent>
                               </Select>
                             </FormControl>

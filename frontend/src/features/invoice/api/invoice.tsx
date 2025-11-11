@@ -61,10 +61,16 @@ export interface Invoice {
   created_at: string;
   updated_at: string;
 }
-export const getInvioces = async (page = 1 , searchQuery: string,tab:string): Promise<InvoiceListResponse> => {
-  const { data } = await axios.get("/invoice/list", {
-    params: { page, q: searchQuery,tab:tab },
-  }) 
+export const getInvoices = async (
+  page = 1,
+  searchQuery: string,
+  tab: string,
+  company_id?: number // <-- new optional param
+): Promise<InvoiceListResponse> => {
+  const params: any = { page, q: searchQuery, tab }
+  if (company_id) params.company_id = company_id // pass company_id if available
+
+  const { data } = await axios.get("/invoice/list", { params })
   return data
 }
 

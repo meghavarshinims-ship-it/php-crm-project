@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { CommonTable } from "@/components/common-table/CommonTable"
 import BillingOverview from "./BillingOverview"
+import Pagination from "@/components/pagination/pagination"
 import { getInvoiceColumns } from "@/features/invoice/components/InvoiceColumns"
+import { useInvoice } from "@/features/invoice/hooks/useInvoice"
+import { useAuth } from "@/context/AuthContext" // to get logged-in user's company
 
 // 💡 Loading Skeleton for Billing Table
 const BillingTableSkeleton = () => (
@@ -20,77 +23,18 @@ const BillingTableSkeleton = () => (
   </Card>
 )
 
-interface Invoice {
-  id: number
-  client: string
-  frequency: string
-  total: string
-  paid: string
-  due: string
-  createdDate: string
-  billDate: string
-  dueDate: string
-  status: "Paid" | "Pending" | "Overdue"
-  paymentDate: string
-}
-
 export default function BillingAccount() {
-  const [invoices, setInvoices] = useState<Invoice[]>([])
-  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activeTab, setActiveTab] = useState('all')
 
-  const columns = useMemo(() => getInvoiceColumns(), [])
+  const { company } = useAuth() 
 
-  // 🧠 Simulate API call with setTimeout
-  useEffect(() => {
-    setLoading(true)
-    const timer = setTimeout(() => {
-      const data: Invoice[] = [
-        {
-          id: 1,
-          client: "TechNova Solutions",
-          frequency: "Monthly",
-          total: "$2,500",
-          paid: "$2,000",
-          due: "$500",
-          createdDate: "2025-01-10",
-          billDate: "2025-01-15",
-          dueDate: "2025-01-25",
-          status: "Pending",
-          paymentDate: "-",
-        },
-        {
-          id: 2,
-          client: "BuildSmart Contractors",
-          frequency: "Quarterly",
-          total: "$1,200",
-          paid: "$1,200",
-          due: "$0",
-          createdDate: "2025-02-01",
-          billDate: "2025-02-05",
-          dueDate: "2025-02-20",
-          status: "Paid",
-          paymentDate: "2025-02-18",
-        },
-        {
-          id: 3,
-          client: "GreenWorld Energy",
-          frequency: "Yearly",
-          total: "$5,000",
-          paid: "$3,000",
-          due: "$2,000",
-          createdDate: "2025-03-20",
-          billDate: "2025-03-25",
-          dueDate: "2025-04-05",
-          status: "Overdue",
-          paymentDate: "-",
-        },
-      ]
-      setInvoices(data)
-      setLoading(false)
-    }, 600)
+  const { data: invoiceInfo, isLoading } = useInvoice(page, searchQuery, activeTab, company?.id)
 
-    return () => clearTimeout(timer)
-  }, [])
+  const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
+
+  const invoices = invoiceInfo?.data || []
 
   return (
     <div className="space-y-6">
@@ -98,31 +42,31 @@ export default function BillingAccount() {
       <BillingOverview />
 
       {/* Table / Skeleton / Empty */}
-      {loading ? (
+      {isLoading ? (
         <BillingTableSkeleton />
       ) : invoices.length > 0 ? (
         <Card className="bg-white shadow-sm rounded-xl py-0">
           <CardContent className="p-0">
-            <h3 className='py-4 px-6 text-base font-bold'>Invoices</h3>
-            <CommonTable columns={columns} data={invoices} disableRowClick />
+            <h3 className="py-4 px-6 text-base font-bold">Invoices</h3>
+            <CommonTable columns={invoiceColumns} data={invoices} disableRowClick />
           </CardContent>
         </Card>
       ) : (
         <Card className="p-6 text-center text-gray-500 bg-white">
-          No billing records found.
+          No Invoice records found.
         </Card>
       )}
 
-      {/* Pagination - temporarily disabled */}
-      {/* 
-      <Pagination
-        page={1}
-        total={invoices.length}
-        pageSize={5}
-        lastSize={1}
-        onPageChange={() => {}}
-      />
-      */}
+      {/* Pagination */}
+      {invoiceInfo?.meta && invoices.length > 0 && (
+        <Pagination
+          page={invoiceInfo.meta.current_page}
+          total={invoiceInfo.meta.total}
+          pageSize={invoiceInfo.meta.per_page}
+          lastSize={invoiceInfo.meta.last_page}
+          onPageChange={setPage}
+        />
+      )}
     </div>
   )
 }
