@@ -2,7 +2,7 @@ import { HTMLAttributes, useState, useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter, useParams } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,7 +18,6 @@ import { PasswordInput } from '@/components/password-input'
 import { toast } from '@/lib/toast-utils'
 import { Loader2 } from 'lucide-react'
 import { api, handleApiError } from '@/lib/api'
-import { useAuth } from '@/context/AuthContext'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import PhoneInput from "react-phone-input-2"
 import 'react-phone-input-2/lib/style.css'
@@ -99,8 +98,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const [defaultCountry, setDefaultCountry] = useState<string>('in')
 
   const router = useRouter()
-  const { isAuthenticated } = useAuth()
-  const { identifier } = useParams({ strict: false })
 
   useEffect(() => {
     const detectUserCountry = async () => {
@@ -122,11 +119,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
     detectUserCountry()
   }, [])
 
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.navigate({ to: `/${identifier}/`, replace: true })
-    }
-  }, [isAuthenticated, router, identifier])
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -158,7 +150,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
   const watchCompanyName = form.watch('name')
   const watchSubdomain = form.watch('identifier')
 
-   // Re-validate / clear confirm-password errors when password changes
+  // Re-validate / clear confirm-password errors when password changes
   const watchPassword = form.watch('password')
   useEffect(() => {
     const confirmValue = form.getValues('password_confirmation')
