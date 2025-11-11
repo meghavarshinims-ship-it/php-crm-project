@@ -196,7 +196,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'survey.view',
           },
           {
-            title: 'Inboxes',
+            title: 'Inbox',
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',
@@ -310,6 +310,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'WhatsApp',
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
+                permission: 'settings.whatsapp_setup.view',
+              },
+              {
+                title: 'Default-Template',
+                url: `/${identifier}/default-template`,
+                icon: Emailsidebaricon,
                 permission: 'settings.whatsapp_setup.view',
               },
               {

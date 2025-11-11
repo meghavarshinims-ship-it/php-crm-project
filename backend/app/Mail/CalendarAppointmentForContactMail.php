@@ -17,7 +17,7 @@ class CalendarAppointmentForContactMail extends Mailable
     public $userTimezone;
     public $icsContent;
 
-    public function __construct($company, $employee, $appointment, $contact, $userTimezone)
+    public function __construct($company, $employee, $appointment, $contact = null, $userTimezone)
     {
         $this->company = $company;
         $this->employee = $employee;
@@ -51,13 +51,15 @@ class CalendarAppointmentForContactMail extends Mailable
                     ->with([
                         'appointment_date'       => $start->format('M j, Y'),
                         'appointment_date_time'  => $start->format('h:i A') . ' - ' . $end->format('h:i A'),
-                        'contact_name'           => $this->contact->first_name . ' ' . ($this->contact->last_name ?? ''),
+                        'contact_name' => $this->contact
+                                                    ? trim(($this->contact->first_name ?? '') . ' ' . ($this->contact->last_name ?? ''))
+                                                    : 'User',
+
                         'company'                => $this->company,
                         'employee'               => $this->employee,
                         'appoinment_description' => $this->appointment->additional_info ?? '',
                         'meeting_location'       => $this->appointment->meeting_url ?  $this->appointment->meeting_url : $this->appointment->person_address,
                         'appointment'            => $this->appointment,
-                        'contact'                => $this->contact,
                         'timezone'               => $this->userTimezone,
                     ])
                     ->attachData($this->icsContent, 'appointment.ics', [

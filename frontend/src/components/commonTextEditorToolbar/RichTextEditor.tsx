@@ -5,15 +5,10 @@ import {
   AlignRightIcon,
   Trash2,
 } from 'lucide-react'
-// import CodeIcon from '@/assets/codeSymbol.svg';
-// import QuoteIcon from '@/assets/quoteSymbol.svg';
 import AttachIcon from '@/assets/attachmentSymbol.svg'
 import BoldIcon from '@/assets/boldSymbol.svg'
 import TextColorIcon from '@/assets/colorPickerSymbol.svg'
-// import ListIcon from '@/assets/orderedListSymbol.svg';
-// import ListOrderedIcon from '@/assets/unorderedListSymbol.svg';
-// import LinkIcon from '@/assets/linkSymbol.svg';
-// import ImageIcon from '@/assets/insertImageSymbol.svg';
+import LinkIcon from '@/assets/linkSymbol.svg'
 import SmileIcon from '@/assets/emojiSymbol.svg'
 import ItalicIcon from '@/assets/italicSymbol.svg'
 import StrikeIcon from '@/assets/strickSymbol.svg'
@@ -47,6 +42,7 @@ interface ToolbarProps {
   setFile?: any
   showAttachmentButton?: boolean
 }
+
 export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   targetRef,
   disabled = false,
@@ -57,17 +53,17 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [showLinkDialog, setShowLinkDialog] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
+  const [linkDisplayText, setLinkDisplayText] = useState('')
   const [showTextColor, setShowTextColor] = useState(false)
   const [activeFormats, setActiveFormats] = useState<Set<string>>(new Set())
   const [open, setOpen] = useState(false)
   const [imageUrl, setImageUrl] = useState('')
   const [selectedColor, setSelectedColor] = useState<string>('')
+  const [savedSelection, setSavedSelection] = useState<Range | null>(null)
 
   const handleInsert = () => {
     if (imageUrl.trim()) {
-      // console.log(imageUrl)
-      // exec("insertImage", imageUrl.trim())
-      exec('insertText', `📎 ${imageUrl.trim()}`)
+      exec('insertText', `🔎 ${imageUrl.trim()}`)
       setImageUrl('')
       setOpen(false)
     }
@@ -95,56 +91,11 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   ]
 
   const emojis = [
-    '😀',
-    '',
-    '😄',
-    '😁',
-    '😅',
-    '😂',
-    '🤣',
-    '😊',
-    '😍',
-    '🥰',
-    '😘',
-    '',
-    '🤩',
-    '🤔',
-    '😏',
-    '🙄',
-    '😢',
-    '😭',
-    '😡',
-    '🤯',
-    '👍',
-    '',
-    '👏',
-    '🙌',
-    '🤝',
-    '🙏',
-    '👌',
-    '✌️',
-    '🤞',
-    '👊',
-    '❤️',
-    '💔',
-    '💕',
-    '💖',
-    '💯',
-    '🔥',
-    '⭐',
-    '🌟',
-    '⚡',
-    '🌈',
-    '🎉',
-    '🥳',
-    '🍀',
-    '☀️',
-    '🌙',
-    '🌍',
-    '📞',
-    '💬',
-    '✅',
-    '❌',
+    '😀', '😃', '😄', '😁', '😅', '😂', '🤣', '😊', '😇', '🥰',
+    '😘', '😎', '🤩', '🤔', '😐', '🙄', '😢', '😭', '😡', '🤯',
+    '👍', '👎', '👏', '🙌', '🤝', '🙏', '👌', '✌️', '🤞', '👊',
+    '❤️', '💔', '💕', '💖', '💯', '🔥', '⭐', '🌟', '⚡', '🌈',
+    '🎉', '🥳', '🍀', '☀️', '🌙', '🌍', '📞', '💬', '✅', '❌'
   ]
 
   const updateActiveFormats = useCallback(() => {
@@ -172,6 +123,48 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
     // Trigger content change callback
     onContentChange?.()
     updateActiveFormats()
+  }
+
+  const insertLink = (url: string, displayText: string) => {
+    if (!targetRef?.current) return
+
+    targetRef.current.focus()
+
+    // Restore selection if saved
+    if (savedSelection) {
+      const selection = window.getSelection()
+      selection?.removeAllRanges()
+      selection?.addRange(savedSelection)
+    }
+
+    const selection = window.getSelection()
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0)
+
+      // Create the link element
+      const link = document.createElement('a')
+      link.href = url
+      link.textContent = displayText || url
+      link.style.color = '#0066cc'
+      link.style.textDecoration = 'underline'
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+
+      // Delete current selection and insert the link
+      range.deleteContents()
+      range.insertNode(link)
+
+      // Add a space after the link
+      const space = document.createTextNode('\u00A0')
+      range.setStartAfter(link)
+      range.insertNode(space)
+      range.setStartAfter(space)
+      range.setEndAfter(space)
+      selection.removeAllRanges()
+      selection.addRange(range)
+    }
+
+    onContentChange?.()
   }
 
   const removeFormatting = () => {
@@ -203,10 +196,87 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
     input.click()
   }
 
+  // Handle paste event with auto-link detection
+  const handlePaste = useCallback((e: ClipboardEvent) => {
+    if (disabled || !targetRef?.current) return
+
+    e.preventDefault()
+    const text = e.clipboardData?.getData('text/plain') || ''
+
+    // URL detection regex
+    const urlRegex = /^https?:\/\/.+/
+    const isUrl = urlRegex.test(text.trim())
+
+    if (isUrl) {
+      // Auto-convert to link
+      const selection = window.getSelection()
+      if (selection && selection.rangeCount > 0) {
+        const range = selection.getRangeAt(0)
+
+        const link = document.createElement('a')
+        link.href = text.trim()
+        link.textContent = text.trim()
+        link.style.color = '#0066cc'
+        link.style.textDecoration = 'underline'
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+
+        range.deleteContents()
+        range.insertNode(link)
+
+        // Add a space after the link
+        const space = document.createTextNode('\u00A0')
+        range.setStartAfter(link)
+        range.insertNode(space)
+        range.setStartAfter(space)
+        range.setEndAfter(space)
+        selection.removeAllRanges()
+        selection.addRange(range)
+
+        onContentChange?.()
+      }
+    } else {
+      // Insert as plain text
+      document.execCommand('insertText', false, text)
+      onContentChange?.()
+    }
+  }, [disabled, targetRef, onContentChange])
+
+  // Handle Ctrl+Click to open links
+  const handleClick = useCallback((e: MouseEvent) => {
+    if (!targetRef?.current) return
+
+    const target = e.target as HTMLElement
+
+    // Check if clicked element is a link or inside a link
+    const link = target.closest('a')
+    
+    if (link && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      const href = link.getAttribute('href')
+      if (href) {
+        window.open(href, '_blank', 'noopener,noreferrer')
+      }
+    }
+  }, [targetRef])
+
+  // Attach event listeners
+  useEffect(() => {
+    const editor = targetRef?.current
+    if (!editor) return
+
+    editor.addEventListener('paste', handlePaste as any)
+    editor.addEventListener('click', handleClick as any)
+
+    return () => {
+      editor.removeEventListener('paste', handlePaste as any)
+      editor.removeEventListener('click', handleClick as any)
+    }
+  }, [targetRef, handlePaste, handleClick])
+
   // Close pickers on outside click
   useEffect(() => {
     const close = (e: MouseEvent) => {
-      // Don't close if clicking on the trigger button
       const target = e.target as Element
       if (!target.closest('[data-popover-trigger]')) {
         setShowEmojiPicker(false)
@@ -216,6 +286,35 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
     document.addEventListener('click', close)
     return () => document.removeEventListener('click', close)
   }, [])
+
+  const handleLinkButtonClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    
+    // Save current selection
+    const selection = window.getSelection()
+    if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0)
+      setSavedSelection(range.cloneRange())
+      
+      // Pre-fill display text if there's selected text
+      const selectedText = selection.toString()
+      if (selectedText) {
+        setLinkDisplayText(selectedText)
+      }
+    }
+    
+    setShowLinkDialog(true)
+  }
+
+  const handleInsertLink = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (linkUrl.trim()) {
+      insertLink(linkUrl.trim(), linkDisplayText.trim())
+      setLinkUrl('')
+      setLinkDisplayText('')
+      setShowLinkDialog(false)
+    }
+  }
 
   return (
     <div className='mt-2 flex w-full items-center justify-between'>
@@ -290,7 +389,10 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
         <Popover open={showTextColor} onOpenChange={setShowTextColor}>
           <PopoverTrigger asChild>
             <div data-popover-trigger>
-              <Button variant='ghost' size='icon' disabled={disabled}>
+              <Button variant='ghost' size='icon' disabled={disabled} onClick={(e) => {
+                e.stopPropagation()
+                setShowTextColor(!showTextColor)
+              }}>
                 {selectedColor ? (
                   <div
                     className='h-4 w-4 rounded'
@@ -367,38 +469,15 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Unordered List */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertUnorderedList")}>
-                    <img src={ListIcon} alt="Bullet List" className="w-4 h-4" />
-                </Button> */}
-
-        {/* Ordered List */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("insertOrderedList")}>
-                    <img src={ListOrderedIcon} alt="Numbered List" className="w-4 h-4" />
-                </Button> */}
-
         {/* Link */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => setShowLinkDialog(true)}>
-                    <img src={LinkIcon} alt="Link" className="w-4 h-4" />
-                </Button> */}
-
-        {/* Image */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => {
-                    const url = prompt("Enter image URL:");
-                    if (url && url.trim()) {
-                        exec("insertImage", url.trim());
-                    }
-                }}>
-                    <img src={ImageIcon} alt="Image" className="w-4 h-4" />
-                </Button> */}
-        {/* <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={disabled}
-                    onClick={() => setOpen(true)}
-                >
-                    <img src={ImageIcon} alt="Insert" className="w-4 h-4" />
-                </Button> */}
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          disabled={disabled} 
+          onClick={handleLinkButtonClick}
+        >
+          <img src={LinkIcon} alt="Link" className="w-4 h-4" />
+        </Button>
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className='sm:max-w-md'>
@@ -452,7 +531,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
               </Button>
             </div>
           </PopoverTrigger>
-          <PopoverContent className='h-[calc(100vh-300px)] w-full overflow-y-scroll'>
+          <PopoverContent className='max-h-[345px] overflow-y-scroll w-full'>
             <div className='grid grid-cols-5 gap-2 p-2'>
               {emojis.map((emoji) => (
                 <button
@@ -461,7 +540,6 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                   onClick={(e) => {
                     e.stopPropagation()
                     exec('insertText', emoji)
-                    // setShowEmojiPicker(false);
                   }}
                 >
                   {emoji}
@@ -470,16 +548,6 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
             </div>
           </PopoverContent>
         </Popover>
-
-        {/* Code */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "pre")}>
-                    <img src={CodeIcon} alt="Code" className="w-4 h-4" />
-                </Button> */}
-
-        {/* Quote */}
-        {/* <Button variant="ghost" size="icon" disabled={disabled} onClick={() => exec("formatBlock", "blockquote")}>
-                    <img src={QuoteIcon} alt="Quote" className="w-4 h-4" />
-                </Button> */}
       </div>
 
       <div>
@@ -495,21 +563,40 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
         </Button>
       </div>
 
-      {/* Link Dialog */}
+      {/* Enhanced Link Dialog */}
       <Dialog open={showLinkDialog} onOpenChange={setShowLinkDialog}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Insert Link</DialogTitle>
           </DialogHeader>
           <div className='space-y-4'>
-            <input
-              type='url'
-              value={linkUrl}
-              onChange={(e) => setLinkUrl(e.target.value)}
-              placeholder='Enter URL (e.g., https://example.com)'
-              className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
-              autoFocus
-            />
+            <div>
+              <label className='block text-sm font-medium text-gray-700 mb-2'>
+                Display as
+              </label>
+              <input
+                type='text'
+                value={linkDisplayText}
+                onChange={(e) => setLinkDisplayText(e.target.value)}
+                placeholder='Text to display'
+                className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+              />
+            </div>
+            
+            <div>
+              <label className='block text-sm font-medium text-gray-700 mb-2'>
+                Web address (URL)
+              </label>
+              <input
+                type='url'
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                placeholder='https://example.com'
+                className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+                autoFocus
+              />
+            </div>
+
             <div className='flex justify-end gap-2'>
               <Button
                 variant='secondary'
@@ -517,22 +604,16 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                   e.stopPropagation()
                   setShowLinkDialog(false)
                   setLinkUrl('')
+                  setLinkDisplayText('')
                 }}
               >
                 Cancel
               </Button>
               <Button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  if (linkUrl.trim()) {
-                    exec('createLink', linkUrl.trim())
-                    setLinkUrl('')
-                    setShowLinkDialog(false)
-                  }
-                }}
+                onClick={handleInsertLink}
                 disabled={!linkUrl.trim()}
               >
-                Insert Link
+                OK
               </Button>
             </div>
           </div>

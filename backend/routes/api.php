@@ -101,9 +101,13 @@ use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\EmailTemplateFolderController;
 use App\Http\Controllers\Api\FacebookController;
 use App\Http\Controllers\Api\Report\ReportController;
+use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
+use App\Http\Controllers\Api\CompanySubDomainLogController;
+
+
 
 
 Route::get('/test', function (Request $request) {
@@ -119,7 +123,13 @@ Route::get('/fetch-leads', function () {
     return 'Fetch leads executed successfully at ' . now();
 });
 
+
 Route::prefix('v1')->group(function () {
+
+    Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
+
+
+
     
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
@@ -267,7 +277,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::post('/{id}/publish', [EmailSequenceController::class, 'togglePublish']);
         });
         Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);
@@ -286,10 +297,23 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::post('/', [EmailSequencesStepController::class, 'store']);
             Route::get('/trashed', [EmailSequencesStepController::class, 'trashed']);
             Route::get('/{id}', [EmailSequencesStepController::class, 'show']);
-            Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
+            // Route::put('/{id}', [EmailSequencesStepController::class, 'update']);
             Route::delete('/{id}', [EmailSequencesStepController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequencesStepController::class, 'restore']);
             Route::delete('/{id}/force', [EmailSequencesStepController::class, 'forceDelete']);
+            Route::post('/bulk-store', [EmailSequencesStepController::class, 'bulkStore']);
+            Route::put('/bulk-update', [EmailSequencesStepController::class, 'bulkUpdate']);
+            Route::delete('/bulk-delete', [EmailSequencesStepController::class, 'bulkDelete']);
+            Route::patch('/bulk-restore', [EmailSequencesStepController::class, 'bulkRestore']);
+            Route::delete('/bulk-force-delete', [EmailSequencesStepController::class, 'bulkForceDelete']);
+        });
+        Route::prefix('default-email-templates')->group(function () {
+            Route::get('/', [DefaultEmailTemplateController::class, 'index']);           // List all active templates
+            Route::get('{id}', [DefaultEmailTemplateController::class, 'show']);        // Get single template
+            Route::post('/', [DefaultEmailTemplateController::class, 'store']);         // Create template
+            Route::put('{id}', [DefaultEmailTemplateController::class, 'update']);      // Update template
+            Route::delete('{id}', [DefaultEmailTemplateController::class, 'destroy']);  // Soft delete / deactivate
+            Route::post('{id}/activate', [DefaultEmailTemplateController::class, 'activate']); // Activate template
         });
         // New email box routes
         // Share Piplines

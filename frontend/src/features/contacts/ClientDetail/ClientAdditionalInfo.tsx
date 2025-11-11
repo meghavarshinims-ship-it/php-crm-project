@@ -1259,15 +1259,17 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
   if (isEmpty) {
     return (
       <div className="flex flex-col py-12">
-        <div className="text-center">
+        <div>
           {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
           {!showCreationModel && (
-            <EmptyCardState
-              imageSrc={EmptyNoEmail}
-              title="Inbox is clear"
-              description="No new mail right now check back later."
-              primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-            />
+            <div className="text-center">
+                <EmptyCardState
+                  imageSrc={EmptyNoEmail}
+                  title="Inbox is clear"
+                  description="No new mail right now check back later."
+                  primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                />
+            </div>
           )}
         </div>
       </div>

@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
   flexRender,
   ColumnDef,
 } from "@tanstack/react-table";
-import { getAllsequence } from "@/api/sequenceApi";
-import { getSequenceDetails } from "@/api/sequenceDetailApi"; // ✅ new API import
+import { getAllsequence, updateSequenceActive, updateSequenceInActive } from "@/api/sequenceApi";
+import { getSequenceDetails } from "@/api/sequenceDetailApi";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 interface SequenceTableListProps {
   setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -30,7 +32,6 @@ export default function SequenceTableList({
 
   // ✅ Dialog-related states
   const [openDialog, setOpenDialog] = useState(false);
-  // const [selectedSequence, setSelectedSequenceData] = useState<any | null>(null);
   const [details, setDetails] = useState<any | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
 
@@ -49,8 +50,9 @@ export default function SequenceTableList({
           Replied: item.emails_replied ?? "0%",
           bounced: item.emails_bounced ?? "0%",
           Owner: item.Owner ?? item.owner ?? "Unknown",
-          status: item.status ?? "Draft",
+          status: item.status ?? "inactive",
           lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
+          record_status: item.record_status ?? 0
         }));
         setData(normalized);
       } catch (err) {
@@ -63,9 +65,95 @@ export default function SequenceTableList({
     fetchSequences();
   }, []);
 
-  // ✅ Fetch details & open dialog
+
+  const StatusSwitchComponent = ({
+    id,
+    status,
+    handleToggleStatus,
+  }: {
+    id: number;
+    status: number | string | null | undefined;
+    handleToggleStatus: (id: number, checked: boolean) => void;
+  }) => {
+    const normalizeStatus = String(status) === "1" || status === 1;
+    const [isActive, setIsActive] = useState(normalizeStatus);
+    const [openConfirm, setOpenConfirm] = useState(false);
+    const [pendingChecked, setPendingChecked] = useState<boolean | null>(null);
+
+    // ✅ Keep in sync when API updates
+    useEffect(() => {
+      setIsActive(String(status) === "1" || status === 1);
+    }, [status]);
+
+    // 🔄 Called when user clicks switch
+    const handleChange = useCallback((checked: boolean) => {
+      setPendingChecked(checked);
+      setOpenConfirm(true); // open confirm dialog
+    }, []);
+
+    // ✅ When user confirms
+    const handleConfirm = () => {
+      if (pendingChecked === null) return;
+      setIsActive(pendingChecked);
+      handleToggleStatus(id, pendingChecked);
+      setOpenConfirm(false);
+    };
+
+    // ❌ When user cancels
+    const handleCancel = () => {
+      setPendingChecked(null);
+      setOpenConfirm(false);
+    };
+
+    return (
+      <div className="flex justify-center">
+        <Switch
+          id={`status-${id}`}
+          checked={isActive}
+          onCheckedChange={handleChange}
+          className={`${isActive
+            ? "bg-blue-600 data-[state=checked]:bg-blue-600"
+            : "!bg-gray-400"
+            }`}
+        />
+
+        {/* ⚡ Confirmation Dialog */}
+        <Dialog open={openConfirm} onOpenChange={setOpenConfirm}>
+          <DialogContent className="max-w-sm p-5 bg-white">
+            <DialogHeader>
+              <DialogTitle className="text-lg font-semibold">
+                {pendingChecked
+                  ? "Activate Sequence"
+                  : "Deactivate Sequence"}
+              </DialogTitle>
+              <DialogDescription className="text-gray-600 mt-2">
+                {pendingChecked
+                  ? "Are you sure you want to activate this sequence?"
+                  : "Are you sure you want to deactivate this sequence?"}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex justify-end gap-2 mt-5">
+              <Button variant="outline" onClick={handleCancel}>
+                Cancel
+              </Button>
+              <Button
+                variant={pendingChecked ? "default" : "destructive"}
+                onClick={handleConfirm}
+              >
+                {pendingChecked ? "Activate" : "Deactivate"}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    );
+  };
+
+
+
+
   const handleViewDetails = async (row: any) => {
-    // setSelectedSequenceData(row);
     setOpenDialog(true);
     setDetailsLoading(true);
 
@@ -78,6 +166,43 @@ export default function SequenceTableList({
       setDetailsLoading(false);
     }
   };
+
+  const handleToggleStatus = async (id: number, checked: boolean) => {
+    try {
+      // Optimistic UI update (immediately reflect change in UI)
+      setData((prev) =>
+        prev.map((seq) =>
+          seq.id === id ? { ...seq, record_status: checked ? 1 : 0 } : seq
+        )
+      );
+
+      // API call based on toggle state
+      if (checked) {
+        await updateSequenceActive(id);
+        toast.success("Sequence activated successfully", {
+          description: "The sequence is now active.",
+          duration: 3000,
+        });
+      } else {
+        await updateSequenceInActive(id);
+        toast.success("Sequence deactivated successfully", {
+          description: "The sequence is now inactive.",
+           duration: 3000,
+        });
+      }
+
+    } catch (error) {
+      console.error("⚠️ Failed to update status:", error);
+
+      // Revert state if API fails
+      setData((prev) =>
+        prev.map((seq) =>
+          seq.id === id ? { ...seq, record_status: checked ? 0 : 1 } : seq
+        )
+      );
+    }
+  };
+
 
   const columns: ColumnDef<any>[] = [
     {
@@ -112,13 +237,23 @@ export default function SequenceTableList({
           variant="outline"
           size="sm"
           className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
-          onClick={() => handleViewDetails(row.original)} // ✅ new dialog trigger
+          onClick={() => handleViewDetails(row.original)}
         >
           View
         </Button>
       ),
     },
-    { accessorKey: "status", header: "Status" },
+    {
+      accessorKey: "record_status",
+      header: "Status",
+      cell: ({ row }) => (
+        <StatusSwitchComponent
+          id={row.original.id}
+          status={row.original.record_status}
+          handleToggleStatus={handleToggleStatus}
+        />
+      ),
+    },
   ];
 
   const table = useReactTable({
@@ -200,7 +335,7 @@ export default function SequenceTableList({
                       <td className="py-2 px-4 text-left whitespace-nowrap">Step {item.step_order ?? "—"}</td>
                       <td className="py-2 px-4 text-left">
                         <span className={`whitespace-nowrap rounded-sm text-xs font-semibold px-2 py-1 font-medium
-    ${item.email_sent === 1
+                          ${item.email_sent === 1
                             ? "text-[#2AAE6C] bg-[#E3F8EA]"
                             : item.email_sent === 0
                               ? "text-yellow-600 bg-[#f8f3b7]"

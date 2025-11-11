@@ -276,11 +276,11 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                    onPaste={(e) => {
-                        e.preventDefault();
-                        const text = e.clipboardData.getData("text/plain"); // get only plain text
-                        document.execCommand("insertText", false, text);
-                    }}
+                    // onPaste={(e) => {
+                    //     e.preventDefault();
+                    //     const text = e.clipboardData.getData("text/plain"); // get only plain text
+                    //     document.execCommand("insertText", false, text);
+                    // }}
                 ></div>
 
                 <div className="mt-2 flex flex-wrap gap-2">
