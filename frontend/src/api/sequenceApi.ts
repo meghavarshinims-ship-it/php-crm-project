@@ -114,6 +114,12 @@ export const updateSequenceActive = async (seqId?: number) => {
 };
 
 
+export const PushToLive= async (payload:any,seqId?: number) => {
+  const { data } = await axios.post(`/email-sequences/${seqId}/publish`,payload);
+  return data.data;
+};
+
+
 
 
 
