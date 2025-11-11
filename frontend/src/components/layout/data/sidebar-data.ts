@@ -313,6 +313,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.whatsapp_setup.view',
               },
               {
+                title: 'Default-Template',
+                url: `/${identifier}/default-template`,
+                icon: Emailsidebaricon,
+                permission: 'settings.whatsapp_setup.view',
+              },
+              {
                 title: 'Calendar',
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
