@@ -103,7 +103,7 @@ class EmailSequencesStepController extends Controller
 
         return response()->json($steps);
     }
-    public function bulkStore(Request $request)
+     public function bulkStore(Request $request)
     {
         $steps = $request->all();
         if (!is_array($steps) || empty($steps)) {
@@ -121,7 +121,7 @@ class EmailSequencesStepController extends Controller
         DB::beginTransaction();
         try {
             foreach ($groupedSteps as $sequenceId => $stepsForSequence) {
-                $maxOrder = EmailSequencesStep::where('sequences_id', $sequenceId)->max('step_order') ?? 0;
+               $maxOrder = EmailSequencesStep::where('sequences_id', $sequenceId)->max('step_order') ?? 0;
                 $counter = $maxOrder + 1;
                 foreach ($stepsForSequence as $index => $stepData) {
                     $validator = validator($stepData, $rules, $messages);

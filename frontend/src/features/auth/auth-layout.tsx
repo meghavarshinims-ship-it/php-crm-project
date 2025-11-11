@@ -1,16 +1,10 @@
+import { useEffect,useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
 import SiteLogo from '/images/logo-img.png';
-import GoBuildSiteLogo from '/images/goBuildIcon.png';
+// import GoBuildSiteLogo from '/images/goBuildIcon.png';
+// import adamselectricIcon from '/images/adamselectricIcon.jpg';
 import { useSubdomain } from '@/hooks/useSubdomain';
-
-export const subdomainIcons: Record<string, any> = {
-  crm: SiteLogo,
-  app: SiteLogo,
-  gobuild: GoBuildSiteLogo,
-  // hr: { icon: Briefcase, color: "#22C55E" },
-  // sales: { icon: Rocket, color: "#F97316" },
-  // marketing: { icon: Star, color: "#EAB308" },
-};
+import { getDomainLogoBySubdomain } from '@/api/Dashboard';
 
 interface Props {
   children: React.ReactNode;
@@ -18,17 +12,32 @@ interface Props {
 
 export default function AuthLayout({ children }: Props) {
   const router = useRouter();
-
-  // Get current pathname from router.state.location
+  const [company, setCompany] = useState<any>(null);
   const pathname = router.state.location.pathname;
   const isSignup = pathname === '/sign-up';
   const subdomain = useSubdomain();
-  const entry = subdomain ? subdomainIcons[subdomain] : SiteLogo;
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await getDomainLogoBySubdomain(subdomain || '');
+        if (data?.logo) {
+          setCompany(data);
+        } else {
+          setCompany({logo: SiteLogo});
+        }
+      } catch (error) {
+        console.log(error)
+         setCompany({logo: SiteLogo});
+      }
+    };
+    fetchData();
+  }, [subdomain]);
 
   return (
     <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">
       <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen">
-        <img src={entry} alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />
+        {company?.logo && <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />}
         {children}
       </div>
       <div

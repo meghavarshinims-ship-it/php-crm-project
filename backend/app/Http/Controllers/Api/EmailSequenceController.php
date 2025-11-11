@@ -9,6 +9,7 @@ use App\Http\Requests\EmailSequenceStatusUpdateRequest;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\EmailSequenceService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class EmailSequenceController extends Controller
 {
@@ -130,7 +131,7 @@ class EmailSequenceController extends Controller
         }
         $sequence->update($validated);
         if ($shouldRecalculate) {
-            $this->emailSequenceService->recalculate($sequence->id);           
+            $this->emailSequenceService->recalculate($sequence->id);
         }
         return response()->json([
             'success' => true,
@@ -166,24 +167,24 @@ class EmailSequenceController extends Controller
     /**
      * Restore a soft-deleted sequence.
      */
-public function restore($id)
-{
-    $sequence = EmailSequence::withTrashed()->findOrFail($id);
+    public function restore($id)
+    {
+        $sequence = EmailSequence::withTrashed()->findOrFail($id);
 
-    $sequence->update([
-        'record_status' => 1,
-        'deleted_by' => null,
-        'deleted_ip' => null,
-    ]);
+        $sequence->update([
+            'record_status' => 1,
+            'deleted_by' => null,
+            'deleted_ip' => null,
+        ]);
 
-    // This will set deleted_at = null
-    $sequence->restore();
+        // This will set deleted_at = null
+        $sequence->restore();
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Email sequence restored successfully.'
-    ]);
-}
+        return response()->json([
+            'success' => true,
+            'message' => 'Email sequence restored successfully.'
+        ]);
+    }
 
     /**
      * Permanently delete a sequence.
@@ -197,5 +198,39 @@ public function restore($id)
             'success' => true,
             'message' => 'Email sequence permanently deleted.'
         ]);
+    }
+    public function togglePublish($id, Request $request)
+    {
+        $action = $request->input('publish_at');
+
+        if (!is_bool($action)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid value for publish_at. Must be boolean.',
+                'data' => null
+            ], 422);
+        }
+        try {
+            // dd($action);
+            $sequence = EmailSequence::findOrFail($id);
+            $sequence->update([
+                'publish_at' => ($action== true) ? 1 : 0,
+                'updated_at' => now('UTC'),
+            ]);
+            $status = $action ? 'activated' : 'deactivated';
+
+            return response()->json([
+                'success' => true,
+                'message' => "Email sequence {$status} successfully.",
+                'data' => $sequence
+            ]);
+
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => "Email sequence with ID {$id} not found.",
+                'data' => null
+            ], 404);
+        }
     }
 }

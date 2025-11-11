@@ -161,12 +161,12 @@ export function ProfileDropdown() {
               <AvatarImage src={profile} alt={profile || 'User'} />
             ) : (
               <AvatarFallback>
-                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                {company?.name ? company?.name.charAt(0).toUpperCase() : 'U'}
               </AvatarFallback>
             )}
           </Avatar>
           {!ismobile && (
-          <span className="text-sm font-medium">{user.name}</span>
+          <span className="text-sm font-medium capitalize">{company?.name}</span>
           )}
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
@@ -174,7 +174,7 @@ export function ProfileDropdown() {
       <DropdownMenuContent className='w-56' align='end' forceMount>
         <DropdownMenuLabel className='font-normal'>
           <div className='flex flex-col space-y-1'>
-            <p className='text-sm leading-none font-medium'>{user.name}</p>
+            <p className='text-sm leading-none font-medium capitalize'>{company?.name}</p>
             <p className='text-muted-foreground text-xs leading-none'>
               {user.email}
             </p>

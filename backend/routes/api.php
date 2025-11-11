@@ -105,6 +105,9 @@ use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
+use App\Http\Controllers\Api\CompanySubDomainLogController;
+
+
 
 
 Route::get('/test', function (Request $request) {
@@ -120,7 +123,13 @@ Route::get('/fetch-leads', function () {
     return 'Fetch leads executed successfully at ' . now();
 });
 
+
 Route::prefix('v1')->group(function () {
+
+    Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
+
+
+
     
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
@@ -170,6 +179,7 @@ Route::prefix('companies')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
+    Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
@@ -274,7 +284,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
             Route::delete('/{id}', [EmailSequenceController::class, 'destroy']);
             Route::patch('/{id}/restore', [EmailSequenceController::class, 'restore']);
-            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);            
+            Route::delete('/{id}/force', [EmailSequenceController::class, 'forceDelete']);
+            Route::post('/{id}/publish', [EmailSequenceController::class, 'togglePublish']);
         });
         Route::prefix('email-templates-sequences')->group(function () {
             Route::get('/', [EmailTemplatesSequenceController::class, 'index']);

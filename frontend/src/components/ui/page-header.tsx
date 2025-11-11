@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { Header } from "@/components/layout/header"
 import { ProfileDropdown } from "@/components/profile-dropdown"
@@ -10,19 +12,30 @@ import { useAuth } from '@/context/AuthContext'
 type PageHeaderProps = {
   children: React.ReactNode
   showBackButton?: boolean
-  backTo?: string 
+  backTo?: string
   hideSidebar?: boolean
 }
 
-export function PageHeader({ children, showBackButton, backTo, hideSidebar }: PageHeaderProps) {
+export function PageHeader({
+  children,
+  showBackButton,
+  backTo,
+  hideSidebar,
+}: PageHeaderProps) {
   const navigate = useNavigate()
-   const { company } = useAuth()
+  const { company } = useAuth()
 
   const handleBack = () => {
     if (backTo) {
       navigate({ to: backTo })
-    } else {
-      navigate({ to: '/' }) 
+    }else {
+      // ✅ Otherwise, just go back in history
+      if (window.history.length > 1) {
+        window.history.back()
+      } else {
+        // fallback — if no history (e.g., first page opened directly)
+        navigate({ to: "/" })
+      }
     }
   }
 
@@ -35,14 +48,16 @@ export function PageHeader({ children, showBackButton, backTo, hideSidebar }: Pa
             variant="ghost"
             size="icon"
             className="h-8 w-8"
+            aria-label="Go Back"
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
         )}
         <h1 className="text-xs md:text-2xl font-bold">{children}</h1>
       </div>
-      <div className='ml-auto flex items-center space-x-4'>
-        {company?.crm_type !='admin' &&  <NotificationPopup /> }
+
+      <div className="ml-auto flex items-center space-x-4">
+        {company?.crm_type !== "admin" && <NotificationPopup />}
         <ProfileDropdown />
       </div>
     </Header>

@@ -16,7 +16,7 @@ import {
   getAllCity,
   getAllCountries,
   getAllState,
-  getAllTime,
+  // getAllTime,
   getSuperAdmindetils,
   updateBusiness,
   updateBusinessLogo,
@@ -39,21 +39,22 @@ import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { getUserLocation } from '@/api/Employee'
+import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
-  console.log("business==========>",business);
-  
+  console.log("business==========>", business);
+
   const [loading, setLoading] = useState(false)
 
   // dropdown data
   const [countries, setCountries] = useState<any[]>([])
   const [states, setStates] = useState<any[]>([])
   const [cities, setCities] = useState<any[]>([])
-  const [timeZones, setTimeZones] = useState<any[]>([])
+  // const [timeZones, setTimeZones] = useState<any[]>([])
   const [businessTypes, setBusinessTypes] = useState<any[]>([])
   const [businessIndustry, setBusinessIndustry] = useState<any[]>([])
   const [businessReg, setBusinessReg] = useState<any[]>([])
@@ -78,7 +79,8 @@ export const BusinessProfile = () => {
     useState<string>('')
   const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
   const [websiteError, setWebsiteError] = useState<boolean>(false)
-  const [showFallback, setShowFallback] = useState(true)
+  // const [showFallback, setShowFallback] = useState(true)
+  const [logoError, setLogoError] = useState(false);
 
   const [selectedCountryName, setSelectedCountryName] = useState('')
   const [isCountryDropdownOpen, setIsCountryDropdownOpen] = useState(false)
@@ -165,9 +167,9 @@ export const BusinessProfile = () => {
   //   )
   // }
   const handleStateSearch = (query: string) => {
-  setSelectedStateName(query);
+    setSelectedStateName(query);
 
-  if (query.trim() === '') {
+    if (query.trim() === '') {
       setFilteredStates(states);
     } else {
       const filtered = states.filter((s) =>
@@ -357,7 +359,7 @@ export const BusinessProfile = () => {
       const previewUrl = URL.createObjectURL(croppedBlob)
 
       setSelectedImage({ file: croppedFile, preview: previewUrl })
-      setShowFallback(false)
+      // setShowFallback(false)
       setCropDialogOpen(false)
       setOriginalImage(null)
       setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
@@ -425,7 +427,7 @@ export const BusinessProfile = () => {
       if (data?.company?.business_registration_no)
         setBusinessRegistrationNo(data.company.business_registration_no)
     })
-    getAllTime().then(setTimeZones)
+    // getAllTime().then(setTimeZones)
     getAllBusinessType().then(setBusinessTypes)
     getAllBusinessIndustry().then(setBusinessIndustry)
     getAllBusinessRegIdTypes().then(setBusinessReg)
@@ -471,7 +473,7 @@ export const BusinessProfile = () => {
     }
 
     // ---- Company phone ----
-    const phone =selectedPhone.replace(/\s+/g, '')
+    const phone = selectedPhone.replace(/\s+/g, '')
     if (!phone.trim()) {
       setPhoneError('Phone is required')
       if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
@@ -541,7 +543,7 @@ export const BusinessProfile = () => {
       appendIfExists('state_id', selectedState)
       appendIfExists('country_id', selectedCountry)
       appendIfExists('city_id', selectedCity)
-      appendIfExists('zip_code',business.company.zip_code)
+      appendIfExists('zip_code', business.company.zip_code)
       appendIfExists('timezone_id', selectedTimeZone)
       appendIfExists('first_name', selectedFirstName)
       appendIfExists('last_name', selectedLastName)
@@ -570,8 +572,8 @@ export const BusinessProfile = () => {
         logoFormData.append('remove_logo', '0')
       }
       let logoResponse = await updateBusinessLogo(logoFormData)
-        localStorage.removeItem('companyLogo')
-      if(logoResponse){
+      localStorage.removeItem('companyLogo')
+      if (logoResponse) {
         const newLogo = logoResponse?.logo;
         localStorage.setItem('companyLogo', newLogo);
       }
@@ -589,11 +591,11 @@ export const BusinessProfile = () => {
     } catch (err: any) {
       console.error(err)
       let errormessage = err.response.data.message;
-      if (errormessage.includes('email')){
+      if (errormessage.includes('email')) {
         toast.error(errormessage, { duration: 3000 })
         setEmailError(errormessage)
-      }else{
-      toast.error('Failed to Update Company Profile', { duration: 3000 })  
+      } else {
+        toast.error('Failed to Update Company Profile', { duration: 3000 })
       }
     } finally {
       setLoading(false)
@@ -671,32 +673,32 @@ export const BusinessProfile = () => {
     permission.includes('settings.business_profile.edit')
 
   const [selectedCountryId, setSelectedCountryId] = useState<string>('')
-  console.log("selectedCountryId======<<<",selectedCountryId);
-  
-  const [userCountry, setUserCountry] = useState('');
-  console.log("userCountry=======>>>",userCountry);
-  
-  const [userTimezone, setUserTimezone] = useState('');
-  console.log("userTimezone=======>><<<",userTimezone);
-  
-  
-    useEffect(() => {
-      getUserLocation().then((res) => {
-        setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
-        setUserCountry(res?.country?.name);
-        setUserTimezone(res?.timezone?.name);
+  console.log("selectedCountryId======<<<", selectedCountryId);
 
-        if (res?.state) {
-          setSelectedState(String(res?.state?.id));
-          setSelectedStateName(res?.state?.name);
-        }
-      });
-    }, []);
+  const [userCountry, setUserCountry] = useState('');
+  console.log("userCountry=======>>>", userCountry);
+
+  const [userTimezone, setUserTimezone] = useState('');
+  console.log("userTimezone=======>><<<", userTimezone);
+
+
+  useEffect(() => {
+    getUserLocation().then((res) => {
+      setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '');
+      setUserCountry(res?.country?.name);
+      setUserTimezone(res?.timezone?.name);
+
+      if (res?.state) {
+        setSelectedState(String(res?.state?.id));
+        setSelectedStateName(res?.state?.name);
+      }
+    });
+  }, []);
 
 
   return (
     <>
-        {isFetching && (
+      {isFetching && (
         <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center bg-white'>
           <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
           <p className='mt-2 text-sm text-gray-600'>
@@ -796,27 +798,24 @@ export const BusinessProfile = () => {
                     alt='Business Logo'
                     className='max-h-full w-[230px] rounded-md'
                   />
-                ) : business?.company?.logo ? (
+                ) : business?.company?.logo && !logoError ? (
                   <img
                     src={business.company.logo}
                     alt='Business Logo'
                     className='max-h-full w-[230px] rounded-md'
+                    onError={() => {
+                      setLogoError(true);
+                    }}
                   />
-                ) : showFallback ? (
-                  fallbackLogo ? (
-                    <img
-                      src={fallbackLogo}
-                      alt='Fallback Logo'
-                      className='max-h-full w-[230px] rounded-md'
-                    />
-                  ) : (
-                    <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
-                      {(business?.company?.name?.[0] || '').toUpperCase()}
-                    </div>
-                  )
+                ) : fallbackLogo ? (
+                  <img
+                    src={fallbackLogo}
+                    alt='Fallback Logo'
+                    className='max-h-full w-[230px] rounded-md'
+                  />
                 ) : (
-                  <div className='absolute inset-0 flex items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400'>
-                    <Upload className='h-12 w-12' />
+                  <div className='flex h-full w-full items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-100 text-3xl font-semibold text-gray-500'>
+                    {(business?.company?.name?.[0] || '').toUpperCase()}
                   </div>
                 )}
               </div>
@@ -830,37 +829,37 @@ export const BusinessProfile = () => {
                 </p>
                 {(permission.includes('settings.business_profile.add') ||
                   permission.includes('settings.business_profile.edit')) && (
-                  <div className='flex flex-col justify-center gap-2 sm:flex-row'>
-                    <input
-                      type='file'
-                      accept='image/*'
-                      ref={fileInputRef}
-                      onChange={handleImageChange}
-                      className='hidden'
-                    />
+                    <div className='flex flex-col justify-center gap-2 sm:flex-row'>
+                      <input
+                        type='file'
+                        accept='image/*'
+                        ref={fileInputRef}
+                        onChange={handleImageChange}
+                        className='hidden'
+                      />
 
-                    <Button
-                      variant='outline'
-                      onClick={handleRemove}
-                      disabled={
-                        !hasAccess ||
-                        (!selectedImage?.preview && !business?.company?.logo)
-                      }
-                      className=' gap-2 text-xs sm:w-24'
-                    >
-                      <Trash2 className='h-4 w-4' />
-                      Remove
-                    </Button>
+                      <Button
+                        variant='outline'
+                        onClick={handleRemove}
+                        disabled={
+                          !hasAccess ||
+                          (!selectedImage?.preview && !business?.company?.logo)
+                        }
+                        className=' gap-2 text-xs sm:w-24'
+                      >
+                        <Trash2 className='h-4 w-4' />
+                        Remove
+                      </Button>
 
-                    <Button
-                      onClick={handleButtonClick}
-                      className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
-                    >
-                      <Upload className='h-4 w-4' />
-                      Upload
-                    </Button>
-                  </div>
-                )}
+                      <Button
+                        onClick={handleButtonClick}
+                        className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
+                      >
+                        <Upload className='h-4 w-4' />
+                        Upload
+                      </Button>
+                    </div>
+                  )}
               </div>
             </div>
           </div>
@@ -948,7 +947,7 @@ export const BusinessProfile = () => {
                   value={selectedPhone}
                   onChange={(_, __, ___, formattedValue) => {
                     setSelectedPhone(formattedValue)
-                    setPhoneError('') 
+                    setPhoneError('')
                   }}
                   inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
@@ -1269,7 +1268,7 @@ export const BusinessProfile = () => {
               )}
             </div>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className=' text-sm'>Time Zone</Label>
+              {/* <Label className=' text-sm'>Time Zone</Label>
 
               <Select
                 value={selectedTimeZone}
@@ -1286,7 +1285,17 @@ export const BusinessProfile = () => {
                     </SelectItem>
                   ))}
                 </SelectContent>
-              </Select>
+              </Select> */}
+              <Label className=' text-sm'>Time Zone</Label>
+              <TimezoneSearch
+                value={selectedTimeZone}
+                onValueChange={(value) =>
+                  setSelectedTimeZone(value)
+                }
+                showLabel={false}
+                useId={true}
+              // errorMessage={errors.timezone}
+              />
             </div>
           </div>
           {/* Row 3 */}
@@ -1516,20 +1525,20 @@ export const BusinessProfile = () => {
       <div className='me-2 mt-6 flex justify-end'>
         {(permission.includes('settings.business_profile.add') ||
           permission.includes('settings.business_profile.edit')) && (
-          <Button
-            className=' rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
-            onClick={handleUpdateProfile}
-          >
-            {loading ? (
-              <>
-                <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                Updating...
-              </>
-            ) : (
-              'Update Profile'
-            )}
-          </Button>
-        )}
+            <Button
+              className=' rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
+              onClick={handleUpdateProfile}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                  Updating...
+                </>
+              ) : (
+                'Update Profile'
+              )}
+            </Button>
+          )}
       </div>
       {latestBusiness && (
         <>

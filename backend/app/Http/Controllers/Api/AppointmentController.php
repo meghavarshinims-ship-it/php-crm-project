@@ -11,11 +11,7 @@ use App\Services\EmailSequenceService;
 
 class AppointmentController extends Controller
 {
-    protected EmailSequenceService $emailSequenceService;
-
-    public function __construct(EmailSequenceService $emailSequenceService) {        
-        $this->emailSequenceService = $emailSequenceService;
-    }
+   
     public function index(Request $request)
     {
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
@@ -37,7 +33,7 @@ class AppointmentController extends Controller
         $appointment = Appointment::createFromRequest($request);
 
         $appointment = new AppointmentResource($appointment);
-        $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id);      
+            
 
         return apiResponse(200, "Appointment saved successfully", $appointment);
     }
@@ -60,7 +56,7 @@ class AppointmentController extends Controller
         $appointment->updateFromRequest($request);
 
         $appointment = new AppointmentResource($appointment);
-        $this->emailSequenceService->triggerWelcomeEmails('Appointment Update','Appointment',$appointment->id);      
+        // $this->emailSequenceService->triggerWelcomeEmails('Appointment Update','Appointment',$appointment->id);      
 
         return apiResponse(200, "Appointment updated successfully", $appointment);
     }

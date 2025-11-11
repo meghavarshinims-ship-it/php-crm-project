@@ -19,7 +19,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { createTemplete, getSequenceById, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
+import { createTemplete, getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -850,6 +850,166 @@ export default function SwitchTabs({ sequence, setView }: any) {
         setSelectedIndex(null);
     };
 
+    const handlePushLive = async () => {
+        try {
+            setIsSaving(true);
+
+            if (sequence?.id) {
+                // 🟢 If sequence already exists, just publish it
+                await PushToLive({ publish_at: true }, sequence.id);
+                toast.success("Workflow pushed live successfully!");
+            } else {
+                // 🟡 If sequence doesn’t exist yet, first create it
+                await handleSaveWorkflow(true); // true flag for push live
+            }
+
+        } catch (error: any) {
+            console.error("Push live failed:", error);
+            toast.error("Failed to push live. Please try again.");
+        } finally {
+            setIsSaving(false);
+        }
+    };
+    const handleSaveWorkflow = async (publish: boolean = false) => {
+        console.log("publish==============",publish)
+        if (isSaving) return;
+        setIsSaving(true);
+
+        // Validation
+        if (!sequenceTitle?.trim()) {
+            setTitleError("Sequence title is required");
+            setIsSaving(false);
+            return;
+        } else {
+            setTitleError("");
+        }
+
+        if (!triggers?.length) {
+            toast.error("Trigger required!", { duration: 3000 });
+            setIsSaving(false);
+            return;
+        }
+
+        const allSequences = triggers.flatMap((t) => t.sequences || []);
+        if (!allSequences.length) {
+            toast.error("Sequence required!", { duration: 3000 });
+            setIsSaving(false);
+            return;
+        }
+
+        try {
+            // Default sequence data
+            const defaultSequenceData = {
+                name: null,
+                status: "active",
+                trigger_event: "lead contacted",
+                total_enrolled: 0,
+                active_enrolled: 0,
+                emails_delivered: 0,
+                emails_opened: 0,
+                emails_clicked: 0,
+                emails_replied: 0,
+                emails_bounced: 0,
+                allow_reentry: sequenceData?.allow_reentry ?? false,
+                allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
+                stop_on_response: sequenceData?.stop_on_response ?? false,
+                timezone_id: sequenceData?.timezone_id ?? 1,
+                specific_time: sequenceData?.specific_time ?? false,
+                start_time: sequenceData?.start_time?.slice(0, 5) ?? "09:00",
+                end_time: sequenceData?.end_time?.slice(0, 5) ?? "18:00",
+                include_sunday: sequenceData?.include_sunday ?? false,
+                include_monday: sequenceData?.include_monday ?? true,
+                include_tuesday: sequenceData?.include_tuesday ?? true,
+                include_wednesday: sequenceData?.include_wednesday ?? true,
+                include_thursday: sequenceData?.include_thursday ?? true,
+                include_friday: sequenceData?.include_friday ?? true,
+                include_saturday: sequenceData?.include_saturday ?? false,
+                from_name: sequenceData?.from_name ?? null,
+                from_email: sequenceData?.from_email ?? null,
+                from_number: sequenceData?.from_number ?? null,
+                mark_as_read: sequenceData?.mark_as_read ?? false,
+                publish_at: sequenceData?.publish_at ?? publish // ✅ use publish flag
+            };
+
+            console.log("defaultSequenceData=======",defaultSequenceData)
+
+            const finalData = {
+                ...defaultSequenceData,
+                name: sequenceTitle,
+                trigger_event: triggers[0].name,
+            };
+
+            let response;
+            if (sequence?.id) {
+                await updateEmailTable(sequence.id, finalData);
+                response = { id: sequence.id };
+            } else {
+                response = await sendSequence(finalData);
+            }
+
+            // Handle sequence steps (same as before)
+            const updatedSequences = allSequences.map((seq) => ({
+                id: seq.id ?? null,
+                system_type: seq.system_type || "Automated",
+                content_type: seq.content_type || "Email",
+                template_type: seq.template_type || "New Template",
+                template_id: seq.template_id ?? null,
+                sequences_id: response.id,
+                action_name: seq.action_name || null,
+                from_name: seq.fromName || null,
+                from_email: seq.fromEmail || null,
+                cc: seq.cc || null,
+                bcc: seq.bcc || null,
+                subject: seq.subject || null,
+                content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
+                step_type: seq.step_type || null,
+                wait_for: seq.wait_for || "days",
+                wait_for_duration: seq.wait_for_duration || 1,
+                execution_time: seq.execution_time || null,
+                customContent: seq.customContent || "",
+                step_order: seq.step_order || null,
+            }));
+
+            const enrichedSequences = await Promise.all(
+                updatedSequences.map(async (seq) => {
+                    if (!seq.template_id) {
+                        try {
+                            const newTemplate = await createTemplete({
+                                template_name: seq.action_name,
+                                subject: seq.subject || "No Subject",
+                                content: seq.customContent || "",
+                                folder: "Public Template",
+                            });
+                            return { ...seq, template_id: newTemplate.id };
+                        } catch (err) {
+                            console.error("❌ Failed to create template:", err);
+                            return seq;
+                        }
+                    }
+                    return seq;
+                })
+            );
+
+            const updateArray = enrichedSequences.filter(seq => seq.id && !(seq.id > 9999));
+            const createArray = enrichedSequences
+                .filter(seq => !seq.id || seq.id > 9999)
+                .map(({ id, ...rest }) => rest);
+
+            if (updateArray.length) await updateEmailSequenceStep(updateArray);
+            if (createArray.length) await sequenceSteps(createArray);
+
+            toast.success(`Workflow ${sequence?.id ? "updated" : "created"} successfully!`, { duration: 2000 });
+            setTimeout(() => setView?.("list"), 1000);
+
+        } catch (error) {
+            console.error("❌ Error saving workflow:", error);
+            toast.error("Failed to save workflow!", { duration: 2000 });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+
     // ✅ Open Add Modal
     // const handleAddNewTrigger = () => {
     //   setSelectedTrigger(null);
@@ -927,6 +1087,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                     sequences_id: step.sequences_id || null,
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
+                                    publish_at: step.publish_at || false
                                 };
                             }),
                         },
@@ -1218,11 +1379,23 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                                     {/* Add button between sequences */}
                                                     <div className="w-full flex justify-center mb-5 mt-4">
                                                         <button
-                                                            onClick={() => handleOpenSequenceDrawer(trigger.id, index + 1)}
-                                                            className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                                                            onClick={() => {
+                                                                console.log("sequence 👉", sequenceData);
+
+                                                                if (!sequenceData?.publish_at) {
+                                                                    handleOpenSequenceDrawer(trigger.id, index + 1);
+                                                                }
+                                                            }}
+                                                            disabled={sequenceData?.publish_at}
+                                                            className={`relative z-10 border rounded-full px-2 
+                                                                     ${sequenceData?.publish_at
+                                                                    ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                                                                    : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                                                         >
-                                                            <span className="text-lg font-semibold text-gray-600">+</span>
+                                                            <span className="text-lg font-semibold">+</span>
                                                         </button>
+
+
                                                     </div>
                                                 </div>
                                             ))}
@@ -1244,206 +1417,17 @@ export default function SwitchTabs({ sequence, setView }: any) {
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
                             disabled={isSaving}
-                            onClick={async () => {
-                                if (isSaving) return; // prevent double click
-                                setIsSaving(true); // ⏳ Start loading
-                                // console.log("allSequences====", sequenceData);
-
-                                if (!sequenceTitle || !sequenceTitle.trim()) {
-                                    setTitleError("Sequence title is required");
-                                    setIsSaving(false);
-                                    return;
-                                } else {
-                                    setTitleError("");
-                                }
-                                if (!triggers || triggers.length === 0) {
-                                    toast.error("Trigger required!", { duration: 3000 });
-                                    setIsSaving(false);
-                                    return;
-                                }
-
-                                const allSequences = triggers.flatMap((trigger) => trigger.sequences || []);
-
-                                // console.log("allSequences====",response)
-                                if (allSequences.length === 0) {
-                                    toast.error("Sequence required!", { duration: 3000 });
-                                    setIsSaving(false);
-                                    return;
-                                }
-
-                                try {
-                                    const defaultSequenceData = {
-                                        name: null,
-                                        status: "active",
-                                        trigger_event: "lead contacted",
-                                        total_enrolled: 0,
-                                        active_enrolled: 0,
-                                        emails_delivered: 0,
-                                        emails_opened: 0,
-                                        emails_clicked: 0,
-                                        emails_replied: 0,
-                                        emails_bounced: 0,
-                                        allow_reentry: sequenceData?.allow_reentry ?? false,
-                                        allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
-                                        stop_on_response: sequenceData?.stop_on_response ?? false,
-                                        timezone_id: sequenceData?.timezone_id ?? 1,
-                                        specific_time: sequenceData?.specific_time ?? false,
-                                        start_time: sequenceData?.start_time?.slice(0, 5) ?? "09:00", // HH:mm
-                                        end_time: sequenceData?.end_time?.slice(0, 5) ?? "18:00",       // HH:mm
-                                        include_sunday: sequenceData?.include_sunday ?? false,
-                                        include_monday: sequenceData?.include_monday ?? true,
-                                        include_tuesday: sequenceData?.include_tuesday ?? true,
-                                        include_wednesday: sequenceData?.include_wednesday ?? true,
-                                        include_thursday: sequenceData?.include_thursday ?? true,
-                                        include_friday: sequenceData?.include_friday ?? true,
-                                        include_saturday: sequenceData?.include_saturday ?? false,
-                                        from_name: sequenceData?.from_name ?? null,
-                                        from_email: sequenceData?.from_email ?? null,
-                                        from_number: sequenceData?.from_number ?? null,
-                                        mark_as_read: sequenceData?.mark_as_read ?? false,
-                                    };
-
-
-
-                                    const finalData = {
-                                        ...defaultSequenceData,
-                                        name: sequenceTitle,
-                                        trigger_event: triggers[0].name,
-                                    };
-
-
-                                    let response;
-                                    if (sequence?.id) {
-                                        console.log("🛠 Updating existing sequence...");
-                                        await updateEmailTable(sequence.id, finalData);
-                                        response = { id: sequence.id };
-                                    } else {
-                                        console.log("🆕 Creating new sequence...");
-                                        response = await sendSequence(finalData);
-                                    }
-
-                                    const updatedSequences = allSequences.map((seq) => {
-                                        const formattedSeq = {
-                                            id: seq.id ?? null,
-                                            system_type: seq.system_type || "Automated",
-                                            content_type: seq.content_type || "Email",
-                                            template_type: seq.template_type || "New Template",
-                                            template_id: seq.template_id ?? null,
-                                            sequences_id: response.id,
-                                            action_name: seq.action_name || null,
-                                            from_name: seq.fromName || null,
-                                            from_email: seq.fromEmail || null,
-                                            cc: seq.cc || null,
-                                            bcc: seq.bcc || null,
-                                            subject: seq.subject || null,
-                                            content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
-                                            step_type: seq.step_type || null,
-                                            wait_for: seq.wait_for || "days",
-                                            wait_for_duration: seq.wait_for_duration || 1,
-                                            execution_time: seq.execution_time || null,
-                                            customContent: seq.customContent || "",
-                                            step_order: seq.step_order || null,
-                                        };
-
-                                        (Object.keys(formattedSeq) as Array<keyof typeof formattedSeq>).forEach((key) => {
-                                            if (formattedSeq[key] === "") {
-                                                (formattedSeq as Record<string, unknown>)[key] = null;
-                                            }
-                                        });
-
-                                        return formattedSeq;
-                                    });
-
-                                    const enrichedSequences = await Promise.all(
-                                        updatedSequences.map(async (seq) => {
-                                            if (!seq.template_id) {
-                                                try {
-                                                    const newTemplatePayload = {
-                                                        template_name: seq.action_name,
-                                                        subject: seq.subject || "No Subject",
-                                                        content: seq.customContent || "",
-                                                        folder: "Public Template",
-                                                    };
-                                                    const newTemplate = await createTemplete(newTemplatePayload);
-                                                    console.log("✅ Template created:", newTemplate);
-                                                    return { ...seq, template_id: newTemplate.id };
-                                                } catch (err) {
-                                                    console.error("❌ Failed to create template:", err);
-                                                    return seq;
-                                                }
-                                            }
-                                            return seq;
-                                        })
-                                    );
-
-                                    // await Promise.all(
-
-
-                                    // enrichedSequences.map(async (sequenceStep) => {
-
-
-                                    //     try {
-                                    //         if (sequenceStep?.id && !(sequenceStep.id > 9999)) {
-                                    //              updatedata.
-                                    //             return await updateEmailSequenceStep(sequenceStep.id, sequenceStep);
-                                    //         } else {
-                                    //             return await sequenceSteps(sequenceStep);
-                                    //         }
-                                    //     } catch (err) {
-                                    //         console.error("❌ Failed to save sequence step:", err);
-                                    //         return null;
-                                    //     }
-                                    // })
-
-                                    // );
-                                    const updateArray = [];
-                                    const createArray = [];
-
-                                    for (const sequenceStep of enrichedSequences) {
-                                        if (sequenceStep?.id && !(sequenceStep.id > 9999)) {
-                                            // ✅ Existing record → push as is
-                                            updateArray.push(sequenceStep);
-                                        } else {
-                                            // 🆕 New record → remove id before pushing
-                                            const { id, ...rest } = sequenceStep; // remove 'id'
-                                            createArray.push(rest);
-                                        }
-                                    }
-
-                                    // Step 2: Call APIs for each group
-                                    try {
-                                        // ✅ For existing records (update)
-                                        if (updateArray.length > 0) {
-                                            await updateEmailSequenceStep(updateArray);
-                                        }
-
-                                        // ✅ For new records (create)
-                                        if (createArray.length > 0) {
-                                            await sequenceSteps(createArray);
-                                        }
-
-                                        console.log("✅ All sequence steps processed successfully");
-                                    } catch (err) {
-                                        console.error("❌ Failed to process sequence steps:", err);
-                                    }
-
-                                    toast.success(`Workflow ${sequence?.id ? "updated" : "created"} successfully!`, { duration: 2000 });
-                                    setTimeout(() => {
-                                        if (setView) setView("list"); // go back to table view
-                                    }, 1000);
-                                } catch (error) {
-                                    console.error("❌ Error saving workflow:", error);
-                                    toast.error("Failed to save workflow!", { duration: 2000 });
-                                } finally {
-                                    setIsSaving(false); // ✅ Allow clicking again after done
-                                }
-                            }}
+                            onClick={() => handleSaveWorkflow(false)} // normal save
                         >
-                            {isSaving
-                                ? "Saving..."
-                                : sequence?.id
-                                    ? "Update Workflow"
-                                    : "Save Workflow"}
+                            {isSaving ? "Saving..." : sequence?.id ? "Update Workflow" : "Save Workflow"}
+                        </Button>
+
+                        <Button
+                            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md ms-2"
+                            disabled={isSaving}
+                            onClick={handlePushLive}
+                        >
+                            {isSaving ? "Processing..." : "Push Live"}
                         </Button>
 
 
