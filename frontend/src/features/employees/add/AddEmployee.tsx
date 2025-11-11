@@ -958,7 +958,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       'mobile_no',
       // "work_phone_no",
       // "job_title"
-      'role_id',
+      // 'role_id',
     ]
 
     // Add employee_id to required fields ONLY in add mode
@@ -1003,9 +1003,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       formData.work_email.trim() === formData.personal_email.trim()
     ) {
       newErrors.work_email =
-        'secondary email and primary email cannot be the same'
+        'Primary and secondary email addresses must be different.'
       newErrors.personal_email =
-        'secondary email and primary email cannot be the same'
+        'Primary and secondary email addresses must be different.'
       isValid = false
     }
 
@@ -1163,9 +1163,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       ) {
         setErrors((prevErrors) => ({
           ...prevErrors,
-          work_email: 'secondary email and primary email cannot be the same',
+          work_email: 'Primary and secondary email addresses must be different.',
           personal_email:
-            'secondary email and primary email cannot be the same',
+            'Primary and secondary email addresses must be different.',
         }))
       } else {
         setErrors((prevErrors) => {
@@ -1649,7 +1649,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                  inputClass={`flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-gray-300'}`}
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
@@ -1998,7 +1998,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
-              required
+              // required
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder='Choose Employee Role' />
@@ -2011,7 +2011,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 ))}
               </SelectContent>
             </Select>
-            {errors.role_id && (
+            {/* {errors.role_id && (
               <p
                 id='job_title-error'
                 className='text-destructive mt-1 flex items-center gap-1 text-xs'
@@ -2019,7 +2019,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
               </p>
-            )}
+            )} */}
           </div>
           
           <div className='space-y-2'>
@@ -2175,7 +2175,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                  inputClass='flex items-center border border-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
