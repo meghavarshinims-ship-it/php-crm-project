@@ -400,7 +400,7 @@ export const BusinessProfile = () => {
       if (data?.company?.city?.id)
         setSelectedCity(data.company.city.id.toString())
       if (data?.company?.timezone?.id)
-        setSelectedTimeZone(data.company.timezone.name)
+        setSelectedTimeZone(data.company.timezone.id.toString())
       if (data?.company?.businessType?.id)
         setSelectedBusinessType(data.company.businessType.id.toString())
       if (data?.company?.businessIndustry?.id)
@@ -1293,6 +1293,7 @@ export const BusinessProfile = () => {
                   setSelectedTimeZone(value)
                 }
                 showLabel={false}
+                useId={true}
               // errorMessage={errors.timezone}
               />
             </div>
