@@ -845,26 +845,24 @@ function createCalendarAppointmentFromTask(Task $task)
 
         // Start and End times in user's timezone
         if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
-            // $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
-            $startTimeUser = $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+
+            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+
         } else {
-            // $startTimeUser = Carbon::parse($task->start_date, $timezone);
-            $startTimeUser = $endTimeUser   = Carbon::parse($task->due_date, $timezone);
-            // if ($task->due_time) {
-            //     $endTimeUser->setTimeFromTimeString($task->due_time);
-            // }
+
+            $startTimeUser = Carbon::parse($task->due_date, $timezone);
+            $endTimeUser   = $startTimeUser->copy()->addHour(); // Default 1 hour meeting
         }
 
-        // $calendarTimezone = $calendar->timezone->name ?? config('app.timezone');
-        $calendarTimezone =  config('app.timezone');
-        $startTimeUTC = $startTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
-        $endTimeUTC   = $endTimeUser->copy()->setTimezone($calendarTimezone)->setTimezone('UTC');
-
+        // Convert to UTC for storing in DB
+        $startTimeUTC = $startTimeUser->clone()->setTimezone('UTC');
+        $endTimeUTC   = $endTimeUser->clone()->setTimezone('UTC');
         // Contact handling
         $contactId = $task->contact_id ?? null;
         $contactEmail = $task->contact->email ?? null;
-        $company = (new BusinessProfileController())->getBusinessProfile(new \Illuminate\Http\Request())
-                    ->getData(true)['data']['company'] ?? null;
+        // ✅ Get company using helper (NOT BusinessProfileController)
+        $company = getUserCompanyDetails();
 
         if ($contactEmail && is_null($contactId)) {
             $contactId = Contact::where('email', $contactEmail)->value('id');
@@ -893,6 +891,12 @@ function createCalendarAppointmentFromTask(Task $task)
                 $last_name  = $last_name ?? $contact->last_name;
                 $email      = $email ?? $contact->email;
                 $phone_no   = $phone_no ?? $contact->phone;
+                $finalGuestList = [
+                    'contact_id' => $contact->id,
+                    'email' => $contact->email,
+                ];
+                // $guestEmails = $contact->email ?? [];
+                $contactIdsToAttach = [$contact->id];
             }
         }
 
@@ -928,14 +932,19 @@ function createCalendarAppointmentFromTask(Task $task)
             'additional_info'    => $task->description,
             'meeting_location'   => 'In Person',
             'meeting_url'        => '',
-            'appointment_source' => 'Task Created',
+            'appointment_source' => 'Task Creation',
             'opportunity_id'     => $task->opportunity_id,
             'reminder_enabled'   => true,
             'reminder_before_minutes' => 30,
             'user_timezone'      => $timezone,
             'reminder_type'      => 'email',
             'person_address'     => $task->contact->address ?? 'Default Address',
+            'guest_list'         => $finalGuestList, 
         ]);
+
+        if (!empty($contactIdsToAttach)) {
+            $appointment->contacts()->sync($contactIdsToAttach);
+        }
 
         // Create Notification
         try {

@@ -41,11 +41,21 @@ class EmailSequencesScheduled extends Model
     {
         return $this->belongsTo(Contact::class, 'module_id');
     }
-    public function relatedModule()
+    public function notes()
     {
-        return match ($this->module_type) {
-            'Contact' => $this->contact(),
-            default   => null,
-        };
+        return $this->belongsTo(Note::class, 'module_id');
     }
+    // public function task()
+    // {
+    //     return $this->belongsTo(Task::class, 'module_id', 'id');
+    // }
+    // public function relatedModule()
+    // {
+    //     return match ($this->module_type) {
+    //         'Contact' => $this->contact(),
+    //         'Task'    => $this->task(),
+    //         'Note'    => $this->notes(),
+    //         default   => null,
+    //     };
+    // }
 }
