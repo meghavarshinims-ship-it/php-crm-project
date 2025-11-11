@@ -68,7 +68,7 @@ export const TimezoneSearch = ({
     if (existsInList) {
       setSelectedTimezone({
         label: existsInList.name,
-        value: existsInList.name?.toString(),
+        value: existsInList.id,
       })
       return
     }
@@ -93,7 +93,7 @@ export const TimezoneSearch = ({
     const searchOptions =
       timezonesResponse?.map((el) => ({
         label: el.name,
-        value: el.name?.toString(),
+        value: el.id,
       })) ?? []
 
     // If we have a selected timezone that's not in the search results, add it
