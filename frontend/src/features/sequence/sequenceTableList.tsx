@@ -17,6 +17,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@radix-ui/react-tooltip";
 
 interface SequenceTableListProps {
   setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -52,7 +53,8 @@ export default function SequenceTableList({
           Owner: item.Owner ?? item.owner ?? "Unknown",
           status: item.status ?? "inactive",
           lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
-          record_status: item.record_status ?? 0
+          record_status: item.record_status ?? 0,
+          publish_at:item.publish_at ?? false
         }));
         setData(normalized);
       } catch (err) {
@@ -204,57 +206,98 @@ export default function SequenceTableList({
   };
 
 
-  const columns: ColumnDef<any>[] = [
-    {
-      accessorFn: (row) => row.title ?? row.name,
-      id: "title",
-      header: "Title",
-      cell: ({ row }) => (
-        <span
-          className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
-          onClick={() => {
-            if (setSelectedSequence) setSelectedSequence(row.original);
-            if (setShowSequenceTable) setShowSequenceTable(true);
-          }}
-        >
-          {row.original.title ?? row.original.name}
-        </span>
-      ),
-    },
-    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
-    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
-    { accessorKey: "delivered", header: "Delivered" },
-    { accessorKey: "Opened", header: "Opened" },
-    { accessorKey: "Clicked", header: "Clicked" },
-    { accessorKey: "Replied", header: "Replied" },
-    { accessorKey: "bounced", header: "Bounced" },
-    { accessorKey: "Owner", header: "Owner" },
-    {
-      accessorKey: "action",
-      header: "Action",
-      cell: ({ row }) => (
-        <Button
-          variant="outline"
-          size="sm"
-          className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
-          onClick={() => handleViewDetails(row.original)}
-        >
-          View
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "record_status",
-      header: "Status",
-      cell: ({ row }) => (
-        <StatusSwitchComponent
-          id={row.original.id}
-          status={row.original.record_status}
-          handleToggleStatus={handleToggleStatus}
-        />
-      ),
-    },
-  ];
+
+
+const columns: ColumnDef<any>[] = [
+ {
+  accessorKey: "publish_at",
+  header: "",
+  cell: ({ row }) => {
+    const isPublished = row.original.publish_at === 1;
+    const tooltipText = isPublished ? "Active" : "Draft";
+
+    return (
+      <TooltipProvider delayDuration={150}>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <span
+        className={`inline-block w-3 h-3 rounded-full cursor-pointer ${
+          isPublished ? "bg-green-500" : "bg-gray-400"
+        }`}
+      ></span>
+    </TooltipTrigger>
+    <TooltipContent
+      side="top"
+      align="center"
+      sideOffset={8}
+      className="relative bg-[var(--crm-btn-color)] text-white text-xs font-medium px-3 py-1.5 rounded-md shadow-md"
+    >
+      <p>{tooltipText}</p>
+      {/* 🔽 Arrow below (same color as tooltip) */}
+      <div className="absolute bottom-[-5px] left-1/2 transform -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--crm-btn-color)]"></div>
+    </TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+
+    );
+  },
+}
+,
+
+  {
+    accessorFn: (row) => row.title ?? row.name,
+    id: "title",
+    header: "Title",
+    cell: ({ row }) => (
+      <span
+        className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
+        onClick={() => {
+          if (setSelectedSequence) setSelectedSequence(row.original);
+          if (setShowSequenceTable) setShowSequenceTable(true);
+        }}
+      >
+        {row.original.title ?? row.original.name}
+      </span>
+    ),
+  },
+
+  { accessorKey: "totalEnrolled", header: "Total Enrolled" },
+  { accessorKey: "activeEnrolled", header: "Active Enrolled" },
+  { accessorKey: "delivered", header: "Delivered" },
+  { accessorKey: "Opened", header: "Opened" },
+  { accessorKey: "Clicked", header: "Clicked" },
+  { accessorKey: "Replied", header: "Replied" },
+  { accessorKey: "bounced", header: "Bounced" },
+  { accessorKey: "Owner", header: "Owner" },
+
+  {
+    accessorKey: "action",
+    header: "Action",
+    cell: ({ row }) => (
+      <Button
+        variant="outline"
+        size="sm"
+        className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
+        onClick={() => handleViewDetails(row.original)}
+      >
+        View
+      </Button>
+    ),
+  },
+
+  {
+    accessorKey: "record_status",
+    header: "Status",
+    cell: ({ row }) => (
+      <StatusSwitchComponent
+        id={row.original.id}
+        status={row.original.record_status}
+        handleToggleStatus={handleToggleStatus}
+      />
+    ),
+  },
+];
+
 
   const table = useReactTable({
     data,
