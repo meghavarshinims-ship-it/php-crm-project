@@ -1,11 +1,9 @@
-const EmailTemplateCard = ({ template, onUseTemplate }) => {
+const EmailTemplateCard = ({ template, onUseTemplate }: any) => {
     const {
         title = "Untitled Template",
         htmlCode = "<p>No content available</p>",
         footerTitle = "Template",
         buttonText = "Use Template",
-        gradientFrom = "from-indigo-900",
-        gradientTo = "to-indigo-700",
     } = template || {};
 
     return (
