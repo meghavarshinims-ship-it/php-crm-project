@@ -105,6 +105,9 @@ use App\Http\Controllers\Api\DefaultEmailTemplateController;
 
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
+use App\Http\Controllers\Api\CompanySubDomainLogController;
+
+
 
 
 Route::get('/test', function (Request $request) {
@@ -120,7 +123,13 @@ Route::get('/fetch-leads', function () {
     return 'Fetch leads executed successfully at ' . now();
 });
 
+
 Route::prefix('v1')->group(function () {
+
+    Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
+
+
+
     
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail']);
     Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
