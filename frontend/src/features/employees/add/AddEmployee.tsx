@@ -755,7 +755,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     // state: "State selection is required.",
     // city: "City selection is required.",
     // address: "Address is required.",
-    mobile_no: 'Primary number is required.',
+    // mobile_no: 'Primary number is required.',
     work_phone_no: 'Secondary number is required.',
     emergency_mobile_no: 'Mobile number is required.',
     role_id: 'Role is required.',
@@ -778,7 +778,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         // "state",
         // "city",
         // "address",
-        'mobile_no',
+        // 'mobile_no',
         'work_phone_no',
         'emergency_mobile_no',
         // "job_title",
@@ -910,18 +910,18 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       }
 
 
-    if ((field.endsWith('mobile_no') || field === 'work_phone_no') && value) {
-      const numericLength = value.replace(/\D/g, '').length
-      if (numericLength < 10 || numericLength > 15) {
-        error = 'Please enter a valid phone number.'
-      }
-    }
-    if (field.endsWith('mobile_no') || field.endsWith('work_phone_no')) {
-      const numericLength = value.replace(/\D/g, '').length
-      if (numericLength < 10 || numericLength > 15) {
-        error = 'Please enter a valid phone number.'
-      }
-    }
+    // if ((field.endsWith('mobile_no') || field === 'work_phone_no') && value) {
+    //   const numericLength = value.replace(/\D/g, '').length
+    //   if (numericLength < 10 || numericLength > 15) {
+    //     error = 'Please enter a valid phone number.'
+    //   }
+    // }
+    // if (field.endsWith('mobile_no') || field.endsWith('work_phone_no')) {
+    //   const numericLength = value.replace(/\D/g, '').length
+    //   if (numericLength < 10 || numericLength > 15) {
+    //     error = 'Please enter a valid phone number.'
+    //   }
+    // }
     // if (
     //     (field.endsWith("mobile_no") || field === "work_phone_no") &&
     //     value &&
@@ -955,7 +955,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       // "state",
       // "city",
       // "address",
-      'mobile_no',
+      // 'mobile_no',
       // "work_phone_no",
       // "job_title"
       // 'role_id',
@@ -1010,13 +1010,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     }
 
     // Phone validation
-    if (formData.mobile_no) {
-      const numericLength = formData.mobile_no.replace(/\D/g, '').length
-      if (numericLength < 10 || numericLength > 15) {
-        newErrors.mobile_no = 'Please enter a valid primary number'
-        isValid = false
-      }
-    }
+    // if (formData.mobile_no) {
+    //   const numericLength = formData.mobile_no.replace(/\D/g, '').length
+    //   if (numericLength < 10 || numericLength > 15) {
+    //     newErrors.mobile_no = 'Please enter a valid primary number'
+    //     isValid = false
+    //   }
+    // }
 
     if (formData.work_phone_no) {
       const numericLength = formData.work_phone_no.replace(/\D/g, '').length
@@ -1465,7 +1465,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     { label: 'Last Name', field: 'last_name', required: false },
     { label: 'Primary Email', field: 'work_email', required: true },
     { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: true },
+    { label: 'Primary Number', field: 'mobile_no', required: false },
     { label: 'Secondary Number', field: 'work_phone_no', required: false },
   ]
 
@@ -1649,7 +1649,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass={`flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-gray-300'}`}
+                  inputClass={`flex items-center border border-[#e2e8f0] ring-1 ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}

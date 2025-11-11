@@ -37,3 +37,18 @@ export const getSalesPipeline= async  (fromDate ='', toDate ='', pipeline='') =>
   return data.data;
 };
 
+export const getDomainLogoBySubdomain = async (subdomain: string) => {
+  try {
+    const { data } = await axios.get(`/company-domain-logo/${subdomain}`);
+ 
+    if (data.success) {
+      return data.data;
+    } else {
+      console.warn("Company not found");
+      return null;
+    }
+  } catch (error) {
+    console.error("Error fetching company domain logo:", error);
+    return null; // or throw error if you want to handle it outside
+  }
+};

@@ -20,8 +20,9 @@ import { setFavicon } from '@/utils/setFavicon';
 import { useSubdomain } from '@/hooks/useSubdomain';
 // import GoBuildSiteLogo from '/images/goBuildIcon.png';
 import GoBuildFavIcon from '/images/goBuildFav.png';
-import { getSubdomainIcons } from '@/features/auth/auth-layout';
+// import { getSubdomainIcons } from '@/features/auth/auth-layout';
 import { getBusinessLogo } from '@/api/businessProfile';
+import { getDomainLogoBySubdomain } from '@/api/Dashboard';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -109,56 +110,36 @@ export default function BusinessLogo({
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier }: any = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
-  // const { data: businessLogo } = useGetLogo()
   const { state } = useSidebar()
-
-   const subdomain = useSubdomain();
-
-  //  const entry = subdomain ? subdomainIcons[subdomain] : businessLogo;
-   const entry = getSubdomainIcons(subdomain);
-
-  const [businessLogo, setBusinessLogo] = useState<any>(entry)
+  const subdomain = useSubdomain();
+  const [businessLogo, setBusinessLogo] = useState<any>('');
 
   useEffect(() => {
-    getBusinessLogo().then((res) => {
-      if (res?.logo) {
-        setBusinessLogo(res.logo)
-      } else {
-        setBusinessLogo(entry)
+    const fetchBusinessLogo = async () => {
+      try {
+        const res = await getBusinessLogo();
+
+        if (res?.logo) {
+          setBusinessLogo(res.logo);
+        } else {
+          try {
+            const company = await getDomainLogoBySubdomain(subdomain || '');
+            setBusinessLogo(company?.logo || fallbackLogo);
+          } catch (error) {
+            console.error("Failed to fetch company domain logo:", error);
+            setBusinessLogo(fallbackLogo);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch business logo:", error);
+        setBusinessLogo(fallbackLogo);
       }
-    })
-  })
-  // useEffect(() => {
-  //   let ignore = false
-  //   const cachedLogo = localStorage.getItem(identifier + '_' + 'businessLogo')
-  //   if (cachedLogo) {
-  //     setBusinessLogo(cachedLogo)
-  //   }
-  //   const fetchBusinessDetails = async () => {
-  //     try {
-  //       const res = await getBusinessLogo()
-  //       if (!ignore && res?.logo) {
-  //         setBusinessLogo(res.logo)
-  //         localStorage.setItem(identifier + '_' + 'businessLogo', res.logo)
-  //       } else {
-  //         setBusinessLogo(fallbackLogo)
-  //         localStorage.removeItem(identifier + '_' + 'businessLogo')
-  //       }
-  //     } catch (error) {
-  //       console.error('Failed to fetch business logo', error)
-  //       setBusinessLogo(fallbackLogo)
-  //     }
-  //   }
-  //   if (business?.company?.logo) {
-  //     setBusinessLogo(business.company.logo)
-  //     localStorage.setItem('businessLogo', business.company.logo)
-  //   } else if (!cachedLogo) {
-  //     fetchBusinessDetails()
-  //   }
-  //   return () => {
-  //     ignore = true
-  //   }
-  // }, [business])
+    };
+
+    fetchBusinessLogo();
+  }, []);
+
+
   return (
     <Sidebar collapsible='icon' variant='floating' {...props} className='w-[200px]'>
       <SidebarHeader>
@@ -166,7 +147,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any} className=''>
             <div className=' flex h-12 w-full items-center justify-center overflow-hidden'>
               <div className='bg-background flex w-full items-center justify-between overflow-hidden mr-2 ml-1'>
-                {(state === 'collapsed' && subdomain ==='gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} /> }
+                {(state === 'collapsed' && subdomain === 'gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} />}
               </div>
             </div>
           </Link>

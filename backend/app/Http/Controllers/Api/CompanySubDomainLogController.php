@@ -4,13 +4,13 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\CompanySubDomainLog;
+use App\Models\CompanySubDomain;
 
 class CompanySubDomainLogController extends Controller
 {
     public function getBySubDomain($subdomain)
     {
-           $company = CompanySubDomainLog::where('sub_domain', $subdomain)->first();
+           $company = CompanySubDomain::where('sub_domain', $subdomain)->first();
 
     if (!$company) {
         return response()->json([
