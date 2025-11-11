@@ -186,18 +186,18 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             formData.append('due_date', formattedDate)
 
             // Format appointment times properly (remove AM/PM and format as yyyy-MM-dd HH:mm)
-            const formatTimeFor24Hour = (time12h: string) => {
-                const [time, modifier] = time12h.split(' ')
-                let [hours, minutes] = time.split(':')
+            // const formatTimeFor24Hour = (time12h: string) => {
+            //     const [time, modifier] = time12h.split(' ')
+            //     let [hours, minutes] = time.split(':')
 
-                if (hours === '12') {
-                    hours = modifier === 'AM' ? '00' : '12'
-                } else if (modifier === 'PM') {
-                    hours = String(parseInt(hours, 10) + 12)
-                }
+            //     if (hours === '12') {
+            //         hours = modifier === 'AM' ? '00' : '12'
+            //     } else if (modifier === 'PM') {
+            //         hours = String(parseInt(hours, 10) + 12)
+            //     }
 
-                return `${hours.padStart(2, '0')}:${minutes}`
-            }
+            //     return `${hours.padStart(2, '0')}:${minutes}`
+            // }
 
             // const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
             // const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
