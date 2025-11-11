@@ -314,7 +314,7 @@ export default function AddSequence({
                 </Label>
                 <Input
                   type="text"
-                  placeholder="Please Input"
+                  placeholder="Action Name"
                   value={formData.actionName}
                   onChange={(e) => handleChange("actionName", e.target.value)}
                   className="w-full"

@@ -171,22 +171,31 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
 
 
-const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index }: any) => {
+const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }: any) => {
     return (
         <div className="trigger-container">
             {/* Other trigger UI here */}
 
             <div className="w-full flex justify-center mb-5 mt-5">
                 <button
-                    onClick={() => handleOpenSequenceDrawer(trigarId, index, null)} // ✅ index and id passed correctly
-                    className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200"
+                    onClick={() => {
+                        if (!sequenceData?.publish_at) {
+                            handleOpenSequenceDrawer(trigarId, index, null);
+                        }
+                    }}
+                    disabled={sequenceData?.publish_at}
+                    className={`relative z-10 border rounded-full px-2 
+            ${sequenceData?.publish_at
+                            ? "bg-gray-200 border-gray-300 text-gray-400 cursor-not-allowed"
+                            : "bg-gray-100 border-gray-300 hover:bg-gray-200 text-gray-600"}`}
                 >
-                    <span className="text-lg font-semibold text-gray-600">+</span>
+                    <span className="text-lg font-semibold">+</span>
                 </button>
             </div>
         </div>
     );
 };
+
 
 const AddTrigar = ({ setTriggerModalOpen }: any) => {
     return (
@@ -854,13 +863,21 @@ export default function SwitchTabs({ sequence, setView }: any) {
         try {
             setIsSaving(true);
 
-            if (sequence?.id) {
-                // 🟢 If sequence already exists, just publish it
-                await PushToLive({ publish_at: true }, sequence.id);
+            let id = sequence?.id;
+
+            if (!id) {
+                // 🟡 If new workflow, create it first
+                id = await handleSaveWorkflow(true);
+            } else {
+                // 🟢 If existing workflow, update publish_at immediately
+                await PushToLive( { publish_at: true },id);
+            }
+
+            if (id) {
+                await PushToLive({ publish_at: true }, id);
                 toast.success("Workflow pushed live successfully!");
             } else {
-                // 🟡 If sequence doesn’t exist yet, first create it
-                await handleSaveWorkflow(true); // true flag for push live
+                toast.error("Unable to retrieve sequence ID.");
             }
 
         } catch (error: any) {
@@ -870,16 +887,16 @@ export default function SwitchTabs({ sequence, setView }: any) {
             setIsSaving(false);
         }
     };
-    const handleSaveWorkflow = async (publish: boolean = false) => {
-        console.log("publish==============",publish)
-        if (isSaving) return;
+
+    const handleSaveWorkflow = async (publish: boolean = false): Promise<number | null> => {
+        if (isSaving) return null;
         setIsSaving(true);
 
         // Validation
         if (!sequenceTitle?.trim()) {
             setTitleError("Sequence title is required");
             setIsSaving(false);
-            return;
+            return null;
         } else {
             setTitleError("");
         }
@@ -887,18 +904,17 @@ export default function SwitchTabs({ sequence, setView }: any) {
         if (!triggers?.length) {
             toast.error("Trigger required!", { duration: 3000 });
             setIsSaving(false);
-            return;
+            return null;
         }
 
         const allSequences = triggers.flatMap((t) => t.sequences || []);
         if (!allSequences.length) {
             toast.error("Sequence required!", { duration: 3000 });
             setIsSaving(false);
-            return;
+            return null;
         }
 
         try {
-            // Default sequence data
             const defaultSequenceData = {
                 name: null,
                 status: "active",
@@ -928,10 +944,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 from_email: sequenceData?.from_email ?? null,
                 from_number: sequenceData?.from_number ?? null,
                 mark_as_read: sequenceData?.mark_as_read ?? false,
-                publish_at: sequenceData?.publish_at ?? publish // ✅ use publish flag
+                publish_at: sequenceData?.publish_at ?? publish // ✅ controlled flag
             };
-
-            console.log("defaultSequenceData=======",defaultSequenceData)
 
             const finalData = {
                 ...defaultSequenceData,
@@ -947,14 +961,16 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 response = await sendSequence(finalData);
             }
 
-            // Handle sequence steps (same as before)
+            const sequenceId = response.id; // ✅ capture new or existing id
+
+            // ✅ Continue your same sequence steps logic
             const updatedSequences = allSequences.map((seq) => ({
                 id: seq.id ?? null,
                 system_type: seq.system_type || "Automated",
                 content_type: seq.content_type || "Email",
                 template_type: seq.template_type || "New Template",
                 template_id: seq.template_id ?? null,
-                sequences_id: response.id,
+                sequences_id: sequenceId,
                 action_name: seq.action_name || null,
                 from_name: seq.fromName || null,
                 from_email: seq.fromEmail || null,
@@ -999,15 +1015,22 @@ export default function SwitchTabs({ sequence, setView }: any) {
             if (createArray.length) await sequenceSteps(createArray);
 
             toast.success(`Workflow ${sequence?.id ? "updated" : "created"} successfully!`, { duration: 2000 });
+
+            // ✅ Keep this line
             setTimeout(() => setView?.("list"), 1000);
+
+            // ✅ Return sequence ID for Push Live
+            return sequenceId;
 
         } catch (error) {
             console.error("❌ Error saving workflow:", error);
             toast.error("Failed to save workflow!", { duration: 2000 });
+            return null;
         } finally {
             setIsSaving(false);
         }
     };
+
 
 
     // ✅ Open Add Modal
@@ -1317,14 +1340,17 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                             <h3 className="w-[90%] flex items-center justify-center text-center font-semibold text-blue-600 mb-0 leading-none">
                                                 {trigger.name}
                                             </h3>
-                                            <span> <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
-                                            >
-
-                                                <Edit className="w-4 h-4" />
-                                            </Button></span>
+                                            {!sequenceData?.publish_at && (
+                                                <span>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => handleEditTrigger(trigger, index)} // ✅ index-based
+                                                    >
+                                                        <Edit className="w-4 h-4" />
+                                                    </Button>
+                                                </span>
+                                            )}
 
                                             {/* <p className="text-sm text-gray-600 mb-0">
                                                 {trigger.type.replace(/([A-Z])/g, " $1")}
@@ -1344,6 +1370,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                                     trigarId={trigger.id}
                                                     index={index}
                                                     handleOpenSequenceDrawer={handleOpenSequenceDrawer}
+                                                    sequenceData={sequenceData}
                                                 />
 
                                             ))}
@@ -1358,6 +1385,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                                             triggerId={trigger.id}
                                                             seq={seq}
                                                             handleSequenceWaitChange={handleSequenceWaitChange}
+
                                                         />
 
 
@@ -1422,13 +1450,13 @@ export default function SwitchTabs({ sequence, setView }: any) {
                             {isSaving ? "Saving..." : sequence?.id ? "Update Workflow" : "Save Workflow"}
                         </Button>
 
-                        <Button
+                        {!sequenceData?.publish_at && (<Button
                             className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md ms-2"
                             disabled={isSaving}
                             onClick={handlePushLive}
                         >
                             {isSaving ? "Processing..." : "Push Live"}
-                        </Button>
+                        </Button>)}
 
 
 
@@ -1464,6 +1492,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 onClose={setTriggerModalOpen}
                 onSave={handleAddTrigger}
                 existingTrigger={selectedTrigger}
+
             />
 
 
