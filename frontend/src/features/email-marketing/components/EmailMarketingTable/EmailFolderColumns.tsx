@@ -24,10 +24,10 @@ export const getDocumentColumns = (
         accessorKey: "name",
         header: () => <div className="font-semibold">Title</div>,
         cell: ({ row }) => (
-            <div className="font-medium text-gray-700">
+            <div className="font-medium text-gray-700 max-w-[30vw]">
                 <div className="flex gap-2 items-center">
                     <Folder className="h-4 w-4" />
-                    {row.original.name}
+                    <div className="w-full truncate">{row.original.name}</div>
                 </div>
             </div>
         ),
