@@ -1,17 +1,25 @@
 import { useRouter } from '@tanstack/react-router';
 import SiteLogo from '/images/logo-img.png';
 import GoBuildSiteLogo from '/images/goBuildIcon.png';
-import adamselectricIcon from '/images/adamselectricIcon.avif';
+import adamselectricIcon from '/images/adamselectricIcon.jpg';
 import { useSubdomain } from '@/hooks/useSubdomain';
 
 export const subdomainIcons: Record<string, any> = {
   crm: SiteLogo,
   app: SiteLogo,
   gobuild: GoBuildSiteLogo,
-  adamselectric: adamselectricIcon,
-  // hr: { icon: Briefcase, color: "#22C55E" },
-  // sales: { icon: Rocket, color: "#F97316" },
-  // marketing: { icon: Star, color: "#EAB308" },
+  admelectric: adamselectricIcon,
+};
+
+export const getSubdomainIcons = (subdomain: string | null) => {
+  switch (subdomain) {
+    case 'gobuild':
+      return GoBuildSiteLogo;
+    case 'admelectric':
+      return adamselectricIcon;
+    default:
+      return SiteLogo;
+  }
 };
 
 interface Props {
@@ -25,7 +33,8 @@ export default function AuthLayout({ children }: Props) {
   const pathname = router.state.location.pathname;
   const isSignup = pathname === '/sign-up';
   const subdomain = useSubdomain();
-  const entry = subdomain ? subdomainIcons[subdomain] : SiteLogo;
+  // const entry = subdomain ? subdomainIcons[subdomain] : SiteLogo;
+  const entry = getSubdomainIcons(subdomain);
 
   return (
     <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">

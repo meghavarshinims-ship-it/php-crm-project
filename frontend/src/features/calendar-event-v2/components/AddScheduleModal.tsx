@@ -1,6 +1,6 @@
 "use client"
 
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useState, useEffect, ChangeEvent, useRef } from "react"
@@ -16,7 +16,7 @@ import { toast } from "sonner"
 import { useQueryClient } from "@tanstack/react-query"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor"
 import { ContactSearch } from "@/components/searchable-dropdowns/contact-search"
-import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search"
+// import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search"
 import { TimezoneSearch } from "@/components/searchable-dropdowns/timezone-search"
 import { getUserLocation } from "@/api/Employee"
 

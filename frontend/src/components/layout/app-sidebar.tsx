@@ -20,7 +20,8 @@ import { setFavicon } from '@/utils/setFavicon';
 import { useSubdomain } from '@/hooks/useSubdomain';
 // import GoBuildSiteLogo from '/images/goBuildIcon.png';
 import GoBuildFavIcon from '/images/goBuildFav.png';
-import { subdomainIcons } from '@/features/auth/auth-layout';
+import { getSubdomainIcons } from '@/features/auth/auth-layout';
+import { getBusinessLogo } from '@/api/businessProfile';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
@@ -52,6 +53,7 @@ export default function BusinessLogo({
 }) {
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+  const subdomain = useSubdomain();
 
   const sizeClass =
     state === "collapsed"
@@ -63,7 +65,7 @@ export default function BusinessLogo({
     if (businessLogo) {
       setIsImageLoaded(false);
       setHasError(false);
-      setFavicon(businessLogo);
+      setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : businessLogo);
     }
   }, [businessLogo]);
 
@@ -107,24 +109,25 @@ export default function BusinessLogo({
 export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { identifier }: any = useParams({ strict: false })
   const sidebarData = getSidebarData(identifier)
-  const { data: businessLogo } = useGetLogo()
+  // const { data: businessLogo } = useGetLogo()
   const { state } = useSidebar()
 
    const subdomain = useSubdomain();
 
-   const entry = subdomain ? subdomainIcons[subdomain] : businessLogo;
+  //  const entry = subdomain ? subdomainIcons[subdomain] : businessLogo;
+   const entry = getSubdomainIcons(subdomain);
 
-  // const [businessLogo, setBusinessLogo] = useState<any>(fallbackLogo)
+  const [businessLogo, setBusinessLogo] = useState<any>(entry)
 
-  // useEffect(() => {
-  //   getBusinessLogo().then((res) => {
-  //     if (res?.logo) {
-  //       setBusinessLogo(res.logo)
-  //     } else {
-  //       setBusinessLogo(fallbackLogo)
-  //     }
-  //   })
-  // })
+  useEffect(() => {
+    getBusinessLogo().then((res) => {
+      if (res?.logo) {
+        setBusinessLogo(res.logo)
+      } else {
+        setBusinessLogo(entry)
+      }
+    })
+  })
   // useEffect(() => {
   //   let ignore = false
   //   const cachedLogo = localStorage.getItem(identifier + '_' + 'businessLogo')
@@ -163,7 +166,7 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
           <Link to={`/${identifier}/` as any} className=''>
             <div className=' flex h-12 w-full items-center justify-center overflow-hidden'>
               <div className='bg-background flex w-full items-center justify-between overflow-hidden mr-2 ml-1'>
-                {(state === 'collapsed' && subdomain ==='gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={entry} state={state} /> }
+                {(state === 'collapsed' && subdomain ==='gobuild') ? <BusinessLogo businessLogo={GoBuildFavIcon} state={state} /> : <BusinessLogo businessLogo={businessLogo} state={state} /> }
               </div>
             </div>
           </Link>
