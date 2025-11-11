@@ -199,12 +199,12 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 return `${hours.padStart(2, '0')}:${minutes}`
             }
 
-            const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
-            const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
-
-            formData.append('appointment_start_time', `${startTime24}`)
-            formData.append('appointment_end_time', `${endTime24}`)
-
+            // const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
+            // const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
+            
+            // formData.append('appointment_start_time', `${startTime24}`)
+            // formData.append('appointment_end_time', `${endTime24}`)
+            
             if (taskReq.timezone) {
                 formData.append('timezone', taskReq.timezone)
             }
@@ -216,16 +216,27 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
-                const time = taskReq.due_date + " " + taskReq.slot.start_time;
-                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+                const formattedStart = to24HourFormat(taskReq.due_date, taskReq.slot.start_time);
+                formData.append('appointment_start_time', formattedStart)
             }
             if (taskReq.slot.end_time.length > 0) {
-                const time = taskReq.due_date + " " + taskReq.slot.end_time;
-                formData.append('appointment_start_time', time.replace(/\s?(AM|PM)$/i, ""))
+                const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
+                formData.append('appointment_end_time', formattedEnd);
             }
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
             if (taskReq.status.length > 0) formData.append('status', taskReq.status)
+            function to24HourFormat(date : any, time: any) {
+                // Convert date MM/DD/YYYY → YYYY-MM-DD
+                const [month, day, year] = date.split('/');
+                const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
 
+                // Convert time with AM/PM to 24-hour using Date()
+                const dt = new Date(`${formattedDate} ${time}`);
+                const hours = dt.getHours().toString().padStart(2, '0');
+                const minutes = dt.getMinutes().toString().padStart(2, '0');
+
+                return `${formattedDate} ${hours}:${minutes}`; // final: Y-m-d H:i
+            }
             await addTask(formData)
             toast.success('Task added successfully', { duration: 3000 })
             if (textRef.current) {

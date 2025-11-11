@@ -179,6 +179,7 @@ Route::prefix('companies')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
+    Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
