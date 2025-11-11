@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Mail\EmployeeSequencesMail;
 use App\Models\Tenant\Note;
 use App\Models\Tenant\Opportunity;
+use App\Models\Tenant\Task;
+use App\Models\Tenant\CalendarAppointment;;
 
 class EmailSequenceService
 {
@@ -296,14 +298,14 @@ class EmailSequenceService
 
             case 'Task':
             case 'Task Created':
-                $task = \App\Models\Tenant\Task::with('assignedTo')->find($module_id);
+                $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
                 break;
 
             case 'Appointment':
             case 'Appointment Created':
             case 'Appointment Update':
-                $appointment = \App\Models\Tenant\Appointment::find($module_id);
+                $appointment = CalendarAppointment::find($module_id);
                 $contact = $resolveContact($appointment);
                 break;
 
@@ -332,12 +334,12 @@ class EmailSequenceService
                 $contactDetails->Task_description = $task->description ?? '';
             }
             if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($appointment)) {
-                $contactDetails->Appointment_meeting_link = $appointment->meeting_link ?? '';
-                $contactDetails->Appointment_title = $appointment->title ?? '';
-                $contactDetails->time = $appointment->time ?? '';
-                $contactDetails->Appointment_date = $appointment->date ?? '';
-                $contactDetails->Appointment_description = $appointment->description ?? '';
-                $contactDetails->Appointment_location = $appointment->location ?? '';
+                $contactDetails->Appointment_meeting_link = $appointment->meeting_url ?? '';
+                $contactDetails->Appointment_title = $appointment->appointment_title ?? '';
+                $contactDetails->time = $appointment->start_time ? date('H:i', strtotime($appointment->start_time)) : '';
+                $contactDetails->Appointment_date = $appointment->start_time ? date('Y-m-d', strtotime($appointment->start_time)) : '';
+                $contactDetails->Appointment_description = $appointment->additional_info ?? '';
+                $contactDetails->Appointment_location = $appointment->meeting_location ?? '';
             }
 
             return $contactDetails;
@@ -389,10 +391,71 @@ class EmailSequenceService
         $flattened = [];
         $timezone = $response['data']['timezone']['name'] ?? 'Asia/Kolkata';
         foreach ($sequence['schedules'] as $schedule) {
-            $contact = $schedule['contact'] ?? null;
+            $resolveContact = function ($model) {
+                if (!$model) return null;
+
+                if ($model->contact_id) {
+                    return Contact::with('tags')->find($model->contact_id);
+                }
+
+                if ($model->opportunity_id) {
+                    $opportunity = Opportunity::find($model->opportunity_id);
+                    if ($opportunity && $opportunity->contact_id) {
+                        return Contact::with('tags')->find($opportunity->contact_id);
+                    }
+                }
+                return null;
+            };
+            switch ($schedule['module_type']) {
+                case 'Contact':
+                case 'Contact Created':
+                    $contact = Contact::with('tags')->find($schedule['module_id']);
+                    break;
+
+                case 'Notes':
+                case 'Notes Created':
+                case 'Notes Update':
+                    $note = Note::find($schedule['module_id']);
+                    $contact = $resolveContact($note);
+                    break;
+
+                case 'Task':
+                case 'Task Created':
+                    $task = Task::with('assignedTo')->find($schedule['module_id']);
+                    $contact = $resolveContact($task);
+                    break;
+
+                case 'Appointment':
+                case 'Appointment Created':
+                case 'Appointment Update':
+                    $appointment = CalendarAppointment::find($schedule['module_id']);
+                    $contact = $resolveContact($appointment);
+                    break;
+
+                default:
+                    $contact = null;
+            }
+            
             $contactName = $contact
                 ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
                 : null;
+            if (!$contact) {
+                $note = $schedule['notes'] ?? null;
+                if ($note && isset($note['contact'])) {
+                    $contact = $note['contact'];
+                    $contactName = trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''));
+                }
+            }
+            if (!$contact) {
+                $tasks = $schedule['task'] ?? null;
+                if ($tasks && count($tasks) > 0) {
+                    $task = $tasks[0];
+                    if (isset($task['contact'])) {
+                        $contact = $task['contact'];
+                        $contactName = trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''));
+                    }
+                }
+            }
 
             foreach ($schedule['steps'] as $step) {
                 $sequenceStep = $step['sequenceStep'] ?? null;

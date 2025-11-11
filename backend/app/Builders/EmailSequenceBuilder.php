@@ -52,7 +52,6 @@ class EmailSequenceBuilder extends Builder
             'schedules' => function ($query) {
                 $query->select('id', 'sequences_id', 'module_type', 'module_id', 'trigger_for')
                     ->with([
-                        'contact:id,first_name,last_name,email',
                         'steps' => function ($stepQuery) {
                             $stepQuery->select(
                                 'id',

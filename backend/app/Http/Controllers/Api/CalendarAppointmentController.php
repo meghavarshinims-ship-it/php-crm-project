@@ -19,10 +19,16 @@ use App\Models\Tenant\Employee;
 use App\Models\Tenant\Role;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Services\EmailSequenceService;
 
 
 class CalendarAppointmentController extends Controller
 {
+     protected EmailSequenceService $emailSequenceService;
+
+    public function __construct(EmailSequenceService $emailSequenceService) {        
+        $this->emailSequenceService = $emailSequenceService;
+    }
     /**
      * Display a listing of the resource.
      */
@@ -151,6 +157,7 @@ class CalendarAppointmentController extends Controller
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList,
             ]);
+             $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id); 
 
              if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
