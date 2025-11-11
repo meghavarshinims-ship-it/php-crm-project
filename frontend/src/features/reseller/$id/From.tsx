@@ -80,9 +80,10 @@ export const resellerSchema = z
           message: 'Business phone must be between 7 and 15 digits',
         }),
       address: z.string().nonempty('Address is required'),
-      city: z.string().nonempty('City is required'),
-      state: z.string().nonempty('State is required'),
-      country: z.string().nonempty('Country is required'),
+      city: z.string().optional().nullable(),
+      state: z.string().optional().nullable(),
+      country: z.string().optional().nullable(),
+
       zip: z.string().nonempty('ZIP is required'),
       password: z
         .string()
@@ -223,9 +224,9 @@ const AddResellerForm: React.FC = () => {
     formData.append('business_niche', data.business_niche)
     formData.append('business_phone', data.business_phone)
     formData.append('address', data.address)
-    formData.append('city', data.city)
-    formData.append('state', data.state)
-    formData.append('country', data.country)
+    if (data.city) formData.append('city', data.city)
+    if (data.state) formData.append('state', data.state)
+    if (data.country) formData.append('country', data.country)
     formData.append('zip', data.zip)
 
     if (data.password) {
