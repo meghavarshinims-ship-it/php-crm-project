@@ -20,6 +20,7 @@ import {
 import { toast } from "@/lib/toast-utils"
 import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 import { sendInvoiceRemainder } from "../api/invoice"
+import { useAuth } from "@/context/AuthContext"
 
 export interface Invoice {
   id: number
@@ -122,7 +123,10 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">{row.original.billing_frequency.toUpperCase()}</div>
+      <div className="text-gray-600">
+        {row.original.billing_frequency?.toUpperCase() ?? "-"}
+      </div>
+
     ),
   },
   {
@@ -244,6 +248,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       const [confirmPDF, setConfirmPDF] = useState(false)
       const [confirmReminder, setConfirmReminder] = useState(false)
       const [loading, setLoading] = useState(false)
+       const { user, company } = useAuth()
 
       const handleExport = async () => {
         setLoading(true)
@@ -302,7 +307,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                   </span>
                 </div>
 
-               { status !=='paid' && <div
+               {/* { status !=='paid' && <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -328,7 +333,36 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                     Add Payment
                   </span>
                 </div>
-                }
+                } */}
+                {(user?.is_master_admin || company?.crm_type === "admin") && status !== 'paid' && (
+                  <>
+                    <div
+                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setConfirmReminder(true)
+                      }}
+                    >
+                      <Bell className="text-muted-foreground h-5 w-5" />
+                      <span className="text-sm text-muted-foreground font-bold">
+                        Send Reminder
+                      </span>
+                    </div>
+
+                    <div
+                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setOpen(true)
+                      }}
+                    >
+                      <PlusCircle className="text-muted-foreground h-5 w-5" />
+                      <span className="text-sm text-muted-foreground font-bold">
+                        Add Payment
+                      </span>
+                    </div>
+                  </>
+                  )}
               </div>
             </PopoverContent>
           </Popover>

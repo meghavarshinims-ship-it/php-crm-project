@@ -8,6 +8,14 @@ export interface Reseller {
   phone_number: string
   created_at: string
   reseller_logo: string
+  business_name: string
+  business_niche: string
+  business_phone: string
+  address: string
+  city: string
+  state: string
+  country: string
+  zip: string
 }
 
 export interface ResellerListResponse {

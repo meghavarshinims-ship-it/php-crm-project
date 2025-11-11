@@ -75,11 +75,17 @@ public function createBilling(Request $request)
 
             \Log::info('Billing creation data:', $data);
 
-            // Fetch company by company_id
+            // Fetch company
             $company = Company::find($data['company_id']);
             if (!$company) {
                 throw new \Exception("Company not found");
             }
+
+            // ✅ Determine billing users count
+            if ($company->reseller_id) {
+                // Company belongs to reseller → count companies under this reseller
+                $billingUsers = Company::where('reseller_id', $company->reseller_id)->count();
+            } 
 
             // Prepare billing data
             $billingData = [
@@ -92,6 +98,7 @@ public function createBilling(Request $request)
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
                 'invoice_notes' => $data['invoice_notes'] ?? null,
+                'billing_users' => $billingUsers, // ✅ Now it's defined
                 'dcshrm_share' => 0,
                 'partner_share' => 0,
                 'stop_generating_invoice' => 0,
@@ -100,7 +107,6 @@ public function createBilling(Request $request)
 
             \Log::info('Final billing data for creation:', $billingData);
 
-            // Create the billing record
             $billing = Billing::create($billingData);
 
             \Log::info('Billing created successfully:', ['id' => $billing->id]);
@@ -134,7 +140,9 @@ public function createBilling(Request $request)
             return [
                 'billing' => $billing->load('company'),
                 'invoice' => $invoice,
-                'stripe_payment_link' => $stripeLink
+                'stripe_payment_link' => $stripeLink,
+                                'billing_users' => $billingUsers // Return for confirmation
+
             ];
         } catch (\Exception $e) {
             \Log::error('Billing creation failed: ' . $e->getMessage());
@@ -287,33 +295,41 @@ public function updateBilling(Request $request, $id)
     }
     
 
-    public function getCompanies()
+ public function getCompanies()
 {
     $companies = DB::table('companies as c')
-        ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
-        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as employees_count'))
+        ->leftJoin('employees as e', function($join) {
+            $join->on('e.company_id', '=', 'c.id')
+                 ->whereNull('e.deleted_at'); // Exclude deleted employees
+        })
+        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as number_of_count'))
         ->whereNull('c.reseller_id') // Only companies without reseller
+        ->whereNull('c.deleted_at') // Exclude soft deleted companies
         ->groupBy('c.id', 'c.name')
         ->orderBy('c.name', 'asc')
         ->get();
-
+ 
     return response()->json([
-        'companies' => $companies
+        'data' => $companies
     ]);
 }
-
-
-
+ 
+ 
+ 
 // Alternative: Get all resellers (if you have a separate resellers table)
 public function getResellers()
 {
-    // Fetch only from resellers table (not companies with reseller_id)
     $resellers = DB::table('resellers')
-        ->select('id', 'name')
+        ->select(
+            'id',
+            'name',
+            DB::raw('(SELECT COUNT(*) FROM companies WHERE companies.reseller_id = resellers.id AND companies.deleted_at IS NULL) as number_of_count')
+        )
+        ->whereNull('deleted_at') // Exclude soft deleted resellers
         ->orderBy('name', 'asc')
         ->get();
-
-    return ['resellers' => $resellers];
+ 
+    return ['data' => $resellers];
 }
 
 // Get resellers and their related companies

@@ -1,14 +1,14 @@
-import React, { useState } from 'react'
-import { ChevronDown, Crown } from 'lucide-react'
+import React from 'react'
+// import { ChevronDown, Crown } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+// import {
+//   DropdownMenu,
+//   DropdownMenuContent,
+//   DropdownMenuItem,
+//   DropdownMenuTrigger,
+// } from '@/components/ui/dropdown-menu'
 
 // ✅ Step 1: Define a union type for payment status
 type PaymentStatus = 'Paid' | 'Pending' | 'Overdue'
@@ -51,33 +51,33 @@ const BillingOverview: React.FC = () => {
         return null
     }
   }
-  const [selectedPlan, setSelectedPlan] = useState('Enterprise')
+  // const [selectedPlan, setSelectedPlan] = useState('Enterprise')
 
-  const plans = [
-    {
-      name: 'Starter',
-      bg: 'bg-indigo-500',
-      icon: <Crown className='h-4 w-4 text-white' />,
-    },
-    {
-      name: 'Growth',
-      bg: 'bg-purple-500',
-      icon: <Crown className='h-4 w-4 text-white' />,
-    },
-    {
-      name: 'Enterprise',
-      bg: 'bg-yellow-500',
-      icon: <Crown className='h-4 w-4 text-white' />,
-    },
-    {
-      name: 'Custom',
-      bg: 'bg-blue-500',
-      icon: <Crown className='h-4 w-4 text-white' />,
-    },
-  ]
+  // const plans = [
+  //   {
+  //     name: 'Starter',
+  //     bg: 'bg-indigo-500',
+  //     icon: <Crown className='h-4 w-4 text-white' />,
+  //   },
+  //   {
+  //     name: 'Growth',
+  //     bg: 'bg-purple-500',
+  //     icon: <Crown className='h-4 w-4 text-white' />,
+  //   },
+  //   {
+  //     name: 'Enterprise',
+  //     bg: 'bg-yellow-500',
+  //     icon: <Crown className='h-4 w-4 text-white' />,
+  //   },
+  //   {
+  //     name: 'Custom',
+  //     bg: 'bg-blue-500',
+  //     icon: <Crown className='h-4 w-4 text-white' />,
+  //   },
+  // ]
   return (
     <div className='space-y-6'>
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr]'>
         {/* LEFT CARD */}
         <Card className='rounded-lg border bg-white py-0 shadow-sm'>
           <CardContent className='space-y-6 p-6'>
@@ -168,7 +168,7 @@ const BillingOverview: React.FC = () => {
         </Card>
 
         {/* RIGHT CARD */}
-        <Card className='flex h-fit flex-col justify-between rounded-lg border border-b-2 border-b-yellow-500 bg-white py-0 shadow-sm'>
+        {/* <Card className='flex h-fit flex-col justify-between rounded-lg border border-b-2 border-b-yellow-500 bg-white py-0 shadow-sm'>
           <CardContent className='flex w-full justify-between space-y-6 p-6'>
             <div className='flex flex-col gap-3'>
               <div className='flex h-12 w-12 items-center justify-center rounded-sm bg-yellow-500 text-xl text-yellow-600'>
@@ -244,7 +244,7 @@ const BillingOverview: React.FC = () => {
               </DropdownMenu>
             </div>
           </CardContent>
-        </Card>
+        </Card> */}
       </div>
 
       

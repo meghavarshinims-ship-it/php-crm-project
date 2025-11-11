@@ -121,7 +121,7 @@ export const getCompanyColumns = ({
             {company.company_name?.[0].toUpperCase()}
           </div>
         )}
-        <span className="text-gray-800 font-medium">{company.company_name}</span>
+        <span className="text-gray-800 font-medium truncate block max-w-full">{company.company_name}</span>
       </div>
     )
   },

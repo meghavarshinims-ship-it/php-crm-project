@@ -54,7 +54,7 @@ const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
 
 export const companySchema = z
   .object({
-    name: z.string().nonempty("Company name is required"),
+    name: z.string().nonempty("Company name is required").max(50, "Company name must be at most 50 characters"),
     email: z.string().email("Email address is required"),
     phone: z
       .string()

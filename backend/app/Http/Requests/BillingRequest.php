@@ -23,6 +23,7 @@ class BillingRequest extends FormRequest
             'billing_due_days' => 'nullable|integer|min:1',
             'tax_percentage' => 'required|numeric|min:0|max:100',
             'invoice_notes' => 'nullable|string',
+            // 'type' =>  'required|in:companies,resellers', 
         ];
     }
 
