@@ -1,4 +1,4 @@
-import { Link,useParams } from '@tanstack/react-router'
+import { Link, useParams, useRouter } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -9,11 +9,35 @@ import {
 } from '@/components/ui/card'
 import AuthLayout from '../auth-layout'
 import { SignUpForm } from './components/sign-up-form'
+import { useAuth } from '@/context/AuthContext'
+import { useEffect } from 'react'
 
 export default function SignUp() {
   const { identifier } = useParams({ strict: false })
   const signInLink = identifier ? `/${identifier}/sign-in` : '/sign-in'
-  
+  const { isAuthenticated } = useAuth()
+  const { company } = useAuth()
+  const router = useRouter()
+
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.navigate({ to: `/${!identifier ? company?.identifier : identifier}/`, replace: true })
+    }
+  }, [isAuthenticated, router, identifier])
+
+  if (isAuthenticated) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="h-10 w-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-600 text-sm">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+
   return (
     <AuthLayout>
       <div className="w-full max-w-[700px] mx-auto my-auto pt-5">
@@ -25,7 +49,7 @@ export default function SignUp() {
             <CardDescription className="mt-1 text-[16px] lg:text-[16px] text-[#000000] mb-2">
               Get started with your personalized CRM platform in minutes
               <br />
-               
+
               <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
                 Already have an account?{' '}
                 <Link
@@ -35,7 +59,7 @@ export default function SignUp() {
                   Sign In
                 </Link>
               </p>
-              
+
             </CardDescription>
           </CardHeader>
           <CardContent className="px-0 ">
