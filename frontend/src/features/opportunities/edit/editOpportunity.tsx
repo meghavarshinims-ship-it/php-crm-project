@@ -1247,7 +1247,7 @@ function ChatSection({
     const payload: any = {
       type: 'WHATSAPP',
       contact_id: contactId,
-      phone_no: contactData?.phone_no.replace(/\D/g, ''),
+      phone_no: contactData?.phone_no?.replace(/\D/g, ''),
       template_id: templateData.id,
       message: templateData.preview_text,
     }
@@ -1525,12 +1525,12 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
                   </div>
                 </button>
               </PopoverTrigger>
               <PopoverContent className='flex w-40 flex-col gap-1'>
-                {[contactData?.phone_no.replace(/\D/g, '')].map((num) => (
+                {[contactData?.phone_no?.replace(/\D/g, '')].map((num) => (
                   <span
                     key={num}
                     onClick={() => {
@@ -1621,7 +1621,7 @@ function ChatSection({
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) =>
                           e.key === 'Enter' &&
-                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                         }
                         className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
                         placeholder='Start typing...'
@@ -1679,7 +1679,7 @@ function ChatSection({
 
                       <button
                         onClick={() =>
-                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                         }
                         disabled={input === ''}
                       >
@@ -3099,6 +3099,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     field.onChange(value)
                   }}
                   errorMessage={fieldState?.error?.message}
+                  placeholder='Select Owner'
                 />
               )}
             />
