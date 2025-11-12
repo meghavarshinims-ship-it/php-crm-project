@@ -37,7 +37,7 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
-import { AppSidebar } from '@/components/layout/app-sidebar'
+// import { AppSidebar } from '@/components/layout/app-sidebar'
 import { getUserLocation } from '@/api/Employee'
 import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-search'
 
@@ -77,7 +77,7 @@ export const BusinessProfile = () => {
   const [selectedRegions, setSelectedRegions] = useState<string[]>([])
   const [businessRegistrationNo, setBusinessRegistrationNo] =
     useState<string>('')
-  const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
+  // const [latestBusiness, setLatestBusiness] = useState<any | null>(null)
   const [websiteError, setWebsiteError] = useState<boolean>(false)
   // const [showFallback, setShowFallback] = useState(true)
   const [logoError, setLogoError] = useState(false);
@@ -584,10 +584,10 @@ export const BusinessProfile = () => {
 
       setIsFetching(true)
       setSaveStatus(true)
-      const latest = await getSuperAdmindetils()
+      // const latest = await getSuperAdmindetils()
       setIsFetching(false)
       toast.success('Company Profile Updated', { duration: 3000 })
-      setLatestBusiness(latest)
+      // setLatestBusiness(latest)
     } catch (err: any) {
       console.error(err)
       let errormessage = err.response.data.message;
@@ -1540,11 +1540,11 @@ export const BusinessProfile = () => {
             </Button>
           )}
       </div>
-      {latestBusiness && (
+      {/* {latestBusiness && (
         <>
           <AppSidebar business={latestBusiness} />
         </>
-      )}
+      )} */}
     </>
   )
 }
