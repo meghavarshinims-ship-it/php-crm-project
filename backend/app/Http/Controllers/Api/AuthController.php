@@ -64,6 +64,7 @@ public function login(LoginRequest $request): JsonResponse
             ->orWhere('work_email', $request->email)
             ->where("is_active", 1)
             ->value('company_id');
+       
         if (!$companyId) {
             return response()->json(['success' => false, 'message' => 'Invalid credentials'], 403);
         }
@@ -73,6 +74,7 @@ public function login(LoginRequest $request): JsonResponse
             return response()->json(['success' => false, 'message' => 'Company not found'], 403);
         }
         $chk_reseller=false;
+       
         if($company->reseller_id){
         $is_reseller_chk = Reseller::where('id', $company->reseller_id)->first();
         if($request->email==$is_reseller_chk->email){ 
@@ -87,9 +89,16 @@ public function login(LoginRequest $request): JsonResponse
             ->first();
         // 3. Switch to tenant database
         $this->tenantService->switchToTenantDatabase($company);
+        
         // 4. Find tenant user by email or username
         // $tenantUser = \App\Models\Tenant\TenantUser::where('email', $request->email)->first();
-        $tenantUser = \App\Models\Tenant\Employee::where('username', $request->email)->where("is_active", 1)->first();
+        $tenantUser =\App\Models\Tenant\Employee::where(function ($query) use ($request) {
+            $query->where('username', $request->email)
+                  ->orWhere('work_email', $request->email); // 👈 or condition inside same group
+        })
+        ->where('is_active', 1)
+        ->first();
+         
         if (!$tenantUser) {
             $tenantUser = \App\Models\Tenant\Employee::where('work_email', $request->email)->where("is_active", 1)->first();
         }
