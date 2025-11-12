@@ -26,7 +26,7 @@ export default function SequenceList() {
     <>
       <PageHeader>Sequence</PageHeader>
 
-      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-fff">
+      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-white">
         {/* 🔘 Create/Close Sequence Button */}
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold">Workflow List</h2>

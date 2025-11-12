@@ -42,7 +42,8 @@ class ContactsController extends Controller
 
         $contacts = Contact::applyFilters($request->all())
             ->when($roleSlug == "general_user", function ($query) use ($user) {
-                $query->where("agent_id", $user->id);
+                //$query->where("agent_id", $user->id);
+
             })
             ->where('record_status',1)
             ->paginateData($limit);

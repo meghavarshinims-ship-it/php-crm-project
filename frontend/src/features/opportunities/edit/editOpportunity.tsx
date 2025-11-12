@@ -546,14 +546,14 @@ function NoteCard({
       contentElement.current.innerHTML = content
     }
   }, [content]);
-
+  
   return (
     <div className='flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm'>
       <div className='flex w-full flex-col justify-between gap-4 sm:flex-row'>
         <div className='flex w-full flex-col gap-2'>
           <div className='flex flex-col justify-between gap-2 sm:flex-row sm:items-center'>
             <div className='flex min-w-0 flex-wrap items-center gap-2'>
-              {content.length > 100 && (
+              {(content.length > 100 || attachments.length > 0) && (
                 <button
                   onClick={toggleExpanded}
                   className='w-fit shrink-0 text-xs underline'
@@ -1247,7 +1247,7 @@ function ChatSection({
     const payload: any = {
       type: 'WHATSAPP',
       contact_id: contactId,
-      phone_no: contactData?.phone_no.replace(/\D/g, ''),
+      phone_no: contactData?.phone_no?.replace(/\D/g, ''),
       template_id: templateData.id,
       message: templateData.preview_text,
     }
@@ -1525,12 +1525,12 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
                   </div>
                 </button>
               </PopoverTrigger>
               <PopoverContent className='flex w-40 flex-col gap-1'>
-                {[contactData?.phone_no.replace(/\D/g, '')].map((num) => (
+                {[contactData?.phone_no?.replace(/\D/g, '')].map((num) => (
                   <span
                     key={num}
                     onClick={() => {
@@ -1547,7 +1547,7 @@ function ChatSection({
         </div>
 
         <div className=''>
-          <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[330px]'>
+          <div className='flex-1 space-y-4 overflow-y-auto bg-white p-3 max-h-[calc(80vh-250px)]'>
             {messages.length === 0 ? (
               // <img src={EmptyMsgState} alt='' className='mx-auto' />
               <EmptyCardState
@@ -1621,7 +1621,7 @@ function ChatSection({
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={(e) =>
                           e.key === 'Enter' &&
-                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                         }
                         className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
                         placeholder='Start typing...'
@@ -1679,7 +1679,7 @@ function ChatSection({
 
                       <button
                         onClick={() =>
-                          handleSend(contactData?.phone_no.replace(/\D/g, ''))
+                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
                         }
                         disabled={input === ''}
                       >
@@ -2026,7 +2026,7 @@ const DatePickerInput = ({
                   <Button
                     variant='outline'
                     className={cn(
-                      'w-full pl-3 text-left font-normal',
+                      'w-full pl-3 text-left font-normal border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)] bg-white',
                       !dateValue && 'text-muted-foreground'
                     )}
                   >
@@ -2458,8 +2458,8 @@ function FormSkeleton() {
       {/* Contact fields */}
       <div className='grid grid-cols-2 gap-4'>
         <div className='space-y-2'>
-          <Skeleton className='h-4 w-40' /> {/* Label */}
-          <Skeleton className='h-10 w-full' /> {/* Input */}
+          <Skeleton className='h-4 w-40 bg-gray-200' /> {/* Label */}
+          <Skeleton className='h-10 w-full bg-gray-200' /> {/* Input */}
         </div>
         <div className='space-y-2'>
           <Skeleton className='h-4 w-40' />
@@ -2474,16 +2474,16 @@ function FormSkeleton() {
       <div className='grid grid-cols-2 gap-4'>
         {Array.from({ length: 8 }).map((_, i) => (
           <div key={i} className='space-y-2'>
-            <Skeleton className='h-4 w-40' />
-            <Skeleton className='h-10 w-full' />
+            <Skeleton className='h-4 w-40 bg-gray-200' />
+            <Skeleton className='h-10 w-full bg-gray-200' />
           </div>
         ))}
       </div>
 
       {/* Footer buttons */}
       <div className='mt-8 flex justify-end gap-4'>
-        <Skeleton className='h-10 w-[155px]' />
-        <Skeleton className='h-10 w-[155px]' />
+        <Skeleton className='h-10 w-[155px] bg-gray-200' />
+        <Skeleton className='h-10 w-[155px] bg-gray-200' />
       </div>
     </div>
   )
@@ -2768,7 +2768,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Input
                     {...field}
                     placeholder='Enter Primary Contact Name'
-                    className={`border-2 ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
+                    className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-[var(--crm-btn-color)]'}`}
                   />
                   {fieldState.error && (
                     <p className='mt-1 text-xs text-red-500'>
@@ -2806,7 +2806,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                             render={({ field }) => (
                                 <div className="space-y-2">
                                     <Label>Primary Phone No</Label>
-                                    <div className="flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300">
+                                    <div className="flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90">
                                         <div className="flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[60px] bg-[#f8fafc]">
                                             <img
                                                 src="/images/clientdetail/flagIcon.svg"
@@ -2846,7 +2846,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       required: true,
                       autoFocus: false,
                     }}
-                    inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+                    inputClass='flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                     buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                     dropdownClass='overflow-auto top-8'
                     // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
@@ -2867,7 +2867,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full justify-between bg-white'
+                  className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
@@ -3099,6 +3099,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     field.onChange(value)
                   }}
                   errorMessage={fieldState?.error?.message}
+                  placeholder='Select Owner'
                 />
               )}
             />
