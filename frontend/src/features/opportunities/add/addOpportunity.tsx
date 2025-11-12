@@ -564,6 +564,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                         }
                   value={formData.owner_id}
                   onValueChange={(val) => handleChange('owner_id', val)}
+                  placeholder='Select Owner'
                 />
                 {errors.owner_id && (
                   <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -578,6 +579,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   label='Followers'
                   value={formData.follower_id}
                   onValueChange={(val) => handleChange('follower_id', val)}
+                  placeholder='Select Followers'
                 />
               </div>
 
@@ -610,7 +612,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     <Button
                       type='button'
                       variant='outline'
-                      className='w-full justify-between bg-white'
+                      className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
                     >
                       {formData.tags.length === 0 ? (
                         <span className='text-slate-500'>Select Tags</span>

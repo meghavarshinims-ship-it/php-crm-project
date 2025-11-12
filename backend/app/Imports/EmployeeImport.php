@@ -112,10 +112,10 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             : $firstName;
         
         $calendarData = [
-            'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
             'description' => "This is {$employee->first_name}" . 
                             (!empty($employee->last_name) ? " {$employee->last_name}" : '') . 
-                            "'s default calendar",
+                            " default calendar",
             'team_member_id' => $employee->id,
             'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
             'timezone_id' => $timezone,

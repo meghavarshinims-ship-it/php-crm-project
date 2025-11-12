@@ -116,7 +116,7 @@ export const TeamMemberSearch = ({
         value={value}
         onValueChange={onValueChange}
         placeholder={placeholder}
-        searchPlaceholder='Search team members...'
+        searchPlaceholder={`Search... `}
         emptyMessage='No team member found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
         onSearch={async (searchValue) => {
