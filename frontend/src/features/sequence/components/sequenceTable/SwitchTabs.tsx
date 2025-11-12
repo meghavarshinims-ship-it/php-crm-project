@@ -870,7 +870,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 id = await handleSaveWorkflow(true);
             } else {
                 // 🟢 If existing workflow, update publish_at immediately
-                await PushToLive( { publish_at: true },id);
+                await PushToLive({ publish_at: true }, id);
+                 setTimeout(() => setView?.("list"), 1000);
             }
 
             if (id) {
@@ -919,13 +920,13 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 name: null,
                 status: "active",
                 trigger_event: "lead contacted",
-                total_enrolled: 0,
-                active_enrolled: 0,
-                emails_delivered: 0,
-                emails_opened: 0,
-                emails_clicked: 0,
-                emails_replied: 0,
-                emails_bounced: 0,
+                total_enrolled: sequenceData?.totalEnrolled ?? 0,
+                active_enrolled: sequenceData?.activeEnrolled ?? 0,
+                emails_delivered: sequenceData?.delivered ?? 0,
+                emails_opened: sequenceData?.Opened ?? 0,
+                emails_clicked: sequenceData?.Clicked ?? 0,
+                emails_replied: sequenceData?.Replied ?? 0,
+                emails_bounced: sequenceData?.bounced ?? 0,
                 allow_reentry: sequenceData?.allow_reentry ?? false,
                 allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
                 stop_on_response: sequenceData?.stop_on_response ?? false,
@@ -1059,6 +1060,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
             end_time: "00:00",
         },
     });
+    console.log("sequence", sequence)
 
 
     useEffect(() => {
@@ -1110,7 +1112,8 @@ export default function SwitchTabs({ sequence, setView }: any) {
                                     sequences_id: step.sequences_id || null,
                                     content_tags: step.content_tags || "",
                                     step_order: step.step_order || null,
-                                    publish_at: step.publish_at || false
+                                    publish_at: step.publish_at || false,
+
                                 };
                             }),
                         },
@@ -1441,7 +1444,15 @@ export default function SwitchTabs({ sequence, setView }: any) {
                             )}
                         </div>
                     </div>
+                    
                     <div className="text-right fixed right-[30px] bottom-[24px]">
+                        <Button 
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md ms-auto"
+                        variant="outline"
+                        onClick={() => setView?.("list")}
+                    >
+                        Cancel
+                    </Button>
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
                             disabled={isSaving}
