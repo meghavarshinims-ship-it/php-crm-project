@@ -33,6 +33,16 @@ function CalendarHome() {
     <>
       <PageHeader>Calendar</PageHeader>
       <Main className='h-[92vh] flex-col overflow-hidden bg-white pt-0'>
+        <div className='flex w-full flex-1 flex-col'>
+          <Header
+            view={calendarType}
+            setView={setCalendarType}
+            currentDate={currentDate}
+            setCurrentDate={setCurrentDate}
+            onMenuClick={() => setSidebarOpen(!sidebarOpen)}
+            onAddSchedule={() => setOpenModal(true)}
+          />
+        </div>
         <div className='flex flex-1 overflow-hidden bg-white'>
           <div
             className={`${sidebarOpen ? 'block' : 'hidden'} fixed z-40 h-[90vh] overflow-hidden md:relative md:block`}
@@ -49,22 +59,14 @@ function CalendarHome() {
               onClick={() => setSidebarOpen(false)}
             />
           )}
-          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} />
-          <div className='flex h-[90vh] w-full flex-1 flex-col'>
-            <Header
-              view={calendarType}
-              setView={setCalendarType}
-              currentDate={currentDate}
-              setCurrentDate={setCurrentDate}
-              onMenuClick={() => setSidebarOpen(!sidebarOpen)}
-              onAddSchedule={() => setOpenModal(true)}
-            />
-            <div className='flex-1 overflow-auto rounded-xl border border-[#EEEEEE]'>
-              {calendarType === 'day' && <DayView date={currentDate} />}
-              {calendarType === 'week' && <WeekView date={currentDate} />}
-              {calendarType === 'month' && <MonthView date={currentDate} />}
-            </div>
+
+
+          <div className='flex-1'>
+            {calendarType === 'day' && <DayView date={currentDate} />}
+            {calendarType === 'week' && <WeekView date={currentDate} />}
+            {calendarType === 'month' && <MonthView date={currentDate} />}
           </div>
+          <AddScheduleModal open={openModal} onClose={() => setOpenModal(false)} />
         </div>
       </Main>
     </>

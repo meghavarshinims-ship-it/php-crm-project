@@ -47,15 +47,15 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
   }
 
   return (
-    <div className='border-border relative flex h-full w-64 flex-col overflow-hidden border-r bg-white pr-2'>
+    <div className='border-border relative flex h-full w-64 flex-col overflow-hidden bg-white p-3'>
       <div className='h-full flex-1 space-y-6 p-0'>
         <MiniCalendar
           currentDate={currentDate}
           setCurrentDate={setCurrentDate}
         />
 
-        <div className='flex h-[72%] flex-col gap-2 overflow-hidden'>
-          <div className='border-border mb-1 flex border-b'>
+        <div className='flex h-[72%] flex-col gap-2 overflow-hidden px-0'>
+          <div className='border-border mb-2 flex border-b'>
             <button
               onClick={() => setActiveTab('users')}
               className={cn(
@@ -132,7 +132,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
               ).map((appointment: any) => (
                 <div
                   key={appointment.id}
-                  className='flex items-center space-x-3'
+                  className='flex items-center space-x-3 mt-2 mb-5'
                 >
                   <Checkbox
                     id={appointment.id?.toString()}
