@@ -217,6 +217,9 @@ export default function AddSequence({
       newErrors.wait_for_duration = "Wait duration is required";
     if (!formData.step_type)
       newErrors.step_type = "step_type is required";
+    if (!formData.template)
+      newErrors.template = "template is required";
+    
 
     return newErrors;
   };
@@ -314,7 +317,7 @@ export default function AddSequence({
                 </Label>
                 <Input
                   type="text"
-                  placeholder="Please Input"
+                  placeholder="Action Name"
                   value={formData.actionName}
                   onChange={(e) => handleChange("actionName", e.target.value)}
                   className="w-full"
@@ -520,7 +523,7 @@ export default function AddSequence({
 
               {/* Template Selection */}
               <div className="flex flex-col">
-                <Label className="text-sm font-medium mb-1 block">Templates</Label>
+                <Label className="text-sm font-medium mb-1 block">Templates<span className="text-red-500">*</span></Label>
                 <Select
                   onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
                   value={formData.template ? String(formData.template) : "none"}
@@ -539,7 +542,11 @@ export default function AddSequence({
                     </SelectGroup>
                   </SelectContent>
                 </Select>
+                {errors.template && (
+                  <p className="text-red-500 text-xs mt-1">{errors.template}</p>
+                )}
               </div>
+               
               {/* Subject */}
               <div>
                 <Label className="text-sm font-medium mb-1 block">

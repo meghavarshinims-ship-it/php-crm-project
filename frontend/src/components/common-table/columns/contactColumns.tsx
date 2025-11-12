@@ -181,31 +181,53 @@ export const getContactColumns = ({
     //     <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
     //   ),
     // },
-    // {
-    //   accessorKey: 'assigned agent',
-    //   header: () => (
-    //     <div
-    //       className="font-bold text-black cursor-pointer"
-    //     >
-    //       <div className="flex items-center gap-1">
-    //         Assigned Agent
-    //       </div>
-    //     </div>
-    //   ),
-    //   cell: ({ row }) => {
-    //     const agent = row.original.agent
-    //     return (
-    //       <div className="flex items-center gap-2">
-    //         <Avatar className="w-5 h-5">
-    //           {/* <AvatarImage src={agent.avatar} /> */}
-    //           <AvatarImage src="" />
-    //           <AvatarFallback>{agent.name[0]}</AvatarFallback>
-    //         </Avatar>
-    //         <span className="text-sm">{agent.name}</span>
-    //       </div>
-    //     )
-    //   },
-    // },
+    {
+      accessorKey: 'assigned agent',
+      header: () => (
+        <div
+          className="font-bold text-black cursor-pointer"
+        >
+          <div className="flex items-center gap-1">
+            Created By
+          </div>
+        </div>
+      ),
+      cell: ({ row }) => {
+        const agent = row.original.agent
+        return (
+        <div className="flex items-center gap-2">
+          <Avatar className="w-5 h-5">
+            {agent.avatar ? (
+              <AvatarImage src={agent.avatar} />
+            ) : (
+              <AvatarFallback>{agent.name[0]}</AvatarFallback>
+            )}
+          </Avatar>
+
+          {/* Wrap ONLY the name + tooltip in its own hover group */}
+          <div className="relative inline-block">
+            <span className="text-sm cursor-pointer peer">
+              {agent.name.length > 10
+                ? `${agent.name.substring(0, 10)}...`
+                : agent.name}
+            </span>
+
+            {/* Tooltip */}
+            <div
+              className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1
+                        hidden peer-hover:block
+                        bg-gray-800 text-white text-xs rounded px-2 py-1
+                        whitespace-nowrap z-50 shadow-md
+                        opacity-0 peer-hover:opacity-100
+                        transition-opacity duration-200"
+            >
+              {agent.name}
+            </div>
+          </div>
+        </div>
+      );
+      },
+    },
     {
       accessorKey: 'lastContacted',
       header: () => (
@@ -242,6 +264,7 @@ export const getContactColumns = ({
         <div className="font-medium text-xs text-[#64676E]">{row.original.date}</div>
       ),
     },
+    
     // {
     //   accessorKey: 'actions',
     //   header: () => (<div className="font-bold text-black">Action</div>),

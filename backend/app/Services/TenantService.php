@@ -6,6 +6,7 @@ use App\Constants\Role;
 use App\Models\Company;
 use App\Models\CompanyDatabase;
 use App\Models\Tenant\Employee;
+use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Filesentry;
 use App\Models\User;
 use App\Models\Tenant\TenantUser;
@@ -823,14 +824,15 @@ public function updateCompany(Company $company, array $companyData): array
                 $lastEmployee = Employee::orderBy('id', 'desc')->first();
                 $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
                 $employeeData['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
-
                 
                 $employeeData['role_id'] = $role->id;
 
                 $tenantEmployee = Employee::create($employeeData);
-
+                
                 // Also create employee in master database
                 $this->createEmployeeInMaster($tenantEmployee, $company);
+                
+                $this->createDefaultCalendarForEmployee($tenantEmployee, $company);
 
                 return $tenantEmployee;
             });
@@ -848,6 +850,49 @@ public function updateCompany(Company $company, array $companyData): array
                 'company_id' => $company->id
             ]);
             throw new Exception('Failed to setup tenant database: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Create a default personal calendar for a given employee.
+     */
+    protected function createDefaultCalendarForEmployee(Employee $employee, Company $company): void
+    {
+        try {
+            $firstName = strtolower(trim($employee->first_name ?? ''));
+            $lastName  = strtolower(trim($employee->last_name ?? ''));
+            $fullNameSlug = $lastName ? "{$firstName}-{$lastName}" : $firstName;
+            $identifier = $company->identifier ?? 'company';
+
+            $calendarData = [
+                'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
+                'description' => "This is {$employee->first_name} {$employee->last_name} default calendar",
+                'team_member_id' => $employee->id,
+                'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
+                'timezone_id' => $employee->timezone_id ?? 5,
+                'meeting_duration' => '00:30:00',
+                'slot_interval' => '00:30:00',
+                'is_employee_default_calendar' => true,
+                'weekly_availability' => json_encode([
+                    'Mon' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                    'Tue' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                    'Wed' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                    'Thu' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                    'Fri' => [['start_time' => '10:00', 'end_time' => '20:00']],
+                ]),
+                'type' => 'personal',
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+
+            // Use tenant connection to insert calendar
+            Calendar::create($calendarData);
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to create default calendar', [
+                'employee_id' => $employee->id,
+                'error' => $e->getMessage()
+            ]);
         }
     }
 

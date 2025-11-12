@@ -379,7 +379,7 @@ export default function BookAppointmentForm({
               <PopoverTrigger asChild>
                 <Button
                   variant='outline'
-                  className='mt-1 w-full justify-start text-left font-normal'
+                  className='mt-1 w-full justify-start text-left font-normal border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)] bg-white'
                 >
                   <CalendarIcon className='mr-2 h-4 w-4' />
                   {date ? format(date, 'EEE, MMM do, yyyy') : 'Pick a date'}
