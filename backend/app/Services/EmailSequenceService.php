@@ -220,7 +220,7 @@ class EmailSequenceService
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
                     ->whereHas('sequenceStep.sequence', function ($q) {
-                        $q->where('publish_at', 1); // only active sequences
+                        $q->where('publish_at', 1)->where('record_status', 1); 
                     });
             })
             ->get();
@@ -478,8 +478,8 @@ class EmailSequenceService
                     'trigger_for'              => $schedule['trigger_for'] ?? null,
                     'step_order'               => $step['step_order'] ?? null,
                     'email_sent'               => $step['email_sent'] ?? null,
-                    'email_sent_at'            => $emailSentAt,
-                    'email_sent_at_utc'            => $step['updated_at'],
+                    'email_sent_at'            => ($step['email_sent']==1)?$emailSentAt:null,
+                    'email_sent_at_utc'            =>($step['email_sent']==1)?$step['updated_at']:null,
                     'email_schedule_datetime_utc'  => $step['execution_datetime'],
                     'email_schedule_datetime'  => $executionDatetime,
                     'action_name'              => $sequenceStep['action_name'] ?? null,

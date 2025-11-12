@@ -38,7 +38,6 @@ class ContactRequest extends FormRequest
                 Rule::unique("tenant.contacts", "email")->whereNull("deleted_at"),
             ],
             "phone_no" => [
-                "required",
                 "min:5",
                 // 'regex:/^\(\d{3}\) \d{3}-\d{4}$/',
                 Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at"),
