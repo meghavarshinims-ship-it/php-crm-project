@@ -79,7 +79,7 @@ export function ForgotPasswordForm({ className, ...props }: ForgotFormProps) {
               <FormLabel>Work Email</FormLabel>
               <FormControl>
                 <Input
-                  placeholder='name@company.com'
+                  placeholder='name@example.com'
                   {...field}
                   className='h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md'
                 />

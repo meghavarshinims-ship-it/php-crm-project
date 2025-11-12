@@ -490,7 +490,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         onFocus={handleCompanyNameFocus}
                       />
                     </FormControl>
-                    <div className="min-h-[24px]">
+                    <div className="lg:lg:min-h-[24px]">
                       <FormMessage />
                     </div>
                   </FormItem>
@@ -506,7 +506,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                     <FormControl>
                       <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
                     </FormControl>
-                    <div className="min-h-[24px]">
+                    <div className="lg:min-h-[24px]">
                       <FormMessage />
                     </div>
                   </FormItem>
@@ -546,7 +546,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         searchPlaceholder="Search countries..."
                       />
                     </FormControl>
-                    <div className="min-h-[24px]" />
+                    <div className="lg:min-h-[24px]" />
                   </FormItem>
                 )}
               />
@@ -570,7 +570,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         </SelectContent>
                       </Select>
                     </FormControl>
-                    <div className="min-h-[24px]">
+                    <div className="lg:min-h-[24px]">
                       <FormMessage />
                     </div>
                   </FormItem>
@@ -588,7 +588,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 <FormControl>
                   <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
                 </FormControl>
-                <div className="min-h-[24px]">
+                <div className="min-h-[15px] lg:min-h-[24px]">
                   <FormMessage />
                 </div>
               </FormItem>
@@ -596,19 +596,19 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
           />
 
           <div className="bg-card mb-3">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-4">
               <FormField
                 control={form.control}
                 name='password'
                 render={({ field }) => (
-                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
+                  <FormItem className='[grid-template-rows:18px_40px_auto] pt-2 md:pt-0'>
                     <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <div className="relative">
                         <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
                       </div>
                     </FormControl>
-                    <div className="min-h-[24px]">
+                    <div className="min-h-[15px] lg:min-h-[24px]">
                       <FormMessage />
                     </div>
                   </FormItem>
@@ -619,14 +619,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name='password_confirmation'
                 render={({ field }) => (
-                  <FormItem className='[grid-template-rows:18px_40px_auto]'>
+                  <FormItem className='[grid-template-rows:18px_40px_auto] pt-2 md:pt-0'>
                     <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
                     <FormControl>
                       <div className="relative">
                         <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
                       </div>
                     </FormControl>
-                    <div className="min-h-[24px]">
+                    <div className="min-h-[15px] lg:min-h-[24px]">
                       <FormMessage />
                     </div>
                   </FormItem>
@@ -641,7 +641,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
 
         <div className="flex justify-center pt-0">
           <Button
-            className='w-full lg:w-auto px-12 py-3 text-lg min-w-[300px]'
+            className='w-full lg:w-auto px-6 md:px-12 py-3 text-md md:text-lg min-w-[240px] md:min-w-[300px]'
             disabled={!canSubmit}
             type='submit'
             size="lg"
