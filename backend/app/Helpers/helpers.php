@@ -1001,3 +1001,28 @@ function getCurrentTenant()
     
     return $company?->masterCompany?->identifier;
 }
+
+if (!function_exists('generateUniqueCalendarUrl')) {
+    /**
+     * Generate a unique calendar URL slug.
+     *
+     * @param string $identifier  Company identifier (e.g., company slug)
+     * @param string $baseSlug    Base slug (e.g., vijay-kumar-calendar)
+     * @return string
+     */
+    function generateUniqueCalendarUrl(string $identifier, string $baseSlug): string
+    {
+        // Base URL pattern
+        $slug = "/{$identifier}/widget/booking/{$baseSlug}";
+        $originalSlug = $slug;
+        $counter = 1;
+
+        // Keep appending -1, -2, etc. until a unique slug is found
+        while (Calendar::where('custom_url', $slug)->exists()) {
+            $slug = "{$originalSlug}-{$counter}";
+            $counter++;
+        }
+
+        return $slug;
+    }
+}
