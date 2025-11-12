@@ -182,7 +182,7 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
               <FormLabel>Password</FormLabel>
               <FormControl>
                 <PasswordInput 
-                  placeholder='••••••••' 
+                  placeholder='password' 
                   disabled={isLoading}
                   autoComplete="current-password"
                   {...field} 
@@ -200,10 +200,10 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
         />
         
         <div className="flex items-center space-x-2">
-          <Checkbox
+          <Checkbox id="remember"
             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
           />
-          <FormLabel htmlFor="remember" className="text-sm text-[#000000]">
+          <FormLabel htmlFor="remember" className="text-sm text-[#000000] cursor-pointer">
             Remember me
           </FormLabel>
         </div>

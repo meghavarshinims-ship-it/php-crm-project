@@ -16,7 +16,7 @@ export default function ResetPassword() {
   return (
     <AuthLayout>
       <div className="w-full max-w-[400px] 2xl:max-w-[500px] mx-auto my-auto">
-        <Card className="gap-8 shadow-none border-0 my-auto">
+        <Card className="gap-8 shadow-none border-0 my-auto bg-transparent">
           <CardHeader className="px-0">
             <CardTitle className="text-[24px] lg:text-[32px] font-bold tracking-tight text-[#444CE7] leading-[38px] max-w-[400px]">
               Reset Password
