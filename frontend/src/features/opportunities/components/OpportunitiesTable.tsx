@@ -197,110 +197,115 @@ export default function OpportunitiesTable() {
         <>
             <div className='flex justify-between items-end border-b border-gray-200 mb-4 pl-3 pr-3'>
                 <SwitchTabs setTabsValue={setTabsValue} setViewValue={setViewValue} />
-                {viewValue === "grid" ? (
-                    <>
-                        <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
-                            <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
-                                        onClick={handleDirectExport}
-                                    >
-                                        <Upload className="w-6 h-6 text-black" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Export</p>
-                                </TooltipContent>
-                            </Tooltip>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
-                                        onClick={() => handleImportExport("import")}
-                                    >
-                                        <Download className="w-6 h-6 text-black" />
-                                    </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Import</p>
-                                </TooltipContent>
-                            </Tooltip>
-                            
-                            <FiltersPanel type={viewValue} data={opportunitiesData} />
-                            <AddOpportunityDialog
-                                type={viewValue}
-                                pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
-                                open={isAddDialogOpen}
-                                onOpenChange={setIsAddDialogOpen}
-                            />
-                        </div>
-                        <div className='sm:hidden flex items-center gap-3 h-[-webkit-fill-available]'>
-                            <Popover>
-                                <PopoverTrigger>
-                                    <EllipsisVertical className="w-5 h-5 text-black" />
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-                                    <div className="flex flex-col gap-2">
-                                        <div
-                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                            onClick={() => { handleDirectExport() }}
-                                        >
-                                            <Upload className="w-5 h-5 text-black" />
-                                            <span className="text-md font-bold text-muted-foreground text-start">Export</span>
-                                        </div>
-                                    </div>
-                                    <div className="flex flex-col gap-2">
-                                        <div
-                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                            onClick={() => { handleImportExport("import") }}
-                                        >
-                                            <Download className="w-5 h-5 text-black" />
-                                            <span className="text-md font-bold text-muted-foreground text-start">Import</span>
-                                        </div>
-                                    </div>
-                                    <div className='flex flex-col gap-2'>
-                                        <div
-                                            className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
-                                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
-                                        >
-                                            <CirclePlus className="h-5 w-5" />
-                                            <span className="text-md font-bold text-muted-foreground text-start">Add New</span>
-                                        </div>
-                                    </div>
-                                </PopoverContent>
-                            </Popover>
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex items-center gap-3 h-[-webkit-fill-available]">
-                        <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
-                                    <Upload className="w-6 h-6 text-black" />
+
+                {
+                    tabsValue === "opportunities" && (
+                        viewValue === "grid" ? (
+                            <>
+                                <div className='sm:flex hidden items-center gap-3 h-[-webkit-fill-available]'>
+                                    <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white'
+                                                onClick={handleDirectExport}
+                                            >
+                                                <Upload className="w-6 h-6 text-black" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Export</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
+                                                onClick={() => handleImportExport("import")}
+                                            >
+                                                <Download className="w-6 h-6 text-black" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Import</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <FiltersPanel type={viewValue} data={opportunitiesData} />
+                                    <AddOpportunityDialog
+                                        type={viewValue}
+                                        pipeline={pipelineData.find((pipeline: any) => pipeline.id === selectedPipeline)}
+                                        open={isAddDialogOpen}
+                                        onOpenChange={setIsAddDialogOpen}
+                                    />
+                                </div>
+                                <div className='sm:hidden flex items-center gap-3 h-[-webkit-fill-available]'>
+                                    <Popover>
+                                        <PopoverTrigger>
+                                            <EllipsisVertical className="w-5 h-5 text-black" />
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
+                                            <div className="flex flex-col gap-2">
+                                                <div
+                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    onClick={() => { handleDirectExport() }}
+                                                >
+                                                    <Upload className="w-5 h-5 text-black" />
+                                                    <span className="text-md font-bold text-muted-foreground text-start">Export</span>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col gap-2">
+                                                <div
+                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    onClick={() => { handleImportExport("import") }}
+                                                >
+                                                    <Download className="w-5 h-5 text-black" />
+                                                    <span className="text-md font-bold text-muted-foreground text-start">Import</span>
+                                                </div>
+                                            </div>
+                                            <div className='flex flex-col gap-2'>
+                                                <div
+                                                    className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
+                                                    onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                                                >
+                                                    <CirclePlus className="h-5 w-5" />
+                                                    <span className="text-md font-bold text-muted-foreground text-start">Add New</span>
+                                                </div>
+                                            </div>
+                                        </PopoverContent>
+                                    </Popover>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="flex items-center gap-3 h-[-webkit-fill-available]">
+                                <TableToolbar selectedRowsData={{}} type={viewValue} setViewValue={setViewValue} />
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="outline" size="icon" className='hover:bg-gray-400 hover:shadow border-gray-300 border bg-white' onClick={() => { handleDirectExport() }}>
+                                            <Upload className="w-6 h-6 text-black" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Export</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                                <FiltersPanel type={viewValue} data={opportunitiesData} />
+                                <ManageFieldsPanel
+                                    currentFieldsConfig={reorderedOpportunitiesTableHeaders}
+                                    onFieldsUpdate={updateFieldsConfiguration}
+                                />
+                                <Button
+                                    variant="default"
+                                    size="icon"
+                                    onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
+                                    className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
+                                >
+                                    <CirclePlus className="h-4 w-4" />
                                 </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>Export</p>
-                            </TooltipContent>
-                        </Tooltip>
-                        <FiltersPanel type={viewValue} data={opportunitiesData} />
-                        <ManageFieldsPanel
-                            currentFieldsConfig={reorderedOpportunitiesTableHeaders}
-                            onFieldsUpdate={updateFieldsConfiguration}
-                        />
-                        <Button
-                            variant="default"
-                            size="icon"
-                            onClick={() => navigate({ to: `/${identifier}/opportunities/add/opportunity` })}
-                            className={`hover:bg-(--crm-btnHover-color) bg-(--crm-btn-color) hover:shadow px-4 rounded-md`}
-                        >
-                            <CirclePlus className="h-4 w-4" />
-                        </Button>
-                    </div>
-                )}
+                            </div>
+                        )
+                    )
+                }
             </div>
-            
+
             {loading ? (
                 <OpportunitiesTableSkeleton viewValue={viewValue} />
             ) : viewValue === "list" ? (
@@ -319,7 +324,7 @@ export default function OpportunitiesTable() {
                     setViewValue={setViewValue}
                 />
             )}
-            
+
             <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={mode} />
         </>
     )
