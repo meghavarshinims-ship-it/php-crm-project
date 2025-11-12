@@ -244,22 +244,29 @@ const columns: ColumnDef<any>[] = [
 }
 ,
 
-  {
-    accessorFn: (row) => row.title ?? row.name,
-    id: "title",
-    header: "Title",
-    cell: ({ row }) => (
+{
+  accessorFn: (row) => row.title ?? row.name,
+  id: "title",
+  header: "Title",
+  cell: ({ row }) => {
+    const text = row.original.title ?? row.original.name;
+    const truncated = text?.length > 25? `${text.substring(0, 25)}...` : text;
+
+    return (
       <span
         className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
+        title={text} // shows full text on hover
         onClick={() => {
           if (setSelectedSequence) setSelectedSequence(row.original);
           if (setShowSequenceTable) setShowSequenceTable(true);
         }}
       >
-        {row.original.title ?? row.original.name}
+        {truncated}
       </span>
-    ),
+    );
   },
+},
+
 
   { accessorKey: "totalEnrolled", header: "Total Enrolled" },
   { accessorKey: "activeEnrolled", header: "Active Enrolled" },

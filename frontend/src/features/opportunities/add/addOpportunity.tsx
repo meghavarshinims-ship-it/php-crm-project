@@ -33,6 +33,7 @@ import {
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { CustomPhoneInput } from '../components/OpportunitiesTable/AddOpportunityDialog'
+import { useQueryClient } from '@tanstack/react-query'
 
 //import { parsePhoneNumberFromString } from "libphonenumber-js";
 
@@ -133,6 +134,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     (state) => state.selectedPipeline
   )
   const industryType = usePermissionStore((state) => state.industryType)
+  const queryClient = useQueryClient()
 
   const formatPhoneNumber = (value: string): string => {
     const cleaned = value.replace(/\D/g, '').slice(0, 12)
@@ -243,6 +245,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       resetForm()
       // setIsDialogOpen(false);
       navigate({ to: `/${identifier}/opportunities` })
+      queryClient.invalidateQueries({ queryKey: ['opportunities'] });
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Error creating opportunity:', err)
@@ -564,6 +567,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                         }
                   value={formData.owner_id}
                   onValueChange={(val) => handleChange('owner_id', val)}
+                  placeholder='Select Owner'
                 />
                 {errors.owner_id && (
                   <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -578,6 +582,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   label='Followers'
                   value={formData.follower_id}
                   onValueChange={(val) => handleChange('follower_id', val)}
+                  placeholder='Select Followers'
                 />
               </div>
 
@@ -610,7 +615,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     <Button
                       type='button'
                       variant='outline'
-                      className='w-full justify-between bg-white'
+                      className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
                     >
                       {formData.tags.length === 0 ? (
                         <span className='text-slate-500'>Select Tags</span>
