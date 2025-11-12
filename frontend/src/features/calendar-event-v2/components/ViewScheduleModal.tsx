@@ -117,12 +117,12 @@ export default function ViewScheduleModal({
             <DialogContent className="max-w-sm md:w-[25vw] bg-white rounded-lg p-0 gap-0">
                 {/* Header with Edit button */}
                 <DialogHeader className="p-4 border-b flex justify-between items-center border-0 pb-0">
-                    <DialogTitle className="text-lg font-semibold flex items-center justify-between w-full pr-[30px]">
+                    <DialogTitle className="text-lg font-semibold flex items-center gap-3 w-full pr-[30px]">
                         {data?.appointment_title || "Meeting Details"}
                         {data && (
                             <>
                                 <div className="flex items-center gap-2">
-                                    <Button className="w-[28px] h-[28px]"
+                                    <Button className="w-[22px] h-[22px]"
                                         variant="outline"
                                         size="sm"
                                         onClick={async () => {
@@ -136,13 +136,13 @@ export default function ViewScheduleModal({
                                             }
                                         }}
                                     >
-                                        <Pencil className="!h-4 !w-4" />
+                                        <Pencil className="!h-[14px] !w-[14px]" />
                                     </Button>
 
                                     <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="sm" className="w-[28px] h-[28px]">
-                                                <Trash2 className="!h-4 !w-4" />
+                                            <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
+                                                <Trash2 className="!h-[14px] !w-[14px]" />
                                             </Button>
                                         </AlertDialogTrigger>
                                         <AlertDialogContent className="bg-white rounded-lg">
@@ -171,7 +171,7 @@ export default function ViewScheduleModal({
 
                 </DialogHeader>
 
-                <div className="p-5 pt-4 space-y-5">
+                <div className="p-4 pt-3 space-y-5">
                     {isLoading && (
                         <div className="text-sm text-muted-foreground">Loading...</div>
                     )}
@@ -186,20 +186,20 @@ export default function ViewScheduleModal({
                         <>
                             {(data.start_time || data.end_time) && (
                                 <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                    <div className="flex gap-2">
-                                        <Clock className="h-4 w-4 text-muted-foreground mt-1" />
-                                        <div className="font-medium mb-1">Time</div>
+                                    <div className="flex items-center gap-2">
+                                        <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
+                                        <div className="font-medium mb-0 text-sm">Time</div>
                                     </div>
-                                    {formatDateTime(data.start_time, data.end_time)}
+                                    <div className="text-sm">{formatDateTime(data.start_time, data.end_time)}</div>
                                 </div>
                             )}
 
                             {(data.guest_list?.length > 0 ||
                                 data.guest_non_contacts?.length > 0) && (
                                     <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                        <div className="flex gap-2">
-                                            <Users className="h-4 w-4 text-muted-foreground mt-1" />
-                                            <div className="font-medium mb-1">Guests</div>
+                                        <div className="flex items-center gap-2">
+                                            <Users className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
+                                            <div className="font-medium mb-0 text-sm">Guests</div>
                                         </div>
                                         <div className="flex flex-col gap-2">
                                             {data.guest_list?.map((guest: any, idx: number) => (
@@ -226,15 +226,15 @@ export default function ViewScheduleModal({
                             {data.meeting_url && (
                                 <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
                                     <div className="flex gap-2">
-                                        <LinkIcon className="h-4 w-4 text-muted-foreground mt-1" />
-                                        <div className="font-medium mb-1">Meeting Link</div>
+                                        <LinkIcon className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
+                                        <div className="font-medium mb-0 text-sm">Meeting Link</div>
                                     </div>
-                                    <div>
+                                    <div className="overflow-hidden">
                                         <a
                                             href={data.meeting_url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="text-blue-600 text-sm underline"
+                                            className="text-blue-600 text-sm underline truncate block"
                                         >
                                             {data.meeting_url}
                                         </a>
@@ -246,8 +246,8 @@ export default function ViewScheduleModal({
                                 data.person_address && (
                                     <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
                                         <div className="flex gap-2">
-                                            <MapPin className="h-4 w-4 text-muted-foreground mt-1" />
-                                            <div className="font-medium mb-1">Address</div>
+                                            <MapPin className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
+                                            <div className="font-medium mb-0 text-sm">Address</div>
                                         </div>
                                         <div>
                                             <div className="text-sm text-muted-foreground">
@@ -260,8 +260,8 @@ export default function ViewScheduleModal({
                             {data.additional_info && (
                                 <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
                                     <div className="flex gap-2">
-                                        <FileText className="h-4 w-4 text-muted-foreground mt-1" />
-                                        <div className="font-medium mb-1">Description</div>
+                                        <FileText className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
+                                        <div className="font-medium mb-0 text-sm">Description</div>
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground whitespace-pre-line">

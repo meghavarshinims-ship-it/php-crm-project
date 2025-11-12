@@ -593,6 +593,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
+      meeting_url: locationType === "Online" ? meetingLink.trim() || null : null, // ✅ Add this
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
@@ -613,6 +614,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
         toast.success("Appointment created successfully", { duration: 3000 })
       }
 
+      queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
       onClose()
@@ -776,12 +778,12 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
         className="p-0 rounded-lg bg-white w-[95vw] max-w-[500px] max-h-[95vh]"
       >
         <div className="h-full p-0 space-y-8">
-          <div className="mb-1 sticky top-0 bg-white p-3 rounded-2xl">
+          <div className="mb-0 sticky top-0 bg-white p-3 rounded-2xl">
             <DialogTitle className="text-lg font-semibold">{isEditMode ? "Edit Schedule" : "Add Schedule"}</DialogTitle>
             {/* <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription> */}
           </div>
 
-          <div className="space-y-5 overflow-y-auto max-h-[65vh] xl:min-h-[67vh] 2xl:min-h-[50vh] mb-0 px-3">
+          <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-3">
 
             {/* Title Name */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
@@ -839,9 +841,9 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                           </div>
                         </PopoverTrigger>
 
-                        <PopoverContent side="right" align="start" className="w-[300px] px-3 pt-2 pb-2">
+                        <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
                           <div className="space-y-3">
-                            <div className="text-xs font-medium">Select Date & Time</div>
+                            <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
                             <div className="grid grid-cols-1 gap-3">
                               <MiniCalendar
                                 currentDate={currentDate}
@@ -1454,14 +1456,13 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-end gap-3 pt-2 p-3">
+          <div className="flex justify-end gap-3 pt-4 p-3">
             <Button
               variant="outline"
               onClick={() => {
                 clearForm()
                 onClose()
               }}
-              className="h-10 px-6"
             >
               Cancel
             </Button>

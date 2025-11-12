@@ -51,7 +51,7 @@ export default function MonthView({ date }: MonthViewProps) {
   }
 
   return (
-    <div className="bg-background h-full overflow-auto p-2 md:p-4">
+    <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
       <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
         {/* Header Row */}
         <div className="bg-card border-border grid grid-cols-7 border-b">
@@ -77,7 +77,7 @@ export default function MonthView({ date }: MonthViewProps) {
                 const isCurrentMonth = isSameMonth(day, date)
                 const isToday = isSameDay(day, new Date())
 
-                const visibleEvents = dayEvents.slice(0, 4)
+                const visibleEvents = dayEvents.slice(0, 3)
                 const remainingCount = dayEvents.length - visibleEvents.length
 
                 // ✅ Smart popover direction logic
@@ -88,16 +88,16 @@ export default function MonthView({ date }: MonthViewProps) {
                 return (
                   <div
                     key={dayIdx}
-                    className={`relative min-h-20 p-1 md:min-h-32 md:p-2 ${isCurrentMonth ? 'bg-card' : 'bg-muted'
-                      } ${isToday ? 'bg-blue-50 dark:bg-blue-950' : ''}`}
+                    className={`relative p-1 md:p-2 min-h-[110px] max-h-[160px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}
+      ${isToday ? 'bg-blue-50 dark:bg-blue-950' : ''}`}
                   >
                     {/* Date */}
                     <div
                       className={`mb-1 text-xs font-semibold md:text-sm ${isToday
-                          ? 'bg-primary text-primary-foreground flex h-5 w-5 items-center justify-center rounded-full text-xs md:h-6 md:w-6'
-                          : isCurrentMonth
-                            ? 'text-foreground'
-                            : 'text-muted-foreground'
+                        ? 'bg-primary text-primary-foreground flex h-5 w-5 items-center justify-center rounded-full text-xs md:h-6 md:w-6'
+                        : isCurrentMonth
+                          ? 'text-foreground'
+                          : 'text-muted-foreground'
                         }`}
                     >
                       {format(day, 'd')}
@@ -110,10 +110,10 @@ export default function MonthView({ date }: MonthViewProps) {
                         return (
                           <div
                             key={event.id}
-                            className="flex cursor-pointer truncate rounded px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95"
+                            className="flex cursor-pointer truncate rounded-[8px] px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95"
                             style={{
                               background: colors.bg,
-                              border: colors.border,
+                              border: `1px solid ${colors.border}`,
                               color: colors.text,
                             }}
                             onClick={() => {
@@ -124,7 +124,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             <div className="flex-1 truncate">
                               {event.title}
                             </div>
-                            <div>{parseTime(event.start_time)}</div>
+                            <div className='font-semibold'>{parseTime(event.start_time)}</div>
                           </div>
                         )
                       })}
@@ -147,9 +147,9 @@ export default function MonthView({ date }: MonthViewProps) {
                           <PopoverContent
                             side={popoverSide}
                             align="center"
-                            className="w-64 bg-white shadow-md border rounded-md p-2"
+                            className="w-60 bg-white shadow-md border rounded-lg p-[10px] pb-1"
                           >
-                            <div className="mb-1 text-xs font-semibold text-gray-600">
+                            <div className="mb-2 text-sm font-semibold">
                               {format(day, 'EEEE, MMM d')}
                             </div>
                             <div className="space-y-1 max-h-60 overflow-auto">
@@ -158,9 +158,11 @@ export default function MonthView({ date }: MonthViewProps) {
                                 return (
                                   <div
                                     key={event.id}
-                                    className="flex cursor-pointer items-center justify-between truncate rounded px-2 py-1 text-xs transition hover:bg-gray-100"
+                                    className="flex cursor-pointer mb-[6px] items-center justify-between truncate rounded-[8px] px-2 py-1 text-xs transition hover:bg-gray-100"
                                     style={{
+                                      background: colors.bg,
                                       color: colors.text,
+                                      border: `1px solid ${colors.border}`
                                     }}
                                     onClick={() => {
                                       setSelectedEventId(event.id)
@@ -171,7 +173,7 @@ export default function MonthView({ date }: MonthViewProps) {
                                     <div className="truncate font-medium">
                                       {event.title}
                                     </div>
-                                    <div className="text-[11px] text-gray-500">
+                                    <div className="font-semibold">
                                       {parseTime(event.start_time)}
                                     </div>
                                   </div>

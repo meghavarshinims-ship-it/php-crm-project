@@ -172,7 +172,7 @@ export default function DayView({ date }: DayViewProps) {
   const dayEvents = getEventsForDay()
 
   return (
-    <div className='flex h-full overflow-hidden bg-white'>
+    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       {/* Combined time + events column */}
       <div className='flex-1 overflow-y-auto'>
         {/* Header */}
