@@ -287,9 +287,9 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
         $slug = $lastName ? "{$firstName}-{$lastName}" : $firstName;
 
         $calendarData = [
-            'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
             'description' => "This is {$employee->first_name}" .
-                (!empty($employee->last_name) ? " {$employee->last_name}" : '') . "'s default calendar",
+                (!empty($employee->last_name) ? " {$employee->last_name}" : '') . " default calendar",
             'team_member_id' => $employee->id,
             'custom_url' => '/' . $identifier . '/widget/booking/' . $slug . '-calendar-' . $employee->id,
             'timezone_id' => $timezone,

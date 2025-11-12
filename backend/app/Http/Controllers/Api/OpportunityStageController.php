@@ -16,6 +16,8 @@ class OpportunityStageController extends Controller
      */
     public function index(Request $request)
     {
+        $user = $request->user();
+        $roleSlug = $user?->role?->slug;
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
 
         $opportunityStages = OpportunityStage::withSum('opportunities', 'opportunity_value')->applyFilters($request->all())
