@@ -29,7 +29,7 @@ export default function WeekView({ date }: WeekViewProps) {
   }
 
   return (
-    <div className='flex h-full overflow-hidden bg-white'>
+    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       {/* Main scrollable container */}
       <div className='flex-1 overflow-y-auto'>
         {/* Static Header */}
