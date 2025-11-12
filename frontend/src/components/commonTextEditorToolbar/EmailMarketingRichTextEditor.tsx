@@ -21,6 +21,7 @@ import {
 import {
   Command,
   CommandGroup,
+  CommandInput,
   CommandItem,
 } from "@/components/ui/command"
 import { Braces } from "lucide-react"
@@ -36,16 +37,54 @@ interface RichTextEditorProps {
 
 const TEMPLATE_VARIABLES: Record<string, string> = {
   contact_id: "{{Contact.id}}",
-  contact_name: "{{Contact.name}}",
-  email: "{{Contact.email}}",
-  phone_number: "{{Contact.phone}}",
+  contact_name: "{{Contact Name}}",
+  email: "{{Email}}",
+  source: "{{Source}}",
+  tags: "{{Tags}}",
+  project_budget: "{{Project Budget}}",
+  job_title: "{{Job Title}}",
+  facebook_url: "{{Facebook Url}}",
+  instagram_url: "{{Instagram Url}}",
+  linkedin_url: "{{LinkedIn Url}}",
+  notes: "{{Notes}}",
+  task_assigned_to: "{{Task Assigned To}}",
+  task_due_date: "{{Task Due Date}}",
+  task_start_time: "{{Task Start Time}}",
+  task_description: "{{Task Description}}",
+  appointment_meeting_link: "{{Appointment Meeting Link}}",
+  appointment_title: "{{Appointment Title}}",
+  appointment_time: "{{Appointment Time}}",
+  appointment_description: "{{Appointment Description}}",
+  appointment_location: "{{Appointment Location}}",
+  company_name: "{{Company Name}}",
+  support_email: "{{Support Email}}",
+  year: "{{Year}}",
 }
 
 const OPTIONS = [
-  { label: "Contact ID", value: "contact_id" },
+   { label: "Contact ID", value: "contact_id" },
   { label: "Contact Name", value: "contact_name" },
   { label: "Email", value: "email" },
-  { label: "Phone Number", value: "phone_number" },
+  { label: "Source", value: "source" },
+  { label: "Tags", value: "tags" },
+  { label: "Project Budget", value: "project_budget" },
+  { label: "Job Title", value: "job_title" },
+  { label: "Facebook Url", value: "facebook_url" },
+  { label: "Instagram Url", value: "instagram_url" },
+  { label: "LinkedIn Url", value: "linkedin_url" },
+  { label: "Notes", value: "notes" },
+  { label: "Task Assigned To", value: "task_assigned_to" },
+  { label: "Task Due Date", value: "task_due_date" },
+  { label: "Task Start Time", value: "task_start_time" },
+  { label: "Task Description", value: "task_description" },
+  { label: "Appointment Meeting Link", value: "appointment_meeting_link" },
+  { label: "Appointment Title", value: "appointment_title" },
+  { label: "Appointment Time", value: "appointment_time" },
+  { label: "Appointment Description", value: "appointment_description" },
+  { label: "Appointment Location", value: "appointment_location" },
+  { label: "Company Name", value: "company_name" },
+  { label: "Support Email", value: "support_email" },
+  { label: "Year", value: "year" },
 ]
 
 export default function RichTextEditor({
@@ -253,10 +292,33 @@ export default function RichTextEditor({
                         </Button>
                     </PopoverTrigger>
 
-                    <PopoverContent className="w-[220px] p-0">
+                    
+                        <PopoverContent className="w-[220px] p-0" >
                         <Command>
                         <CommandGroup heading="Insert Variable">
+                            <hr className="pb-2" />
+
+                              {/* 🔍 Search Input */}
+                              <div className="px-2 pb-2">
+                                <CommandInput placeholder="Search attributes..." />
+                              </div>
+
+                              {/* ✅ Scrollable area (fixed mouse wheel issue) */}
+                              <div
+                                className="max-h-56 overflow-y-auto custom-scroll"
+                                style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                                onWheel={(e) => e.stopPropagation()}
+                              ></div>
+                              <div
+                className="max-h-56 overflow-y-auto custom-scroll"
+                style={{
+                  overscrollBehavior: "contain",
+                  pointerEvents: "auto",
+                }}
+                onWheel={(e) => e.stopPropagation()}
+              >
                             {OPTIONS.map((option) => (
+
                             <CommandItem
                                 key={option.value}
                                 onSelect={() => {
@@ -269,9 +331,11 @@ export default function RichTextEditor({
                                 {option.label}
                             </CommandItem>
                             ))}
+                            </div>
                         </CommandGroup>
                         </Command>
                     </PopoverContent>
+                   
                 </Popover>
 
             </div>

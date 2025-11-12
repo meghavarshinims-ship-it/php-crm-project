@@ -40,7 +40,18 @@ class OpportunityStage extends Model implements AuditableContract
 
     public function opportunities()
     {
-        return $this->hasMany(Opportunity::class, 'opportunity_stage_id');
+        $user = auth()->user();
+        $roleSlug = $user?->role?->slug;
+        return $this->hasMany(Opportunity::class, 'opportunity_stage_id')
+        ->when($roleSlug === 'general_user' && $user, function ($query) use ($user) {
+            $query->where(function ($q) use ($user) {
+                $q->where('owner_id', $user->id)
+                  ->orWhereHas('followers', function ($followerQuery) use ($user) {
+                      $followerQuery->where('follower_id', $user->id);
+                  });
+            });
+        });
+       // return $this->hasMany(Opportunity::class, 'opportunity_stage_id');
     }
 
     public static function createFromRequest(OpportunityStageRequest $request)
