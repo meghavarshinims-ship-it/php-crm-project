@@ -10,12 +10,14 @@ return new class extends Migration
     {
         Schema::table('resellers', function (Blueprint $table) {
             $table->string('business_name');
-             $table->string('business_niche')->nullable();
+            $table->string('business_niche')->nullable();
             $table->string('business_phone');
             $table->text('address');
-            $table->string('city');
-            $table->string('state');
-            $table->string('country');
+
+            $table->foreignId('country_id')->constrained()->onDelete('cascade');
+            $table->foreignId('state_id')->constrained()->onDelete('cascade');
+            $table->foreignId('city_id')->constrained()->onDelete('cascade');
+
             $table->string('zip');
         });
     }
@@ -23,17 +25,20 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('resellers', function (Blueprint $table) {
-        $table->dropColumn([
-                        'business_name',
-                        'business_niche',
-                        'business_phone',
-                        'address',
-                        'city',
-                        'state',
-                        'country',
-                        'zip'
-                    ]);     
-                });
+            $table->dropForeign(['country_id']);
+            $table->dropForeign(['state_id']);
+            $table->dropForeign(['city_id']);
+
+            $table->dropColumn([
+                'business_name',
+                'business_niche',
+                'business_phone',
+                'address',
+                'country_id',
+                'state_id',
+                'city_id',
+                'zip'
+            ]);
+        });
     }
 };
-

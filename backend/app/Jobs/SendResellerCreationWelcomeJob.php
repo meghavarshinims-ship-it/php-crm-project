@@ -22,7 +22,7 @@ class SendResellerCreationWelcomeJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct($reseller,$employee)
+    public function __construct($reseller,$employee,$password)
     {
         $this->reseller = $reseller;
         // $this->user = $user;

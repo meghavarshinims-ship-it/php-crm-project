@@ -232,6 +232,7 @@ Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testIn
 // Handle payment success (after Stripe checkout)
 Route::post('/stripe/payments', [BillingController::class, 'PaymentUpdate']);
 Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess'])->name('billing.payment.success');
+Route::get('/remainder/invoice/{id}', [BillingController::class, 'SendInvoiceWithStripe']);
 
 // Stripe checkout
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
@@ -253,12 +254,18 @@ Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 Route::post('/billing/test-payment/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
 Route::get('/billing/payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
 
+Route::get('resellers/countries', [ResellerController::class, 'getCountries']);
+Route::get('resellers/states/{country_id}', [ResellerController::class, 'getStates']);
+Route::get('resellers/cities/{state_id}', [ResellerController::class, 'getCities']);
+
 // routes/api.php
 Route::post('resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
 Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
 Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadResellerLogo']);
+
+
 
 
 // Routes with ID parameters - use constraints

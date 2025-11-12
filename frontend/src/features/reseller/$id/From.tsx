@@ -28,11 +28,8 @@ import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailfo
 import userPlaceholder from '@/assets/user.png';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import {
-  getCountries,
-  getStatesByCountry,
-  getCitiesByState,
-} from '@/api/contact'
+import { getCitiesByState, getCountries, getStatesByCountry } from '../api/resellerApi'
+
 
 
 // ==========================
@@ -56,45 +53,87 @@ export function AddResellerSkeleton() {
 // ==========================
 // Validation Schema
 // ==========================
-const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/  
+const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
+const nameRegex = /^[A-Za-z\s]+$/ // only letters and spaces
+const phoneRegex = /^[0-9]+$/ // only digits
 
 export const resellerSchema = z
   .object({
-    name: z.string().nonempty('Reseller Name is required').max(50, "Company name must be at most 50 characters"),
-    contact_person: z.string().nonempty('Contact Person is required').max(50, "Company name must be at most 50 characters"),
+    name: z
+      .string()
+      .nonempty('Reseller Name is required')
+      .max(50, 'Reseller name must be at most 50 characters')
+      .refine((val) => nameRegex.test(val), {
+        message: 'Reseller name must contain only letters',
+      }),
+    contact_person: z
+      .string()
+      .nonempty('Contact Person is required')
+      .max(50, 'Contact person must be at most 50 characters')
+      .refine((val) => nameRegex.test(val), {
+        message: 'Contact person name must contain only letters',
+      }),
     phone_number: z
       .string()
       .nonempty('Phone Number is required')
       .transform((val) => val.replace(/\D/g, ''))
+      .refine((val) => phoneRegex.test(val), {
+        message: 'Phone number must contain only digits',
+      })
       .refine((val) => val.length >= 7 && val.length <= 15, {
         message: 'Phone number must be between 7 and 15 digits',
       }),
-      email: z.string().nonempty('Email is required').email('Invalid email address'),
-      business_name: z.string().nonempty('Business Name is required').max(50),
-      business_niche: z.string().nonempty('Business Niche is required').max(50),
-      business_phone: z
-        .string()
-        .nonempty('Business Phone is required')
-        .transform((val) => val.replace(/\D/g, ''))
-        .refine((val) => val.length >= 7 && val.length <= 15, {
-          message: 'Business phone must be between 7 and 15 digits',
-        }),
-      address: z.string().nonempty('Address is required'),
-      city: z.string().optional().nullable(),
-      state: z.string().optional().nullable(),
-      country: z.string().optional().nullable(),
-
-      zip: z.string().nonempty('ZIP is required'),
-      password: z
-        .string()
-        .optional()
-        .refine(
-          (val) => !val || passwordRegex.test(val),
-          'Password must contain at least one uppercase letter and one special character'
-        ),
-      confirmPassword: z.string().optional(),
-      reseller_logo: z.any().optional(),
+    email: z
+      .string()
+      .nonempty('Email is required')
+      .email('Invalid email address'),
+    business_name: z
+      .string()
+      .nonempty('Business Name is required')
+      .max(50, 'Business name must be at most 50 characters')
+      .refine((val) => nameRegex.test(val), {
+        message: 'Business name must contain only letters',
+      }),
+    business_niche: z
+      .string()
+      .nonempty('Business Niche is required')
+      .max(50, 'Business niche must be at most 50 characters'),
+    business_phone: z
+    .string()
+    .nonempty('Business Phone is required')
+    .transform((val) => val.replace(/\D/g, ''))
+    .refine((val) => phoneRegex.test(val), {
+      message: 'Business phone must contain only digits',
     })
+    .refine((val) => val.length >= 7 && val.length <= 15, {
+      message: 'Business phone must be between 7 and 15 digits',
+    }),
+    address: z.string().nonempty('Address is required'),
+    city_id: z
+    .string()
+    .nonempty('City is required'),
+    state_id: z
+    .string()
+    .nonempty('State is required'),
+    country_id: z
+      .string()
+      .nonempty('Country is required'),
+    zip: z
+    .string()
+    .min(3, 'ZIP code must be at least 3 characters')
+    .max(10, 'ZIP code must not exceed 10 characters')
+    .nonempty('ZIP code is required'),
+    password: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || passwordRegex.test(val),
+      'Password must contain at least one uppercase letter and one special character'
+    ),
+    confirmPassword: z.string().optional(),
+
+    reseller_logo: z.any().optional(),
+  })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     message: 'Passwords do not match',
     path: ['confirmPassword'],
@@ -122,9 +161,9 @@ const AddResellerForm: React.FC = () => {
       business_niche: '',
       business_phone: '',
       address: '',
-      city: '',
-      state: '',
-      country: '',
+      city_id: '',
+      state_id: '',
+      country_id: '',
       zip: '',
     },
   })
@@ -144,12 +183,12 @@ const AddResellerForm: React.FC = () => {
 
   // Fetch states when country changes & reset dependent fields
   useEffect(() => {
-    const countryValue = form.watch('country') // watch directly
+    const countryValue = form.watch('country_id') // watch directly
     if (!countryValue) {
       setStates([])
       setCities([])
-      form.setValue('state', '')
-      form.setValue('city', '')
+      form.setValue('state_id', '')
+      form.setValue('city_id', '')
       return
     }
 
@@ -160,17 +199,17 @@ const AddResellerForm: React.FC = () => {
       const data = await getStatesByCountry(countryId)
       setStates(data)
       setCities([])
-      form.setValue('state', '')
-      form.setValue('city', '')
+      form.setValue('state_id', '')
+      form.setValue('city_id', '')
     })()
-  }, [form.watch('country')])
+  }, [form.watch('country_id')])
 
   // Fetch cities when state changes & reset city field
   useEffect(() => {
-    const stateValue = form.watch('state')
+    const stateValue = form.watch('state_id')
     if (!stateValue) {
       setCities([])
-      form.setValue('city', '')
+      form.setValue('city_id', '')
       return
     }
 
@@ -180,9 +219,9 @@ const AddResellerForm: React.FC = () => {
 
       const data = await getCitiesByState(stateId)
       setCities(data)
-      form.setValue('city', '')
+      form.setValue('city_id', '')
     })()
-  }, [form.watch('state')])
+  }, [form.watch('state_id')])
 
   const { data: resellerData, isLoading: isFetching } = useReseller(
     resellerId || 0
@@ -200,9 +239,9 @@ const AddResellerForm: React.FC = () => {
         business_niche: resellerData.business_niche || '',
         business_phone: resellerData.business_phone || '',
         address: resellerData.address || '',
-        city: resellerData.city || '',
-        state: resellerData.state || '',
-        country: resellerData.country || '',
+        city_id: resellerData.city_id ? String(resellerData.city_id) : '',
+        state_id: resellerData.state_id ? String(resellerData.state_id) : '',
+        country_id: resellerData.country_id ? String(resellerData.country_id) : '',
         zip: resellerData.zip || '',
       })
     }
@@ -224,11 +263,10 @@ const AddResellerForm: React.FC = () => {
     formData.append('business_niche', data.business_niche)
     formData.append('business_phone', data.business_phone)
     formData.append('address', data.address)
-    if (data.city) formData.append('city', data.city)
-    if (data.state) formData.append('state', data.state)
-    if (data.country) formData.append('country', data.country)
     formData.append('zip', data.zip)
-
+    formData.append('country_id', data.country_id)
+    formData.append('state_id', data.state_id)
+    formData.append('city_id', data.city_id);
     if (data.password) {
       formData.append('password', data.password)
       formData.append('password_confirmation', data.confirmPassword || '')
@@ -571,7 +609,7 @@ const AddResellerForm: React.FC = () => {
                   name='business_name'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Name</FormLabel>
+                      <FormLabel>Business Name <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Input placeholder='Enter business name' {...field} />
                       </FormControl>
@@ -586,7 +624,7 @@ const AddResellerForm: React.FC = () => {
                   name='business_niche'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Niche</FormLabel>
+                      <FormLabel>Business Niche <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Input placeholder='Enter business niche' {...field} />
                       </FormControl>
@@ -595,16 +633,23 @@ const AddResellerForm: React.FC = () => {
                   )}
                 />
               </div>
-
-              <div className='col-span-12 sm:col-span-4'>
+                <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
                   name='business_phone'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Business Phone</FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter business phone' {...field} />
+                        <PhoneInputField
+                          {...(field as any)}
+                          control={form.control as any}
+                          label={
+                            <>
+                              Business Phone <span className='text-red-500'>*</span>
+                            </>
+                          }
+                          placeholder='Enter Contact Number'
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -617,7 +662,7 @@ const AddResellerForm: React.FC = () => {
                   name='address'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Address</FormLabel>
+                      <FormLabel>Address <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Input placeholder='Enter address' {...field} />
                       </FormControl>
@@ -629,7 +674,7 @@ const AddResellerForm: React.FC = () => {
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='country'
+                  name='country_id'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Country</FormLabel>
@@ -640,7 +685,7 @@ const AddResellerForm: React.FC = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {countries.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
+                              <SelectItem key={String(c.value)} value={String(c.value)}>
                                 {c.label}
                               </SelectItem>
                             ))}
@@ -655,7 +700,7 @@ const AddResellerForm: React.FC = () => {
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='state'
+                  name='state_id'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>State</FormLabel>
@@ -666,7 +711,7 @@ const AddResellerForm: React.FC = () => {
                           </SelectTrigger>
                          <SelectContent>
                           {states.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
+                            <SelectItem key={String(s.value)} value={String(s.value)}>
                               {s.label}
                             </SelectItem>
                           ))}
@@ -681,7 +726,7 @@ const AddResellerForm: React.FC = () => {
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}
-                  name='city'
+                  name='city_id'
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>City</FormLabel>
@@ -690,11 +735,13 @@ const AddResellerForm: React.FC = () => {
                           <SelectTrigger className='w-full'>
                             <SelectValue placeholder='Select City' />
                           </SelectTrigger>
+                          <SelectContent>
                            {cities.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
+                              <SelectItem key={String(c.value)} value={String(c.value)}>
                                 {c.label}
                               </SelectItem>
                             ))}
+                            </SelectContent>
                         </Select>
                       </FormControl>
                       <FormMessage />
@@ -708,7 +755,7 @@ const AddResellerForm: React.FC = () => {
                   name='zip'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Zip</FormLabel>
+                      <FormLabel>Zip <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Input placeholder='Enter zip code' {...field} />
                       </FormControl>

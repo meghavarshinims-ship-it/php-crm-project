@@ -12,6 +12,10 @@ use App\Models\Reseller;
 use Illuminate\Support\Facades\DB;
 use App\Models\Tenant\Employee;
 use App\Models\Tenant\Company;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
+
 use App\Jobs\SendResellerCreationWelcomeJob;
 use Illuminate\Http\Request;
 use Exception;
@@ -38,15 +42,12 @@ public function register(Request $request)
             'business_name' => 'required|string|max:255',
             'business_phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
-            // Keep as strings but validate they're not empty
-            'city' => 'required|string|max:100',
-            'state' => 'required|string|max:100',
-            'country' => 'required|string|max:100',
+            'city_id' => 'required|exists:cities,id', // Change from city string to city_id
+            'state_id' => 'required|exists:states,id', // Change from state string to state_id
+            'country_id' => 'required|exists:countries,id', // Change from country string to country_id
             'zip' => 'required|string|max:20',
-            // New optional fields
             'business_niche' => 'nullable|string|max:255',
         ]);
-
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
@@ -58,7 +59,8 @@ public function register(Request $request)
         $result = $this->resellerService->registerReseller($request);
 
        // Pass the plain password from the request to the job
-        SendResellerCreationWelcomeJob::dispatch($result['reseller'], $result['employee'], $request->password);        return response()->json([
+        SendResellerCreationWelcomeJob::dispatch($result['reseller'], $result['employee'], $request->password);        
+        return response()->json([
             'success' => true,
             'message' => 'Reseller registered successfully',
             'data' => [
@@ -445,6 +447,8 @@ private function softDeleteInTenantDatabase($databaseName, $resellerId)
     {
         try {
             $result = $this->resellerService->getFormData();
+                    $countries = Country::orderBy('name')->get();
+
             
             return response()->json([
                 'success' => true,
@@ -576,6 +580,76 @@ public function uploadResellerLogo(Request $request, $id)
         return response()->json([
             'success' => false,
             'message' => 'Failed to update reseller logo',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+public function getCountries()
+{
+    try {
+        $countries = Country::orderBy('name')->get();
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Countries retrieved successfully',
+            'data' => $countries
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch countries',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+/**
+ * Get states for a country
+ */
+public function getStates($country_id)
+{
+    try {
+        $states = State::where('country_id', $country_id)
+            ->orderBy('name')
+            ->get();
+            
+        return response()->json([
+            'success' => true,
+            'message' => 'States retrieved successfully',
+            'data' => $states
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch states',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+/**
+ * Get cities for a state
+ */
+public function getCities($state_id)
+{
+    try {
+        $cities = City::where('state_id', $state_id)
+            ->orderBy('name')
+            ->get();
+            
+        return response()->json([
+            'success' => true,
+            'message' => 'Cities retrieved successfully',
+            'data' => $cities
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch cities',
             'error' => $e->getMessage()
         ], 500);
     }
