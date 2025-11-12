@@ -7,7 +7,7 @@ type Params = {
   status?: string
   type?: string
   team_member?: string
-  q?: string
+  custom_url?: string
 }
 
 export const listCalendar = async ({
