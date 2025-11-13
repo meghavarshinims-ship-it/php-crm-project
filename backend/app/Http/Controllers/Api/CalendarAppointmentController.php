@@ -108,7 +108,7 @@ class CalendarAppointmentController extends Controller
                         'last_name'     => $validated['last_name'] ?? null,
                         'email'         => $validated['email'],
                         'phone'         => $validated['phone'] ?? null,
-                        'status'        => 'PROTECT',
+                        'status'        => null,
                         'home_phone_no' => $validated['phone'] ?? null,
                         'office_no'     => $company->id ?? null,
                     ]);
@@ -122,6 +122,8 @@ class CalendarAppointmentController extends Controller
             $last_name = $validated['last_name'] ?? null;
             $email = $validated['email'] ?? null;
             $phone_no = $validated['phone'] ?? null;
+            $contactIdsToAttach = [];
+            $finalGuestList = [];
 
             if (!is_null($contactId)) {
                 $contact = Contact::find($contactId);
@@ -131,6 +133,12 @@ class CalendarAppointmentController extends Controller
                     $email = $email ?? $contact->email;
                     $phone_no = $phone_no ?? $contact->phone_no;
                     $contactEmail = $contact->email;
+                    $finalGuestList[] = [
+                        'contact_id' => $contact->id,
+                        'email' => $contact->email,
+                    ];
+
+                    $contactIdsToAttach[] = $contact->id;
                 }
             }
 
@@ -170,7 +178,12 @@ class CalendarAppointmentController extends Controller
                 'user_timezone'     => $userTimezone,
                 'reminder_type'     => $validated['reminder_type'] ?? null,
                 'person_address'    => $validated['person_address'] ?? null,
+                'guest_list'        => $finalGuestList ?? null,
             ]);
+
+            if (!empty($contactIdsToAttach)) {
+                $appointment->contacts()->sync($contactIdsToAttach);
+            }
 
             
             try {
@@ -340,7 +353,7 @@ class CalendarAppointmentController extends Controller
         $start = Carbon::parse($appointment->start_time)->setTimezone($calendarTz);
         $end   = Carbon::parse($appointment->end_time)->setTimezone($calendarTz);
 
-        $title = 'Appointment with ' . ($appointment->calendar->teamMember->first_name ?? 'our team');
+        $title = $appointment->title ?? 'Appointment with ' . ($appointment->calendar->teamMember->first_name ?? 'our team');
         $description = strip_tags($appointment->additional_info ?? '');
         $location =  $appointment->person_address ?? 'Online';
 
