@@ -124,12 +124,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
   // const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const isAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.isAnyThingChangedInOpportunities
-  )
-  const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.setIsAnyThingChangedInOpportunities
-  )
+  // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.isAnyThingChangedInOpportunities
+  // )
+  // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.setIsAnyThingChangedInOpportunities
+  // )
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
@@ -240,7 +240,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         )
 
       await createOpportunity(dataToSend)
-      setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+      // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
       toast.success('Opportunity added successfully', { duration: 3000 })
       resetForm()
       // setIsDialogOpen(false);

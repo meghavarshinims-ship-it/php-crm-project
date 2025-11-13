@@ -172,7 +172,7 @@ const AddBillingForm: React.FC = () => {
        const res = await getBillingFormData(resellerId);
         setFormData(res)
       }  catch {
-        toast.error("Failed to load form data")
+        toast.error("Failed to load form data", { duration: 3000 })
       } finally {
         setLoading(false)
       }
@@ -199,7 +199,7 @@ const AddBillingForm: React.FC = () => {
           invoice_notes: billingData.invoice_notes ?? "",
         })
       } catch {
-        toast.error("Failed to load form data")
+        toast.error("Failed to load form data", { duration: 3000 })
       } finally {
         setLoading(false)
       }

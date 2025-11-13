@@ -55,7 +55,7 @@ export const useUpdateEmailTemplate = () => {
     mutationFn: ({ id, payload }: { id: number; payload: EmailTemplateUpdatePayload }) =>
       updateEmailTemplate(id, payload),
     onSuccess: () => {
-      const id = toast.success("Email template updated successfully")
+      const id = toast.success("Email template updated successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["email-templates"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
@@ -63,7 +63,8 @@ export const useUpdateEmailTemplate = () => {
       console.error("Failed to update email template:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to update template. Please try again."
+          "Failed to update template. Please try again.",
+        { duration: 3000 }
       )
     },
   })
@@ -76,7 +77,7 @@ export const useCreateEmailTemplate = () => {
     mutationFn: (payload: EmailTemplateCreatePayload) =>
       createEmailTemplate(payload),
     onSuccess: () => {
-      const id = toast.success("Email template created successfully")
+      const id = toast.success("Email template created successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["email-templates"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
@@ -84,7 +85,8 @@ export const useCreateEmailTemplate = () => {
       console.error("Failed to create email template:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to create email template. Please try again."
+          "Failed to create email template. Please try again.",
+        { duration: 3000 }
       )
     },
   })
@@ -96,7 +98,7 @@ export const useDeleteEmailTemplate = () => {
   return useMutation({
     mutationFn: (id: number) => deleteEmailTemplate(id),
     onSuccess: () => {
-      const id = toast.success("Email template deleted successfully")
+      const id = toast.success("Email template deleted successfully", { duration: 3000 })
       // ✅ Refresh template list
       queryClient.invalidateQueries({ queryKey: ["email-templates"] })
       setTimeout(() => toast.dismiss(id), 3000)
@@ -105,7 +107,8 @@ export const useDeleteEmailTemplate = () => {
       console.error("Failed to delete email template:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to delete email template. Please try again."
+          "Failed to delete email template. Please try again.",
+        { duration: 3000 }
       )
     },
   })
@@ -126,7 +129,7 @@ export const useCreateEmailFolder = () => {
     mutationFn: (payload: EmailFolderCreatePayload) =>
       createEmailFolder(payload),
     onSuccess: () => {
-      const id = toast.success("Folder created successfully")
+      const id = toast.success("Folder created successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["email-folders"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
@@ -134,7 +137,8 @@ export const useCreateEmailFolder = () => {
       console.error("Failed to create folder:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to create folder. Please try again."
+          "Failed to create folder. Please try again.",
+          { duration: 3000 }
       )
     },
   })
@@ -146,7 +150,7 @@ export const useDeleteEmailFolder = () => {
   return useMutation({
     mutationFn: (id: number) => deleteEmailFolder(id),
     onSuccess: () => {
-      const id = toast.success("Folder deleted successfully")
+      const id = toast.success("Folder deleted successfully", { duration: 3000 })
       // ✅ Refresh the folder list
       queryClient.invalidateQueries({ queryKey: ["email-folders"] })
       setTimeout(() => toast.dismiss(id), 3000)
@@ -155,7 +159,8 @@ export const useDeleteEmailFolder = () => {
       console.error("Failed to delete folder:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to delete folder. Please try again."
+          "Failed to delete folder. Please try again.",
+          { duration: 3000 }
       )
     },
   })
@@ -177,7 +182,7 @@ export const useUpdateEmailFolder = () => {
     mutationFn: ({ id, payload }: { id: number; payload: { name: string } }) =>
       updateEmailFolder(id, payload),
     onSuccess: () => {
-      const id = toast.success("Folder renamed successfully")
+      const id = toast.success("Folder renamed successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["email-folders"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
@@ -185,7 +190,8 @@ export const useUpdateEmailFolder = () => {
       console.error("Failed to rename folder:", error)
       toast.error(
         error?.response?.data?.message ||
-          "Failed to rename folder. Please try again."
+          "Failed to rename folder. Please try again.",
+          { duration: 3000 }
       )
     },
   })

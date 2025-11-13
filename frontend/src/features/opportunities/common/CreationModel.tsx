@@ -186,24 +186,24 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             formData.append('due_date', formattedDate)
 
             // Format appointment times properly (remove AM/PM and format as yyyy-MM-dd HH:mm)
-            // const formatTimeFor24Hour = (time12h: string) => {
-            //     const [time, modifier] = time12h.split(' ')
-            //     let [hours, minutes] = time.split(':')
+            const formatTimeFor24Hour = (time12h: string) => {
+                const [time, modifier] = time12h.split(' ')
+                let [hours, minutes] = time.split(':')
 
-            //     if (hours === '12') {
-            //         hours = modifier === 'AM' ? '00' : '12'
-            //     } else if (modifier === 'PM') {
-            //         hours = String(parseInt(hours, 10) + 12)
-            //     }
+                if (hours === '12') {
+                    hours = modifier === 'AM' ? '00' : '12'
+                } else if (modifier === 'PM') {
+                    hours = String(parseInt(hours, 10) + 12)
+                }
 
-            //     return `${hours.padStart(2, '0')}:${minutes}`
-            // }
+                return `${hours.padStart(2, '0')}:${minutes}`
+            }
 
-            // const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
-            // const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
+            const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
+            const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
             
-            // formData.append('appointment_start_time', `${startTime24}`)
-            // formData.append('appointment_end_time', `${endTime24}`)
+            formData.append('appointment_start_time', `${startTime24}`)
+            formData.append('appointment_end_time', `${endTime24}`)
             
             if (taskReq.timezone) {
                 formData.append('timezone', taskReq.timezone)
@@ -343,11 +343,11 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
                     label="Start Time"
-                    value={taskReq.slot.start_time}
+                    // value={taskReq.slot.start_time}
                     onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
                 />
             </div>
-            <div>
+            {/* <div>
                 <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
@@ -374,7 +374,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     isLoading={teamMemberLoading}
                     debounceMs={300}
                 />
-            </div>
+            </div> */}
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
