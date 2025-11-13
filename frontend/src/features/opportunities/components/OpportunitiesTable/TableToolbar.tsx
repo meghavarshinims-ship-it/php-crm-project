@@ -259,59 +259,11 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
             <div className="flex justify-between items-center w-full pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
-                        {/* <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                            <input
-                                type="text"
-                                placeholder="Search"
-                                value={searchOpportunities}
-                                onChange={(e) => setSearchOpportunities(e.target.value)}
-                                onKeyDown={e => {
-                                    if (e.key === "Enter") {
-                                        // if (searchOpportunities.length === 0) return toast.warning("Please enter something to search", { duration: 2000 });
-                                        setSearchedValue({ "opportunity_name": searchOpportunities });
-                                    }
-                                }}
-                                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
-                            />
-                        </div> */}
-
-                        {/* <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                            <input
-                                type="text"
-                                placeholder="Search"
-                                value={searchOpportunities}
-                                onChange={(e) => setSearchOpportunities(e.target.value)}
-                                onKeyDown={e => {
-                                    if (e.key === "Enter") {
-                                        setSearchedValue({ "opportunity_name": searchOpportunities });
-                                    }
-                                }}
-                                className="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-[31rem]"
-                            />
-                        </div> */}
-
                         <div className="relative">
                             <Search
                                 className={`absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 transition-all
                                 ${searchOpportunities ? "text-blue-500" : "text-gray-500"}`}
                             />
-                            {/* <input
-                                type="text"
-                                placeholder="Search"
-                                value={searchOpportunities}
-                                onChange={(e) => {
-                                e.stopPropagation();
-                                const value = e.target.value;
-                                setSearchOpportunities(value);
-                                setSearchedValue({ opportunity_name: value });
-                                }}
-                                className={`pl-10 pr-4 py-2 border rounded-md w-[31rem] outline-none transition-all
-                                ${searchOpportunities
-                                    ? "border-blue-400 text-blue-700 font-semibold"
-                                    : "border-gray-300 text-gray-900 font-normal"}`}
-                            /> */}
                             <input
                                 type="text"
                                 placeholder="Search"
@@ -417,21 +369,6 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         return (
             <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
                 <div className="flex items-center justify-between w-full gap-3">
-                    {/* <Select>
-                        <SelectTrigger className="w-[220px] border-gray-300 border-1">
-                            <SelectValue placeholder="Select Pipeline" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectGroup>
-                                <SelectLabel>Fruits</SelectLabel>
-                                <SelectItem value="apple">Apple</SelectItem>
-                                <SelectItem value="banana">Banana</SelectItem>
-                                <SelectItem value="blueberry">Blueberry</SelectItem>
-                                <SelectItem value="grapes">Grapes</SelectItem>
-                                <SelectItem value="pineapple">Pineapple</SelectItem>
-                            </SelectGroup>
-                        </SelectContent>
-                    </Select> */}
                     <Select
                         value={selectedPipeline?.toString() || ""}
                         onValueChange={(value) => {

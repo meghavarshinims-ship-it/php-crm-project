@@ -19,7 +19,7 @@ export function useNotifications() {
   const { data, isLoading, refetch } = useQuery({
     queryKey: ['notifications', page, isReadFilter],
     queryFn: () => getNotifications({ page, is_read: isReadFilter as 0 | 1 | undefined }),
-    refetchInterval: 30000
+    refetchInterval: 30000,
   });
 
   // Whenever tab changes reset paging and ensure fresh fetch

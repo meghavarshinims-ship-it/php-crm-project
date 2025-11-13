@@ -366,9 +366,9 @@ const handleSelectToSales = (date: Date | undefined) => {
 
   const handleApiError = (error: unknown, message: string) => {
     if (error instanceof Error) {
-      toast.error(`${message}: ${error.message}`);
+      toast.error(`${message}: ${error.message}`, { duration: 3000 });
     } else {
-      toast.error(`${message}: Unknown error`);
+      toast.error(`${message}: Unknown error`, { duration: 3000 });
     }
   };
 
