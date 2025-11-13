@@ -58,7 +58,7 @@ export default function MiniCalendar({
     miniDate.getFullYear() === currentDate.getFullYear()
 
   return (
-    <div className='bg-card rounded-lg p-1'>
+    <div className='bg-card rounded-lg'>
       <div className='mb-3 flex items-center justify-between'>
         <h3 className='text-foreground text-sm font-semibold'>{monthYear}</h3>
         <div className='flex gap-1'>

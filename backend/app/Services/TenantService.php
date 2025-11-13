@@ -863,12 +863,12 @@ public function updateCompany(Company $company, array $companyData): array
             $lastName  = strtolower(trim($employee->last_name ?? ''));
             $fullNameSlug = $lastName ? "{$firstName}-{$lastName}" : $firstName;
             $identifier = $company->identifier ?? 'company';
-
+            $customUrl = generateUniqueCalendarUrl($identifier, $fullNameSlug);
             $calendarData = [
                 'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
                 'description' => "This is {$employee->first_name} {$employee->last_name} default calendar",
                 'team_member_id' => $employee->id,
-                'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
+                'custom_url' => $customUrl,
                 'timezone_id' => $employee->timezone_id ?? 5,
                 'meeting_duration' => '00:30:00',
                 'slot_interval' => '00:30:00',

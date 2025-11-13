@@ -29,9 +29,9 @@ export function RecentActivity() {
         setActivities(formatted);
       } catch (error: unknown) {
             if (error instanceof Error) {
-              toast.error(`Failed to fetch activities: ${error.message}`);
+              toast.error(`Failed to fetch activities: ${error.message}`, { duration: 3000});
             } else {
-              toast.error("Failed to fetch activities: Unknown error");
+              toast.error("Failed to fetch activities: Unknown error", { duration: 3000});
             }
       }
     }

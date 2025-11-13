@@ -283,12 +283,12 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, and GIF files are allowed.')
+      toast.error('Only JPG, PNG, and GIF files are allowed.', {duration: 3000})
       event.target.value = ''
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('File size must be under 2MB.')
+      toast.error('File size must be under 2MB.', {duration: 3000})
       event.target.value = ''
       return
     }
