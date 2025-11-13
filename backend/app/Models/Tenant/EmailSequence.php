@@ -105,5 +105,9 @@ class EmailSequence extends Model
             
             return $query->withSequencesStepRelation();
         }
+    }   
+    public function employee()
+    {
+        return $this->belongsTo(Employee::class, 'created_by');
     }
 }

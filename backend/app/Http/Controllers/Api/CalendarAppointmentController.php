@@ -301,7 +301,7 @@ class CalendarAppointmentController extends Controller
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList,
             ]);
-             $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id); 
+            //  $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id); 
 
             if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
