@@ -147,6 +147,7 @@ const AddResellerForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
   const resellerId = id && id !== 'add' ? Number(id) : null
   const navigate = useNavigate()
+
   const form = useForm<ResellerFormValues>({
     resolver: zodResolver(resellerSchema),
     defaultValues: {
@@ -175,146 +176,145 @@ const AddResellerForm: React.FC = () => {
   const [states, setStates] = useState<{ label: string; value: string }[]>([])
   const [cities, setCities] = useState<{ label: string; value: string }[]>([])
   
-  const { data: resellerData, isLoading: isFetching } = useReseller(
-    resellerId || 0
-  )
-const [initialStateId, setInitialStateId] = useState<string | null>(null);
-const [initialCityId, setInitialCityId] = useState<string | null>(null);
-const countryValue = form.watch('country_id');
-const stateValue = form.watch('state_id');
-const [initialLoadDone, setInitialLoadDone] = useState(false);
+  const { data: resellerData, isLoading: isFetching } = useReseller(resellerId || 0)
 
-// Load countries on mount
-useEffect(() => {
-  (async () => {
-    const data = await getCountries();
-    setCountries(data.map((c: any) => ({ label: c.label, value: String(c.value) })));
-  })();
-}, []);
+  const [initialStateId, setInitialStateId] = useState<string | null>(null)
+  const [initialCityId, setInitialCityId] = useState<string | null>(null)
+  const countryValue = form.watch('country_id')
+  const stateValue = form.watch('state_id')
+  const [initialLoadDone, setInitialLoadDone] = useState(false)
 
-// Load reseller data for edit
-useEffect(() => {
-  const loadFormData = async () => {
-    if (!resellerId || !resellerData) return;
+  // ✅ Load countries on mount
+  useEffect(() => {
+    (async () => {
+      const data = await getCountries()
+      setCountries(data.map((c: any) => ({ label: c.label, value: String(c.value) })))
+    })()
+  }, [])
 
-    try {
-      // 1. Load countries
-      const countries = await getCountries();
-      setCountries(countries.map((c: any) => ({ label: c.label, value: String(c.value) })));
+  // ✅ Load reseller data for edit
+  useEffect(() => {
+    const loadFormData = async () => {
+      if (!resellerId || !resellerData) return
 
-      // 2. Load states for saved country
-      let statesData: any[] = [];
-      if (resellerData.country_id) {
-        statesData = await getStatesByCountry(resellerData.country_id);
-        setStates(statesData.map((s: any) => ({ label: s.label, value: String(s.value) })));
+      try {
+        const countries = await getCountries()
+        setCountries(countries.map((c: any) => ({ label: c.label, value: String(c.value) })))
+
+        let statesData: any[] = []
+        if (resellerData.country_id) {
+          statesData = await getStatesByCountry(resellerData.country_id)
+          setStates(statesData.map((s: any) => ({ label: s.label, value: String(s.value) })))
+        }
+
+        let citiesData: any[] = []
+        if (resellerData.state_id) {
+          citiesData = await getCitiesByState(resellerData.state_id)
+          setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })))
+        }
+
+        form.reset({
+          name: resellerData.name || '',
+          contact_person: resellerData.contact_person || '',
+          phone_number: resellerData.phone_number || '',
+          email: resellerData.email || '',
+          reseller_logo: resellerData.reseller_logo || null,
+          business_name: resellerData.business_name || '',
+          business_niche: resellerData.business_niche || '',
+          business_phone: resellerData.business_phone || '',
+          address: resellerData.address || '',
+          zip: resellerData.zip || '',
+          country_id: resellerData.country_id?.toString() ?? '',
+          state_id: '',
+          city_id: '',
+        })
+
+        setInitialStateId(resellerData.state_id?.toString() ?? null)
+        setInitialCityId(resellerData.city_id?.toString() ?? null)
+
+        setInitialLoadDone(true)
+      } catch (error) {
+        console.error(error)
       }
+    }
 
-      // 3. Load cities for saved state
-      let citiesData: any[] = [];
-      if (resellerData.state_id) {
-        citiesData = await getCitiesByState(resellerData.state_id);
-        setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })));
+    loadFormData()
+  }, [resellerId, resellerData, form])
+
+  // ✅ NEW — Allow dependent dropdowns to work in Add mode
+  useEffect(() => {
+    if (!resellerId && !initialLoadDone) {
+      setInitialLoadDone(true)
+    }
+  }, [resellerId, initialLoadDone])
+
+  // ✅ Handle country change
+  useEffect(() => {
+    if (!initialLoadDone) return
+    if (!countryValue) {
+      setStates([])
+      setCities([])
+      form.setValue('state_id', '')
+      form.setValue('city_id', '')
+      return
+    }
+
+    (async () => {
+      const statesData = await getStatesByCountry(Number(countryValue))
+      const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }))
+      setStates(mappedStates)
+      setCities([])
+
+      if (!initialStateId) {
+        form.setValue('state_id', '')
+        form.setValue('city_id', '')
       }
+    })()
+  }, [countryValue, initialLoadDone])
 
-      // 4. Reset form (only country)
-      form.reset({
-        name: resellerData.name || '',
-        contact_person: resellerData.contact_person || '',
-        phone_number: resellerData.phone_number || '',
-        email: resellerData.email || '',
-        reseller_logo: resellerData.reseller_logo || null,
-        business_name: resellerData.business_name || '',
-        business_niche: resellerData.business_niche || '',
-        business_phone: resellerData.business_phone || '',
-        address: resellerData.address || '',
-        zip: resellerData.zip || '',
-        country_id: resellerData.country_id?.toString() ?? '',
-        state_id: '', // will set later
-        city_id: '',  // will set later
-      });
-
-      // Store initial state and city
-      setInitialStateId(resellerData.state_id?.toString() ?? null);
-      setInitialCityId(resellerData.city_id?.toString() ?? null);
-
-      setInitialLoadDone(true);
-    } catch (error) {
-      console.error(error);
+  // ✅ Handle state change
+  useEffect(() => {
+    if (!initialLoadDone) return
+    if (!stateValue) {
+      setCities([])
+      form.setValue('city_id', '')
+      return
     }
-  };
 
-  loadFormData();
-}, [resellerId, resellerData, form]);
+    (async () => {
+      const citiesData = await getCitiesByState(Number(stateValue))
+      const mappedCities = citiesData.map((c: any) => ({ label: c.label, value: String(c.value) }))
+      setCities(mappedCities)
 
-// Handle country change
-useEffect(() => {
-  if (!initialLoadDone) return; // skip during initial load
-  if (!countryValue) {
-    setStates([]);
-    setCities([]);
-    form.setValue('state_id', '');
-    form.setValue('city_id', '');
-    return;
-  }
+      if (!initialCityId) {
+        form.setValue('city_id', '')
+      }
+    })()
+  }, [stateValue, initialLoadDone])
 
-  (async () => {
-    const statesData = await getStatesByCountry(Number(countryValue));
-    const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }));
-    setStates(mappedStates);
-    setCities([]);
-
-    // Only reset if user changed country manually, not on initial load
-    if (!initialStateId) {
-      form.setValue('state_id', '');
-      form.setValue('city_id', '');
+  // ✅ Set initial state and city after data loaded
+  useEffect(() => {
+    if (states.length && initialStateId) {
+      const validState = states.find((s) => s.value === initialStateId)
+      if (validState) form.setValue('state_id', initialStateId)
     }
-  })();
-}, [countryValue, initialLoadDone]);
+  }, [states, initialStateId, form])
 
-// Handle state change
-useEffect(() => {
-  if (!initialLoadDone) return;
-  if (!stateValue) {
-    setCities([]);
-    form.setValue('city_id', '');
-    return;
-  }
-
-  (async () => {
-    const citiesData = await getCitiesByState(Number(stateValue));
-    const mappedCities = citiesData.map((c: any) => ({ label: c.label, value: String(c.value) }));
-    setCities(mappedCities);
-
-    // Only reset if user changed state manually, not on initial load
-    if (!initialCityId) {
-      form.setValue('city_id', '');
+  useEffect(() => {
+    if (cities.length && initialCityId) {
+      const validCity = cities.find((c) => c.value === initialCityId)
+      if (validCity) form.setValue('city_id', initialCityId)
     }
-  })();
-}, [stateValue, initialLoadDone]);
+  }, [cities, initialCityId, form])
 
-// ----------------- Set initial state & city after options loaded -----------------
-useEffect(() => {
-  if (states.length && initialStateId) {
-    const validState = states.find((s) => s.value === initialStateId);
-    if (validState) form.setValue('state_id', initialStateId);
-  }
-}, [states, initialStateId, form]);
-
-useEffect(() => {
-  if (cities.length && initialCityId) {
-    const validCity = cities.find((c) => c.value === initialCityId);
-    if (validCity) form.setValue('city_id', initialCityId);
-  }
-}, [cities, initialCityId, form]);
-
-
-  
+  // ✅ Simple loading delay
   useEffect(() => {
     setLoading(true)
     const timer = setTimeout(() => setLoading(false), 500)
     return () => clearTimeout(timer)
   }, [])
 
+  // ✅ Submit
   const onSubmit = async (data: ResellerFormValues) => {
     const formData = new FormData()
     formData.append('name', data.name)
@@ -328,13 +328,14 @@ useEffect(() => {
     formData.append('zip', data.zip)
     formData.append('country_id', data.country_id)
     formData.append('state_id', data.state_id)
-    formData.append('city_id', data.city_id);
+    formData.append('city_id', data.city_id)
     if (data.password) {
       formData.append('password', data.password)
       formData.append('password_confirmation', data.confirmPassword || '')
     }
-
-    if (data.reseller_logo instanceof File) formData.append('reseller_logo', data.reseller_logo)
+    if (data.reseller_logo instanceof File) {
+      formData.append('reseller_logo', data.reseller_logo)
+    }
 
     try {
       if (resellerId) {
@@ -347,18 +348,14 @@ useEffect(() => {
       navigate({ to: `/${identifier}/reseller` })
     } catch (error: any) {
       const response = error?.response?.data
-
-      // ✅ Backend validation errors
       const apiErrors = response?.errors
       if (apiErrors && typeof apiErrors === 'object') {
-        // Show all error messages in toast
         const messages = Object.values(apiErrors)
           .flat()
           .map((msg) => String(msg))
-          .join("\n")
+          .join('\n')
         toast.error(messages, { duration: 5000 })
 
-        // Set errors inline below each field
         Object.entries(apiErrors).forEach(([field, messages]) => {
           form.setError(field as keyof ResellerFormValues, {
             type: 'manual',
