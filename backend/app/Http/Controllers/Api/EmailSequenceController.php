@@ -50,8 +50,7 @@ class EmailSequenceController extends Controller
         $validated = $request->validated();
 
         $validated['created_by'] = auth()->id() ?? null;
-        $validated['created_ip'] = $request->ip();
-        $validated['record_status'] = 1;
+        $validated['created_ip'] = $request->ip();        
         $validated['created_at'] = Carbon::now('UTC');
 
         $sequence = EmailSequence::create($validated);
