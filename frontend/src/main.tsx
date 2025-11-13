@@ -41,7 +41,7 @@ const queryClient = new QueryClient({
 
         if (error instanceof AxiosError) {
           if (error.response?.status === 304) {
-            toast.error('Content not modified!')
+            toast.error('Content not modified!', { duration: 3000 })
           }
         }
       },
@@ -56,12 +56,12 @@ const queryClient = new QueryClient({
           // AuthGuard will handle the redirect
         }
         if (error.response?.status === 500) {
-          toast.error(error.message || 'Internal Server Error!')
+          toast.error(error.message || 'Internal Server Error!', { duration: 3000 });
           //router.navigate({ to: `/${identifier}/500` })
           
         }
         if (error.response?.status === 403) {
-          toast.error('Access Forbidden!')
+          toast.error('Access Forbidden!', { duration: 3000 });
           
            //router.navigate({ to: `/${identifier}/forbidden` })
         }

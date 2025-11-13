@@ -33,7 +33,7 @@ type Deal = {
     business: string
     value: string
     owner: { name: string; avatar: string; fallback: string }
-    status: "New" | "Lost" | "Abandon" | "Won"
+    status: "Open" | "Lost" | "Abandon" | "Won"
     avatar: string
     contact_id: string
     source: string
@@ -119,7 +119,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                     <Badge
                         className={cn(
                             "absolute top-2 right-2 rounded-md text-[10px] px-2 py-1",
-                            deal.status === "New" && "bg-blue-100 text-blue-700",
+                            deal.status === "Open" && "bg-blue-100 text-blue-700",
                             deal.status === "Lost" && "bg-red-100 text-red-700",
                             deal.status === "Abandon" && "bg-yellow-100 text-yellow-700",
                             deal.status === "Won" && "bg-green-100 text-green-700"
@@ -309,7 +309,7 @@ function mapApiDataToColumns(
         .filter((item) => String(item.pipline_id) === pipeline_id)
         .forEach((item) => {
             const stageName = item.opportunityStage?.name || "Unknown";
-            const statusName = item.opportunityStatus?.status || "New";
+            const statusName = item.opportunityStatus?.status || "Open";
 
             const normalizedStatus =
                 statusName.toLowerCase().includes("abandon")
@@ -318,7 +318,7 @@ function mapApiDataToColumns(
                         ? "Lost"
                         : statusName.toLowerCase().includes("won")
                             ? "Won"
-                            : "New";
+                            : "Open";
 
             const deal: any = {
                 id: String(item.id),
@@ -334,7 +334,7 @@ function mapApiDataToColumns(
                     avatar: item.owner?.profile_picture || "",
                     fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
                 },
-                status: normalizedStatus as "New" | "Lost" | "Abandon" | "Won",
+                status: normalizedStatus as "Open" | "Lost" | "Abandon" | "Won",
                 avatar: "",
                 contact_id: item.contact_id,
                 source: item.opportunity_source,
