@@ -68,11 +68,37 @@ class BillingService
         return $billings;
     }
 
+    /**
+     * Find an active billing record for a given company.
+     *
+     * @param int $companyId
+     * @param int|null $excludeBillingId
+     */
+    public function getActiveBillingForCompany(int $companyId, ?int $excludeBillingId = null): ?Billing
+    {
+        return Billing::query()
+            ->when($excludeBillingId, fn($query) => $query->where('id', '!=', $excludeBillingId))
+            ->where('company_id', $companyId)
+            ->where(function ($query) {
+                $query->whereNull('deleted_id')
+                    ->orWhere('deleted_id', 0);
+            })
+            ->first();
+    }
+
 public function createBilling(Request $request)
 {
     return DB::transaction(function () use ($request) {
         try {
             $data = $request->validated();
+
+            if ($existing = $this->getActiveBillingForCompany((int) $data['company_id'])) {
+                return [
+                    'duplicate' => true,
+                    'message' => 'Billing record already exists for the selected company.',
+                    'billing_id' => $existing->id,
+                ];
+            }
 
             Log::info('Billing creation data:', $data);
 
