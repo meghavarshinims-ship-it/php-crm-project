@@ -108,7 +108,7 @@ export function HomeDesignsTable({
       })
     } catch (err) {
       console.error('Error fetching designs:', err)
-      toast.error('Failed to load home designs')
+      toast.error('Failed to load home designs', { duration: 3000 })
       setHomeDesigns([])
     } finally {
       setIsLoading(false)

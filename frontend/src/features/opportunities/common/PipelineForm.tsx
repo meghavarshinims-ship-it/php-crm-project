@@ -44,6 +44,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const [nameError, setNameError] = useState<string | null>(null);
     const [stageError, setStageError] = useState<string | null>(null);
     const [draggedStage, setDraggedStage] = useState<Stage | null>(null);
+    const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
 
     useEffect(() => {
         const fetchPipelineData = async () => {
@@ -99,8 +100,15 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             return;
         }
 
-        if(id){
-            await deleteStages(id)
+        if (id) {
+            setStageDeleteLoading({ stageId: id, loading: true })
+            try {
+                await deleteStages(id)
+            } catch (error) {
+                console.log(error)
+            } finally {
+                setStageDeleteLoading({ stageId: 0, loading: false })
+            }
         }
 
         const updatedStages = stages.filter((stage) => stage.id !== id);
@@ -300,14 +308,14 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                             >
                                 {/* Drag Handle */}
                                 <div
-                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors"
+                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
                                     draggable
                                     onDragStart={(e) => handleDragStart(e, stage)}
                                 >
                                     <GripVertical className="w-5 h-5" />
                                 </div>
 
-                                <div className="flex-1 space-y-2 w-full">
+                                <div className="flex-1 space-y-2 w-full min-w-0">
                                     <Label>
                                         Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)</span>}
                                     </Label>
@@ -333,17 +341,23 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                                     )}
                                 </div>
 
-                                {stages.length > 1 && (
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="mt-6 text-red-500 hover:text-red-600 items-center"
-                                        onClick={() => handleDeleteStage(stage.id)}
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                        Delete
-                                    </Button>
-                                )}
+                                {/* Fixed width delete button container */}
+                                <div className="flex-shrink-0 w-24 sm:w-28">
+                                    {stages.length > 1 && (
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="w-full mt-0 sm:mt-6 text-red-500 hover:text-red-600 hover:bg-red-50 flex items-center justify-center gap-1.5"
+                                            onClick={() => handleDeleteStage(stage.id)}
+                                            disabled={stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id}
+                                        >
+                                            <Trash2 className="w-4 h-4 flex-shrink-0" />
+                                            <span className="text-sm">
+                                                {(stageDeleteLoading?.loading && stageDeleteLoading.stageId === stage.id) ? 'Deleting...' : 'Delete'}
+                                            </span>
+                                        </Button>
+                                    )}
+                                </div>
                             </div>
                         ))}
                     </div>

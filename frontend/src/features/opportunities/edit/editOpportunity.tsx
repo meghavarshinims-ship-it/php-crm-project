@@ -3684,7 +3684,7 @@ const EditOpportunities = ({ }) => {
         }}
         value={activeTab}
       >
-        <TabsList className='sticky top-[65px] z-20 grid w-full grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
+        <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
           {tabs.map(({ value, label }) => (
             <TabsTrigger
               key={value}
