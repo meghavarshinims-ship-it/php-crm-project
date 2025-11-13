@@ -25,6 +25,12 @@ import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptySt
 import showEmptyIconOpportunity from "@/assets/Opportunity/tableListEmptyOpportunity.svg"
 import { Separator } from "@/components/ui/separator"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Deal = {
     id: string
@@ -59,6 +65,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
+    const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
 
     const colorClasses = [
         'bg-[#027A48] text-white',
@@ -168,23 +175,84 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                     </AvatarFallback>
                                 </Avatar>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <PhoneIcon className="w-3 h-3" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={MessageSquareMoreIcon} className="w-3 h-3" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={EmailIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                            </div>
+                            <TooltipProvider>
+                                <div className="flex items-center gap-4">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e)=>{
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("calls");
+                                                handleClick(e)
+                                            }}>
+                                                <PhoneIcon className="w-3 h-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Call</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e)=>{
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("text");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={MessageSquareMoreIcon} className="w-3 h-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Message</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e)=>{
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("email");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={EmailIcon} alt="" className="text-black w-4 h-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Email</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e)=>{
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("notes");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Notes</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e)=>{
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("tasks");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Task</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </div>
+                            </TooltipProvider>
                         </div>
                     </div>
                 </div>
