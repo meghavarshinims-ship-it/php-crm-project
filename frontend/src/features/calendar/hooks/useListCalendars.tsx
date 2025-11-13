@@ -27,7 +27,7 @@ export const useListCalendars = ({
         status,
         type,
         team_member: team_member_id,
-        q,
+        custom_url: q,
       }),
     staleTime: 1000 * 60, // optional: cache for 1 min
   })

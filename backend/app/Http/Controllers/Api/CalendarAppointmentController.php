@@ -496,7 +496,7 @@ class CalendarAppointmentController extends Controller
                     ->cc([$employee?->work_email])
                     ->send(new CalendarAppointmentScheduleMail($company, $employee, $appointment, $contact, $calendar));
             } catch (\Exception $mailException) {
-                return apiResponse(500, "Appointment updated but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
+                return apiResponse(200, "Appointment updated but failed to send email: " . $mailException->getMessage(), new CalendarAppointmentResource($appointment));
             }
 
             return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));
@@ -603,7 +603,7 @@ class CalendarAppointmentController extends Controller
                 );
 
             } catch (\Exception $mailException) {
-                return apiResponse(500, "Appointment updated but mail failed: " . $mailException->getMessage());
+                return apiResponse(200, "Appointment updated but mail failed: " . $mailException->getMessage());
             }
 
             return apiResponse(200, "Appointment updated successfully", new CalendarAppointmentResource($appointment));

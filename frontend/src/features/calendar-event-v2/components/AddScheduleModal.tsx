@@ -9,7 +9,7 @@ import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
 import { MapPin, Info, Loader2, X, Link, NotebookText, Map, PlusCircle } from "lucide-react"
-import { format } from "date-fns"
+import { format, isValid, parse } from "date-fns"
 import { getAppointmentAvailability } from "../api/get-calendar-availability"
 import { createAppointment } from "../api/create-appointment"
 import MiniCalendar from "./mini-calendar"
@@ -34,11 +34,19 @@ import {
   TooltipTrigger,
   TooltipProvider,
 } from "@/components/ui/tooltip"
+import { getContactById } from "@/api/contact";
+import { useAuth } from "@/context/AuthContext"
+import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
+import { getTimeZones } from "../api/get-timezone"
+import axios from "axios"
 
 interface AddScheduleModalProps {
   open: boolean
   onClose: () => void
   contactId?: string
+  editData?: any
+  isEditMode?: boolean
+  appointmentId?: string
 }
 
 interface TimeSlot {
@@ -53,7 +61,7 @@ interface TimeSlot {
   }
 }
 
-export default function AddScheduleModal({ open, onClose, contactId }: AddScheduleModalProps) {
+export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, }: AddScheduleModalProps) {
   const queryClient = useQueryClient()
 
   // For MiniCalendar
@@ -80,6 +88,8 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   const [calendars, setCalendars] = useState<any[]>([])
   const [selectedCalendarId, setSelectedCalendarId] = useState<string>('')
   const [slots, setSlots] = useState<TimeSlot[]>([])
+  const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
+  const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
   // const [slotLoading, setSlotLoading] = useState<boolean>(false)
   const [selectedDateForAvailability, setSelectedDateForAvailability] = useState<string | null>(null)
   // const [hasLoadedSlots, setHasLoadedSlots] = useState<boolean>(false)
@@ -107,21 +117,160 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
 
   const textRef = useRef<HTMLDivElement | null>(null)
   const [teamMember, setTeamMember] = useState<string>('')
-  const [contacts, setContacts] = useState<string[]>([])
+  const { user } = useAuth()
 
   useEffect(() => {
-    getUserLocation().then((res) => {
-      setPopTimezone(res?.timezone?.name || Intl.DateTimeFormat().resolvedOptions().timeZone)
-    }).catch(() => {
-      setPopTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone)
-    })
-  }, [])
+    if (!open || !isEditMode || !editData) return;
 
-  useEffect(() => {
-    if (contactId) {
-      setContacts([contactId])
+    // Basic fields
+    setTitle(editData.appointment_title || "")
+    setDescription(editData.additional_info || "")
+    setLocationType(editData.meeting_location === "In Person" ? "In Person" : "Online")
+    setLocation(editData.person_address || "")
+    setMeetingLink(editData.meeting_url || "")
+    setPopTimezone(editData.user_timezone || Intl.DateTimeFormat().resolvedOptions().timeZone)
+    setSelectedCalendarId(editData.calendar_id ? String(editData.calendar_id) : "")
+
+    const guestsArray = Array.isArray(editData.guest_list)
+      ? editData.guest_list.map((g: any, idx: number) => {
+        if (typeof g === "string") {
+          // Non-contact guest — plain email
+          return { id: `external-${idx}`, email: g };
+        }
+
+        // ✅ Use contact_id if present
+        return {
+          id: g.contact_id?.toString() || g.id?.toString() || `contact-${idx}`,
+          email: g.email || `${g.first_name ?? ""} ${g.last_name ?? ""}`.trim() || `Contact-${idx}`,
+        };
+      })
+      : [];
+
+    setContacts(guestsArray);
+
+    // if (Array.isArray(editData.guest_non_contacts)) {
+    //   setExternalGuests(editData.guest_non_contacts)
+    // }
+
+    // ✅ Parse "YYYY-MM-DD HH:mm" safely for all browsers
+    try {
+      // ✅ Handles both "Nov 10, 2025 04:30 PM" and "2025-11-10 04:30"
+      // ✅ Robust date parser for backend format
+      const parseBackendDate = (s: string) => {
+        if (!s) return null;
+
+        // Try known backend formats explicitly
+        const formatsToTry = [
+          "MMM dd, yyyy hh:mm a", // e.g. Nov 11, 2025 10:00 AM
+          "yyyy-MM-dd HH:mm",     // e.g. 2025-11-11 10:00
+          "yyyy-MM-dd hh:mm a"    // fallback variant
+        ];
+
+        for (const fmt of formatsToTry) {
+          const parsed = parse(s, fmt, new Date());
+          if (isValid(parsed)) return parsed;
+        }
+
+        // Fallback to native parsing (rare)
+        const fallback = new Date(s);
+        return isValid(fallback) ? fallback : null;
+      };
+
+      const sDate = parseBackendDate(editData.start_time)
+      const eDate = parseBackendDate(editData.end_time)
+
+      if (sDate) setStartDate(toLocalInput(sDate))
+      if (eDate) setEndDate(toLocalInput(eDate))
+
+      // ✅ Fetch availability for this date, include current slot
+      if (selectedCalendarId && sDate && eDate) {
+        const ymd = formatDateToYMD(sDate);
+        fetchAvailability(selectedCalendarId, ymd, { start: sDate, end: eDate });
+      }
+
+      // ✅ Ensure edit date is reflected in calendar & popover
+      if (sDate) {
+        const editYmd = formatDateToYMD(sDate);
+        setCurrentDate(sDate);
+        setPopDate(editYmd);
+        setSelectedDateForAvailability(editYmd);
+
+        // ✅ Fetch available slots for that edit date (so dropdown shows all slots)
+        if (selectedCalendarId) {
+          fetchAvailability(selectedCalendarId, editYmd, { start: sDate, end: eDate });
+        }
+      }
+
+      // ✅ Optionally set visible slot labels (for display)
+      const formatTimeLabel = (date: Date) =>
+        date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })
+
+      if (sDate) setPopSelectedStartTime(formatTimeLabel(sDate))
+      if (eDate) setPopSelectedEndTime(formatTimeLabel(eDate))
+
+      // ✅ Inject current appointment time as an available slot (so it's selectable in the popover dropdown)
+      if (sDate && eDate) {
+        const formatTimeLabel = (date: Date) =>
+          date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+
+        const syntheticSlot = {
+          start: sDate.toISOString(),
+          end: eDate.toISOString(),
+          start_time: formatTimeLabel(sDate),
+          end_time: formatTimeLabel(eDate),
+          label: `${formatTimeLabel(sDate)} - ${formatTimeLabel(eDate)}`,
+          calendar_timezone_time: {
+            start: sDate.toISOString(),
+            end: eDate.toISOString(),
+          },
+        };
+
+        // 🧠 Only add if not already in slots
+        setSlots((prev) => {
+          const exists = prev.some(
+            (s) =>
+              s.start_time === syntheticSlot.start_time &&
+              s.end_time === syntheticSlot.end_time
+          );
+          return exists ? prev : [syntheticSlot, ...prev];
+        });
+
+        console.log("🕓 Injected edit slot:", syntheticSlot);
+      }
+    } catch (err) {
+      console.warn("❌ Failed to parse date:", err)
     }
-  }, [contactId])
+  }, [open, isEditMode, editData])
+
+  useEffect(() => {
+    const loadTimezone = async () => {
+      try {
+        // 1️⃣ Try user’s timezone from backend
+        const userRes = await getUserLocation();
+        if (userRes?.timezone?.name) {
+          console.log("✅ User timezone:", userRes.timezone.name);
+          setPopTimezone(userRes.timezone.name);
+          return;
+        }
+
+        // 2️⃣ Otherwise, fetch list of timezones from API
+        const zones = await getTimeZones();
+        const systemZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        // Try to match system timezone with API list
+        const matchedZone = zones?.find((z: any) => z.name === systemZone);
+
+        // 3️⃣ Set matched zone or fallback to first
+        setPopTimezone(matchedZone?.name || zones?.[0]?.name || systemZone);
+        console.log("🌍 Default timezone set:", matchedZone?.name || systemZone);
+      } catch (err) {
+        console.error("❌ Failed to fetch timezone:", err);
+        setPopTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      }
+    };
+
+    loadTimezone();
+  }, []);
 
   // Fetch calendars
   async function fetchCalendars() {
@@ -138,6 +287,44 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     }
   }
 
+  useEffect(() => {
+    console.log("🕒 Timezone selected:", popTimezone);
+  }, [popTimezone]);
+
+  // ✅ Fetch default calendar when dialog opens
+  useEffect(() => {
+    if (open && user?.id) {
+      (async () => {
+        try {
+          const res = await getEmployeeDefaultCalendar(user.id);
+          if (res?.data?.calendar_id) {
+            const defaultId = res.data.calendar_id.toString();
+
+            // Wait until calendars are loaded, then select it if it exists
+            if (calendars.length > 0) {
+              const match = calendars.find(c => c.id?.toString() === defaultId);
+              if (match) {
+                setSelectedCalendarId(defaultId);
+                return;
+              }
+            }
+
+            // Otherwise set it optimistically and refresh list
+            setSelectedCalendarId(defaultId);
+            if (calendars.length === 0) await fetchCalendars();
+          }
+        } catch (err) {
+          console.error("❌ Failed to fetch default calendar:", err);
+        }
+      })();
+    }
+  }, [open, user?.id, calendars.length]);
+
+  useEffect(() => {
+    if (!open) setSelectedCalendarId('');
+  }, [open]);
+
+
   function extractTime(datetime: string): string {
     const parts = datetime.split(' ')
     if (parts.length >= 2) {
@@ -146,64 +333,162 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     return datetime
   }
 
-  async function fetchAvailability(calendarId: string, dateYmd: string) {
+  // ✅ Updated fetchAvailability — skips auto-slot logic in edit mode
+  async function fetchAvailability(calendarId: string, dateYmd: string, existingEditSlot?: { start: Date, end: Date }) {
     if (!calendarId || !dateYmd) {
-      setSlots([])
-      return
+      setSlots([]);
+      return;
     }
-    //setSlotLoading(true)
-    //setHasLoadedSlots(false)
+
     try {
-      const tz = popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone
-      const res = await getAppointmentAvailability(calendarId, dateYmd, tz)
+      const tz = popTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const res = await getAppointmentAvailability(calendarId, dateYmd, tz);
+      const rawSlots = res?.slots || [];
 
-      const rawSlots = res?.slots || []
+      const formatter = new Intl.DateTimeFormat("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: tz,
+      });
 
-      if (!rawSlots || rawSlots.length === 0) {
-        setSlots([])
-        //setHasLoadedSlots(true)
-        return
-      }
-
-      const normalized = rawSlots.map((s: any) => {
-        const start = s.calendar_timezone_time?.start || s.start_time || s.start
-        const end = s.calendar_timezone_time?.end || s.end_time || s.end
-
-        const formatter = new Intl.DateTimeFormat('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-          timeZone: popTimezone || 'UTC'
-        })
-
-        const startLabel = formatter.format(new Date(start))
-        const endLabel = formatter.format(new Date(end))
+      // Normalize API slots
+      let normalized = rawSlots.map((s: any) => {
+        const start = s.calendar_timezone_time?.start || s.start_time || s.start;
+        const end = s.calendar_timezone_time?.end || s.end_time || s.end;
+        const startLabel = formatter.format(new Date(start));
+        const endLabel = formatter.format(new Date(end));
 
         return {
           ...s,
           start,
           end,
-          start_time: extractTime(s.start_time || startLabel),
-          end_time: extractTime(s.end_time || endLabel),
+          start_time: startLabel,
+          end_time: endLabel,
           label: `${startLabel} - ${endLabel}`,
-          calendar_timezone_time: s.calendar_timezone_time || { start, end }
-        }
-      })
+          calendar_timezone_time: s.calendar_timezone_time || { start, end },
+        };
+      });
 
-      setSlots(normalized)
-      //setHasLoadedSlots(true)
+      // ✅ If editing and the current slot isn't part of fetched slots → inject it manually
+      if (isEditMode && existingEditSlot?.start && existingEditSlot?.end) {
+        const editStart = existingEditSlot.start.toISOString();
+        const editEnd = existingEditSlot.end.toISOString();
+
+        const exists = normalized.some(
+          (s) =>
+            new Date(s.start).getTime() === new Date(editStart).getTime() &&
+            new Date(s.end).getTime() === new Date(editEnd).getTime()
+        );
+
+        if (!exists) {
+          const editSlot = {
+            start: editStart,
+            end: editEnd,
+            start_time: formatter.format(existingEditSlot.start),
+            end_time: formatter.format(existingEditSlot.end),
+            label: `${formatter.format(existingEditSlot.start)} - ${formatter.format(existingEditSlot.end)}`,
+            calendar_timezone_time: { start: editStart, end: editEnd },
+          };
+          normalized = [editSlot, ...normalized]; // prepend your edit slot
+        }
+      }
+
+      setSlots(normalized);
+
+      // ✅ If in edit mode, make sure dropdown stays preselected
+      if (isEditMode && existingEditSlot?.start && existingEditSlot?.end) {
+        const startLabel = formatter.format(existingEditSlot.start);
+        const endLabel = formatter.format(existingEditSlot.end);
+        setPopSelectedStartTime(startLabel);
+        setPopSelectedEndTime(endLabel);
+      }
+
+      // 🚫 Skip auto-selecting when editing
+      if (!isEditMode) {
+        const now = new Date();
+        let nearestSlot = normalized[0];
+        let smallestDiff = Infinity;
+        for (const slot of normalized) {
+          const slotStart = new Date(slot.calendar_timezone_time.start);
+          const diff = Math.abs(slotStart.getTime() - now.getTime());
+          if (diff < smallestDiff) {
+            smallestDiff = diff;
+            nearestSlot = slot;
+          }
+        }
+        if (nearestSlot) {
+          const startObj = new Date(nearestSlot.calendar_timezone_time.start);
+          const endObj = new Date(nearestSlot.calendar_timezone_time.end);
+          setPopSelectedStartTime(nearestSlot.start_time);
+          setPopSelectedEndTime(nearestSlot.end_time);
+          setStartDate(toLocalInput(startObj));
+          setEndDate(toLocalInput(endObj));
+        }
+      }
     } catch (err) {
-      console.error('fetchAvailability error', err)
-      setSlots([])
-      //setHasLoadedSlots(true)
-    } finally {
-      //setSlotLoading(false)
+      console.error("fetchAvailability error", err);
+      setSlots([]);
     }
   }
+
+  // ✅ Updated useEffect (prevents overwriting edit data)
+  useEffect(() => {
+    if (!open || !selectedCalendarId) return;
+
+    const today = formatDateToYMD(new Date());
+    setPopDate(today);
+    setSelectedDateForAvailability(today);
+    fetchAvailability(selectedCalendarId, today);
+  }, [open, selectedCalendarId, popTimezone]);
 
   useEffect(() => {
     fetchCalendars()
   }, [])
+
+  useEffect(() => {
+    if (!open || !selectedCalendarId || isEditMode) return;
+    const today = formatDateToYMD(new Date());
+    setPopDate(today);
+    setSelectedDateForAvailability(today);
+    fetchAvailability(selectedCalendarId, today);
+  }, [open, selectedCalendarId, popTimezone]);
+
+  useEffect(() => {
+    // ✅ Only run this setup when adding a new schedule, not editing
+    if (open && !isEditMode) {
+      // Reset external guests
+      setExternalGuests([]);
+      setExternalInput("");
+      setExternalError("");
+
+      // 🕓 Set time slot near current time
+      const now = new Date();
+      const minutes = now.getMinutes();
+      const rounded = new Date(now);
+      // Round up to nearest 30 mins
+      rounded.setMinutes(minutes < 30 ? 30 : 0, 0, 0);
+      if (minutes >= 30) rounded.setHours(now.getHours() + 1);
+
+      const end = new Date(rounded.getTime() + 30 * 60 * 1000);
+
+      setStartDate(toLocalInput(rounded));
+      setEndDate(toLocalInput(end));
+
+      // Update selected slot fields
+      const timeLabel = new Intl.DateTimeFormat("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
+      const startLabel = timeLabel.format(rounded);
+      const endLabel = timeLabel.format(end);
+
+      setPopSelectedStartTime(startLabel);
+      setPopSelectedEndTime(endLabel);
+    }
+  }, [open, isEditMode]);
+
 
   useEffect(() => {
     if (calendars.length > 0 && !selectedCalendarId) {
@@ -212,10 +497,12 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   }, [calendars, selectedCalendarId])
 
   useEffect(() => {
-    if (selectedCalendarId && selectedDateForAvailability && popOpen) {
-      fetchAvailability(selectedCalendarId, selectedDateForAvailability)
-    }
-  }, [selectedCalendarId, selectedDateForAvailability, popTimezone, popOpen])
+    // 🧠 Prevent overwriting existing times during edit
+    if (!selectedCalendarId || !selectedDateForAvailability) return;
+    if (isEditMode) return; // 🚫 Skip fetching availability while editing
+
+    fetchAvailability(selectedCalendarId, selectedDateForAvailability);
+  }, [selectedCalendarId, selectedDateForAvailability, popTimezone, isEditMode]);
 
   const handleSave = async () => {
     // Comprehensive validation
@@ -223,20 +510,23 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
 
     if (!selectedCalendarId) newErrors.calendarId = "Select a calendar"
     if (!title.trim()) newErrors.title = "Title is required"
-    if (!description.trim()) newErrors.description = "Description is required"
-    if (!teamMember) newErrors.teamMember = "Please select a team member"
+    // if (!description.trim()) newErrors.description = "Description is required"
+    // if (!teamMember) newErrors.teamMember = "Please select a team member"
     if (contacts.length === 0) newErrors.contact = "Please select at least one contact"
     if (!popTimezone) newErrors.timezone = "Please select a timezone"
     if (!startDate || !endDate) newErrors.date = "Start + End time required"
-    if (!popSelectedSlot) newErrors.slot = "Please select a slot"
-    if (!locationType) newErrors.location = "Location is required"
+    if (!popSelectedSlot && startDate && endDate) {
+      setPopSelectedSlot(`${startDate}-${endDate}`)
+    }
+    // if (!popSelectedSlot) newErrors.slot = "Please select a slot"
+    // if (!locationType) newErrors.location = "Location is required"
 
-    if (locationType === 'Online' && !meetingLink.trim()) {
-      newErrors.meetingUrl = "Meeting link is required for online events"
-    }
-    if (locationType === 'In Person' && !location.trim()) {
-      newErrors.person_address = "Address is required for in-person events"
-    }
+    // if (locationType === 'Online' && !meetingLink.trim()) {
+    //   newErrors.meetingUrl = "Meeting link is required for online events"
+    // }
+    // if (locationType === 'In Person' && !location.trim()) {
+    //   newErrors.person_address = "Address is required for in-person events"
+    // }
 
     setErrors(newErrors)
 
@@ -247,54 +537,90 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
 
     setIsSaving(true)
 
-    // Find selected slot
-    const selectedSlot = slots.find((s) =>
-      s.label === popSelectedSlot || `${s.start}-${s.end}` === popSelectedSlot
-    )
+    const parseTimeToMinutes = (timeStr: string): number => {
+      if (!timeStr) return 0;
+      const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (!match) return 0;
+      let [, hh, mm, period] = match;
+      let hours = parseInt(hh, 10);
+      const minutes = parseInt(mm, 10);
+      if (period?.toUpperCase() === "PM" && hours < 12) hours += 12;
+      if (period?.toUpperCase() === "AM" && hours === 12) hours = 0;
+      return hours * 60 + minutes;
+    };
 
-    if (!selectedSlot?.calendar_timezone_time) {
-      toast.error("Invalid slot selection", { duration: 3000 })
-      setIsSaving(false)
-      return
+    const startMinutes = parseTimeToMinutes(popSelectedStartTime);
+    const endMinutes = parseTimeToMinutes(popSelectedEndTime);
+
+    const selectedSlot = slots.find((s) => {
+      const sStart = parseTimeToMinutes(s.start_time || "");
+      const sEnd = parseTimeToMinutes(s.end_time || "");
+      return sStart === startMinutes && sEnd === endMinutes;
+    });
+
+
+    // ✅ If selected slot not found in fetched list, fallback to manual start/end times
+    let startIso = selectedSlot?.calendar_timezone_time?.start;
+    let endIso = selectedSlot?.calendar_timezone_time?.end;
+
+    if (!startIso || !endIso) {
+      // Use startDate/endDate from state (user-changed)
+      const manualStart = new Date(startDate);
+      const manualEnd = new Date(endDate);
+
+      if (!isValid(manualStart) || !isValid(manualEnd)) {
+        toast.error("Invalid slot selection", { duration: 3000 });
+        setIsSaving(false);
+        return;
+      }
+
+      startIso = manualStart.toISOString();
+      endIso = manualEnd.toISOString();
     }
 
     // Format times
-    const formattedStart = format(
-      new Date(selectedSlot.calendar_timezone_time.start),
-      'yyyy-MM-dd HH:mm'
-    )
-    const formattedEnd = format(
-      new Date(selectedSlot.calendar_timezone_time.end),
-      'yyyy-MM-dd HH:mm'
-    )
+    const formattedStart = format(new Date(startIso), 'yyyy-MM-dd HH:mm');
+    const formattedEnd = format(new Date(endIso), 'yyyy-MM-dd HH:mm');
 
     const payload = {
       appointment_title: title,
       calendar_id: Number(selectedCalendarId),
-      contact_ids: contacts.map(c => Number(c)),
+      guest_list: [
+        ...externalGuests,
+        ...contacts.map((c) => c.email),
+      ],
       team_member: teamMember ? Number(teamMember) : null,
       start_time: formattedStart,
       end_time: formattedEnd,
       meeting_location: locationType,
+      meeting_url: locationType === "Online" ? meetingLink.trim() || null : null, // ✅ Add this
       person_address: locationType === "In Person" ? location : null,
-      meeting_url: locationType === "Online" ? meetingLink : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
+      appointment_source: "Calendar Source", // ✅ changed per your payload
       reminder_enabled: true,
-      reminder_before_minutes: reminderTime,
+      reminder_before_minutes: reminderTime || 30,
       reminder_type: "email",
-      appointment_source: "Manual",
-    }
+    };
+
 
     try {
-      await createAppointment(payload)
-      toast.success("Appointment created successfully", { duration: 3000 })
+      if (isEditMode && appointmentId) {
+        await axios.put(`/calendar-appointment/event/${appointmentId}`, payload)
+        toast.success("Appointment updated successfully", { duration: 3000 })
+        queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] })
+      } else {
+        await createAppointment(payload)
+        toast.success("Appointment created successfully", { duration: 3000 })
+      }
+
+      queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
       onClose()
     } catch (err) {
       console.error("❌ Failed:", err)
-      toast.error("Failed to create appointment", { duration: 3000 })
+      toast.error(isEditMode ? "Failed to update appointment" : "Failed to create appointment", { duration: 3000 })
     } finally {
       setIsSaving(false)
     }
@@ -305,7 +631,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     setDescription("")
     setTeamMember("")
     setContacts([])
-    setLocationType("In Person")
+    setLocationType("Online")
     setLocation("")
     setMeetingLink("")
     setReminderTime(5)
@@ -326,15 +652,40 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     }
   }, [description])
 
-  const handleContactAdd = (value: string) => {
-    if (value && !contacts.includes(value)) {
-      setContacts([...contacts, value])
-    }
-  }
+  const handleContactAdd = async (id: string) => {
+    if (!id || contacts.some((c) => c.id === id)) return;
 
-  const handleContactRemove = (value: string) => {
-    setContacts(contacts.filter(c => c !== value))
-  }
+    try {
+      const res = await getContactById(id);
+
+      // ✅ Handle different possible response shapes
+      const contact =
+        res?.data?.data || // Case: axios returns { data: { data: { ...contact } } }
+        res?.data ||       // Case: axios returns { data: { ...contact } }
+        res;               // Case: axios returns contact directly (your actual case)
+
+      if (!contact?.id) {
+        console.warn("⚠️ Unexpected contact response:", res);
+        toast.error("Contact details not found.");
+        return;
+      }
+
+      const email = contact.email?.trim();
+      const fullName = `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim();
+
+      // ✅ Fallback to name or placeholder
+      const valueToStore = email || fullName || `Contact-${id}`;
+
+      setContacts((prev) => [...prev, { id, email: valueToStore }]);
+    } catch (error) {
+      console.error("❌ Failed to fetch contact details:", error);
+      toast.error("Unable to fetch contact details");
+    }
+  };
+
+  const handleContactRemove = (id: string) => {
+    setContacts((prev) => prev.filter((c) => c.id !== id));
+  };
 
   // Format date to YYYY-MM-DD in local timezone
   const formatDateToYMD = (date: Date): string => {
@@ -344,92 +695,11 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     return `${year}-${month}-${day}`
   }
 
-  const [popSelectedStartTime, setPopSelectedStartTime] = useState("");
-  const [popSelectedEndTime, setPopSelectedEndTime] = useState("");
-
-  const generate15MinTimes = () => {
-    const times = [];
-    let start = new Date();
-    start.setHours(0, 0, 0, 0);
-
-    for (let i = 0; i < 96; i++) {
-      const h = start.getHours().toString().padStart(2, "0");
-      const m = start.getMinutes().toString().padStart(2, "0");
-      times.push(`${h}:${m}`);
-      start.setMinutes(start.getMinutes() + 15);
-    }
-
-    return times;
-  };
-
-  const getNearest15MinSlot = (): string => {
-    const now = new Date();
-    const minutes = now.getMinutes();
-    const rounded = Math.ceil(minutes / 15) * 15;
-    now.setMinutes(rounded);
-    now.setSeconds(0);
-    now.setMilliseconds(0);
-
-    const h = now.getHours().toString().padStart(2, "0");
-    const m = now.getMinutes().toString().padStart(2, "0");
-    return `${h}:${m}`;
-  };
-
-  const add30Minutes = (time: string): string => {
-    const [h, m] = time.split(":").map(Number);
-    const date = new Date();
-    date.setHours(h, m, 0, 0);
-
-    // ✅ Add 30 minutes
-    date.setMinutes(date.getMinutes() + 30);
-
-    const hh = date.getHours().toString().padStart(2, "0");
-    const mm = date.getMinutes().toString().padStart(2, "0");
-    return `${hh}:${mm}`;
-  };
-
-  useEffect(() => {
-    const nearest = getNearest15MinSlot();
-    const end = add30Minutes(nearest);
-
-    setPopSelectedStartTime(nearest);
-    setPopSelectedEndTime(end);
-
-    // also update startDate and endDate fields
-    const base = new Date();
-    const [hh1, mm1] = nearest.split(":");
-
-    base.setHours(Number(hh1), Number(mm1), 0, 0); // ✅ Fixed
-
-    setStartDate(toLocalInput(base));
-
-    const endDateObj = new Date(base.getTime() + 30 * 60 * 1000);
-    setEndDate(toLocalInput(endDateObj));
-  }, []);
-
-  useEffect(() => {
-    if (popOpen) {
-      const nearest = getNearest15MinSlot();
-      const end = add30Minutes(nearest);
-
-      setPopSelectedStartTime(nearest);
-      setPopSelectedEndTime(end);
-
-      const base = new Date();
-      const [hh1, mm1] = nearest.split(":");
-      base.setHours(Number(hh1), Number(mm1), 0, 0);
-
-      setStartDate(toLocalInput(base));
-
-      const endDateObj = new Date(base.getTime() + 30 * 60 * 1000);
-      setEndDate(toLocalInput(endDateObj));
-    }
-  }, [popOpen]);
-
   const [openExternalDialog, setOpenExternalDialog] = useState(false);
   const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
   const [externalError, setExternalError] = useState("");
+  const [contacts, setContacts] = useState<{ id: string; email: string }[]>([])
 
   const isValidEmail = (email: string) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -437,13 +707,13 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
   };
 
   const handleExternalSubmit = () => {
-  if (!externalInput.trim()) {
-    setExternalError("Email cannot be empty");
-    return;
-  }
+    if (!externalInput.trim()) {
+      setExternalError("Email cannot be empty");
+      return;
+    }
 
-  // Split by comma, trim, and remove empty items
-  const enteredEmails = externalInput
+    // Split by comma, trim, and remove empty items
+    const enteredEmails = externalInput
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter((e) => e !== "");
@@ -472,6 +742,31 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
     setOpenExternalDialog(false);
   };
 
+  const availableEndSlots = popSelectedStartTime
+    ? slots.filter((s) => {
+      const slotStart = parseTimeToMinutes(s.start_time || "");
+      const selectedStart = parseTimeToMinutes(popSelectedStartTime);
+      return slotStart >= selectedStart; // show same & later slots
+    })
+    : slots;
+
+  function parseTimeToMinutes(timeStr: string): number {
+    if (!timeStr) return 0;
+
+    // Handle 12-hour formats like "10:30 AM"
+    const match = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+    if (!match) return 0;
+
+    let [, hh, mm, period] = match;
+    let hours = parseInt(hh, 10);
+    const minutes = parseInt(mm, 10);
+
+    if (period?.toUpperCase() === "PM" && hours < 12) hours += 12;
+    if (period?.toUpperCase() === "AM" && hours === 12) hours = 0;
+
+    return hours * 60 + minutes;
+  }
+
   return (
     <Dialog open={open} onOpenChange={(isOpen) => {
       if (!isOpen) {
@@ -480,15 +775,15 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
       }
     }}>
       <DialogContent
-        className="p-0 rounded-lg bg-white w-[95vw] md:max-w-[70%] lg:max-w-[900px] 2xl:max-w-[1024px] max-h-[95vh]"
+        className="p-0 rounded-lg bg-white w-[95vw] max-w-[500px] max-h-[95vh]"
       >
         <div className="h-full p-0 space-y-8">
-          <div className="mb-1 sticky top-0 bg-white p-3 rounded-2xl">
-            <DialogTitle className="text-lg font-semibold">Add Schedule</DialogTitle>
+          <div className="mb-0 sticky top-0 bg-white p-3 rounded-2xl">
+            <DialogTitle className="text-lg font-semibold">{isEditMode ? "Edit Schedule" : "Add Schedule"}</DialogTitle>
             {/* <DialogDescription className="text-sm text-muted-foreground">Create a new event and invite guests</DialogDescription> */}
           </div>
 
-          <div className="space-y-5 overflow-y-auto max-h-[65vh] xl:min-h-[67vh] 2xl:min-h-[50vh] mb-0 px-3">
+          <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-3">
 
             {/* Title Name */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
@@ -536,32 +831,86 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                           <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
                             <div className="flex items-center gap-1">
                               {/* <Calendar className="w-4 h-4 flex-shrink-0" /> */}
-                              <span>{format(new Date(startDate), "p, MMM d")}</span>
+                              {/* <span>{format(new Date(startDate), "p, MMM d")}</span> */}
+                              <span>
+                                {startDate && !isNaN(new Date(startDate).getTime())
+                                  ? format(new Date(startDate), "p, MMM d")
+                                  : "--"}
+                              </span>
                             </div>
                           </div>
                         </PopoverTrigger>
 
-                        <PopoverContent side="right" align="start" className="w-auto px-3 pt-2 pb-2">
+                        <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
                           <div className="space-y-3">
-                            <div className="text-xs font-medium">Select Date & Time</div>
+                            <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
                             <div className="grid grid-cols-1 gap-3">
                               <MiniCalendar
                                 currentDate={currentDate}
                                 setCurrentDate={setCurrentDate}
-                                onDateChange={(ymd) => {
-                                  setPopDate(ymd)
-                                  setSelectedDateForAvailability(ymd)
-                                  setPopSelectedSlot('')
+                                onDateChange={async (ymd) => {
+                                  setPopDate(ymd);
+                                  setSelectedDateForAvailability(ymd);
+                                  setPopSelectedSlot("");
+                                  setPopSelectedStartTime("");
+                                  setPopSelectedEndTime("");
+
+                                  // ✅ 1️⃣ Update start/end date labels immediately
+                                  const selectedDate = new Date(ymd);
+                                  const currentStart = new Date(startDate);
+                                  const currentEnd = new Date(endDate);
+
+                                  const updatedStart = new Date(
+                                    selectedDate.getFullYear(),
+                                    selectedDate.getMonth(),
+                                    selectedDate.getDate(),
+                                    currentStart.getHours(),
+                                    currentStart.getMinutes()
+                                  );
+                                  const updatedEnd = new Date(
+                                    selectedDate.getFullYear(),
+                                    selectedDate.getMonth(),
+                                    selectedDate.getDate(),
+                                    currentEnd.getHours(),
+                                    currentEnd.getMinutes()
+                                  );
+
+                                  setStartDate(toLocalInput(updatedStart));
+                                  setEndDate(toLocalInput(updatedEnd));
+
+                                  // ✅ 2️⃣ Fetch new available slots for the selected date
+                                  if (selectedCalendarId) {
+                                    try {
+                                      await fetchAvailability(selectedCalendarId, ymd);
+
+                                      // ✅ 3️⃣ After fetching, auto-select the first available slot (if any)
+                                      setTimeout(() => {
+                                        if (slots.length > 0) {
+                                          const firstSlot = slots[0];
+
+                                          const startObj = new Date(firstSlot.calendar_timezone_time?.start || firstSlot.start);
+                                          const endObj = new Date(firstSlot.calendar_timezone_time?.end || firstSlot.end);
+
+                                          setPopSelectedStartTime(firstSlot.start_time || firstSlot.start);
+                                          setPopSelectedEndTime(firstSlot.end_time || firstSlot.end);
+                                          setStartDate(toLocalInput(startObj));
+                                          setEndDate(toLocalInput(endObj));
+                                        }
+                                      }, 200); // small delay ensures `slots` are updated
+                                    } catch (err) {
+                                      console.error("❌ Failed to fetch slots for new date:", err);
+                                    }
+                                  }
                                 }}
                               />
 
                               {/* Timezone */}
                               <div className="flex flex-col gap-1">
                                 {/* <div className="flex items-center gap-1"> */}
-                                  {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                                     <img src={TimezoneIconScheduleIcon} className="w-3 h-3" />
                                   </div> */}
-                                  {/* <label className="text-xs font-medium">Timezone <span className="text-red-600">*</span></label> */}
+                                {/* <label className="text-xs font-medium">Timezone <span className="text-red-600">*</span></label> */}
                                 {/* </div> */}
                                 <div className="min-w-0">
                                   <TimezoneSearch
@@ -580,76 +929,103 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                               </div>
 
                               <>
-                                <div className="flex flex-row gap-1 justify-between items-center">
-                                    {/* Start Time */}
-                                    <div className="w-[50%]">
-                                      <label className="text-xs font-medium block mb-1">
-                                        Start time <span className="text-red-600">*</span>
-                                      </label>
+                                <div className="grid grid-cols-2 gap-3">
+                                  {/* Start Time */}
+                                  <div>
+                                    <label className="text-xs font-medium block mb-1">
+                                      Start Time <span className="text-red-600">*</span>
+                                    </label>
+                                    <Select
+                                      value={popSelectedStartTime}
+                                      onValueChange={(val) => {
+                                        setPopSelectedStartTime(val);
 
-                                      <Select
-                                        value={popSelectedStartTime}
-                                        onValueChange={(val) => {
-                                          setPopSelectedStartTime(val);
+                                        // Find the next valid slot as end time
+                                        const selectedStartMinutes = parseTimeToMinutes(val);
+                                        const nextSlot = slots.find(
+                                          (s) => parseTimeToMinutes(s.start_time || "") > selectedStartMinutes
+                                        );
 
-                                          const date = new Date(popDate);
-                                          const [h, m] = val.split(":");
-                                          date.setHours(Number(h), Number(m));
+                                        if (nextSlot) {
+                                          setPopSelectedEndTime(nextSlot.end_time || nextSlot.end);
 
-                                          setStartDate(toLocalInput(date));
-                                          setPopSelectedEndTime(""); // reset end time
-                                        }}
-                                      >
-                                        <SelectTrigger className="h-10 w-full">
-                                          <SelectValue placeholder="Select start time" />
-                                        </SelectTrigger>
+                                          if (nextSlot.calendar_timezone_time) {
+                                            const endObj = new Date(nextSlot.calendar_timezone_time.end);
+                                            setEndDate(toLocalInput(endObj));
+                                          }
+                                        } else {
+                                          setPopSelectedEndTime(""); // reset if no valid end time
+                                        }
 
-                                        <SelectContent>
-                                          {generate15MinTimes().map((time, idx) => (
-                                            <SelectItem key={idx} value={time}>
-                                              {time}
+                                        const s = slots.find(
+                                          (slot) =>
+                                            slot.start_time === val ||
+                                            format(new Date(slot.start), "HH:mm") === val
+                                        );
+                                        if (s?.calendar_timezone_time) {
+                                          const startObj = new Date(s.calendar_timezone_time.start);
+                                          setStartDate(toLocalInput(startObj));
+                                        }
+                                      }}
+                                    >
+                                      <SelectTrigger className="h-10 w-full">
+                                        <SelectValue placeholder="Select start time" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {slots.length > 0 ? (
+                                          slots.map((s, idx) => (
+                                            <SelectItem key={idx} value={s.start_time || s.start}>
+                                              {s.start_time || s.start}
                                             </SelectItem>
-                                          ))}
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
+                                          ))
+                                        ) : (
+                                          <div className="p-2 text-center text-sm text-muted-foreground">
+                                            No slots available
+                                          </div>
+                                        )}
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
 
-                                    {/* End Time */}
-                                    <div className="w-[50%]">
-                                      <label className="text-xs font-medium block mb-1">
-                                        End time <span className="text-red-600">*</span>
-                                      </label>
+                                  {/* End Time */}
+                                  <div>
+                                    <label className="text-xs font-medium block mb-1">
+                                      End Time <span className="text-red-600">*</span>
+                                    </label>
+                                    <Select
+                                      value={popSelectedEndTime}
+                                      onValueChange={(val) => {
+                                        setPopSelectedEndTime(val);
 
-                                      <Select
-                                        value={popSelectedEndTime}
-                                        onValueChange={(val) => {
-                                          setPopSelectedEndTime(val);
-
-                                          const date = new Date(popDate);
-                                          const [h, m] = val.split(":");
-                                          date.setHours(Number(h), Number(m));
-
-                                          setEndDate(toLocalInput(date));
-                                        }}
-                                      >
-                                        <SelectTrigger className="h-10 w-full">
-                                          <SelectValue placeholder="Select end time" />
-                                        </SelectTrigger>
-
-                                        <SelectContent>
-                                          {generate15MinTimes()
-                                            .filter((t) => {
-                                              if (!popSelectedStartTime) return true;
-                                              return t > popSelectedStartTime; // only times after start
-                                            })
-                                            .map((time, idx) => (
-                                              <SelectItem key={idx} value={time}>
-                                                {time}
-                                              </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                      </Select>
-                                    </div>
+                                        const s = slots.find(
+                                          (slot) =>
+                                            slot.end_time === val ||
+                                            format(new Date(slot.end), "HH:mm") === val
+                                        );
+                                        if (s?.calendar_timezone_time) {
+                                          const endObj = new Date(s.calendar_timezone_time.end);
+                                          setEndDate(toLocalInput(endObj));
+                                        }
+                                      }}
+                                    >
+                                      <SelectTrigger className="h-10 w-full">
+                                        <SelectValue placeholder="Select end time" />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        {availableEndSlots.length > 0 ? (
+                                          availableEndSlots.map((s, idx) => (
+                                            <SelectItem key={idx} value={s.end_time || s.end}>
+                                              {s.end_time || s.end}
+                                            </SelectItem>
+                                          ))
+                                        ) : (
+                                          <div className="p-2 text-center text-sm text-muted-foreground">
+                                            No valid end times
+                                          </div>
+                                        )}
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
                                 </div>
                               </>
 
@@ -735,14 +1111,19 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                       >
                         <div className="flex items-center gap-1">
                           {/* <Clock className="w-4 h-4 inline flex-shrink-0" /> */}
-                          <span>{format(new Date(endDate), "p, MMM d")}</span>
+                          {/* <span>{format(new Date(endDate), "p, MMM d")}</span> */}
+                          <span>
+                            {endDate && !isNaN(new Date(endDate).getTime())
+                              ? format(new Date(endDate), "p, MMM d")
+                              : "--"}
+                          </span>
                         </div>
                       </div>
                     </>
                   ) : null}
                 </div>
                 {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
-                {errors.slot && <p className="text-xs text-red-600 mt-1">{errors.slot}</p>}
+                {/* {errors.slot && <p className="text-xs text-red-600 mt-1">{errors.slot}</p>} */}
               </div>
             </div>
 
@@ -758,7 +1139,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 space-y-2 w-full">
                     <ContactSearch
-                      value=""
+                      value={contacts.length ? contacts[contacts.length - 1].id : ""}
                       onValueChange={handleContactAdd}
                       errorMessage={errors.contact}
                       label=" "
@@ -766,16 +1147,16 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                     />
                     {contacts.length > 0 && (
                       <div className="flex flex-wrap gap-2">
-                        {contacts.map((contactId) => (
+                        {contacts.map((c) => (
                           <div
-                            key={contactId}
+                            key={c.id}
                             className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
                           >
                             <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
-                            <span className="text-xs ">Contact #{contactId}</span>
+                            <span className="text-xs">{c.email}</span>
                             <button
                               type="button"
-                              onClick={() => handleContactRemove(contactId)}
+                              onClick={() => handleContactRemove(c.id)}
                               className="hover:bg-gray-200 rounded p-0.5"
                             >
                               <X className="w-3 h-3" />
@@ -808,16 +1189,16 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                     )}
                   </div>
                   <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <div className="pt-2" onClick={() => setOpenExternalDialog(true)}>
-                            <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' />
-                          </div>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="center" className="">
-                          Add participants who are not in your contacts
-                        </TooltipContent>
-                      </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="pt-2" onClick={() => setOpenExternalDialog(true)}>
+                          <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="center" className="">
+                        Add participants who are not in your contacts
+                      </TooltipContent>
+                    </Tooltip>
                   </TooltipProvider>
 
                   <Dialog open={openExternalDialog} onOpenChange={setOpenExternalDialog}>
@@ -877,9 +1258,7 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
               <div className="min-w-0 w-full">
                 <Select
                   value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}
-                  disabled={contacts.length === 0}
-                >
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
                   <SelectTrigger className="h-10 w-full">
                     <SelectValue placeholder="Choose Location" />
                   </SelectTrigger>
@@ -910,7 +1289,6 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                         placeholder="https://zoom.us/..."
                         value={meetingLink}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
-                        disabled={contacts.length === 0}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                     </div>
@@ -947,7 +1325,6 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                         placeholder="Enter address"
                         value={location}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
-                        disabled={contacts.length === 0}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
                       />
                     </div>
@@ -992,14 +1369,14 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             {/* Description with Rich Text Editor */}
             <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2 pt-2">
-                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                    <NotebookText className="w-3 h-3 text-muted-foreground" />
-                  </div>
-                  <label className="text-sm font-medium">Description</label>
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <NotebookText className="w-3 h-3 text-muted-foreground" />
                 </div>
+                <label className="text-sm font-medium">Description</label>
+              </div>
               <div className="min-w-0 w-full">
                 {/* <div className="rounded-md border border-gray-300 p-2"> */}
-                  {/* <div
+                {/* <div
                     ref={textRef}
                     contentEditable
                     onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
@@ -1013,14 +1390,14 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
                       document.execCommand('insertText', false, text)
                     }}
                   /> */}
-                  <Textarea
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Add description"
-                    aria-disabled={!selectedCalendarId}
-                    className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
-                  />
-                  {/* <TextEditorToolbar targetRef={textRef} /> */}
+                <Textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Add description"
+                  aria-disabled={!selectedCalendarId}
+                  className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
+                />
+                {/* <TextEditorToolbar targetRef={textRef} /> */}
                 {/* </div> */}
                 {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
               </div>
@@ -1048,10 +1425,10 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
             {/* Reminder Time */}
             {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2"> */}
-                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+            {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LocationIconScheduleIcon} className="w-3 h-3" />
                 </div> */}
-                {/* <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
+            {/* <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -1079,24 +1456,19 @@ export default function AddScheduleModal({ open, onClose, contactId }: AddSchedu
           </div>
 
           {/* Save Button */}
-          <div className="flex justify-end gap-3 pt-2 p-3">
+          <div className="flex justify-end gap-3 pt-4 p-3">
             <Button
               variant="outline"
               onClick={() => {
                 clearForm()
                 onClose()
               }}
-              className="h-10 px-6"
             >
               Cancel
             </Button>
-            <Button
-              className="h-10 px-6"
-              onClick={handleSave}
-              disabled={isSaving}
-            >
+            <Button onClick={handleSave} disabled={isSaving}>
               {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-              Save
+              {isEditMode ? "Update" : "Save"}
             </Button>
           </div>
         </div>

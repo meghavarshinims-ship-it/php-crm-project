@@ -50,7 +50,7 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([])
   const [selectedCalendars, setSelectedCalendars] = useState<string[]>([])
-  const [calendarType, setCalendarType] = useState<ViewType>('day')
+  const [calendarType, setCalendarType] = useState<ViewType>('month')
   const [currentDate, setCurrentDate] = useState(new Date())
 
   const getDateFilter = () => {
