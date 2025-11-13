@@ -220,7 +220,7 @@ class EmailSequenceService
                     ->where('record_status', 1)
                     ->where('execution_datetime', '<=', $now->copy()->addMinutes(5))
                     ->whereHas('sequenceStep.sequence', function ($q) {
-                        $q->where('publish_at', 1)->where('record_status', 1); 
+                        $q->where('publish_at', 1)->where('record_status', 1);
                     });
             })
             ->get();
@@ -329,8 +329,13 @@ class EmailSequenceService
             }
             if (in_array($module_type, ['Task', 'Task Created']) && isset($task)) {
                 $contactDetails->Task_Assigned_to = trim(($task->assignedTo?->first_name ?? '') . ' ' . ($task->assignedTo?->last_name ?? ''));
-                $contactDetails->Task_due_date = $task->due_date ?? '';
-                $contactDetails->Task_start_time = $task->start_time ?? '';
+                $contactDetails->Task_due_date = $task->due_date
+                    ? Carbon::parse($task->due_date)->format('Y-m-d')
+                    : '';
+
+                $contactDetails->Task_start_time   = $task->appointment_start_time
+                    ? Carbon::parse($task->appointment_start_time)->format('H:i')
+                    : '';
                 $contactDetails->Task_description = $task->description ?? '';
             }
             if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($appointment)) {
@@ -435,7 +440,7 @@ class EmailSequenceService
                 default:
                     $contact = null;
             }
-            
+
             $contactName = $contact
                 ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
                 : null;
@@ -478,8 +483,8 @@ class EmailSequenceService
                     'trigger_for'              => $schedule['trigger_for'] ?? null,
                     'step_order'               => $step['step_order'] ?? null,
                     'email_sent'               => $step['email_sent'] ?? null,
-                    'email_sent_at'            => ($step['email_sent']==1)?$emailSentAt:null,
-                    'email_sent_at_utc'            =>($step['email_sent']==1)?$step['updated_at']:null,
+                    'email_sent_at'            => ($step['email_sent'] == 1) ? $emailSentAt : null,
+                    'email_sent_at_utc'            => ($step['email_sent'] == 1) ? $step['updated_at'] : null,
                     'email_schedule_datetime_utc'  => $step['execution_datetime'],
                     'email_schedule_datetime'  => $executionDatetime,
                     'action_name'              => $sequenceStep['action_name'] ?? null,

@@ -255,6 +255,8 @@ Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
 Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadResellerLogo']);
 
+//add appointment to google/outlook/other calendar
+Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
 
 // Routes with ID parameters - use constraints
 Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
@@ -770,7 +772,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
-        Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
+        
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
