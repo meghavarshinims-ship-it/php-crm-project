@@ -31,11 +31,24 @@ export const getRecentActivity= async () => {
   return data.data;
 };
 
-export const getSalesPipeline= async  (fromDate ='', toDate ='', pipeline='') => {
-  const pipeline_id = pipeline =='all' ? '' : pipeline;
-  const { data } = await axios.get(`/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}`);
-  return data.data;
+export const getSalesPipeline = async (fromDate = '', toDate = '', pipeline = '') => {
+  try {
+   
+    const pipeline_id = pipeline === 'all' ? '' : pipeline;
+    const { data } = await axios.get(
+      `/dashboard-sales-pipeline?start_date=${fromDate}&end_date=${toDate}&pipeline_id=${pipeline_id}`
+    );
+
+    return data.data;
+  } catch (error) {
+    console.error("Failed to fetch sales pipeline:", error);
+    throw error;
+  } finally {
+   
+  }
 };
+
+
 
 export const getDomainLogoBySubdomain = async (subdomain: string) => {
   try {

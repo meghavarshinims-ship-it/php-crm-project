@@ -42,7 +42,7 @@ type PipelineOption = {
 
 export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
 
-
+  const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
 
   const form = useForm<CalendarFormValues>({
@@ -64,7 +64,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
     async function fetchPipelines() {
       try {
-
+        setLeadSourceLoading(true);
         const pipes = await getPipelines({});
         const mappedPipelines: PipelineOption[] = pipes.map((p: any) => ({
           id: p.id,
@@ -74,6 +74,8 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
       } catch (err) {
         console.error(err);
+      } finally {
+        setLeadSourceLoading(false); // 🔴 Stop loader
       }
     }
 
@@ -135,7 +137,12 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
       </div>
 
       {/* Table or No Data Message */}
-      {data.length === 0 ? (
+      {leadsourceLoading ? (
+        <div className="flex justify-center items-center py-8">
+          {/* 🌀 Spinner */}
+          <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      ) : data.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-4">
           {/* <p className="text-sm mt-2">No data found.</p> */}
           <EmptyCardState
