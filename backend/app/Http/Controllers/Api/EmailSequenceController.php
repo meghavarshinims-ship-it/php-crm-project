@@ -35,7 +35,7 @@ class EmailSequenceController extends Controller
     public function all()
     {
         $sequences = EmailSequence::withTrashed()
-            ->with('timezone')
+            ->with(['timezone', 'employee'])
             ->latest()
             ->get();
 
