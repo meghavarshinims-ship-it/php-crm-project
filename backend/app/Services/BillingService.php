@@ -62,6 +62,8 @@ class BillingService
                 'created_at' => $billing->created_at,
                 'updated_at' => $billing->updated_at,
                 'company_name' => $billing->company->name ?? 'N/A',
+                  'total' => $billing->total,
+
             ];
         });
 
@@ -81,7 +83,6 @@ public function createBilling(Request $request)
             $company = null;
             $isReseller = false;
 
-            // 🔍 CHECK IF THE SELECTED ID IS A RESELLER OR COMPANY
             $reseller = \App\Models\Reseller::find($selectedId);
             if ($reseller) {
                 // It's a reseller - get the first company under this reseller
@@ -123,6 +124,7 @@ public function createBilling(Request $request)
                 'partner_share' => 0,
                 'stop_generating_invoice' => 0,
                 'deleted_id' => 0,
+                'total' => $data['total'],
             ];
 
             // ✅ Store reseller_id separately if needed
@@ -352,17 +354,24 @@ public function getResellers()
 {
     $resellers = DB::table('resellers')
         ->select(
-            'id',
-            'name',
-            DB::raw('(SELECT COUNT(*) FROM companies WHERE companies.reseller_id = resellers.id AND companies.deleted_at IS NULL) as number_of_count')
+            'resellers.name',
+            'companies.id',
+            DB::raw('(SELECT COUNT(*) FROM employees 
+                      INNER JOIN companies AS comp ON employees.company_id = comp.id 
+                      WHERE comp.reseller_id = resellers.id 
+                      AND comp.is_reseller = 1
+                      AND comp.deleted_at IS NULL 
+                      AND employees.deleted_at IS NULL) as number_of_count')
         )
-        ->whereNull('deleted_at') // Exclude soft deleted resellers
-        ->orderBy('name', 'asc')
+        ->join('companies', 'companies.reseller_id', '=', 'resellers.id')
+        ->where('companies.is_reseller', 1)
+        ->whereNull('resellers.deleted_at')
+        ->whereNull('companies.deleted_at')
+        ->orderBy('resellers.name', 'asc')
         ->get();
  
     return ['data' => $resellers];
 }
-
 // Get resellers and their related companies
 public function getResellersWithCompanies()
 {
@@ -1129,53 +1138,158 @@ private function sendInvoiceMail($invoice, $company, $data)
 /**
  * Get invoice details for display
  */
-public function fetchInvoiceDetails()
+public function fetchInvoiceDetails(Request $request)
 {
     try {
-        // Get the latest invoice from the entire database
+        // Get company_id from the request (frontend should send it as a parameter)
+        $companyId = $request->input('company_id');
+       
+        if (!$companyId) {
+            return [
+                'success' => false,
+                'message' => 'Company ID is required. Please provide company_id parameter.'
+            ];
+        }
+ 
+        // Get the latest invoice for THIS COMPANY only
         $invoice = Invoice::with(['company', 'stripePayments' => function($query) {
             $query->orderBy('payment_date', 'desc');
         }])
+        ->where('company_id', $companyId)
         ->orderBy('id', 'desc')
-        ->firstOrFail();
+        ->first(); // Use first() instead of firstOrFail()
  
-        // Calculate amounts
+        // Find the latest payment across ALL invoices for this company
+        $latestCompanyPayment = \App\Models\StripePayment::whereHas('invoice', function($query) use ($companyId) {
+            $query->where('company_id', $companyId);
+        })
+        ->whereIn('status', ['succeeded', 'paid', 'completed', 'success'])
+        ->orderBy('payment_date', 'desc')
+        ->first();
+ 
+        // Calculate TOTAL PAID across ALL invoices for this company
+        $totalPaidAllInvoices = \App\Models\StripePayment::whereHas('invoice', function($query) use ($companyId) {
+            $query->where('company_id', $companyId);
+        })
+        ->whereIn('status', ['succeeded', 'paid', 'completed', 'success'])
+        ->sum('amount');
+ 
+        // Get total count of invoices for this company
+        $totalInvoicesCount = Invoice::where('company_id', $companyId)->count();
+ 
+        // Get count of paid invoices
+        $paidInvoicesCount = Invoice::where('company_id', $companyId)
+            ->where('status', 'paid')
+            ->count();
+ 
+        // If no invoice found, return empty/default data
+        if (!$invoice) {
+            $responseData = [
+                'success' => true,
+                'data' => [
+                    'invoice_id' => 0,
+                    'invoice_number' => 'N/A',
+                    'company_id' => (int)$companyId,
+                    'company_name' => 'N/A',
+                    'company_email' => null,
+                    'company_phone' => null,
+                    'company_address' => null,
+                    'created_date' => 'N/A',
+                    'due_date' => 'N/A',
+                    'billing_type' => 'N/A',
+                    'billing_frequency' => 'N/A',
+                    'subtotal' => 0,
+                    'tax_percentage' => 0,
+                    'tax_amount' => 0,
+                    'grand_total' => 0,
+                    'total_paid' => 0,
+                    'amount_due' => 0,
+                    'invoice_notes' => null,
+                    'status' => 'unpaid',
+                    'last_payment' => null,
+                 
+                    'payment_status' => 'No Invoices',
+                    'stripe_checkout_link' => null,
+                    'can_make_payment' => false,
+                    // New fields for company-wide totals
+                    'total_paid_all_invoices' => floatval($totalPaidAllInvoices),
+                    'total_invoices_count' => $totalInvoicesCount,
+                    'paid_invoices_count' => $paidInvoicesCount,
+                    'payment_history_summary' => [
+                        'total_amount_paid' => floatval($totalPaidAllInvoices),
+                        'total_invoices' => $totalInvoicesCount,
+                        'paid_invoices' => $paidInvoicesCount,
+                        'pending_invoices' => $totalInvoicesCount - $paidInvoicesCount
+                    ]
+                ]
+            ];
+ 
+            // Add last payment from any invoice if found
+            if ($latestCompanyPayment) {
+                $responseData['data']['last_payment'] = [
+                    'amount' => floatval($latestCompanyPayment->amount),
+                    'date' => Carbon::parse($latestCompanyPayment->payment_date)->format('j M Y'),
+                    'invoice_number' => $latestCompanyPayment->invoice->invoice_number ?? 'N/A'
+                ];
+            }
+ 
+            return $responseData;
+        }
+ 
+        // Calculate amounts for current invoice
         $taxAmount = $invoice->total_amount * ($invoice->tax_percentage / 100);
         $grandTotal = $invoice->total_amount + $taxAmount;
         $totalPaid = $invoice->calculateTotalPaid();
         $amountDue = max(0, $grandTotal - $totalPaid);
  
         // DEBUG: Check what payments actually exist
-        Log::info("Latest Invoice Details Debug:", [
+        Log::info("Company Invoice Details Debug:", [
+            'company_id' => $companyId,
             'invoice_id' => $invoice->id,
-            'company_id' => $invoice->company_id,
             'company_name' => $invoice->company->name ?? 'N/A',
             'total_payments_count' => $invoice->stripePayments->count(),
             'invoice_status' => $invoice->status,
-            'amount_due' => $amountDue
+            'amount_due' => $amountDue,
+            'latest_company_payment' => $latestCompanyPayment ? [
+                'id' => $latestCompanyPayment->id,
+                'amount' => $latestCompanyPayment->amount,
+                'date' => $latestCompanyPayment->payment_date,
+                'invoice_id' => $latestCompanyPayment->invoice_id
+            ] : null,
+            'total_paid_all_invoices' => $totalPaidAllInvoices,
+            'total_invoices_count' => $totalInvoicesCount
         ]);
  
-        // Get last payment - check ALL payments first
+        // Get last payment - use the latest payment from ANY invoice for this company
         $lastPayment = null;
        
-        // Get ALL payments regardless of status
-        $allPayments = $invoice->stripePayments;
-       
-        if ($allPayments->count() > 0) {
-            $latestPayment = $allPayments->first();
+        if ($latestCompanyPayment) {
             $lastPayment = [
-                'amount' => floatval($latestPayment->amount),
-                'date' => Carbon::parse($latestPayment->payment_date)->format('j M Y')
+                'amount' => floatval($latestCompanyPayment->amount),
+                'date' => Carbon::parse($latestCompanyPayment->payment_date)->format('j M Y'),
             ];
            
-            Log::info("Last payment found:", [
-                'payment_id' => $latestPayment->id,
-                'amount' => $latestPayment->amount,
-                'date' => $latestPayment->payment_date,
-                'status' => $latestPayment->status
+            Log::info("Last payment found for company:", [
+                'payment_id' => $latestCompanyPayment->id,
+                'amount' => $latestCompanyPayment->amount,
+                'date' => $latestCompanyPayment->payment_date,
+                'status' => $latestCompanyPayment->status,
+                'invoice_id' => $latestCompanyPayment->invoice_id
             ]);
         } else {
-            Log::info("No payments found for invoice {$invoice->id}");
+            // Fallback to check payments on current invoice
+            $allPayments = $invoice->stripePayments;
+           
+            if ($allPayments->count() > 0) {
+                $latestPayment = $allPayments->first();
+                $lastPayment = [
+                    'amount' => floatval($latestPayment->amount),
+                    'date' => Carbon::parse($latestPayment->payment_date)->format('j M Y'),
+                    'invoice_number' => $invoice->invoice_number
+                ];
+            } else {
+                Log::info("No payments found for company {$companyId}");
+            }
         }
  
         $successfulPayments = $invoice->stripePayments->whereIn('status', ['succeeded', 'paid', 'completed', 'success']);
@@ -1227,13 +1341,16 @@ public function fetchInvoiceDetails()
                 'tax_percentage' => floatval($invoice->tax_percentage),
                 'tax_amount' => $taxAmount,
                 'grand_total' => $grandTotal,
-                'total_paid' => $totalPaid,
+                'total_paid' => $totalPaid, // Current invoice paid amount
                 'amount_due' => $amountDue,
                 'invoice_notes' => $invoice->invoice_notes,
                 'status' => $invoice->status,
                 'last_payment' => $lastPayment,
-                'monthly_credits_used' => 0,
-                'monthly_credits_total' => 0,
+                'payment_status' => $paymentStatus,
+                // New fields for company-wide totals
+                'total_paid_all_invoices' => floatval($totalPaidAllInvoices),
+ 
+             
             ]
         ];
  
@@ -1248,11 +1365,6 @@ public function fetchInvoiceDetails()
  
         return $responseData;
  
-    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-        return [
-            'success' => false,
-            'message' => 'No invoices found in the system'
-        ];
     } catch (\Exception $e) {
         Log::error("fetchInvoiceDetails Error: " . $e->getMessage());
         return [
@@ -1262,6 +1374,8 @@ public function fetchInvoiceDetails()
         ];
     }
 }
+
+
 /**
  * Determine payment status based on amounts
  */

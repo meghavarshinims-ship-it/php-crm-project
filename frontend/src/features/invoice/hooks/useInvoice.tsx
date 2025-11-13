@@ -1,5 +1,5 @@
 import { useQuery,useMutation, useQueryClient} from "@tanstack/react-query"
-import { InvoiceDetails, InvoiceListResponse,createPayment, getInvoiceDetails, getInvoices } from "../api/invoice"
+import { InvoiceListResponse,createPayment, getInvoiceDetails, getInvoices } from "../api/invoice"
 import { toast } from "@/lib/toast-utils"
 
 
@@ -36,10 +36,10 @@ export const useCreatePayment= () => {
     },
   });
 };
-export const useInvoiceDetails = () => {
-  return useQuery<InvoiceDetails>({
-    queryKey: ['invoice-details'],
-    queryFn: getInvoiceDetails,
-    staleTime: 1000 * 60,
+export const useInvoiceDetails = (company_id?: number) => {
+  return useQuery({
+    queryKey: ['invoice-details', company_id],
+    queryFn: () => getInvoiceDetails(company_id),
+    enabled: !!company_id, 
   })
 }

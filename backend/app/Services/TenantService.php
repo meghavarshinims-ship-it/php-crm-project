@@ -476,9 +476,12 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         $username = strtolower(explode('@', $companyData['email'])[0]);
         $username = preg_replace('/[^a-z0-9._]/', '', $username);
 
-        // Employee data - include all required fields
+           // Employee data - include all required fields
+       $resellerId = $companyData['reseller_id'] ?? null;
+
         $employeeData = [
             'company_id' => $company->id,
+             'reseller_id' =>$resellerId,
             'tenant_employee_id' => 0, // Will be updated when tenant employee is created
             'employee_id' => $employeeId,
             'username' => $username,

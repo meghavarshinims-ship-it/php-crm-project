@@ -169,7 +169,7 @@ const AddCompanyForm: React.FC = () => {
         contact_person: data.contact_person,
         status: "active",
         timezone_id: 1,
-        reseller_id: data.reseller === "" || data.reseller === "0" ? null : Number(data.reseller),
+        reseller_id: data.reseller && data.reseller !== "0" ? Number(data.reseller) : company?.reseller_id ?? null,    
         password: data.password,
       };
     }

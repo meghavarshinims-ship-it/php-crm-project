@@ -19,7 +19,8 @@ class Billing extends Model
     'billing_date',
     'billing_due_days',
     'tax_percentage',
-    'invoice_notes'
+    'invoice_notes',
+    'total',
 ];
 
 // Remove these from casts as they're handled by softDeletes()

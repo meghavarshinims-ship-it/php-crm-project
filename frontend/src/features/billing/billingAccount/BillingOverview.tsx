@@ -2,29 +2,33 @@ import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useInvoiceDetails } from '@/features/invoice/hooks/useInvoice'
+import { useAuth } from '@/context/AuthContext'
 
 const BillingOverview: React.FC = () => {
-  const { data: billingData, isLoading } = useInvoiceDetails()
+  const { company } = useAuth()
+  const { data: billingData, isLoading } = useInvoiceDetails(company?.id)
 
-  // Handle Pay Now click
   const handlePayNow = () => {
     if (billingData?.stripe_checkout_link) {
       window.open(billingData.stripe_checkout_link, '_blank')
     }
   }
 
-  // Button enabled only if status is 'Pending' and stripe link exists
-  const canPay = billingData?.status === 'unpaid' && !!billingData?.stripe_checkout_link
+  const canPay =
+  (billingData?.status === 'unpaid' || billingData?.status === 'partially_paid') &&
+  !!billingData?.stripe_checkout_link;
 
-  // Define status styles
-  const statusStyles: Record<string, { bg: string; text: string; dot: string }> = {
-    Paid: { bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
-    Pending: { bg: 'bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
-    Overdue: { bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
+  const statusStyles: Record<string, { label: string; bg: string; text: string; dot: string }> = {
+    paid: { label: 'Paid', bg: 'bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
+    partially_paid: { label: 'Partially Paid', bg: 'bg-orange-100', text: 'text-orange-700', dot: 'bg-orange-500' },
+    unpaid: { label: 'Pending', bg: 'bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
+    overdue: { label: 'Overdue', bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
   }
 
-  const currentStatus = billingData?.status ?? 'N/A'
-  const styles = statusStyles[currentStatus] || null
+  // Normalize and map status safely
+  const statusKey = billingData?.status?.toLowerCase?.() || 'unpaid'
+  const styles = statusStyles[statusKey]
+  const displayLabel = styles?.label || billingData?.status || 'N/A'
 
   return (
     <div className='relative space-y-6'>
@@ -60,16 +64,22 @@ const BillingOverview: React.FC = () => {
               </Button>
 
               <div className='mt-4 flex items-center gap-2 text-sm'>
-                <span className='text-muted-foreground'>Payment Status:</span>
-                {styles ? (
-                  <span className={`inline-flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-semibold ${styles.bg} ${styles.text}`}>
-                    <span className={`h-2 w-2 rounded-full ${styles.dot}`}></span>
-                    {currentStatus}
-                  </span>
-                ) : (
-                  <span className="font-semibold">{currentStatus}</span>
-                )}
-              </div>
+                  <span className='text-muted-foreground'>Payment Status:</span>
+
+                  {!billingData?.invoice_id || billingData?.invoice_id < 0 ? (
+                    <span className="font-semibold text-gray-500">No Invoice</span>
+                  ) : styles ? (
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-sm px-2 py-1 text-xs font-semibold ${styles.bg} ${styles.text}`}
+                    >
+                      <span className={`h-2 w-2 rounded-full ${styles.dot}`}></span>
+                      {displayLabel}
+                    </span>
+                  ) : (
+                    <span className="font-semibold">{displayLabel}</span>
+                  )}
+                </div>
+
             </div>
 
             {/* Right Section */}
@@ -78,7 +88,7 @@ const BillingOverview: React.FC = () => {
                 <div>
                   <p className='text-muted-foreground text-sm'>Invoice Total Paid</p>
                   <p className='text-base font-medium'>
-                    ₹{billingData?.amount_due?.toLocaleString() ?? 'N/A'}
+                    ₹{billingData?.total_paid_all_invoices?.toLocaleString() ?? 'N/A'}
                   </p>
                 </div>
 

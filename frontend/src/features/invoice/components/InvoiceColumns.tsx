@@ -294,18 +294,20 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
             </PopoverTrigger>
             <PopoverContent className="absolute right-0 h-auto w-[210px] p-0">
               <div className="flex flex-col">
-                <div
-                  className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setConfirmPDF(true)
-                  }}
-                >
-                  <FileText className="text-muted-foreground h-5 w-5" />
-                  <span className="text-sm text-muted-foreground font-bold">
-                    Export as PDF
-                  </span>
-                </div>
+                {status === 'paid' && (
+                    <div
+                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setConfirmPDF(true)
+                      }}
+                    >
+                      <FileText className="text-muted-foreground h-5 w-5" />
+                      <span className="text-sm text-muted-foreground font-bold">
+                        Export as PDF
+                      </span>
+                    </div>
+                  )}
 
                {/* { status !=='paid' && <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"

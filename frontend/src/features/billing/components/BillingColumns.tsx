@@ -206,7 +206,25 @@ export const getBillingColumns = (
     header: () => <span className="font-semibold">Tax %</span>,
     cell: ({ getValue }) => <span>{getValue() || 0}</span>,
   },
-
+{
+    accessorKey: "total",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Total
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
+    cell: ({ getValue }) => (
+      <span>{Number(getValue() || 0).toFixed(2)}</span>
+    ),
+  },
   // ✅ Billing Date (sortable)
   {
     accessorKey: "billing_date",
