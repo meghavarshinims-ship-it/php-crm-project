@@ -54,8 +54,8 @@ export function AddResellerSkeleton() {
 // Validation Schema
 // ==========================
 const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
-const nameRegex = /^[A-Za-z\s]+$/ // only letters and spaces
-const phoneRegex = /^[0-9]+$/ // only digits
+const nameRegex = /^[A-Za-z\s]+$/
+const phoneRegex = /^[0-9]+$/
 
 export const resellerSchema = z
   .object({
@@ -174,61 +174,49 @@ const AddResellerForm: React.FC = () => {
   const [countries, setCountries] = useState<{ label: string; value: string }[]>([])
   const [states, setStates] = useState<{ label: string; value: string }[]>([])
   const [cities, setCities] = useState<{ label: string; value: string }[]>([])
-  useEffect(() => {
-    (async () => {
-      const data = await getCountries()
-      setCountries(data)
-    })()
-  }, [])
-
-  // Fetch states when country changes & reset dependent fields
-  useEffect(() => {
-    const countryValue = form.watch('country_id') // watch directly
-    if (!countryValue) {
-      setStates([])
-      setCities([])
-      form.setValue('state_id', '')
-      form.setValue('city_id', '')
-      return
-    }
-
-    (async () => {
-      const countryId = Number(countryValue)
-      if (isNaN(countryId)) return
-
-      const data = await getStatesByCountry(countryId)
-      setStates(data)
-      setCities([])
-      form.setValue('state_id', '')
-      form.setValue('city_id', '')
-    })()
-  }, [form.watch('country_id')])
-
-  // Fetch cities when state changes & reset city field
-  useEffect(() => {
-    const stateValue = form.watch('state_id')
-    if (!stateValue) {
-      setCities([])
-      form.setValue('city_id', '')
-      return
-    }
-
-    (async () => {
-      const stateId = Number(stateValue)
-      if (isNaN(stateId)) return
-
-      const data = await getCitiesByState(stateId)
-      setCities(data)
-      form.setValue('city_id', '')
-    })()
-  }, [form.watch('state_id')])
-
+  
   const { data: resellerData, isLoading: isFetching } = useReseller(
     resellerId || 0
   )
+const [initialStateId, setInitialStateId] = useState<string | null>(null);
+const [initialCityId, setInitialCityId] = useState<string | null>(null);
+const countryValue = form.watch('country_id');
+const stateValue = form.watch('state_id');
+const [initialLoadDone, setInitialLoadDone] = useState(false);
 
-  useEffect(() => {
-    if (resellerId && resellerData) {
+// Load countries on mount
+useEffect(() => {
+  (async () => {
+    const data = await getCountries();
+    setCountries(data.map((c: any) => ({ label: c.label, value: String(c.value) })));
+  })();
+}, []);
+
+// Load reseller data for edit
+useEffect(() => {
+  const loadFormData = async () => {
+    if (!resellerId || !resellerData) return;
+
+    try {
+      // 1. Load countries
+      const countries = await getCountries();
+      setCountries(countries.map((c: any) => ({ label: c.label, value: String(c.value) })));
+
+      // 2. Load states for saved country
+      let statesData: any[] = [];
+      if (resellerData.country_id) {
+        statesData = await getStatesByCountry(resellerData.country_id);
+        setStates(statesData.map((s: any) => ({ label: s.label, value: String(s.value) })));
+      }
+
+      // 3. Load cities for saved state
+      let citiesData: any[] = [];
+      if (resellerData.state_id) {
+        citiesData = await getCitiesByState(resellerData.state_id);
+        setCities(citiesData.map((c: any) => ({ label: c.label, value: String(c.value) })));
+      }
+
+      // 4. Reset form (only country)
       form.reset({
         name: resellerData.name || '',
         contact_person: resellerData.contact_person || '',
@@ -239,14 +227,88 @@ const AddResellerForm: React.FC = () => {
         business_niche: resellerData.business_niche || '',
         business_phone: resellerData.business_phone || '',
         address: resellerData.address || '',
-        city_id: resellerData.city_id ? String(resellerData.city_id) : '',
-        state_id: resellerData.state_id ? String(resellerData.state_id) : '',
-        country_id: resellerData.country_id ? String(resellerData.country_id) : '',
         zip: resellerData.zip || '',
-      })
-    }
-  }, [resellerId, resellerData, form])
+        country_id: resellerData.country_id?.toString() ?? '',
+        state_id: '', // will set later
+        city_id: '',  // will set later
+      });
 
+      // Store initial state and city
+      setInitialStateId(resellerData.state_id?.toString() ?? null);
+      setInitialCityId(resellerData.city_id?.toString() ?? null);
+
+      setInitialLoadDone(true);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  loadFormData();
+}, [resellerId, resellerData, form]);
+
+// Handle country change
+useEffect(() => {
+  if (!initialLoadDone) return; // skip during initial load
+  if (!countryValue) {
+    setStates([]);
+    setCities([]);
+    form.setValue('state_id', '');
+    form.setValue('city_id', '');
+    return;
+  }
+
+  (async () => {
+    const statesData = await getStatesByCountry(Number(countryValue));
+    const mappedStates = statesData.map((s: any) => ({ label: s.label, value: String(s.value) }));
+    setStates(mappedStates);
+    setCities([]);
+
+    // Only reset if user changed country manually, not on initial load
+    if (!initialStateId) {
+      form.setValue('state_id', '');
+      form.setValue('city_id', '');
+    }
+  })();
+}, [countryValue, initialLoadDone]);
+
+// Handle state change
+useEffect(() => {
+  if (!initialLoadDone) return;
+  if (!stateValue) {
+    setCities([]);
+    form.setValue('city_id', '');
+    return;
+  }
+
+  (async () => {
+    const citiesData = await getCitiesByState(Number(stateValue));
+    const mappedCities = citiesData.map((c: any) => ({ label: c.label, value: String(c.value) }));
+    setCities(mappedCities);
+
+    // Only reset if user changed state manually, not on initial load
+    if (!initialCityId) {
+      form.setValue('city_id', '');
+    }
+  })();
+}, [stateValue, initialLoadDone]);
+
+// ----------------- Set initial state & city after options loaded -----------------
+useEffect(() => {
+  if (states.length && initialStateId) {
+    const validState = states.find((s) => s.value === initialStateId);
+    if (validState) form.setValue('state_id', initialStateId);
+  }
+}, [states, initialStateId, form]);
+
+useEffect(() => {
+  if (cities.length && initialCityId) {
+    const validCity = cities.find((c) => c.value === initialCityId);
+    if (validCity) form.setValue('city_id', initialCityId);
+  }
+}, [cities, initialCityId, form]);
+
+
+  
   useEffect(() => {
     setLoading(true)
     const timer = setTimeout(() => setLoading(false), 500)
@@ -677,7 +739,7 @@ const AddResellerForm: React.FC = () => {
                   name='country_id'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Country</FormLabel>
+                      <FormLabel>Country <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Select value={field.value || ''} onValueChange={field.onChange}>
                           <SelectTrigger className='w-full'>
@@ -685,7 +747,7 @@ const AddResellerForm: React.FC = () => {
                           </SelectTrigger>
                           <SelectContent>
                             {countries.map((c) => (
-                              <SelectItem key={String(c.value)} value={String(c.value)}>
+                              <SelectItem key={c.value} value={c.value}>
                                 {c.label}
                               </SelectItem>
                             ))}
@@ -703,7 +765,7 @@ const AddResellerForm: React.FC = () => {
                   name='state_id'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>State</FormLabel>
+                      <FormLabel>State <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Select value={field.value || ''} onValueChange={field.onChange}>
                           <SelectTrigger className='w-full'>
@@ -711,7 +773,7 @@ const AddResellerForm: React.FC = () => {
                           </SelectTrigger>
                          <SelectContent>
                           {states.map((s) => (
-                            <SelectItem key={String(s.value)} value={String(s.value)}>
+                            <SelectItem key={s.value} value={s.value}>
                               {s.label}
                             </SelectItem>
                           ))}
@@ -729,7 +791,7 @@ const AddResellerForm: React.FC = () => {
                   name='city_id'
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>City</FormLabel>
+                      <FormLabel>City <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
                         <Select value={field.value || ''} onValueChange={field.onChange}>
                           <SelectTrigger className='w-full'>
@@ -737,7 +799,7 @@ const AddResellerForm: React.FC = () => {
                           </SelectTrigger>
                           <SelectContent>
                            {cities.map((c) => (
-                              <SelectItem key={String(c.value)} value={String(c.value)}>
+                              <SelectItem key={c.value} value={c.value}>
                                 {c.label}
                               </SelectItem>
                             ))}

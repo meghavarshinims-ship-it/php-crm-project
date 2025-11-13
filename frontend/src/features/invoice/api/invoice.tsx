@@ -61,6 +61,21 @@ export interface Invoice {
   created_at: string;
   updated_at: string;
 }
+
+export interface LastPayment {
+  amount?: number | null
+  date?: string | null
+}
+
+export interface InvoiceDetails {
+  amount_due?: number | null
+  due_date?: string | null
+  last_payment?: LastPayment | null
+  status?: 'paid' | 'partially_paid' | 'Overdue' | 'unpaid'
+  stripe_checkout_link?: string | null
+  can_make_payment?: boolean
+}
+
 export const getInvoices = async (
   page = 1,
   searchQuery: string,
@@ -89,3 +104,9 @@ export const sendInvoiceRemainder = async (invoice_id:number) => {
   const { data } = await axios.get(`remainder/invoice/${invoice_id}`);
   return data;
 };
+
+export const getInvoiceDetails = async (): Promise<InvoiceDetails> => {
+  const { data} = await axios.get('/invoice-details' )
+  console.log("fewjfef", data)
+  return data.data ?? {} 
+}

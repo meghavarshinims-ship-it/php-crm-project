@@ -13,9 +13,9 @@ export interface Reseller {
   business_phone: string
   address: string 
   zip: string
-  country_id?: number | null
-  state_id?: number | null
-  city_id?: number | null
+  country_id?: number
+  state_id?: number
+  city_id?: number
 }
 
 export interface ResellerListResponse {
@@ -93,7 +93,7 @@ export const getCountries = async () => {
   const { data } = await axios.get(`resellers/countries`)
   return data.data.map((country: any) => ({
     label: country.name,
-    value: country.id,
+    value: String(country.id), // convert to string
   }))
 }
 
@@ -101,7 +101,7 @@ export const getStatesByCountry = async (countryId: number) => {
   const { data } = await axios.get(`resellers/states/${countryId}`)
   return data.data.map((state: any) => ({
     label: state.name,
-    value: state.id,
+    value: String(state.id), // string
   }))
 }
 
@@ -109,7 +109,7 @@ export const getCitiesByState = async (stateId: number) => {
   const { data } = await axios.get(`resellers/cities/${stateId}`)
   return data.data.map((city: any) => ({
     label: city.name,
-    value: city.id,
+    value: String(city.id), // string
   }))
 }
 

@@ -513,7 +513,7 @@ useEffect(() => {
                                     let displayLabel = opt.label;
                                     if (name === "billing_type" && opt.value === "employee") {
                                       displayLabel =
-                                      watchType === "companies" ? "Per Employees" : "Per Companies";
+                                      watchType === "companies" ? "Per Employees" : "Per Employees";
                                     }
                                     return (
                                       <SelectItem key={opt.value} value={String(opt.value)}>
@@ -580,7 +580,7 @@ useEffect(() => {
                            {/* ✅ Show employee count only if billing type is employee */}
                             {watchBillingType === "employee" && (
                               <span className="text-sm font-medium text-gray-600">
-                                Total {watchType ==='companies' ? "Employees": "Comapanies" } : {employeeCount}
+                                Total {watchType ==='companies' ? "Employees": "Employees" } : {employeeCount}
                               </span>
                             )}
                           <FormMessage className="text-red-500" />

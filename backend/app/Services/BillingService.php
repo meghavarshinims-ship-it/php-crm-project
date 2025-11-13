@@ -76,21 +76,40 @@ public function createBilling(Request $request)
 
             Log::info('Billing creation data:', $data);
 
-            // Fetch company
-            $company = Company::find($data['company_id']);
-            if (!$company) {
-                throw new \Exception("Company not found");
+            $selectedId = $data['company_id'];
+            $actualCompanyId = null;
+            $company = null;
+            $isReseller = false;
+
+            // 🔍 CHECK IF THE SELECTED ID IS A RESELLER OR COMPANY
+            $reseller = \App\Models\Reseller::find($selectedId);
+            if ($reseller) {
+                // It's a reseller - get the first company under this reseller
+                $company = Company::where('reseller_id', $selectedId)->first();
+                if (!$company) {
+                    throw new \Exception("No companies found under this reseller. Please create a company first.");
+                }
+                $actualCompanyId = $company->id;
+                $isReseller = true;
+                Log::info("Reseller selected, using company ID: {$actualCompanyId} for invoice");
+            } else {
+                // It's a regular company
+                $company = Company::find($selectedId);
+                if (!$company) {
+                    throw new \Exception("Company not found");
+                }
+                $actualCompanyId = $selectedId;
+                Log::info("Company selected, using company ID: {$actualCompanyId} for invoice");
             }
 
-            // ✅ Determine billing users count
-            if ($company->reseller_id) {
-                // Company belongs to reseller → count companies under this reseller
-                $billingUsers = Company::where('reseller_id', $company->reseller_id)->count();
-            } 
+            // ✅ Simple billing users calculation
+            $billingUsers = $company->reseller_id 
+                ? Company::where('reseller_id', $company->reseller_id)->count()
+                : $this->getEmployeeCount($actualCompanyId);
 
-            // Prepare billing data
+            // Prepare billing data - use ACTUAL company ID
             $billingData = [
-                'company_id' => $data['company_id'],
+                'company_id' => $actualCompanyId, // ✅ Store actual company ID
                 'billing_frequency' => $data['billing_frequency'] ?? null,
                 'billing_type' => $data['billing_type'] ?? null,
                 'cost' => $data['cost'] ?? 0.00,
@@ -99,12 +118,17 @@ public function createBilling(Request $request)
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
                 'invoice_notes' => $data['invoice_notes'] ?? null,
-                'billing_users' => $billingUsers, // ✅ Now it's defined
+                'billing_users' => $billingUsers,
                 'dcshrm_share' => 0,
                 'partner_share' => 0,
                 'stop_generating_invoice' => 0,
                 'deleted_id' => 0,
             ];
+
+            // ✅ Store reseller_id separately if needed
+            if ($isReseller) {
+                $billingData['reseller_id'] = $selectedId;
+            }
 
             Log::info('Final billing data for creation:', $billingData);
 
@@ -112,8 +136,12 @@ public function createBilling(Request $request)
 
             Log::info('Billing created successfully:', ['id' => $billing->id]);
 
+            // ✅ Pass the ACTUAL company ID to createInvoice
+            $invoiceData = $data;
+            $invoiceData['company_id'] = $actualCompanyId; // Override with actual company ID
+            
             // Create invoice for new billing
-            $invoice = $this->createInvoice($data, $company);
+            $invoice = $this->createInvoice($invoiceData, $company);
 
             // ✅ Generate Stripe payment link BEFORE sending email
             $stripeLink = null;
@@ -122,7 +150,9 @@ public function createBilling(Request $request)
                 $stripeLink = $stripeResult['checkout_url'] ?? null;
                 Log::info("🔄 Stripe link generated for new invoice:", [
                     'stripe_link' => $stripeLink,
-                    'invoice_id' => $invoice->id
+                    'invoice_id' => $invoice->id,
+                    'actual_company_id' => $actualCompanyId,
+                    'is_reseller' => $isReseller
                 ]);
             } catch (\Exception $e) {
                 Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
@@ -142,8 +172,9 @@ public function createBilling(Request $request)
                 'billing' => $billing->load('company'),
                 'invoice' => $invoice,
                 'stripe_payment_link' => $stripeLink,
-                                'billing_users' => $billingUsers // Return for confirmation
-
+                'billing_users' => $billingUsers,
+                'selected_id_type' => $isReseller ? 'reseller' : 'company',
+                'actual_company_id' => $actualCompanyId
             ];
         } catch (\Exception $e) {
             Log::error('Billing creation failed: ' . $e->getMessage());
@@ -152,7 +183,6 @@ public function createBilling(Request $request)
         }
     });
 }
-
     // Show a specific billing entry
     public function showBilling($id)
     {
@@ -451,100 +481,98 @@ public function getInvoiceWithPayments($invoiceId)
 }
 
     /** ✅ Create or update invoice based on billing data */
-    private function createInvoice($data, $company)
-    {
-        $year = now()->year;
-        $month = now()->month;
-        $billingDate = str_pad($data['billing_date'], 2, '0', STR_PAD_LEFT);
-        $billingMonth = str_pad($data['billing_month'], 2, '0', STR_PAD_LEFT);
+  private function createInvoice($data, $company)
+{
+    $year = now()->year;
+    $month = now()->month;
+    $billingDate = str_pad($data['billing_date'], 2, '0', STR_PAD_LEFT);
+    $billingMonth = str_pad($data['billing_month'], 2, '0', STR_PAD_LEFT);
 
-        // Calculate created date based on billing frequency
-        $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$billingMonth-$billingDate");
+    // Calculate created date based on billing frequency
+    $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$billingMonth-$billingDate");
 
-        if ($data['billing_frequency'] === 'monthly') {
-            $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$month-$billingDate");
-        }
+    if ($data['billing_frequency'] === 'monthly') {
+        $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$month-$billingDate");
+    }
 
-        $dueDate = (clone $createdDate)->addDays((int) $data['billing_due_days']);
+    $dueDate = (clone $createdDate)->addDays((int) $data['billing_due_days']);
 
-        // Calculate employee count using the helper method
-        $employeeCount = 1;
-        if ($data['billing_type'] === 'employee') {
-            $employeeCount = $this->getEmployeeCount($data['company_id']);
-         
-           // Log::info("Creating invoice - Company ID: {$data['company_id']}, Employee Count: {$employeeCount}");
-        }
+    // ✅ Use the company object's ID instead of data['company_id']
+    $employeeCount = 1;
+    if ($data['billing_type'] === 'employee') {
+        $employeeCount = $this->getEmployeeCount($company->id); // ✅ Use $company->id
+    }
 
-        $baseCost = $data['cost'];
-        $totalCost = ($data['billing_type'] === 'employee') 
-            ? $baseCost * $employeeCount 
-            : $baseCost;
+    $baseCost = $data['cost'];
+    $totalCost = ($data['billing_type'] === 'employee') 
+        ? $baseCost * $employeeCount 
+        : $baseCost;
 
-        // Check for existing unpaid invoice for this company and month
-        $existingInvoice = Invoice::where('company_id', $data['company_id'])
-            ->whereMonth('created_date', $createdDate->month)
-            ->whereYear('created_date', $createdDate->year)
-            ->where('status', 'unpaid')
-            ->first();
+    // ✅ Check for existing invoice using ACTUAL company ID
+    $existingInvoice = Invoice::where('company_id', $company->id) // ✅ Use $company->id
+        ->whereMonth('created_date', $createdDate->month)
+        ->whereYear('created_date', $createdDate->year)
+        ->where('status', 'unpaid')
+        ->first();
 
-        if ($existingInvoice) {
-            // Check if payment data is provided
-            $paymentData = $data['payment'] ?? null;
-            
-            if ($paymentData) {
-                // Process payment for existing invoice
-                return $this->processPayment($existingInvoice, $paymentData, $data);
-            } else {
-                // Update existing unpaid invoice without payment
-                $existingInvoice->update([
-                    'due_date' => $dueDate->toDateString(),
-                    'due_days' => (int) $data['billing_due_days'],
-                    'total_amount' => $totalCost,
-                    'tax_percentage' => $data['tax_percentage'] ?? 0,
-                    'billing_frequency' => $data['billing_frequency'],
-                    'billing_type' => $data['billing_type'],
-                    'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
-                    'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
-                    'invoice_notes' => $data['invoice_notes'],
-                    'updated_at' => now(),
-                ]);
-
-                return $existingInvoice;
-            }
-        }
-
-        // Check if payment data is provided for new invoice
+    if ($existingInvoice) {
+        // Check if payment data is provided
         $paymentData = $data['payment'] ?? null;
         
-        // Create new invoice
-        $invoice = Invoice::create([
-            'company_id' => $data['company_id'],
-            'created_date' => $createdDate->toDateString(),
-            'due_date' => $dueDate->toDateString(),
-            'due_days' => (int) $data['billing_due_days'],
-            'total_amount' => $totalCost,
-            'email_sent_at' => now(),
-            'tax_percentage' => $data['tax_percentage'] ?? 0,
-            'billing_frequency' => $data['billing_frequency'],
-            'billing_type' => $data['billing_type'],
-            'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
-            'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
-            'invoice_notes' => $data['invoice_notes'],
-            'paid_amount' => 0.00,
-            'payment_date' => null,
-            'payment_method' => null,
-            'status' => 'unpaid',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        // Process payment if provided for new invoice
         if ($paymentData) {
-            return $this->processPayment($invoice, $paymentData, $data);
-        }
+            // Process payment for existing invoice
+            return $this->processPayment($existingInvoice, $paymentData, $data);
+        } else {
+            // Update existing unpaid invoice without payment
+            $existingInvoice->update([
+                'due_date' => $dueDate->toDateString(),
+                'due_days' => (int) $data['billing_due_days'],
+                'total_amount' => $totalCost,
+                'tax_percentage' => $data['tax_percentage'] ?? 0,
+                'billing_frequency' => $data['billing_frequency'],
+                'billing_type' => $data['billing_type'],
+                'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
+                'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
+                'invoice_notes' => $data['invoice_notes'],
+                'updated_at' => now(),
+            ]);
 
-        return $invoice;
+            return $existingInvoice;
+        }
     }
+
+    // Check if payment data is provided for new invoice
+    $paymentData = $data['payment'] ?? null;
+    
+    // ✅ Create new invoice with ACTUAL company ID
+    $invoice = Invoice::create([
+        'company_id' => $company->id, // ✅ Use $company->id (actual company ID)
+        'created_date' => $createdDate->toDateString(),
+        'due_date' => $dueDate->toDateString(),
+        'due_days' => (int) $data['billing_due_days'],
+        'total_amount' => $totalCost,
+        'email_sent_at' => now(),
+        'tax_percentage' => $data['tax_percentage'] ?? 0,
+        'billing_frequency' => $data['billing_frequency'],
+        'billing_type' => $data['billing_type'],
+        'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
+        'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
+        'invoice_notes' => $data['invoice_notes'],
+        'paid_amount' => 0.00,
+        'payment_date' => null,
+        'payment_method' => null,
+        'status' => 'unpaid',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    // Process payment if provided for new invoice
+    if ($paymentData) {
+        return $this->processPayment($invoice, $paymentData, $data);
+    }
+
+    return $invoice;
+}
 
     /** ✅ Process payment for invoice */
     private function processPayment($invoice, $paymentData, $billingData)
@@ -1097,4 +1125,154 @@ private function sendInvoiceMail($invoice, $company, $data)
             'payment' => $payment,
         ], 201);
     }
+
+/**
+ * Get invoice details for display
+ */
+public function fetchInvoiceDetails()
+{
+    try {
+        // Get the latest invoice from the entire database
+        $invoice = Invoice::with(['company', 'stripePayments' => function($query) {
+            $query->orderBy('payment_date', 'desc');
+        }])
+        ->orderBy('id', 'desc')
+        ->firstOrFail();
+ 
+        // Calculate amounts
+        $taxAmount = $invoice->total_amount * ($invoice->tax_percentage / 100);
+        $grandTotal = $invoice->total_amount + $taxAmount;
+        $totalPaid = $invoice->calculateTotalPaid();
+        $amountDue = max(0, $grandTotal - $totalPaid);
+ 
+        // DEBUG: Check what payments actually exist
+        Log::info("Latest Invoice Details Debug:", [
+            'invoice_id' => $invoice->id,
+            'company_id' => $invoice->company_id,
+            'company_name' => $invoice->company->name ?? 'N/A',
+            'total_payments_count' => $invoice->stripePayments->count(),
+            'invoice_status' => $invoice->status,
+            'amount_due' => $amountDue
+        ]);
+ 
+        // Get last payment - check ALL payments first
+        $lastPayment = null;
+       
+        // Get ALL payments regardless of status
+        $allPayments = $invoice->stripePayments;
+       
+        if ($allPayments->count() > 0) {
+            $latestPayment = $allPayments->first();
+            $lastPayment = [
+                'amount' => floatval($latestPayment->amount),
+                'date' => Carbon::parse($latestPayment->payment_date)->format('j M Y')
+            ];
+           
+            Log::info("Last payment found:", [
+                'payment_id' => $latestPayment->id,
+                'amount' => $latestPayment->amount,
+                'date' => $latestPayment->payment_date,
+                'status' => $latestPayment->status
+            ]);
+        } else {
+            Log::info("No payments found for invoice {$invoice->id}");
+        }
+ 
+        $successfulPayments = $invoice->stripePayments->whereIn('status', ['succeeded', 'paid', 'completed', 'success']);
+ 
+        // Determine payment status
+        $paymentStatus = $this->determinePaymentStatus($amountDue, $grandTotal, $totalPaid);
+ 
+        // Generate Stripe link based on status and amount due
+        $stripeLink = null;
+        if ($amountDue > 0 && in_array($invoice->status, ['unpaid', 'partially_paid', 'pending'])) {
+            try {
+                $stripeResult = $this->processStripeCheckout($invoice->id);
+                $stripeLink = $stripeResult['checkout_url'] ?? null;
+               
+                Log::info("🔄 Stripe checkout link generated:", [
+                    'stripe_link' => $stripeLink,
+                    'invoice_id' => $invoice->id,
+                    'company_id' => $invoice->company_id,
+                    'status' => $invoice->status,
+                    'amount_due' => $amountDue
+                ]);
+            } catch (\Exception $stripeException) {
+                Log::error("❌ Failed to generate Stripe link: " . $stripeException->getMessage());
+            }
+        } else {
+            Log::info("Stripe link not generated - conditions not met:", [
+                'amount_due' => $amountDue,
+                'invoice_status' => $invoice->status,
+                'stripe_link_generated' => false
+            ]);
+        }
+ 
+        // Build response data with company information
+        $responseData = [
+            'success' => true,
+            'data' => [
+                'invoice_id' => $invoice->id,
+                'invoice_number' => $invoice->invoice_number ?? 'INV-' . str_pad($invoice->id, 6, '0', STR_PAD_LEFT),
+                'company_id' => $invoice->company_id,
+                'company_name' => $invoice->company->name ?? 'N/A',
+                'company_email' => $invoice->company->email ?? null,
+                'company_phone' => $invoice->company->phone ?? null,
+                'company_address' => $invoice->company->address ?? null,
+                'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
+                'due_date' => Carbon::parse($invoice->due_date)->format('j M Y'),
+                'billing_type' => $invoice->billing_type,
+                'billing_frequency' => $invoice->billing_frequency,
+                'subtotal' => floatval($invoice->total_amount),
+                'tax_percentage' => floatval($invoice->tax_percentage),
+                'tax_amount' => $taxAmount,
+                'grand_total' => $grandTotal,
+                'total_paid' => $totalPaid,
+                'amount_due' => $amountDue,
+                'invoice_notes' => $invoice->invoice_notes,
+                'status' => $invoice->status,
+                'last_payment' => $lastPayment,
+                'monthly_credits_used' => 0,
+                'monthly_credits_total' => 0,
+            ]
+        ];
+ 
+        // Include Stripe checkout link
+        if ($stripeLink) {
+            $responseData['data']['stripe_checkout_link'] = $stripeLink;
+            $responseData['data']['can_make_payment'] = true;
+        } else {
+            $responseData['data']['can_make_payment'] = false;
+            $responseData['data']['stripe_checkout_link'] = null;
+        }
+ 
+        return $responseData;
+ 
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return [
+            'success' => false,
+            'message' => 'No invoices found in the system'
+        ];
+    } catch (\Exception $e) {
+        Log::error("fetchInvoiceDetails Error: " . $e->getMessage());
+        return [
+            'success' => false,
+            'message' => 'Failed to fetch invoice details',
+            'error' => $e->getMessage()
+        ];
+    }
+}
+/**
+ * Determine payment status based on amounts
+ */
+private function determinePaymentStatus($amountDue, $grandTotal, $totalPaid)
+{
+    if ($amountDue <= 0) {
+        return 'Paid';
+    } elseif ($totalPaid > 0) {
+        return 'Partially Paid';
+    } else {
+        return 'Pending';
+    }
+}
 }

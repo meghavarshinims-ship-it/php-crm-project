@@ -225,6 +225,10 @@ Route::post('/invoices/{invoiceId}/payments', [BillingController::class, 'addPay
 Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvoicePayments']);
 Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
 
+Route::post('/invoices/{invoiceId}/stripe-checkout', [BillingController::class, 'createStripeCheckout']);
+// Get invoice details for display
+Route::get('/invoice-details', [BillingController::class, 'fetchInvoiceDetails']);
+
 // Payment
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
 // Send invoice email with payment link

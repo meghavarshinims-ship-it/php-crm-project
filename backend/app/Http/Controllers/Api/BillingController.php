@@ -15,7 +15,7 @@ use App\Models\Invoice;
 use App\Models\StripeLog;
 use Carbon\Carbon;
 use App\Models\StripePayment; // ✅ ADD THIS IMPORT
-
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Mail;
 use Stripe\Stripe;
 use Stripe\Checkout\Session;
@@ -225,7 +225,6 @@ public function SendInvoiceWithStripe($id) {
 
 
 }
-
 
  /** ✅ Add payment to existing invoice */
 public function addPaymentToInvoice(Request $request, $invoiceId)
@@ -1357,4 +1356,24 @@ public function testPaymentSuccess(Request $request, $invoiceId)
         ], 500);
     }
 }
+
+/**
+ * Get invoice details for display
+ */
+public function fetchInvoiceDetails(Request $request)
+{
+    try {
+        $invoiceDetails = $this->billingService->fetchInvoiceDetails($request);
+       
+        return response()->json($invoiceDetails);
+       
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch invoice details',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
 }
