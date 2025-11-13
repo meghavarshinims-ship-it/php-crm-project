@@ -871,7 +871,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
             } else {
                 // 🟢 If existing workflow, update publish_at immediately
                 await PushToLive({ publish_at: true }, id);
-                 setTimeout(() => setView?.("list"), 1000);
+                setTimeout(() => setView?.("list"), 1000);
             }
 
             if (id) {
@@ -1309,7 +1309,7 @@ export default function SwitchTabs({ sequence, setView }: any) {
                 </TabsList>
 
                 {/* -------- OVERVIEW TAB -------- */}
-                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3">
+                <TabsContent value="overview" className="bg-image min-h-[calc(100vh-200px)] rounded-xl pt-3 p-5 sm:p-0">
                     <div>
 
 
@@ -1444,34 +1444,45 @@ export default function SwitchTabs({ sequence, setView }: any) {
                             )}
                         </div>
                     </div>
-                    
-                    <div className="text-right fixed right-[30px] bottom-[24px]">
-                        <Button 
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md ms-auto"
-                        variant="outline"
-                        onClick={() => setView?.("list")}
+
+                    <div
+                        className="
+    fixed bottom-4 left-0 right-0      
+    flex justify-center sm:justify-end 
+    gap-2 flex-wrap                    
+    px-3 sm:px-6 
+   
+    z-50
+    
+  "
                     >
-                        Cancel
-                    </Button>
                         <Button
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md ms-auto"
-                            disabled={isSaving}
-                            onClick={() => handleSaveWorkflow(false)} // normal save
+                            className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-5 py-2 rounded-md"
+                            variant="outline"
+                            onClick={() => setView?.('list')}
                         >
-                            {isSaving ? "Saving..." : sequence?.id ? "Update Workflow" : "Save Workflow"}
+                            Cancel
                         </Button>
 
-                        {!sequenceData?.publish_at && (<Button
-                            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md ms-2"
+                        <Button
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                             disabled={isSaving}
-                            onClick={handlePushLive}
+                            onClick={() => handleSaveWorkflow(false)}
                         >
-                            {isSaving ? "Processing..." : "Push Live"}
-                        </Button>)}
+                            {isSaving ? 'Saving...' : sequence?.id ? 'Update Workflow' : 'Save Workflow'}
+                        </Button>
 
-
-
+                        {!sequenceData?.publish_at && (
+                            <Button
+                                className="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-md"
+                                disabled={isSaving}
+                                onClick={handlePushLive}
+                            >
+                                {isSaving ? 'Processing...' : 'Push Live'}
+                            </Button>
+                        )}
                     </div>
+
                 </TabsContent>
                 <TabsContent value="settings">
                     <WorkflowSettings

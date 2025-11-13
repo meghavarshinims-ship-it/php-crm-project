@@ -54,7 +54,7 @@ export default function SequenceTableList({
           status: item.status ?? "inactive",
           lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
           record_status: item.record_status ?? 0,
-          publish_at:item.publish_at ?? false
+          publish_at: item.publish_at ?? false
         }));
         setData(normalized);
       } catch (err) {
@@ -189,7 +189,7 @@ export default function SequenceTableList({
         await updateSequenceInActive(id);
         toast.success("Sequence deactivated successfully", {
           description: "The sequence is now inactive.",
-           duration: 3000,
+          duration: 3000,
         });
       }
 
@@ -208,102 +208,101 @@ export default function SequenceTableList({
 
 
 
-const columns: ColumnDef<any>[] = [
- {
-  accessorKey: "publish_at",
-  header: "",
-  cell: ({ row }) => {
-    const isPublished = row.original.publish_at === 1;
-    const tooltipText = isPublished ? "Active" : "Draft";
+  const columns: ColumnDef<any>[] = [
+    {
+      accessorKey: "publish_at",
+      header: "",
+      cell: ({ row }) => {
+        const isPublished = row.original.publish_at === 1;
+        const tooltipText = isPublished ? "Active" : "Draft";
 
-    return (
-      <TooltipProvider delayDuration={150}>
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <span
-        className={`inline-block w-3 h-3 rounded-full cursor-pointer ${
-          isPublished ? "bg-green-500" : "bg-gray-400"
-        }`}
-      ></span>
-    </TooltipTrigger>
-    <TooltipContent
-      side="top"
-      align="center"
-      sideOffset={8}
-      className="relative bg-[var(--crm-btn-color)] text-white text-xs font-medium px-3 py-1.5 rounded-md shadow-md"
-    >
-      <p>{tooltipText}</p>
-      {/* 🔽 Arrow below (same color as tooltip) */}
-      <div className="absolute bottom-[-5px] left-1/2 transform -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--crm-btn-color)]"></div>
-    </TooltipContent>
-  </Tooltip>
-</TooltipProvider>
+        return (
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span
+                  className={`inline-block w-3 h-3 rounded-full cursor-pointer ${isPublished ? "bg-green-500" : "bg-gray-400"
+                    }`}
+                ></span>
+              </TooltipTrigger>
+              <TooltipContent
+                side="top"
+                align="center"
+                sideOffset={8}
+                className="relative bg-[var(--crm-btn-color)] text-white text-xs font-medium px-3 py-1.5 rounded-md shadow-md"
+              >
+                <p>{tooltipText}</p>
+                {/* 🔽 Arrow below (same color as tooltip) */}
+                <div className="absolute bottom-[-5px] left-1/2 transform -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--crm-btn-color)]"></div>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
 
-    );
-  },
-}
-,
+        );
+      },
+    }
+    ,
 
-{
-  accessorFn: (row) => row.title ?? row.name,
-  id: "title",
-  header: "Title",
-  cell: ({ row }) => {
-    const text = row.original.title ?? row.original.name;
-    const truncated = text?.length > 25? `${text.substring(0, 25)}...` : text;
+    {
+      accessorFn: (row) => row.title ?? row.name,
+      id: "title",
+      header: "Title",
+      cell: ({ row }) => {
+        const text = row.original.title ?? row.original.name;
+        const truncated = text?.length > 25 ? `${text.substring(0, 25)}...` : text;
 
-    return (
-      <span
-        className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
-        title={text} // shows full text on hover
-        onClick={() => {
-          if (setSelectedSequence) setSelectedSequence(row.original);
-          if (setShowSequenceTable) setShowSequenceTable(true);
-        }}
-      >
-        {truncated}
-      </span>
-    );
-  },
-},
+        return (
+          <span
+            className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words [overflow-wrap:anywhere]"
+            title={text} // shows full text on hover
+            onClick={() => {
+              if (setSelectedSequence) setSelectedSequence(row.original);
+              if (setShowSequenceTable) setShowSequenceTable(true);
+            }}
+          >
+            {truncated}
+          </span>
+        );
+      },
+    },
 
 
-  { accessorKey: "totalEnrolled", header: "Total Enrolled" },
-  { accessorKey: "activeEnrolled", header: "Active Enrolled" },
-  { accessorKey: "delivered", header: "Delivered" },
-  { accessorKey: "Opened", header: "Opened" },
-  { accessorKey: "Clicked", header: "Clicked" },
-  { accessorKey: "Replied", header: "Replied" },
-  { accessorKey: "bounced", header: "Bounced" },
-  { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
+    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
+    { accessorKey: "delivered", header: "Delivered" },
+    { accessorKey: "Opened", header: "Opened" },
+    { accessorKey: "Clicked", header: "Clicked" },
+    { accessorKey: "Replied", header: "Replied" },
+    { accessorKey: "bounced", header: "Bounced" },
+    { accessorKey: "Owner", header: "Owner" },
 
-  {
-    accessorKey: "action",
-    header: "Action",
-    cell: ({ row }) => (
-      <Button
-        variant="outline"
-        size="sm"
-        className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
-        onClick={() => handleViewDetails(row.original)}
-      >
-        View
-      </Button>
-    ),
-  },
+    {
+      accessorKey: "action",
+      header: "Action",
+      cell: ({ row }) => (
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-blue-600 h-[25px] px-2 py-1 bg-white border-blue-600 rounded-sm hover:text-blue-800 hover:bg-blue-50"
+          onClick={() => handleViewDetails(row.original)}
+        >
+          View
+        </Button>
+      ),
+    },
 
-  {
-    accessorKey: "record_status",
-    header: "Status",
-    cell: ({ row }) => (
-      <StatusSwitchComponent
-        id={row.original.id}
-        status={row.original.record_status}
-        handleToggleStatus={handleToggleStatus}
-      />
-    ),
-  },
-];
+    {
+      accessorKey: "record_status",
+      header: "Status",
+      cell: ({ row }) => (
+        <StatusSwitchComponent
+          id={row.original.id}
+          status={row.original.record_status}
+          handleToggleStatus={handleToggleStatus}
+        />
+      ),
+    },
+  ];
 
 
   const table = useReactTable({
@@ -315,7 +314,7 @@ const columns: ColumnDef<any>[] = [
   if (loading) return <div className="p-4 text-center">Loading...</div>;
 
   return (
-    <div>
+    <div  className="w-full overflow-x-auto">
       <table className="min-w-full border border-gray-200 text-sm">
         <thead className="bg-gray-100">
           {table.getHeaderGroups().map((headerGroup) => (
@@ -323,7 +322,7 @@ const columns: ColumnDef<any>[] = [
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="text-gray-700 font-semibold py-2 px-3 text-center border-b"
+                  className="text-gray-700 font-semibold py-2 px-3 text-center border-b whitespace-nowrap"
                 >
                   {flexRender(header.column.columnDef.header, header.getContext())}
                 </th>
@@ -335,7 +334,10 @@ const columns: ColumnDef<any>[] = [
           {table.getRowModel().rows.map((row) => (
             <tr key={row.id} className="border-b hover:bg-gray-50">
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-3 text-center">
+                <td
+                  key={cell.id}
+                  className="py-2 px-3 text-center whitespace-nowrap"
+                >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
