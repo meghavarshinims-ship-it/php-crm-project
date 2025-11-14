@@ -127,6 +127,8 @@ Route::get('/fetch-leads', function () {
 Route::prefix('v1')->group(function () {
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
+    //----------------------------------
+    Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
 
 
 
@@ -151,7 +153,7 @@ Route::prefix('companies')->group(function () {
     Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
     Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
     Route::get('/info/{id}', [CompanyController::class, 'show']);
-    Route::put('/update/{id}', [CompanyController::class, 'updateCompany']);
+    Route::post('/update/{id}', [CompanyController::class, 'updateCompany']);
     Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
     Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
     Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
@@ -184,20 +186,21 @@ Route::prefix('companies')->group(function () {
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
-
+    
     Route::get('/invoice/list', [InvoiceController::class, 'index']); 
 Route::post('/invoice/create', [InvoiceController::class, 'store']); 
 Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
 Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
 Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
-
+Route::get('/pdf_download/{id?}', [InvoiceController::class, 'pdfDownload']);
 // Basic CRUD
 Route::get('/billings/list', [BillingController::class, 'index']); 
 Route::post('/billings/create', [BillingController::class, 'store']); 
 Route::get('/billings/{id}', [BillingController::class, 'show']); 
 Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
 Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
-
+Route::post('/billings/{billing}/stop-invoice', [BillingController::class, 'stopInvoice']);
+Route::post('/billings/{billing}/resume-invoice', [BillingController::class, 'resumeInvoice']);
 
 // Form Data
 Route::get('/billings/add/data', [BillingController::class, 'add']); 
@@ -211,6 +214,12 @@ Route::get('/billings/options/frequency', [BillingController::class, 'getBilling
 Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeOptions']); 
 Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
 
+Route::get('/billing-organizations', [BillingController::class, 'getOrganizations']);
+Route::get('/form-data/{reseller_id?}', [YourController::class, 'getFormData']);
+Route::get('/billing-companies', [BillingController::class, 'getCompanies']);
+Route::get('/billing-resellers', [BillingController::class, 'getResellers']);
+Route::get('/resellers/{reseller_id}/companies', [YourController::class, 'getCompaniesByReseller']);
+
 // Tenant Info
 Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
 
@@ -218,6 +227,10 @@ Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::cla
 Route::post('/invoices/{invoiceId}/payments', [BillingController::class, 'addPaymentToInvoice']);
 Route::get('/invoices/{invoiceId}/payments', [BillingController::class, 'getInvoicePayments']);
 Route::get('/invoices/{invoiceId}', [BillingController::class, 'getInvoiceDetails']);
+
+Route::post('/invoices/{invoiceId}/stripe-checkout', [BillingController::class, 'createStripeCheckout']);
+// Get invoice details for display
+Route::get('/invoice-details', [BillingController::class, 'fetchInvoiceDetails']);
 
 // Payment
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']); 
@@ -227,6 +240,7 @@ Route::get('/test-invoice-email/{invoiceId}', [BillingController::class, 'testIn
 // Handle payment success (after Stripe checkout)
 Route::post('/stripe/payments', [BillingController::class, 'PaymentUpdate']);
 Route::get('/billings/payment/success', [BillingController::class, 'handlePaymentSuccess'])->name('billing.payment.success');
+Route::get('/remainder/invoice/{id}', [BillingController::class, 'SendInvoiceWithStripe']);
 
 // Stripe checkout
 Route::get('/billings/checkout/show', [BillingController::class, 'showCheckout']);
@@ -248,6 +262,10 @@ Route::get('/billings/ordinal/{number}', [BillingController::class, 'ordinal']);
 Route::post('/billing/test-payment/{invoiceId}', [BillingController::class, 'testPaymentSuccess']);
 Route::get('/billing/payment-verification/{invoiceId}', [BillingController::class, 'getPaymentVerification']);
 
+Route::get('resellers/countries', [ResellerController::class, 'getCountries']);
+Route::get('resellers/states/{country_id}', [ResellerController::class, 'getStates']);
+Route::get('resellers/cities/{state_id}', [ResellerController::class, 'getCities']);
+
 // routes/api.php
 Route::post('resellers/register', [ResellerController::class, 'register']);
 Route::get('resellers/list', [ResellerController::class, 'index']);
@@ -257,6 +275,8 @@ Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadRes
 
 //add appointment to google/outlook/other calendar
 Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
+
+
 
 // Routes with ID parameters - use constraints
 Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
@@ -276,6 +296,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
+            Route::get('/get-sequence-model', [EmailSequenceController::class, 'getSequenceModel']);
+            Route::get('/get-sequence-model-list/{model}', [EmailSequenceController::class, 'getSequenceModellist']);
             Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
@@ -323,7 +345,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Share Piplines
         //----------------------------------
         Route::post("share-pipeline", [PiplineController::class, "share"]);
-
+        
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
@@ -486,7 +508,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
 
             Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
-
+        
         // Audit Logs
         //----------------------------------
         Route::get("activities/{contact}", [AuditsController::class, "getContactAuditLogs"]);
@@ -581,7 +603,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
             Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
         });
-
+        
         // Export Communities
         //----------------------------------
         Route::post("export-communities", CommunityExportController::class);
@@ -736,9 +758,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
-        //----------------------------------
-        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
-
+        
         // Update Opportunity
         //----------------------------------
         // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
@@ -799,6 +819,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Update Employee Profile
         //----------------------------------
         Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
+
+        //Delete Profile Image
+        Route::post('/employee/remove-profile-picture', [EmployeeProfileController::class, 'removeProfilePicture']);
+
 
         // Business Types
         //----------------------------------

@@ -20,7 +20,6 @@ class OpportunityController extends Controller
     {
         $user = $request->user();
         $limit = $request->has('limit') ? $request->limit : config('crm.limit');
-        $limit = 1000;
         $roleSlug = $user?->role?->slug;
         $stage_id = $request->stage_id;
                 
@@ -53,16 +52,17 @@ class OpportunityController extends Controller
         $roleSlug = $user?->role?->slug;
         $stage_id = $request->has('stage_id') ? $request->stage_id : 0;
         $pipeline_id =  $request->has('pipeline_id') ? $request->pipeline_id : 4;
-        $total = []; 
-        $count = []; 
+        $total = [];
+        $count = [];
         $opportunity_list = [];
         $opportunity_stage_name = [];
         $view = $request->view;
+        $stage_ids = [];
         if($view=='grid'){
             if($stage_id==0){
                 $opportunityStages = OpportunityStage::where('pipline_id',$pipeline_id)
                 ->orderBy('order')
-                ->get(); 
+                ->get();
                 foreach($opportunityStages as $k=>$v){
                     $stage_ids[] = $v->id;
                     $opportunity_stage_name[$v->id] = $v->name;
@@ -79,8 +79,8 @@ class OpportunityController extends Controller
                     $total[$v->id] = $totalAmount->total_amount;
                     $count[$v->id] = $totalAmount->total_count;
                 }
-                
-                $opportunities = Opportunity::with('source_details')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids) {
+               
+                $opportunities = Opportunity::with('source_details','owner','single_contact','selected_opportunityStatus')->fromSub(function ($sub) use ($request, $roleSlug, $user, $stage_ids) {
                     $filterQuery = Opportunity::query()
                         ->applyFilters($request->all())
                         ->select(
@@ -92,7 +92,7 @@ class OpportunityController extends Controller
                                 ) AS row_num
                             ")
                         );
-
+ 
                     // Role filter
                     if ($roleSlug === "general_user") {
                         $filterQuery->where(function ($q) use ($user) {
@@ -102,33 +102,33 @@ class OpportunityController extends Controller
                             });
                         });
                     }
-
+ 
                     // Stage filter
                     if (!empty($stage_ids)) {
                         $filterQuery->whereIn('opportunity_stage_id', $stage_ids);
                     }
-
+ 
                     $sub->from(DB::raw("({$filterQuery->toSql()}) as t"))
                         ->mergeBindings($filterQuery->getQuery());
-
+ 
                 }, 'opportunities')
                 ->where('row_num', '<=', 10)
                 ->get();
-                
+               
                 foreach($opportunities as $k=>$v){
                     
                     if(isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])){
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][]=array('opportunity_name'=>$v->opportunity_name,'source'=>$v->source_details->name ?? '','opportunity_amount'=>$v->opportunity_value,'opportunity_id'=>$v->id );
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][]=array('opportunity_name'=>$v->opportunity_name,'source'=>$v->source_details->name ?? '','opportunity_amount'=>$v->opportunity_value,'opportunity_id'=>$v->id,'contact_id'=>$v->contact_id,'owner_name'=>trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')),'contact_name'=>trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')),'status'=>$v->selected_opportunityStatus->status ?? '');
                     }
                     else{
-                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]]=['total'=>$total[$v->opportunity_stage_id],"count"=>$count[$v->opportunity_stage_id],array('opportunity_name'=>$v->opportunity_name,'source'=>$v->source_details->name ?? '','opportunity_amount'=>$v->opportunity_value,'opportunity_id'=>$v->id )];
+                        $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]]=['total'=>$total[$v->opportunity_stage_id],"count"=>$count[$v->opportunity_stage_id],array('opportunity_name'=>$v->opportunity_name,'source'=>$v->source_details->name ?? '','opportunity_amount'=>$v->opportunity_value,'opportunity_id'=>$v->id,'contact_id'=>$v->contact_id,'owner_name'=>trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')),'contact_name'=>trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')),'status'=>$v->selected_opportunityStatus->status ?? '')];
                     }
                 }
             }else{
                 $stage_ids = [$stage_id];
                 $opportunityStages = OpportunityStage::whereIn('id',$stage_ids)
                 ->orderBy('order')
-                ->get(); 
+                ->get();
                 foreach($opportunityStages as $k=>$v){
                     $stage_ids[] = $v->id;
                     $opportunity_stage_name[$v->id] = $v->name;
@@ -145,8 +145,8 @@ class OpportunityController extends Controller
                     $total[$v->id] = $totalAmount->total_amount;
                     $count[$v->id] = $totalAmount->total_count;
                 }
-            
-
+           
+ 
                 $opportunities = Opportunity::with('source_details')->applyFilters($request->all())
                 ->when($roleSlug == "general_user", function ($query) use ($user) {
                     $query->where(function ($q) use ($user) {
@@ -164,7 +164,7 @@ class OpportunityController extends Controller
                 ->paginateData($limit);
                 //dd($opportunities);
                 foreach($opportunities->items() as $k=>$v){
-                    
+                   
                 if(isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])){
                         $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][]=array('opportunity_name'=>$v->opportunity_name,'source'=>$v->source_details->name ?? '','opportunity_amount'=>$v->opportunity_value,'opportunity_id'=>$v->id);
                     }
@@ -192,6 +192,7 @@ class OpportunityController extends Controller
         }
         return apiResponse(200, "Opportunities retrived successfully", $opportunity_list);
     }
+ 
     /**
      * Store a newly created resource in storage.
      */

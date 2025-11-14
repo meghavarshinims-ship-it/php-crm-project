@@ -476,9 +476,12 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         $username = strtolower(explode('@', $companyData['email'])[0]);
         $username = preg_replace('/[^a-z0-9._]/', '', $username);
 
-        // Employee data - include all required fields
+           // Employee data - include all required fields
+       $resellerId = $companyData['reseller_id'] ?? null;
+
         $employeeData = [
             'company_id' => $company->id,
+             'reseller_id' =>$resellerId,
             'tenant_employee_id' => 0, // Will be updated when tenant employee is created
             'employee_id' => $employeeId,
             'username' => $username,
@@ -665,6 +668,11 @@ public function updateCompany(Company $company, array $companyData): array
     try {
         DB::connection('mysql')->transaction(function () use ($company, $companyData) {
             
+            \Log::debug('TenantService update - incoming data', [
+                'logo_in_companyData' => $companyData['logo'] ?? 'not set',
+                'all_keys' => array_keys($companyData)
+            ]);
+
             $updateData = [
                 'name' => $companyData['name'] ?? $company->name,
                 'email' => $companyData['email'] ?? $company->email,
@@ -675,8 +683,14 @@ public function updateCompany(Company $company, array $companyData): array
                 'timezone_id' => $companyData['timezone_id'] ?? $company->timezone_id,
                 'status' => $companyData['status'] ?? $company->status,
                 'contact_person' => $companyData['contact_person'] ?? $company->contact_person,
+                // CRITICAL FIX: Always include logo if present in companyData
                 'logo' => array_key_exists('logo', $companyData) ? $companyData['logo'] : $company->logo,
             ];
+
+            \Log::debug('TenantService update - final update data', [
+                'logo_in_update' => $updateData['logo'],
+                'update_keys' => array_keys($updateData)
+            ]);
 
             // Update slug and identifier if name changed
             if (isset($companyData['name']) && $companyData['name'] !== $company->name) {
@@ -684,7 +698,14 @@ public function updateCompany(Company $company, array $companyData): array
                 $updateData['identifier'] = $this->generateUniqueSubdomain($companyData['identifier'] ?? $updateData['slug']);
             }
 
-            $company->update($updateData);
+            // Perform the actual update
+            $affectedRows = $company->update($updateData);
+            
+            \Log::debug('TenantService update - after save', [
+                'affected_rows' => $affectedRows,
+                'company_logo_after' => $company->logo,
+                'company_logo_raw_after' => $company->getRawOriginal('logo')
+            ]);
 
             // Re-register with external services if critical data changed
             $criticalFields = ['name', 'email', 'identifier'];
@@ -703,9 +724,12 @@ public function updateCompany(Company $company, array $companyData): array
             }
         });
 
+        // Refresh the company to get latest data
+        $company->refresh();
+
         return [
             'success' => true,
-            'company' => $company->fresh(),
+            'company' => $company,
             'message' => 'Company updated successfully'
         ];
 

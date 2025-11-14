@@ -48,7 +48,8 @@ interface AddScheduleModalProps {
   isEditMode?: boolean
   appointmentId?: string
   appointmentSource?: string;
-  inlineMode?: boolean
+  inlineMode?: boolean;
+  opportunityId?: string | number
 }
 
 interface TimeSlot {
@@ -63,7 +64,7 @@ interface TimeSlot {
   }
 }
 
-export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, inlineMode = false, appointmentSource = "Calendar Source", }: AddScheduleModalProps) {
+export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, opportunityId, inlineMode = false, appointmentSource = "Calendar Source", }: AddScheduleModalProps) {
   debugger
 
   const queryClient = useQueryClient()
@@ -605,6 +606,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
       reminder_enabled: true,
       reminder_before_minutes: reminderTime || 30,
       reminder_type: "email",
+      opportunity_id: opportunityId || null,
     };
 
 
@@ -634,7 +636,9 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     setTitle("")
     setDescription("")
     setTeamMember("")
-    setContacts([])
+    if (!contactId) {
+      setContacts([]);
+    }
     setLocationType("Online")
     setLocation("")
     setMeetingLink("")
@@ -772,12 +776,9 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   }
 
   useEffect(() => {
-    debugger
-    if (open && contactId) {
-      // Pre-fill guest list with clicked contact
+    if (contactId) {
       setContacts([{ id: contactId, email: "Loading..." }]);
 
-      // Fetch contact details
       getContactById(Number(contactId)).then((res) => {
         const contact = res?.data?.data ?? res?.data ?? res;
         const email = contact.email?.trim() ||
@@ -786,7 +787,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
         setContacts([{ id: contactId, email }]);
       });
     }
-  }, [open, contactId]);
+  }, [contactId, editData]);   // 👈 added data so it reloads after submit
 
   useEffect(() => {
     if (contactId) {

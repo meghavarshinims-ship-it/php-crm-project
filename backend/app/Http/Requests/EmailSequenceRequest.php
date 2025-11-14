@@ -22,6 +22,7 @@ class EmailSequenceRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:191',
+            'trigger_model' => 'required|string|max:191',
             'trigger_event' => 'required|string|max:191',
             'status' => 'nullable|string|max:191',
             // 'total_enrolled' => 'nullable|integer|min:0',
@@ -59,6 +60,7 @@ class EmailSequenceRequest extends FormRequest
     return [
         // Required field messages
         'name.required' => 'The sequence name is required.',
+        'trigger_model.required' => 'The trigger model is required.',
         'trigger_event.required' => 'The trigger event is required.',
 
         // String and length validations
@@ -66,6 +68,7 @@ class EmailSequenceRequest extends FormRequest
         'trigger_event.string' => 'The trigger event must be a valid string.',
         'name.max' => 'The sequence name may not be greater than 191 characters.',
         'trigger_event.max' => 'The trigger event may not be greater than 191 characters.',
+        'trigger_model.max' => 'The trigger model may not be greater than 191 characters.',
 
         // Integer validations
         'total_enrolled.integer' => 'Total enrolled must be an integer.',

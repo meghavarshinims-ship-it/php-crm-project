@@ -84,6 +84,8 @@ class ContactsController extends Controller
         $contact = $contact->updateFromRequest($request);
 
         $contact = new ContactResource($contact);
+        
+        $this->emailSequenceService->triggerWelcomeEmails('Contact Updated','Contact',$contact->id);
 
         return apiResponse(200, "Contact updated successfully", $contact);
     }
