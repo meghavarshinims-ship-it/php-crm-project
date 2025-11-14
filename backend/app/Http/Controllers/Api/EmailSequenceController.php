@@ -241,9 +241,8 @@ class EmailSequenceController extends Controller
             'data' => $data
         ]);
     }
-    public function getSequenceModellist(Request $request)
-    {
-        $model=$request->input('model');
+    public function getSequenceModellist($model)
+    {       
         $data=['Contacts'=>['Contact Created','Contact Deleted','Add Contact tag','Remove Contact tag','Notes Created','Task Created'],
                'Opportunities'=>['Opportunity Created','Opportunity Updated','Add Owner To Opportunity','Update Owner From Opportunity'],
                'Appointments'=>['Appointment Created','Appointment Updated'],

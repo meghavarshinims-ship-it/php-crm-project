@@ -277,7 +277,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
             Route::get('/get-sequence-model', [EmailSequenceController::class, 'getSequenceModel']);
-            Route::post('/get-sequence-model-list', [EmailSequenceController::class, 'getSequenceModellist']);
+            Route::get('/get-sequence-model-list/{model}', [EmailSequenceController::class, 'getSequenceModellist']);
             Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
