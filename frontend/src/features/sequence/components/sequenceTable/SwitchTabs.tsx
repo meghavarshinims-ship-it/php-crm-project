@@ -338,7 +338,7 @@ const WaitDurationSelector = ({
                 }}
                 placeholder="duration"
                 className="w-[100px] bg-white border border-gray-300 rounded-md px-2 py-1 text-black
-    focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
 
 
@@ -901,13 +901,10 @@ export default function SwitchTabs() {
                 // Create workflow first
                 idToUse = await handleSaveWorkflow( 1,1);
                 // setSequenceId(idToUse);
-            } else {
-                // Update existing workflow
-                await PushToLive({ publish_at: 1,record_status:1 }, idToUse);
-            }
+            } 
 
             if (idToUse) {
-                await PushToLive({ publish_at:1 }, idToUse);
+                await PushToLive({ publish_at:1,record_status:1 }, idToUse);
                 toast.success("Workflow pushed live successfully!",{duration:1000});
                 handleCancel()
             } else {
@@ -978,7 +975,8 @@ export default function SwitchTabs() {
             from_number: sequenceData?.from_number ?? null,
             mark_as_read: sequenceData?.mark_as_read ?? false,
             publish_at: sequenceData?.publish_at ?? publish_at,
-            record_status:sequenceData?.record_status??record_status
+            record_status:sequenceData?.record_status??record_status,
+            trigger_model:sequenceData?.trigger_model??"Contacts"
         };
 
         const finalData = {

@@ -7,8 +7,7 @@ import {
 } from "@tanstack/react-table";
 import {
   getAllsequence,
-  updateSequenceActive,
-  updateSequenceInActive,
+  updateSequenceStatus,
 } from "@/api/sequenceApi";
 import { toast } from "sonner";
 import {
@@ -34,8 +33,8 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
   const navigate = useNavigate();
 
   // ✅ FIX 1: Ensure correct 'from' path matches your current route
- const { identifier } = useParams({ from: '/$identifier/_authenticated/sequence/' })
-console.log(identifier); 
+  const { identifier } = useParams({ from: '/$identifier/_authenticated/sequence/' })
+  console.log(identifier);
 
   // ✅ Fetch all sequences
   useEffect(() => {
@@ -70,31 +69,37 @@ console.log(identifier);
   }, []);
 
   // ✅ Toggle status
-  const handleToggleStatus = async (id: number, checked: boolean) => {
-    try {
-      setData((prev) =>
-        prev.map((seq) =>
-          seq.id === id ? { ...seq, record_status: checked ? 1 : 0 } : seq
-        )
-      );
+ const handleToggleStatus = async (id: number, checked: boolean) => {
+  const status = checked ? 1 : 0; // <-- THIS IS THE FIX
 
-      if (checked) {
-        await updateSequenceActive(id);
-        toast.success("Sequence activated successfully",{duration: 1000});
-      } else {
-        await updateSequenceInActive(id);
-      toast.success("Sequence deactivated successfully", {
-  duration: 1000, // 3 seconds
-});
-      }
-    } catch (error) {
-      setData((prev) =>
-        prev.map((seq) =>
-          seq.id === id ? { ...seq, record_status: checked ? 0 : 1 } : seq
-        )
-      );
-    }
-  };
+  try {
+    // instantly update UI
+    setData(prev =>
+      prev.map(seq =>
+        seq.id === id ? { ...seq, record_status: status } : seq
+      )
+    );
+
+    // API call
+    await updateSequenceStatus(id, status);
+
+    toast.success(
+      checked ? "Sequence activated successfully" : "Sequence deactivated successfully",
+      { duration: 1000 }
+    );
+
+  } catch (error) {
+    console.error(error);
+
+    // rollback on error
+    setData(prev =>
+      prev.map(seq =>
+        seq.id === id ? { ...seq, record_status: checked ? 0 : 1 } : seq
+      )
+    );
+  }
+};
+
 
   // ✅ Define columns
   const columns: ColumnDef<any>[] = [
@@ -138,18 +143,18 @@ console.log(identifier);
 
         return (
           <span
-  className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words"
-  title={text}
-  onClick={() =>
-    navigate({
-      to: SwitchTabsRoute.to, // ✅ use route reference, not string
-      params: { identifier }, // ✅ dynamic identifier from useParams
-      search: { id }, // ✅ passes ?id=6
-    })
-  }
->
-  {truncated}
-</span>
+            className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words"
+            title={text}
+            onClick={() =>
+              navigate({
+                to: SwitchTabsRoute.to, // ✅ use route reference, not string
+                params: { identifier }, // ✅ dynamic identifier from useParams
+                search: { id }, // ✅ passes ?id=6
+              })
+            }
+          >
+            {truncated}
+          </span>
 
         );
       },
