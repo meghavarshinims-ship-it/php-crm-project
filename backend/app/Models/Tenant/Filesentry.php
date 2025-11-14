@@ -61,10 +61,8 @@ class Filesentry extends Model
                     "is_completed" => true
                 ]);
 
-              //  $mediaSetting = MediaStorageSetting::first();
-                $mediaSetting = MediaStorageSetting::where('provider', MediaStorageSetting::PROVIDER_FILESENTRY)->first();
-
-
+                $mediaSetting = MediaStorageSetting::first();
+         
                 if (!$mediaSetting) {
                     MediaStorageSetting::create([
                         'id' => Str::uuid(),
