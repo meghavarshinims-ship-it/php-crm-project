@@ -361,10 +361,13 @@ public function updateBilling(Request $request, $id)
             $join->on('e.company_id', '=', 'c.id')
                  ->whereNull('e.deleted_at'); // Exclude deleted employees
         })
-        ->select('c.id', 'c.name', DB::raw('COUNT(e.id) as number_of_count'))
-        ->whereNull('c.reseller_id') // Only companies without reseller
+        ->select('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id', DB::raw('COUNT(e.id) as number_of_count'))
         ->whereNull('c.deleted_at') // Exclude soft deleted companies
-        ->groupBy('c.id', 'c.name')
+        ->where(function($query) {
+            $query->whereNull('c.reseller_id') // Companies without reseller
+                  ->orWhere('c.is_reseller', 0); // OR reseller-created companies
+        })
+        ->groupBy('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id')
         ->orderBy('c.name', 'asc')
         ->get();
  

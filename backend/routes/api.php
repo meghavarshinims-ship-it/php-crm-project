@@ -190,7 +190,7 @@ Route::post('/invoice/create', [InvoiceController::class, 'store']);
 Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
 Route::put('/invoice/update/{id}', [InvoiceController::class, 'update']); 
 Route::delete('/invoice/delete/{id}', [InvoiceController::class, 'destroy']); 
-
+Route::get('/pdf_download/{id?}', [InvoiceController::class, 'pdfDownload']);
 // Basic CRUD
 Route::get('/billings/list', [BillingController::class, 'index']); 
 Route::post('/billings/create', [BillingController::class, 'store']); 

@@ -89,6 +89,26 @@ export const companySchema = z
   )
 type CompanyFormValues = z.infer<typeof companySchema>
 
+export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const isLetter = /^[A-Za-z]$/.test(e.key);
+  const isSpace = e.key === " ";
+  const isControlKey = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key);
+  if ((value?.length ?? 0) === 0 && isSpace) {
+    e.preventDefault();
+    return;
+  }
+  if (isControlKey) return;
+  if (!isLetter && !isSpace) {
+    e.preventDefault();
+  }
+};
+export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if ((value?.length ?? 0) === 0 && e.key === " ") {
+    e.preventDefault();
+  }
+};
+
 const AddCompanyForm: React.FC = () => {
   const { id, identifier } = useParams({ strict: false }) as { id?: string; identifier: string }
   const isEditMode = id && id !== "add" ? Number(id) : null
@@ -282,7 +302,7 @@ const AddCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Name <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter company name" {...field} /></FormControl>
+                      <FormControl><Input placeholder="Enter company name" {...field} onKeyDown={allowLettersOnly(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -298,7 +318,7 @@ const AddCompanyForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Company Email <span className="text-red-500">*</span></FormLabel>
                       <FormControl><Input type="email" placeholder="Enter company email" {...field} disabled={!!isEditMode}
-                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"/></FormControl>
+                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -402,7 +422,7 @@ const AddCompanyForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Contact Person <span className="text-red-500">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter contact person" {...field} />
+                        <Input placeholder="Enter contact person" {...field} onKeyDown={allowLettersOnly(field.value)} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -438,7 +458,7 @@ const AddCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Address <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter company address" {...field} /></FormControl>
+                      <FormControl><Input placeholder="Enter company address" {...field} onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -483,7 +503,7 @@ const AddCompanyForm: React.FC = () => {
                           <FormLabel>Password <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input type={showPassword ? "text" : "password"} placeholder="Enter password" {...field} />
+                              <Input type={showPassword ? "text" : "password"} placeholder="Enter password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>
@@ -504,7 +524,7 @@ const AddCompanyForm: React.FC = () => {
                           <FormLabel>Confirm Password <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input type={showConfirmPassword ? "text" : "password"} placeholder="Confirm password" {...field} />
+                              <Input type={showConfirmPassword ? "text" : "password"} placeholder="Confirm password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>

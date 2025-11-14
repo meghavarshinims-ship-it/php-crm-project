@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
 import { useDeleteBill } from "../hooks/useBilling"
-import { Checkbox } from "@/components/ui/checkbox"
+// import { Checkbox } from "@/components/ui/checkbox"
 
 export interface CompanyInfo {
   id: number
@@ -57,31 +57,31 @@ const avatarPalette = [
 export const getBillingColumns = (
   { setPage }: { setPage: (page: number) => void }
 ): ColumnDef<Billing, any>[] => [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && 'indeterminate')
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 40,
-  },
+  // {
+  //   id: 'select',
+  //   header: ({ table }) => (
+  //     <Checkbox
+  //       checked={
+  //         table.getIsAllPageRowsSelected() ||
+  //         (table.getIsSomePageRowsSelected() && 'indeterminate')
+  //       }
+  //       onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+  //       aria-label="Select all"
+  //       className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //     />
+  //   ),
+  //   cell: ({ row }) => (
+  //     <Checkbox
+  //       checked={row.getIsSelected()}
+  //       onCheckedChange={(value) => row.toggleSelected(!!value)}
+  //       aria-label="Select row"
+  //       className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //     />
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   size: 40,
+  // },
   {
     accessorKey: "company_name",
     header: ({ column }) => (

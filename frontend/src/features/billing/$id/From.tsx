@@ -124,6 +124,12 @@ const billingSchema = z.object({
 })
 
 type BillingFormValues = z.infer<typeof billingSchema>
+export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if ((value?.length ?? 0) === 0 && e.key === " ") {
+    e.preventDefault();
+  }
+};
 
 const AddBillingForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
@@ -355,70 +361,6 @@ useEffect(() => {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
                 >
-                  {/* <div className="col-span-12 sm:col-span-4">
-                    <FormField
-                      control={form.control}
-                      name="company_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Type <span className="text-red-500">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Select
-                              value={field.value || "company"} // default selected as Company
-                              onValueChange={field.onChange}
-                            >
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Type" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="company">Company</SelectItem>
-                                <SelectItem value="reseller">Reseller</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage className="text-red-500" />
-                        </FormItem>
-                      )}
-                    />
-                  </div> */}
-
-                  {/* Company */}
-                  {/* <div className="col-span-12 sm:col-span-4">
-                    <FormField
-                      control={form.control}
-                      name="company_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Company <span className="text-red-500">*</span>
-                          </FormLabel>
-                          <FormControl>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Company" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {formData.companies.length > 0 ? (
-                                  formData.companies.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)}>
-                                      {c.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="na" disabled>
-                                    No companies available
-                                  </SelectItem>
-                                )}
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage className="text-red-500" />
-                        </FormItem>
-                      )}
-                    />
-                  </div> */}
                     {/* Type Dropdown */}
                     <div className="col-span-12 sm:col-span-4">
                       <FormField
@@ -451,11 +393,11 @@ useEffect(() => {
                       name="company_id"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Client <span className="text-red-500">*</span></FormLabel>
+                          <FormLabel>Company <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Client" />
+                                <SelectValue placeholder="Select Company" />
                               </SelectTrigger>
                               <SelectContent>
                                 {clients.length > 0 ? (
@@ -465,7 +407,7 @@ useEffect(() => {
                                     </SelectItem>
                                   ))
                                 ) : (
-                                  <SelectItem value="na" disabled>No clients available</SelectItem>
+                                  <SelectItem value="na" disabled>No Company available</SelectItem>
                                 )}
                               </SelectContent>
                             </Select>
@@ -607,6 +549,7 @@ useEffect(() => {
                                 type="number"
                                 placeholder={`Enter ${label}`}
                                 {...field}
+                                onKeyDown={preventLeadingSpace(field.value)}
                               />
                             </FormControl>
                             <FormMessage className="text-red-500" />

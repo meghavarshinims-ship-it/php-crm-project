@@ -14,7 +14,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog"
 import { toast } from "@/lib/toast-utils"
-import { Checkbox } from "@/components/ui/checkbox"
+// import { Checkbox } from "@/components/ui/checkbox"
 import { useDeleteCompany } from "../hooks/useCompany"
 
 // 🧩 Company type (matches your API)
@@ -50,33 +50,33 @@ export const getCompanyColumns = ({
   isReseller
 }: GetCompanyColumnsProps): ColumnDef<Company, any>[] => {
   const columns: ColumnDef<Company, any>[] = [
-    {
-      id: "select",
-      header: ({ table }) => (
-        <div className="w-[30px]">
-          <Checkbox
-            checked={
-              table.getIsAllPageRowsSelected() ||
-              (table.getIsSomePageRowsSelected() && "indeterminate")
-            }
-            onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-            aria-label="Select all"
-            className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-          />
-        </div>
-      ),
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          aria-label="Select row"
-          className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-        />
-      ),
-      enableSorting: false,
-      enableHiding: false,
-      size: 40,
-    },
+    // {
+    //   id: "select",
+    //   header: ({ table }) => (
+    //     <div className="w-[30px]">
+    //       <Checkbox
+    //         checked={
+    //           table.getIsAllPageRowsSelected() ||
+    //           (table.getIsSomePageRowsSelected() && "indeterminate")
+    //         }
+    //         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+    //         aria-label="Select all"
+    //         className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+    //       />
+    //     </div>
+    //   ),
+    //   cell: ({ row }) => (
+    //     <Checkbox
+    //       checked={row.getIsSelected()}
+    //       onCheckedChange={(value) => row.toggleSelected(!!value)}
+    //       aria-label="Select row"
+    //       className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+    //     />
+    //   ),
+    //   enableSorting: false,
+    //   enableHiding: false,
+    //   size: 40,
+    // },
   ]
 
  columns.push({

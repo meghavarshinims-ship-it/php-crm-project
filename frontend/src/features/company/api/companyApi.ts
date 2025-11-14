@@ -71,7 +71,6 @@ export const getCompanies = async (
 // ✅ Get company by ID
 export const getCompanyById = async (id: number): Promise<Company> => {
   const { data } = await axios.get(`/companies/info/${id}`)
-  console.log(data.data)
   return data.data?.company || {}
 }
 

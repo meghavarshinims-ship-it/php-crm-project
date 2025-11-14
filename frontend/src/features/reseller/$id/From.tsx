@@ -140,6 +140,25 @@ export const resellerSchema = z
   })
 type ResellerFormValues = z.infer<typeof resellerSchema>
 
+export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const isLetter = /^[A-Za-z]$/.test(e.key);
+  const isSpace = e.key === " ";
+  const isControlKey = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key);
+  if ((value?.length ?? 0) === 0 && isSpace) {
+    e.preventDefault();
+    return;
+  }
+  if (isControlKey) return;
+  if (!isLetter && !isSpace) {
+    e.preventDefault();
+  }
+};
+export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if ((value?.length ?? 0) === 0 && e.key === " ") {
+    e.preventDefault();
+  }
+};
 // ==========================
 // Add/Edit Reseller Form
 // ==========================
@@ -402,7 +421,7 @@ const AddResellerForm: React.FC = () => {
                         Reseller Name <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter reseller name' {...field} />
+                        <Input placeholder='Enter reseller name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -421,7 +440,7 @@ const AddResellerForm: React.FC = () => {
                         Contact Person <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter contact person' {...field} />
+                        <Input placeholder='Enter contact person' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -471,7 +490,8 @@ const AddResellerForm: React.FC = () => {
                           placeholder='Enter email address'
                           {...field}
                           disabled={!!resellerId}
-                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"                        />
+                          className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
+                          onKeyDown={preventLeadingSpace(field.value)}                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -587,6 +607,7 @@ const AddResellerForm: React.FC = () => {
                                   type={showPassword ? 'text' : 'password'}
                                   placeholder='Enter password'
                                   {...field}
+                                  onKeyDown={preventLeadingSpace(field.value)}
                                 />
                                 <button
                                   type='button'
@@ -631,6 +652,7 @@ const AddResellerForm: React.FC = () => {
                                   }
                                   placeholder='Confirm password'
                                   {...field}
+                                  onKeyDown={preventLeadingSpace(field.value)}
                                 />
                                 <button
                                   type='button'
@@ -670,7 +692,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Business Name <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter business name' {...field} />
+                        <Input placeholder='Enter business name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -685,7 +707,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Business Niche <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter business niche' {...field} />
+                        <Input placeholder='Enter business niche' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -723,7 +745,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Address <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter address' {...field} />
+                        <Input placeholder='Enter address' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -816,7 +838,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Zip <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter zip code' {...field} />
+                        <Input placeholder='Enter zip code' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

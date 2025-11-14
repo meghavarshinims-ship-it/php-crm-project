@@ -2,7 +2,7 @@ import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Bell, PlusCircle, MoreVertical, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+// import { Checkbox } from "@/components/ui/checkbox"
 import {
   Popover,
   PopoverContent,
@@ -21,6 +21,7 @@ import { toast } from "@/lib/toast-utils"
 import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 import { sendInvoiceRemainder } from "../api/invoice"
 import { useAuth } from "@/context/AuthContext"
+import { useDownloadInvoicePDF } from "../hooks/useInvoice"
 
 export interface Invoice {
   id: number
@@ -35,35 +36,35 @@ export interface Invoice {
 }
 
 export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <div className="flex w-12 items-center justify-center">
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          onClick={(e) => e.stopPropagation()}
-          className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-        />
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex w-12 items-center justify-center">
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          onClick={(e) => e.stopPropagation()}
-          className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-        />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 50,
-  },
+  // {
+  //   id: "select",
+  //   header: ({ table }) => (
+  //     <div className="flex w-12 items-center justify-center">
+  //       <Checkbox
+  //         checked={
+  //           table.getIsAllPageRowsSelected() ||
+  //           (table.getIsSomePageRowsSelected() && "indeterminate")
+  //         }
+  //         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+  //         onClick={(e) => e.stopPropagation()}
+  //         className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //       />
+  //     </div>
+  //   ),
+  //   cell: ({ row }) => (
+  //     <div className="flex w-12 items-center justify-center">
+  //       <Checkbox
+  //         checked={row.getIsSelected()}
+  //         onCheckedChange={(value) => row.toggleSelected(!!value)}
+  //         onClick={(e) => e.stopPropagation()}
+  //         className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //       />
+  //     </div>
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   size: 50,
+  // },
   {
     accessorKey: "id",
     header: ({column}) => 
@@ -248,18 +249,26 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       const [confirmPDF, setConfirmPDF] = useState(false)
       const [confirmReminder, setConfirmReminder] = useState(false)
       const [loading, setLoading] = useState(false)
-       const { user, company } = useAuth()
+      const { user, company } = useAuth()
+      const { mutate: downloadPDF, isPending: pdfLoading } = useDownloadInvoicePDF();
 
       const handleExport = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(`Invoice exported as PDF successfully`, {
-            duration: 3000,
-          })
-          setLoading(false)
-          setConfirmPDF(false)
-        }, 1000)
-      }
+        if (!invoice?.id) return;
+
+        downloadPDF(invoice.id, {
+          onSuccess: () => {
+            toast.success(`Invoice exported as PDF successfully`, {
+              duration: 3000,
+            });
+            setConfirmPDF(false);
+          },
+          onError: () => {
+            toast.error("Failed to export PDF. Please try again.", {
+              duration: 3000,
+            });
+          }
+        });
+      };
 
     const handleReminder = async () => {
     if (!invoice?.id) return;
@@ -292,22 +301,22 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="absolute right-0 h-auto w-[210px] p-0">
+            <PopoverContent className="absolute right-0 h-auto w-[200px] p-0">
               <div className="flex flex-col">
-                {status === 'paid' && (
-                    <div
-                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setConfirmPDF(true)
-                      }}
-                    >
-                      <FileText className="text-muted-foreground h-5 w-5" />
-                      <span className="text-sm text-muted-foreground font-bold">
-                        Export as PDF
-                      </span>
-                    </div>
-                  )}
+                <div
+                  className={`flex items-center gap-3 px-4 py-2 
+                    ${status === "paid" ? "cursor-pointer hover:bg-[#F3F4F8]" : "opacity-50 cursor-not-allowed"}`}
+                  onClick={(e) => {
+                    if (status !== "paid") return;
+                    e.stopPropagation();
+                    setConfirmPDF(true);
+                  }}
+                >
+                  <FileText className="text-muted-foreground h-5 w-5" />
+                  <span className="text-sm text-muted-foreground font-semibold">
+                    {pdfLoading ? "Exporting..." : "Export as PDF"}
+                  </span>
+                </div>
 
                {/* { status !=='paid' && <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
@@ -346,7 +355,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                       }}
                     >
                       <Bell className="text-muted-foreground h-5 w-5" />
-                      <span className="text-sm text-muted-foreground font-bold">
+                      <span className="text-sm text-muted-foreground font-semibold">
                         Send Reminder
                       </span>
                     </div>
@@ -359,7 +368,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                       }}
                     >
                       <PlusCircle className="text-muted-foreground h-5 w-5" />
-                      <span className="text-sm text-muted-foreground font-bold">
+                      <span className="text-sm text-muted-foreground font-semibold">
                         Add Payment
                       </span>
                     </div>
