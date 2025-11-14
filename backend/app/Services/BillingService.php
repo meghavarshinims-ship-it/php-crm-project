@@ -354,28 +354,24 @@ public function updateBilling(Request $request, $id)
     }
     
 
- public function getCompanies()
+public function getCompanies()
 {
-    $companies = DB::table('companies as c')
-        ->leftJoin('employees as e', function($join) {
-            $join->on('e.company_id', '=', 'c.id')
-                 ->whereNull('e.deleted_at'); // Exclude deleted employees
-        })
-        ->select('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id', DB::raw('COUNT(e.id) as number_of_count'))
-        ->whereNull('c.deleted_at') // Exclude soft deleted companies
-        ->where(function($query) {
-            $query->whereNull('c.reseller_id') // Companies without reseller
-                  ->orWhere('c.is_reseller', 0); // OR reseller-created companies
-        })
-        ->groupBy('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id')
-        ->orderBy('c.name', 'asc')
-        ->get();
+  $companies = DB::table('companies as c')
+    ->leftJoin('employees as e', function($join) {
+        $join->on('e.company_id', '=', 'c.id')
+             ->whereNull('e.deleted_at');
+    })
+    ->select('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id', DB::raw('COUNT(e.id) as number_of_count'))
+    ->whereNull('c.deleted_at')
+    ->groupBy('c.id', 'c.name', 'c.is_reseller', 'c.reseller_id')
+    ->orderBy('c.name', 'asc')
+    ->get();
+ 
  
     return response()->json([
         'data' => $companies
     ]);
 }
- 
  
  
 // Alternative: Get all resellers (if you have a separate resellers table)
