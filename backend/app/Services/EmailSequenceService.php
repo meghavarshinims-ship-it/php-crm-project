@@ -267,7 +267,7 @@ class EmailSequenceService
     }
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
-       $contact=$this->getEmployeeDatas($module_type, $module_id);
+        $contact = $this->getEmployeeDatas($module_type, $module_id);
         if ($contact) {
             $contactDetails = (object)[
                 'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
@@ -367,6 +367,7 @@ class EmailSequenceService
         switch ($module_type) {
             case 'Contact':
             case 'Contact Created':
+            case 'Contact Updated':
                 $contact = Contact::with('tags')->find($module_id);
                 break;
 
@@ -401,9 +402,12 @@ class EmailSequenceService
         $flattened = [];
         $timezone = $response['data']['timezone']['name'] ?? 'Asia/Kolkata';
         foreach ($sequence['schedules'] as $schedule) {
-            $contactName = $this->getEmployeeDatas($schedule['module_type'], $schedule['module_id'])
+            $contact = $this->getEmployeeDatas($schedule['module_type'], $schedule['module_id']);
+
+            $contactName = $contact
                 ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
                 : null;
+
             if (!$contact) {
                 $note = $schedule['notes'] ?? null;
                 if ($note && isset($note['contact'])) {
@@ -603,5 +607,20 @@ class EmailSequenceService
                 ]);
             }
         }
+    }
+
+    public function SequenceModel() : array
+    {
+        return ['Contacts','Opportunities','Appointments','Payments'];
+    }
+    public function SequenceModellist(string $model) : array
+    {
+        $data = [
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created'],
+            'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
+            'Appointments' => ['Appointment Created', 'Appointment Updated'],
+            'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
+        ];
+        return $data[$model] ?? [];
     }
 }
