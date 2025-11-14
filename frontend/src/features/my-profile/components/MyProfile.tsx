@@ -1,4 +1,4 @@
-import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile } from '@/api/profile';
+import { getAllCalendars, getAllLanguages, getAllTime, getLoginEmployee, updateProfile,deleteProfilePictureApi } from '@/api/profile';
 import { TextEditorToolbar } from '@/components/commonTextEditorToolbar/RichTextEditor';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,10 @@ import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css';
 import fallbackLogo from '@/assets/user.png'
 import { getUserLocation } from '@/api/Employee';
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, 
+  AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogCancel, AlertDialogAction 
+} from "@/components/ui/alert-dialog";
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -354,11 +358,7 @@ const MyProfile = () => {
 
         const phoneRegex = /^\+?[0-9\s\-()]{7,15}$/
 
-        console.log(
-            !phoneRegex.test(phone),
-            phoneRegex,
-            phone
-        )
+
         if (phone?.trim()) {
             setPhoneError(false)
         } else if (!phoneRegex.test(phone)) {
@@ -512,11 +512,6 @@ const MyProfile = () => {
         });
     };
 
-    const handleRemove = () => {
-        setSelectedImage(null);
-        // setSelectedImage({ file: null, preview: fallbackLogo });
-
-    };
 
     const validateEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -626,6 +621,23 @@ const MyProfile = () => {
         }
     }, [signature]);
 
+
+    const deleteProfilePicture = async (employeeId?: number) => {
+    try {
+        await deleteProfilePictureApi(employeeId);
+        setSelectedImage(null);
+        setShowFallback(true);
+           if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+        toast.success("Profile removed successfully", { duration: 3000});
+
+    } catch (error: any) {
+         toast.error(error?.response?.data?.message || "Failed to delete profile picture", { duration: 3000});
+    }
+    };
+
+
     return (
         <>
             <div className="p-4 sm:p-6">
@@ -662,13 +674,40 @@ const MyProfile = () => {
                                 Upload <Upload className="h-4 w-4" />
                             </Button>
                             <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
-                    <Button onClick={handleRemove}
-                        disabled={
-                            (!selectedImage?.preview && !profileData?.company?.logo)
-                        }
-                        className="bg-light hover:bg-[#CBD5E1]  text-dark border border-2px-dark">
-                            Remove <Trash2 className="h-4 w-4" />
-                        </Button>
+                  
+                  
+                                          <AlertDialog>  <AlertDialogTrigger asChild>
+                            <Button
+                            disabled={
+                                (!selectedImage?.preview && !profileData?.company?.logo)
+                            }
+                            className="bg-light hover:bg-[#CBD5E1] text-dark border border-2px-dark"
+                            >
+                            Remove <Trash2 className="h-4 w-4 ml-1" />
+                            </Button>
+                        </AlertDialogTrigger>
+
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                            <AlertDialogTitle>Remove Profile Picture?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action will permanently remove the profile picture. 
+                                Are you sure you want to continue?
+                            </AlertDialogDescription>
+                            </AlertDialogHeader>
+
+                            <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() => deleteProfilePicture(profileData?.id)}   
+                                className="bg-red-600 hover:bg-red-700 text-white"
+                            >
+                                Yes, Remove
+                            </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                        </AlertDialog>
+
                         </div>
                         <p className="text-xs text-[#64748B] ">We support PNGs and JPEGs under 2MB</p>
                     </div>

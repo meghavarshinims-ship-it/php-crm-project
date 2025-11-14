@@ -802,6 +802,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
 
+        //Delete Profile Image
+        Route::post('/employee/remove-profile-picture', [EmployeeProfileController::class, 'removeProfilePicture']);
+
+
         // Business Types
         //----------------------------------
         Route::apiResource("business-types", BusinessTypeController::class);
