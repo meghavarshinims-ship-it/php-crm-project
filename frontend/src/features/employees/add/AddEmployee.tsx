@@ -745,8 +745,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   // }, [currentEmployeeId]);
 
   const fieldRequiredMessages: Record<string, string> = {
-    // username: "Username is required.",
-    // password: "Password is required.",
+     username: "Username is required.",
+     password: "Password is required.",
     first_name: 'First name is required.',
     last_name: 'Last name is required.',
     work_email: 'Primary email is required.',
@@ -756,7 +756,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     // state: "State selection is required.",
     // city: "City selection is required.",
     // address: "Address is required.",
-    // mobile_no: 'Primary number is required.',
+     mobile_no: 'Primary number is required.',
     work_phone_no: 'Secondary number is required.',
     emergency_mobile_no: 'Mobile number is required.',
     role_id: 'Role is required.',
@@ -956,10 +956,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       // "state",
       // "city",
       // "address",
-      // 'mobile_no',
+       'mobile_no',
       // "work_phone_no",
       // "job_title"
-      // 'role_id',
+       'role_id',
     ]
 
     // Add employee_id to required fields ONLY in add mode
@@ -968,7 +968,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       requiredFields = requiredFields.filter((field) => field !== 'password')
     }
 
-    console.log('@validateForm', formData, requiredFields)
+
 
     // Validate required fields
     requiredFields.forEach((field) => {
@@ -1092,9 +1092,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     setErrors(newErrors)
 
-    console.log('Form validation result:', isValid)
-    console.log('Validation errors:', newErrors)
-    // console.log('Employee ID (edit mode):', employeeId);
+
 
     return isValid
   }
@@ -1466,7 +1464,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     { label: 'Last Name', field: 'last_name', required: false },
     { label: 'Primary Email', field: 'work_email', required: true },
     { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: false },
+    { label: 'Primary Number', field: 'mobile_no', required: true },
     { label: 'Secondary Number', field: 'work_phone_no', required: false },
   ]
 
@@ -2043,7 +2041,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role</Label>
+            <Label>Employee Role<span className='text-destructive'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
@@ -2060,7 +2058,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 ))}
               </SelectContent>
             </Select>
-            {/* {errors.role_id && (
+            {errors.role_id && (
               <p
                 id='job_title-error'
                 className='text-destructive mt-1 flex items-center gap-1 text-xs'
@@ -2068,7 +2066,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
               </p>
-            )} */}
+            )} 
           </div>
           
           <div className='space-y-2'>

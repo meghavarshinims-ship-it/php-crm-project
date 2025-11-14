@@ -26,6 +26,7 @@ import {
   getBillingFormData,
   BillingFormData,
   getBillById,
+  getBillingOrganization,
 } from "../api/billingApi"
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
@@ -104,6 +105,7 @@ export function AddBillingSkeleton() {
 }
 // ✅ Validation schema
 const billingSchema = z.object({
+  type: z.string().optional(),
   company_id: z.string().nonempty("Company is required"),
   billing_frequency: z.string().nonempty("Billing frequency is required"),
   billing_type: z.string().nonempty("Billing type is required"),
@@ -122,6 +124,12 @@ const billingSchema = z.object({
 })
 
 type BillingFormValues = z.infer<typeof billingSchema>
+export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if ((value?.length ?? 0) === 0 && e.key === " ") {
+    e.preventDefault();
+  }
+};
 
 const AddBillingForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
@@ -133,7 +141,6 @@ const AddBillingForm: React.FC = () => {
 
 
   const [formData, setFormData] = useState<BillingFormData>({
-    companies: [],
     billing_frequency_options: [],
     billing_type_options: [],
     months: [],
@@ -147,6 +154,7 @@ const AddBillingForm: React.FC = () => {
   const form = useForm<BillingFormValues>({
     resolver: zodResolver(billingSchema),
     defaultValues: {
+      type: "companies",
       company_id: "",
       billing_frequency: "",
       billing_type: "",
@@ -210,6 +218,7 @@ const AddBillingForm: React.FC = () => {
   // ✅ Submit
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
+      billing_users: data.type,
       company_id: Number(data.company_id),
       company: "N/A",
       billing_frequency: data.billing_frequency,
@@ -226,10 +235,10 @@ const AddBillingForm: React.FC = () => {
     try {
       if (billingId) {
         await updateBill({ id: billingId, bill: payload })
-        toast.success("Billing updated successfully")
+        toast.success("Billing updated successfully", {duration: 3000})
       } else {
         await createBill(payload)
-        toast.success("Billing created successfully")
+        toast.success("Billing created successfully", {duration: 3000})
       }
       navigate({ to: `/${identifier}/billing` })
     } catch (error: any) {
@@ -261,6 +270,7 @@ const AddBillingForm: React.FC = () => {
 
 
   const watchBillingFrequency = form.watch("billing_frequency")
+  const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")
   const watchCost = form.watch("cost")
   const watchTax = form.watch("tax_percentage")
@@ -274,7 +284,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
       if(watchBillingFrequency && watchBillingType){
         if(watchBillingType ==='employee'){
-            setCostText(`Cost per ${watchBillingFrequency} per Employee`)
+            setCostText(`Cost per ${watchBillingFrequency} per `)
         } else {
           setCostText(`${toTitleCase(watchBillingType)} - Cost per ${watchBillingFrequency}`)
         }
@@ -288,10 +298,10 @@ useEffect(() => {
   const companyId = Number(watchCompanyId)
 
   
-    const selectedCompany = formData?.companies?.find(
+    const selectedCompany = clients?.find(
     (c: any) => Number(c.id) === companyId
   )
-    const employeeCount = selectedCompany?.employees_count || 0
+    const employeeCount = selectedCompany?.number_of_count || 0
       setEmployeeCount(employeeCount)
 
   if (!watchBillingType || !cost) {
@@ -312,6 +322,27 @@ useEffect(() => {
   }
 }, [watchBillingType, watchCost, watchTax, watchCompanyId, formData])
 
+const type = form.watch('type') || 'companies';
+const [clients, setClients] = useState<{ id: number; name: string; number_of_count: number }[]>([]);
+
+useEffect(() => {
+  const fetchAndSetClients = async () => {
+    try {
+      const orgData = await getBillingOrganization(type) ;
+      setFormData(prev => ({
+        ...prev,
+        ...orgData,
+      }));
+      setClients(orgData.data);
+
+      form.setValue('company_id', '');
+    } catch (err) {
+      console.error("Failed to fetch organizations", err);
+    }
+  };
+
+  fetchAndSetClients();
+}, [type]);
 
   return (
     <>
@@ -330,32 +361,53 @@ useEffect(() => {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
                 >
-                  {/* Company */}
-                  <div className="col-span-12 sm:col-span-4">
-                    <FormField
+                    {/* Type Dropdown */}
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormField
+                      control={form.control}
+                      name="type"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Type <span className="text-red-500">*</span></FormLabel>
+                          <FormControl>
+                            <Select value={field.value || "companies"} onValueChange={field.onChange}>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select Type" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="companies">Company</SelectItem>
+                                <SelectItem value="resellers">Reseller</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage className="text-red-500" />
+                        </FormItem>
+                      )}
+                    />
+                    </div>
+
+                    {/* Client / Company Dropdown */}
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormField
                       control={form.control}
                       name="company_id"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>
-                            Company <span className="text-red-500">*</span>
-                          </FormLabel>
+                          <FormLabel>Company <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select Company" />
                               </SelectTrigger>
                               <SelectContent>
-                                {formData.companies.length > 0 ? (
-                                  formData.companies.map((c) => (
+                                {clients.length > 0 ? (
+                                  clients.map((c) => (
                                     <SelectItem key={c.id} value={String(c.id)}>
                                       {c.name}
                                     </SelectItem>
                                   ))
                                 ) : (
-                                  <SelectItem value="na" disabled>
-                                    No companies available
-                                  </SelectItem>
+                                  <SelectItem value="na" disabled>No Company available</SelectItem>
                                 )}
                               </SelectContent>
                             </Select>
@@ -364,7 +416,7 @@ useEffect(() => {
                         </FormItem>
                       )}
                     />
-                  </div>
+                    </div>
 
                   {/* Dynamic Selects */}
                   {[
@@ -399,11 +451,18 @@ useEffect(() => {
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {options.map((opt) => (
-                                    <SelectItem key={opt.value} value={String(opt.value)}>
-                                      {opt.label}
-                                    </SelectItem>
-                                  ))}
+                                  {options.map((opt) => {
+                                    let displayLabel = opt.label;
+                                    if (name === "billing_type" && opt.value === "employee") {
+                                      displayLabel =
+                                      watchType === "companies" ? "Per Employees" : "Per Employees";
+                                    }
+                                    return (
+                                      <SelectItem key={opt.value} value={String(opt.value)}>
+                                        {displayLabel}
+                                      </SelectItem>
+                                    );
+                                  })}
                                 </SelectContent>
                               </Select>
                             </FormControl>
@@ -456,17 +515,16 @@ useEffect(() => {
                             <FormLabel>
                               {costText ? costText : "Cost ($)"} <span className="text-red-500">*</span>
                             </FormLabel>
-
-                            {/* ✅ Show employee count only if billing type is employee */}
-                            {watchBillingType === "employee" && (
-                              <span className="text-sm font-medium text-gray-600">
-                                Total Employee(s): {employeeCount}
-                              </span>
-                            )}
                           </div>
                           <FormControl>
                             <Input type="number" placeholder="Enter Cost" {...field} />
                           </FormControl>
+                           {/* ✅ Show employee count only if billing type is employee */}
+                            {watchBillingType === "employee" && (
+                              <span className="text-sm font-medium text-gray-600">
+                                Total {watchType ==='companies' ? "Employees": "Employees" } : {employeeCount}
+                              </span>
+                            )}
                           <FormMessage className="text-red-500" />
                         </FormItem>
                       )}
@@ -491,6 +549,7 @@ useEffect(() => {
                                 type="number"
                                 placeholder={`Enter ${label}`}
                                 {...field}
+                                onKeyDown={preventLeadingSpace(field.value)}
                               />
                             </FormControl>
                             <FormMessage className="text-red-500" />

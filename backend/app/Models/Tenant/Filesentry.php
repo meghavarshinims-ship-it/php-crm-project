@@ -62,7 +62,7 @@ class Filesentry extends Model
                 ]);
 
                 $mediaSetting = MediaStorageSetting::first();
-
+         
                 if (!$mediaSetting) {
                     MediaStorageSetting::create([
                         'id' => Str::uuid(),

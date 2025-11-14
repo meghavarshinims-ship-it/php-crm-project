@@ -25,3 +25,11 @@ export const getEmployeeProfile = async () => {
     const { data } = await axios.get(`/employee-profile-picture`);
     return data.data;
 };
+
+
+export const deleteProfilePictureApi = async (employeeId?: number) => {
+  const res = await axios.post("/employee/remove-profile-picture", {
+    employee_id: employeeId ?? undefined,
+  });
+  return res.data.data;
+};

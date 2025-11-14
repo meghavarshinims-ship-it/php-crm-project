@@ -110,7 +110,7 @@ export default function MonthView({ date }: MonthViewProps) {
                         return (
                           <div
                             key={event.id}
-                            className="flex cursor-pointer truncate rounded-[8px] px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95"
+                            className="flex cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95 transition-all duration-150 hover:scale-[1.02] hover:shadow-md"
                             style={{
                               background: colors.bg,
                               border: `1px solid ${colors.border}`,
@@ -121,10 +121,10 @@ export default function MonthView({ date }: MonthViewProps) {
                               setOpenViewDialog(true)
                             }}
                           >
-                            <div className="flex-1 truncate">
+                            <div className="flex-1 truncate font-semibold">
                               {event.title}
                             </div>
-                            <div className='font-semibold'>{parseTime(event.start_time)}</div>
+                            <div className='font-medium'>{parseTime(event.start_time)}</div>
                           </div>
                         )
                       })}

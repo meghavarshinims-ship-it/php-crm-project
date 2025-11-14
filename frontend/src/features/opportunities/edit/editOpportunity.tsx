@@ -1779,6 +1779,7 @@ import {
   // handlePrint, 
   createDownloadHandler 
 } from '@/components/EmailThreadComponent'
+import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 
 type Email = {
   id: string
@@ -1795,7 +1796,7 @@ type Email = {
 type EmailHistoryProps = {
   groupedEmails: any
   onDelete?: (id: string) => void
-  activeTab?: string
+  editOpportunityActiveTab?: string
   showCreationModel?: boolean
   setOpenConfirmDelete: any
   refreshData: any
@@ -1862,7 +1863,7 @@ function groupEmailsByMonth(data: any) {
 function EmailHistory({
   groupedEmails,
   onDelete,
-  activeTab,
+  editOpportunityActiveTab,
   showCreationModel,
   setOpenConfirmDelete,
   refreshData,
@@ -1894,7 +1895,7 @@ function EmailHistory({
       <div>
         {showCreationModel && (
           <CreationModel
-            mode={activeTab}
+            mode={editOpportunityActiveTab}
             refreshData={refreshData}
             profileData={toEmail}
           />
@@ -1920,7 +1921,7 @@ function EmailHistory({
     <div className='flex flex-col gap-6'>
       {showCreationModel && (
         <CreationModel
-          mode={activeTab}
+          mode={editOpportunityActiveTab}
           refreshData={refreshData}
           profileData={toEmail}
         />
@@ -3472,7 +3473,8 @@ const EditOpportunities = ({ }) => {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
-  const [activeTab, setActiveTab] = useState<TabKey>('opportunity details')
+  const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
+  const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
   const [searchNotes, setSearchNotes] = useState('')
   const [searchCallLogs, setSearchCallLogs] = useState('')
@@ -3680,9 +3682,9 @@ const EditOpportunities = ({ }) => {
       <Tabs
         onValueChange={(value) => {
           setShowCreationModel(false)
-          setActiveTab(value.toLocaleLowerCase() as TabKey)
+          setEditOpportunityActiveTab(value.toLocaleLowerCase() as TabKey)
         }}
-        value={activeTab}
+        value={editOpportunityActiveTab}
       >
         <TabsList className='sticky top-[63px] z-20 grid w-full grid-cols-28 gap-2 border-1 border-gray-100 bg-white'>
           {tabs.map(({ value, label }) => (
@@ -3759,7 +3761,7 @@ const EditOpportunities = ({ }) => {
               <div className='flex flex-col gap-4'>
                 {showCreationModel && (
                   <CreationModel
-                    mode={activeTab}
+                    mode={editOpportunityActiveTab}
                     profileData={{
                       name: `${opportunityData?.contact?.first_name}${opportunityData?.contact?.last_name ? ' ' + opportunityData.contact.last_name : ''}`,
                       profileUrl: opportunityData?.contact?.profile,
@@ -3880,7 +3882,7 @@ const EditOpportunities = ({ }) => {
               <div className='flex flex-col gap-4'>
                 {showCreationModel && (
                   <CreationModel
-                    mode={activeTab}
+                    mode={editOpportunityActiveTab}
                     profileData={{
                       name:
                         opportunityData?.contact?.first_name +
@@ -4250,7 +4252,7 @@ const EditOpportunities = ({ }) => {
                   <EmailHistory
                     groupedEmails={emailLogsData}
                     onDelete={(id) => setDeleteMailId(id)}
-                    activeTab={activeTab}
+                    editOpportunityActiveTab={editOpportunityActiveTab}
                     showCreationModel={showCreationModel}
                     setOpenConfirmDelete={setOpenConfirmDelete}
                     refreshData={refreshData}

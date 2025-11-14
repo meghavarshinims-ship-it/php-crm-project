@@ -14,14 +14,16 @@ class ResellerCreationWelcomeMail extends Mailable
 
     public $reseller;
     public $employee;
+    public $password; // Add password property
 
     /**
      * Create a new message instance.
      */
-    public function __construct($reseller, $employee) // Changed parameters to match usage
+    public function __construct($reseller, $employee, $password) // Add password parameter
     {
         $this->reseller = $reseller;
         $this->employee = $employee;
+        $this->password = $password; // Store password
     }
 
     /**
@@ -30,7 +32,7 @@ class ResellerCreationWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to ' . config('app.name') . ' - Reseller Registration Successful!', // Updated subject
+            subject: 'Welcome to ' . config('app.name') . ' - Reseller Registration Successful!',
             from: config('mail.from.address'),
             replyTo: config('mail.support.address', config('mail.from.address')),
         );
@@ -42,10 +44,11 @@ class ResellerCreationWelcomeMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.reseller.registration-welcome', // You might want a separate reseller template
+            markdown: 'emails.reseller.registration-welcome',
             with: [
-                'reseller' => $this->reseller, // Changed from company to reseller
+                'reseller' => $this->reseller,
                 'employee' => $this->employee,
+                'password' => $this->password, // Pass password to view
             ],
         );
     }

@@ -70,8 +70,6 @@ const CompanyListView: React.FC = () => {
     isError: boolean
   }
 
-  // const deleteCompany = useDeleteCompany(setPage)
-
   // ✅ Handlers
   const handleSearch = useCallback((value: string) => {
     setSearchQuery(value)
@@ -82,12 +80,6 @@ const CompanyListView: React.FC = () => {
     navigate({ to: `/${identifier}/company/add` })
   }, [identifier, navigate])
 
-  // const handleDelete = useCallback(
-  //   (id: number ) => {
-  //     deleteCompany.mutate(id)
-  //   },
-  //   [deleteCompany]
-  // )
 
   // ✅ Columns
  const companyColumns = useMemo(

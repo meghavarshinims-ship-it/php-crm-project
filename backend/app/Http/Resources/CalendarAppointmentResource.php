@@ -56,6 +56,7 @@ class CalendarAppointmentResource extends JsonResource
             'guest_list'         => $this->guest_list,
             'guest_contacts'     => ContactResource::collection($this->whenLoaded('contacts')),
             'guest_non_contacts' => $this->non_contact_guest_emails,
+            'appointment_color' => $this->appointment_color,
         ];
     }
 }

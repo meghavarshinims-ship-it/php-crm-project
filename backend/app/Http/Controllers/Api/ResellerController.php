@@ -9,9 +9,14 @@ use App\Services\ResellerService;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Reseller;
+use Illuminate\Support\Facades\DB;
+use App\Models\Tenant\Employee;
+use App\Models\Tenant\Company;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
+
 use App\Jobs\SendResellerCreationWelcomeJob;
-
-
 use Illuminate\Http\Request;
 use Exception;
 
@@ -34,8 +39,15 @@ public function register(Request $request)
             'password' => 'required|string|min:8|confirmed',
             'contact_person' => 'required|string|max:100',
             'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'business_name' => 'required|string|max:255',
+            'business_phone' => 'required|string|max:20',
+            'address' => 'required|string|max:500',
+            'city_id' => 'required|exists:cities,id', // Change from city string to city_id
+            'state_id' => 'required|exists:states,id', // Change from state string to state_id
+            'country_id' => 'required|exists:countries,id', // Change from country string to country_id
+            'zip' => 'required|string|max:20',
+            'business_niche' => 'nullable|string|max:255',
         ]);
-
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
@@ -46,8 +58,8 @@ public function register(Request $request)
 
         $result = $this->resellerService->registerReseller($request);
 
-        SendResellerCreationWelcomeJob::dispatch($result['company'], $result['employee']);
-
+       // Pass the plain password from the request to the job
+        SendResellerCreationWelcomeJob::dispatch($result['reseller'], $result['employee'], $request->password);        
         return response()->json([
             'success' => true,
             'message' => 'Reseller registered successfully',
@@ -60,7 +72,17 @@ public function register(Request $request)
                     'contact_person' => $result['reseller']->contact_person,
                     'employee_id' => $result['reseller']->employee_id,
                     'reseller_logo' => $result['reseller']->getRawOriginal('reseller_logo') ? '/' . $result['reseller']->getRawOriginal('reseller_logo') : null,
+                    // Include new fields in response
+                    'business_name' => $result['reseller']->business_name,
+                    'business_niche' => $result['reseller']->business_niche,
+                    'business_phone' => $result['reseller']->business_phone,
+                    'address' => $result['reseller']->address,
+                    'city' => $result['reseller']->city,
+                    'state' => $result['reseller']->state,
+                    'country' => $result['reseller']->country,
+                    'zip' => $result['reseller']->zip,
                 ],
+                
                 'company' => [
                     'id' => $result['company']->id,
                     'name' => $result['company']->name,
@@ -129,26 +151,165 @@ public function store(ResellerRequest $request)
     }
 }
     /** ✅ List all resellers */
-    public function index(Request $request)
-    {
-        try {
-            $result = $this->resellerService->listResellers($request);
-            
+public function index(Request $request)
+{
+    try {
+        $limit = $request->has('limit') ? $request->limit : config('crm.limit', 15);
+        $result = $this->resellerService->listResellers($request);
+        
+        // Handle 'all' limit
+        if ($limit === 'all') {
+            $data = $result instanceof \Illuminate\Database\Eloquent\Collection 
+                ? $result 
+                : collect($result);
+                
             return response()->json([
                 'success' => true,
                 'message' => 'Resellers retrieved successfully',
-                'data' => $result
+                'data' => $data->values(),
+                'meta' => [
+                    'current_page' => 1,
+                    'last_page' => 1,
+                    'per_page' => $data->count(),
+                    'total' => $data->count(),
+                ],
+                'links' => [
+                    [
+                        'url' => null,
+                        'label' => '&laquo; Previous',
+                        'page' => null,
+                        'active' => false
+                    ],
+                    [
+                        'url' => request()->fullUrl(),
+                        'label' => '1',
+                        'page' => 1,
+                        'active' => true
+                    ],
+                    [
+                        'url' => null,
+                        'label' => 'Next &raquo;',
+                        'page' => null,
+                        'active' => false
+                    ]
+                ]
             ]);
-            
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to fetch resellers',
-                'error' => $e->getMessage()
-            ], 500);
         }
-    }
 
+        // Check if the result is already paginated
+        if ($result instanceof \Illuminate\Pagination\LengthAwarePaginator) {
+            // Generate proper pagination links
+            $links = [];
+
+            // Previous link
+            $links[] = [
+                'url' => $result->previousPageUrl(),
+                'label' => '&laquo; Previous',
+                'page' => $result->currentPage() > 1 ? $result->currentPage() - 1 : null,
+                'active' => false
+            ];
+
+            // Page links
+            for ($page = 1; $page <= $result->lastPage(); $page++) {
+                $links[] = [
+                    'url' => $result->url($page),
+                    'label' => (string) $page,
+                    'page' => $page,
+                    'active' => $page === $result->currentPage()
+                ];
+            }
+
+            // Next link
+            $links[] = [
+                'url' => $result->nextPageUrl(),
+                'label' => 'Next &raquo;',
+                'page' => $result->currentPage() < $result->lastPage() ? $result->currentPage() + 1 : null,
+                'active' => false
+            ];
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Resellers retrieved successfully',
+                'data' => $result->items(),
+                'meta' => [
+                    'current_page' => $result->currentPage(),
+                    'last_page' => $result->lastPage(),
+                    'per_page' => $result->perPage(),
+                    'total' => $result->total(),
+                ],
+                'links' => $links
+            ]);
+        }
+        
+        // If it's a collection, manually paginate it
+        $page = $request->get('page', 1);
+        
+        $paginatedData = $result instanceof \Illuminate\Database\Eloquent\Collection 
+            ? $result->forPage($page, $limit) 
+            : collect($result)->forPage($page, $limit);
+            
+        $total = $result instanceof \Illuminate\Database\Eloquent\Collection 
+            ? $result->count() 
+            : count($result);
+        
+        $lastPage = ceil($total / $limit);
+        
+        // Generate proper pagination links for manual pagination
+        $baseUrl = request()->url();
+        $queryParams = request()->query();
+        
+        $links = [];
+
+        // Previous link
+        $prevUrl = $page > 1 ? $baseUrl . '?' . http_build_query(array_merge($queryParams, ['page' => $page - 1])) : null;
+        $links[] = [
+            'url' => $prevUrl,
+            'label' => '&laquo; Previous',
+            'page' => $page > 1 ? $page - 1 : null,
+            'active' => false
+        ];
+
+        // Page links
+        for ($p = 1; $p <= $lastPage; $p++) {
+            $pageUrl = $baseUrl . '?' . http_build_query(array_merge($queryParams, ['page' => $p]));
+            $links[] = [
+                'url' => $pageUrl,
+                'label' => (string) $p,
+                'page' => $p,
+                'active' => $p === (int)$page
+            ];
+        }
+
+        // Next link
+        $nextUrl = $page < $lastPage ? $baseUrl . '?' . http_build_query(array_merge($queryParams, ['page' => $page + 1])) : null;
+        $links[] = [
+            'url' => $nextUrl,
+            'label' => 'Next &raquo;',
+            'page' => $page < $lastPage ? $page + 1 : null,
+            'active' => false
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Resellers retrieved successfully',
+            'data' => $paginatedData->values(),
+            'meta' => [
+                'current_page' => (int)$page,
+                'last_page' => $lastPage,
+                'per_page' => (int)$limit,
+                'total' => $total,
+            ],
+            'links' => $links
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch resellers',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
     /** ✅ Show reseller */
     public function show($id)
     {
@@ -171,14 +332,16 @@ public function store(ResellerRequest $request)
     }
 
     /** ✅ Update reseller */
-  public function update(ResellerRequest $request, $id)
+public function update(ResellerRequest $request, $id)
 {
     try {
         $result = $this->resellerService->updateReseller($request, $id);
         
-        // If the result contains a reseller object, use getRawOriginal
+        // Refresh the reseller to get latest data
         if (isset($result['reseller'])) {
-            $result['reseller']['reseller_logo'] = $result['reseller']->getRawOriginal('reseller_logo') ? '/' . $result['reseller']->getRawOriginal('reseller_logo') : null;
+            $freshReseller = $result['reseller']->fresh();
+            $result['reseller'] = $freshReseller;
+            $result['reseller']['reseller_logo'] = $freshReseller->getRawOriginal('reseller_logo') ? '/' . $freshReseller->getRawOriginal('reseller_logo') : null;
         }
         
         return response()->json([
@@ -196,32 +359,96 @@ public function store(ResellerRequest $request)
     }
 }
 
-    /** ✅ Delete reseller */
-    public function destroy($id)
-    {
-        try {
-            $this->resellerService->deleteReseller($id);
+/** ✅ Delete reseller */
+public function destroy($id)
+{
+    try {
+        DB::transaction(function () use ($id) {
+            // Get the reseller first
+            $reseller = Reseller::findOrFail($id);
             
-            return response()->json([
-                'success' => true,
-                'message' => 'Reseller deleted successfully',
-                'data' => null
-            ]);
-            
-        } catch (Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Deletion failed',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
+            // Get all companies under this reseller from MASTER database
+            $companies = \App\Models\Company::where('reseller_id', $id)->get();
 
+            // Soft delete related employees and companies in MASTER database
+            // Use the correct namespace for Employee model or check what it should be
+            if (class_exists('App\Models\Employee')) {
+                \App\Models\Employee::where('reseller_id', $id)->update(['deleted_at' => now()]);
+            } else {
+                // If Employee model doesn't exist in App\Models, try alternative approach
+                DB::table('employees')->where('reseller_id', $id)->update(['deleted_at' => now()]);
+            }
+
+            // Soft delete companies in master database
+            \App\Models\Company::where('reseller_id', $id)->update(['deleted_at' => now()]);
+
+            // Now handle tenant databases for each company
+            foreach ($companies as $company) {
+                $this->softDeleteInTenantDatabase($company->database_name, $id);
+            }
+
+            // Finally delete the reseller
+            $this->resellerService->deleteReseller($id);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Reseller and all related accounts deleted successfully',
+            'data' => null
+        ]);
+
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Deletion failed',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+/**
+ * Soft delete records in tenant database using raw SQL approach
+ */
+private function softDeleteInTenantDatabase($databaseName, $resellerId)
+{
+    try {
+        // Use raw SQL to update records in tenant database
+        $tables = ['employees', 'companies', 'users'];
+        $timestamp = now()->toDateTimeString();
+        
+        foreach ($tables as $table) {
+            try {
+                // Update using fully qualified table name (database.table)
+                $affected = DB::update("
+                    UPDATE `{$databaseName}`.`{$table}` 
+                    SET `deleted_at` = ? 
+                    WHERE `reseller_id` = ? AND `deleted_at` IS NULL
+                ", [$timestamp, $resellerId]);
+                
+                \Log::info("Soft deleted {$affected} records from {$databaseName}.{$table} for reseller {$resellerId}");
+                
+            } catch (Exception $e) {
+                // Log but continue with other tables
+                \Log::warning("Table {$table} not found or error in tenant database: {$databaseName}", [
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+    } catch (Exception $e) {
+        \Log::error("Failed to process tenant database: {$databaseName}", [
+            'error' => $e->getMessage(),
+            'reseller_id' => $resellerId
+        ]);
+    }
+}
     /** ✅ Dropdown/form data */
     public function add()
     {
         try {
             $result = $this->resellerService->getFormData();
+                    $countries = Country::orderBy('name')->get();
+
             
             return response()->json([
                 'success' => true,
@@ -353,6 +580,76 @@ public function uploadResellerLogo(Request $request, $id)
         return response()->json([
             'success' => false,
             'message' => 'Failed to update reseller logo',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+public function getCountries()
+{
+    try {
+        $countries = Country::orderBy('name')->get();
+        
+        return response()->json([
+            'success' => true,
+            'message' => 'Countries retrieved successfully',
+            'data' => $countries
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch countries',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+/**
+ * Get states for a country
+ */
+public function getStates($country_id)
+{
+    try {
+        $states = State::where('country_id', $country_id)
+            ->orderBy('name')
+            ->get();
+            
+        return response()->json([
+            'success' => true,
+            'message' => 'States retrieved successfully',
+            'data' => $states
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch states',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+/**
+ * Get cities for a state
+ */
+public function getCities($state_id)
+{
+    try {
+        $cities = City::where('state_id', $state_id)
+            ->orderBy('name')
+            ->get();
+            
+        return response()->json([
+            'success' => true,
+            'message' => 'Cities retrieved successfully',
+            'data' => $cities
+        ]);
+        
+    } catch (Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch cities',
             'error' => $e->getMessage()
         ], 500);
     }

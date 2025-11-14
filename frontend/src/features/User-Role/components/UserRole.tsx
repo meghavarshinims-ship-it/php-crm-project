@@ -704,6 +704,10 @@ function UserRoleTableContentSkeleton() {
                                     disabled={
                                       action !== "access" && !module.actions?.[action]
                                     }
+                                    className="
+                                      data-[state=checked]:bg-primary
+                                      data-[state=unchecked]:bg-gray-300
+                                    "
                                   />
                               </div>
                             ))}

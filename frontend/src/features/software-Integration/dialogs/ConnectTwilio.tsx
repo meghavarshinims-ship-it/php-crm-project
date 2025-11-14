@@ -4,7 +4,7 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Edit, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-
+import axios from "axios";
 import {
     Form,
     FormControl,
@@ -77,7 +77,18 @@ export const ConnectTwilio = ({ configData, open, setOpen, setViewOpen, openView
             useConnectionStatusStore.getState().setTwilioConfig(values)
             useConnectionStatusStore.getState().setTwilioConnectionStatus(true)
         } catch (error) {
-            toast.error("Failed to save Twilio config", { duration: 3000 });
+            let realMessage = "Something went wrong";
+
+            if (axios.isAxiosError(error)) {
+                realMessage =
+                    error.response?.data?.message ||   // 👍 Your Laravel message
+                    error.response?.data?.error ||     // optional fallback
+                    error.message;                     // Axios generic message
+            } else if (error instanceof Error) {
+                realMessage = error.message;
+            }
+
+            toast.error(realMessage, { duration: 3000 });
         } finally {
             setConnecting(false)
         }

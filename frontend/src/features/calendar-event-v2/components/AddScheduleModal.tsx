@@ -1365,10 +1365,10 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                       placeholder="https://zoom.us/..."
                       value={meetingLink}
                       onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
-                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                     />
                   </div>
-                  <TooltipProvider>
+                  {/* <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button className="flex-shrink-0"><Info className="w-5 h-5" stroke="#444ce7" /></button>
@@ -1377,7 +1377,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                         Paste the full meeting link here. It will be shared with participants.
                       </TooltipContent>
                     </Tooltip>
-                  </TooltipProvider>
+                  </TooltipProvider> */}
                 </div>
                 {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
               </div>
@@ -1401,7 +1401,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                       placeholder="Enter address"
                       value={location}
                       onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
-                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                     />
                   </div>
                 </div>
@@ -2108,10 +2108,10 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                         placeholder="https://zoom.us/..."
                         value={meetingLink}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                       />
                     </div>
-                    <TooltipProvider>
+                    {/* <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button className="flex-shrink-0"><Info className="w-5 h-5" stroke="#444ce7" /></button>
@@ -2120,7 +2120,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                           Paste the full meeting link here. It will be shared with participants.
                         </TooltipContent>
                       </Tooltip>
-                    </TooltipProvider>
+                    </TooltipProvider> */}
                   </div>
                   {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
                 </div>
@@ -2144,7 +2144,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                         placeholder="Enter address"
                         value={location}
                         onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                       />
                     </div>
                   </div>

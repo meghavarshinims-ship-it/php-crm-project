@@ -179,6 +179,7 @@ class CalendarAppointmentController extends Controller
                 'reminder_type'     => $validated['reminder_type'] ?? null,
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList ?? null,
+                'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
 
             if (!empty($contactIdsToAttach)) {
@@ -300,6 +301,7 @@ class CalendarAppointmentController extends Controller
                 'reminder_type'     => $validated['reminder_type'] ?? null,
                 'person_address'    => $validated['person_address'] ?? null,
                 'guest_list'        => $finalGuestList,
+                'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
             //  $this->emailSequenceService->triggerWelcomeEmails('Appointment Created','Appointment',$appointment->id); 
 
@@ -498,6 +500,7 @@ class CalendarAppointmentController extends Controller
                 'user_timezone'     => $userTimezone,
                 'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
                 'person_address'    => $validated['person_address'] ?? $appointment->person_address,
+                'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
 
             // Send updated mail (optional)
@@ -589,6 +592,7 @@ class CalendarAppointmentController extends Controller
                 'reminder_type'     => $validated['reminder_type'] ?? $appointment->reminder_type,
                 'person_address'    => $validated['person_address'] ?? $appointment->person_address,
                 'guest_list'        => $finalGuestList,
+                'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
 
             // Sync only contacts that exist

@@ -17,15 +17,17 @@ class SendResellerCreationWelcomeJob implements ShouldQueue
     protected $reseller;
     // protected $user;
     protected $employee;
+     protected $password;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($reseller,$employee)
+    public function __construct($reseller,$employee,$password)
     {
         $this->reseller = $reseller;
         // $this->user = $user;
         $this->employee = $employee;
+          $this->password = $password; // Store password
     }
 
     /**
@@ -33,7 +35,7 @@ class SendResellerCreationWelcomeJob implements ShouldQueue
      */
     public function handle(): void
     {
-                Mail::to($this->employee->work_email)->send(new ResellerCreationWelcomeMail($this->reseller, $this->employee));
+                Mail::to($this->employee->work_email)->send(new ResellerCreationWelcomeMail($this->reseller, $this->employee, $this->password));
         // Mail::to($this->user->email)
         //     ->send(new CompanyRegistrationWelcomeMail($this->company, $this->user, $this->employee));
     }
