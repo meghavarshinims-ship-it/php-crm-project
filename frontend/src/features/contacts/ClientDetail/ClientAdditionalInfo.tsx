@@ -1122,7 +1122,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                         Connect WhatsApp
                                     </Button>
 
-                                    <div className='text-black' onClick={() => setOpenStartWithTemplate(true)}>Click</div>
+                                    {/* <div className='text-black' onClick={() => setOpenStartWithTemplate(true)}>Click</div> */}
                                 </div>
                                 
                             ))
