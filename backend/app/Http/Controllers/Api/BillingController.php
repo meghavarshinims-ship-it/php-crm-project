@@ -1394,4 +1394,47 @@ public function fetchInvoiceDetails(Request $request)
     }
 }
 
+public function stopInvoice(Billing $billing)
+    {
+        try {
+            $billing->update([
+                'stop_generating_invoice' => 1
+            ]);
+ 
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice generation stopped successfully',
+                'data' => $billing->fresh()
+            ]);
+ 
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to stop invoice generation'
+            ], 500);
+        }
+    }
+ 
+ 
+    public function resumeInvoice(Billing $billing)
+    {
+        try {
+            $billing->update([
+                'stop_generating_invoice' => 0
+            ]);
+ 
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice generation resumed successfully',
+                'data' => $billing->fresh()
+            ]);
+ 
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to resume invoice generation'
+            ], 500);
+        }
+    }
+
 }

@@ -21,6 +21,7 @@ class Billing extends Model
     'tax_percentage',
     'invoice_notes',
     'total',
+    'stop_generating_invoice',
 ];
 
 // Remove these from casts as they're handled by softDeletes()
@@ -35,6 +36,7 @@ class Billing extends Model
         'is_delete' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'stop_generating_invoice' => 'integer',
     ];
 
     /**

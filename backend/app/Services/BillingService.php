@@ -62,8 +62,8 @@ class BillingService
                 'created_at' => $billing->created_at,
                 'updated_at' => $billing->updated_at,
                 'company_name' => $billing->company->name ?? 'N/A',
-                  'total' => $billing->total,
-
+                'total' => $billing->total,
+                'stop_generating_invoice' => $billing->stop_generating_invoice,
             ];
         });
 

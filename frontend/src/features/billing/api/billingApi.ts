@@ -40,7 +40,7 @@ export interface Billing {
   invoice_notes?: string
   created_at?: string
   updated_at?: string
-  
+  stop_generating_invoice: number;
 }
 
 export interface BillingListResponse {
@@ -103,3 +103,12 @@ export const getBillingOrganization = async (
   return data || [];
 };
 
+export const stopInvoice = async (Id: number) => {
+  const { data } = await axios.post(`/billings/${Id}/stop-invoice`);
+  return data;
+};
+
+export const resumeInvoice = async (Id: number) => {
+  const { data } = await axios.post(`/billings/${Id}/resume-invoice`);
+  return data;
+};
