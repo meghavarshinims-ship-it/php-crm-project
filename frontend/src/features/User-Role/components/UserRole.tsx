@@ -66,6 +66,8 @@ import { useAuth } from '@/context/AuthContext'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import showEmptyIconUserRole from "@/assets/UserRole/tableListUserRole.svg"
 import { Separator } from "@radix-ui/react-separator"
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Role {
   id: number
@@ -227,10 +229,13 @@ export default function UserRole() {
 
   const fetchRolesData = async () => {
     try {
+      setLoading(true)
       const response = await addRoles()
       if (response && Array.isArray(response.data)) setRoles(response.data)
     } catch {
       toast.error('Failed to load roles')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -241,11 +246,14 @@ export default function UserRole() {
 
   const handleSearch = async () => {
     try {
+      setLoading(true)
       setCurrentPage(1)
       const roles = await getSearchRoleValues(searchInput)
       setRoles(roles)
     } catch {
       toast.error('Search failed')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -432,11 +440,68 @@ export default function UserRole() {
     }
   }
 
+  function UserRoleTableSkeleton() {
+    return (
+        <Card className="w-full rounded-xl shadow-sm bg-white">
+            <CardContent className="p-0">
+                <div className="flex items-center justify-between p-4">
+                    <Skeleton className="h-8 w-40" />
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-24" />
+                        <Skeleton className="h-8 w-24" />
+                    </div>
+                </div>
+
+                {/* Table header skeleton */}
+                <div className="grid grid-cols-12 gap-4 px-6 py-3 w-full">
+                    {[...Array(4)].map((_, i) => (
+                        <Skeleton key={i} className="h-4 w-20" />
+                    ))}
+                </div>
+
+                {/* Table rows skeleton */}
+                <div className="divide-y">
+                    {[...Array(4)].map((_, row) => (
+                        <div key={row} className="grid grid-cols-12 gap-4 px-6 py-4 w-full">
+                            {[...Array(4)].map((_, col) => (
+                                <Skeleton key={col} className="h-4 w-24" />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+function UserRoleTableContentSkeleton() {
+    return (
+        <div className="divide-y">
+            {[...Array(4)].map((_, row) => (
+                <div key={row} className="grid grid-cols-12 gap-4 px-6 py-4 w-full">
+                    {[...Array(4)].map((_, col) => (
+                        <Skeleton key={col} className="h-4 w-24" />
+                    ))}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+  const [loading, setLoading] = useState(true)
+
+  // ✅ Loading and not found logic
+  const showNotFound = roles.length === 0 && searchInput.trim() !== ""
+
+  if (loading && roles.length === 0) {
+    return <UserRoleTableSkeleton />
+  }
+
   return (
     <div className='space-y-4 pl-2 pr-1 lg:pl-0 lg:pr-1'>
       {/* Search and Add */}
       <div className='flex flex-col items-center justify-between gap-3 sm:flex-row'>
-        <div className='relative w-full sm:w-[20rem] lg:w-[31rem]'>
+        <div className='relative w-full sm:w-[20rem] lg:w-[24rem]'>
           <Search className='absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400' />
           <Input
             type='text'
@@ -476,64 +541,74 @@ export default function UserRole() {
         </TooltipProvider>
         
       </div>
+      {showNotFound ? (
+        <div className="border rounded-md">
+          <p className="text-center text-gray-500 py-6">
+            {`No results found for "${searchInput}"`}
+          </p>
+        </div>
+      ) : loading ? (
+        <div className="border rounded-md">
+          {/* Header skeleton */}
+          <div className="bg-[#F3F4F8] h-[20px] border-b">
+            <div className="grid grid-cols-2 gap-4 px-6 py-3">
+              <div className="h-4 w-20 bg-gray-200 animate-pulse rounded" />
+            </div>
+          </div>
+          {/* Table body skeleton */}
+          <UserRoleTableContentSkeleton />
+        </div>
+      ) : roles.length === 0 && !loading ? (
+        <div className="border rounded-md">
+          <EmptyCardState
+            imageSrc={showEmptyIconUserRole}
+            title="No roles found"
+          />
+        </div>
+      ) : (
 
-      {/* Roles Table */}
-      <div className='overflow-hidden rounded-lg border'>
-        <Table>
-          <TableHeader>
-            <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'>
-              <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>User Role</TableHead>
-              <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {getPaginatedData().length ? (
-              getPaginatedData().map((role) => (
-                <TableRow key={role.id} onClick={() => handleEdit(role)}>
-                  <TableCell className='font-medium'>{role.name}</TableCell>
-                  <TableCell className='text-right'>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant='ghost' size='sm'>
-                          <MoreHorizontal className='h-4 w-4' />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align='end'>
-                        <DropdownMenuItem onClick={() => handleEdit(role)}>
-                          Edit
-                        </DropdownMenuItem>
-                        {role.is_protected !== 1 && (
-                          <DropdownMenuItem
-                            onClick={() => handleDelete(role)}
-                            className='text-red-600 hover:bg-red-500 hover:text-white'
-                          >
-                            Delete
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+          <div className='overflow-hidden rounded-lg border'>
+            <Table>
+              <TableHeader>
+                <TableRow className='data-[state=selected]:bg-muted border-b group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5]'>
+                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5]'>User Role</TableHead>
+                  <TableHead className='bg-[#F3F4F8] duration-150 group-hover:bg-[#E7EBF5] text-right'>Actions</TableHead>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={2}
-                  className='text-muted-foreground py-8 text-center'
-                >
-                  {/* No roles found */}
-
-                  <EmptyCardState
-                        imageSrc={showEmptyIconUserRole}
-                        title="No roles found"
-                    />
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
+              </TableHeader>
+              <TableBody>
+                {getPaginatedData().length > 0 ? (
+                  getPaginatedData().map((role) => (
+                    <TableRow key={role.id} onClick={() => handleEdit(role)}>
+                      <TableCell className='font-medium'>{role.name}</TableCell>
+                      <TableCell className='text-right'>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant='ghost' size='sm'>
+                              <MoreHorizontal className='h-4 w-4' />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align='end'>
+                            <DropdownMenuItem onClick={() => handleEdit(role)}>
+                              Edit
+                            </DropdownMenuItem>
+                            {role.is_protected !== 1 && (
+                              <DropdownMenuItem
+                                onClick={() => handleDelete(role)}
+                                className='text-red-600 hover:bg-red-500 hover:text-white'
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : null}
+              </TableBody>
+            </Table>
+          </div>
+      )}
       {roles.length > 0 && (
         <CustomPagination
           currentPage={currentPage}

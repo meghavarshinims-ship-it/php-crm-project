@@ -147,7 +147,7 @@ export default function EditTemplateDialog({
             <div className="pt-4 pb-0 overflow-y-auto px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
-                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="templateName"
                     placeholder="Enter template name"
@@ -161,7 +161,7 @@ export default function EditTemplateDialog({
                 </div>
 
                 <div className="pb-3">
-                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500 -ml-2">*</span></Label>
                   <Select
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
@@ -191,7 +191,7 @@ export default function EditTemplateDialog({
 
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
-                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="subject"
                     ref={subjectRef}
@@ -241,7 +241,7 @@ export default function EditTemplateDialog({
               </div>
 
               <div>
-                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500">*</span></Label>
+                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500 -ml-2">*</span></Label>
                 {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
