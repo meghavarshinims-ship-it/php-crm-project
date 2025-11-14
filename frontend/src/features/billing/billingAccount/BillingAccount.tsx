@@ -1,18 +1,30 @@
-import { useEffect, useMemo, useState } from "react"
-import { Card, CardContent } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
-import { CommonTable } from "@/components/common-table/CommonTable"
-import BillingOverview from "./BillingOverview"
-import { getInvoiceColumns } from "@/features/invoice/components/InvoiceColumns"
+import { useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { useAuth } from '@/context/AuthContext'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+import { CommonTable } from '@/components/common-table/CommonTable'
+import Pagination from '@/components/pagination/pagination'
+import { getInvoiceColumns } from '@/features/invoice/components/InvoiceColumns'
+import { useInvoice } from '@/features/invoice/hooks/useInvoice'
+import BillingOverview from './BillingOverview'
+
+const tabs = [
+  { key: 'all', label: 'All' },
+  { key: 'paid', label: 'Paid' },
+  { key: 'unpaid', label: 'Pending' },
+]
 
 // 💡 Loading Skeleton for Billing Table
 const BillingTableSkeleton = () => (
-  <Card className="w-full rounded-xl bg-white shadow-sm">
-    <CardContent className="p-6 space-y-4">
+  <Card className='w-full rounded-xl bg-white shadow-sm'>
+    <CardContent className='space-y-4 p-6'>
       {[...Array(6)].map((_, row) => (
-        <div key={row} className="grid grid-cols-6 gap-4">
+        <div key={row} className='grid grid-cols-6 gap-4'>
           {[...Array(6)].map((_, col) => (
-            <Skeleton key={col} className="h-5 w-full" />
+            <Skeleton key={col} className='h-5 w-full' />
           ))}
         </div>
       ))}
@@ -20,109 +32,96 @@ const BillingTableSkeleton = () => (
   </Card>
 )
 
-interface Invoice {
-  id: number
-  client: string
-  frequency: string
-  total: string
-  paid: string
-  due: string
-  createdDate: string
-  billDate: string
-  dueDate: string
-  status: "Paid" | "Pending" | "Overdue"
-  paymentDate: string
-}
-
 export default function BillingAccount() {
-  const [invoices, setInvoices] = useState<Invoice[]>([])
-  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [activeTab, setActiveTab] = useState('all')
 
-  const columns = useMemo(() => getInvoiceColumns(), [])
+  const { company } = useAuth()
 
-  // 🧠 Simulate API call with setTimeout
-  useEffect(() => {
-    setLoading(true)
-    const timer = setTimeout(() => {
-      const data: Invoice[] = [
-        {
-          id: 1,
-          client: "TechNova Solutions",
-          frequency: "Monthly",
-          total: "$2,500",
-          paid: "$2,000",
-          due: "$500",
-          createdDate: "2025-01-10",
-          billDate: "2025-01-15",
-          dueDate: "2025-01-25",
-          status: "Pending",
-          paymentDate: "-",
-        },
-        {
-          id: 2,
-          client: "BuildSmart Contractors",
-          frequency: "Quarterly",
-          total: "$1,200",
-          paid: "$1,200",
-          due: "$0",
-          createdDate: "2025-02-01",
-          billDate: "2025-02-05",
-          dueDate: "2025-02-20",
-          status: "Paid",
-          paymentDate: "2025-02-18",
-        },
-        {
-          id: 3,
-          client: "GreenWorld Energy",
-          frequency: "Yearly",
-          total: "$5,000",
-          paid: "$3,000",
-          due: "$2,000",
-          createdDate: "2025-03-20",
-          billDate: "2025-03-25",
-          dueDate: "2025-04-05",
-          status: "Overdue",
-          paymentDate: "-",
-        },
-      ]
-      setInvoices(data)
-      setLoading(false)
-    }, 600)
+  const { data: invoiceInfo, isLoading } = useInvoice(
+    page,
+    searchQuery,
+    activeTab,
+    company?.id
+  )
 
-    return () => clearTimeout(timer)
-  }, [])
+  const invoiceColumns = useMemo(() => getInvoiceColumns(), [])
+  const invoices = invoiceInfo?.data || []
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab)
+    setPage(1)
+  }
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value)
+    setPage(1)
+  }
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* Top Billing Summary */}
       <BillingOverview />
-
-      {/* Table / Skeleton / Empty */}
-      {loading ? (
-        <BillingTableSkeleton />
-      ) : invoices.length > 0 ? (
-        <Card className="bg-white shadow-sm rounded-xl py-0">
-          <CardContent className="p-0">
-            <h3 className='py-4 px-6 text-base font-bold'>Invoices</h3>
-            <CommonTable columns={columns} data={invoices} disableRowClick />
+      <Card className='gap-0 rounded-xl bg-white py-0 shadow-sm'>
+        <div className='flex flex-wrap items-center justify-between gap-3 px-6 py-4'>
+          <h3 className='text-base font-bold'>Invoices</h3>
+          <div className='flex flex-wrap items-center gap-3'>
+            <div className='flex flex-wrap items-center gap-2'>
+              {tabs.map((tab) => (
+                <Button
+                  key={tab.key}
+                  variant={activeTab === tab.key ? 'default' : 'outline'}
+                  className={`h-[38px] rounded-md px-4 text-sm font-medium ${
+                    activeTab === tab.key
+                      ? 'bg-blue-600 text-white hover:bg-blue-700'
+                      : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                  }`}
+                  onClick={() => handleTabChange(tab.key)}
+                >
+                  {tab.label}
+                </Button>
+              ))}
+            </div>
+            <div className='relative md:w-[240px]'>
+              <Search className='absolute top-2.5 left-3 h-4 w-4 text-gray-400' />
+              <Input
+                type='text'
+                placeholder='Search clients...'
+                value={searchQuery}
+                onChange={handleSearchChange}
+                className='h-[38px] rounded-md pl-9'
+              />
+            </div>
+          </div>
+        </div>
+        {/* Table / Skeleton / Empty */}
+        {isLoading ? (
+          <BillingTableSkeleton />
+        ) : invoices.length > 0 ? (
+          <CardContent className='p-0'>
+            <CommonTable
+              columns={invoiceColumns}
+              data={invoices}
+              disableRowClick
+            />
           </CardContent>
-        </Card>
-      ) : (
-        <Card className="p-6 text-center text-gray-500 bg-white">
-          No billing records found.
-        </Card>
+        ) : (
+          <Card className='bg-white p-6 text-center text-gray-500'>
+            No Invoice records found.
+          </Card>
+        )}
+      </Card>
+      {/* Pagination */}
+      {invoiceInfo?.meta && invoices.length > 0 && (
+        <Pagination
+          page={invoiceInfo.meta.current_page}
+          total={invoiceInfo.meta.total}
+          pageSize={invoiceInfo.meta.per_page}
+          lastSize={invoiceInfo.meta.last_page}
+          onPageChange={setPage}
+        />
       )}
-
-      {/* Pagination - temporarily disabled */}
-      {/* 
-      <Pagination
-        page={1}
-        total={invoices.length}
-        pageSize={5}
-        lastSize={1}
-        onPageChange={() => {}}
-      />
-      */}
     </div>
   )
 }

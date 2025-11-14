@@ -10,6 +10,8 @@ interface OpportunitiesState {
     reorderedOpportunitiesTableHeaders: any
     viewValue: string
     tabsValue: string
+    editOpportunityActiveTab: string
+    setEditOpportunityActiveTab: (value: string) => void
     setTabsValue: (value: string) => void
     setViewValue: (value: string) => void
     setReorderedOpportunitiesTableHeaders: (value: any) => void
@@ -31,6 +33,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>()(
       isAnyThingChangedInOpportunities: false,
       viewValue: 'grid',
       tabsValue: 'opportunities',
+      editOpportunityActiveTab: 'opportunity details',
+      setEditOpportunityActiveTab: (value: string) => set({ editOpportunityActiveTab: value }),
       setTabsValue: (value: string) => set({ tabsValue: value }),
       setViewValue: (value: string) => set({ viewValue: value }),
       setReorderedOpportunitiesTableHeaders: (value: any) =>

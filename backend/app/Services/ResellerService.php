@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Models\Country;
+use App\Models\State;
+use App\Models\City;
+
+
 use Exception;
 
 class ResellerService
@@ -32,9 +37,14 @@ class ResellerService
     }
 
     /** ✅ Register reseller with complete setup - WITH ACTUAL DATABASE CREATION */
-  public function registerReseller(Request $request): array
+public function registerReseller(Request $request): array
 {
     try {
+        // Validate IDs exist
+        Country::findOrFail($request->country_id);
+        State::findOrFail($request->state_id);
+        City::findOrFail($request->city_id);
+
         // Prepare reseller data
         $data = [
             'name' => $request->name,
@@ -42,6 +52,15 @@ class ResellerService
             'phone_number' => $request->phone_number ?? $request->phone,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'business_name' => $request->business_name,
+            'business_phone' => $request->business_phone,
+            'address' => $request->address,
+            'zip' => $request->zip,
+            'business_niche' => $request->business_niche,
+            // Store only IDs
+            'country_id' => $request->country_id,   // ✅ must be present
+    'state_id' => $request->state_id,       // ✅ must be present
+    'city_id' => $request->city_id, 
         ];
 
         // Handle logo upload
@@ -49,36 +68,29 @@ class ResellerService
             $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
         }
 
-        // Generate sequential employee_id like RE001, RE002, etc.
+        // Generate sequential employee_id
         $lastReseller = Reseller::orderByDesc('id')->first();
-        if ($lastReseller && $lastReseller->employee_id) {
-            $number = (int) substr($lastReseller->employee_id, 2);
-            $nextNumber = $number + 1;
-        } else {
-            $nextNumber = 1;
-        }
+        $nextNumber = $lastReseller ? ((int) substr($lastReseller->employee_id, 2) + 1) : 1;
         $data['employee_id'] = 'RE' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
         // Create reseller
         $reseller = Reseller::create($data);
 
-        // ✅ USE TENANT SERVICE TO CREATE ACTUAL DATABASE
+        // Create tenant
         $tenantResult = $this->createTenantForReseller($request, $reseller);
 
         return [
             'reseller' => $reseller,
             'company' => $tenantResult['company'],
-            'employee' => $tenantResult['employee'], // Use employee instead of user
+            'employee' => $tenantResult['employee'],
             'message' => 'Reseller registered successfully with company and tenant database'
         ];
 
     } catch (Exception $e) {
-        // Cleanup reseller if tenant creation fails
         if (isset($reseller)) {
             try {
                 $reseller->delete();
             } catch (Exception $deleteError) {
-                // Log cleanup error but don't throw
                 \Log::error('Failed to cleanup reseller after tenant creation failure: ' . $deleteError->getMessage());
             }
         }
@@ -304,57 +316,109 @@ public function createReseller(Request $request): array
     }
 
     /** ✅ Show single reseller with companies count */
-    public function showReseller($id)
-    {
-        $reseller = Reseller::withCount('companies')->findOrFail($id);
-        return [
-            'id' => $reseller->id,
-            'name' => $reseller->name,
-            'contact_person' => $reseller->contact_person,
-            'email' => $reseller->email,
-            'phone_number' => $reseller->phone_number,
-            'company_count' => $reseller->companies_count ?? 0,
-            'reseller_logo' => $reseller->reseller_logo_url,
-            'employee_id' => $reseller->employee_id,
-        ];
-    }
+public function showReseller($id)
+{
+    $reseller = Reseller::with(['countryData', 'stateData', 'cityData'])
+        ->withCount('companies')
+        ->findOrFail($id);
+
+    return [
+        'id' => $reseller->id,
+        'name' => $reseller->name,
+        'contact_person' => $reseller->contact_person,
+        'email' => $reseller->email,
+        'phone_number' => $reseller->phone_number,
+        'company_count' => $reseller->companies_count ?? 0,
+        'reseller_logo' => $reseller->reseller_logo_url,
+        'employee_id' => $reseller->employee_id,
+        'business_name' => $reseller->business_name,
+        'business_phone' => $reseller->business_phone,
+        'address' => $reseller->address,
+        'zip' => $reseller->zip,
+        'business_niche' => $reseller->business_niche,
+         'country_id' => $reseller->country_id,   // ✅ must be present
+    'state_id' => $reseller->state_id,       // ✅ must be present
+    'city_id' => $reseller->city_id, 
+       
+    ];
+}
 
     /** ✅ Update reseller */
-    public function updateReseller(Request $request, $id): array
-    {
-        $reseller = Reseller::findOrFail($id);
-        
-        $data = [
-            'name' => $request->name,
-            'contact_person' => $request->contact_person,
-            'phone_number' => $request->phone_number ?? $request->phone,
-            'email' => $request->email,
-        ];
+   public function updateReseller(Request $request, $id): array
+{
+    $reseller = Reseller::findOrFail($id);
 
-        // Update password if provided
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
-        }
+    // Load related location models
+    $country = $request->country_id ? Country::find($request->country_id) : null;
+    $state = $request->state_id ? State::find($request->state_id) : null;
+    $city = $request->city_id ? City::find($request->city_id) : null;
 
-        // Handle logo upload
-        if ($request->hasFile('reseller_logo')) {
-            // Delete old logo if exists
-            if ($reseller->reseller_logo) {
-                Storage::disk('public')->delete($reseller->reseller_logo);
-            }
-            $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
+    $data = [
+        'name' => $request->name,
+        'contact_person' => $request->contact_person ?? $request->name,
+        'phone_number' => $request->phone_number ?? $request->phone,
+        'email' => $request->email,
+        'business_name' => $request->business_name,
+        'business_phone' => $request->business_phone,
+        'address' => $request->address,
+        'zip' => $request->zip,
+        'business_niche' => $request->business_niche,
+    ];
 
-            $this->syncResellerLogoWithCompany($reseller, $data['reseller_logo']);
-
-        }
-
-        $reseller->update($data);
-
-        return [
-            'reseller' => $reseller,
-            'message' => 'Reseller updated successfully'
-        ];
+    // Handle location details if provided
+    if ($country) {
+        $data['country_id'] = $country->id;
+        $data['country'] = $country->name;
     }
+
+    if ($state) {
+        $data['state_id'] = $state->id;
+        $data['state'] = $state->name;
+    }
+
+    if ($city) {
+        $data['city_id'] = $city->id;
+        $data['city'] = $city->name;
+    }
+
+    // Update password if provided
+    if ($request->filled('password')) {
+        $data['password'] = Hash::make($request->password);
+    }
+
+    // Handle logo upload
+    if ($request->hasFile('reseller_logo')) {
+        if ($reseller->reseller_logo) {
+            Storage::disk('public')->delete($reseller->reseller_logo);
+        }
+
+        $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
+
+        // Sync updated logo with linked company
+        $this->syncResellerLogoWithCompany($reseller, $data['reseller_logo']);
+    }
+
+    // Save updates
+    $reseller->update($data);
+
+    // Optionally, also sync business info to the linked company
+    if ($reseller->companies()->exists()) {
+        $company = $reseller->companies()->first();
+        $company->update([
+            'name' => $reseller->business_name ?? $reseller->name,
+            'address' => $reseller->address,
+            'country_code' => $country?->code,
+            'contact_person' => $reseller->contact_person,
+            'logo' => $reseller->reseller_logo,
+        ]);
+    }
+
+    return [
+        'reseller' => $reseller->fresh(),
+        'message' => 'Reseller updated successfully'
+    ];
+}
+
 
     private function syncResellerLogoWithCompany(Reseller $reseller, string $logoPath): void
 {

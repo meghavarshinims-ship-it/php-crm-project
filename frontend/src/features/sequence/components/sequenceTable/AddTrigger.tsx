@@ -54,24 +54,31 @@ export default function AddTrigger({
         <Dialog.Root open={open} onOpenChange={onClose}>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-                <Dialog.Content className="fixed top-0 right-0 h-full w-[420px] bg-white shadow-xl border-l border-gray-200 p-5 animate-slideIn overflow-y-auto rounded-l-md z-[10000]">
+                <Dialog.Content className="  fixed top-0 right-0 h-full 
+    w-full sm:w-[420px]          
+    bg-white shadow-xl border-l border-gray-200 
+    p-4 sm:p-5                  
+    animate-slideIn overflow-y-auto 
+    rounded-none sm:rounded-l-md 
+    z-[10000]">
                     {/* HEADER */}
-                    <div className="flex justify-between items-center gap-2 mb-4 border-b pb-3">
+                    <div className="flex justify-between items-center gap-2 mb-2 sm:mb-4 border-b pb-2 sm:pb-3">
                         <div>
-                            <Dialog.Title className="text-lg font-semibold">
+                            <Dialog.Title className="text-base sm:text-lg font-semibold">
                                 {existingTrigger ? "Edit Trigger" : "Add Trigger"}
                             </Dialog.Title>
-                            <Dialog.Description className="text-xs text-gray-500">
+                            <Dialog.Description className="text-[11px] sm:text-xs text-gray-500">
                                 {existingTrigger
                                     ? "Update the selected workflow trigger."
                                     : "Add a new workflow trigger, executed when the condition is met."}
                             </Dialog.Description>
                         </div>
+
                         <button
                             onClick={() => onClose(false)}
-                            className="p-1 rounded-full hover:bg-gray-100"
+                            className="p-1 sm:p-2 rounded-full hover:bg-gray-100"
                         >
-                            <X className="w-5 h-5 text-gray-500" />
+                            <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                         </button>
                     </div>
 
@@ -90,9 +97,8 @@ export default function AddTrigger({
                                 }}
                             >
                                 <SelectTrigger
-                                    className={`w-full bg-white border ${
-                                        error ? "border-red-500" : "border-[#444ce7]"
-                                    }`}
+                                    className={`w-full bg-white border ${error ? "border-red-500" : "border-[#444ce7]"
+                                        }`}
                                 >
                                     <SelectValue placeholder="Select Trigger Type" />
                                 </SelectTrigger>

@@ -29,6 +29,14 @@ class Reseller extends Authenticatable
         'reseller_logo',
          'employee_id',
         'status',
+          'business_name',
+        'business_niche',
+        'business_phone',
+        'address',
+        'country_id',
+        'state_id', 
+        'city_id',
+        'zip'
     ];
 
     /**
@@ -67,4 +75,19 @@ class Reseller extends Authenticatable
     {
         return $this->hasMany(Company::class);
     }
+   public function countryData()
+{
+    return $this->belongsTo(\App\Models\Country::class, 'country_id');
+}
+
+public function stateData()
+{
+    return $this->belongsTo(\App\Models\State::class, 'state_id');
+}
+
+public function cityData()
+{
+    return $this->belongsTo(\App\Models\City::class, 'city_id');
+}
+
 }

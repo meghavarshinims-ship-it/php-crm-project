@@ -2,31 +2,38 @@
 
 # Welcome to {{ $reseller->name }}!
 
-Hello **{{ $reseller->name }}**,
+Hello **{{ $reseller->contact_person }}**,
 
-Congratulations! Your reseller **{{ $reseller->name }}** has been successfully registered.
+Congratulations! Your reseller account **{{ $reseller->business_name }}** has been successfully registered.
 
 ## Your Registration Details
 
-- **Reseller:** {{ $reseller->name }}
-- **Admin:** {{ $reseller->name }}
+- **Reseller Name:** {{ $reseller->name }}
+- **Business Name:** {{ $reseller->business_name }}
+- **Contact Person:** {{ $reseller->contact_person }}
 - **Email:** {{ $reseller->email }}
-- **Date:** {{ \Carbon\Carbon::parse($reseller->created_at)->format('F j, Y') }}
+- **Phone:** {{ $reseller->phone_number }}
+- **Registration Date:** {{ \Carbon\Carbon::parse($reseller->created_at)->format('F j, Y') }}
+
+@component('mail::panel')
+### Your Login Credentials
+
+- **Email:** `{{ $reseller->email }}`
+- **Password:** `{{ $password }}`
+
+**Important:** Please change your password after first login for security reasons.
+@endcomponent
 
 ## Get Started Now
 
-@component('mail::button', ['url' => $reseller->resellerUrl])
-Access Dashboard
+@component('mail::button', ['url' => $reseller->resellerUrl ?? url('/login')])
+Access Your Dashboard
 @endcomponent
 
 @component('mail::panel')
-### Your Dashboard Link
+### Quick Access
 
-You can also copy and bookmark this link for easy access:
+You can also copy and bookmark this login URL:
 
-**{{ $reseller->resellerUrl }}**
-
-Save this link to access your dashboard anytime!
-@endcomponent
-
+**{{ $reseller->resellerUrl ?? url('/login') }}**
 @endcomponent

@@ -35,7 +35,7 @@ export const useCreateCompany = () => {
     mutationFn: (payload: CompanyCreatePayload | FormData) => createCompany(payload), // ✅ allow FormData
 
     onSuccess: () => {
-      const id = toast.success("Company created successfully")
+      const id = toast.success("Company created successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["companies"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },

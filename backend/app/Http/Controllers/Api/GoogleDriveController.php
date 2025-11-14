@@ -28,7 +28,7 @@ class GoogleDriveController extends Controller
     {
         $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
 
-        $s = MediaStorageSetting::first() ?? new MediaStorageSetting();
+        $s = $s = MediaStorageSetting::first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
         $s->status   = 'disconnected';
 
