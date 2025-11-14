@@ -46,8 +46,8 @@ const BillingListView: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('')
 
   
-  const { data: billings, isLoading, isError } = useBills(page, searchQuery)
-  const columns = useMemo(() => getBillingColumns({setPage}), [])
+  const { data: billings, isLoading, isError } = useBills(page, searchQuery,)
+  const columns = useMemo(() => getBillingColumns({setPage}), [billings])
 
   const handleAddBilling = useCallback(() => {
     navigate({ to: `/${identifier}/billing/add` })

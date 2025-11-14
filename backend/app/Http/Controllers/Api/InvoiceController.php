@@ -1,7 +1,7 @@
 <?php
-
+ 
 namespace App\Http\Controllers\Api;
-
+ 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,82 +11,85 @@ use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Carbon\Carbon;
-
+use App\Models\Invoice; // Add this
+use Illuminate\Support\Facades\DB; // Add this
+use Mpdf\Mpdf; // Add this
+ 
 class InvoiceController extends Controller
 {
     public function __construct(protected InvoiceServiceInterface $service)
     {
     }
-
+ 
     public function index(Request $request)
     {
         $filters = $request->only(['company_id','status','q','tab','per_page']);
     $perPage = (int) ($filters['per_page'] ?? 15);
-
+ 
     $paginatedInvoices = $this->service->list($filters, $perPage);
-
-
+ 
+ 
     $latestUpdateAll = null;
     $latestPaidUpdate = null;
     $latestUnpaidUpdate = null;
     $latestDueSoonUpdate = null;
-
+ 
     // Compute summary on current page
     $today = Carbon::today();
     $overTotal = $overPaidAmount = $unPaidAmount = $dueIn7Days = 0;
-
+ 
     foreach ($paginatedInvoices->items() as $invoice) {
-
+ 
     $updatedAt = Carbon::parse($invoice->updated_at);
     $latestUpdateAll = $latestUpdateAll ? max($latestUpdateAll, $updatedAt) : $updatedAt;
-
-
+ 
+ 
         $baseAmount = (float) $invoice->total_amount;
         $taxPercent = (float) $invoice->tax_percentage;
         $taxAmount = ($baseAmount * $taxPercent) / 100;
         $grandTotal = $baseAmount + $taxAmount;
         $overTotal += $grandTotal;
-
-
+ 
+ 
         $paidAmount = (float)$invoice->paid_amount;
         $remaining = max($grandTotal - $paidAmount, 0);
         if ($remaining > 0) {
             $unPaidAmount += $remaining;
         }
-
-
+ 
+ 
        $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date) : null;
-
+ 
         if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
             $dueIn7Days += $remaining;
         }
-
-      
+ 
+     
       //  if ($dueDate && $dueDate->lt($today) && $remaining > 0) {
-
+ 
             $overPaidAmount += $paidAmount;
         //}
-
-
+ 
+ 
           if ($paidAmount > 0) {
         $latestPaidUpdate = $latestPaidUpdate ? max($latestPaidUpdate, $updatedAt) : $updatedAt;
     }
     if ($remaining > 0) {
         $latestUnpaidUpdate = $latestUnpaidUpdate ? max($latestUnpaidUpdate, $updatedAt) : $updatedAt;
     }
-
+ 
     $dueDate = Carbon::parse($invoice->due_date);
     if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
         $latestDueSoonUpdate = $latestDueSoonUpdate ? max($latestDueSoonUpdate, $updatedAt) : $updatedAt;
     }
-
-
-  
+ 
+ 
+ 
     }
-
+ 
     $format = fn($date) => $date ? Carbon::parse($date)->format('M d') : null;
-
-
+ 
+ 
     // Wrap paginator in ResourceCollection with meta
     return InvoiceResource::collection($paginatedInvoices)
         ->additional([
@@ -103,9 +106,9 @@ class InvoiceController extends Controller
                 ]
             ]
         ]);
-
+ 
     }
-
+ 
     public function show(int $id)
     {
         $invoice = $this->service->find($id);
@@ -114,7 +117,7 @@ class InvoiceController extends Controller
         }
         return new InvoiceResource($invoice);
     }
-
+ 
     public function store(StoreInvoiceRequest $request)
     {
         $invoice = $this->service->create($request->validated());
@@ -122,7 +125,7 @@ class InvoiceController extends Controller
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }
-
+ 
     public function update(UpdateInvoiceRequest $request, int $id)
     {
         try {
@@ -132,7 +135,7 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Invoice not found'], Response::HTTP_NOT_FOUND);
         }
     }
-
+ 
     public function destroy(int $id)
     {
         try {
@@ -142,4 +145,46 @@ class InvoiceController extends Controller
             return response()->json(['message' => 'Invoice not found'], Response::HTTP_NOT_FOUND);
         }
     }
+ 
+ public function pdfDownload($id = null)
+    {
+        return $this->generatePdf($id, 'D'); // 'D' for download
+    }
+ 
+    public function pdfDownloadView($id = null)
+    {
+        return $this->generatePdf($id, 'I'); // 'I' for inline view
+    }
+ 
+private function generatePdf($id, $outputMode)
+{
+    $invoice = Invoice::findOrFail($id);
+   
+    $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+    $totalAmount = round($invoice->total_amount + $taxAmount, 2);
+    $paidAmount = $invoice->paid_amount;
+    $amountDue = round($totalAmount - $paidAmount, 2);
+   
+    // Get company name using DB facade
+    $company = DB::table('companies')->where('id', $invoice->company_id)->first();
+    $clientName = $company ? ucfirst($company->name) : 'Client';
+ 
+    $html = view('pdf.invoice', [
+        'invoice' => $invoice,
+        'addressLine' => '',
+        'amountDue' => $amountDue,
+        'taxAmount' => $taxAmount,
+        'totalAmount' => $totalAmount,
+        'clientName' => $clientName,
+    ])->render();
+ 
+    $mpdf = new Mpdf();
+    $mpdf->WriteHTML($html);
+   
+    $filename = 'invoice-' . $invoice->id . '-' . date('Y-m-d') . '.pdf';
+    return $mpdf->Output($filename, $outputMode);
+}
+ 
+ 
+   
 }

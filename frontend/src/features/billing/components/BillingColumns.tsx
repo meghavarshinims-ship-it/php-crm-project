@@ -17,9 +17,8 @@ import {
   DialogFooter,
   DialogClose,
 } from "@/components/ui/dialog"
-import { toast } from "@/lib/toast-utils"
-import { useDeleteBill } from "../hooks/useBilling"
-import { Checkbox } from "@/components/ui/checkbox"
+import { useDeleteBill, useResumeInvoice, useStopInvoice } from "../hooks/useBilling"
+// import { Checkbox } from "@/components/ui/checkbox"
 
 export interface CompanyInfo {
   id: number
@@ -39,6 +38,7 @@ export interface Billing {
   billing_due_days: number
   tax_percentage: number
   invoice_notes?: string
+  stop_generating_invoice: number
 }
 
 const avatarPalette = [
@@ -57,31 +57,31 @@ const avatarPalette = [
 export const getBillingColumns = (
   { setPage }: { setPage: (page: number) => void }
 ): ColumnDef<Billing, any>[] => [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && 'indeterminate')
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-        className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 40,
-  },
+  // {
+  //   id: 'select',
+  //   header: ({ table }) => (
+  //     <Checkbox
+  //       checked={
+  //         table.getIsAllPageRowsSelected() ||
+  //         (table.getIsSomePageRowsSelected() && 'indeterminate')
+  //       }
+  //       onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+  //       aria-label="Select all"
+  //       className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //     />
+  //   ),
+  //   cell: ({ row }) => (
+  //     <Checkbox
+  //       checked={row.getIsSelected()}
+  //       onCheckedChange={(value) => row.toggleSelected(!!value)}
+  //       aria-label="Select row"
+  //       className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //     />
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   size: 40,
+  // },
   {
     accessorKey: "company_name",
     header: ({ column }) => (
@@ -206,7 +206,25 @@ export const getBillingColumns = (
     header: () => <span className="font-semibold">Tax %</span>,
     cell: ({ getValue }) => <span>{getValue() || 0}</span>,
   },
-
+{
+    accessorKey: "total",
+    header: ({ column }) => (
+      <Button
+        variant="ghost"
+        className="!p-0 h-auto font-semibold flex items-center gap-1 hover:bg-transparent"
+        onClick={() =>
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
+      >
+        Total
+        <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+      </Button>
+    ),
+    enableSorting: true,
+    cell: ({ getValue }) => (
+      <span>{Number(getValue() || 0).toFixed(2)}</span>
+    ),
+  },
   // ✅ Billing Date (sortable)
   {
     accessorKey: "billing_date",
@@ -244,145 +262,146 @@ export const getBillingColumns = (
     enableSorting: true,
     cell: ({ getValue }) => <span>{getValue() || "N/A"}</span>,
   },
-
   // ✅ Action (no sorting)
   {
-    id: "action",
-    header: () => <span className="font-semibold">Action</span>,
-    enableSorting: false,
-    cell: ({ row }) => {
-      const billing = row.original
-      const [openDialog, setOpenDialog] = useState(false)
-      const [blockDialog, setBlockDialog] = useState(false)
-      const [loading, setLoading] = useState(false)
-      const navigate = useNavigate()
-      const deleteBillMutation = useDeleteBill((page) => setPage(page))
+  id: "action",
+  header: () => <span className="font-semibold">Action</span>,
+  enableSorting: false,
+  cell: ({ row }) => {
+    const billing = row.original;
 
-      const companyName =
-        typeof billing.company_name === "object"
-          ? billing.company_name.name
-          : billing.company_name
-      const identifier = "admin"
+    const [openDialog, setOpenDialog] = useState(false);
+    const [blockDialog, setBlockDialog] = useState(false);
+    const [loading, setLoading] = useState(false);
+    const [isStopped, setIsStopped] = useState(Number(billing.stop_generating_invoice) === 1);
 
-      const onEdit = () => {
-        setOpenDialog(false)
-        navigate({ to: `/${identifier}/billing/${billing.id}` })
-      }
+    const navigate = useNavigate();
+    const deleteBillMutation = useDeleteBill((page) => setPage(page));
+    const stopInvoiceMutation = useStopInvoice();
+    const resumeInvoiceMutation = useResumeInvoice();
 
-      const confirmDelete = async () => {
-        setLoading(true)
-        deleteBillMutation.mutate(billing.id, {
-          onSuccess: () => {
-            toast.success("Billing deleted successfully", {duration: 3000})
-            setOpenDialog(false)
-            setLoading(false)
-          },
-          onError: () => {
-            toast.error("Failed to delete billing. Please try again.", {duration: 3000})
-            setLoading(false)
-          },
-        })
-      }
+    const companyName = typeof billing.company_name === "object" 
+      ? billing.company_name.name 
+      : billing.company_name;
 
-      const confirmBlock = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(`Stopped invoice generation for ${companyName}`)
-          setBlockDialog(false)
-          setLoading(false)
-        }, 800)
-      }
+    const identifier = "admin";
 
-      return (
-        <>
-          <Popover>
-            <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <Button size="icon" variant="ghost">
-                <MoreVertical className="w-4 h-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-[160px] p-0">
-              <div className="flex flex-col">
-                <div
-                  className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                  onClick={onEdit}
-                >
-                  <Pencil className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">Edit</span>
-                </div>
+    const onEdit = () => {
+      setOpenDialog(false);
+      navigate({ to: `/${identifier}/billing/${billing.id}` });
+    };
 
-                <div
-                  className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                  onClick={() => setOpenDialog(true)}
-                >
-                  <Trash2 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">Delete</span>
-                </div>
+    const confirmDelete = () => {
+      setLoading(true);
+      deleteBillMutation.mutate(billing.id, {
+        onSuccess: () => {
 
-                <div
-                  className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                  onClick={() => setBlockDialog(true)}
-                >
-                  <FileX className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-semibold text-muted-foreground">Stop Invoice</span>
-                </div>
+          setOpenDialog(false);
+          setLoading(false);
+        },
+        onError: () => {
+          setLoading(false);
+        },
+      });
+    };
+
+    const toggleInvoiceStatus = () => {
+      setLoading(true);
+      const mutation = isStopped ? resumeInvoiceMutation : stopInvoiceMutation;
+      mutation.mutate(billing.id, {
+        onSuccess: (response) => {
+          const updatedStatus = response?.data?.data?.stop_generating_invoice ?? 0;
+          setIsStopped(updatedStatus === 1);
+          setBlockDialog(false);
+          setLoading(false);
+        },
+        onError: () => {
+          setLoading(false);
+        },
+      });
+    };
+
+    return (
+      <>
+        {/* Action Popover */}
+        <Popover>
+          <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <Button size="icon" variant="ghost">
+              <MoreVertical className="w-4 h-4" />
+            </Button>
+          </PopoverTrigger>
+
+          <PopoverContent className="w-[160px] p-0">
+            <div className="flex flex-col">
+              {/* Edit */}
+              <div className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer" onClick={onEdit}>
+                <Pencil className="w-5 h-5 text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground">Edit</span>
               </div>
-            </PopoverContent>
-          </Popover>
 
-          {/* Delete Dialog */}
-          <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Delete Billing</DialogTitle>
-                <DialogDescription>
-                  Are you sure you want to delete <b>{companyName}</b> billing?
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>
-                    Cancel
-                  </Button>
-                </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={confirmDelete}
-                  disabled={loading}
-                >
-                  {loading ? "Deleting..." : "Delete"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              {/* Delete */}
+              <div className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer" onClick={() => setOpenDialog(true)}>
+                <Trash2 className="w-5 h-5 text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground">Delete</span>
+              </div>
 
-          {/* Stop Invoice Dialog */}
-          <Dialog open={blockDialog} onOpenChange={setBlockDialog}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Stop Invoice Generation</DialogTitle>
-                <DialogDescription>
-                  Stop future invoices for <b>{companyName}</b>?
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter>
-                <DialogClose asChild>
-                  <Button variant="outline" disabled={loading}>
-                    Cancel
-                  </Button>
-                </DialogClose>
-                <Button
-                  variant="destructive"
-                  onClick={confirmBlock}
-                  disabled={loading}
-                >
-                  {loading ? "Processing..." : "Confirm"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </>
-      )
-    },
+              {/* Stop / Resume */}
+              <div className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer" onClick={() => setBlockDialog(true)}>
+                <FileX className="w-5 h-5 text-muted-foreground" />
+                <span className="text-sm font-semibold text-muted-foreground">
+                  {isStopped ? "Start Invoice" : "Stop Invoice"}
+                </span>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        {/* Delete Dialog */}
+        <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete Billing</DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete <b>{companyName}</b> billing?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline" disabled={loading}>Cancel</Button>
+              </DialogClose>
+              <Button variant="destructive" onClick={confirmDelete} disabled={loading}>
+                {loading ? "Deleting..." : "Delete"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Stop / Resume Dialog */}
+        <Dialog open={blockDialog} onOpenChange={setBlockDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>{isStopped ? "Start Invoice" : "Stop Invoice"}</DialogTitle>
+              <DialogDescription>
+                {isStopped ? (
+                    <>Are you sure you want to start invoice generation for <b>{companyName}</b>?</>
+                  ) : (
+                    <>Are you sure you want to stop invoice generation for <b>{companyName}</b>?</>
+                  )}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="outline" disabled={loading}>Cancel</Button>
+              </DialogClose>
+              <Button variant={isStopped ? "default" : "destructive"} onClick={toggleInvoiceStatus} disabled={loading}>
+                {loading ? "Processing..." : "Confirm"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
   },
+}
+
 ]
