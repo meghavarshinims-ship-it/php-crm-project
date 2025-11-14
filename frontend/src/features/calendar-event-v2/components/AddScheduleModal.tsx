@@ -25,6 +25,8 @@ import GuestIconsScheduleIcon from "@/assets/GuestIconsSchedule.svg";
 import LocationIconScheduleIcon from "@/assets/LocationIconSchedule.svg";
 import DateTimeIconScheduleIcon from "@/assets/DateTimeIconSchedule.svg";
 import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
+import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
+import TeamsIcon from "@/assets/teamsIcon.svg"
 import defaultcontactIMGSchedule from "@/assets/defaultcontactIMGSchedule.svg"
 import calendarSvg from '@/assets/Calendar.svg'
 import LostDealsReportsidebarIconSvg from '@/assets/LostDealsReportsidebarIcon.svg'
@@ -729,6 +731,28 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     return `${year}-${month}-${day}`
   }
 
+  // When I paste meeting inputs, fetch the Icon 
+  const getPlatformIcon = (url: string) => {
+    if (!url) return ZoomIconScheduleIcon; // default icon
+
+    const lower = url.toLowerCase();
+
+    if (lower.includes("zoom.us")) return ZoomIconScheduleIcon;
+    if (lower.includes("meet.google.com")) return GoogleMeetIcon;
+    if (lower.includes("teams.microsoft.com")) return TeamsIcon;
+
+    return ZoomIconScheduleIcon; // fallback
+  };
+
+  const [platformIcon, setPlatformIcon] = useState(ZoomIconScheduleIcon);
+
+  const handleLinkChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setMeetingLink(value);
+    setPlatformIcon(getPlatformIcon(value));
+  };
+
+
   const [openExternalDialog, setOpenExternalDialog] = useState(false);
   const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
@@ -1360,11 +1384,12 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                 <div className="flex items-center gap-2">
                   <div className="rounded px-2 py-2 bg-white border border-[#444ce7] flex items-center gap-2 w-full min-w-0">
                     {/* <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
-                    <img src={ZoomIconScheduleIcon} className="w-5 h-4" />
+                    <img src={platformIcon} className="w-5 h-4" />
                     <Input
                       placeholder="https://zoom.us/..."
                       value={meetingLink}
-                      onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                      // onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                      onChange={handleLinkChange}
                       className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                     />
                   </div>
@@ -2103,11 +2128,12 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                   <div className="flex items-center gap-2">
                     <div className="rounded px-2 py-2 bg-white border border-[#444ce7] flex items-center gap-2 w-full min-w-0">
                       {/* <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
-                      <img src={ZoomIconScheduleIcon} className="w-5 h-4" />
+                      <img src={platformIcon} className="w-5 h-4" />
                       <Input
                         placeholder="https://zoom.us/..."
                         value={meetingLink}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                        // onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                        onChange={handleLinkChange}
                         className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
                       />
                     </div>

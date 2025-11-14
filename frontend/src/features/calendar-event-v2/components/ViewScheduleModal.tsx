@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Clock, Users, Link as LinkIcon, FileText, MapPin, Pencil, Trash2 } from "lucide-react"
+import { Clock, Users, Link as LinkIcon, FileText, MapPin, Pencil, Trash2, Copy } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -26,6 +26,12 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { toast } from "sonner"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 interface ViewScheduleModalProps {
     open: boolean
@@ -68,6 +74,18 @@ export default function ViewScheduleModal({
         staleTime: 1000 * 60 * 5,
         refetchOnWindowFocus: false,
     })
+
+    const handleCopy = () => {
+        if (!data?.meeting_url) return;
+
+        navigator.clipboard.writeText(data.meeting_url)
+            .then(() => {
+                toast.success("Successfully copied to clipboard", { duration: 2000 });
+            })
+            .catch(() => {
+                toast.error("Failed to copy link", { duration: 2000 });
+            });
+    };
 
     const formatDateTime = (start: string, end: string) => {
         if (!start || !end) return "--"
@@ -122,28 +140,50 @@ export default function ViewScheduleModal({
                         {data && (
                             <>
                                 <div className="flex items-center gap-2">
-                                    <Button className="w-[22px] h-[22px]"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={async () => {
-                                            try {
-                                                // ✅ Refetch latest appointment details before opening
-                                                const freshData = await getAppointmentById(appointmentId!);
-                                                setOpenEditModal(true);
-                                                setEditData(freshData); // We'll store it in local state below
-                                            } catch (error) {
-                                                console.error("❌ Failed to fetch latest appointment details:", error);
-                                            }
-                                        }}
-                                    >
-                                        <Pencil className="!h-[14px] !w-[14px]" />
-                                    </Button>
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button className="w-[22px] h-[22px]"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={async () => {
+                                                        try {
+                                                            // ✅ Refetch latest appointment details before opening
+                                                            const freshData = await getAppointmentById(appointmentId!);
+                                                            setOpenEditModal(true);
+                                                            setEditData(freshData); // We'll store it in local state below
+                                                        } catch (error) {
+                                                            console.error("❌ Failed to fetch latest appointment details:", error);
+                                                        }
+                                                    }}
+                                                >
+                                                    <Pencil className="!h-[14px] !w-[14px]" />
+                                                </Button>
+                                            </TooltipTrigger>
+
+                                            <TooltipContent side="top" align="center">
+                                            Edit
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                    
 
                                     <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
-                                                <Trash2 className="!h-[14px] !w-[14px]" />
-                                            </Button>
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
+                                                            <Trash2 className="!h-[14px] !w-[14px]" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+
+                                                    <TooltipContent side="top" align="center">
+                                                    Delete
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                            
                                         </AlertDialogTrigger>
                                         <AlertDialogContent className="bg-white rounded-lg">
                                             <AlertDialogHeader>
@@ -225,19 +265,37 @@ export default function ViewScheduleModal({
 
                             {data.meeting_url && (
                                 <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                    <div className="flex gap-2">
+                                    <div className="flex items-center gap-2">
                                         <LinkIcon className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
                                         <div className="font-medium mb-0 text-sm">Meeting Link</div>
                                     </div>
                                     <div className="overflow-hidden">
-                                        <a
-                                            href={data.meeting_url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="text-blue-600 text-sm underline truncate block"
-                                        >
-                                            {data.meeting_url}
-                                        </a>
+                                        <div className="flex gap-2 items-center">
+                                            <a
+                                                href={data.meeting_url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 text-sm underline truncate block"
+                                            >
+                                                {data.meeting_url}
+                                            </a>
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                    <div
+                                                        onClick={handleCopy}
+                                                        className="p-1 rounded-full hover:bg-gray-200 transition cursor-pointer"
+                                                    >
+                                                        <Copy className="w-4 h-4" />
+                                                    </div>
+                                                    </TooltipTrigger>
+
+                                                    <TooltipContent side="top" align="center">
+                                                    Copy link
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -245,7 +303,7 @@ export default function ViewScheduleModal({
                             {data.meeting_location === "In Person" &&
                                 data.person_address && (
                                     <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                        <div className="flex gap-2">
+                                        <div className="flex items-center gap-2">
                                             <MapPin className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
                                             <div className="font-medium mb-0 text-sm">Address</div>
                                         </div>
@@ -259,7 +317,7 @@ export default function ViewScheduleModal({
 
                             {data.additional_info && (
                                 <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                    <div className="flex gap-2">
+                                    <div className="flex items-center gap-2">
                                         <FileText className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
                                         <div className="font-medium mb-0 text-sm">Description</div>
                                     </div>
