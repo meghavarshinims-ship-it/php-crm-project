@@ -85,6 +85,7 @@ export default function AddSequence({
   const [showCc, setShowCc] = useState<boolean | null>(null);
   const [showBcc, setShowBcc] = useState<boolean | null>(null);
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
+  const [error, setError] = useState("");
 
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
@@ -102,6 +103,33 @@ export default function AddSequence({
     step_order: 1,
     templates: "",
   });
+
+
+
+  // ❌ Disallowed special characters
+  const forbiddenChars = /[!#$%^&*()+={}[\]:;"'<>,?\/\\|]/g;
+
+  // ✅ Email pattern for validation
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+  const handleEmailChange = (e: any) => {
+    let value = e.target.value;
+
+    // Step 1: Remove forbidden characters while typing
+    if (forbiddenChars.test(value)) {
+      value = value.replace(forbiddenChars, "");
+    }
+
+    // Step 2: Update parent state
+    handleChange("fromEmail", value);
+
+    // Step 3: Live validation
+    if (value && !emailPattern.test(value)) {
+      setError("Please enter a valid email address.");
+    } else {
+      setError("");
+    }
+  };
 
   // Fetch templates on mount
   useEffect(() => {
@@ -173,6 +201,37 @@ export default function AddSequence({
     }
   }, [editData, open, index]);
 
+  const handleEmailListChange = (
+    key: "cc" | "bcc",
+    value: string
+  ) => {
+    // Step 1: Remove forbidden characters (except comma & space)
+    if (forbiddenChars.test(value)) {
+      value = value.replace(forbiddenChars, "");
+    }
+
+    // Step 2: Update the field value
+    handleChange(key, value);
+
+    // Step 3: Split by comma and trim
+    const emails = value
+      .split(",")
+      .map((email) => email.trim())
+      .filter((email) => email.length > 0);
+
+    // Step 4: Validate all emails
+    const invalidEmails = emails.filter((email) => !emailPattern.test(email));
+
+    if (invalidEmails.length > 0) {
+      setErrors((prev: any) => ({
+        ...prev,
+        [key]: `Invalid email`,
+      }));
+    } else {
+      setErrors((prev: any) => ({ ...prev, [key]: "" }));
+    }
+  };
+
   // Handle input / dropdown changes
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -212,14 +271,14 @@ export default function AddSequence({
     if (!formData.actionName.trim())
       newErrors.actionName = "Action name is required";
     // if (!formData.subject.trim()) newErrors.subject = "Subject is required";
-    if (!formData.wait_for) newErrors.wait_for = "Wait field is required";
+    if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
     if (!formData.wait_for_duration)
-      newErrors.wait_for_duration = "Wait duration is required";
+      newErrors.wait_for_duration = "Wait Duration is required";
     if (!formData.step_type)
-      newErrors.step_type = "step_type is required";
+      newErrors.step_type = "Step Type is required";
     if (!formData.template)
       newErrors.template = "template is required";
-    
+
 
     return newErrors;
   };
@@ -273,7 +332,7 @@ export default function AddSequence({
       step_type: "",
       step_order: (formData.step_order ?? 0) + 1,
       templates: "",
-      
+
     });
     setTemplateData(null);
     onClose(false);
@@ -343,12 +402,14 @@ export default function AddSequence({
               <div>
                 <Label className="text-sm font-medium mb-1 block">From Email</Label>
                 <Input
-                  type="email"
+                  type="text"
                   placeholder="From Email"
                   value={formData.fromEmail}
-                  onChange={(e) => handleChange("fromEmail", e.target.value)}
-                  className="w-full"
+                  onChange={handleEmailChange}
+                  className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                 />
+
+                {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
               </div>
 
               {/* CC / BCC */}
@@ -357,6 +418,7 @@ export default function AddSequence({
                   type="button"
                   variant="outline"
                   onClick={() => setShowCc((prev) => !prev)}
+
                   className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
                     }`}
                 >
@@ -373,17 +435,17 @@ export default function AddSequence({
                   Bcc
                 </Button>
               </div>
-
               {showCc && (
                 <div className="transition-all">
                   <Label className="text-sm font-medium mb-1 block">Cc</Label>
                   <Input
-                    type="email"
+                    type="text"
                     placeholder="Enter Cc emails (comma separated)"
                     value={formData.cc}
-                    onChange={(e) => handleChange("cc", e.target.value)}
-                    className="w-full"
+                    onChange={(e) => handleEmailListChange("cc", e.target.value)}
+                    className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                   />
+                  {errors.cc && <p className="text-red-500 text-xs mt-1">{errors.cc}</p>}
                 </div>
               )}
 
@@ -391,14 +453,16 @@ export default function AddSequence({
                 <div className="transition-all">
                   <Label className="text-sm font-medium mb-1 block">Bcc</Label>
                   <Input
-                    type="email"
+                    type="text"
                     placeholder="Enter Bcc emails (comma separated)"
                     value={formData.bcc}
-                    onChange={(e) => handleChange("bcc", e.target.value)}
-                    className="w-full"
+                    onChange={(e) => handleEmailListChange("bcc", e.target.value)}
+                    className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`}
                   />
+                  {errors.bcc && <p className="text-red-500 text-xs mt-1">{errors.bcc}</p>}
                 </div>
               )}
+
 
               {/* Step Type */}
               <div>
@@ -546,11 +610,11 @@ export default function AddSequence({
                   <p className="text-red-500 text-xs mt-1">{errors.template}</p>
                 )}
               </div>
-               
+
               {/* Subject */}
               <div>
                 <Label className="text-sm font-medium mb-1 block">
-                  Subject 
+                  Subject
                 </Label>
                 <Input
                   type="text"

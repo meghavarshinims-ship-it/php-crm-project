@@ -44,7 +44,7 @@ export function ActionsCommunity({ row, setPage }: ActionsCellProps) {
       await deleteMutation.mutateAsync(model.id);
       toast.success('Community deleted successfully', { duration: 3000 });
     } catch (error) {
-      toast.error('Failed to delete community');
+      toast.error('Failed to delete community', { duration: 3000 });
     } finally {
       setLoading(false);
       setDialogOpen(false);
