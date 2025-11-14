@@ -71,7 +71,6 @@ export const getCompanies = async (
 // ✅ Get company by ID
 export const getCompanyById = async (id: number): Promise<Company> => {
   const { data } = await axios.get(`/companies/info/${id}`)
-  console.log(data.data)
   return data.data?.company || {}
 }
 
@@ -91,7 +90,7 @@ export const updateCompany = async (
   id: number,
   company: Partial<Company> | FormData
 ): Promise<Company> => {
-  const { data } = await axios.put(`/companies/update/${id}`, company, {
+  const { data } = await axios.post(`/companies/update/${id}`, company, {
     headers: company instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
   })
   return data
