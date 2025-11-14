@@ -39,7 +39,7 @@ export const useCreateBill = () => {
     onError: (error: any) => {
       console.error("Failed to create billing:", error.response?.data || error)
       toast.error(
-        error?.response?.data?.message || "Failed to create billing. Please try again."
+        error?.response?.data?.message || "Failed to create billing. Please try again.", { duration: 3000 }
       )
     },
   })
@@ -58,7 +58,7 @@ export const useUpdateBill = () => {
     onError: (error: any) => {
       console.error("Failed to update billing:", error.response?.data || error)
       toast.error(
-        error?.response?.data?.message || "Failed to update billing. Please try again."
+        error?.response?.data?.message || "Failed to update billing. Please try again.", { duration: 3000 }
       )
     },
   })
@@ -74,6 +74,6 @@ export const useDeleteBill = (setPage : (page: number) => void) => {
       queryClient.invalidateQueries({ queryKey: ["billings"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
-    onError: () => toast.error("Failed to delete billing. Please try again."),
+    onError: () => toast.error("Failed to delete billing. Please try again.", { duration: 3000 }),
   })
 }

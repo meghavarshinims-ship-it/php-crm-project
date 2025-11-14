@@ -13,7 +13,7 @@ export default function useDeleteInfo(tab: string, label: string) {
     },
     onError: (err: any) => {
       console.error(err);
-      toast.error("Delete failed");
+      toast.error("Delete failed", { duration: 3000 });
     },
   });
 }

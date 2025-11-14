@@ -48,6 +48,7 @@ import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import { SourceSelect } from './SourceSelect'
+import { useQueryClient } from '@tanstack/react-query'
 
 type Pipeline = {
   id: number
@@ -192,12 +193,13 @@ export function AddOpportunityDialog({
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
-  const isAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.isAnyThingChangedInOpportunities
-  )
-  const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.setIsAnyThingChangedInOpportunities
-  )
+  // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.isAnyThingChangedInOpportunities
+  // )
+  // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.setIsAnyThingChangedInOpportunities
+  // )
+  const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
@@ -332,7 +334,7 @@ export function AddOpportunityDialog({
         )
 
       await createOpportunity(dataToSend)
-      setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+      queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       toast.success('Opportunity added successfully', { duration: 3000 })
       resetForm()
       onOpenChange(false)
@@ -429,7 +431,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
     }
-    ;(async function () {
+    ; (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
@@ -844,7 +846,7 @@ export function AddOpportunityDialog({
                         className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white border-input'
                       >
                         {!formData.followers ||
-                        formData.followers.length === 0 ? (
+                          formData.followers.length === 0 ? (
                           <span className='text-slate-500'>
                             Select Followers
                           </span>
