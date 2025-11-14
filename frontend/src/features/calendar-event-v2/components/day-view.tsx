@@ -219,40 +219,42 @@ export default function DayView({ date }: DayViewProps) {
 
               {/* Events overlay */}
               <div className='absolute inset-0 px-2 md:px-4'>
-                {dayEvents.map((event) => {
-                  const startPixels = timeToPixels(event.start_time)
-                  const endPixels = timeToPixels(event.end_time)
-                  const height = Math.max(endPixels - startPixels, 30)
+                <div className='flex'>
+                  {dayEvents.map((event) => {
+                    const startPixels = timeToPixels(event.start_time)
+                    const endPixels = timeToPixels(event.end_time)
+                    const height = Math.max(endPixels - startPixels, 30)
 
-                  return (
-                    <>
-                      <EventBlock
-                        key={event.id}
-                        event={{
-                          category: '',
-                          color: event.color,
-                          startTime: event.start_time,
-                          endTime: event.end_time,
-                          id: event.id,
-                          title: event.title,
-                        }}
-                        top={startPixels}
-                        height={height}
-                        fullWidth
-                        onClick={(id) => {
-                          setSelectedEventId(id)
-                          setOpenViewDialog(true)
-                        }}
-                      />
+                    return (
+                      <>
+                        <EventBlock
+                          key={event.id}
+                          event={{
+                            category: '',
+                            color: event.color,
+                            startTime: event.start_time,
+                            endTime: event.end_time,
+                            id: event.id,
+                            title: event.title,
+                          }}
+                          top={startPixels}
+                          height={height}
+                          fullWidth
+                          onClick={(id) => {
+                            setSelectedEventId(id)
+                            setOpenViewDialog(true)
+                          }}
+                        />
 
-                      <ViewScheduleModal
-                        open={openViewDialog}
-                        onClose={() => setOpenViewDialog(false)}
-                        appointmentId={selectedEventId}
-                      />
-                    </>
-                  )
-                })}
+                        <ViewScheduleModal
+                          open={openViewDialog}
+                          onClose={() => setOpenViewDialog(false)}
+                          appointmentId={selectedEventId}
+                        />
+                      </>
+                    )
+                  })}
+                </div>
               </div>
             </div>
           </div>
