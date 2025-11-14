@@ -530,7 +530,8 @@ const handleVerifyEmail = async (email: string, setVerified: any, setError: any)
             setVerified(true)
         } else {
             setError(response?.details?.deliverability)
-            toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
+            // toast.error('Email is not verified: ' + response?.details?.deliverability, { duration: 3000 })
+            toast.error('Email is not valid!', { duration: 3000 })
         }
     } catch (error) {
         // toast.error('Failed to verify email!', { duration: 3000 })

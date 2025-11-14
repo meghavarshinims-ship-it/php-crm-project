@@ -194,25 +194,25 @@ export default function ViewScheduleModal({
                                 </div>
                             )}
 
-                            {(data.guest_list?.length > 0 ||
-                                data.guest_non_contacts?.length > 0) && (
+                            {(data.guest_list && data.guest_list?.length > 0 ||
+                                data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
                                     <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
                                         <div className="flex items-center gap-2">
                                             <Users className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
                                             <div className="font-medium mb-0 text-sm">Guests</div>
                                         </div>
-                                        <div className="flex flex-col gap-2">
+                                        <div className="flex flex-col gap-2 overflow-hidden">
                                             {data.guest_list?.map((guest: any, idx: number) => (
                                                 <div
                                                     key={idx}
-                                                    className="flex items-center gap-2 bg-gray-100 px-2 py-1 rounded-md w-fit"
+                                                    className="flex items-center gap-2 bg-gray-100 px-2 py-1 rounded-md max-w-fit"
                                                 >
                                                     <img
                                                         src={defaultAvatar}
                                                         alt="guest"
                                                         className="w-5 h-5 rounded-full"
                                                     />
-                                                    <span className="text-xs">
+                                                    <span className="text-xs truncate ps-1">
                                                         {typeof guest === "string"
                                                             ? guest
                                                             : guest?.email || guest?.name || "Unnamed Guest"}
@@ -264,7 +264,7 @@ export default function ViewScheduleModal({
                                         <div className="font-medium mb-0 text-sm">Description</div>
                                     </div>
                                     <div>
-                                        <p className="text-sm text-muted-foreground whitespace-pre-line">
+                                        <p className="text-xs text-muted-foreground whitespace-pre-line">
                                             {data.additional_info}
                                         </p>
                                     </div>

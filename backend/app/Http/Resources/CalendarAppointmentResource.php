@@ -22,8 +22,8 @@ class CalendarAppointmentResource extends JsonResource
         $endUTC   = Carbon::parse($this->end_time, 'UTC');
 
         // Convert to calendar timezone
-        $startCal = $startUTC->copy()->setTimezone($calendarTimezone);
-        $endCal   = $endUTC->copy()->setTimezone($calendarTimezone);
+        $startCal = $startUTC->copy()->setTimezone($this->user_timezone);
+        $endCal   = $endUTC->copy()->setTimezone($this->user_timezone);
 
         return [
             'id'                => $this->id,

@@ -273,12 +273,12 @@ export const getBillingColumns = (
         setLoading(true)
         deleteBillMutation.mutate(billing.id, {
           onSuccess: () => {
-            toast.success("Billing deleted successfully")
+            toast.success("Billing deleted successfully", {duration: 3000})
             setOpenDialog(false)
             setLoading(false)
           },
           onError: () => {
-            toast.error("Failed to delete billing. Please try again.")
+            toast.error("Failed to delete billing. Please try again.", {duration: 3000})
             setLoading(false)
           },
         })

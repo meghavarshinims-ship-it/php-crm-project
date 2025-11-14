@@ -35,7 +35,7 @@ class EmailSequenceController extends Controller
     public function all()
     {
         $sequences = EmailSequence::withTrashed()
-            ->with('timezone')
+            ->with(['timezone', 'employee'])
             ->latest()
             ->get();
 
@@ -50,8 +50,7 @@ class EmailSequenceController extends Controller
         $validated = $request->validated();
 
         $validated['created_by'] = auth()->id() ?? null;
-        $validated['created_ip'] = $request->ip();
-        $validated['record_status'] = 1;
+        $validated['created_ip'] = $request->ip();        
         $validated['created_at'] = Carbon::now('UTC');
 
         $sequence = EmailSequence::create($validated);
@@ -232,5 +231,29 @@ class EmailSequenceController extends Controller
                 'data' => null
             ], 404);
         }
+    }
+    public function getSequenceModel()
+    {
+        $data=['Contacts','Opportunities','Appointments','Companies'];
+        return response()->json([
+            'success' => true,
+            'message' => 'Sequence stats retrieved successfully.',
+            'data' => $data
+        ]);
+    }
+    public function getSequenceModellist(Request $request)
+    {
+        $model=$request->input('model');
+        $data=['Contacts'=>['Contact Created','Contact Deleted','Add Contact tag','Remove Contact tag','Notes Created','Task Created'],
+               'Opportunities'=>['Opportunity Created','Opportunity Updated','Add Owner To Opportunity','Update Owner From Opportunity'],
+               'Appointments'=>['Appointment Created','Appointment Updated'],
+               'Companies'=>['Company Created','Company Updated'],
+            ];
+        $triggers=$data[$model] ?? [];
+        return response()->json([
+            'success' => true,
+            'message' => 'Sequence triggers retrieved successfully.',
+            'data' => $triggers
+        ]);
     }
 }
