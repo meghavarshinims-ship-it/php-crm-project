@@ -48,7 +48,11 @@ class EmailSequenceController extends Controller
     public function store(EmailSequenceRequest $request)
     {
         $validated = $request->validated();
-
+        if (isset($validated['record_status'])) {
+            $validated['record_status'] = $validated['record_status'];
+        }else{
+            $validated['record_status'] = 0;
+        }
         $validated['created_by'] = auth()->id() ?? null;
         $validated['created_ip'] = $request->ip();        
         $validated['created_at'] = Carbon::now('UTC');

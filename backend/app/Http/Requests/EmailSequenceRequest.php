@@ -22,7 +22,7 @@ class EmailSequenceRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:191',
-            'trigger_model' => 'nullable|string|max:191',
+            'trigger_model' => 'required|string|max:191',
             'trigger_event' => 'required|string|max:191',
             'status' => 'nullable|string|max:191',
             // 'total_enrolled' => 'nullable|integer|min:0',
