@@ -287,7 +287,7 @@ export const getBillingColumns = (
       const confirmBlock = async () => {
         setLoading(true)
         setTimeout(() => {
-          toast.success(`Stopped invoice generation for ${companyName}`)
+          toast.success(`Stopped invoice generation for ${companyName}`, {duration: 3000})
           setBlockDialog(false)
           setLoading(false)
         }, 800)

@@ -32,7 +32,7 @@ export const useCreateBill = () => {
   return useMutation({
     mutationFn: createBill,
     onSuccess: () => {
-      const id = toast.success("Billing created successfully")
+      const id = toast.success("Billing created successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["billings"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },
@@ -70,7 +70,7 @@ export const useDeleteBill = (setPage : (page: number) => void) => {
     mutationFn: deleteBill,
     onSuccess: () => { 
       setPage(1)
-      const id = toast.success("Billing deleted successfully")
+      const id = toast.success("Billing deleted successfully", { duration: 3000 })
       queryClient.invalidateQueries({ queryKey: ["billings"] })
       setTimeout(() => toast.dismiss(id), 3000)
     },

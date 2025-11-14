@@ -272,7 +272,7 @@ export const getCompanyColumns = ({
           toast.success("Company deleted successfully", { duration: 3000 })
           // refetchCompanies()
         } catch {
-          toast.error("Failed to delete company.")
+          toast.error("Failed to delete company.", { duration: 3000 })
         } finally {
           setLoading(false)
           setDeleteDialog(false)
