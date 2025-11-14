@@ -325,16 +325,16 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   }, [open]);
 
 
-  function extractTime(datetime: string): string {
-    const parts = datetime.split(' ')
-    if (parts.length >= 2) {
-      return parts.slice(1).join(' ')
-    }
-    return datetime
-  }
+  // function extractTime(datetime: string): string {
+  //   const parts = datetime.split(' ')
+  //   if (parts.length >= 2) {
+  //     return parts.slice(1).join(' ')
+  //   }
+  //   return datetime
+  // }
 
   // ✅ Updated fetchAvailability — skips auto-slot logic in edit mode
-  async function fetchAvailability(calendarId: string, dateYmd: string, existingEditSlot?: { start: Date, end: Date }) {
+  async function fetchAvailability(calendarId: string, dateYmd: string, existingEditSlot?: { start: Date, end: Date | null }) {
     if (!calendarId || !dateYmd) {
       setSlots([]);
       return;
@@ -376,7 +376,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
         const editEnd = existingEditSlot.end.toISOString();
 
         const exists = normalized.some(
-          (s) =>
+          (s: any) =>
             new Date(s.start).getTime() === new Date(editStart).getTime() &&
             new Date(s.end).getTime() === new Date(editEnd).getTime()
         );
@@ -656,7 +656,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     if (!id || contacts.some((c) => c.id === id)) return;
 
     try {
-      const res = await getContactById(id);
+      const res = await getContactById(Number(id));
 
       // ✅ Handle different possible response shapes
       const contact =

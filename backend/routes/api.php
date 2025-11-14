@@ -736,6 +736,9 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
+        //----------------------------------
+        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+
         // Update Opportunity
         //----------------------------------
         // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
