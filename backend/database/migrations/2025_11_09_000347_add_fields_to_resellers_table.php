@@ -14,9 +14,12 @@ return new class extends Migration
             $table->string('business_phone');
             $table->text('address');
 
-            $table->foreignId('country_id')->constrained()->onDelete('cascade');
-            $table->foreignId('state_id')->constrained()->onDelete('cascade');
-            $table->foreignId('city_id')->constrained()->onDelete('cascade');
+            // $table->foreignId('country_id')->constrained()->onDelete('cascade');
+            // $table->foreignId('state_id')->constrained()->onDelete('cascade');
+            // $table->foreignId('city_id')->constrained()->onDelete('cascade');
+            $table->unsignedBigInteger('country_id')->nullable();
+            $table->unsignedBigInteger('state_id')->nullable();
+            $table->unsignedBigInteger('city_id')->nullable();
 
             $table->string('zip');
         });
