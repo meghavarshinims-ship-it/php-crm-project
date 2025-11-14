@@ -40,7 +40,6 @@ export interface Billing {
   invoice_notes?: string
   created_at?: string
   updated_at?: string
-  stop_generating_invoice: number;
 }
 
 export interface BillingListResponse {
