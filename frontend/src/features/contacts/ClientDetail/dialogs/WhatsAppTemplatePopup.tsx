@@ -16,6 +16,7 @@ import { useContactStore } from "@/stores/contactStore"
 import { getApprovedWhatsAppTemplates, getApprovedWhatsAppTemplatesById } from "@/api/contact"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Separator } from "@radix-ui/react-separator"
+import WhatsAppIconSvg from "@/assets/WhatsAppIcon.png"
 
 const handleSetTemplateData = async (template: any, setTemplateData: any, setHeaderImage: any, setFileName: any) => {
     try {
@@ -270,7 +271,7 @@ export function WhatsAppTemplatePopup({
                     </div>
                     <Separator className="bg-gray-300 h-[1px]" />
                     
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto pt-4 pb-0">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 overflow-y-auto pt-4 pb-0">
                         {/* Left Editor */}
                         <div className="flex flex-col gap-2">
                             {/* Template Name */}
@@ -292,15 +293,15 @@ export function WhatsAppTemplatePopup({
 
                             <div className="flex flex-col items-start justify-between h-full bg-[#F9F9FF] p-3 rounded-md">
                                 <div className="flex flex-col gap-2">
-                                    <h3 className="block text-lg font-medium pt-1">
+                                    <h3 className="block text-sm md:text-lg font-medium pt-1">
                                         Configure Your Message
                                     </h3>
-                                    <p className="text-md text-gray-500">
+                                    <p className="text-xs md:text-md text-gray-500">
                                         Select a pre-approved template to view its content.
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-md pb-2 text-gray-500">
+                                    <p className="text-xs md:text-md pb-2 text-gray-500">
                                         The button text is predefined by the template.
                                     </p>
                                 </div>
@@ -412,10 +413,10 @@ export function WhatsAppTemplatePopup({
 
                         {/* Right Preview */}
                         <div>
-                            <div className="block text-lg font-medium text-center text-[var(--crm-btn-color)] bg-[#F9F9FF] p-1 rounded-md mb-1">
+                            <div className="block text-md md:text-lg font-medium text-center text-[var(--crm-btn-color)] bg-[#F9F9FF] p-1 rounded-md mb-1">
                                 Template Preview
                             </div>
-                            <div className="flex flex-col gap-4 justify-start items-center bg-[#F9F9FF] p-4 h-[300px] md:h-[420px] overflow-y-auto rounded-md">
+                            <div className="flex flex-col gap-4 justify-start items-center bg-[#F9F9FF] p-4 h-[180px] md:h-[420px] overflow-y-auto rounded-md">
                                 {template ? (
                                     <div className="border rounded-lg p-4 bg-white shadow-sm h-auto">
                                         {headerImage && renderPreviewHeader()}
@@ -426,8 +427,9 @@ export function WhatsAppTemplatePopup({
                                         </Button>
                                     </div>
                                 ) : (
-                                    <div className="flex h-full w-[50%] items-center justify-center">
-                                        <p className="text-md pb-2 text-center text-[var(--crm-btn-color)]">
+                                    <div className="flex flex-col gap-2 h-full w-[50%] items-center justify-center">
+                                        <img src={WhatsAppIconSvg} alt="" className="w-12 h-12" />
+                                        <p className="text-xs md:text-md pb-2 text-center text-[var(--crm-btn-color)]">
                                             Select a template to see live preview here
                                         </p>
                                     </div>
