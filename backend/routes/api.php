@@ -197,7 +197,8 @@ Route::post('/billings/create', [BillingController::class, 'store']);
 Route::get('/billings/{id}', [BillingController::class, 'show']); 
 Route::put('/billings/update/{id}', [BillingController::class, 'update']); 
 Route::delete('/billings/delete/{id}', [BillingController::class, 'destroy']); 
-
+Route::post('/billings/{billing}/stop-invoice', [BillingController::class, 'stopInvoice']);
+Route::post('/billings/{billing}/resume-invoice', [BillingController::class, 'resumeInvoice']);
 
 // Form Data
 Route::get('/billings/add/data', [BillingController::class, 'add']); 
