@@ -4,7 +4,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
 import { useConnectStorage } from '../hooks/useConnectStorage'
 import { usePermissionStore } from '@/stores/permissionStore'
-
+import { useMediaStorage } from '../context/media-storage-context'
+import { STORAGE_PROVIDERS } from '../types'
 export function ConnectionView() {
   const { mutateAsync: connect, isPending } = useConnectStorage()
   // const { mutateAsync: connectFilesentry } = useConnectFilesentry()
@@ -15,11 +16,9 @@ export function ConnectionView() {
     await connect()
   }
 
-  // const handleConnectFilesEntry = async () => {
-  //   // console.log('Files-entry coming soon...')
-  //   // Placeholder for future files-entry connection
-  //   await connectFilesentry()
-  // }
+  const { handleChangeDrive } = useMediaStorage()
+
+
 const permission = usePermissionStore((state) => state.permissions);
   return (
     <div className='flex min-h-screen items-center justify-center bg-gray-50'>
@@ -50,17 +49,15 @@ const permission = usePermissionStore((state) => state.permissions);
             </Button>
 }
 
-            {/* <Button
-              onClick={handleConnectFilesEntry}
+            <Button
+              onClick={() => handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)}
               variant='outline'
               className='w-full bg-transparent'
               size='lg'
             >
-              Connect Filesentry */}
-              {/* <span className='ml-2 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600'>
-                Coming Soon
-              </span> */}
-            {/* </Button> */}
+              Connect Filesentry 
+  
+            </Button>
           </div>
         </CardContent>
       </Card>
