@@ -366,9 +366,9 @@ const handleSelectToSales = (date: Date | undefined) => {
 
   const handleApiError = (error: unknown, message: string) => {
     if (error instanceof Error) {
-      toast.error(`${message}: ${error.message}`);
+      toast.error(`${message}: ${error.message}`, { duration: 3000 });
     } else {
-      toast.error(`${message}: Unknown error`);
+      toast.error(`${message}: Unknown error`, { duration: 3000 });
     }
   };
 
@@ -383,44 +383,59 @@ const handleSelectToSales = (date: Date | undefined) => {
      setLoading(false); // stop loader
     }
   };
-
+  const [pipelineLoading, setPipelineLoading] = useState(false);
+  const [revenueLoading, setRevenueLoading] = useState(false);
+  
   const fetchRevenueTask = async (from?: Date, to?: Date) => {
     try {
       const fromDate = from ? formatDateForApi(from) : "";
       const toDate = to ? formatDateForApi(to) : "";
+      // ✅ Start loader
+      setRevenueLoading(true);
       const result = await getRevenueTask(fromDate, toDate);
       setRevenueChart(result.total_revenue_chart);
     } catch (error) {
       handleApiError(error, "Failed to fetch revenue task");
+    } finally {
+      // ✅ Stop loader
+      setRevenueLoading(false);
     }
   };
-
+  
   const fetchSalesPipeline = async (from?: Date, to?: Date, pipeline?: string) => {
-    try {
-      const fromDate = from ? formatDateForApi(from) : "";
-      const toDate = to ? formatDateForApi(to) : "";
+  try {
+    const fromDate = from ? formatDateForApi(from) : "";
+    const toDate = to ? formatDateForApi(to) : "";
 
-      const result = await getSalesPipeline(fromDate, toDate, pipeline);
+    // ✅ Start loader
+    setPipelineLoading(true);
 
-      const pipelineData: SalesPipelineData = {
-        data: result.sales_pipeline.data.map((item: any) => ({
-          stage: item.pipeline,
-          value: item.total_revenue,
-        })),
-        total: {
-          total_leads: result.sales_pipeline.total.total_leads,
-          total_revenue: result.sales_pipeline.total.total_revenue,
-        },
-      };
+    const result = await getSalesPipeline(fromDate, toDate, pipeline);
 
-      setSalesPipeline(pipelineData);
-    } catch (error) {
-      handleApiError(error, "Failed to fetch sales pipeline");
-    }
-  };
+    const pipelineData: SalesPipelineData = {
+      data: result.sales_pipeline.data.map((item: any) => ({
+        stage: item.pipeline,
+        value: item.total_revenue,
+      })),
+      total: {
+        total_leads: result.sales_pipeline.total.total_leads,
+        total_revenue: result.sales_pipeline.total.total_revenue,
+      },
+    };
+
+    setSalesPipeline(pipelineData);
+  } catch (error) {
+    handleApiError(error, "Failed to fetch sales pipeline");
+  } finally {
+    // ✅ Stop loader
+    setPipelineLoading(false);
+  }
+};
+
 
   const fetchLeadReports = async () => {
     try {
+      
       const res = await getLeadReports(filterType);
 
       const formatted = res.lead_source_report.map((item: any, index: number) => ({
@@ -452,7 +467,10 @@ const handleSelectToSales = (date: Date | undefined) => {
 
     } catch (error) {
       handleApiError(error, "Failed to fetch lead report source");
-    }
+    } finally {
+    // ✅ Stop loader
+    
+  }
   };
 
   // Fetch on mount
@@ -801,10 +819,15 @@ const handleSelectToSales = (date: Date | undefined) => {
                   </div>
                 </div>
               </CardHeader>
-
+              
               <CardContent className='p-0 m-0 mt-5 mr-5'>
                 <CardContent className='p-0 m-0 mt-5 mr-5'>
                   <ResponsiveContainer width="100%" height={300}>
+                    {revenueLoading ? (
+                      <div className="flex justify-center items-center h-[300px]">
+                        <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+                      </div>
+                    ) :
                     <LineChart data={revenueChart.data} margin={{ top: 0, right: 10, bottom: 0, left: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} />
                       <XAxis
@@ -840,6 +863,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         }}
                       />
                     </LineChart>
+                    }
                   </ResponsiveContainer>
                 </CardContent>
               </CardContent>
@@ -975,7 +999,11 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardContent>
 
 
-                {salesPipeline.data.length > 0 ? 
+                {pipelineLoading ? (
+                  <div className="flex justify-center items-center h-[300px]">
+                    <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin"></div>
+                  </div>
+                ) :salesPipeline.data.length > 0 ? 
                 <div style={{ width: "100%", height: 400, marginTop: 5, overflow: "auto" }}>
                   <div
                     style={{

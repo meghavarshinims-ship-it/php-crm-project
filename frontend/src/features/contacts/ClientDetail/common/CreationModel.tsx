@@ -276,11 +276,11 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                    // onPaste={(e) => {
-                    //     e.preventDefault();
-                    //     const text = e.clipboardData.getData("text/plain"); // get only plain text
-                    //     document.execCommand("insertText", false, text);
-                    // }}
+                // onPaste={(e) => {
+                //     e.preventDefault();
+                //     const text = e.clipboardData.getData("text/plain"); // get only plain text
+                //     document.execCommand("insertText", false, text);
+                // }}
                 ></div>
 
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -398,7 +398,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist"/>
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
                     {loading ? (
                         <>
@@ -448,7 +448,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
+                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)] bg-white"
                         >
                             <div className="flex items-center gap-2">
                                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
@@ -476,91 +476,163 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     )
 }
 
-// type Slot = {
-//     start_time: string
-//     end_time: string
-// }
-
-// type TimePickerProps = {
-//     label?: string
-//     value?: Slot
-//     onChange?: (slot: Slot) => void
-//     slots: Slot[]
-//     loading?: boolean
-// }
-
-// export function TimePicker({
-//     label = "Time",
-//     value,
-//     onChange,
-//     slots,
-//     loading = false
-// }: TimePickerProps) {
-//     const [open, setOpen] = useState(false)
-
-//     return (
-//         <div className="w-1/2">
-//             <p className="font-semibold text-sm rounded-lg">
-//                 {label} <span className="text-red-500">*</span>
-//             </p>
-
-//             <Popover open={open} onOpenChange={setOpen}>
-//                 <PopoverTrigger asChild>
-//                     <Button
-//                         variant="outline"
-//                         className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black"
-//                     >
-//                         <div className="flex items-center gap-2">
-//                             <Clock className="h-4 w-4 text-muted-foreground" />
-//                             {value?.start_time ? value.start_time : "Select Time"}
-//                         </div>
-//                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-//                     </Button>
-//                 </PopoverTrigger>
-
-//                 <PopoverContent
-//                     className="w-[160px] max-h-[200px] overflow-y-auto p-0"
-//                     align="start"
-//                 >
-//                     <div className="flex flex-col">
-//                         {loading ? (
-//                             <div className="text-xs text-gray-400 px-3 py-2">Loading slots...</div>
-//                         ) : slots.length > 0 ? (
-//                             slots.map((slot, idx) => (
-//                                 <button
-//                                     key={`${slot.start_time}-${idx}`}
-//                                     onClick={() => {
-//                                         onChange?.(slot)
-//                                         setOpen(false)
-//                                     }}
-//                                     className={`text-sm text-left px-3 py-1.5 hover:bg-gray-100 ${
-//                                         slot.start_time === value?.start_time
-//                                             ? "bg-gray-200 font-semibold"
-//                                             : ""
-//                                     }`}
-//                                 >
-//                                     {slot.start_time}
-//                                 </button>
-//                             ))
-//                         ) : (
-//                             <div className="text-xs text-gray-400 px-3 py-2">No slots available</div>
-//                         )}
-//                     </div>
-//                 </PopoverContent>
-//             </Popover>
-//         </div>
-//     )
-// }
-
 type TimePickerProps = {
     label?: string
     value?: string // Format: "HH:MM" (24-hour)
     onChange?: (time: string) => void
 }
 
+// export function TimePicker({
+//     label = "Time",
+//     value,
+//     onChange
+// }: TimePickerProps) {
+//     const [open, setOpen] = useState(false)
+//     const [selectedHour, setSelectedHour] = useState("00")
+//     const [selectedMinute, setSelectedMinute] = useState("00")
+//     const popoverRef = useRef<HTMLDivElement>(null)
+//     const buttonRef = useRef<HTMLButtonElement>(null)
+
+//     // Parse initial value
+//     useEffect(() => {
+//         if (value) {
+//             const [hour, minute] = value.split(':')
+//             setSelectedHour(hour.padStart(2, '0'))
+//             setSelectedMinute(minute.padStart(2, '0'))
+//         }
+//     }, [value])
+
+//     // Close popover when clicking outside
+//     useEffect(() => {
+//         function handleClickOutside(event: MouseEvent) {
+//             if (
+//                 popoverRef.current &&
+//                 buttonRef.current &&
+//                 !popoverRef.current.contains(event.target as Node) &&
+//                 !buttonRef.current.contains(event.target as Node)
+//             ) {
+//                 setOpen(false)
+//             }
+//         }
+
+//         if (open) {
+//             document.addEventListener('mousedown', handleClickOutside)
+//             return () => document.removeEventListener('mousedown', handleClickOutside)
+//         }
+//     }, [open])
+
+//     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
+//     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
+
+//     const handleConfirm = () => {
+//         const timeString = `${selectedHour}:${selectedMinute}`
+//         onChange?.(timeString)
+//         setOpen(false)
+//     }
+
+//     const displayTime = `${selectedHour}:${selectedMinute}`;
+
+//     useEffect(() => {
+//        handleConfirm()
+//     }, [selectedHour, selectedMinute])
+
+//     return (
+//         <div className="w-1/2 relative">
+//             <p className="font-semibold text-sm rounded-lg">
+//                 {label} <span className="text-red-500">*</span>
+//             </p>
+
+//             <button
+//                 ref={buttonRef}
+//                 onClick={() => setOpen(!open)}
+//                 className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]"
+//             >
+//                 <div className="flex items-center gap-2 text-gray-600">
+//                     <Clock className="h-4 w-4" />
+//                     <span>{displayTime}</span>
+//                 </div>
+//                 <ChevronsUpDown className="h-4 w-4 text-gray-400" />
+//             </button>
+
+//             {open && (
+//                 <div
+//                     ref={popoverRef}
+//                     className="absolute z-50 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg"
+//                 >
+//                     <div className="p-4">
+//                         <div className="text-sm font-semibold mb-3 text-gray-700">Select Time</div>
+
+//                         <div className="flex gap-3 mb-4">
+//                             {/* Hour Selector */}
+//                             <div className="flex-1">
+//                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
+//                                 <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+//                                     {hours.map((hour) => (
+//                                         <button
+//                                             key={hour}
+//                                             onClick={() => setSelectedHour(hour)}
+//                                             className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedHour === hour
+//                                                 ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+//                                                 : 'text-gray-700'
+//                                                 }`}
+//                                         >
+//                                             {hour}
+//                                         </button>
+//                                     ))}
+//                                 </div>
+//                             </div>
+
+//                             {/* Minute Selector */}
+//                             <div className="flex-1">
+//                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
+//                                 <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+//                                     {minutes.map((minute) => (
+//                                         <button
+//                                             key={minute}
+//                                             onClick={() => setSelectedMinute(minute)}
+//                                             className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedMinute === minute
+//                                                 ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
+//                                                 : 'text-gray-700'
+//                                                 }`}
+//                                         >
+//                                             {minute}
+//                                         </button>
+//                                     ))}
+//                                 </div>
+//                             </div>
+//                         </div>
+
+//                         {/* Selected Time Display */}
+//                         {/* <div className="text-center mb-3 py-2 bg-gray-50 rounded-md">
+//                             <span className="text-lg font-semibold text-gray-800">
+//                                 {selectedHour}:{selectedMinute}
+//                             </span>
+//                         </div> */}
+
+//                         {/* Action Buttons */}
+//                         {/* <div className="flex gap-2">
+//                             <button
+//                                 onClick={() => setOpen(false)}
+//                                 className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+//                             >
+//                                 Cancel
+//                             </button>
+//                             <button
+//                                 onClick={handleConfirm}
+//                                 className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-md hover:bg-blue-600 transition-colors"
+//                             >
+//                                 Confirm
+//                             </button>
+//                         </div> */}
+//                     </div>
+//                 </div>
+//             )}
+//         </div>
+//     )
+// }
 export function TimePicker({
     label = "Time",
-    value,
+    // value,
     onChange
 }: TimePickerProps) {
     const [open, setOpen] = useState(false)
@@ -568,15 +640,16 @@ export function TimePicker({
     const [selectedMinute, setSelectedMinute] = useState("00")
     const popoverRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
+    const isInitialMount = useRef(true)
 
-    // Parse initial value
-    useEffect(() => {
-        if (value) {
-            const [hour, minute] = value.split(':')
-            setSelectedHour(hour.padStart(2, '0'))
-            setSelectedMinute(minute.padStart(2, '0'))
-        }
-    }, [value])
+    // // Parse initial value
+    // useEffect(() => {
+    //     if (value) {
+    //         const [hour, minute] = value.split(':')
+    //         setSelectedHour(hour.padStart(2, '0'))
+    //         setSelectedMinute(minute.padStart(2, '0'))
+    //     }
+    // }, [value])
 
     // Close popover when clicking outside
     useEffect(() => {
@@ -597,16 +670,21 @@ export function TimePicker({
         }
     }, [open])
 
+    // Only notify parent when user makes a selection (not on initial mount)
+    useEffect(() => {
+        if (isInitialMount.current) {
+            isInitialMount.current = false
+            return
+        }
+
+        const timeString = `${selectedHour}:${selectedMinute}`
+        onChange?.(timeString)
+    }, [selectedHour, selectedMinute])
+
     const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0'))
     const minutes = Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0'))
 
-    const handleConfirm = () => {
-        const timeString = `${selectedHour}:${selectedMinute}`
-        onChange?.(timeString)
-        setOpen(false)
-    }
-
-    const displayTime = value || `${selectedHour}:${selectedMinute}`
+    const displayTime = `${selectedHour}:${selectedMinute}`
 
     return (
         <div className="w-1/2 relative">
@@ -617,7 +695,7 @@ export function TimePicker({
             <button
                 ref={buttonRef}
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50 bg-white"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]"
             >
                 <div className="flex items-center gap-2 text-gray-600">
                     <Clock className="h-4 w-4" />
@@ -672,29 +750,6 @@ export function TimePicker({
                                     ))}
                                 </div>
                             </div>
-                        </div>
-
-                        {/* Selected Time Display */}
-                        <div className="text-center mb-3 py-2 bg-gray-50 rounded-md">
-                            <span className="text-lg font-semibold text-gray-800">
-                                {selectedHour}:{selectedMinute}
-                            </span>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="flex gap-2">
-                            <button
-                                onClick={() => setOpen(false)}
-                                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleConfirm}
-                                className="flex-1 px-4 py-2 text-sm font-medium text-white bg-blue-500 rounded-md hover:bg-blue-600 transition-colors"
-                            >
-                                Confirm
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -805,7 +860,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
-                                console.log(taskReq.due_date, taskReq.slot.start_time,'task request dtate');
+                console.log(taskReq.due_date, taskReq.slot.start_time, 'task request dtate');
 
                 const formattedStart = to24HourFormat(taskReq.due_date, taskReq.slot.start_time);
                 formData.append('appointment_start_time', formattedStart);
@@ -817,7 +872,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
             if (taskReq.status.length > 0) formData.append('status', taskReq.status)
 
-            function to24HourFormat(date : any, time: any) {
+            function to24HourFormat(date: any, time: any) {
                 // Convert date MM/DD/YYYY → YYYY-MM-DD
                 const [month, day, year] = date.split('/');
                 const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
@@ -944,7 +999,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
                 <TimePicker
                     label="Start Time"
-                    value={taskReq.slot.start_time}
+                    // value={taskReq.slot.start_time}
                     onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
                 />
             </div>

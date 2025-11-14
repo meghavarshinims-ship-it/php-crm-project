@@ -3,6 +3,8 @@
 import { format, startOfWeek, addDays, isSameDay } from 'date-fns'
 import { useCalendarContext } from '../context/calendar-context'
 import EventBlock from './event-block'
+import { useState } from 'react'
+import ViewScheduleModal from './ViewScheduleModal'
 
 interface WeekViewProps {
   date: Date
@@ -14,6 +16,8 @@ export default function WeekView({ date }: WeekViewProps) {
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
 
   const hours = Array.from({ length: 24 }, (_, i) => i)
+  const [openViewDialog, setOpenViewDialog] = useState(false)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
 
   const getEventsForDay = (day: Date) => {
     return tasks.filter((event) => isSameDay(event.date, day))
@@ -25,7 +29,7 @@ export default function WeekView({ date }: WeekViewProps) {
   }
 
   return (
-    <div className='flex h-full overflow-hidden bg-white'>
+    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       {/* Main scrollable container */}
       <div className='flex-1 overflow-y-auto'>
         {/* Static Header */}
@@ -44,11 +48,10 @@ export default function WeekView({ date }: WeekViewProps) {
                   {format(day, 'EEE')}
                 </div>
                 <div
-                  className={`text-lg font-semibold md:text-xl ${
-                    isSameDay(day, new Date())
-                      ? 'text-primary'
-                      : 'text-foreground'
-                  }`}
+                  className={`text-lg font-semibold md:text-xl ${isSameDay(day, new Date())
+                    ? 'text-primary'
+                    : 'text-foreground'
+                    }`}
                 >
                   {format(day, 'd')}
                 </div>
@@ -109,6 +112,10 @@ export default function WeekView({ date }: WeekViewProps) {
                             id: event.id,
                             title: event.title,
                           }}
+                          onClick={(id) => {
+                            setSelectedEventId(id)
+                            setOpenViewDialog(true)
+                          }}
                           top={startPixels}
                           height={height}
                           viewType='week'
@@ -118,6 +125,12 @@ export default function WeekView({ date }: WeekViewProps) {
                   </div>
                 </div>
               ))}
+
+              <ViewScheduleModal
+                open={openViewDialog}
+                onClose={() => setOpenViewDialog(false)}
+                appointmentId={selectedEventId}
+              />
             </div>
           </div>
         </div>

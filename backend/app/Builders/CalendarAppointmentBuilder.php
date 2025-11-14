@@ -4,6 +4,7 @@ namespace App\Builders;
 
 use Illuminate\Database\Eloquent\Builder;
 use Carbon\Carbon;
+use DB;
 
 class CalendarAppointmentBuilder extends Builder
 {
@@ -41,7 +42,19 @@ class CalendarAppointmentBuilder extends Builder
     public function whereContactId($contactIds): static
     {
         $ids = $this->parseIds($contactIds);
-        $this->query->whereIn('contact_id', $ids);
+
+        $this->query->where(function ($query) use ($ids) {
+            // Match direct contact
+            $query->whereIn('calendar_appointments.contact_id', $ids)
+                // Match via pivot table
+                ->orWhereExists(function ($subQuery) use ($ids) {
+                    $subQuery->select(DB::raw(1))
+                        ->from('appointment_contacts')
+                        ->whereColumn('appointment_contacts.appointment_id', 'calendar_appointments.id')
+                        ->whereIn('appointment_contacts.contact_id', $ids);
+                });
+        });
+
         return $this;
     }
 

@@ -59,7 +59,7 @@ class EmployeeSequencesMail extends Mailable
             '{{Linkedin Url}}'              => $employee->linkedin_url ?? '',
 
             // 📝 Notes
-            '{{Note}}'                      => $employee->note ?? '',
+            '{{Notes}}'                      => $employee->note ?? '',
 
             // ✅ Task
             '{{Task Assigned To}}'          => $employee->Task_Assigned_to ?? '',

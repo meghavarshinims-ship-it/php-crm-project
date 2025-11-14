@@ -286,12 +286,13 @@ class OpportunityImport implements ToCollection, WithHeadingRow, WithValidation,
         $lastName  = strtolower(trim($employee->last_name ?? ''));
         $slug = $lastName ? "{$firstName}-{$lastName}" : $firstName;
 
+        $customUrl = generateUniqueCalendarUrl($identifier, $slug);
         $calendarData = [
-            'name' => trim(($employee->first_name . ' ' . ($employee->last_name ?? '')) . ' Default Calendar'),
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
             'description' => "This is {$employee->first_name}" .
-                (!empty($employee->last_name) ? " {$employee->last_name}" : '') . "'s default calendar",
+                (!empty($employee->last_name) ? " {$employee->last_name}" : '') . " default calendar",
             'team_member_id' => $employee->id,
-            'custom_url' => '/' . $identifier . '/widget/booking/' . $slug . '-calendar-' . $employee->id,
+            'custom_url' => $customUrl,
             'timezone_id' => $timezone,
             'meeting_duration' => '00:30:00',
             'slot_interval' => '00:30:00',

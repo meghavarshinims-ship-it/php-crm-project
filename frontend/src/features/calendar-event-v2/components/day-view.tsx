@@ -3,6 +3,8 @@
 import { format } from 'date-fns'
 import { useCalendarContext } from '../context/calendar-context'
 import EventBlock from './event-block'
+import ViewScheduleModal from './ViewScheduleModal'
+import { useState } from 'react'
 
 interface DayViewProps {
   date: Date
@@ -149,6 +151,8 @@ interface DayViewProps {
 export default function DayView({ date }: DayViewProps) {
   const { tasks = [] } = useCalendarContext()
   const hours = Array.from({ length: 24 }, (_, i) => i)
+  const [openViewDialog, setOpenViewDialog] = useState(false)
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
 
   console.log(tasks, '@tasks')
   const getEventsForDay = () => {
@@ -168,7 +172,7 @@ export default function DayView({ date }: DayViewProps) {
   const dayEvents = getEventsForDay()
 
   return (
-    <div className='flex h-full overflow-hidden bg-white'>
+    <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       {/* Combined time + events column */}
       <div className='flex-1 overflow-y-auto'>
         {/* Header */}
@@ -215,28 +219,42 @@ export default function DayView({ date }: DayViewProps) {
 
               {/* Events overlay */}
               <div className='absolute inset-0 px-2 md:px-4'>
-                {dayEvents.map((event) => {
-                  const startPixels = timeToPixels(event.start_time)
-                  const endPixels = timeToPixels(event.end_time)
-                  const height = Math.max(endPixels - startPixels, 30)
+                <div className='flex'>
+                  {dayEvents.map((event) => {
+                    const startPixels = timeToPixels(event.start_time)
+                    const endPixels = timeToPixels(event.end_time)
+                    const height = Math.max(endPixels - startPixels, 30)
 
-                  return (
-                    <EventBlock
-                      key={event.id}
-                      event={{
-                        category: '',
-                        color: event.color,
-                        startTime: event.start_time,
-                        endTime: event.end_time,
-                        id: event.id,
-                        title: event.title,
-                      }}
-                      top={startPixels}
-                      height={height}
-                      fullWidth
-                    />
-                  )
-                })}
+                    return (
+                      <>
+                        <EventBlock
+                          key={event.id}
+                          event={{
+                            category: '',
+                            color: event.color,
+                            startTime: event.start_time,
+                            endTime: event.end_time,
+                            id: event.id,
+                            title: event.title,
+                          }}
+                          top={startPixels}
+                          height={height}
+                          fullWidth
+                          onClick={(id) => {
+                            setSelectedEventId(id)
+                            setOpenViewDialog(true)
+                          }}
+                        />
+
+                        <ViewScheduleModal
+                          open={openViewDialog}
+                          onClose={() => setOpenViewDialog(false)}
+                          appointmentId={selectedEventId}
+                        />
+                      </>
+                    )
+                  })}
+                </div>
               </div>
             </div>
           </div>

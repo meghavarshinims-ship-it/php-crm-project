@@ -72,6 +72,9 @@ class CalendarBuilder extends Builder
         if ($filters->has('q') && $filters->get('q')) {
             $this->search($filters->get('q'));
         }
+        if ($filters->has('custom_url') && $filters->get('custom_url')) {
+            $this->whereCustomUrl($filters->get('custom_url'));
+        }
 
         return $this;
     }
@@ -79,6 +82,22 @@ class CalendarBuilder extends Builder
     {
         return $this->where(function ($query) use ($term) {
             $query->where('name', 'LIKE', "%{$term}%");
+        });
+    }
+    public function whereCustomUrl(string $term)
+    {
+        $normalizedTerm = strtolower(trim($term));
+        
+        // Replace spaces with both hyphen and space variants for flexibility
+        $searchPatterns = [
+            $normalizedTerm,
+            str_replace(' ', '-', $normalizedTerm),
+            str_replace('-', ' ', $normalizedTerm),
+        ];
+        return $this->where(function ($query) use ($searchPatterns) {
+            foreach ($searchPatterns as $pattern) {
+                $query->orWhereRaw('LOWER(custom_url) LIKE ?', ["%{$pattern}%"]);
+            }
         });
     }
 }

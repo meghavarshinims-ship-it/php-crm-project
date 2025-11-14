@@ -126,7 +126,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     onCountryCodeChange?.(data.dialCode)
                   }
                 }}
-                inputClass='flex items-center border border-[var(--crm-btn-color)] ring-1 ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                inputClass='flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                 dropdownClass='overflow-auto top-8'
                 inputStyle={{ width: '100% !important' }}

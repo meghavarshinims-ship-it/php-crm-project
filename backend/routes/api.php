@@ -180,6 +180,7 @@ Route::prefix('companies')->group(function () {
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
     Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
+    Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
@@ -254,6 +255,8 @@ Route::post('resellers/create', [ResellerController::class, 'store']);
 Route::get('resellers/add/form-data', [ResellerController::class, 'add']);
 Route::post('resellers/{id}/upload-logo', [ResellerController::class, 'uploadResellerLogo']);
 
+//add appointment to google/outlook/other calendar
+Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
 
 // Routes with ID parameters - use constraints
 Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '[0-9]+');
@@ -273,6 +276,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::get('/', [EmailSequenceController::class, 'index']);
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
+            Route::get('/get-sequence-model', [EmailSequenceController::class, 'getSequenceModel']);
+            Route::get('/get-sequence-model-list/{model}', [EmailSequenceController::class, 'getSequenceModellist']);
             Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
@@ -733,6 +738,9 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
+        //----------------------------------
+        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
+
         // Update Opportunity
         //----------------------------------
         // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
@@ -769,11 +777,12 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::get('calendar-appointment', [CalendarAppointmentController::class, 'index']);
         Route::get('calendar-appointment/{appointment}', [CalendarAppointmentController::class, 'show']);      // Get single appointment
         Route::get('calendar-appointment/{calendar}/availability', [CalendarAppointmentController::class, 'availability']);
-        Route::get('/calendar/add/{type}/{id}', [CalendarAppointmentController::class, 'getCalendarLinks']);
+        
         Route::put('calendar-appointment/{id}/cancel', [CalendarAppointmentController::class, 'cancel']);
         Route::put('calendar-appointment/{id}/reschedule', [CalendarAppointmentController::class, 'reschedule']);
 
         Route::put('calendar-appointment/{id}', [CalendarAppointmentController::class, 'update']); // Edit/Update
+        Route::put('calendar-appointment/event/{id}', [CalendarAppointmentController::class, 'updateEventAppointment']);
         Route::delete('calendar-appointment/{id}', [CalendarAppointmentController::class, 'destroy']); // Delete
 
 

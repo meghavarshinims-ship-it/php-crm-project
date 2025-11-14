@@ -83,11 +83,12 @@ class EmployeeController extends Controller
         $fullNameSlug = $lastName 
             ? "{$firstName}-{$lastName}" 
             : $firstName;
+        $customUrl = generateUniqueCalendarUrl($identifier, $fullNameSlug);
         $calendarData = [
-            'name' => $employee->first_name . ' ' . $employee->last_name ?? '' . ' Default Calendar',
-            'description' => "This is {$employee->first_name} {$employee->last_name}'s default calendar",
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
+            'description' => "This is {$employee->first_name} {$employee->last_name} default calendar",
             'team_member_id' => $employee->id,
-            'custom_url' => '/' . $identifier . '/widget/booking/' . $fullNameSlug . '-calendar-' . $employee->id,
+            'custom_url' => $customUrl,
             'timezone_id' => $employee->timezone_id ?? 5,
             'meeting_duration' => '00:30:00',
             'slot_interval' => '00:30:00',
@@ -101,6 +102,8 @@ class EmployeeController extends Controller
             ],
             'type' => 'personal'
         ];
+
+        \Log::info('Calendar Data', $calendarData);
 
         try {
             Calendar::create($calendarData);

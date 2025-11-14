@@ -48,6 +48,7 @@ import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import { SourceSelect } from './SourceSelect'
+import { useQueryClient } from '@tanstack/react-query'
 
 type Pipeline = {
   id: number
@@ -113,7 +114,7 @@ export function CustomPhoneInput({
               onCountryCodeChange(data.dialCode || '')
             }
           }}
-          inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-300'
+          inputClass='flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
           buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
           dropdownClass='overflow-auto top-8'
           containerClass='flex-1'
@@ -192,12 +193,13 @@ export function AddOpportunityDialog({
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
-  const isAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.isAnyThingChangedInOpportunities
-  )
-  const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
-    (state) => state.setIsAnyThingChangedInOpportunities
-  )
+  // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.isAnyThingChangedInOpportunities
+  // )
+  // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
+  //   (state) => state.setIsAnyThingChangedInOpportunities
+  // )
+  const queryClient = useQueryClient()
   const [isStagesLoading, setIsStagesLoading] = useState(false)
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
@@ -332,7 +334,7 @@ export function AddOpportunityDialog({
         )
 
       await createOpportunity(dataToSend)
-      setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
+      queryClient.invalidateQueries({ queryKey: ['opportunities'] })
       toast.success('Opportunity added successfully', { duration: 3000 })
       resetForm()
       onOpenChange(false)
@@ -429,7 +431,7 @@ export function AddOpportunityDialog({
     if (stageId) {
       setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
     }
-    ;(async function () {
+    ; (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
@@ -830,6 +832,7 @@ export function AddOpportunityDialog({
                       }))
                     }}
                     errorMessage={errors.owner_id}
+                    placeholder='Select Owner'
                   />
                 </div>
 
@@ -843,7 +846,7 @@ export function AddOpportunityDialog({
                         className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white border-input'
                       >
                         {!formData.followers ||
-                        formData.followers.length === 0 ? (
+                          formData.followers.length === 0 ? (
                           <span className='text-slate-500'>
                             Select Followers
                           </span>
