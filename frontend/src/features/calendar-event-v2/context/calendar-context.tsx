@@ -7,6 +7,7 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  parse,
 } from 'date-fns'
 import { useListAppointments } from '../hooks/useListAppointments'
 
@@ -18,6 +19,7 @@ type Task = {
   meta: any
   color: string
   date: Date
+  appointment_color?: string
 }
 
 type ViewType = 'day' | 'week' | 'month'
@@ -83,7 +85,20 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
   return (
     <CalendarContext.Provider
       value={{
-        tasks: data,
+        tasks:
+          data?.map((ev: any) => {
+            // Date/time conversion already working
+            const baseDate = new Date(ev.start_date || ev.date || ev.created_at)
+            const time = parse(ev.start_time, "HH:mm", new Date())
+            baseDate.setHours(time.getHours())
+            baseDate.setMinutes(time.getMinutes())
+
+            return {
+              ...ev,
+              appointment_color: ev.meta?.appointment_color || ev.color,
+              date: baseDate,
+            }
+          }) || [],
         calendarType,
         setCalendarType,
         currentDate,
