@@ -168,28 +168,49 @@ export default function BuyNumberDialog({
                   {/* Set fixed height + scrollable list */}
                   <div className="max-h-60 overflow-y-auto">
                     <CommandGroup>
-                      {countryOptions.map((country) => (
-                        <CommandItem
-                          key={country.value}
-                          value={country.label}
-                          onSelect={() => {
-                            handleCountryChange(country.value);
-                            setOpenCountrySelect(false);
-                          }}
-                          className="cursor-pointer"
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              selectedCountry === country.value ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          {country.label}
-                        </CommandItem>
-                      ))}
+                      <div
+                        className="max-h-56 overflow-y-auto custom-scroll"
+                        style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                        onWheel={(e) => e.stopPropagation()}
+                      >
+                          {countryOptions.map((country) => (
+                            <CommandItem
+                              key={country.value}
+                              value={country.label}
+                              onSelect={() => {
+                                handleCountryChange(country.value);
+                                setOpenCountrySelect(false);
+                              }}
+                              className="cursor-pointer"
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  selectedCountry === country.value ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              {country.label}
+                            </CommandItem>
+                          ))}
+                      </div>
                     </CommandGroup>
                   </div>
                 </Command>
+                <style>
+                  {`
+                    .custom-scroll::-webkit-scrollbar {
+                      width: 6px;
+                    }
+                    .custom-scroll::-webkit-scrollbar-thumb {
+                      background-color: rgba(0, 0, 0, 0.2);
+                      border-radius: 3px;
+                    }
+                    .custom-scroll {
+                      scrollbar-width: thin;
+                      scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+                    }
+                  `}
+                </style>
               </PopoverContent>
               </Popover>
  

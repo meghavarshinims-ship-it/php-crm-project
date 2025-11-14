@@ -277,7 +277,7 @@ export default function TemplateSelect() {
                 {/* Template Name */}
                 <div className="pb-3">
                   <Label htmlFor="templateName" className="pb-2">
-                    Template Name<span className="text-red-500">*</span>
+                    Template Name<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <Input
                     id="templateName"
@@ -295,7 +295,7 @@ export default function TemplateSelect() {
 
                 <div className="pb-3">
                   <Label htmlFor="folder" className="pb-2">
-                    Folder<span className="text-red-500">*</span>
+                    Folder<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <Select
                     value={folder}
@@ -337,7 +337,7 @@ export default function TemplateSelect() {
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
                   <Label htmlFor="subject" className="pb-2">
-                    Subject<span className="text-red-500">*</span>
+                    Subject<span className="text-red-500 -ml-2">*</span>
                   </Label>
                   <div className="flex gap-2">
                     <Input
@@ -432,7 +432,7 @@ export default function TemplateSelect() {
               {/* Editor */}
               <div>
                 <Label htmlFor="editor" className="pb-2">
-                  Main Content<span className="text-red-500">*</span>
+                  Main Content<span className="text-red-500 -ml-2">*</span>
                 </Label>
                 {/* <FroalaEditorWrapper
                           value={htmlCode}

@@ -58,6 +58,7 @@ class OpportunityController extends Controller
         $opportunity_list = [];
         $opportunity_stage_name = [];
         $view = $request->view;
+        $stage_ids = [];
         if($view=='grid'){
             if($stage_id==0){
                 $opportunityStages = OpportunityStage::where('pipline_id',$pipeline_id)

@@ -3713,7 +3713,7 @@ const EditOpportunities = ({ }) => {
             value='manage appointment'
             className='flex w-full flex-col gap-4'
           >
-            <AddAppointment contactId={contact_id} opportunityId={id} />
+            <AddAppointment contactId={contact_id} onOpenChange={() => {}} open={true} opportunityId={id} />
           </TabsContent>
           <TabsContent
             value='tasks'

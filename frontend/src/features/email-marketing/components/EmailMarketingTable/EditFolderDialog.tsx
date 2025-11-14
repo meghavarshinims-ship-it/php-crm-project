@@ -38,7 +38,7 @@ export default function EditFolderDialog({ open, onClose, folder }: EditFolderDi
           <DialogTitle>Rename Folder</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4 py-2">
-          <Label htmlFor="folderName">Folder Name<span className="text-red-500">*</span></Label>
+          <Label htmlFor="folderName">Folder Name<span className="text-red-500 -ml-2">*</span></Label>
           <Input
             id="folderName"
             value={name}
