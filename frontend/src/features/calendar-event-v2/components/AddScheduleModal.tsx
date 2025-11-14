@@ -47,6 +47,9 @@ interface AddScheduleModalProps {
   editData?: any
   isEditMode?: boolean
   appointmentId?: string
+  appointmentSource?: string;
+  inlineMode?: boolean;
+  opportunityId?: string | number
 }
 
 interface TimeSlot {
@@ -61,7 +64,9 @@ interface TimeSlot {
   }
 }
 
-export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, }: AddScheduleModalProps) {
+export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, opportunityId, inlineMode = false, appointmentSource = "Calendar Source", }: AddScheduleModalProps) {
+  debugger
+
   const queryClient = useQueryClient()
 
   // For MiniCalendar
@@ -325,16 +330,16 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   }, [open]);
 
 
-  function extractTime(datetime: string): string {
-    const parts = datetime.split(' ')
-    if (parts.length >= 2) {
-      return parts.slice(1).join(' ')
-    }
-    return datetime
-  }
+  // function extractTime(datetime: string): string {
+  //   const parts = datetime.split(' ')
+  //   if (parts.length >= 2) {
+  //     return parts.slice(1).join(' ')
+  //   }
+  //   return datetime
+  // }
 
   // ✅ Updated fetchAvailability — skips auto-slot logic in edit mode
-  async function fetchAvailability(calendarId: string, dateYmd: string, existingEditSlot?: { start: Date, end: Date }) {
+  async function fetchAvailability(calendarId: string, dateYmd: string, existingEditSlot?: { start: Date, end: Date | null }) {
     if (!calendarId || !dateYmd) {
       setSlots([]);
       return;
@@ -376,7 +381,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
         const editEnd = existingEditSlot.end.toISOString();
 
         const exists = normalized.some(
-          (s) =>
+          (s: any) =>
             new Date(s.start).getTime() === new Date(editStart).getTime() &&
             new Date(s.end).getTime() === new Date(editEnd).getTime()
         );
@@ -597,10 +602,11 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
       person_address: locationType === "In Person" ? location : null,
       additional_info: description || "",
       user_timezone: popTimezone || "UTC",
-      appointment_source: "Calendar Source", // ✅ changed per your payload
+      appointment_source: appointmentSource, // ✅ changed per your payload
       reminder_enabled: true,
       reminder_before_minutes: reminderTime || 30,
       reminder_type: "email",
+      opportunity_id: opportunityId || null,
     };
 
 
@@ -630,7 +636,9 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     setTitle("")
     setDescription("")
     setTeamMember("")
-    setContacts([])
+    if (!contactId) {
+      setContacts([]);
+    }
     setLocationType("Online")
     setLocation("")
     setMeetingLink("")
@@ -656,7 +664,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     if (!id || contacts.some((c) => c.id === id)) return;
 
     try {
-      const res = await getContactById(id);
+      const res = await getContactById(Number(id));
 
       // ✅ Handle different possible response shapes
       const contact =
@@ -765,6 +773,753 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     if (period?.toUpperCase() === "AM" && hours === 12) hours = 0;
 
     return hours * 60 + minutes;
+  }
+
+  useEffect(() => {
+    if (contactId) {
+      setContacts([{ id: contactId, email: "Loading..." }]);
+
+      getContactById(Number(contactId)).then((res) => {
+        const contact = res?.data?.data ?? res?.data ?? res;
+        const email = contact.email?.trim() ||
+          `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim();
+
+        setContacts([{ id: contactId, email }]);
+      });
+    }
+  }, [contactId, editData]);   // 👈 added data so it reloads after submit
+
+  useEffect(() => {
+    if (contactId) {
+      console.log("Selected Contact ID:", contactId);
+    }
+  }, [contactId]);
+
+  if (inlineMode) {
+    // Render inline form (NO dialog)
+    return (
+      <div className="w-full mx-auto bg-white">
+        <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-1 py-2">
+
+          {/* Title Name */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label>
+            </div>
+            <div className="min-w-0 w-full">
+              <Input
+                className="h-10 w-full"
+                placeholder="Enter title"
+                value={title}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+                disabled={!selectedCalendarId}
+              />
+              {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+            </div>
+          </div>
+
+          {/* Date and Time */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={DateTimeIconScheduleIcon} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
+            </div>
+            <div className="space-y-2 min-w-0 w-full">
+              <div className="text-sm text-muted-foreground flex">
+                {startDate && endDate ? (
+                  <>
+                    <Popover open={popOpen} onOpenChange={(open) => {
+                      if (open) {
+                        const s = new Date(startDate)
+                        const dateYmd = formatDateToYMD(s)
+                        setPopDate(dateYmd)
+                        setSelectedDateForAvailability(dateYmd)
+                        setPopSelectedSlot('')
+                      }
+                      setPopOpen(open)
+                    }}>
+                      <PopoverTrigger asChild>
+                        <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
+                          <div className="flex items-center gap-1">
+                            {/* <Calendar className="w-4 h-4 flex-shrink-0" /> */}
+                            {/* <span>{format(new Date(startDate), "p, MMM d")}</span> */}
+                            <span>
+                              {startDate && !isNaN(new Date(startDate).getTime())
+                                ? format(new Date(startDate), "p, MMM d")
+                                : "--"}
+                            </span>
+                          </div>
+                        </div>
+                      </PopoverTrigger>
+
+                      <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
+                        <div className="space-y-3">
+                          <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
+                          <div className="grid grid-cols-1 gap-3">
+                            <MiniCalendar
+                              currentDate={currentDate}
+                              setCurrentDate={setCurrentDate}
+                              onDateChange={async (ymd) => {
+                                setPopDate(ymd);
+                                setSelectedDateForAvailability(ymd);
+                                setPopSelectedSlot("");
+                                setPopSelectedStartTime("");
+                                setPopSelectedEndTime("");
+
+                                // ✅ 1️⃣ Update start/end date labels immediately
+                                const selectedDate = new Date(ymd);
+                                const currentStart = new Date(startDate);
+                                const currentEnd = new Date(endDate);
+
+                                const updatedStart = new Date(
+                                  selectedDate.getFullYear(),
+                                  selectedDate.getMonth(),
+                                  selectedDate.getDate(),
+                                  currentStart.getHours(),
+                                  currentStart.getMinutes()
+                                );
+                                const updatedEnd = new Date(
+                                  selectedDate.getFullYear(),
+                                  selectedDate.getMonth(),
+                                  selectedDate.getDate(),
+                                  currentEnd.getHours(),
+                                  currentEnd.getMinutes()
+                                );
+
+                                setStartDate(toLocalInput(updatedStart));
+                                setEndDate(toLocalInput(updatedEnd));
+
+                                // ✅ 2️⃣ Fetch new available slots for the selected date
+                                if (selectedCalendarId) {
+                                  try {
+                                    await fetchAvailability(selectedCalendarId, ymd);
+
+                                    // ✅ 3️⃣ After fetching, auto-select the first available slot (if any)
+                                    setTimeout(() => {
+                                      if (slots.length > 0) {
+                                        const firstSlot = slots[0];
+
+                                        const startObj = new Date(firstSlot.calendar_timezone_time?.start || firstSlot.start);
+                                        const endObj = new Date(firstSlot.calendar_timezone_time?.end || firstSlot.end);
+
+                                        setPopSelectedStartTime(firstSlot.start_time || firstSlot.start);
+                                        setPopSelectedEndTime(firstSlot.end_time || firstSlot.end);
+                                        setStartDate(toLocalInput(startObj));
+                                        setEndDate(toLocalInput(endObj));
+                                      }
+                                    }, 200); // small delay ensures `slots` are updated
+                                  } catch (err) {
+                                    console.error("❌ Failed to fetch slots for new date:", err);
+                                  }
+                                }
+                              }}
+                            />
+
+                            {/* Timezone */}
+                            <div className="flex flex-col gap-1">
+                              {/* <div className="flex items-center gap-1"> */}
+                              {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                                    <img src={TimezoneIconScheduleIcon} className="w-3 h-3" />
+                                  </div> */}
+                              {/* <label className="text-xs font-medium">Timezone <span className="text-red-600">*</span></label> */}
+                              {/* </div> */}
+                              <div className="min-w-0">
+                                <TimezoneSearch
+                                  value={popTimezone}
+                                  onValueChange={(value) => {
+                                    setPopTimezone(value)
+                                    setPopSelectedSlot("")
+                                    setSlots([])
+                                    //setHasLoadedSlots(false)
+                                  }}
+                                  errorMessage={errors.timezone}
+                                  required
+                                  showLabel={false}
+                                />
+                              </div>
+                            </div>
+
+                            <>
+                              <div className="grid grid-cols-2 gap-3">
+                                {/* Start Time */}
+                                <div>
+                                  <label className="text-xs font-medium block mb-1">
+                                    Start Time <span className="text-red-600">*</span>
+                                  </label>
+                                  <Select
+                                    value={popSelectedStartTime}
+                                    onValueChange={(val) => {
+                                      setPopSelectedStartTime(val);
+
+                                      // Find the next valid slot as end time
+                                      const selectedStartMinutes = parseTimeToMinutes(val);
+                                      const nextSlot = slots.find(
+                                        (s) => parseTimeToMinutes(s.start_time || "") > selectedStartMinutes
+                                      );
+
+                                      if (nextSlot) {
+                                        setPopSelectedEndTime(nextSlot.end_time || nextSlot.end);
+
+                                        if (nextSlot.calendar_timezone_time) {
+                                          const endObj = new Date(nextSlot.calendar_timezone_time.end);
+                                          setEndDate(toLocalInput(endObj));
+                                        }
+                                      } else {
+                                        setPopSelectedEndTime(""); // reset if no valid end time
+                                      }
+
+                                      const s = slots.find(
+                                        (slot) =>
+                                          slot.start_time === val ||
+                                          format(new Date(slot.start), "HH:mm") === val
+                                      );
+                                      if (s?.calendar_timezone_time) {
+                                        const startObj = new Date(s.calendar_timezone_time.start);
+                                        setStartDate(toLocalInput(startObj));
+                                      }
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-10 w-full">
+                                      <SelectValue placeholder="Select start time" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {slots.length > 0 ? (
+                                        slots.map((s, idx) => (
+                                          <SelectItem key={idx} value={s.start_time || s.start}>
+                                            {s.start_time || s.start}
+                                          </SelectItem>
+                                        ))
+                                      ) : (
+                                        <div className="p-2 text-center text-sm text-muted-foreground">
+                                          No slots available
+                                        </div>
+                                      )}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+
+                                {/* End Time */}
+                                <div>
+                                  <label className="text-xs font-medium block mb-1">
+                                    End Time <span className="text-red-600">*</span>
+                                  </label>
+                                  <Select
+                                    value={popSelectedEndTime}
+                                    onValueChange={(val) => {
+                                      setPopSelectedEndTime(val);
+
+                                      const s = slots.find(
+                                        (slot) =>
+                                          slot.end_time === val ||
+                                          format(new Date(slot.end), "HH:mm") === val
+                                      );
+                                      if (s?.calendar_timezone_time) {
+                                        const endObj = new Date(s.calendar_timezone_time.end);
+                                        setEndDate(toLocalInput(endObj));
+                                      }
+                                    }}
+                                  >
+                                    <SelectTrigger className="h-10 w-full">
+                                      <SelectValue placeholder="Select end time" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {availableEndSlots.length > 0 ? (
+                                        availableEndSlots.map((s, idx) => (
+                                          <SelectItem key={idx} value={s.end_time || s.end}>
+                                            {s.end_time || s.end}
+                                          </SelectItem>
+                                        ))
+                                      ) : (
+                                        <div className="p-2 text-center text-sm text-muted-foreground">
+                                          No valid end times
+                                        </div>
+                                      )}
+                                    </SelectContent>
+                                  </Select>
+                                </div>
+                              </div>
+                            </>
+
+
+                            {/* <div>
+                                <label className="text-xs font-medium block mb-1">
+                                  Available slots <span className="text-red-600">*</span>
+                                </label>
+                                <Select
+                                    value={popSelectedSlot}
+                                    onValueChange={(val) => {
+                                      setPopSelectedSlot(val)
+                                      const s = slots.find((sl) => sl.label === val || `${sl.start}-${sl.end}` === val)
+                                      if (s?.calendar_timezone_time) {
+                                        const trySet = (isoOrHuman: string) => {
+                                          try {
+                                            const d = new Date(isoOrHuman)
+                                            if (!isNaN(d.getTime())) return toLocalInput(d)
+                                          } catch { }
+                                          if (isoOrHuman.includes('T')) return isoOrHuman
+                                          return isoOrHuman
+                                        }
+                                        const sLocal = trySet(s.calendar_timezone_time.start)
+                                        const eLocal = trySet(s.calendar_timezone_time.end)
+                                        if (sLocal) setStartDate(sLocal)
+                                        if (eLocal) setEndDate(eLocal)
+                                      }
+                                    }}
+                                >
+                                  <SelectTrigger className="h-10 w-full">
+                                    <SelectValue placeholder={
+                                      slotLoading
+                                        ? 'Loading...'
+                                        : !hasLoadedSlots
+                                          ? 'Select date first'
+                                          : slots.length
+                                            ? 'Select time'
+                                            : 'No slots available'
+                                    } />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {slotLoading ? (
+                                      <div className="p-2 text-center text-sm flex justify-center">
+                                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                                      </div>
+                                    ) : slots.length > 0 ? (
+                                      slots.map((s, idx) => (
+                                        <SelectItem key={idx} value={s.label || `${s.start}-${s.end}`}>
+                                          {s.label || `${s.start} - ${s.end}`}
+                                        </SelectItem>
+                                      ))
+                                    ) : hasLoadedSlots ? (
+                                      <div className="p-2 text-sm text-muted-foreground text-center">
+                                        No slots available
+                                      </div>
+                                    ) : null}
+                                  </SelectContent>
+                                </Select>
+                              </div> */}
+                          </div>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
+                              Discard
+                            </Button>
+                            <Button size="sm" onClick={() => setPopOpen(false)}>
+                              Save
+                            </Button>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                    <span className="text-muted-foreground pl-3">to</span>
+                    <div
+                      className="inline-block underline ml-3 text-blue-600 cursor-pointer"
+                      onClick={() => {
+                        const s = new Date(startDate)
+                        const dateYmd = formatDateToYMD(s)
+                        setPopDate(dateYmd)
+                        setSelectedDateForAvailability(dateYmd)
+                        setPopSelectedSlot('')
+                        setPopOpen(true)
+                      }}
+                    >
+                      <div className="flex items-center gap-1">
+                        {/* <Clock className="w-4 h-4 inline flex-shrink-0" /> */}
+                        {/* <span>{format(new Date(endDate), "p, MMM d")}</span> */}
+                        <span>
+                          {endDate && !isNaN(new Date(endDate).getTime())
+                            ? format(new Date(endDate), "p, MMM d")
+                            : "--"}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+              {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
+              {/* {errors.slot && <p className="text-xs text-red-600 mt-1">{errors.slot}</p>} */}
+            </div>
+          </div>
+
+          {/* Contact - Multi-select */}
+          {/* Guests Section */}
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2 pt-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">
+                Guests <span className="text-red-600">*</span>
+              </label>
+            </div>
+
+            <div className="flex items-start gap-2 w-full">
+              {/* ======================
+       CASE 1: contactId exists
+       Show only a SELECT field
+       ====================== */}
+              {contactId ? (
+                <div className="w-full">
+                  <Select value={contactId} disabled>
+                    <SelectTrigger className="h-10 w-full bg-gray-100 cursor-not-allowed">
+                      <SelectValue />
+
+                    </SelectTrigger>
+                    <SelectContent>
+                      {contacts.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <>
+                  {/* ======================
+           CASE 2: Normal behavior (unchanged)
+           ====================== */}
+                  <div className="min-w-0 space-y-2 w-full">
+                    <ContactSearch
+                      value={contacts.length ? contacts[contacts.length - 1].id : ""}
+                      onValueChange={handleContactAdd}
+                      errorMessage={errors.contact}
+                      label=" "
+                      required
+                    />
+
+                    {contacts.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {contacts.map((c) => (
+                          <div
+                            key={c.id}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
+                          >
+                            <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                            <span className="text-xs">{c.email}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleContactRemove(c.id)}
+                              className="hover:bg-gray-200 rounded p-0.5"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {externalGuests.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {externalGuests.map((email) => (
+                          <div
+                            key={email}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 rounded-md text-sm"
+                          >
+                            <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                            <span className="text-xs">{email}</span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExternalGuests((prev) => prev.filter((e) => e !== email))
+                              }
+                              className="hover:bg-blue-200 rounded p-0.5"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Add External Button */}
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="pt-2" onClick={() => setOpenExternalDialog(true)}>
+                          <PlusCircle className="text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]" />
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="center">
+                        Add participants who are not in your contacts
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </>
+              )}
+
+              {/* External Add Dialog (unchanged) */}
+              <Dialog open={openExternalDialog} onOpenChange={setOpenExternalDialog}>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Add External Users</DialogTitle>
+                  </DialogHeader>
+
+                  <div className="space-y-3 pt-2">
+                    <label className="text-sm font-medium">Email address</label>
+                    <Input
+                      placeholder="Enter email(s), separated by commas"
+                      value={externalInput}
+                      onChange={(e) => {
+                        setExternalInput(e.target.value);
+                        setExternalError("");
+                      }}
+                      className="mt-1"
+                    />
+                    {externalError && (
+                      <p className="text-red-600 text-xs mt-1">{externalError}</p>
+                    )}
+                  </div>
+
+                  <DialogFooter className="pt-2">
+                    <Button
+                      variant="outline"
+                      onClick={() => {
+                        setExternalInput("");
+                        setExternalError("");
+                        setOpenExternalDialog(false);
+                      }}
+                    >
+                      Discard
+                    </Button>
+
+                    <Button onClick={handleExternalSubmit}>Submit</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
+          </div>
+
+
+          {/* Location Type */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">Location</label>
+            </div>
+            <div className="min-w-0 w-full">
+              <Select
+                value={locationType}
+                onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue placeholder="Choose Location" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Online">Online</SelectItem>
+                  <SelectItem value="In Person">In person</SelectItem>
+                </SelectContent>
+              </Select>
+              {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+            </div>
+          </div>
+
+          {/* Meeting URL for Online */}
+          {locationType === 'Online' && (
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <Link className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Meeting Link</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <div className="flex items-center gap-2">
+                  <div className="rounded px-2 py-2 bg-white border border-[#444ce7] flex items-center gap-2 w-full min-w-0">
+                    {/* <Video className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
+                    <img src={ZoomIconScheduleIcon} className="w-5 h-4" />
+                    <Input
+                      placeholder="https://zoom.us/..."
+                      value={meetingLink}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => setMeetingLink(e.target.value)}
+                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
+                  </div>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button className="flex-shrink-0"><Info className="w-5 h-5" stroke="#444ce7" /></button>
+                      </TooltipTrigger>
+                      <TooltipContent side="top" align="center" className="">
+                        Paste the full meeting link here. It will be shared with participants.
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
+                {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+              </div>
+            </div>
+          )}
+
+          {/* Address for In Person */}
+          {locationType === 'In Person' && (
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2 pt-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <Map className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Address</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <div className="flex items-center gap-2">
+                  <div className="rounded px-2 py-2 bg-white border flex items-center gap-2 w-full min-w-0">
+                    <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Input
+                      placeholder="Enter address"
+                      value={location}
+                      onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
+                      className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0"
+                    />
+                  </div>
+                </div>
+                {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+              </div>
+            </div>
+          )}
+
+          {/* Calendar selector */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={calendarSvg} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">Choose Calendar</label>
+            </div>
+            <div className="min-w-0 w-full">
+              <Select
+                value={selectedCalendarId}
+                onValueChange={(v) => {
+                  setSelectedCalendarId(v)
+                  const dateYmd = popDate || (startDate ? startDate.split('T')[0] : '')
+                  if (v && dateYmd) {
+                    setSelectedDateForAvailability(dateYmd)
+                  }
+                }}
+              >
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue placeholder="Select calendar" />
+                </SelectTrigger>
+                <SelectContent>
+                  {calendars.map((c) => (
+                    <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+            </div>
+          </div>
+
+          {/* Description with Rich Text Editor */}
+          <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2 pt-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <NotebookText className="w-3 h-3 text-muted-foreground" />
+              </div>
+              <label className="text-sm font-medium">Description</label>
+            </div>
+            <div className="min-w-0 w-full">
+              {/* <div className="rounded-md border border-gray-300 p-2"> */}
+              {/* <div
+                    ref={textRef}
+                    contentEditable
+                    onInput={(e) => setDescription((e.target as HTMLDivElement).innerHTML)}
+                    className="empty:before:text-muted-foreground max-h-[200px] min-h-[90px] overflow-y-auto rounded-md border p-2 text-sm break-words whitespace-pre-wrap empty:before:content-[attr(data-placeholder)]"
+                    suppressContentEditableWarning
+                    aria-disabled={!selectedCalendarId}
+                    data-placeholder="Add description"
+                    onPaste={(e) => {
+                      e.preventDefault()
+                      const text = e.clipboardData.getData('text/plain')
+                      document.execCommand('insertText', false, text)
+                    }}
+                  /> */}
+              <Textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Add description"
+                aria-disabled={!selectedCalendarId}
+                className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
+              />
+              {/* <TextEditorToolbar targetRef={textRef} /> */}
+              {/* </div> */}
+              {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+            </div>
+          </div>
+
+          {/* Team Member */}
+          {/* <div className="grid grid-cols-[160px_1fr] items-center gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <User className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Team Member <span className="text-red-600">*</span></label>
+              </div>
+              <div className="min-w-0">
+                <TeamMemberSearch
+                  value={teamMember}
+                  onValueChange={(value) => setTeamMember(value)}
+                  errorMessage={errors.teamMember}
+                  label=" "
+                  required
+                />
+              </div>
+            </div> */}
+
+          {/* Reminder Time */}
+          {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2"> */}
+          {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div> */}
+          {/* <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={reminderTime.toString()}
+                  onValueChange={(v) => setReminderTime(parseInt(v, 10))}
+                  disabled={contacts.length === 0}
+                >
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder="Select Reminder Time" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0">At time of event</SelectItem>
+                    <SelectItem value="5">5 minutes before</SelectItem>
+                    <SelectItem value="10">10 minutes before</SelectItem>
+                    <SelectItem value="15">15 minutes before</SelectItem>
+                    <SelectItem value="30">30 minutes before</SelectItem>
+                    <SelectItem value="60">1 hour before</SelectItem>
+                    <SelectItem value="120">2 hours before</SelectItem>
+                    <SelectItem value="1440">1 day before</SelectItem>
+                    <SelectItem value="2880">2 days before</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div> */}
+        </div>
+
+        {/* Save Button */}
+        <div className="flex justify-end gap-3 pt-4 p-3">
+          <Button
+            variant="outline"
+            onClick={() => {
+              clearForm()
+              onClose()
+            }}
+          >
+            Cancel
+          </Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            {isEditMode ? "Update" : "Save"}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -1128,124 +1883,155 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
             </div>
 
             {/* Contact - Multi-select */}
-            {!contactId && (
-              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-                <div className="flex items-center gap-2 pt-2">
-                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                    <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
-                  </div>
-                  <label className="text-sm font-medium">Guests <span className="text-red-600">*</span></label>
+            {/* Guests Section */}
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2 pt-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
                 </div>
-                <div className="flex items-start gap-2">
-                  <div className="min-w-0 space-y-2 w-full">
-                    <ContactSearch
-                      value={contacts.length ? contacts[contacts.length - 1].id : ""}
-                      onValueChange={handleContactAdd}
-                      errorMessage={errors.contact}
-                      label=" "
-                      required
-                    />
-                    {contacts.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {contacts.map((c) => (
-                          <div
-                            key={c.id}
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
-                          >
-                            <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
-                            <span className="text-xs">{c.email}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleContactRemove(c.id)}
-                              className="hover:bg-gray-200 rounded p-0.5"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {externalGuests.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {externalGuests.map((email) => (
-                          <div
-                            key={email}
-                            className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 rounded-md text-sm"
-                          >
-                            <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
-                            <span className="text-xs">{email}</span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setExternalGuests((prev) => prev.filter((e) => e !== email))
-                              }
-                              className="hover:bg-blue-200 rounded p-0.5"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div className="pt-2" onClick={() => setOpenExternalDialog(true)}>
-                          <PlusCircle className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]' />
-                        </div>
-                      </TooltipTrigger>
-                      <TooltipContent side="top" align="center" className="">
-                        Add participants who are not in your contacts
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-
-                  <Dialog open={openExternalDialog} onOpenChange={setOpenExternalDialog}>
-                    <DialogContent className="max-w-md">
-                      <DialogHeader>
-                        <DialogTitle>Add External Users</DialogTitle>
-                      </DialogHeader>
-
-                      <div className="space-y-3 pt-2">
-                        <label className="text-sm font-medium">Email address</label>
-                        <Input
-                          placeholder="Enter email(s), separated by commas"
-                          value={externalInput}
-                          onChange={(e) => {
-                            setExternalInput(e.target.value);
-                            setExternalError("");
-                          }}
-                          className="mt-1"
-                        />
-                        {externalError && (
-                          <p className="text-red-600 text-xs mt-1">{externalError}</p>
-                        )}
-                      </div>
-
-                      <DialogFooter className="pt-2">
-                        <Button
-                          variant="outline"
-                          onClick={() => {
-                            setExternalInput("");
-                            setExternalError("");
-                            setOpenExternalDialog(false);
-                          }}
-                        >
-                          Discard
-                        </Button>
-
-                        <Button
-                          onClick={handleExternalSubmit}
-                        >
-                          Submit
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                </div>
+                <label className="text-sm font-medium">
+                  Guests <span className="text-red-600">*</span>
+                </label>
               </div>
-            )}
+
+              <div className="flex items-start gap-2 w-full">
+                {/* ======================
+       CASE 1: contactId exists
+       Show only a SELECT field
+       ====================== */}
+                {contactId ? (
+                  <div className="w-full">
+                    <Select value={contactId} disabled>
+                      <SelectTrigger className="h-10 w-full bg-gray-100 cursor-not-allowed">
+                        <SelectValue />
+
+                      </SelectTrigger>
+                      <SelectContent>
+                        {contacts.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.email}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : (
+                  <>
+                    {/* ======================
+           CASE 2: Normal behavior (unchanged)
+           ====================== */}
+                    <div className="min-w-0 space-y-2 w-full">
+                      <ContactSearch
+                        value={contacts.length ? contacts[contacts.length - 1].id : ""}
+                        onValueChange={handleContactAdd}
+                        errorMessage={errors.contact}
+                        label=" "
+                        required
+                      />
+
+                      {contacts.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {contacts.map((c) => (
+                            <div
+                              key={c.id}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
+                            >
+                              <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                              <span className="text-xs">{c.email}</span>
+                              <button
+                                type="button"
+                                onClick={() => handleContactRemove(c.id)}
+                                className="hover:bg-gray-200 rounded p-0.5"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {externalGuests.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {externalGuests.map((email) => (
+                            <div
+                              key={email}
+                              className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 rounded-md text-sm"
+                            >
+                              <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                              <span className="text-xs">{email}</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExternalGuests((prev) => prev.filter((e) => e !== email))
+                                }
+                                className="hover:bg-blue-200 rounded p-0.5"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Add External Button */}
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="pt-2" onClick={() => setOpenExternalDialog(true)}>
+                            <PlusCircle className="text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]" />
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                          Add participants who are not in your contacts
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </>
+                )}
+
+                {/* External Add Dialog (unchanged) */}
+                <Dialog open={openExternalDialog} onOpenChange={setOpenExternalDialog}>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Add External Users</DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-3 pt-2">
+                      <label className="text-sm font-medium">Email address</label>
+                      <Input
+                        placeholder="Enter email(s), separated by commas"
+                        value={externalInput}
+                        onChange={(e) => {
+                          setExternalInput(e.target.value);
+                          setExternalError("");
+                        }}
+                        className="mt-1"
+                      />
+                      {externalError && (
+                        <p className="text-red-600 text-xs mt-1">{externalError}</p>
+                      )}
+                    </div>
+
+                    <DialogFooter className="pt-2">
+                      <Button
+                        variant="outline"
+                        onClick={() => {
+                          setExternalInput("");
+                          setExternalError("");
+                          setOpenExternalDialog(false);
+                        }}
+                      >
+                        Discard
+                      </Button>
+
+                      <Button onClick={handleExternalSubmit}>Submit</Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+
 
             {/* Location Type */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
