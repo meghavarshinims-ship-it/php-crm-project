@@ -257,6 +257,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   )
 
   const [removeProfile, setRemoveProfile] = useState(false)
+   const [timezoneSearchTerm, setTimeZoneSearchTerm] = useState('')
+     const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
   const [countrySearchTerm, setCountrySearchTerm] = useState('')
   const [phoneSearchTerm, setPhoneSearchTerm] = useState('')
   const [stateSearchTerm, setStateSearchTerm] = useState('')
@@ -274,11 +276,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [userPhoneNo, setUserPhone] = useState('');
   const [userTimezone, setUserTimezone] = useState('');
   const [passwordTouched, setPasswordTouched] = useState(false)
-  console.log("usertimezoneee=====>>>", userTimezone);
 
-  console.log("userCountryyy=====>", userCountry);
-
-  
 
 
   // Detect user's country & dial code on mount (same logic as signup)
@@ -405,6 +403,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   const filteredPhones = allocatedphone.filter((c) =>
     c.label.toLowerCase().includes(phoneSearchTerm.toLowerCase())
+  )
+  const filteredUserTimezone = selectedTimeZone.filter((c) =>
+    c.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
   )
 
       useEffect(() => {
@@ -744,8 +745,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   // }, [currentEmployeeId]);
 
   const fieldRequiredMessages: Record<string, string> = {
-    // username: "Username is required.",
-    // password: "Password is required.",
+     username: "Username is required.",
+     password: "Password is required.",
     first_name: 'First name is required.',
     last_name: 'Last name is required.',
     work_email: 'Primary email is required.',
@@ -755,7 +756,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     // state: "State selection is required.",
     // city: "City selection is required.",
     // address: "Address is required.",
-    // mobile_no: 'Primary number is required.',
+     mobile_no: 'Primary number is required.',
     work_phone_no: 'Secondary number is required.',
     emergency_mobile_no: 'Mobile number is required.',
     role_id: 'Role is required.',
@@ -955,10 +956,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       // "state",
       // "city",
       // "address",
-      // 'mobile_no',
+       'mobile_no',
       // "work_phone_no",
       // "job_title"
-      // 'role_id',
+       'role_id',
     ]
 
     // Add employee_id to required fields ONLY in add mode
@@ -967,7 +968,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       requiredFields = requiredFields.filter((field) => field !== 'password')
     }
 
-    console.log('@validateForm', formData, requiredFields)
+
 
     // Validate required fields
     requiredFields.forEach((field) => {
@@ -1091,9 +1092,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     setErrors(newErrors)
 
-    console.log('Form validation result:', isValid)
-    console.log('Validation errors:', newErrors)
-    // console.log('Employee ID (edit mode):', employeeId);
+
 
     return isValid
   }
@@ -1921,23 +1920,64 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Label>Timezone</Label>
             <Select
               value={formData.timezone_id}
-              onValueChange={(val) => handleChange('timezone_id', val)}
+    
+              open={timezoneSelectOpen}
+              onOpenChange={(open) => {
+                setTimezoneSelectOpen(open)
+                if (!open) {
+                  setTimeZoneSearchTerm('') // Clear search when dropdown closes
+                }
+              }}
+              onValueChange={(val) => {
+                handleChange('timezone_id', val)
+                setTimeZoneSearchTerm('')
+                setTimezoneSelectOpen(false)
+              }}
+
+
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder={
                   userTimezone ? (
                     <span className="text-black">{userTimezone}</span>
                   ) : (
-                    'Select Country'
+                    'Select Timezone'
                   )
                 } />
               </SelectTrigger>
-              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
-                {selectedTimeZone.map((time) => (
-                  <SelectItem key={time.id} value={time.id.toString()}>
+           
+                <SelectContent side='bottom'>
+                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                  <input
+                    className='w-full rounded border p-1 text-sm'
+                    placeholder='Search...'
+                    value={timezoneSearchTerm}
+                    onChange={(e) => {
+                      e.stopPropagation()
+                      setTimeZoneSearchTerm(e.target.value)
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Escape') {
+                        setTimezoneSelectOpen(false)
+                      }
+                    }}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoFocus={false}
+                  />
+                </div> 
+                {filteredUserTimezone.length > 0 ? (
+                filteredUserTimezone.map((time) => (
+                  <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3'>
                     {time.name}
                   </SelectItem>
-                ))}
+                ))
+                 ) : (
+                <div className='text-muted-foreground px-4 py-2 text-sm'>
+                  No data found
+                </div>
+               )}
               </SelectContent>
             </Select>
 
@@ -2001,7 +2041,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role</Label>
+            <Label>Employee Role<span className='text-destructive'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
@@ -2018,7 +2058,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 ))}
               </SelectContent>
             </Select>
-            {/* {errors.role_id && (
+            {errors.role_id && (
               <p
                 id='job_title-error'
                 className='text-destructive mt-1 flex items-center gap-1 text-xs'
@@ -2026,7 +2066,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
               </p>
-            )} */}
+            )} 
           </div>
           
           <div className='space-y-2'>

@@ -48,9 +48,13 @@ class EmailSequenceController extends Controller
     public function store(EmailSequenceRequest $request)
     {
         $validated = $request->validated();
-
+        if (isset($validated['record_status'])) {
+            $validated['record_status'] = $validated['record_status'];
+        } else {
+            $validated['record_status'] = 0;
+        }
         $validated['created_by'] = auth()->id() ?? null;
-        $validated['created_ip'] = $request->ip();        
+        $validated['created_ip'] = $request->ip();
         $validated['created_at'] = Carbon::now('UTC');
 
         $sequence = EmailSequence::create($validated);
@@ -213,7 +217,7 @@ class EmailSequenceController extends Controller
             // dd($action);
             $sequence = EmailSequence::findOrFail($id);
             $sequence->update([
-                'publish_at' => ($action== true) ? 1 : 0,
+                'publish_at' => ($action == true) ? 1 : 0,
                 'updated_at' => now('UTC'),
             ]);
             $status = $action ? 'activated' : 'deactivated';
@@ -223,7 +227,6 @@ class EmailSequenceController extends Controller
                 'message' => "Email sequence {$status} successfully.",
                 'data' => $sequence
             ]);
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -234,25 +237,14 @@ class EmailSequenceController extends Controller
     }
     public function getSequenceModel()
     {
-        $data=['Contacts','Opportunities','Appointments','Companies'];
-        return response()->json([
-            'success' => true,
-            'message' => 'Sequence stats retrieved successfully.',
-            'data' => $data
-        ]);
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $this->emailSequenceService->SequenceModel(),
+        ], 'Sequence models retrieved successfully.', 'No sequence models found.');
     }
     public function getSequenceModellist($model)
-    {       
-        $data=['Contacts'=>['Contact Created','Contact Deleted','Add Contact tag','Remove Contact tag','Notes Created','Task Created'],
-               'Opportunities'=>['Opportunity Created','Opportunity Updated','Add Owner To Opportunity','Update Owner From Opportunity'],
-               'Appointments'=>['Appointment Created','Appointment Updated'],
-               'Companies'=>['Company Created','Company Updated'],
-            ];
-        $triggers=$data[$model] ?? [];
-        return response()->json([
-            'success' => true,
-            'message' => 'Sequence triggers retrieved successfully.',
-            'data' => $triggers
-        ]);
+    {
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $this->emailSequenceService->SequenceModellist($model),
+        ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
 }
