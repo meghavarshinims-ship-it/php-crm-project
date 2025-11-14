@@ -106,7 +106,7 @@ export default function MonthView({ date }: MonthViewProps) {
                     {/* Events */}
                     <div className="space-y-0.5 md:space-y-1">
                       {visibleEvents.map((event) => {
-                        const colors = getEventColors(event.color)
+                        const colors = getEventColors(event.appointment_color || "#4DB251")
                         return (
                           <div
                             key={event.id}
@@ -154,7 +154,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             </div>
                             <div className="space-y-1 max-h-60 overflow-auto">
                               {dayEvents.map((event) => {
-                                const colors = getEventColors(event.color)
+                                const colors = getEventColors(event.appointment_color || "#4DB251")
                                 return (
                                   <div
                                     key={event.id}

@@ -231,7 +231,7 @@ export default function DayView({ date }: DayViewProps) {
                           key={event.id}
                           event={{
                             category: '',
-                            color: event.color,
+                            color: event.appointment_color || event.color,
                             startTime: event.start_time,
                             endTime: event.end_time,
                             id: event.id,
