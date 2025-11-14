@@ -31,7 +31,6 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
         $agent = Employee::on("tenant")->where('id', $this->job->user_id)->first();
         
         foreach ($rows as $row) {
-            
             // Create contact
             $contact = Contact::create([
                 'first_name' => $row["first_name"],
@@ -70,8 +69,8 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
     public function rules(): array
     {
         return [
-            '*.phone' => ['required', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
-            '*.email' => ['required', Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")],
+            '*.phone' => ['nullable', Rule::unique("tenant.contacts", "phone_no")->whereNull("deleted_at")],
+            '*.email' => ['nullable', Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")],
             '*.first_name' => ['required', 'max:100'],
             '*.last_name' => ['nullable', 'max:100'],
             '*.business_name' => ['nullable', 'max:100'],
