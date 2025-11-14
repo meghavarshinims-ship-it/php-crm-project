@@ -232,4 +232,27 @@ class EmailSequenceController extends Controller
             ], 404);
         }
     }
+    public function getSequenceModel()
+    {
+        $data=['Contacts','Opportunities','Appointments','Companies'];
+        return response()->json([
+            'success' => true,
+            'message' => 'Sequence stats retrieved successfully.',
+            'data' => $data
+        ]);
+    }
+    public function getSequenceModellist($model)
+    {       
+        $data=['Contacts'=>['Contact Created','Contact Deleted','Add Contact tag','Remove Contact tag','Notes Created','Task Created'],
+               'Opportunities'=>['Opportunity Created','Opportunity Updated','Add Owner To Opportunity','Update Owner From Opportunity'],
+               'Appointments'=>['Appointment Created','Appointment Updated'],
+               'Companies'=>['Company Created','Company Updated'],
+            ];
+        $triggers=$data[$model] ?? [];
+        return response()->json([
+            'success' => true,
+            'message' => 'Sequence triggers retrieved successfully.',
+            'data' => $triggers
+        ]);
+    }
 }
