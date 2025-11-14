@@ -127,6 +127,8 @@ Route::get('/fetch-leads', function () {
 Route::prefix('v1')->group(function () {
 
     Route::get('company-domain-logo/{subdomain}', [CompanySubDomainLogController::class, 'getBySubDomain']);
+    //----------------------------------
+    Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
 
 
 
@@ -184,7 +186,7 @@ Route::prefix('companies')->group(function () {
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
-
+    
     Route::get('/invoice/list', [InvoiceController::class, 'index']); 
 Route::post('/invoice/create', [InvoiceController::class, 'store']); 
 Route::get('/invoice/{id}', [InvoiceController::class, 'show']); 
@@ -277,7 +279,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::get('/all', [EmailSequenceController::class, 'all']);
             Route::post('/', [EmailSequenceController::class, 'store']);
             Route::get('/get-sequence-model', [EmailSequenceController::class, 'getSequenceModel']);
-            Route::post('/get-sequence-model-list', [EmailSequenceController::class, 'getSequenceModellist']);
+            Route::get('/get-sequence-model-list/{model}', [EmailSequenceController::class, 'getSequenceModellist']);
             Route::get('/{id}/{type?}', [EmailSequenceController::class, 'show'])->where('type', 'full|sequencetabel|sequencestep');
             Route::put('/{id}', [EmailSequenceController::class, 'update']);
             Route::patch('/{id}/status', [EmailSequenceController::class, 'updateStatus']);
@@ -325,7 +327,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Share Piplines
         //----------------------------------
         Route::post("share-pipeline", [PiplineController::class, "share"]);
-
+        
         Route::get('inbox', [EmailLogController::class, 'inbox']);
         Route::get('sent', [EmailLogController::class, 'sent']);
         Route::get('read', [EmailLogController::class, 'read']);
@@ -488,7 +490,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
 
             Route::post('/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
         });
-
+        
         // Audit Logs
         //----------------------------------
         Route::get("activities/{contact}", [AuditsController::class, "getContactAuditLogs"]);
@@ -583,7 +585,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
             Route::patch('files/{fileId}/toggle-online', [CommunityFileController::class, 'toggleOnline']);
             Route::patch('files/{fileId}/sort-order', [CommunityFileController::class, 'updateSortOrder']);
         });
-
+        
         // Export Communities
         //----------------------------------
         Route::post("export-communities", CommunityExportController::class);
@@ -738,9 +740,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("opportunities", OpportunityController::class);
 
-        //----------------------------------
-        Route::get('get-opportunities', [OpportunityController::class, 'opportunity_data']);
-
+        
         // Update Opportunity
         //----------------------------------
         // Route::post("opportunities/{opportunity}", [OpportunityController::class, "update"]);
@@ -801,6 +801,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Update Employee Profile
         //----------------------------------
         Route::post("employee-profile", [EmployeeProfileController::class, "updateEmployeeProfile"]);
+
+        //Delete Profile Image
+        Route::post('/employee/remove-profile-picture', [EmployeeProfileController::class, 'removeProfilePicture']);
+
 
         // Business Types
         //----------------------------------

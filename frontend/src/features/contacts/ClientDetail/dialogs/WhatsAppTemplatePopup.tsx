@@ -15,7 +15,8 @@ import clearSvg from '@/assets/clearFilter.svg'
 import { useContactStore } from "@/stores/contactStore"
 import { getApprovedWhatsAppTemplates, getApprovedWhatsAppTemplatesById } from "@/api/contact"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-
+import { Separator } from "@radix-ui/react-separator"
+import WhatsAppIconSvg from "@/assets/WhatsAppIcon.png"
 
 const handleSetTemplateData = async (template: any, setTemplateData: any, setHeaderImage: any, setFileName: any) => {
     try {
@@ -251,156 +252,206 @@ export function WhatsAppTemplatePopup({
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="flex flex-col max-w-[90vw] md:max-w-4xl [&>button.absolute.top-4.right-4]:hidden">
-                <DialogHeader>
-                    <DialogTitle>Send WhatsApp Template</DialogTitle>
-                </DialogHeader>
-                <DialogClose asChild>
-                    <Button
-                        onClick={handleDiscard}
-                        className="absolute right-2 top-2 rounded-sm"
-                        aria-label="Close"
-                        variant="ghost"
-                    >
-                        <img src={clearSvg} alt="" className="h-4 w-4" />
-                    </Button>
-                </DialogClose>
+            <DialogContent className="flex flex-col max-w-[90vw] md:max-w-[90%] lg:max-w-[900px] xl:max-w-[900px] [&>button.absolute.top-4.right-4]:hidden bg-white overflow-hidden p-3 md:p-5">
+                <div className="grid grid-rows-[auto,1fr,auto] ">
+                    <div className="pb-2">
+                        <DialogHeader className="text-left">
+                            <DialogTitle className="text-md md:text-lg">Send WhatsApp Template</DialogTitle>
+                        </DialogHeader>
+                        <DialogClose asChild className="py-0 md:py-2 h-6 md:h-9 mt-1 md:mt-2 px-2 md:px-4">
+                            <Button
+                                onClick={handleDiscard}
+                                className="absolute right-2 top-2 rounded-sm"
+                                aria-label="Close"
+                                variant="ghost"
+                            >
+                                <img src={clearSvg} alt="" className="h-4 w-4" />
+                            </Button>
+                        </DialogClose>
+                    </div>
+                    <Separator className="bg-gray-300 h-[1px]" />
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-6 overflow-y-auto pt-4 pb-0">
+                        {/* Left Editor */}
+                        <div className="flex flex-col gap-2">
+                            {/* Template Name */}
+                            <div className="flex flex-col gap-2 items-center w-full justify-center">
+                                <Select onValueChange={(value) => {
+                                    setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === value));
+                                    setTemplate(value)
+                                }}>
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue placeholder="Select a template" />
+                                    </SelectTrigger>
+                                    <SelectContent className="w-full">
+                                        {templateList?.length > 0 && templateList.map((item: any) => (
+                                            <SelectItem value={item.id}>{item.name}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto">
-                    {/* Left Editor */}
-                    <div className="flex flex-col gap-4">
-                        {/* Template Name */}
-                        <div className="flex flex-col gap-2 items-center w-full justify-center">
-                            <Select onValueChange={(value) => {
-                                setSelectedWhatsAppTemplate(templateList.find((item: any) => item.id === value));
-                                setTemplate(value)
-                            }}>
-                                <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Select a template" />
-                                </SelectTrigger>
-                                <SelectContent className="w-full">
-                                    {templateList?.length > 0 && templateList.map((item: any) => (
-                                        <SelectItem value={item.id}>{item.name}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Header */}
-                        <div className="rounded-lg bg-[#F9F9FF] p-4">
-                            <label className="block text-sm font-medium mb-1">
-                                Show header
-                            </label>
-                            <div className="flex items-center gap-3 rounded-md p-2 justify-between">
-                                <div className="flex items-center gap-3">
-                                    {(() => {
-                                        if (headerImage?.IMAGE) {
-                                            return (
-                                                <img
-                                                    src={headerImage.IMAGE.url}
-                                                    alt="Header"
-                                                    className="w-16 h-16 object-cover rounded"
-                                                />
-                                            );
-                                        } else if (headerImage?.VIDEO) {
-                                            return (
-                                                <video
-                                                    controls
-                                                    className="w-16 h-16 object-cover rounded"
-                                                >
-                                                    <source src={headerImage.VIDEO.url} type="video/mp4" />
-                                                    Your browser does not support the video tag.
-                                                </video>
-                                            );
-                                        } else if (headerImage?.PDF) {
-                                            return (
-                                                <a
-                                                    href={headerImage.PDF.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="w-16 h-16 flex items-center justify-center bg-gray-100 border rounded text-xs text-blue-600 hover:underline"
-                                                >
-                                                    📄 View PDF
-                                                </a>
-                                            );
-                                        } else if (headerImage?.LOCATION) {
-                                            const { latitude, longitude, name, address } = headerImage.LOCATION;
-                                            const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
-                                            return (
-                                                <a
-                                                    href={mapUrl}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="w-16 h-16 flex flex-col items-center justify-center bg-gray-100 border rounded text-xs text-center"
-                                                >
-                                                    📍 {name || 'Location'}
-                                                    <span className="text-[10px] text-gray-500">
-                                                        {address || `${latitude}, ${longitude}`}
-                                                    </span>
-                                                </a>
-                                            );
-                                        } else {
-                                            return (
-                                                <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500">
-                                                    No Preview
-                                                </div>
-                                            );
-                                        }
-                                    })()}
-
-
-                                    {fileName && (
-                                        <p className="text-xs text-black mt-2 truncate">
-                                            {fileName}
-                                        </p>
-                                    )}
+                            <div className="flex flex-col items-start justify-between h-full bg-[#F9F9FF] p-3 rounded-md">
+                                <div className="flex flex-col gap-2">
+                                    <h3 className="block text-sm md:text-lg font-medium pt-1">
+                                        Configure Your Message
+                                    </h3>
+                                    <p className="text-xs md:text-md text-gray-500">
+                                        Select a pre-approved template to view its content.
+                                    </p>
+                                </div>
+                                <div>
+                                    <p className="text-xs md:text-md pb-2 text-gray-500">
+                                        The button text is predefined by the template.
+                                    </p>
                                 </div>
                             </div>
+                            
+                            {/* <div className="hidden md:flex flex-col items-start justify-between h-full ">
+                                <div className="h-full flex flex-col gap-2 w-full">
+                                    <div className="rounded-lg">
+                                        <label className="block text-sm font-medium">
+                                            Header
+                                        </label>
+                                        <div className="flex items-center gap-3 rounded-md justify-between bg-[#F9F9FF] p-3">
+                                            <div className="flex items-center gap-3 w-full">
+                                                {(() => {
+                                                    if (headerImage?.IMAGE) {
+                                                        return (
+                                                            <img
+                                                                src={headerImage.IMAGE.url}
+                                                                alt="Header"
+                                                                className="w-16 h-16 object-cover rounded"
+                                                            />
+                                                        );
+                                                    } else if (headerImage?.VIDEO) {
+                                                        return (
+                                                            <video
+                                                                controls
+                                                                className="w-16 h-16 object-cover rounded"
+                                                            >
+                                                                <source src={headerImage.VIDEO.url} type="video/mp4" />
+                                                                Your browser does not support the video tag.
+                                                            </video>
+                                                        );
+                                                    } else if (headerImage?.PDF) {
+                                                        return (
+                                                            <a
+                                                                href={headerImage.PDF.url}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="w-16 h-16 flex items-center justify-center bg-gray-100 border rounded text-xs text-blue-600 hover:underline"
+                                                            >
+                                                                📄 View PDF
+                                                            </a>
+                                                        );
+                                                    } else if (headerImage?.LOCATION) {
+                                                        const { latitude, longitude, name, address } = headerImage.LOCATION;
+                                                        const mapUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+                                                        return (
+                                                            <a
+                                                                href={mapUrl}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                className="w-16 h-16 flex flex-col items-center justify-center bg-gray-100 border rounded text-xs text-center"
+                                                            >
+                                                                📍 {name || 'Location'}
+                                                                <span className="text-[10px] text-gray-500">
+                                                                    {address || `${latitude}, ${longitude}`}
+                                                                </span>
+                                                            </a>
+                                                        );
+                                                    } else {
+                                                        return (
+                                                            <div className="flex items-center justify-center gap-2 w-full">
+                                                                <div className="w-16 h-16 bg-gray-200 rounded flex items-center justify-center text-xs text-gray-500 text-center">
+                                                                    No Preview
+                                                                </div>
+                                                                <div className="w-full p-2 rounded text-sm text-[var(--crm-btn-color)]">
+                                                                    &lt;&lt; Title appears here &gt;&gt;
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    }
+                                                })()}
+
+                                                {fileName && (
+                                                    <p className="text-xs text-black mt-2 truncate">
+                                                        {fileName}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="h-[170px] w-full">
+                                        <label className="block text-sm font-medium">Body</label>
+                                        <p className="bg-[#F9F9FF] text-[var(--crm-btn-color)] p-2 rounded-md text-sm pl-4 whitespace-pre-line h-full overflow-y-auto">
+                                            {body?.trim() ? (
+                                                <div>
+                                                    {body}
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center justify-center h-full">
+                                                    <div className="w-full p-2 rounded flex items-center justify-center text-sm text-[var(--crm-btn-color)] text-center">
+                                                        &lt;&lt; Body content appears here &gt;&gt;
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="w-full">
+                                    <label className="block text-sm font-medium mb-1">Button</label>
+                                    <p className="bg-[#F9F9FF] text-[var(--crm-btn-color)] p-2 rounded-md text-sm pl-4 text-center">
+                                        {buttonText}
+                                    </p>
+                                </div>
+                            </div> */}
                         </div>
 
-                        {/* Body */}
+                        {/* Right Preview */}
                         <div>
-                            <label className="block text-sm font-medium mb-1">Body</label>
-                            <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4 whitespace-pre-line">
-                                {body}
-                            </p>
-                        </div>
+                            <div className="block text-md md:text-lg font-medium text-center text-[var(--crm-btn-color)] bg-[#F9F9FF] p-1 rounded-md mb-1">
+                                Template Preview
+                            </div>
+                            <div className="flex flex-col gap-4 justify-start items-center bg-[#F9F9FF] p-4 h-[180px] md:h-[420px] overflow-y-auto rounded-md">
+                                {template ? (
+                                    <div className="border rounded-lg p-4 bg-white shadow-sm h-auto">
+                                        {headerImage && renderPreviewHeader()}
 
-                        {/* Button */}
-                        <div>
-                            <label className="block text-sm font-medium mb-1">Button</label>
-                            <p className="bg-[#EEF0FE] text-[var(--crm-btn-color)] p-2 rounded-lg text-sm pl-4">
-                                {buttonText}
-                            </p>
+                                        <div className="text-sm whitespace-pre-line">{body}</div>
+                                        <Button className="mt-4 w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
+                                            {buttonText}
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <div className="flex flex-col gap-2 h-full w-[50%] items-center justify-center">
+                                        <img src={WhatsAppIconSvg} alt="" className="w-12 h-12" />
+                                        <p className="text-xs md:text-md pb-2 text-center text-[var(--crm-btn-color)]">
+                                            Select a template to see live preview here
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Right Preview */}
-                    <div className="flex flex-col gap-4 justify-center items-center bg-[#F9F9FF] p-4">
-                        <div className="border rounded-lg p-4 bg-white shadow-sm">
-                            {headerImage && renderPreviewHeader()}
-
-                            <div className="text-sm whitespace-pre-line">{body}</div>
-                            <Button className="mt-4 w-full bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]">
-                                {buttonText}
-                            </Button>
-                        </div>
-                    </div>
+                    <DialogFooter className="flex justify-end gap-2 mt-2">
+                        <Button variant="outline" onClick={handleDiscard}>
+                            Discard
+                        </Button>
+                        <Button
+                            onClick={handleSend}
+                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] flex items-center gap-2"
+                            disabled={template === '' ? true : false}
+                        >
+                            <img src={SendIcon} alt="" className="w-4 h-4" />
+                            <span>Send</span>
+                        </Button>
+                    </DialogFooter>
                 </div>
-
-                <DialogFooter className="flex justify-end gap-2 mt-4">
-                    <Button variant="outline" onClick={handleDiscard}>
-                        Discard
-                    </Button>
-                    <Button
-                        onClick={handleSend}
-                        className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] flex items-center gap-2"
-                        disabled={template === '' ? true : false}
-                    >
-                        <img src={SendIcon} alt="" className="w-4 h-4" />
-                        <span>Send</span>
-                    </Button>
-                </DialogFooter>
             </DialogContent>
         </Dialog>
     )

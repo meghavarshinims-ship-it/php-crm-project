@@ -43,8 +43,7 @@ class EmployeeProfileRequest extends FormRequest
                 "string"
             ],
             "last_name" => [
-                "required",
-                "string"
+                "nullable",
             ],
             "work_email" => [
                 "nullable",

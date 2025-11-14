@@ -872,135 +872,128 @@ const handleSelectToSales = (date: Date | undefined) => {
 
             <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader>
-                <div className="grid grid-cols-12 w-full gap-1">
-
-                  <div className="col-span-12 md:col-span-3">
-                    <CardTitle>Sales Pipeline</CardTitle>
-                   
-
-                    <TooltipProvider>
-                <ShadTooltip>
-                  <TooltipTrigger asChild>
-                    <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
-                      ${salesPipeline.total.total_revenue}
-                    </CardDescription>
-                  </TooltipTrigger>
-                  <TooltipContent>${salesPipeline.total.total_revenue}</TooltipContent>
-                </ShadTooltip>
-              </TooltipProvider>
-
-                  </div>
-
-
-                  <div className="col-span-12 md:col-span-6 text-right">
-                    <div className="flex flex-col space-y-2 w-full items-end">
-                      <ul className="flex border border-[#F4F3FF] rounded-lg overflow-hidden w-full md:w-[200px]  text-[14px] pr-2">
-                        <li className="px-2 py-2 flex justify-center items-center">
-                          <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </li>
-                        <li className="flex-1   cursor-pointer text-center text-[#444CE7]">
-                          <Popover open={openSalesFromDate} onOpenChange={setfromDateSalesOpen} >
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
-                              >
-                                {fromDateSales ? formatDate(fromDateSales) : ''}
-
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                              <Calendar
-                                mode="single"
-                                selected={fromDateSales}
-                                onSelect={handleSelectFromSales}
-                                defaultMonth={fromDateSales}
-                                disabled={(date) =>
-                                  date < new Date(2020, 0, 1) || date > new Date()
-                                }
-                              />
-                            </PopoverContent>
-                          </Popover>
-                        </li>
-                        <li className="px-1 py-1 flex justify-center items-center text-[12px]">
-                          to
-                        </li>
-                        <li className="flex-1  cursor-pointer text-center text-[#444CE7] ">
-                          <Popover open={openSalesToDate} onOpenChange={setToDateSalesOpen} >
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="outline"
-                                className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
-                              >
-                                {toDateSales ? formatDate(toDateSales) : ''}
-
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0">
-                              <Calendar
-                                mode="single"
-                                selected={toDateSales}
-                                onSelect={handleSelectToSales}
-                                defaultMonth={toDateSales}
-                                  disabled={(date) =>
-                                  date < new Date(2020, 0, 1) || date > new Date()
-                                }
-                              />
-                            </PopoverContent>
-                          </Popover>
-                        </li>
-
-                      </ul>
+                <div className="flex flex-row justify-between w-full gap-1 flex-wrap">
+                    
+                    <div className="col-span-12 md:col-span-3">
+                      <CardTitle>Sales Pipeline</CardTitle>
+                      <TooltipProvider>
+                        <ShadTooltip>
+                          <TooltipTrigger asChild>
+                            <CardDescription className="text-[18px] truncate text-gray-800 w-fit">
+                              ${salesPipeline.total.total_revenue}
+                            </CardDescription>
+                          </TooltipTrigger>
+                          <TooltipContent>${salesPipeline.total.total_revenue}</TooltipContent>
+                        </ShadTooltip>
+                      </TooltipProvider>
                     </div>
-                  </div>
+                      
+                      <div className="flex gap-2 flex-wrap">
+                        <div className="col-span-12 md:col-span-6 text-right ml-auto xl:ml-0">
+                          <div className="flex flex-col space-y-2 w-full items-end">
+                            <ul className="flex border border-[#F4F3FF] rounded-md overflow-hidden w-full md:w-[200px]  text-[14px] pr-2">
+                              <li className="px-2 py-2 flex justify-center items-center">
+                                <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                  <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                                </svg>
+                              </li>
+                              <li className="flex-1   cursor-pointer text-center text-[#444CE7]">
+                                <Popover open={openSalesFromDate} onOpenChange={setfromDateSalesOpen} >
+                                  <PopoverTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
+                                    >
+                                      {fromDateSales ? formatDate(fromDateSales) : ''}
 
-                  <div className="col-span-12 md:col-span-3 text-right">
+                                    </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                      mode="single"
+                                      selected={fromDateSales}
+                                      onSelect={handleSelectFromSales}
+                                      defaultMonth={fromDateSales}
+                                      disabled={(date) =>
+                                        date < new Date(2020, 0, 1) || date > new Date()
+                                      }
+                                    />
+                                  </PopoverContent>
+                                </Popover>
+                              </li>
+                              <li className="px-1 py-1 flex justify-center items-center text-[12px]">
+                                to
+                              </li>
+                              <li className="flex-1  cursor-pointer text-center text-[#444CE7] ">
+                                <Popover open={openSalesToDate} onOpenChange={setToDateSalesOpen} >
+                                  <PopoverTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      className="border-none shadow-none hover:bg-transparent focus:ring-0 p-0 m-0 gap-0 text-[12px] bg-white"
+                                    >
+                                      {toDateSales ? formatDate(toDateSales) : ''}
 
+                                    </Button>
+                                  </PopoverTrigger>
+                                  <PopoverContent className="w-auto p-0">
+                                    <Calendar
+                                      mode="single"
+                                      selected={toDateSales}
+                                      onSelect={handleSelectToSales}
+                                      defaultMonth={toDateSales}
+                                        disabled={(date) =>
+                                        date < new Date(2020, 0, 1) || date > new Date()
+                                      }
+                                    />
+                                  </PopoverContent>
+                                </Popover>
+                              </li>
 
+                            </ul>
+                          </div>
+                        </div>
 
-                    <FormProvider {...form}>
-                      <form >
-                        <FormField
-                          control={form.control}
-                          name="type"
-                          render={({ field }) => (
-                            <FormItem>
+                        <div className="col-span-12 md:col-span-3 text-right ml-auto xl:ml-0">
+                          <FormProvider {...form}>
+                            <form >
+                              <FormField
+                                control={form.control}
+                                name="type"
+                                render={({ field }) => (
+                                  <FormItem>
 
-                              <Select
-                                onValueChange={(val) => {
-                                  field.onChange(val);
-                                  setSelectedPipeline(val)
-                                }}
-                                value={field.value}
-                              >
-                                <FormControl>
-                                  <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="All" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  <SelectItem value="all">All</SelectItem>
+                                    <Select
+                                      onValueChange={(val) => {
+                                        field.onChange(val);
+                                        setSelectedPipeline(val)
+                                      }}
+                                      value={field.value}
+                                    >
+                                      <FormControl>
+                                        <SelectTrigger className="w-[200px]">
+                                          <SelectValue placeholder="All" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        <SelectItem value="all">All</SelectItem>
 
-                                  {pipelineData.length > 0 && pipelineData.map((pipeline) => (
-                                    <SelectItem key={pipeline.id} value={String(pipeline.id)}>
-                                      {pipeline.name}
-                                    </SelectItem>
-                                  ))}
+                                        {pipelineData.length > 0 && pipelineData.map((pipeline) => (
+                                          <SelectItem key={pipeline.id} value={String(pipeline.id)}>
+                                            {pipeline.name}
+                                          </SelectItem>
+                                        ))}
 
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
 
-                          )}
-                        />
-                      </form>
-                    </FormProvider>
-
-
-                  </div>
+                                )}
+                              />
+                            </form>
+                          </FormProvider>
+                        </div>
+                      </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -1016,10 +1009,10 @@ const handleSelectToSales = (date: Date | undefined) => {
                     style={{
                       display: "grid",
                       gridTemplateColumns: `repeat(${salesPipeline.data.length}, 1fr)`,
-                      textAlign: "center",
+                      textAlign: "left",
                       marginBottom: "10px",
-                      alignItems: "center",
-                      justifyItems: "center",
+                      alignItems: "end",
+                      justifyItems: "start",
                       gap: '15px',
                     }}
                   >
@@ -1029,7 +1022,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         style={{
                           display: "flex",
                           flexDirection: "column",
-                          alignItems: "center",
+                          alignItems: "start",
                           justifyContent: "center",
                         }}
                       >

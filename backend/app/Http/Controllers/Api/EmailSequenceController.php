@@ -48,7 +48,11 @@ class EmailSequenceController extends Controller
     public function store(EmailSequenceRequest $request)
     {
         $validated = $request->validated();
-
+        if (isset($validated['record_status'])) {
+            $validated['record_status'] = $validated['record_status'];
+        }else{
+            $validated['record_status'] = 0;
+        }
         $validated['created_by'] = auth()->id() ?? null;
         $validated['created_ip'] = $request->ip();        
         $validated['created_at'] = Carbon::now('UTC');
@@ -241,9 +245,8 @@ class EmailSequenceController extends Controller
             'data' => $data
         ]);
     }
-    public function getSequenceModellist(Request $request)
-    {
-        $model=$request->input('model');
+    public function getSequenceModellist($model)
+    {       
         $data=['Contacts'=>['Contact Created','Contact Deleted','Add Contact tag','Remove Contact tag','Notes Created','Task Created'],
                'Opportunities'=>['Opportunity Created','Opportunity Updated','Add Owner To Opportunity','Update Owner From Opportunity'],
                'Appointments'=>['Appointment Created','Appointment Updated'],

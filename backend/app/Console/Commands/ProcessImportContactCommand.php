@@ -66,6 +66,7 @@ class ProcessImportContactCommand extends Command
 
             try {
                 $import = new ContactImport($job);
+                
                 Excel::import($import, Storage::disk('public')->path($job->file_name));
 
                 // Handle failures using extracted method

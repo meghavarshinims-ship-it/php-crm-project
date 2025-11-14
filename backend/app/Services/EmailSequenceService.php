@@ -80,12 +80,12 @@ class EmailSequenceService
                 5 => $seq->include_friday ?? false,
                 6 => $seq->include_saturday ?? false,
             ];
-            if (in_array(true, $daysOfWeek, true)) {
+            if (in_array(true, $daysOfWeek, true) && $seq->specific_time == 1) {
                 while (!$daysOfWeek[$send_at->dayOfWeek]) {
                     $send_at->addDay();
                 }
             }
-            if (!empty($sequence->start_time) && !empty($sequence->end_time)) {
+            if (!empty($sequence->start_time) && !empty($sequence->end_time) && $seq->specific_time == 1) {
                 if (!empty($stp->start_time) && !empty($stp->end_time)) {
                     $start = Carbon::parse($seq->start_time, 'UTC');
                     $end = Carbon::parse($seq->end_time, 'UTC');
@@ -267,51 +267,7 @@ class EmailSequenceService
     }
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
-        $resolveContact = function ($model) {
-            if (!$model) return null;
-
-            if ($model->contact_id) {
-                return Contact::with('tags')->find($model->contact_id);
-            }
-
-            if ($model->opportunity_id) {
-                $opportunity = Opportunity::find($model->opportunity_id);
-                if ($opportunity && $opportunity->contact_id) {
-                    return Contact::with('tags')->find($opportunity->contact_id);
-                }
-            }
-            return null;
-        };
-
-        switch ($module_type) {
-            case 'Contact':
-            case 'Contact Created':
-                $contact = Contact::with('tags')->find($module_id);
-                break;
-
-            case 'Notes':
-            case 'Notes Created':
-            case 'Notes Update':
-                $note = Note::find($module_id);
-                $contact = $resolveContact($note);
-                break;
-
-            case 'Task':
-            case 'Task Created':
-                $task = Task::with('assignedTo')->find($module_id);
-                $contact = $resolveContact($task);
-                break;
-
-            case 'Appointment':
-            case 'Appointment Created':
-            case 'Appointment Update':
-                $appointment = CalendarAppointment::find($module_id);
-                $contact = $resolveContact($appointment);
-                break;
-
-            default:
-                $contact = null;
-        }
+       $contact=$this->getEmployeeDatas($module_type, $module_id);
         if ($contact) {
             $contactDetails = (object)[
                 'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
@@ -390,58 +346,62 @@ class EmailSequenceService
         ];
         return $treeData;
     }
+    private function getEmployeeDatas($module_type, $module_id)
+    {
+        $resolveContact = function ($model) {
+            if (!$model) return null;
+
+            if ($model->contact_id) {
+                return Contact::with('tags')->find($model->contact_id);
+            }
+
+            if ($model->opportunity_id) {
+                $opportunity = Opportunity::find($model->opportunity_id);
+                if ($opportunity && $opportunity->contact_id) {
+                    return Contact::with('tags')->find($opportunity->contact_id);
+                }
+            }
+            return null;
+        };
+
+        switch ($module_type) {
+            case 'Contact':
+            case 'Contact Created':
+                $contact = Contact::with('tags')->find($module_id);
+                break;
+
+            case 'Notes':
+            case 'Notes Created':
+            case 'Notes Update':
+                $note = Note::find($module_id);
+                $contact = $resolveContact($note);
+                break;
+
+            case 'Task':
+            case 'Task Created':
+                $task = Task::with('assignedTo')->find($module_id);
+                $contact = $resolveContact($task);
+                break;
+
+            case 'Appointment':
+            case 'Appointment Created':
+            case 'Appointment Update':
+                $appointment = CalendarAppointment::find($module_id);
+                $contact = $resolveContact($appointment);
+                break;
+
+            default:
+                $contact = null;
+        }
+        return $contact;
+    }
     public function formatSequencetable($response)
     {
         $sequence = $response['data'];
         $flattened = [];
         $timezone = $response['data']['timezone']['name'] ?? 'Asia/Kolkata';
         foreach ($sequence['schedules'] as $schedule) {
-            $resolveContact = function ($model) {
-                if (!$model) return null;
-
-                if ($model->contact_id) {
-                    return Contact::with('tags')->find($model->contact_id);
-                }
-
-                if ($model->opportunity_id) {
-                    $opportunity = Opportunity::find($model->opportunity_id);
-                    if ($opportunity && $opportunity->contact_id) {
-                        return Contact::with('tags')->find($opportunity->contact_id);
-                    }
-                }
-                return null;
-            };
-            switch ($schedule['module_type']) {
-                case 'Contact':
-                case 'Contact Created':
-                    $contact = Contact::with('tags')->find($schedule['module_id']);
-                    break;
-
-                case 'Notes':
-                case 'Notes Created':
-                case 'Notes Update':
-                    $note = Note::find($schedule['module_id']);
-                    $contact = $resolveContact($note);
-                    break;
-
-                case 'Task':
-                case 'Task Created':
-                    $task = Task::with('assignedTo')->find($schedule['module_id']);
-                    $contact = $resolveContact($task);
-                    break;
-
-                case 'Appointment':
-                case 'Appointment Created':
-                case 'Appointment Update':
-                    $appointment = CalendarAppointment::find($schedule['module_id']);
-                    $contact = $resolveContact($appointment);
-                    break;
-
-                default:
-                    $contact = null;
-            }
-
-            $contactName = $contact
+            $contactName = $this->getEmployeeDatas($schedule['module_type'], $schedule['module_id'])
                 ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
                 : null;
             if (!$contact) {
@@ -603,14 +563,14 @@ class EmailSequenceService
                     6 => $sequence->include_saturday ?? false,
                 ];
 
-                if (in_array(true, $daysOfWeek, true)) {
+                if (in_array(true, $daysOfWeek, true) && $sequence->specific_time == 1) {
                     while (!$daysOfWeek[$send_at->dayOfWeek]) {
                         $send_at->addDay();
                     }
                 }
 
                 // --- Handle Time Window ---
-                if (!empty($sequence->start_time) && !empty($sequence->end_time)) {
+                if (!empty($sequence->start_time) && !empty($sequence->end_time) && $sequence->specific_time == 1) {
                     $start = Carbon::parse($sequence->start_time, 'UTC');
                     $end = Carbon::parse($sequence->end_time, 'UTC');
 

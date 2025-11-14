@@ -18,6 +18,7 @@ class EmailSequence extends Model
     protected $fillable = [
         'name',
         'trigger_event',
+        'trigger_model',
         'status',
         'total_enrolled',
         'active_enrolled',
