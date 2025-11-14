@@ -172,7 +172,7 @@ export function CommonTable<TData extends RowData>({
         break
       case 'employee':
         const employee = row.original
-        navigate({ to: `/${identifier}/employees/edit/${employee.id}` })
+        employee.id != 1 && navigate({ to: `/${identifier}/employees/edit/${employee.id}` })
         break
       default:
         break

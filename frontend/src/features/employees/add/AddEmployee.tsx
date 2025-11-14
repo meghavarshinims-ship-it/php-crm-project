@@ -257,6 +257,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   )
 
   const [removeProfile, setRemoveProfile] = useState(false)
+   const [timezoneSearchTerm, setTimeZoneSearchTerm] = useState('')
+     const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
   const [countrySearchTerm, setCountrySearchTerm] = useState('')
   const [phoneSearchTerm, setPhoneSearchTerm] = useState('')
   const [stateSearchTerm, setStateSearchTerm] = useState('')
@@ -274,11 +276,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [userPhoneNo, setUserPhone] = useState('');
   const [userTimezone, setUserTimezone] = useState('');
   const [passwordTouched, setPasswordTouched] = useState(false)
-  console.log("usertimezoneee=====>>>", userTimezone);
 
-  console.log("userCountryyy=====>", userCountry);
-
-  
 
 
   // Detect user's country & dial code on mount (same logic as signup)
@@ -405,6 +403,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   const filteredPhones = allocatedphone.filter((c) =>
     c.label.toLowerCase().includes(phoneSearchTerm.toLowerCase())
+  )
+  const filteredUserTimezone = selectedTimeZone.filter((c) =>
+    c.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
   )
 
       useEffect(() => {
@@ -1921,23 +1922,64 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Label>Timezone</Label>
             <Select
               value={formData.timezone_id}
-              onValueChange={(val) => handleChange('timezone_id', val)}
+    
+              open={timezoneSelectOpen}
+              onOpenChange={(open) => {
+                setTimezoneSelectOpen(open)
+                if (!open) {
+                  setTimeZoneSearchTerm('') // Clear search when dropdown closes
+                }
+              }}
+              onValueChange={(val) => {
+                handleChange('timezone_id', val)
+                setTimeZoneSearchTerm('')
+                setTimezoneSelectOpen(false)
+              }}
+
+
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder={
                   userTimezone ? (
                     <span className="text-black">{userTimezone}</span>
                   ) : (
-                    'Select Country'
+                    'Select Timezone'
                   )
                 } />
               </SelectTrigger>
-              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
-                {selectedTimeZone.map((time) => (
-                  <SelectItem key={time.id} value={time.id.toString()}>
+           
+                <SelectContent side='bottom'>
+                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                  <input
+                    className='w-full rounded border p-1 text-sm'
+                    placeholder='Search...'
+                    value={timezoneSearchTerm}
+                    onChange={(e) => {
+                      e.stopPropagation()
+                      setTimeZoneSearchTerm(e.target.value)
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Escape') {
+                        setTimezoneSelectOpen(false)
+                      }
+                    }}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoFocus={false}
+                  />
+                </div> 
+                {filteredUserTimezone.length > 0 ? (
+                filteredUserTimezone.map((time) => (
+                  <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3'>
                     {time.name}
                   </SelectItem>
-                ))}
+                ))
+                 ) : (
+                <div className='text-muted-foreground px-4 py-2 text-sm'>
+                  No data found
+                </div>
+               )}
               </SelectContent>
             </Select>
 

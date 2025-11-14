@@ -321,8 +321,8 @@ const MyProfile = () => {
             setEmailError("");
         }
         const isFirstNameValid = validateField("firstName", firstName);
-        const isLastNameValid = validateField("lastName", lastName);
-        if (!isFirstNameValid || !isLastNameValid) {
+       // const isLastNameValid = validateField("lastName", lastName);
+        if (!isFirstNameValid) {
             toast.error("First name and last name are required", { duration: 3000 });
             return;
         }
@@ -715,7 +715,7 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Last Name<span className='text-destructive'>*</span>
+                            Last Name
                         </label>
                         <Input
                             placeholder="Enter Last name"
