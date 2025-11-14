@@ -4,7 +4,7 @@ import {
     ArrowUpDown
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+// import { Checkbox } from '@/components/ui/checkbox'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Dialog, DialogContent, DialogDescription,
@@ -31,28 +31,28 @@ const avatarPalette = [
 ]
 
 export const getResellerColumns = ({ setPage }: { setPage: (page: number) => void }): ColumnDef<Reseller>[] => [
-  {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
-        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-        aria-label="Select all"
-        className="scale-125 border-gray-300"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(v) => row.toggleSelected(!!v)}
-        aria-label="Select row"
-        className="scale-125 border-gray-300"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 40,
-  },
+  // {
+  //   id: 'select',
+  //   header: ({ table }) => (
+  //     <Checkbox
+  //       checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && 'indeterminate')}
+  //       onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+  //       aria-label="Select all"
+  //       className="scale-125 border-gray-300"
+  //     />
+  //   ),
+  //   cell: ({ row }) => (
+  //     <Checkbox
+  //       checked={row.getIsSelected()}
+  //       onCheckedChange={(v) => row.toggleSelected(!!v)}
+  //       aria-label="Select row"
+  //       className="scale-125 border-gray-300"
+  //     />
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   size: 40,
+  // },
 
   {
     accessorKey: 'name',
@@ -178,27 +178,27 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
                 <MoreVertical className="w-4 h-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[200px] p-0 right-0 absolute">
+            <PopoverContent className="w-[160px] p-0 right-0 absolute">
               <div className="flex flex-col">
                 <div onClick={handleEdit} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Pencil className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-bold text-muted-foreground">Edit</span>
+                  <span className="text-sm font-semibold text-muted-foreground">Edit</span>
                 </div>
                 {/*<div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Ban className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-bold text-muted-foreground">Deactivate</span>
+                  <span className="text-sm font-semibold text-muted-foreground">Deactivate</span>
                 </div>
                 <div onClick={() => toast.info(`Manage user access for ${reseller.name}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <UserCog className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-bold text-muted-foreground">User Access</span>
+                  <span className="text-sm font-semibold text-muted-foreground">User Access</span>
                 </div>
                 <div onClick={() => toast.success(`Welcome mail sent to ${reseller.email}`)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Mail className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-bold text-muted-foreground">Send Welcome Mail</span>
+                  <span className="text-sm font-semibold text-muted-foreground">Send Welcome Mail</span>
                 </div>*/}
                 <div onClick={() => setDeleteDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
                   <Trash2 className="w-5 h-5 text-muted-foreground" />
-                  <span className="text-sm font-bold text-muted-foreground">Delete</span>
+                  <span className="text-sm font-semibold text-muted-foreground">Delete</span>
                 </div>
               </div>
             </PopoverContent>

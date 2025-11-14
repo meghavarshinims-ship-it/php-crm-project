@@ -61,10 +61,32 @@ export interface Invoice {
   created_at: string;
   updated_at: string;
 }
-export const getInvioces = async (page = 1 , searchQuery: string,tab:string): Promise<InvoiceListResponse> => {
-  const { data } = await axios.get("/invoice/list", {
-    params: { page, q: searchQuery,tab:tab },
-  }) 
+
+export interface LastPayment {
+  amount?: number | null
+  date?: string | null
+}
+
+export interface InvoiceDetails {
+  amount_due?: number | null
+  due_date?: string | null
+  last_payment?: LastPayment | null
+  status?: 'paid' | 'partially_paid' | 'Overdue' | 'unpaid'
+  stripe_checkout_link?: string | null
+  can_make_payment?: boolean
+  total_paid_all_invoices: number
+  invoice_id: number
+}
+
+export const getInvoices = async (
+  page = 1,
+  searchQuery: string,
+  tab: string,
+  company_id?: number // <-- new optional param
+): Promise<InvoiceListResponse> => {
+  const params: any = { page, q: searchQuery, tab }
+  if (company_id) params.company_id = company_id // pass company_id if available
+  const { data } = await axios.get("/invoice/list", { params })
   return data
 }
 
@@ -82,4 +104,17 @@ export const getInvoiceById = async (invoice_id:number): Promise<InvoiceListResp
 export const sendInvoiceRemainder = async (invoice_id:number) => {
   const { data } = await axios.get(`remainder/invoice/${invoice_id}`);
   return data;
+};
+
+export const getInvoiceDetails = async (company_id?: number): Promise<InvoiceDetails> => {
+  const params: Record<string, any> = {};
+  if (company_id) params.company_id = company_id;
+  const { data } = await axios.get('/invoice-details', { params });
+  return data.data ?? {};
+};
+
+export const downloadInvoicePDFApi = async (id: number) => {
+  return axios.get(`/pdf_download/${id}`, {
+    responseType: "blob",
+  });
 };

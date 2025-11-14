@@ -99,7 +99,7 @@ export default function ViewScheduleModal({
 
         try {
             await axios.delete(`/calendar-appointment/${appointmentId}`);
-            toast.success("Appointment deleted successfully");
+            toast.success("Appointment deleted successfully", { duration: 3000 });
             queryClient.invalidateQueries({ queryKey: ["list-appointments"] });
             setOpenDeleteDialog(false);
             onClose();

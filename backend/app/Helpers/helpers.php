@@ -941,7 +941,8 @@ function createCalendarAppointmentFromTask(Task $task)
             'user_timezone'      => $timezone,
             'reminder_type'      => 'email',
             'person_address'     => $task->contact->address ?? 'Default Address',
-            'guest_list'         => $finalGuestList ?? null, 
+            'guest_list'         => $finalGuestList ?? null,
+            'appointment_color' => $calendar->meeting_colour ?? '#4DB251',
         ]);
 
         if (!empty($contactIdsToAttach)) {

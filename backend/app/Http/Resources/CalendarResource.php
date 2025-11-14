@@ -27,11 +27,7 @@ class CalendarResource extends JsonResource
             $timezone = Timezone::find($this->timezone_id);
         } else {
             // Step 2: Fallback to company timezone
-            $profileController = new BusinessProfileController();
-            $profileResponse   = $profileController->getBusinessProfile($request);
-            $profile           = $profileResponse->getData(true);
-
-            $timezoneId = $profile['data']['company']['timezone_id'] ?? null;
+            $timezoneId = getUserOrCompanyTimezoneDetails();
             if ($timezoneId) {
                 $timezone = Timezone::find($timezoneId);
             }

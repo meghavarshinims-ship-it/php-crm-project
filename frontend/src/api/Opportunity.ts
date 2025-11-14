@@ -285,3 +285,21 @@ export const getPipelineMetaData = async (params?: any) => {
     links: data.links,
   };
 };
+
+interface GetOpportunitiesParams {
+  tenantname: string;
+  page: number;
+  view: string;
+  pipeline_id: number;
+  stage_id: number;
+}
+
+export const getOpportunitiesByStage = async (params: GetOpportunitiesParams) => {
+  const { data } = await axios.get(`/get-opportunities`, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    params,
+  });
+  return data.data;
+};

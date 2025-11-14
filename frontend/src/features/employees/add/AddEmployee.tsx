@@ -1464,7 +1464,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     { label: 'Last Name', field: 'last_name', required: false },
     { label: 'Primary Email', field: 'work_email', required: true },
     { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: false },
+    { label: 'Primary Number', field: 'mobile_no', required: true },
     { label: 'Secondary Number', field: 'work_phone_no', required: false },
   ]
 

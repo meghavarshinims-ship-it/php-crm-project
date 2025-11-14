@@ -674,7 +674,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
 
       if (!contact?.id) {
         console.warn("⚠️ Unexpected contact response:", res);
-        toast.error("Contact details not found.");
+        toast.error("Contact details not found.", { duration: 3000 });
         return;
       }
 
@@ -687,7 +687,7 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
       setContacts((prev) => [...prev, { id, email: valueToStore }]);
     } catch (error) {
       console.error("❌ Failed to fetch contact details:", error);
-      toast.error("Unable to fetch contact details");
+      toast.error("Unable to fetch contact details", { duration: 3000 });
     }
   };
 
