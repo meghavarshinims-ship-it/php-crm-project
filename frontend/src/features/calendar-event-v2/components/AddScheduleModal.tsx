@@ -39,6 +39,7 @@ import { useAuth } from "@/context/AuthContext"
 import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
+import ColorPickerPopover from "@/components/ui/ColorPicker"
 
 interface AddScheduleModalProps {
   open: boolean
@@ -65,7 +66,6 @@ interface TimeSlot {
 }
 
 export default function AddScheduleModal({ open, onClose, contactId, editData, isEditMode = false, appointmentId, opportunityId, inlineMode = false, appointmentSource = "Calendar Source", }: AddScheduleModalProps) {
-  debugger
 
   const queryClient = useQueryClient()
 
@@ -123,6 +123,10 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   const textRef = useRef<HTMLDivElement | null>(null)
   const [teamMember, setTeamMember] = useState<string>('')
   const { user } = useAuth()
+  const colors = [
+    "#4DB251", "#FFBF00", "#02BCD9", "#DF2D75",
+    "#DE682C", "#A32CDE",
+  ];
 
   useEffect(() => {
     if (!open || !isEditMode || !editData) return;
@@ -607,8 +611,12 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
       reminder_before_minutes: reminderTime || 30,
       reminder_type: "email",
       opportunity_id: opportunityId || null,
+      appointment_color: selectedColor
     };
 
+    if (editData?.appointment_color) {
+      setSelectedColor(editData.appointment_color);
+    }
 
     try {
       if (isEditMode && appointmentId) {
@@ -660,34 +668,52 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
     }
   }, [description])
 
+  // const handleContactAdd = async (id: string) => {
+  //   if (!id || contacts.some((c) => c.id === id)) return;
+
+  //   try {
+  //     const res = await getContactById(Number(id));
+
+  //     // ✅ Handle different possible response shapes
+  //     const contact =
+  //       res?.data?.data || // Case: axios returns { data: { data: { ...contact } } }
+  //       res?.data ||       // Case: axios returns { data: { ...contact } }
+  //       res;               // Case: axios returns contact directly (your actual case)
+
+  //     if (!contact?.id) {
+  //       console.warn("⚠️ Unexpected contact response:", res);
+  //       toast.error("Contact details not found.");
+  //       return;
+  //     }
+
+  //     const email = contact.email?.trim();
+  //     const fullName = `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim();
+
+  //     // ✅ Fallback to name or placeholder
+  //     const valueToStore = email || fullName || `Contact-${id}`;
+
+  //     setContacts((prev) => [...prev, { id, email: valueToStore }]);
+  //   } catch (error) {
+  //     console.error("❌ Failed to fetch contact details:", error);
+  //     toast.error("Unable to fetch contact details");
+  //   }
+  // };
+
   const handleContactAdd = async (id: string) => {
     if (!id || contacts.some((c) => c.id === id)) return;
-
     try {
       const res = await getContactById(Number(id));
+      const c = res?.data?.data ?? res?.data ?? res;
 
-      // ✅ Handle different possible response shapes
-      const contact =
-        res?.data?.data || // Case: axios returns { data: { data: { ...contact } } }
-        res?.data ||       // Case: axios returns { data: { ...contact } }
-        res;               // Case: axios returns contact directly (your actual case)
+      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
+      const profile = c.profile; // <-- API profile URL
 
-      if (!contact?.id) {
-        console.warn("⚠️ Unexpected contact response:", res);
-        toast.error("Contact details not found.", { duration: 3000 });
-        return;
-      }
-
-      const email = contact.email?.trim();
-      const fullName = `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim();
-
-      // ✅ Fallback to name or placeholder
-      const valueToStore = email || fullName || `Contact-${id}`;
-
-      setContacts((prev) => [...prev, { id, email: valueToStore }]);
-    } catch (error) {
-      console.error("❌ Failed to fetch contact details:", error);
-      toast.error("Unable to fetch contact details", { duration: 3000 });
+      setContacts((prev) => [
+        ...prev,
+        { id, email, profile }
+      ]);
+    } catch {
+      toast.error("Unable to fetch contact details");
     }
   };
 
@@ -707,7 +733,8 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   const [externalInput, setExternalInput] = useState("");
   const [externalGuests, setExternalGuests] = useState<string[]>([]);
   const [externalError, setExternalError] = useState("");
-  const [contacts, setContacts] = useState<{ id: string; email: string }[]>([])
+  const [contacts, setContacts] = useState<{ id: string; email: string; profile?: string }[]>([])
+  const [selectedColor, setSelectedColor] = useState<string>("#4DB251"); // default or empty
 
   const isValidEmail = (email: string) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -776,18 +803,16 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
   }
 
   useEffect(() => {
-    if (contactId) {
-      setContacts([{ id: contactId, email: "Loading..." }]);
+    if (!contactId) return;
 
-      getContactById(Number(contactId)).then((res) => {
-        const contact = res?.data?.data ?? res?.data ?? res;
-        const email = contact.email?.trim() ||
-          `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim();
+    getContactById(Number(contactId)).then((res) => {
+      const c = res?.data?.data ?? res?.data ?? res;
+      const email = c.email?.trim() || `${c.first_name ?? ""} ${c.last_name ?? ""}`.trim();
+      const profile = c.profile;
+      setContacts([{ id: contactId, email, profile }]);
+    });
+  }, [contactId, editData]);
 
-        setContacts([{ id: contactId, email }]);
-      });
-    }
-  }, [contactId, editData]);   // 👈 added data so it reloads after submit
 
   useEffect(() => {
     if (contactId) {
@@ -1197,7 +1222,11 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                             key={c.id}
                             className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
                           >
-                            <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                            <img
+                              src={c.profile || defaultcontactIMGSchedule}
+                              onError={(e) => (e.currentTarget.src = defaultcontactIMGSchedule)}
+                              className="w-4 h-4 rounded-full object-cover"
+                            />
                             <span className="text-xs">{c.email}</span>
                             <button
                               type="button"
@@ -1936,7 +1965,11 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                               key={c.id}
                               className="inline-flex items-center gap-1 px-2 py-1 bg-gray-100 rounded-md text-sm"
                             >
-                              <img src={defaultcontactIMGSchedule} className="w-4 h-4" />
+                              <img
+                                src={c.profile || defaultcontactIMGSchedule}
+                                onError={(e) => (e.currentTarget.src = defaultcontactIMGSchedule)}
+                                className="w-4 h-4 rounded-full object-cover"
+                              />
                               <span className="text-xs">{c.email}</span>
                               <button
                                 type="button"
@@ -2209,12 +2242,12 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
             </div> */}
 
             {/* Reminder Time */}
-            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2"> */}
-            {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LocationIconScheduleIcon} className="w-3 h-3" />
-                </div> */}
-            {/* <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
+                </div>
+                <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -2238,9 +2271,25 @@ export default function AddScheduleModal({ open, onClose, contactId, editData, i
                   </SelectContent>
                 </Select>
               </div>
-            </div> */}
+            </div>
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">Color</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <div className="flex items-center justify-left">
+                  <ColorPickerPopover
+                    colors={colors}
+                    value={selectedColor}
+                    onChange={(c) => setSelectedColor(c)}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-
           {/* Save Button */}
           <div className="flex justify-end gap-3 pt-4 p-3">
             <Button
