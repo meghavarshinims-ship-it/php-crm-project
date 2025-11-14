@@ -1728,17 +1728,20 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredCountries.length > 0 ? (
-                  filteredCountries.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                {/* 👇 Scrollable wrapper for country list */}
+                <div className="max-h-64 overflow-y-auto">
+                  {filteredCountries.length > 0 ? (
+                    filteredCountries.map((c) => (
+                      <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3">
+                        {c.label}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className="text-muted-foreground px-4 py-2 text-sm">
+                      No data found
+                    </div>
+                  )}
+                </div>
               </SelectContent>
             </Select>
             {errors.country && (
@@ -1793,17 +1796,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredStates.length > 0 ? (
-                  filteredStates.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                <div className="max-h-64 overflow-y-auto">
+                    {filteredStates.length > 0 ? (
+                      filteredStates.map((s) => (
+                        <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3">
+                          {s.label}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No data found
+                      </div>
+                    )}
+                </div>
               </SelectContent>
             </Select>
             {errors.state && (
@@ -1857,17 +1862,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredCities.length > 0 ? (
-                  filteredCities.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                <div className="max-h-64 overflow-y-auto">
+                    {filteredCities.length > 0 ? (
+                      filteredCities.map((c) => (
+                        <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3">
+                          {c.label}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No data found
+                      </div>
+                    )}
+                </div>
               </SelectContent>
             </Select>
             {errors.city && (

@@ -110,7 +110,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                         <Separator className="bg-gray-300 h-[1px]" />
                                         <div className="grid gap-4">
                                             <div className="grid gap-3">
-                                            <Label htmlFor="foldername">Folder Name<span className="text-red-500">*</span></Label>
+                                            <Label htmlFor="foldername">Folder Name<span className="text-red-500 -ml-2">*</span></Label>
                                             <Input
                                                 id="foldername"
                                                 name="foldername"
