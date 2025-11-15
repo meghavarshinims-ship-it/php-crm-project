@@ -132,7 +132,7 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-sm md:w-[25vw] bg-white rounded-lg p-0 gap-0">
+            <DialogContent className="max-w-sm md:w-[25vw] lg:w-[60vw] bg-white rounded-lg p-0 gap-0">
                 {/* Header with Edit button */}
                 <DialogHeader className="p-4 border-b flex justify-between items-center border-0 pb-0">
                     <DialogTitle className="text-lg font-semibold flex items-center gap-3 w-full pr-[30px]">
@@ -170,20 +170,21 @@ export default function ViewScheduleModal({
 
                                     <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
                                         <AlertDialogTrigger asChild>
-                                            <TooltipProvider>
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
-                                                            <Trash2 className="!h-[14px] !w-[14px]" />
-                                                        </Button>
-                                                    </TooltipTrigger>
+                                            <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span>
+                                                                <Trash2 className="!h-[14px] !w-[14px]" />
+                                                            </span>
+                                                        </TooltipTrigger>
 
-                                                    <TooltipContent side="top" align="center">
-                                                    Delete
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            </TooltipProvider>
-                                            
+                                                        <TooltipContent side="top" align="center">
+                                                        Delete
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            </Button>
                                         </AlertDialogTrigger>
                                         <AlertDialogContent className="bg-white rounded-lg">
                                             <AlertDialogHeader>
