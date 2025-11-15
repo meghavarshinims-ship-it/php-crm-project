@@ -20,6 +20,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import AddScheduleModal from './AddScheduleModal'
 
 interface MonthViewProps {
   date: Date
@@ -40,6 +41,8 @@ export default function MonthView({ date }: MonthViewProps) {
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [openPopover, setOpenPopover] = useState<string | null>(null)
+  const [openAddDialog, setOpenAddDialog] = useState(false)
+  const [selectedDateForAdd, setSelectedDateForAdd] = useState<Date | null>(null)
 
   const getEventsForDay = (day: Date) => {
     return tasks.filter((event) => isSameDay(event.date, day))
@@ -87,7 +90,11 @@ export default function MonthView({ date }: MonthViewProps) {
 
                 return (
                   <div
-                    key={dayIdx}
+                    key={dayIdx} onClick={() => {
+                      console.log("🟢 Date clicked in MonthView:", day);
+                      setSelectedDateForAdd(day)
+                      setOpenAddDialog(true)
+                    }}
                     className={`relative p-1 md:p-2 min-h-[110px] max-h-[160px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}
       ${isToday ? 'bg-blue-50 dark:bg-blue-950' : ''}`}
                   >
@@ -116,7 +123,8 @@ export default function MonthView({ date }: MonthViewProps) {
                               border: `1px solid ${colors.border}`,
                               color: colors.text,
                             }}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedEventId(event.id)
                               setOpenViewDialog(true)
                             }}
@@ -140,11 +148,15 @@ export default function MonthView({ date }: MonthViewProps) {
                           }
                         >
                           <PopoverTrigger asChild>
-                            <button className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
+                            <button onClick={(e) => {
+                              e.stopPropagation();
+                            }} className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
                               +{remainingCount} more
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent
+                          <PopoverContent onClick={(e) => {
+                            e.stopPropagation();
+                          }}
                             side={popoverSide}
                             align="center"
                             className="w-60 bg-white shadow-md border rounded-lg p-[10px] pb-1"
@@ -198,6 +210,13 @@ export default function MonthView({ date }: MonthViewProps) {
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
       />
+
+      <AddScheduleModal
+        open={openAddDialog}
+        onClose={() => setOpenAddDialog(false)}
+        selectedDate={selectedDateForAdd}
+      />
+
     </div>
   )
 }
