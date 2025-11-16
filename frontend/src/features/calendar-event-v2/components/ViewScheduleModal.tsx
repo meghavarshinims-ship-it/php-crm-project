@@ -132,7 +132,7 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-sm md:w-[25vw] lg:w-[60vw] bg-white rounded-lg p-0 gap-0">
+            <DialogContent className="w-fit md:max-w-[32vw] bg-white rounded-lg p-0 gap-0">
                 {/* Header with Edit button */}
                 <DialogHeader className="p-4 border-b flex justify-between items-center border-0 pb-0">
                     <DialogTitle className="text-lg font-semibold flex items-center gap-3 w-full pr-[30px]">
