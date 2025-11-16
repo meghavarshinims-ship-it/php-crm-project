@@ -54,7 +54,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
           setCurrentDate={setCurrentDate}
         />
 
-        <div className='flex h-[72%] flex-col gap-2 overflow-hidden px-0'>
+        <div className='flex h-full flex-col gap-2 overflow-hidden px-0'>
           <div className='border-border mb-2 flex border-b'>
             <button
               onClick={() => setActiveTab('users')}
@@ -99,7 +99,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
               </div>
             </>
           ) : (
-            <div className='space-y-3'>
+            <div className='space-y-3 max-h-[calc(100vh-470px)] overflow-y-auto'>
               {isLoadingAppointments && (
                 <div className='flex justify-center'>
                   <Loader2 className='h-6 w-6 animate-spin' />

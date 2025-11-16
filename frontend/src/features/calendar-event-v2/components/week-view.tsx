@@ -96,13 +96,13 @@ export default function WeekView({ date }: WeekViewProps) {
 
   return (
     <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
-      <div className='flex-1 overflow-y-auto'>
+      <div className='flex-1 overflow-auto'>
         {/* Header */}
         <div className='border-border bg-card sticky top-0 z-10 flex h-16 border-b'>
           <div className='w-16 flex-shrink-0 bg-[#FCFCFC] border-r'></div>
           <div className='flex flex-1 overflow-x-auto'>
             {weekDays.map((day, idx) => (
-              <div key={idx} className='min-w-[120px] flex-1 px-2 py-2 md:px-4 border-r'>
+              <div key={idx} className='flex-1 px-2 py-2 md:px-4 border-r'>
                 <div className='text-muted-foreground text-xs uppercase'>
                   {format(day, 'EEE')}
                 </div>
@@ -139,7 +139,7 @@ export default function WeekView({ date }: WeekViewProps) {
                 const positioned = arrangeEvents(raw)
 
                 return (
-                  <div key={idx} className='relative min-w-[120px] flex-1 border-r'>
+                  <div key={idx} className='relative flex-1 border-r'>
                     {hours.map((hour) => (
                       <div key={hour} className='h-16 border-b relative'>
                         <div className='absolute inset-0 border-t opacity-20'></div>

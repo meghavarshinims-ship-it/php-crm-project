@@ -109,7 +109,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
   return (
     <div
       ref={scrollContainerRef}
-      className='overflow-y-auto rounded-lg bg-white py-4'
+      className='overflow-y-auto rounded-lg bg-white py-4 max-h-[calc(100vh-510px)]'
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>
@@ -140,7 +140,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
         )}
 
         {/* Intersection observer target */}
-        <div ref={observerTarget} className='h-4' />
+        {/* <div ref={observerTarget} className='h-4' /> */}
 
         {/* End of list message */}
         {/* {!hasNextPage && allUsers.length > 0 && (
