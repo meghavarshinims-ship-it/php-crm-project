@@ -391,6 +391,17 @@ class EmailSequenceService
                 $contact = $resolveContact($appointment);
                 break;
 
+            case 'Opportunity':
+            case 'Opportunity Created':
+            case 'Opportunity Updated':
+            case 'Opportunity Status Changed':   
+            case 'Opportunity Stage Changed':      
+                $opportunity = Opportunity::find($module_id);
+                if ($opportunity && $opportunity->contact_id) {
+                    $contact = Contact::with('tags')->find($opportunity->contact_id);
+                }
+                break;
+
             default:
                 $contact = null;
         }
@@ -609,11 +620,11 @@ class EmailSequenceService
         }
     }
 
-    public function SequenceModel() : array
+    public function SequenceModel(): array
     {
-        return ['Contacts','Opportunities','Appointments','Payments'];
+        return ['Contacts', 'Opportunities', 'Appointments', 'Payments'];
     }
-    public function SequenceModellist(string $model) : array
+    public function SequenceModellist(string $model): array
     {
         $data = [
             'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created'],
