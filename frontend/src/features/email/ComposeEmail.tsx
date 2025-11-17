@@ -1,4 +1,3 @@
-"use client";
 
 import React, { useRef, useState, useEffect } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
@@ -22,7 +21,11 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   const [selectedBcc, setSelectedBcc] = useState<EmailOption[]>([]);
 
   const [subject, setSubject] = useState("");
-  const [showCcBcc, setShowCcBcc] = useState(false);
+
+  const [showCcBcc, setShowCcBcc] = useState<{ cc: boolean; bcc: boolean }>({
+    cc: false,
+    bcc: false,
+  });
 
   const [dropdownOptions, setDropdownOptions] = useState<EmailOption[]>([]);
   const [isSending, setIsSending] = useState(false);
@@ -54,79 +57,28 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
     setSubject("");
     if (textRef.current) textRef.current.innerHTML = "";
     setAttachedFiles([]);
-    setShowCcBcc(false);
+    setShowCcBcc({ cc: false, bcc: false });
     setBodyText("");
   };
 
-  // const handleSend = async () => {
-  //   if (!selectedTo?.value) {
-  //     toast.error("Please add at least one recipient");
-  //     return;
-  //   }
-
-  //   if (!subject.trim()) {
-  //     toast.error("Please add a subject");
-  //     return;
-  //   }
-
-  //   const body = textRef.current?.innerHTML || "";
-
-  //   const formData = new FormData();
-  //   if (Array.isArray(selectedTo)) {
-  //     const toArray = selectedTo.map((c) => c.value);
-  //     formData.append("to_email", toArray.join(","));
-  //     formData.append("contact_id", selectedTo.map((c) => c.id).join(","));
-  //   } else {
-  //     formData.append("to_email", selectedTo?.value || "");
-  //     formData.append("contact_id", selectedTo.id.toString());
-  //   }
-  //   formData.append("cc", selectedCc.map((c) => c.value).join(","));
-  //   formData.append("cc_contact_id", selectedCc.map((c) => c.id).join(","));
-  //   formData.append("bcc", selectedBcc.map((b) => b.value).join(","));
-  //   formData.append("bcc_contact_id", selectedBcc.map((b) => b.id).join(","));
-  //   formData.append("subject", subject);
-  //   formData.append("body", body);
-
-  //   attachedFiles.forEach((file) => {
-  //     formData.append("attachments[]", file);
-  //   });
-
-  //   setIsSending(true);
-  //   try {
-  //     await composeEmail(formData);
-  //     toast.success("Email sent successfully!", { duration: 3000 });
-  //     resetForm();
-  //     onClose?.();
-  //   } catch (err) {
-  //     console.error("Failed to send email:", err);
-  //     toast.error("Failed to send email.", { duration: 3000 });
-  //   } finally {
-  //     setIsSending(false);
-  //   }
-  // };
-
   const handleSend = async () => {
-    // --- Basic validation ---
     const hasTo =
       (Array.isArray(selectedTo) && selectedTo.length > 0) ||
       (!!selectedTo && typeof selectedTo === "object");
-    const hasCc = selectedCc.length > 0;
-    const hasBcc = selectedBcc.length > 0;
 
-    if (!hasTo || (!hasCc && !hasBcc)) {
-      toast.error("Please add a recipient", { duration: 3000 });
+    if (!hasTo) {
+      toast.error("Please add at least one recipient", { duration: 1000 });
       return;
     }
 
     if (!subject.trim()) {
-      toast.error("Please add a subject");
+      toast.error("Please add a subject",{ duration: 1000 });
       return;
     }
 
     const body = textRef.current?.innerHTML || "";
     const formData = new FormData();
 
-    // --- Helper to append recipients uniformly ---
     const appendRecipients = (
       keyEmail: string,
       keyId: string,
@@ -140,12 +92,10 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       ids.forEach((id) => formData.append(keyId, id.toString()));
     };
 
-    // --- Add recipients ---
     appendRecipients("to_email", "contact_id", selectedTo);
     appendRecipients("cc[]", "cc_contact_id", selectedCc);
     appendRecipients("bcc[]", "bcc_contact_id", selectedBcc);
 
-    // --- Add other fields ---
     formData.append("subject", subject);
     formData.append("body", body);
 
@@ -153,16 +103,15 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       formData.append("attachments[]", file);
     });
 
-    // --- Send logic ---
     setIsSending(true);
     try {
       await composeEmail(formData);
-      toast.success("Email sent successfully!", { duration: 3000 });
+      toast.success("Email sent successfully!", { duration: 1000 });
       resetForm();
       onClose?.();
     } catch (err) {
       console.error("Failed to send email:", err);
-      toast.error("Failed to send email.", { duration: 3000 });
+      toast.error("Failed to send email.", { duration: 1000 });
     } finally {
       setIsSending(false);
     }
@@ -173,7 +122,9 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 border rounded-lg shadow-sm bg-white relative flex flex-col h-full">
+    <div className="max-w-4xl mx-auto p-4 border rounded-lg shadow-sm bg-white 
+     relative flex flex-col max-h-[85vh] overflow-auto">
+
       <button
         onClick={onClose}
         className="absolute top-2 right-2 text-gray-500 hover:text-gray-800 font-bold text-lg"
@@ -186,43 +137,85 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
       <div className="border-b p-3 bg-gray-50 text-sm text-gray-700 font-medium">
         New Message
       </div>
-
-      {/* To */}
       <div className="px-4 py-2">
-        <SearchableDropdown
-          options={dropdownOptions}
-          value={selectedTo}
-          onChange={(val) => setSelectedTo(val as EmailOption | null)}
-          placeholder="To"
-          multiple={true}
-          debounceMs={300}
-          onSearch={(query) => fetchContactEmails({ search: query })}
-        />
-      </div>
+        <div className="flex items-center gap-2">
+          {/* Label */}
+          <span className="font-medium whitespace-nowrap">To:</span>
 
-      <div className="px-4 py-2">
-        <button
-          onClick={() => setShowCcBcc((prev) => !prev)}
-          className="text-xs text-blue-600 hover:underline"
-          disabled={isSending}
-        >
-          {showCcBcc ? "Hide Cc/Bcc" : "Show Cc/Bcc"}
-        </button>
-      </div>
-
-      {showCcBcc && (
-        <>
-          <div className="px-4 py-2">
+          {/* Dropdown */}
+          <div className="flex-1">
             <SearchableDropdown
               options={dropdownOptions}
-              value={selectedCc}
-              onChange={(val) => setSelectedCc(val as EmailOption[])}
-              placeholder="Cc"
+              value={selectedTo}
+              onChange={(val) => setSelectedTo(val as EmailOption | null)}
+              placeholder="To"
               multiple={true}
+              debounceMs={300}
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
-          <div className="px-4 py-2">
+
+          {/* CC / BCC Buttons */}
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              onClick={() => setShowCcBcc((prev) => ({ ...prev, cc: true }))}
+              className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
+              disabled={isSending}
+            >
+              Cc
+            </button>
+
+            <button
+              onClick={() => setShowCcBcc((prev) => ({ ...prev, bcc: true }))}
+              className="text-xs font-bold text-blue-600 bg-gray-200 border border-gray-400 rounded-md px-2 py-1 hover:underline"
+              disabled={isSending}
+            >
+              Bcc
+            </button>
+          </div>
+          <hr className="mt-3 border-gray-300" />
+        </div>
+          <hr className="mt-3 border-gray-300" />
+
+      </div>
+
+
+
+
+      {/* --- CC Field --- */}
+      {showCcBcc.cc && (
+        <div className="px-4 py-2">
+
+          {/* CC Row */}
+          <div className="flex items-center gap-3">
+            <span className="font-medium">Cc:</span>
+
+            <div className="flex-1">
+              <SearchableDropdown
+                options={dropdownOptions}
+                value={selectedCc}
+                onChange={(val) => setSelectedCc(val as EmailOption[])}
+                placeholder="Cc"
+                multiple={true}
+                onSearch={(query) => fetchContactEmails({ search: query })}
+              />
+            </div>
+          </div>
+
+          <hr className="mt-3 border-gray-300" />
+        </div>
+      )}
+
+
+
+
+
+      {/* --- BCC Field --- */}
+      {showCcBcc.bcc && (
+
+        <div className="px-4 py-2">
+          <div className=" flex items-center gap-3">
+            <span className="font-medium">Bcc:</span>
             <SearchableDropdown
               options={dropdownOptions}
               value={selectedBcc}
@@ -232,10 +225,13 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
               onSearch={(query) => fetchContactEmails({ search: query })}
             />
           </div>
-        </>
+          <hr className="mt-3 border-gray-300" />
+        </div>
       )}
 
-      <div className="px-4 py-3 border-b">
+
+      {/* --- Subject --- */}
+      <div className="px-4 py-3">
         <input
           type="text"
           placeholder="Subject"
@@ -244,13 +240,18 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
           className="w-full outline-none text-sm text-gray-900 placeholder-gray-400"
           disabled={isSending}
         />
+        <hr className="mt-3 border-gray-300" />
       </div>
 
+      {/* --- Email Body --- */}
       <div
         ref={textRef}
         contentEditable={!isSending}
-        className="flex-1 px-4 py-3 border-b outline-none text-sm text-gray-900 placeholder-gray-400"
-      />
+        className="px-4 py-3 border-b outline-none text-sm text-gray-900 placeholder-gray-400 h-[60vh] overflow-auto"
+      ></div>
+
+
+
 
       <TextEditorToolbar targetRef={textRef} setFile={setAttachedFiles} />
 
@@ -271,21 +272,24 @@ const ComposeEmail: React.FC<ComposeEmailProps> = ({ onClose }) => {
         </div>
       )}
 
+      {/* --- Footer Buttons --- */}
       <div className="border-t px-4 py-2 mt-auto">
         <div className="flex justify-end items-center space-x-4">
           <Button
-            variant={'ghost'}
+            variant={"ghost"}
             onClick={resetForm}
             className="text-sm border"
             disabled={isSending}
           >
             Discard
           </Button>
+
           <AiAssistanceButton
             textRef={textRef}
             setBodyText={setBodyText}
             body={bodyText}
           />
+
           <button
             onClick={handleSend}
             disabled={isSending}
