@@ -40,6 +40,7 @@ import { getEmployeeDefaultCalendar } from "../api/get-default-calendar"
 import { getTimeZones } from "../api/get-timezone"
 import axios from "axios"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
+import GuestSelect from "./GuestSelect"
 
 interface AddScheduleModalProps {
   open: boolean
@@ -1369,7 +1370,7 @@ export default function AddScheduleModal({
               </div>
 
               <div className="flex items-start gap-2 w-full">
-                {contactId ? (
+                {/* {contactId ? (
                   <div className="w-full">
                     <Select value={contactId} disabled>
                       <SelectTrigger className="h-10 w-full bg-gray-100 cursor-not-allowed">
@@ -1496,7 +1497,14 @@ export default function AddScheduleModal({
                       <Button onClick={handleExternalSubmit}>Submit</Button>
                     </DialogFooter>
                   </DialogContent>
-                </Dialog>
+                </Dialog> */}
+
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+
               </div>
             </div>
 
