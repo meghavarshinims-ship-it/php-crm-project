@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Log;
 
 class Filesentry extends Model
 {
@@ -30,6 +31,8 @@ class Filesentry extends Model
 
     public static function register($username, $email, $password, $identifier,$user_id=1)
     {
+        
+        
         $url = config("services.filesentry.url") . "/api/signup";
 
         $response = Http::withHeaders([

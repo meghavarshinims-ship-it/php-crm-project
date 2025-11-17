@@ -21,6 +21,7 @@ class GoogleDriveController extends Controller
 
     public function status()
     {
+        
         return response()->json($this->resolver->status());
     }
 
@@ -28,17 +29,17 @@ class GoogleDriveController extends Controller
     {
         $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
 
-        $s = $s = MediaStorageSetting::first() ?? new MediaStorageSetting();
+        $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
         $s->status   = 'disconnected';
 
         // auto-connect flag if config exists
-        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::first()) {
+        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
 
-        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::first()) {
+        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
