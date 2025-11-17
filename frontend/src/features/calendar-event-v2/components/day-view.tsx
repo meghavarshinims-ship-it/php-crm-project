@@ -5,6 +5,7 @@ import { useCalendarContext } from '../context/calendar-context'
 import EventBlock from './event-block'
 import ViewScheduleModal from './ViewScheduleModal'
 import { useState } from 'react'
+import AddScheduleModal from './AddScheduleModal'
 
 interface DayViewProps {
   date: Date
@@ -17,6 +18,15 @@ export default function DayView({ date }: DayViewProps) {
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
 
   const [hoverGroup, setHoverGroup] = useState<string | null>(null)
+  const [openAddDialog, setOpenAddDialog] = useState(false)
+  const [selectedDateForAdd, setSelectedDateForAdd] = useState<Date | null>(null)
+
+  const handleAddClick = (hour: number) => {
+    const newDate = new Date(date)
+    newDate.setHours(hour, 0, 0, 0)
+    setSelectedDateForAdd(newDate)
+    setOpenAddDialog(true)
+  }
 
   const getEventsForDay = () => {
     return tasks?.filter((event: any) => {
@@ -142,14 +152,14 @@ export default function DayView({ date }: DayViewProps) {
             <div className='relative min-w-[300px] flex-1'>
               {hours.map((hour) => (
                 <div
-                  key={hour}
-                  className='border-border relative h-16 border-b'
+                  className='border-border relative h-16 border-b cursor-pointer'
+                  onClick={() => handleAddClick(hour)}
                 >
                   <div className='border-border absolute inset-0 border-t opacity-20'></div>
                 </div>
               ))}
 
-              <div className='absolute inset-0 px-2 md:px-4'>
+              <div className='absolute inset-0 px-2 md:px-4 pointer-events-none'>
                 <div className='flex'>
                   {arrangedEvents.map((event) => {
                     const startPixels = timeToPixels(event.start_time)
@@ -194,16 +204,11 @@ export default function DayView({ date }: DayViewProps) {
                           }}
                           onMouseEnter={() => setHoverGroup(event._groupId)}
                           onMouseLeave={() => setHoverGroup(null)}
-                          onClick={(id) => {
-                            setSelectedEventId(id)
-                            setOpenViewDialog(true)
+                          onClick={(id, e) => {
+                            e.stopPropagation();
+                            setSelectedEventId(id);
+                            setOpenViewDialog(true);
                           }}
-                        />
-
-                        <ViewScheduleModal
-                          open={openViewDialog}
-                          onClose={() => setOpenViewDialog(false)}
-                          appointmentId={selectedEventId}
                         />
                       </>
                     )
@@ -214,6 +219,17 @@ export default function DayView({ date }: DayViewProps) {
           </div>
         </div>
       </div>
+      <ViewScheduleModal
+        open={openViewDialog}
+        onClose={() => setOpenViewDialog(false)}
+        appointmentId={selectedEventId}
+      />
+
+      <AddScheduleModal
+        open={openAddDialog}
+        onClose={() => setOpenAddDialog(false)}
+        selectedDate={selectedDateForAdd}
+      />
     </div>
   )
 }

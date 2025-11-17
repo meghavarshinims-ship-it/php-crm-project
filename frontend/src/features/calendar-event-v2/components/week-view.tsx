@@ -5,6 +5,7 @@ import { useCalendarContext } from '../context/calendar-context'
 import EventBlock from './event-block'
 import { useState } from 'react'
 import ViewScheduleModal from './ViewScheduleModal'
+import AddScheduleModal from './AddScheduleModal'
 
 interface WeekViewProps {
   date: Date
@@ -18,6 +19,13 @@ export default function WeekView({ date }: WeekViewProps) {
 
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
+  const [openAddDialog, setOpenAddDialog] = useState(false)
+  const [selectedDateForAdd, setSelectedDateForAdd] = useState<Date | null>(null)
+
+  const handleAddClick = (day: Date) => {
+    setSelectedDateForAdd(day)
+    setOpenAddDialog(true)
+  }
 
   const normalizeToHHmm = (input: string): string => {
     const trimmed = input.trim()
@@ -139,7 +147,15 @@ export default function WeekView({ date }: WeekViewProps) {
                 const positioned = arrangeEvents(raw)
 
                 return (
-                  <div key={idx} className='relative flex-1 border-r'>
+                  <div key={idx} className='relative flex-1 border-r' onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    const y = e.clientY - rect.top
+                    const hour = Math.floor(y / 60)     // because each slot = 60px = 1 hour
+                    const newDate = new Date(day)
+                    newDate.setHours(hour, 0, 0, 0)
+                    handleAddClick(newDate)
+                  }}
+                  >
                     {hours.map((hour) => (
                       <div key={hour} className='h-16 border-b relative'>
                         <div className='absolute inset-0 border-t opacity-20'></div>
@@ -167,7 +183,8 @@ export default function WeekView({ date }: WeekViewProps) {
                               color: event.appointment_color || '#4DB251',
                               category: '',
                             }}
-                            onClick={(id) => {
+                            onClick={(id, e) => {
+                              e.stopPropagation();
                               setSelectedEventId(id)
                               setOpenViewDialog(true)
                             }}
@@ -192,6 +209,12 @@ export default function WeekView({ date }: WeekViewProps) {
                 open={openViewDialog}
                 onClose={() => setOpenViewDialog(false)}
                 appointmentId={selectedEventId}
+              />
+
+              <AddScheduleModal
+                open={openAddDialog}
+                onClose={() => setOpenAddDialog(false)}
+                selectedDate={selectedDateForAdd}
               />
             </div>
           </div>

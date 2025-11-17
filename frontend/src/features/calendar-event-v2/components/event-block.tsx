@@ -17,7 +17,7 @@ interface EventBlockProps {
   height: number
   fullWidth?: boolean
   viewType?: 'day' | 'week' | 'month'
-  onClick?: (eventId: string) => void
+  onClick?: (eventId: string, e: React.MouseEvent) => void
 
   // ✅ these belong to the block itself, not inside event
   style?: React.CSSProperties
@@ -59,8 +59,10 @@ export default function EventBlock({
     <div
       role="button"
       tabIndex={0}
-      onClick={() => onClick?.(event.id)}
-      onKeyDown={(e) => e.key === 'Enter' && onClick?.(event.id)}
+      onClick={(e) => onClick?.(event.id, e)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') onClick?.(event.id, e as any);
+      }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={`flex flex-col items-start gap-2 pointer-events-auto absolute truncate !min-h-[25px] cursor-pointer overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all duration-150 hover:scale-[1.02] hover:shadow-md ${fullWidth ? 'right-0 left-0 mx-4' : 'right-1 left-1'
