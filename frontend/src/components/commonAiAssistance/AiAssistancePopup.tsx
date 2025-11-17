@@ -1,5 +1,6 @@
 import React, { useState , useRef, useEffect } from "react";
 import { Skeleton } from "../ui/skeleton";
+import { useLocation } from "@tanstack/react-router";
 
 interface AiAssistancePopupProps {
   text: string;
@@ -67,13 +68,23 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   }, [showRefineMenu]);
 
   const handleInsert = (event:any) => {
-    console.log("event--->", event);
     setText(event)
 
   }
+  const location = useLocation();
+
+  // get current pathname
+  const isEmailPage = location.pathname.includes("/email");
 
   return (
-    <div className="absolute mt-2 w-[365px] rounded-[6px] border border-[#3B82F6] bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 -top-[300px]">
+   <div
+  className={`
+    absolute mt-2 w-[365px] rounded-[6px] border border-[#3B82F6]
+    bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10
+    ${isEmailPage ? "right-0 -top-[250px]" : "left-0 -top-[300px]"}
+  `}
+>
+
       {/* Textarea */}
       {loading ? (
   <SkeletonLoader />   // show while loading
