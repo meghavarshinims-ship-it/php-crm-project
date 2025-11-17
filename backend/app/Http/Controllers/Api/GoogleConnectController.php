@@ -105,14 +105,16 @@ class GoogleConnectController extends Controller
             }
 
             // Save Google Drive configuration for this tenant
-            $googleDriveIntegration = GoogleDriveIntegration::on('tenant')->first();
-
+                $googleDriveIntegration = GoogleDriveIntegration::on('tenant')
+                    ->where('user_id', auth()->id())
+                    ->first();
             if (!$googleDriveIntegration) {
                 // $googleDriveIntegration = new GoogleDriveIntegration();
                 // $googleDriveIntegration->id = (string) Str::uuid();
                 
                 $googleDriveIntegration = GoogleDriveIntegration::create([
                     'id' => Str::uuid(),
+                    'user_id' => auth()->id()
                     "client_id" => config('services.google.client_id'),
                     "client_secret" => config('services.google.client_secret'),
                     "refresh_token" => $token['refresh_token'],
@@ -129,11 +131,14 @@ class GoogleConnectController extends Controller
             // $googleDriveIntegration->save();
 
             // Update media storage settings for this tenant
-            $mediaStorage = MediaStorageSetting::on('tenant')->first();
+           $mediaStorage = MediaStorageSetting::on('tenant')
+            ->where('user_id', auth()->id())
+            ->first();
 
             if (!$mediaStorage) {
                 $mediaStorage = MediaStorageSetting::create([
                     'id' => Str::uuid(),
+                    'user_id' => auth()->id()
                     "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
                     "status" => "connected",
                     "connected_at" => now(),
