@@ -148,16 +148,16 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::get('/user/location', [LocationController::class, 'getUserLocation']);
-Route::prefix('companies')->group(function () {
-    Route::get('/', [CompanyController::class, 'list']);
-    Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
-    Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
-    Route::get('/info/{id}', [CompanyController::class, 'show']);
-    Route::post('/update/{id}', [CompanyController::class, 'updateCompany']);
-    Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
-    Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
-    Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
-});
+    Route::prefix('companies')->group(function () {
+        Route::get('/', [CompanyController::class, 'list']);
+        Route::post('/create', [CompanyController::class, 'createCompany']); // Create company only
+        Route::post('/register', [CompanyController::class, 'register']); // Full registration with tenant
+        Route::get('/info/{id}', [CompanyController::class, 'show']);
+        Route::post('/update/{id}', [CompanyController::class, 'updateCompany']);
+        Route::delete('delete/{id}', [CompanyController::class, 'destroy']);
+        Route::get('/check-identifier/{identifier}', [CompanyController::class, 'checkIdentifier']);
+        Route::patch('/{id}/status/{status}', [CompanyController::class, 'updateStatus']);
+    });
     // Company registration\
     Route::get('/companies', [CompanyController::class, 'list']);
     
@@ -186,6 +186,7 @@ Route::prefix('companies')->group(function () {
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
+    Route::get('calendars/details', [CalendarController::class, 'getCalendarsDetails']);
     
     Route::get('/invoice/list', [InvoiceController::class, 'index']); 
 Route::post('/invoice/create', [InvoiceController::class, 'store']); 
@@ -215,10 +216,10 @@ Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeO
 Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
 
 Route::get('/billing-organizations', [BillingController::class, 'getOrganizations']);
-Route::get('/form-data/{reseller_id?}', [YourController::class, 'getFormData']);
+// Route::get('/form-data/{reseller_id?}', [YourController::class, 'getFormData']);
 Route::get('/billing-companies', [BillingController::class, 'getCompanies']);
 Route::get('/billing-resellers', [BillingController::class, 'getResellers']);
-Route::get('/resellers/{reseller_id}/companies', [YourController::class, 'getCompaniesByReseller']);
+// Route::get('/resellers/{reseller_id}/companies', [YourController::class, 'getCompaniesByReseller']);
 
 // Tenant Info
 Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 

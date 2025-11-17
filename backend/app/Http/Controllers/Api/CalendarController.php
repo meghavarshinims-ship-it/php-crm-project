@@ -83,6 +83,53 @@ class CalendarController extends Controller
         }
     }
 
+    public function getCalendarsDetails(Request $request)
+    {
+        try {
+            $limit = $request->has('limit') ? $request->limit : config('crm.limit');
+            $admin_user = 0;
+            
+            $calendars = Calendar::applyFilters($request->all())
+                ->paginateData($limit);
+            $calendarResources = CalendarResource::collection($calendars);
+
+            $ip = $request->ip();
+
+            // Handle localhost or LAN IPs
+            if (in_array($ip, ['::1', '127.0.0.1']) || str_starts_with($ip, '192.168.') || str_starts_with($ip, '10.') ) {
+                // Get your public IP for accurate location
+                $ipResponse = \Illuminate\Support\Facades\Http::timeout(5)->get('https://api.ipify.org?format=json');
+                if ($ipResponse->ok()) {
+                    $ip = $ipResponse->json()['ip'] ?? $ip;
+                } else {
+                    // fallback to machine’s LAN IP
+                    $ip = getHostByName(getHostName());
+                }
+            }
+
+            $locationDetails = getLocationDetailsBasesOnIP($ip);
+            // dd($locationDetails);
+            $timezoneName = $locationDetails['timezone'] ?? config('app.timezone');
+            $timezone = Timezone::where('name', $timezoneName)->first();
+
+            $customMeta = [
+                'company_timezone' => $timezone ? [
+                    'id'           => $timezone->id,
+                    'name'         => $timezone->name,
+                    'offset'       => $timezone->offset ?? null,
+                    'abbreviation' => $timezone->abbreviation ?? null,
+                ] : null,
+
+            ];
+
+            return apiResponse(200, "Calendars retrieved successfully", $calendarResources, $customMeta);
+
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to fetch calendars: " . $e->getMessage());
+        }
+    }
+    
+
     /**
      * Store a newly created resource in storage.
      */
