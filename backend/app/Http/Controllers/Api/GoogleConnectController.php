@@ -35,7 +35,7 @@ class GoogleConnectController extends Controller
             return response()->json(['message' => 'Tenant identifier required'], 400);
         }
         
-        $state = ['tenant' => $tenantIdentifier];
+        $state = ['tenant' => $tenantIdentifier,'user_id'=>auth()->id()];
         $client = $this->client();
         $client->setState(base64_encode(json_encode($state)));
         
@@ -106,7 +106,7 @@ class GoogleConnectController extends Controller
 
             // Save Google Drive configuration for this tenant
                 $googleDriveIntegration = GoogleDriveIntegration::on('tenant')
-                    ->where('user_id', auth()->id())
+                    ->where('user_id',  $stateData['user_id'])
                     ->first();
             if (!$googleDriveIntegration) {
                 // $googleDriveIntegration = new GoogleDriveIntegration();
@@ -114,7 +114,7 @@ class GoogleConnectController extends Controller
                 
                 $googleDriveIntegration = GoogleDriveIntegration::create([
                     'id' => Str::uuid(),
-                    'user_id' => auth()->id(),
+                    'user_id' => $stateData['user_id'],
                     "client_id" => config('services.google.client_id'),
                     "client_secret" => config('services.google.client_secret'),
                     "refresh_token" => $token['refresh_token'],
@@ -132,13 +132,13 @@ class GoogleConnectController extends Controller
 
             // Update media storage settings for this tenant
            $mediaStorage = MediaStorageSetting::on('tenant')
-            ->where('user_id', auth()->id())
+            ->where('user_id', $stateData['user_id'])
             ->first();
 
             if (!$mediaStorage) {
                 $mediaStorage = MediaStorageSetting::create([
                     'id' => Str::uuid(),
-                    'user_id' => auth()->id(),
+                    'user_id' => $stateData['user_id'],
                     "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
                     "status" => "connected",
                     "connected_at" => now(),
