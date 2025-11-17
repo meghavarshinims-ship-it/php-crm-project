@@ -28,7 +28,7 @@ class Filesentry extends Model
         'password',
     ];
 
-    public static function register($username, $email, $password, $identifier)
+    public static function register($username, $email, $password, $identifier,$user_id=1)
     {
         $url = config("services.filesentry.url") . "/api/signup";
 
@@ -58,14 +58,16 @@ class Filesentry extends Model
                     "username" => $data["data"][0]['username'] ?? null,
                     "password" => $encryptedPassword,
                     "token" => $data["data"][0]['token'] ?? null,
-                    "is_completed" => true
+                    "is_completed" => true,
+                    "user_id" => $user_id
                 ]);
 
-                $mediaSetting = MediaStorageSetting::first();
+                $mediaSetting = MediaStorageSetting::where('user_id', $user_id)->first();
          
                 if (!$mediaSetting) {
                     MediaStorageSetting::create([
                         'id' => Str::uuid(),
+                         "user_id" => $user_id,
                         "provider" => MediaStorageSetting::PROVIDER_FILESENTRY,
                         "status" => "connected",
                         "connected_at" => now(),
@@ -94,7 +96,8 @@ class Filesentry extends Model
             "username" => $username,
             "password" => $encryptedPassword,
             "token" => null,
-            "is_completed" => false
+            "is_completed" => false,
+            "user_id" => $user_id
         ]);
 
         // Handle error
