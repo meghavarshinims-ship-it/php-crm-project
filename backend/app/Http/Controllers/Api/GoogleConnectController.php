@@ -114,7 +114,7 @@ class GoogleConnectController extends Controller
                 
                 $googleDriveIntegration = GoogleDriveIntegration::create([
                     'id' => Str::uuid(),
-                    'user_id' => auth()->id()
+                    'user_id' => auth()->id(),
                     "client_id" => config('services.google.client_id'),
                     "client_secret" => config('services.google.client_secret'),
                     "refresh_token" => $token['refresh_token'],
@@ -138,7 +138,7 @@ class GoogleConnectController extends Controller
             if (!$mediaStorage) {
                 $mediaStorage = MediaStorageSetting::create([
                     'id' => Str::uuid(),
-                    'user_id' => auth()->id()
+                    'user_id' => auth()->id(),
                     "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
                     "status" => "connected",
                     "connected_at" => now(),
