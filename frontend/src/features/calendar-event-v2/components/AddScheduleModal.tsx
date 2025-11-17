@@ -122,7 +122,7 @@ export default function AddScheduleModal({
   const [endDate, setEndDate] = useState<string>(toLocalInput(endDefault))
 
   // popover state for date/time editor
-  const [popDate, setPopDate] = useState<string>('')
+  const [_popDate, setPopDate] = useState<string>('')
   const [popOpen, setPopOpen] = useState<boolean>(false)
   const [popTimezone, setPopTimezone] = useState<string>(Intl.DateTimeFormat().resolvedOptions().timeZone)
 
