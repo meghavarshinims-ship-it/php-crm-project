@@ -2,29 +2,33 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Invoice #{{ $invoice['id'] }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; margin: 0; padding: 20px; }
         .header { text-align: center; margin-bottom: 30px; }
+        .logo { width: 120px; margin-bottom: 10px; }
         .invoice-info { margin-bottom: 20px; }
         .totals { margin-top: 20px; text-align: right; }
         table { width: 100%; border-collapse: collapse; }
-        th, td { text-align: left; padding: 8px; border: 1px solid #ddd; }
+        th, td { padding: 8px; border: 1px solid #ddd; }
     </style>
 </head>
 <body>
-    <div class="header">
-     
+ 
+   <div class="header">
+        @if( isset($logoPath) && file_exists($logoPath))
+            <img src="{{ $logoPath }}" class="logo" alt="Company Logo">
+        @else
+            <div style="height: 120px;"></div>
+        @endif
        
         <h1>INVOICE</h1>
        
     </div>
    
     <div class="invoice-info">
-        <p><strong>Invoice# :</strong> {{ $invoice->id }}</p>
-        <p><strong>Bill To:</strong> {{ $clientName }}</p>
-         <p><strong>Paid Date:</strong> {{ $invoice->created_at->format('m/d/Y') }}</p>
-       <p><strong>Due Date:</strong> {{ \Carbon\Carbon::parse($invoice->due_date)->format('m/d/Y') }}</p>
+        <p><strong>Invoice :</strong> {{ $invoice->id }}</p>
+ 
+<p><strong>Bill To:</strong> {{ $invoice->c_name ?? $clientName }}</p>
     </div>
    
     <table>
