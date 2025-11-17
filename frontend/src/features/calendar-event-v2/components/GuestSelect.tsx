@@ -1,0 +1,116 @@
+"use client";
+import { useState, useEffect } from "react";
+import { Input } from "@/components/ui/input";
+import { X } from "lucide-react";
+import { getContactsForAppointment } from "@/api/contact"; // MAKE SURE THIS API RETURNS CONTACT LIST
+
+export default function GuestSelect({ contacts, setContacts, error }: any) {
+    const [allContacts, setAllContacts] = useState<any[]>([]);
+    const [query, setQuery] = useState("");
+
+    useEffect(() => {
+        getContactsForAppointment().then((res: any) => {
+            const result = res?.data?.data ?? res?.data ?? res;
+            if (Array.isArray(result)) setAllContacts(result);
+        });
+    }, []);
+
+    const filtered = query.length
+        ? allContacts.filter((c) =>
+            (`${c.first_name} ${c.last_name}`.toLowerCase() + c.email.toLowerCase())
+                .includes(query.toLowerCase())
+        )
+        : allContacts;
+
+    const isValidEmail = (email: string) =>
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    const handleSelect = (item: any) => {
+        const email = item.email;
+        if (!email || contacts.some((c: any) => c.email === email)) return;
+
+        setContacts([...contacts, {
+            id: item.id || `external-${Date.now()}`,
+            email,
+            profile: item.profile || null
+        }]);
+        setQuery("");
+    };
+
+    const handleAddExternal = () => {
+        if (!isValidEmail(query) || contacts.some((c: any) => c.email === query)) return;
+        setContacts([...contacts, { id: `external-${Date.now()}`, email: query }]);
+        setQuery("");
+    };
+
+    return (
+        <div className="relative w-full">
+
+            <Input
+                placeholder="Add guests"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+            />
+
+            {query && (
+                <ul className="absolute z-50 mt-1 w-full bg-white shadow rounded-md max-h-52 overflow-auto">
+                    {filtered.slice(0, 6).map((c: any) => (
+                        <li
+                            key={c.id}
+                            className="px-3 py-2 cursor-pointer hover:bg-gray-100"
+                            onClick={() => handleSelect(c)}
+                        >
+                            {c.first_name} {c.last_name} — {c.email}
+                        </li>
+                    ))}
+
+                    {isValidEmail(query) && !filtered.find((f) => f.email === query) && (
+                        <li
+                            className="px-3 py-2 cursor-pointer hover:bg-gray-100 text-blue-600 font-medium"
+                            onClick={handleAddExternal}
+                        >
+                            Invite "{query}"
+                        </li>
+                    )}
+
+                    {!filtered.length && !isValidEmail(query) && (
+                        <li className="px-3 py-2 text-muted-foreground cursor-default">
+                            No results
+                        </li>
+                    )}
+                </ul>
+            )}
+
+
+            <div className="flex flex-wrap gap-2 mt-2">
+                {contacts.map((c: any) => (
+                    <span
+                        key={c.id}
+                        className="bg-gray-200 px-2 py-1 rounded-[6px] text-sm flex items-center gap-2"
+                    >
+                        {c.profile ? (
+                            <img
+                                src={c.profile}
+                                alt="guest"
+                                className="h-5 w-5 rounded-full object-cover"
+                            />
+                        ) : (
+                            <div className="h-4 w-4 rounded-full bg-gray-400 flex items-center justify-center text-[10px] text-white">
+                                {c.email.charAt(0).toUpperCase()}
+                            </div>
+                        )}
+
+                        <span className="max-w-[120px] text-[12px] truncate">{c.email}</span>
+
+                        <X
+                            className="h-3 w-3 cursor-pointer"
+                            onClick={() => setContacts(contacts.filter((x: any) => x.id !== c.id))}
+                        />
+                    </span>
+                ))}
+            </div>
+
+            {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+        </div>
+    );
+}
