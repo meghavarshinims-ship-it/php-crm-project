@@ -635,7 +635,7 @@ class GoogleDriveController extends Controller
 
     protected function googleClientFromTenant(): array
     {
-        $conf = GoogleDriveIntegration::firstOrFail();
+        $conf = GoogleDriveIntegration::where('user_id', auth()->id())->firstOrFail();
 
         $client = new GoogleClient();
         $client->setClientId($conf->client_id);
