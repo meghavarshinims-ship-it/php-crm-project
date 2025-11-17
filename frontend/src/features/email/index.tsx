@@ -333,7 +333,7 @@ const Email: FC = () => {
 
   return (
     <>
-      <PageHeader>Email</PageHeader>
+      <PageHeader>Inbox</PageHeader>
       <Main className='py-0'>
         <div className='flex flex-col h-full'>
           <Tabs
