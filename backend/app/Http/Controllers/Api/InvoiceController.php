@@ -11,7 +11,8 @@ use App\Http\Requests\StoreInvoiceRequest;
 use App\Http\Requests\UpdateInvoiceRequest;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Carbon\Carbon;
-use App\Models\Invoice; // Add this
+use App\Models\Invoice; 
+use App\Models\Company; 
 use Illuminate\Support\Facades\DB; // Add this
 use Mpdf\Mpdf; // Add this
  
@@ -151,40 +152,51 @@ class InvoiceController extends Controller
         return $this->generatePdf($id, 'D'); // 'D' for download
     }
  
-    public function pdfDownloadView($id = null)
-    {
-        return $this->generatePdf($id, 'I'); // 'I' for inline view
-    }
+
  
 private function generatePdf($id, $outputMode)
 {
+    // Retrieve invoice as model
     $invoice = Invoice::findOrFail($id);
-   
-    $taxAmount = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
+
+    // Fetch company based on company_id
+    $company = null;
+    if ($invoice->company_id) {
+        $company = Company::find($invoice->company_id);
+    }
+    $clientName = $company->name ?? 'N/A';
+
+    // Calculations
+    $taxAmount   = round($invoice->total_amount * ($invoice->tax_percentage / 100), 2);
     $totalAmount = round($invoice->total_amount + $taxAmount, 2);
-    $paidAmount = $invoice->paid_amount;
-    $amountDue = round($totalAmount - $paidAmount, 2);
-   
-    // Get company name using DB facade
-    $company = DB::table('companies')->where('id', $invoice->company_id)->first();
-    $clientName = $company ? ucfirst($company->name) : 'Client';
- 
+    $paidAmount  = $invoice->paid_amount ?? 0;
+    $amountDue   = round($totalAmount - $paidAmount, 2);
+
+    // Load logo
+    $logoBase64 = null;
+    $logoPath = public_path('images/logo-img.png');
+
+    if (file_exists($logoPath) && is_readable($logoPath)) {
+        $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+    }
+
+    // Render HTML for PDF
     $html = view('pdf.invoice', [
-        'invoice' => $invoice,
-        'addressLine' => '',
-        'amountDue' => $amountDue,
-        'taxAmount' => $taxAmount,
+        'invoice'     => $invoice,
+        'clientName'  => $clientName,
+        'amountDue'   => $amountDue,
+        'taxAmount'   => $taxAmount,
         'totalAmount' => $totalAmount,
-        'clientName' => $clientName,
+        'logoBase64'  => $logoBase64,
+        'viewType'    => 'export',
     ])->render();
- 
-    $mpdf = new Mpdf();
+
+    // Generate PDF
+    $mpdf = new \Mpdf\Mpdf();
     $mpdf->WriteHTML($html);
-   
+
     $filename = 'invoice-' . $invoice->id . '-' . date('Y-m-d') . '.pdf';
-    return $mpdf->Output($filename, $outputMode);
+    return $mpdf->Output($filename, $outputMode); // 'I' or 'D'
 }
- 
- 
-   
+
 }

@@ -385,6 +385,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
             clientName={"INV-"+invoice.id}
             invoiceID={invoice.id}
             companyID={invoice.company_id}
+            totalAmount={Number(invoice.total_amount)}
           />
 
           {/* Confirm Export Dialog */}
