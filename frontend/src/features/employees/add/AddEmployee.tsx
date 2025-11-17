@@ -779,7 +779,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         // "state",
         // "city",
         // "address",
-        // 'mobile_no',
+        'mobile_no',
         'work_phone_no',
         'emergency_mobile_no',
         // "job_title",

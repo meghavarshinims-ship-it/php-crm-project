@@ -58,14 +58,16 @@ class Filesentry extends Model
                     "username" => $data["data"][0]['username'] ?? null,
                     "password" => $encryptedPassword,
                     "token" => $data["data"][0]['token'] ?? null,
-                    "is_completed" => true
+                    "is_completed" => true,
+                    "user_id" => auth()->id()
                 ]);
 
-                $mediaSetting = MediaStorageSetting::first();
+                $mediaSetting = MediaStorageSetting::where('user_id', auth()->id())->first();
          
                 if (!$mediaSetting) {
                     MediaStorageSetting::create([
                         'id' => Str::uuid(),
+                         "user_id" => auth()->id(),
                         "provider" => MediaStorageSetting::PROVIDER_FILESENTRY,
                         "status" => "connected",
                         "connected_at" => now(),
