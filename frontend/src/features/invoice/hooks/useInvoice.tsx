@@ -43,17 +43,28 @@ export const useInvoiceDetails = (company_id?: number) => {
     enabled: !!company_id, 
   })
 }
+// export const useDownloadInvoicePDF = () => {
+//   return useMutation({
+//     mutationFn: async (id: number) => {
+//       const response = await downloadInvoicePDFApi(id);
+//       const url = window.URL.createObjectURL(response.data);
+//       const link = document.createElement("a");
+//       link.href = url;
+//       link.setAttribute("download", `invoice_${id}.pdf`);
+//       document.body.appendChild(link);
+//       link.click();
+//       link.remove();
+//     },
+//   });
+// };
+
 export const useDownloadInvoicePDF = () => {
   return useMutation({
     mutationFn: async (id: number) => {
       const response = await downloadInvoicePDFApi(id);
-      const url = window.URL.createObjectURL(response.data);
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `invoice_${id}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank');
     },
   });
 };
