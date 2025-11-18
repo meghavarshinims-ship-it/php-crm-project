@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { JSX, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useParams } from '@tanstack/react-router'
 import {
@@ -34,7 +34,8 @@ interface CommonTableProps<TData extends RowData> {
   data: TData[] | any[]
   disableRowClick?: boolean
   toggleRow?: any
-  onRowClick?: (row: TData) => void // ✅ added optional onRowClick prop
+  onRowClick?: (row: TData) => void
+  emptyState?: JSX.Element
 }
 
 export function CustomFooter() {
@@ -82,11 +83,10 @@ export function CustomFooter() {
               size='sm'
               disabled={page === '...'}
               onClick={() => typeof page === 'number' && setPage(page)}
-              className={`h-8 w-8 rounded-md ${
-                page === globalPageState
+              className={`h-8 w-8 rounded-md ${page === globalPageState
                   ? 'bg-[var(--crm-btn-color)] text-black'
                   : ''
-              }`}
+                }`}
             >
               {page}
             </Button>
@@ -103,6 +103,7 @@ export function CommonTable<TData extends RowData>({
   disableRowClick,
   toggleRow,
   onRowClick,
+  emptyState,
 }: CommonTableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [openEditDialog, setOpenEditDialog] = useState(false)
@@ -197,9 +198,9 @@ export function CommonTable<TData extends RowData>({
                     {header.isPlaceholder
                       ? null
                       : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                   </TableCell>
                 ))}
               </TableRow>
@@ -209,9 +210,8 @@ export function CommonTable<TData extends RowData>({
             {table.getRowModel().rows.map((row) => (
               <TableRow
                 key={row.id}
-                className={`group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5] ${
-                  disableRowClick ? '' : 'cursor-pointer'
-                }`}
+                className={`group h-[50px] transition-colors duration-150 hover:bg-[#E7EBF5] ${disableRowClick ? '' : 'cursor-pointer'
+                  }`}
                 onClick={(e) => handleRowClick(e, row)}
               >
                 {row.getVisibleCells().map((cell) => (
@@ -224,13 +224,23 @@ export function CommonTable<TData extends RowData>({
                 ))}
               </TableRow>
             ))}
+            {table.getRowModel().rows.length === 0 && (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className='h-24 text-center'
+                >
+                  {emptyState}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
       {table.getRowModel().rows[0]?.getVisibleCells()[0]?.column?.id ===
         'Opportunity Name' && (
-        <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
-      )}
+          <EditOpportunities open={openEditDialog} setOpen={setOpenEditDialog} />
+        )}
     </div>
   )
 }
