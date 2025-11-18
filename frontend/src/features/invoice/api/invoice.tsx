@@ -114,7 +114,11 @@ export const getInvoiceDetails = async (company_id?: number): Promise<InvoiceDet
 };
 
 export const downloadInvoicePDFApi = async (id: number) => {
-  return axios.get(`/pdf_download/${id}`, {
+  const response = await axios.get(`/pdf_download/${id}`, {
     responseType: "blob",
+     headers: {
+      Accept: 'application/pdf',
+    },
   });
+  return response;
 };
