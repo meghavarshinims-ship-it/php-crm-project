@@ -58,7 +58,7 @@ export const companySchema = z
     email: z.string().email("Email address is required"),
     phone: z
       .string()
-      .nonempty("Phone Number is required")
+      .nonempty("Phone number is required")
       .transform((val) => val.replace(/\D/g, ""))
       .refine((val) => val.length >= 7 && val.length <= 15, {
         message: "Phone number must be between 7 and 15 digits",
@@ -263,7 +263,7 @@ const AddCompanyForm: React.FC = () => {
                                   <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
                                     <input
                                       type="text"
-                                      placeholder="Search reseller..."
+                                      placeholder="Search Reseller..."
                                       className="w-full px-2 py-1 border rounded"
                                       value={searchTerm}
                                       onChange={(e) => setSearchTerm(e.target.value)}
@@ -302,7 +302,7 @@ const AddCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Name <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter company name" {...field} onKeyDown={allowLettersOnly(field.value)}/></FormControl>
+                      <FormControl><Input placeholder="Enter Company Name" {...field} onKeyDown={allowLettersOnly(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -317,7 +317,7 @@ const AddCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Email <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input type="email" placeholder="Enter company email" {...field} disabled={!!isEditMode}
+                      <FormControl><Input type="email" placeholder="Enter Company Email" {...field} disabled={!!isEditMode}
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed" onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -422,7 +422,7 @@ const AddCompanyForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Contact Person <span className="text-red-500">*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder="Enter contact person" {...field} onKeyDown={allowLettersOnly(field.value)} />
+                        <Input placeholder="Enter Contact Person" {...field} onKeyDown={allowLettersOnly(field.value)} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -458,7 +458,7 @@ const AddCompanyForm: React.FC = () => {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Company Address <span className="text-red-500">*</span></FormLabel>
-                      <FormControl><Input placeholder="Enter company address" {...field} onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
+                      <FormControl><Input placeholder="Enter Company Address" {...field} onKeyDown={preventLeadingSpace(field.value)}/></FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -477,7 +477,7 @@ const AddCompanyForm: React.FC = () => {
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value}>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Select industry" />
+                            <SelectValue placeholder="Select Industry" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="default">General</SelectItem>
@@ -503,7 +503,7 @@ const AddCompanyForm: React.FC = () => {
                           <FormLabel>Password <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input type={showPassword ? "text" : "password"} placeholder="Enter password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                              <Input className="pr-10" type={showPassword ? "text" : "password"} placeholder="Enter Password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>
@@ -524,7 +524,7 @@ const AddCompanyForm: React.FC = () => {
                           <FormLabel>Confirm Password <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <div className="relative">
-                              <Input type={showConfirmPassword ? "text" : "password"} placeholder="Confirm password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                              <Input className="pr-10" type={showConfirmPassword ? "text" : "password"} placeholder="Confirm Password" {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                               <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute top-2.5 right-3 text-gray-500">
                                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                               </button>

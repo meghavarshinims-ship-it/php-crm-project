@@ -388,36 +388,63 @@ useEffect(() => {
 
                     {/* Client / Company Dropdown */}
                     <div className="col-span-12 sm:col-span-4">
-                      <FormField
+                    <FormField
                       control={form.control}
                       name="company_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Company <span className="text-red-500">*</span></FormLabel>
-                          <FormControl>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Company" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {clients.length > 0 ? (
-                                  clients.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)}>
-                                      {c.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="na" disabled>No Company available</SelectItem>
-                                )}
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage className="text-red-500" />
-                        </FormItem>
-                      )}
-                    />
-                    </div>
+                      render={({ field }) => {
+                        const [searchTerm, setSearchTerm] = React.useState("");
 
+                        const filteredClients = React.useMemo(() => {
+                          if (!searchTerm) return clients;
+                          return clients.filter((c) =>
+                            c.name.toLowerCase().includes(searchTerm.toLowerCase())
+                          );
+                        }, [searchTerm, clients]);
+
+                        return (
+                          <FormItem>
+                            <FormLabel>
+                              Company <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Select value={field.value} onValueChange={field.onChange}>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select Company" />
+                                </SelectTrigger>
+
+                                <SelectContent className="max-h-80 overflow-y-auto">
+                                  {/* Sticky search input */}
+                                  {clients.length > 0 && (
+                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                      <input
+                                        type="text"
+                                        placeholder="Search..."
+                                        className="w-full px-2 py-1 border rounded"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* Render filtered companies */}
+                                  {filteredClients.length > 0
+                                    ? filteredClients.map((c) => (
+                                        <SelectItem key={c.id} value={String(c.id)}>
+                                          {c.name}
+                                        </SelectItem>
+                                      ))
+                                    : (
+                                        <SelectItem value="na" disabled>No Company available</SelectItem>
+                                      )}
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            <FormMessage className="text-red-500" />
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  </div>
                   {/* Dynamic Selects */}
                   {[
                     {
@@ -488,7 +515,7 @@ useEffect(() => {
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Day (1–30)" />
+                                <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
                                 {billingDateOptions.map((day) => (
@@ -566,7 +593,7 @@ useEffect(() => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            Total ($) <span className="text-red-500">*</span>
+                            Total ($)
                           </FormLabel>
                           <FormControl>
                             <Input type="number" disabled placeholder="" className="disabled:text-black disabled:bg-gray-100" {...field} />
@@ -587,7 +614,7 @@ useEffect(() => {
                         <FormItem>
                           <FormLabel>Invoice Notes</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Enter any notes..." rows={3} {...field} />
+                            <Textarea placeholder="Enter Your Invoice Notes..." rows={3} {...field} />
                           </FormControl>
                           <FormMessage className="text-red-500" />
                         </FormItem>
@@ -597,7 +624,7 @@ useEffect(() => {
 
                   {/* Buttons */}
                   <div className="col-span-12 mt-4 flex justify-end gap-3">
-                    <Button type="reset" variant="outline" onClick={() => form.reset()}>
+                    <Button type="reset" variant="outline" onClick={() => navigate({ to: `/${identifier}/billing` })}>
                       Cancel
                     </Button>
                     <Button type="submit" disabled={creating || updating}>
