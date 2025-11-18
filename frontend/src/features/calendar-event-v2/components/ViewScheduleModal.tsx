@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Clock, Users, Link as LinkIcon, FileText, MapPin, Pencil, Trash2, Copy } from "lucide-react"
+import { Link as Pencil, Trash2, Copy } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -57,6 +57,7 @@ interface Appointment {
     reminder_before_minutes?: string
     guest_list?: any[]
     guest_non_contacts?: string[]
+    appointment_color?: string
 }
 
 const getAppointmentById = async (id: string) => {

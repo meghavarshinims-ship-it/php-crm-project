@@ -29,7 +29,7 @@ export default function Header({
   onAddSchedule,
 }: HeaderProps) {
 
-  const [miniDate, setMiniDate] = useState(new Date(currentDate))
+  const [_miniDate, setMiniDate] = useState(new Date(currentDate))
 
   useEffect(() => {
     setMiniDate(new Date(currentDate))
@@ -54,11 +54,6 @@ export default function Header({
   const handleToday = () => {
     setCurrentDate(new Date())
   }
-
-  const monthYear = currentDate.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  })
 
   const getDisplayMonthLabel = () => {
     const monthLabel = currentDate.toLocaleDateString("en-US", {

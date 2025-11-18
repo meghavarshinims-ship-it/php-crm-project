@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
 import { useCalendarContext } from '../context/calendar-context'
 import { useListAppointments } from '../hooks/useListAppointments'
 import MiniCalendar from './mini-calendar'
@@ -24,7 +23,7 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
     setSelectedUsers,
   } = useCalendarContext()
   const [activeTab, setActiveTab] = useState<'users' | 'calendar'>('users')
-  const [searchQuery, setSearchQuery] = useState('')
+  const [searchQuery] = useState('')
 
   const { data: appointments, isLoading: isLoadingAppointments } =
     useListAppointments({

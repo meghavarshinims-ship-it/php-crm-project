@@ -8,7 +8,7 @@ import { useState, useEffect, ChangeEvent, useRef } from "react"
 import { getAllCalendarsList } from "../api/get-calendar"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select"
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
-import { MapPin, Loader2, X, Link, NotebookText, Map, PlusCircle, Timer } from "lucide-react"
+import { MapPin, Loader2, X, NotebookText, Map, PlusCircle, Timer } from "lucide-react"
 import { format, isValid, parse } from "date-fns"
 // ❌ Removed: getAppointmentAvailability (no API-based time slots now)
 // import { getAppointmentAvailability } from "../api/get-calendar-availability"
@@ -48,7 +48,6 @@ import UsersIcon from "@/assets/users.svg"
 import DescriptionIcon from "@/assets/description.svg"
 import LoactionIcon from "@/assets/location.svg"
 import CalendarIcon from "@/assets/date.svg"
-import ColorIcon from "@/assets/color.svg"
 import MeetingTypeIcon from "@/assets/meeting.svg"
 
 interface AddScheduleModalProps {
