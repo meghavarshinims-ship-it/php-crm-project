@@ -1,3 +1,4 @@
+"use client"
 
 import * as React from "react"
 import { format } from "date-fns"
@@ -5,13 +6,12 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Input } from "@/components/ui/input"
 
-
 interface DatePickerDOBProps {
-  value: string | null 
-  onChange: (value: string | null) => void 
-  placeholder?: string 
-  label?: string 
-  error?: string 
+  value: string | null
+  onChange: (value: string | null) => void
+  placeholder?: string
+  label?: string
+  error?: string
 }
 
 export function DatePickerDOB({
@@ -21,55 +21,108 @@ export function DatePickerDOB({
   placeholder = "Select Date of Birth",
   error,
 }: DatePickerDOBProps) {
+  const today = new Date()
   const [date, setDate] = React.useState<Date | undefined>(value ? new Date(value) : undefined)
-  const [open, setOpen] = React.useState(false) // Control the popover visibility
+  const [open, setOpen] = React.useState(false)
+  const [currentMonth, setCurrentMonth] = React.useState<Date>(
+    value ? new Date(value) : new Date(today.getFullYear(), today.getMonth(), 1)
+  )
 
-  // Handle date selection from the calendar
+  // Format date for display
+  const formattedDate = date ? format(date, "MM/dd/yyyy") : placeholder
+
+  // Year and Month arrays
+  const years = Array.from({ length: today.getFullYear() - 1900 + 1 }, (_, i) => 1900 + i)
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ]
+
+  // When user selects a date
   const handleSelect = (selected: Date | undefined) => {
     setDate(selected)
     if (selected) {
-      // Store the date in 'YYYY-MM-DD' format for DB storage
+      // Format and update the selected date in 'yyyy-MM-dd' format for DB
       onChange(format(selected, "yyyy-MM-dd"))
+      setCurrentMonth(selected) // Update current month to selected date
     } else {
       onChange(null)
     }
-    setOpen(false) // Close the popover after date is selected
+    setOpen(false)
   }
 
-  // Format the date for display (MM/DD/YYYY format for UI)
-  const formattedDate = date ? format(date, "MM/dd/yyyy") : placeholder
+  // When user changes year from dropdown
+  const handleYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newYear = parseInt(e.target.value)
+    const newDate = new Date(newYear, currentMonth.getMonth(), 1)
+    setCurrentMonth(newDate)
+  }
+
+  // When user changes month from dropdown
+  const handleMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newMonth = parseInt(e.target.value)
+    const newDate = new Date(currentMonth.getFullYear(), newMonth, 1)
+    setCurrentMonth(newDate)
+  }
+
+  // Handle month navigation from calendar arrows
+  const handleMonthChangeFromCalendar = (newDate: Date) => {
+    setCurrentMonth(newDate)
+  }
 
   return (
     <div className="w-full space-y-1">
-      {/* Conditionally render the label if it exists */}
       {label && <label className="text-sm font-medium">{label}</label>}
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-            <Input
+          <Input
             value={formattedDate}
             placeholder={placeholder}
-            readOnly 
+            readOnly
             onClick={() => setOpen(true)}
-           className="w-full text-left"
+            className="w-full text-left"
           />
-
         </PopoverTrigger>
 
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-2" align="start">
+          {/* Dropdowns for year and month */}
+          <div className="flex justify-center items-center gap-2 mb-2 mt-1" >
+            <select
+              value={currentMonth.getFullYear()}
+              onChange={handleYearChange}
+              className="border border-gray-300 px-2 py-1 rounded-md text-sm"
+            >
+              {years.map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+
+            <select
+              value={currentMonth.getMonth()}
+              onChange={handleMonthChange}
+              className="border border-gray-300 px-2 py-1 rounded-md text-sm"
+            >
+              {months.map((month, index) => (
+                <option key={month} value={index}>{month}</option>
+              ))}
+            </select>
+          </div>
+
+          {/* Calendar with month prop to control displayed month */}
           <Calendar
             mode="single"
             selected={date}
             onSelect={handleSelect}
-           // captionLayout="dropdown"
-            fromYear={1900} // For Date of Birth range
-            toYear={new Date().getFullYear()} // Current year for DOB range
-            disabled={(d) => d > new Date()} // Disable future dates
+            fromYear={1900}
+            toYear={today.getFullYear()}
+            disabled={(d) => d > today}
+            month={currentMonth}
+            onMonthChange={handleMonthChangeFromCalendar}
           />
         </PopoverContent>
       </Popover>
 
-      {/* Display the error message if it exists */}
       {error && <p className="text-red-500 text-xs">{error}</p>}
     </div>
   )
