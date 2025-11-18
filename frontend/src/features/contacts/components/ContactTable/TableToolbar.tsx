@@ -37,7 +37,7 @@ export const handleSearchContact = async (value: any) => {
     }
 
 }
-export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
+export default function TableToolbar({ selectedRowsData, setSelectedRows }: TableToolbarProps) {
     const permission = usePermissionStore((state) => state.permissions);
     const industryType = usePermissionStore((state) => state.industryType)
     const [openTags, setOpenTags] = useState(false)
@@ -217,7 +217,7 @@ export default function TableToolbar({ selectedRowsData }: TableToolbarProps) {
                     <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                         {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
-                        {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} />}
+                        {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
                         <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                         {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                         {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
