@@ -14,6 +14,7 @@ import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMediaStorage } from '../context/media-storage-context'
 
+
 export const MediaStorageControls = ({
   sortBy,
   onSort,
@@ -33,7 +34,7 @@ export const MediaStorageControls = ({
   isLoading?: boolean
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const { isTrashEnabled, handleTrashView } = useMediaStorage()
+  const { isTrashEnabled, handleTrashView, storageProvider,handleDisconnectDrive } = useMediaStorage()
   return (
     <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
       <Select value={sortBy} onValueChange={onSort}>
@@ -117,6 +118,19 @@ export const MediaStorageControls = ({
             onCheckedChange={handleTrashView}
           />
         </div>
+           <div className='flex items-center space-x-2'>
+          { storageProvider?.provider === 'GOOGLE_DRIVE' && 
+             <Button
+              onClick={() => handleDisconnectDrive() }
+              variant='outline'
+              className='w-full bg-transparent'
+              size='lg'
+            >
+              Disconnect 
+            </Button>
+        }
+        </div>
+
       </div>
     </div>
   )
