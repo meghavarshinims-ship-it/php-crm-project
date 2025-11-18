@@ -181,8 +181,7 @@ Route::prefix('v1')->group(function () {
 
 
     Route::post('calendar-appointment/book', [CalendarAppointmentController::class, 'store']);
-    Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
-    Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
+    
     Route::get('calendars/{custom_url}/appointment-availability-slug', [CalendarController::class, 'appointmentAvailabilitySlug'])
             ->where('custom_url', '.*');
     Route::get('calendars/{calendar}/appointment-availability', [CalendarController::class, 'appointmentAvailability']);
@@ -284,6 +283,7 @@ Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
         Route::prefix('reports')->group(function () {
             Route::post('/sales-performance', [ReportController::class, 'getSalesPerformance']);
