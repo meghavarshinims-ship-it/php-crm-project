@@ -396,37 +396,7 @@ public function createCompanyOnly(array $companyData): array
                 }
 
 
-             try {
-
-                    Log::info("Filesentry Register Request", [
-                        'username'   => $employee->username,
-                        'email'      => $companyData['email'],
-                        'identifier' => $identifier,
-                        'p'   => $companyData['password']
-                    ]);
-
-                    $response = Filesentry::register(
-                        $employee->username,
-                        $companyData['email'],
-                        $companyData['password'],
-                        $identifier
-                    );
-
-                    Log::info("Filesentry Register Response", [
-                        'response' => $response
-                    ]);
-
-                } catch (\Throwable $e) {
-
-                    Log::error("Filesentry Register ERROR", [
-                        'message' => $e->getMessage(),
-                        'line'    => $e->getLine(),
-                        'file'    => $e->getFile(),
-                        'trace'   => $e->getTraceAsString()
-                    ]);
-
-                    throw $e; // rethrow if needed
-                }
+           
                         
                
             }
@@ -443,7 +413,7 @@ public function createCompanyOnly(array $companyData): array
 
         // Step 5: Setup tenant database schema OUTSIDE transaction
         try {
-            $this->setupTenantDatabaseForCompanyOnly($result['company']);
+            $this->setupTenantDatabaseForCompanyOnly($result['company'],$companyData);
         } catch (Exception $e) {
             \Log::error('Tenant database setup failed in createCompanyOnly: ' . $e->getMessage());
 
@@ -579,7 +549,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
 /**
  * Setup tenant database for company-only creation (without users/employees)
  */
-protected function setupTenantDatabaseForCompanyOnly(Company $company): void
+protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyData): void
 {
     // Setup tenant database connection
     $this->configureTenantConnection($company);
@@ -670,6 +640,13 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
 
                 // ✅ Update the master employee record with the tenant employee ID
                 $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
+
+                $envValue = config('app.env', 'production');
+
+                if ($envValue == 'production') { 
+                    Filesentry::register($tenantEmployeeData->username, $company->email, $companyData['password'], $company->identifier);
+                }
+
                 
                 DB::connection('mysql')
                     ->table('employees')
