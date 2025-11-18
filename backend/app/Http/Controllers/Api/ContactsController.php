@@ -95,7 +95,15 @@ class ContactsController extends Controller
      */
     public function update(ContactRequest $request, Contact $contact)
     {
+        
+        if($request->dnd_mail == 1){
+            if($contact->dnd_mail == 0){
+                $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
+            }            
+        }
         $contact = $contact->updateFromRequest($request);
+       
+        
 
         $contact = new ContactResource($contact);
 
