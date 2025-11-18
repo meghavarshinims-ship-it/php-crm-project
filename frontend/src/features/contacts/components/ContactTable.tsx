@@ -292,7 +292,7 @@ export default function ContactTable() {
         <>
             <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                 <CardContent className="pl-3 pr-0">
-                    <TableToolbar selectedRowsData={selectedRows} />
+                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
                     {/* {contactData.length === 0 && !searchLoading ? (
                         <div className="flex flex-col items-center justify-center py-4">
                             {industryType === 'homeBuilder' ? (

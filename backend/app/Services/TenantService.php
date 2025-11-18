@@ -394,6 +394,11 @@ public function createCompanyOnly(array $companyData): array
                         'ninja_support_email' => $companyData['email'],
                     ]);
                 }
+
+
+           
+                        
+               
             }
 
             return [
@@ -408,7 +413,7 @@ public function createCompanyOnly(array $companyData): array
 
         // Step 5: Setup tenant database schema OUTSIDE transaction
         try {
-            $this->setupTenantDatabaseForCompanyOnly($result['company']);
+            $this->setupTenantDatabaseForCompanyOnly($result['company'],$companyData);
         } catch (Exception $e) {
             \Log::error('Tenant database setup failed in createCompanyOnly: ' . $e->getMessage());
 
@@ -513,6 +518,8 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         // Get the created employee
         $employee = DB::connection('mysql')->table('employees')->where('id', $masterEmployeeId)->first();
 
+
+
         Log::info('Employee created in master database during company creation', [
             'company_id' => $company->id,
             'work_email' => $companyData['email'],
@@ -542,7 +549,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
 /**
  * Setup tenant database for company-only creation (without users/employees)
  */
-protected function setupTenantDatabaseForCompanyOnly(Company $company): void
+protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyData): void
 {
     // Setup tenant database connection
     $this->configureTenantConnection($company);
@@ -558,7 +565,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
         $tenantConnection = $this->createFreshTenantConnection($company);
 
         // Use the fresh connection for company data setup
-        $tenantConnection->transaction(function () use ($company, $tenantConnection) {
+        $tenantConnection->transaction(function () use ($company, $tenantConnection,$companyData) {
 
             // Create company data in tenant database
             $tenantConnection->table('companies')->insert([
@@ -633,6 +640,13 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
 
                 // ✅ Update the master employee record with the tenant employee ID
                 $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
+
+                $envValue = config('app.env', 'production');
+
+                if ($envValue == 'production') { 
+                    Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier);
+                }
+
                 
                 DB::connection('mysql')
                     ->table('employees')

@@ -20,6 +20,7 @@ type Props = {
   setOpenDialog: React.Dispatch<React.SetStateAction<boolean>>
   selected: string[]
   setSelected: React.Dispatch<React.SetStateAction<string[]>>
+  setSelectedRows: any
 }
 
 const createChangeStatus = async (status: string, id: number[], setSelected: React.Dispatch<React.SetStateAction<string[]>>, onSuccess: () => void) => {
@@ -39,7 +40,7 @@ const createChangeStatus = async (status: string, id: number[], setSelected: Rea
   }
 }
 
-export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSelected }: Props) {
+export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSelected, setSelectedRows }: Props) {
   const setSelectedStatus = useContactStore((state) => state.setSelectedStatus)
   const selectedStatus = useContactStore((state) => state.selectedStatus)
   const selectedRows = useContactStore((state) => state.selectedRows)
@@ -105,6 +106,7 @@ export function ChangeStatusDialog({ openDialog, setOpenDialog, selected, setSel
                 toast.success(`Status changed to "${status}"`, {
                   duration: 3000
                 });
+                setSelectedRows({});
               });
 
               setSelectedStatus(status);
