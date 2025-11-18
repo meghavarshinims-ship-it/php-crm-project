@@ -12,7 +12,7 @@ interface WeekViewProps {
 }
 
 export default function WeekView({ date }: WeekViewProps) {
-  const { tasks = [] } = useCalendarContext()
+  const { tasks = [], isLoading } = useCalendarContext()
   const weekStart = startOfWeek(date, { weekStartsOn: 0 })
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const hours = Array.from({ length: 24 }, (_, i) => i)
@@ -102,6 +102,27 @@ export default function WeekView({ date }: WeekViewProps) {
     return (h + 1) * 60 + m
   }
 
+  if (isLoading) {
+    return (
+      <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
+        <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
+          <div className="grid grid-cols-7 gap-[1px] bg-border p-3">
+            {Array.from({ length: 42 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-muted/10 h-[110px] rounded-md p-2 space-y-2"
+              >
+                <div className="w-6 h-4 bg-muted/100 rounded" />
+                <div className="w-full h-5 bg-muted/100 rounded" />
+                <div className="w-3/4 h-5 bg-muted/100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       <div className='flex-1 overflow-auto'>
@@ -167,7 +188,7 @@ export default function WeekView({ date }: WeekViewProps) {
                       {positioned.map((event) => {
                         const startPixels = timeToPixels(event.start_time)
                         const endPixels = timeToPixels(event.end_time)
-                        const height = Math.max(endPixels - startPixels, 60)
+                        const height = Math.max(endPixels - startPixels, 45)
 
                         const columnWidth = 100 / event.groupSize
                         const leftOffset = columnWidth * event.col
