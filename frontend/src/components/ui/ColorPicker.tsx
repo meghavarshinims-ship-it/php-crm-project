@@ -21,7 +21,7 @@ export default function ColorPickerPopover({ colors, value, onChange }: ColorPic
             {/* Thumbnail trigger */}
             <PopoverTrigger asChild>
                 <button
-                    className="w-8 h-8 rounded-full border shadow cursor-pointer"
+                    className="w-5 h-5 rounded-sm border cursor-pointer"
                     style={{ backgroundColor: selected || "#ccc" }}
                 />
             </PopoverTrigger>

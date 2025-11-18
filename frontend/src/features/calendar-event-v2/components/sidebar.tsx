@@ -83,13 +83,13 @@ export default function Sidebar({ currentDate, setCurrentDate }: SidebarProps) {
           {/* <div className='p-2'> */}
           {activeTab === 'users' ? (
             <>
-              <div>
+              {/* <div>
                 <Input
                   placeholder='Search users...'
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
-              </div>
+              </div> */}
               <div className='min-h-0 flex-1 overflow-y-auto pb-[75px]'>
                 <ScrollableUserList
                   selectedUsers={selectedUsers}

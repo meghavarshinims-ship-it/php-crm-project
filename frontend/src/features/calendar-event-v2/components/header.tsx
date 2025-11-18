@@ -2,6 +2,13 @@
 
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select"
 
 interface HeaderProps {
   view: 'day' | 'week' | 'month'
@@ -9,7 +16,7 @@ interface HeaderProps {
   currentDate: Date
   setCurrentDate: (date: Date) => void
   onMenuClick: () => void
-  onAddSchedule: () => void 
+  onAddSchedule: () => void
 }
 
 export default function Header({
@@ -56,67 +63,57 @@ export default function Header({
           >
             <Menu className='h-4 w-4' />
           </Button>
-
-          <div className='flex gap-1 md:gap-2'>
-            <Button
-              variant={view === 'day' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('day')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Day
-            </Button>
-            <Button
-              variant={view === 'week' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('week')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Week
-            </Button>
-            <Button
-              variant={view === 'month' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('month')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Month
-            </Button>
-          </div>
-        </div>
-
-        <div className='flex items-center gap-1 md:gap-2'>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={handlePrevious}
-            className='h-8 w-8 md:h-10 md:w-10'
-          >
-            <ChevronLeft className='h-4 w-4' />
-          </Button>
           <Button
             variant='ghost'
             size='sm'
             onClick={handleToday}
-            className='min-w-16 text-xs md:min-w-24 md:text-sm'
+            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm'
           >
             Today
           </Button>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={handleNext}
-            className='h-8 w-8 md:h-10 md:w-10'
-          >
-            <ChevronRight className='h-4 w-4' />
-          </Button>
 
-          <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
-            {monthYear}
+          <div className='flex items-center gap-1 md:gap-2'>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={handlePrevious}
+              className='h-8 w-8 md:h-6 md:w-5'
+            >
+              <ChevronLeft className='h-4 w-4' />
+            </Button>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={handleNext}
+              className='h-8 w-8 md:h-6 md:w-5'
+            >
+              <ChevronRight className='h-4 w-4' />
+            </Button>
+
+            <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
+              {monthYear}
+            </div>
           </div>
         </div>
 
-        <div className='flex items-center gap-1 md:gap-2'>
+
+        <div className='flex items-center gap-1 md:gap-3'>
+          <div className="flex items-center">
+            <Select
+              value={view}
+              onValueChange={(val) => setView(val as 'day' | 'week' | 'month')}
+            >
+              <SelectTrigger className="w-[130px] py-2 text-xs font-medium md:text-sm">
+                <SelectValue placeholder="Select View" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem className='cursor-pointer' value="day">Day</SelectItem>
+                <SelectItem className='cursor-pointer' value="week">Week</SelectItem>
+                <SelectItem className='cursor-pointer' value="month">Month</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
           <Button
             className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'
             onClick={onAddSchedule}
