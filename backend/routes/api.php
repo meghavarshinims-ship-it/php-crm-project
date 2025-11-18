@@ -216,10 +216,8 @@ Route::get('/billings/options/type', [BillingController::class, 'getBillingTypeO
 Route::get('/billings/options/months', [BillingController::class, 'getMonths']); 
 
 Route::get('/billing-organizations', [BillingController::class, 'getOrganizations']);
-// Route::get('/form-data/{reseller_id?}', [YourController::class, 'getFormData']);
 Route::get('/billing-companies', [BillingController::class, 'getCompanies']);
 Route::get('/billing-resellers', [BillingController::class, 'getResellers']);
-// Route::get('/resellers/{reseller_id}/companies', [YourController::class, 'getCompaniesByReseller']);
 
 // Tenant Info
 Route::get('/billings/tenant/{tenantId}/employee-count', [BillingController::class, 'getTenantEmployeeCount']); 
