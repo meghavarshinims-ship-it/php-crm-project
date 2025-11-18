@@ -940,6 +940,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Google drive endpoints
         //----------------------------------
         Route::get('google-connect', [GoogleConnectController::class, 'redirect'])->name('google.drive.connect');
+         Route::post('/drive-disconnect', [GoogleDriveController::class, 'disconnectProvider']);
 
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
