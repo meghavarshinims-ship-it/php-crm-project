@@ -28,9 +28,9 @@ import {
     // Printer,
     // ChevronUp,
 } from "lucide-react"
-import { 
-  EmailCard, 
-  createDownloadHandler 
+import {
+    EmailCard,
+    createDownloadHandler
 } from '@/components/EmailThreadComponent'
 import CreationModel from "./common/CreationModel";
 import { checkCanSendCustomMessage, getCallLogs, getContactById, getMailLogs, getMessagesLogs, getNotes, getTasks,/* makeCall,*/ sendMessage, updateEmailLog } from "@/api/contact";
@@ -84,6 +84,7 @@ import EmptyNoNote from "@/assets/Contact/9nonotes.svg"
 import EmptyNoTask from "@/assets/Contact/3notask.svg"
 import EmptyNoFile from "@/assets/Contact/5nofile.svg"
 import { useSearch } from "@tanstack/react-router";
+import { GroupedListRenderer } from "@/features/opportunities/common/GroupedListRenderer"
 // import { fallBackColorClasses } from "@/components/common-table/columns/opportunitiesColumns";
 
 type CallRecord = {
@@ -1124,7 +1125,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 
                                     {/* <div className='text-black' onClick={() => setOpenStartWithTemplate(true)}>Click</div> */}
                                 </div>
-                                
+
                             ))
                     }
                 </>
@@ -1149,185 +1150,181 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
 }
 
 type Email = {
-  id: string
-  author: string
-  avatar: string
-  subject: string
-  content: string
-  date: string
-  tagCount?: number
-  isStarred?: boolean
-  isImportant?: boolean
+    id: string
+    author: string
+    avatar: string
+    subject: string
+    content: string
+    date: string
+    tagCount?: number
+    isStarred?: boolean
+    isImportant?: boolean
 }
 
 type EmailHistoryProps = {
-  groupedEmails: any
-  onDelete: any
-  activeTab: string
-  showCreationModel: boolean
-  setOpenConfirmDelete: any
-  searchValues: any
-  emails: any
-  setShowCreationModel: any
+    groupedEmails: any
+    onDelete: any
+    activeTab: string
+    showCreationModel: boolean
+    setOpenConfirmDelete: any
+    searchValues: any
+    emails: any
+    setShowCreationModel: any
 }
 
 // ðŸ"¥ Helper function to normalize file URLs
 const normalizeFileUrl = (url: string) => {
-  if (import.meta.env.DEV) {
-    return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/")
-  }
-  return url
+    if (import.meta.env.DEV) {
+        return url.replace(/^http:\/\/localhost\/crm\/backend\/public\/+/, "/")
+    }
+    return url
 }
 
 // ðŸ"¥ Create download handler with URL normalization
 const downloadFile = createDownloadHandler(normalizeFileUrl)
 
 function formatEmail(email: any) {
-  return {
-    id: String(email.id),
-    author: email.status === "SENT" ? `${email.employee?.first_name} ${email.employee?.last_name || ''}` : `${email.contact?.first_name} ${email.contact?.last_name || ''}`.trim(),
-    avatar: email.contact?.profile || "",
-    subject: email.subject,
-    content: email.body,
-    date: email.formatted_sent_at,
-    tagCount: email.attachments?.length || undefined,
-    isStarred: email.is_favorite || false,
-    isImportant: email.is_important || false,
-    emails: {
-      to: email.to_email,
-      cc: Array.isArray(email.cc) ? email.cc.join(", ") : email.cc,
-      bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
-    },
-    email: email?.contact?.email,
-    contactId: email?.contact?.id,
-    attachments: email.attachments || [],
-    replies: email.replies.map((reply: any) => formatEmail(reply)),
-    employee: email?.employee,
-    status: email.status
-  }
+    return {
+        id: String(email.id),
+        author: email.status === "SENT" ? `${email.employee?.first_name} ${email.employee?.last_name || ''}` : `${email.contact?.first_name} ${email.contact?.last_name || ''}`.trim(),
+        avatar: email.contact?.profile || "",
+        subject: email.subject,
+        content: email.body,
+        date: email.formatted_sent_at,
+        tagCount: email.attachments?.length || undefined,
+        isStarred: email.is_favorite || false,
+        isImportant: email.is_important || false,
+        emails: {
+            to: email.to_email,
+            cc: Array.isArray(email.cc) ? email.cc.join(", ") : email.cc,
+            bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
+        },
+        email: email?.contact?.email,
+        contactId: email?.contact?.id,
+        attachments: email.attachments || [],
+        replies: email.replies.map((reply: any) => formatEmail(reply)),
+        employee: email?.employee,
+        status: email.status
+    }
 }
 
 function groupEmailsByMonth(data: any) {
-  return data.reduce((acc: Record<string, Email[]>, email: any) => {
-    const dateObj = new Date(email.sent_at)
-    const monthYear = dateObj.toLocaleString("en-US", {
-      month: "short",
-      year: "numeric",
-    })
+    return data.reduce((acc: Record<string, Email[]>, email: any) => {
+        const dateObj = new Date(email.sent_at)
+        const monthYear = dateObj.toLocaleString("en-US", {
+            month: "short",
+            year: "numeric",
+        })
 
-    const formattedEmail = formatEmail(email)
+        const formattedEmail = formatEmail(email)
 
-    if (!acc[monthYear]) {
-      acc[monthYear] = []
-    }
-    acc[monthYear].push(formattedEmail)
+        if (!acc[monthYear]) {
+            acc[monthYear] = []
+        }
+        acc[monthYear].push(formattedEmail)
 
-    return acc
-  }, {})
+        return acc
+    }, {})
 }
 
 export const EmailHistory: React.FC<EmailHistoryProps> = ({
-  groupedEmails,
-  onDelete,
-  activeTab,
-  showCreationModel,
-  setOpenConfirmDelete,
-  searchValues,
-  emails,
-  setShowCreationModel
+    groupedEmails,
+    onDelete,
+    activeTab,
+    showCreationModel,
+    setOpenConfirmDelete,
+    searchValues,
+    emails,
+    setShowCreationModel
 }) => {
-  const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-  const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
-  // ðŸ"¥ Star handler using common component's interface
-  const handleStar = async (id: any, isStarred: boolean | number) => {
-    try {
-      await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
-      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-      toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
-    } catch (error) {
-      toast.error('Failed to star email!', { duration: 3000 })
-    }
-  }
-
-  // ðŸ"¥ Refresh callback
-  const handleRefresh = () => {
-    setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-  }
-
-  const isEmpty =
-    Object.keys(groupedEmails).length === 0 ||
-    Object.values(groupedEmails).every((emails: any) => emails.length === 0)
-
-  if (isEmpty) {
-    return (
-      <div className="flex flex-col py-12">
-        <div>
-          {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
-          {!showCreationModel && (
-            <div className="text-center">
-                <EmptyCardState
-                  imageSrc={EmptyNoEmail}
-                  title="Inbox is clear"
-                  description="No new mail right now check back later."
-                  primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
-                />
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex flex-col gap-6">
-      {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
-
-      {Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
-        const filteredEmails = emails.filter((email: any) =>
-          email.subject?.toLowerCase().includes(searchValues.email.toLowerCase()) ||
-          email.body?.toLowerCase().includes(searchValues.email.toLowerCase())
-        )
-
-        if (filteredEmails.length === 0) {
-          return (
-            <div key={month} className="text-center py-8">
-              <p className="text-sm text-gray-500">No emails found</p>
-            </div>
-          )
+    // ðŸ"¥ Star handler using common component's interface
+    const handleStar = async (id: any, isStarred: boolean | number) => {
+        try {
+            await updateEmailLog(id, { is_favorite: isStarred ? 1 : 0, is_read: 1 })
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
+        } catch (error) {
+            toast.error('Failed to star email!', { duration: 3000 })
         }
+    }
 
+    // ðŸ"¥ Refresh callback
+    const handleRefresh = () => {
+        setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+    }
+
+    const isEmpty =
+        Object.keys(groupedEmails).length === 0 ||
+        Object.values(groupedEmails).every((emails: any) => emails.length === 0)
+
+    if (isEmpty) {
         return (
-          <div key={month} className="space-y-4">
-            <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2">
-              {month}
-            </h4>
-            {filteredEmails.map((email: any) => (
-              <EmailCard
-                key={email.id}
-                email={email}
-                onDelete={() => {
-                  setOpenConfirmDelete(true)
-                  onDelete?.(email.id)
-                }}
-                onStar={handleStar}
-                onRefresh={handleRefresh}
-                downloadFile={downloadFile}
-                ReplyComponent={ReplyEditor}
-                showPrintButton={true}
-                showDeleteButton={true}
-                showStarButton={true}
-                showReplyButton={true}
-                autoExpandFirst={true}
-                collapsible={true}
-                showSubjectHeader={true}
-              />
-            ))}
-          </div>
+            <div className="flex flex-col py-12">
+                <div>
+                    {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+                    {!showCreationModel && (
+                        <div className="text-center">
+                            <EmptyCardState
+                                imageSrc={EmptyNoEmail}
+                                title="Inbox is clear"
+                                description="No new mail right now check back later."
+                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                            />
+                        </div>
+                    )}
+                </div>
+            </div>
         )
-      })}
-    </div>
-  )
+    }
+
+    return (
+        <div className="flex flex-col gap-6">
+            {showCreationModel && <CreationModel mode={activeTab} profileData={emails} />}
+
+            <GroupedListRenderer
+                data={groupedEmails}
+                search={searchValues.email}
+                searchFields={["subject", "body", "author"]}
+                emptyAllMessage={
+                    !showCreationModel && (
+                        <EmptyCardState
+                            imageSrc={EmptyNoEmail}
+                            title="Inbox is clear"
+                            description="No new mail right now check back later."
+                            primaryButton={{
+                                label: "Compose",
+                                onClick: () => setShowCreationModel(!showCreationModel)
+                            }}
+                        />
+                    )
+                }
+                renderItem={(email: any) => (
+                    <EmailCard
+                        key={email.id}
+                        email={email}
+                        onDelete={() => {
+                            setOpenConfirmDelete(true)
+                            onDelete?.(email.id)
+                        }}
+                        onStar={handleStar}
+                        onRefresh={handleRefresh}
+                        downloadFile={downloadFile}
+                        ReplyComponent={ReplyEditor}
+                        showPrintButton={true}
+                        showDeleteButton={true}
+                        showStarButton={true}
+                        showReplyButton={true}
+                        autoExpandFirst={true}
+                        collapsible={true}
+                        showSubjectHeader={true}
+                    />
+                )}
+            />
+        </div>
+    )
 }
 
 type Note = {
@@ -2220,7 +2217,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
                                 {/* {(!searchValues[activeTab] || searchValues[activeTab].length === 0) && ( */}
-                                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                                 {/* )} */}
                             </div>
 
@@ -2350,63 +2347,35 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     msOverflowStyle: 'none',
                 }}>
                     <TabsContent value="call" className="flex flex-col gap-4 h-full w-full">
-                        {/* <h4 className="text-sm font-medium text-gray-500">Jan, 2025</h4> */}
-
-
-                        {/* {callLogsData.length === 0 ? ( */}
-
-                        {Object.keys(callLogsData).length === 0 ? (
-                            <div className="text-center text-sm text-gray-500 py-6">
-                                {/* No call history found. */}
-                                {!showCreationModel && <EmptyCardState
-                                    imageSrc={EmptyNoCall}
-                                    title="No calls found."
-                                    description="Log or schedule a call to track your interactions."
-                                // secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                                />}
-                            </div>
-                        ) : (Object.entries(callLogsData).map(([month, logs]: any) => {
-                            // Filter call logs for this month
-                            const filteredLogs = logs.filter((call: any) =>
-                                call.number?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
-                                call.type?.toLowerCase().includes(searchValues.call.toLowerCase()) ||
-                                call.date?.toLowerCase().includes(searchValues.call.toLowerCase())
-                            );
-
-                            if (filteredLogs.length === 0) {
-                                return (
-                                    <div className="text-center text-sm text-gray-500 font-semibold">
-                                        No calls found.
-                                    </div>
+                        <GroupedListRenderer
+                            data={callLogsData}
+                            search={searchValues.call}
+                            searchFields={["number", "type", "date"]}
+                            emptyAllMessage={
+                                !showCreationModel && (
+                                    <EmptyCardState
+                                        imageSrc={EmptyNoCall}
+                                        title="No calls found."
+                                        description="Log or schedule a call to track your interactions."
+                                    />
                                 )
                             }
-
-                            return (
-                                <div key={month} className="space-y-3">
-                                    <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                                    {filteredLogs.length > 0 && (
-                                        filteredLogs.map((call: any, idx: number) => {
-                                            return (
-                                                <CallCard
-                                                    key={idx}
-                                                    number={call.number}
-                                                    type={call.type}
-                                                    date={call.date}
-                                                    time={call.time}
-                                                    duration={call.duration}
-                                                    recording_url={call.recording_url}
-                                                    onDelete={() => {
-                                                        setDeleteCallLogId(call.id);
-                                                        setOpenConfirmDeleteCallLog(true);
-                                                    }}
-                                                />
-                                            )
-                                        })
-                                    )}
-                                </div>
-                            );
-                        })
-                        )}
+                            renderItem={(call: any, idx: number) => (
+                                <CallCard
+                                    key={idx}
+                                    number={call.number}
+                                    type={call.type}
+                                    date={call.date}
+                                    time={call.time}
+                                    duration={call.duration}
+                                    recording_url={call.recording_url}
+                                    onDelete={() => {
+                                        setDeleteCallLogId(call.id)
+                                        setOpenConfirmDeleteCallLog(true)
+                                    }}
+                                />
+                            )}
+                        />
                         <ConfirmDeleteCallLog open={openConfirmDeleteCallLog} setOpen={setOpenConfirmDeleteCallLog} deleteCallLogId={deleteCallLogId} refreshData={() => { }} />
                     </TabsContent>
                 </div>
@@ -2441,228 +2410,112 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && <CreationModel mode={activeTab} />}
                     <div className="rounded-xl px-1 space-y-6 max-h-full">
-                        {Object.keys(notesData).length === 0 ? (
-                            <div className="text-center text-sm text-gray-500 py-6">
-                                {/* No notes available */}
-                                {!showCreationModel && <EmptyCardState
-                                    imageSrc={EmptyNoNote}
-                                    title="No notes yet"
-                                    description="Add a note to capture your thoughts or updates."
-                                    primaryButton={{ label: "Add Note", onClick: () => { setShowCreationModel(!showCreationModel) } }}
-                                // secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                                />}
-                            </div>
-                        ) : (
-                            // Object.entries(notesData).map(([month, notes]) => (
-                            //     <div key={month} className="space-y-3">
-                            //         <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                            //         {notes.length > 0 ? (
-                            //             notes.map((note: any) => (
-                            //                 <NoteCard
-                            //                     key={note.id}
-                            //                     {...note}
-                            //                     onDelete={() => {
-                            //                         setDeleteNotesId(note.id);
-                            //                         setOpenConfirmDeleteNotes(true);
-                            //                     }}
-                            //                 />
-                            //             ))
-                            //         ) : (
-                            //             <div className="text-center text-sm text-gray-500">
-                            //                 No notes for this month
-                            //             </div>
-                            //         )}
-                            //     </div>
-                            // )
-                            Object.entries(notesData).map(([month, notes]: [any, any]) => {
-                                // Filter notes for this month
-                                const filteredNotes = notes.filter((note: any) =>
-                                    note.title?.toLowerCase().includes(searchValues.notes.toLowerCase()) ||
-                                    note.content?.toLowerCase().includes(searchValues.notes.toLowerCase())
-                                );
-                                if (filteredNotes.length === 0) {
-                                    return (
-                                        <div className="text-center text-sm text-gray-500 font-semibold">
-                                            No notes found
-                                        </div>)
-                                }
-                                return (
-                                    <div key={month} className="space-y-3">
-                                        <h4 className="text-sm font-medium text-gray-500">{month}</h4>
-                                        {filteredNotes.length > 0 && (
-                                            filteredNotes.map((note: any) => (
-                                                <NoteCard
-                                                    key={note.id}
-                                                    {...note}
-                                                    onDelete={() => {
-                                                        setDeleteNotesId(note.id);
-                                                        setOpenConfirmDeleteNotes(true);
-                                                    }}
-                                                />
-                                            ))
-                                        )}
-                                    </div>
-                                );
-                            })
-                        )}
+                        <GroupedListRenderer
+                            data={notesData as any}
+                            search={searchValues.notes}
+                            searchFields={["title", "content"]}
+                            emptyAllMessage={
+                                !showCreationModel && (
+                                    <EmptyCardState
+                                        imageSrc={EmptyNoNote}
+                                        title="No notes yet"
+                                        description="Add a note to capture your thoughts or updates."
+                                        primaryButton={{
+                                            label: "Add Note",
+                                            onClick: () => setShowCreationModel(!showCreationModel)
+                                        }}
+                                    />
+                                )
+                            }
+                            renderItem={(note: any) => (
+                                <NoteCard
+                                    key={note.id}
+                                    {...note}
+                                    onDelete={() => {
+                                        setDeleteNotesId(note.id)
+                                        setOpenConfirmDeleteNotes(true)
+                                    }}
+                                />
+                            )}
+                        />
                     </div>
                     <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} />
                 </TabsContent>
 
                 <TabsContent value="task" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <div className="flex-1  pr-1" >
-                        <div className="flex flex-col gap-4">
+                    <div className="flex-1 pr-1">
+                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
 
-                            {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
-
-                            <div className="space-y-6">
-                                {Object.keys(taskData).length === 0 ? (
-                                    <div className="text-center text-sm text-gray-500 py-6">
-                                        {/* No tasks available */}
-                                        {!showCreationModel && <EmptyCardState
-                                            imageSrc={EmptyNoTask}
-                                            title="You’re all caught up. No tasks waiting for action."
-                                            description="Stay on top add your next task to keep the flow going."
-                                            primaryButton={{ label: "Add Task", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                                        />}
-                                    </div>
-                                ) :
-                                    // (Object.entries(taskData).map(([monthYear, tasks]) => (
-                                    //     <div key={monthYear}>
-                                    //         <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                    //         {tasks.map((task: any, idx: number) => (
-                                    //             <TaskCard
-                                    //                 key={idx}
-                                    //                 title={task.title}
-                                    //                 user={task.user}
-                                    //                 date={task.date}
-                                    //                 status={task.status}
-                                    //                 onDelete={() => {
-                                    //                     setDeleteTaskId(task.id);
-                                    //                     setOpenConfirmDeleteTask(true);
-                                    //                 }}
-                                    //                 avatar={profileData?.profileUrl}
-                                    //             />
-                                    //         ))}
-                                    //     </div>
-                                    // )))
-                                    Object.entries(taskData).map(([monthYear, tasks]: [any, any]) => {
-                                        // Filter tasks for this month
-                                        const filteredTasks = tasks.filter((task: any) =>
-                                            task.title?.toLowerCase().includes(searchValues.task.toLowerCase()) ||
-                                            task.status?.toLowerCase().includes(searchValues.task.toLowerCase()) ||
-                                            task.user?.toLowerCase().includes(searchValues.task.toLowerCase())
-                                        );
-
-                                        if (filteredTasks.length === 0) {
-                                            return (
-                                                <div className="text-center text-sm text-gray-500 font-semibold">
-                                                    No tasks found
-                                                </div>)
-                                        }
-
-                                        return (
-                                            <div key={monthYear}>
-                                                <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                                {filteredTasks.length > 0 && (
-                                                    filteredTasks.map((task: any, idx: number) => (
-                                                        <TaskCard
-                                                            key={idx}
-                                                            title={task.title}
-                                                            user={task.user}
-                                                            date={{ startDate: task.startDate, dueDate: task.dueDate }}
-                                                            status={task.status}
-                                                            onDelete={() => {
-                                                                setDeleteTaskId(task.id);
-                                                                setOpenConfirmDeleteTask(true);
-                                                            }}
-                                                            avatar={profileData?.profileUrl}
-                                                            description={task.description}
-                                                            attachments={task.attachments}
-                                                        />
-                                                    ))
-                                                )}
-                                            </div>
-                                        );
-                                    })
-                                }
-                            </div>
-                        </div>
+                        <GroupedListRenderer
+                            data={taskData as any}
+                            search={searchValues.task}
+                            searchFields={["title", "status", "user"]}
+                            emptyAllMessage={
+                                !showCreationModel && (
+                                    <EmptyCardState
+                                        imageSrc={EmptyNoTask}
+                                        title="You're all caught up. No tasks waiting for action."
+                                        description="Stay on top add your next task to keep the flow going."
+                                        primaryButton={{
+                                            label: "Add Task",
+                                            onClick: () => setShowCreationModel(!showCreationModel)
+                                        }}
+                                    />
+                                )
+                            }
+                            renderItem={(task: any, idx: number) => (
+                                <TaskCard
+                                    key={idx}
+                                    title={task.title}
+                                    user={task.user}
+                                    date={{ startDate: task.startDate, dueDate: task.dueDate }}
+                                    status={task.status}
+                                    onDelete={() => {
+                                        setDeleteTaskId(task.id)
+                                        setOpenConfirmDeleteTask(true)
+                                    }}
+                                    avatar={profileData?.profileUrl}
+                                    description={task.description}
+                                    attachments={task.attachments}
+                                />
+                            )}
+                        />
                     </div>
                     <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} />
                 </TabsContent>
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <div className="flex-1  pr-1" >
-                        <div className="flex flex-col gap-4">
+                    <div className="flex-1 pr-1">
+                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
 
-                            {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
-
-                            <div className="space-y-6">
-                                {Object.keys(documentsData).length === 0 ? (
-                                    <div className="text-center text-sm text-gray-500 py-6">
-                                        {/* No documents available */}
-                                        {!showCreationModel && <EmptyCardState
-                                            imageSrc={EmptyNoFile}
-                                            title="No files found"
-                                            description="Upload a file to get started"
-                                            primaryButton={{ label: "Upload", onClick: () => setShowCreationModel(!showCreationModel) }}
-                                        // secondaryButton={{ label: "Refresh", onClick: () => { } }}
-                                        />}
-                                    </div>
-                                ) : (
-                                    //     Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => (
-                                    //     <div key={monthYear} className="space-y-3">
-                                    //         <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                    //         {documents.map((document: any, idx: number) => (
-                                    //             <DocumentCard
-                                    //                 key={idx}
-                                    //                 file={document}
-                                    //                 onDelete={() => {
-                                    //                     setDeleteDocumentId(document.id);
-                                    //                     setOpenConfirmDeleteDocument(true);
-                                    //                 }}
-                                    //             />
-                                    //         ))}
-                                    //     </div>
-                                    // ))
-                                    Object.entries(documentsData).map(([monthYear, documents]: [any, any]) => {
-                                        // Filter documents for this month
-                                        const filteredDocuments = documents.filter((document: any) =>
-                                            document.name?.toLowerCase().includes(searchValues.document.toLowerCase()) ||
-                                            document.type?.toLowerCase().includes(searchValues.document.toLowerCase())
-                                        );
-
-                                        if (filteredDocuments.length === 0) {
-                                            return (
-                                                <div className="text-center text-sm text-gray-500 font-semibold">
-                                                    No documents found
-                                                </div>)
-
-                                        }
-                                        return (
-                                            <div key={monthYear} className="space-y-3">
-                                                <h4 className="text-sm font-medium text-gray-500 mb-2">{monthYear}</h4>
-                                                {filteredDocuments.length > 0 && (
-                                                    filteredDocuments.map((document: any, idx: number) => (
-                                                        <DocumentCard
-                                                            key={idx}
-                                                            file={document}
-                                                            onDelete={() => {
-                                                                setDeleteDocumentId(document.id);
-                                                                setOpenConfirmDeleteDocument(true);
-                                                            }}
-                                                        />
-                                                    ))
-                                                )}
-                                            </div>
-                                        );
-                                    })
-
-                                )}
-                            </div>
-                        </div>
+                        <GroupedListRenderer
+                            data={documentsData as any}
+                            search={searchValues.document}
+                            searchFields={["name", "type"]}
+                            emptyAllMessage={
+                                !showCreationModel && (
+                                    <EmptyCardState
+                                        imageSrc={EmptyNoFile}
+                                        title="No files found"
+                                        description="Upload a file to get started"
+                                        primaryButton={{
+                                            label: "Upload",
+                                            onClick: () => setShowCreationModel(!showCreationModel)
+                                        }}
+                                    />
+                                )
+                            }
+                            renderItem={(document: any, idx: number) => (
+                                <DocumentCard
+                                    key={idx}
+                                    file={document}
+                                    onDelete={() => {
+                                        setDeleteDocumentId(document.id)
+                                        setOpenConfirmDeleteDocument(true)
+                                    }}
+                                />
+                            )}
+                        />
                     </div>
                     <ConfirmDeleteDocument open={openConfirmDeleteDocument} setOpen={setOpenConfirmDeleteDocument} deleteDocumentId={deleteDocumentId} contactId={contactId} />
                 </TabsContent>
