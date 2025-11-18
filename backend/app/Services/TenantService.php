@@ -565,7 +565,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
         $tenantConnection = $this->createFreshTenantConnection($company);
 
         // Use the fresh connection for company data setup
-        $tenantConnection->transaction(function () use ($company, $tenantConnection) {
+        $tenantConnection->transaction(function () use ($company, $tenantConnection,$companyData) {
 
             // Create company data in tenant database
             $tenantConnection->table('companies')->insert([
