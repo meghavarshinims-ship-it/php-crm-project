@@ -46,7 +46,7 @@ export interface Contact {
   contactSource: string
   tags: any
   source_id: string
-  dob:string | null
+  dob: string | null
 }
 export interface FormattedContact {
   id: number
