@@ -615,7 +615,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     <Button
                       type='button'
                       variant='outline'
-                      className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
+                      className='w-full justify-between bg-white border border-gray-400 ring-gray-400'
                     >
                       {formData.tags.length === 0 ? (
                         <span className='text-slate-500'>Select Tags</span>

@@ -14,13 +14,17 @@ use App\Mail\EmployeeSequencesMail;
 use App\Models\Tenant\Note;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
-use App\Models\Tenant\CalendarAppointment;;
+use App\Models\Tenant\CalendarAppointment;
 
 class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
-
+        $contact = $this->getEmployeeDatas($model_type, $model_id);
+        $user = auth()->user();
+        if (!$user||$contact->dnd_mail == 1) {
+            return;
+        }
         $this->emailsequencesscheduled($model, $model_type, $model_id);
         $this->sendEmail($model, $model_type, $model_id);
     }
@@ -115,6 +119,7 @@ class EmailSequenceService
         $user = auth()->user();
         $Company = User::where('email', $user->work_email)->first();
         $companydata = (object)['company_name' => $Company->company->name, 'email' => $Company->company->email, 'year' => date('Y')];
+
         $now = Carbon::now('UTC');
         $cutoffTime = $now->copy()->addMinutes(2);
         $scheduledItems = EmailSequencesScheduled::with([
@@ -368,6 +373,8 @@ class EmailSequenceService
             case 'Contact':
             case 'Contact Created':
             case 'Contact Updated':
+            case 'Add Contact Tag':
+                //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
                 break;
 
@@ -380,6 +387,7 @@ class EmailSequenceService
 
             case 'Task':
             case 'Task Created':
+            //case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
                 break;
@@ -394,12 +402,10 @@ class EmailSequenceService
             case 'Opportunity':
             case 'Opportunity Created':
             case 'Opportunity Updated':
-            case 'Opportunity Status Changed':   
-            case 'Opportunity Stage Changed':      
+            case 'Opportunity Status Changed':
+            case 'Opportunity Stage Changed':
                 $opportunity = Opportunity::find($module_id);
-                if ($opportunity && $opportunity->contact_id) {
-                    $contact = Contact::with('tags')->find($opportunity->contact_id);
-                }
+                $contact = $resolveContact($opportunity);
                 break;
 
             default:
@@ -627,7 +633,7 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created','Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Updated'],
             'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],

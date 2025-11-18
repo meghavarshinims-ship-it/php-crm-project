@@ -237,7 +237,7 @@ const AddBillingForm: React.FC = () => {
         await updateBill({ id: billingId, bill: payload })
         toast.success("Billing updated successfully", {duration: 3000})
       } else {
-        await createBill(payload)
+        await createBill(payload as any)
         toast.success("Billing created successfully", {duration: 3000})
       }
       navigate({ to: `/${identifier}/billing` })

@@ -796,7 +796,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('industry', contact.industry || '');
             form.setValue('business_name', contact.business_name || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
-            
+
             form.setValue('facebook_url', contact.facebook_url || '');
             form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
@@ -1154,7 +1154,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const cleanedPayload = Object.fromEntries(
                 Object.entries(payload).map(([key, value]) => [
                     key,
-                    value === "" ? null : value,
+                    (value === "" || ( Array.isArray(value) && value.length === 0)) ? null : value,
                 ])
             );
 

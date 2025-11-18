@@ -1648,7 +1648,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass={`flex items-center border border-[#e2e8f0] ring-1 ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                  inputClass={`flex items-center border border-gray-400 ring-1 ring-gray-400 rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
@@ -2222,7 +2222,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass='flex items-center border border-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                  inputClass='flex items-center border border-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-400'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
