@@ -644,7 +644,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                 $envValue = config('app.env', 'production');
 
                 if ($envValue == 'production') { 
-                    Filesentry::register($tenantEmployeeData->username, $company->email, $companyData['password'], $company->identifier);
+                    Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier);
                 }
 
                 
