@@ -76,6 +76,7 @@ interface Trigger {
     id: number;
     name: string;
     sequences: Sequence[];
+    trigger_model:string
 }
 
 interface TimePickerProps {
@@ -870,26 +871,34 @@ export default function SwitchTabs() {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
     // ✅ Add or Update Trigger
-    const handleAddTrigger = (triggerData: { name: string }) => {
-        if (selectedIndex !== null) {
-            // Update existing trigger at index
-            setTriggers((prev) =>
-                prev.map((t, i) =>
-                    i === selectedIndex ? { ...t, name: triggerData.name } : t
-                )
-            );
-        } else {
-            // Add new trigger
-            setTriggers((prev) => [
-                ...prev,
-                { id: Date.now(), name: triggerData.name, sequences: [] },
-            ]);
-        }
+    const handleAddTrigger = (triggerData: { trigger_model: string; name: string }) => {
+    if (selectedIndex !== null) {
+        // Update existing trigger
+        setTriggers((prev) =>
+            prev.map((t, i) =>
+                i === selectedIndex
+                    ? { ...t, name: triggerData.name, trigger_model: triggerData.trigger_model }
+                    : t
+            )
+        );
+    } else {
+        // Add new trigger
+        setTriggers((prev) => [
+            ...prev,
+            {
+                id: Date.now(),
+                name: triggerData.name,
+                trigger_model: triggerData.trigger_model,
+                sequences: [],
+            },
+        ]);
+    }
 
-        setTriggerModalOpen(false);
-        setSelectedTrigger(null);
-        setSelectedIndex(null);
-    };
+    setTriggerModalOpen(false);
+    setSelectedTrigger(null);
+    setSelectedIndex(null);
+};
+
 
     const handlePushLive = async () => {
         try {
@@ -983,6 +992,7 @@ export default function SwitchTabs() {
             ...defaultSequenceData,
             name: sequenceTitle,
             trigger_event: triggers[0].name,
+            trigger_model:triggers[0]?.trigger_model
         };
 
         let newSequenceId = sequenceId;
@@ -1073,6 +1083,7 @@ export default function SwitchTabs() {
 
     // ✅ Open Edit Modal (based on index)
     const handleEditTrigger = (trigger: any, index: number) => {
+
         setSelectedTrigger(trigger);
         setSelectedIndex(index);
         setTriggerModalOpen(true);
@@ -1113,6 +1124,7 @@ export default function SwitchTabs() {
                         {
                             id: response.id,
                             name: response.trigger_event || "Default Trigger",
+                            trigger_model:response.trigger_model,
                             sequences: (response.sequencesstep || []).map((step: any, index: number) => {
                                 const formattedExecutionTime = step.execution_time
                                     ? step.execution_time.slice(0, 5)
