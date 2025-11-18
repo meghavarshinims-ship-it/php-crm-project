@@ -56,6 +56,27 @@ class GoogleDriveController extends Controller
         ]);
     }
 
+
+    public function disconnectProvider(Request $request)
+    {
+        $userId = auth()->id();
+        GoogleDriveIntegration::where('user_id', $userId)->delete();
+        $s = MediaStorageSetting::where('user_id', $userId)->first();
+
+        if ($s) {
+            $s->provider         = 'NONE';
+            $s->status           = 'disconnected';
+            $s->disconnected_at  = now();
+            $s->connected_at     = null;
+            $s->save();
+        }
+
+        return response()->json([
+            'message' => 'Disconnected successfully',
+            'status'  => $this->resolver->status()
+        ]);
+    }
+
     public function listFiles(Request $request)
     {
         $status = $this->resolver->status();

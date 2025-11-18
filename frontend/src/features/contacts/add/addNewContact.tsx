@@ -15,6 +15,7 @@ import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSources } from '@/api/Opportunity'
+
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -42,6 +43,7 @@ import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
+import { DatePickerDOB } from '../components/datePickerContact'
 
 interface PhoneInputFieldProps {
   name: string
@@ -264,6 +266,7 @@ function AddContact(): React.ReactElement {
       state: '',
       city: '',
       zipCode: '',
+      dob:"",
       preferredCommunities: [],
       preferredRegion: [],
       preferredHomeDesign: [],
@@ -518,6 +521,7 @@ function AddContact(): React.ReactElement {
       if (data.zipCode) formData.append('zip_code', data.zipCode)
       if (data.city) formData.append('city_id', data.city)
       if (data.state) formData.append('state_id', data.state)
+      if (data.dob) formData.append('dob', data.dob)
       if (selectedCountryId)
         formData.append('country_id', selectedCountryId.toString())
       if (data.priceRange)
@@ -854,6 +858,14 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
+              <DatePickerDOB
+                label="Date of Birth"  // The label that will appear above the date picker
+                placeholder="Select Date of Birth"
+                value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
+                onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
+              //  error={errors.dob}  // Optional error message
+              />
+
                 {/* <InputField
                   name="nickName"
                   label="Nick Name"
@@ -997,6 +1009,9 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Office No"
                 // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 /> */}
+
+
+
 
                 <SelectField
                   name='country'
