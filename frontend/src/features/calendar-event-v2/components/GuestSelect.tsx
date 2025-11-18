@@ -59,7 +59,7 @@ export default function GuestSelect({ contacts, setContacts, error }: any) {
                             {filtered.slice(0, 6).map((c: any) => (
                                 <li
                                     key={c.id}
-                                    className="px-3 py-2 cursor-pointer hover:bg-gray-100"
+                                    className="px-3 py-2 text-sm cursor-pointer hover:bg-gray-100"
                                     onClick={() => handleSelect(c)}
                                 >
                                     {c.first_name} {c.last_name} — {c.email}

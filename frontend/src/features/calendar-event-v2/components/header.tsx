@@ -60,6 +60,39 @@ export default function Header({
     year: 'numeric',
   })
 
+  const getDisplayMonthLabel = () => {
+    const monthLabel = currentDate.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    })
+
+    // Month view → ALWAYS show only the selected month
+    if (view === "month") return monthLabel
+
+    // Day view → Always single month
+    if (view === "day") return monthLabel
+
+    // Week view → detect if start and end months are different
+    if (view === "week") {
+      const start = new Date(currentDate)
+      start.setDate(start.getDate() - start.getDay()) // beginning of week (Sun)
+
+      const end = new Date(start)
+      end.setDate(start.getDate() + 6) // end of week (Sat)
+
+      const startLabel = start.toLocaleDateString("en-US", { month: "long" })
+      const endLabel = end.toLocaleDateString("en-US", { month: "long" })
+      const yearLabel = end.toLocaleDateString("en-US", { year: "numeric" })
+
+      return startLabel === endLabel
+        ? `${startLabel} ${yearLabel}`
+        : `${startLabel} – ${endLabel} ${yearLabel}`
+    }
+
+    return monthLabel
+  }
+
+
   return (
     <div className='border-border bg-card border-b p-2 md:p-4'>
       <div className='flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-0'>
@@ -99,7 +132,7 @@ export default function Header({
             </Button>
 
             <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
-              {monthYear}
+              {getDisplayMonthLabel()}
             </div>
           </div>
         </div>
