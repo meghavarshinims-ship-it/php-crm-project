@@ -2219,9 +2219,9 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     value={searchValues[activeTab] || ""}
                                     onChange={(e) => handleSearchChange(e.target.value)}
                                 />
-                                {(!searchValues[activeTab] || searchValues[activeTab].length === 0) && (
+                                {/* {(!searchValues[activeTab] || searchValues[activeTab].length === 0) && ( */}
                                     <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                )}
+                                {/* )} */}
                             </div>
 
                         </div>
