@@ -251,7 +251,11 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       const [loading, setLoading] = useState(false)
       const { user, company } = useAuth()
       const { mutate: downloadPDF, isPending: pdfLoading } = useDownloadInvoicePDF();
+      const toalpaidAmount = Number(invoice.total_amount);
+      const paidAmount = Number(invoice.paid_amount);
 
+      // Calculate due amount
+      const duetotalAmount = toalpaidAmount - paidAmount;
       const handleExport = async () => {
         if (!invoice?.id) return;
 
@@ -385,7 +389,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
             clientName={"INV-"+invoice.id}
             invoiceID={invoice.id}
             companyID={invoice.company_id}
-            totalAmount={Number(invoice.total_amount)}
+            totalAmount={duetotalAmount}
           />
 
           {/* Confirm Export Dialog */}

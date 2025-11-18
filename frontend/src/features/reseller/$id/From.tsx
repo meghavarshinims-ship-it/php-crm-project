@@ -752,84 +752,185 @@ const AddResellerForm: React.FC = () => {
                   )}
                 />
               </div>
-              <div className='col-span-12 sm:col-span-4'>
+              <div className="col-span-12 sm:col-span-4">
                 <FormField
                   control={form.control}
-                  name='country_id'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Country <span className='text-red-500'>*</span></FormLabel>
-                      <FormControl>
-                        <Select value={field.value || ''} onValueChange={field.onChange}>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select Country' />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {countries.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
-                                {c.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className='col-span-12 sm:col-span-4'>
-                <FormField
-                  control={form.control}
-                  name='state_id'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>State <span className='text-red-500'>*</span></FormLabel>
-                      <FormControl>
-                        <Select value={field.value || ''} onValueChange={field.onChange}>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select State' />
-                          </SelectTrigger>
-                         <SelectContent>
-                          {states.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                              {s.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <div className='col-span-12 sm:col-span-4'>
-                <FormField
-                  control={form.control}
-                  name='city_id'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>City <span className='text-red-500'>*</span></FormLabel>
-                      <FormControl>
-                        <Select value={field.value || ''} onValueChange={field.onChange}>
-                          <SelectTrigger className='w-full'>
-                            <SelectValue placeholder='Select City' />
-                          </SelectTrigger>
-                          <SelectContent>
-                           {cities.map((c) => (
-                              <SelectItem key={c.value} value={c.value}>
-                                {c.label}
-                              </SelectItem>
-                            ))}
+                  name="country_id"
+                  render={({ field }) => {
+                    const [searchTerm, setSearchTerm] = React.useState("");
+
+                    // Filtered countries based on search term
+                    const filteredCountries = React.useMemo(() => {
+                      if (!searchTerm) return countries;
+                      return countries.filter((c) =>
+                        c.label.toLowerCase().includes(searchTerm.toLowerCase())
+                      );
+                    }, [searchTerm, countries]);
+
+                    return (
+                      <FormItem>
+                        <FormLabel>
+                          Country <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Select value={field.value || ""} onValueChange={field.onChange}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select Country" />
+                            </SelectTrigger>
+
+                            <SelectContent className="max-h-80 overflow-y-auto">
+                              {/* Sticky Search Input */}
+                              {countries?.length > 0 && (
+                                <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                  <input
+                                    type="text"
+                                    placeholder="Search country..."
+                                    className="w-full px-2 py-1 border rounded"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                  />
+                                </div>
+                              )}
+
+                              {/* Render filtered countries */}
+                              {filteredCountries.length > 0
+                                ? filteredCountries.map((c) => (
+                                    <SelectItem key={c.value} value={c.value}>
+                                      {c.label}
+                                    </SelectItem>
+                                  ))
+                                : (
+                                  <SelectItem value="na" disabled>No countries available</SelectItem>
+                                )}
                             </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                          </Select>
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    );
+                  }}
                 />
               </div>
+              {/* State Select */}
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="state_id"
+                  render={({ field }) => {
+                    const [searchTerm, setSearchTerm] = React.useState("");
+
+                    const filteredStates = React.useMemo(() => {
+                      if (!searchTerm) return states;
+                      return states.filter((s) =>
+                        s.label.toLowerCase().includes(searchTerm.toLowerCase())
+                      );
+                    }, [searchTerm, states]);
+
+                    return (
+                      <FormItem>
+                        <FormLabel>
+                          State <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Select value={field.value || ""} onValueChange={field.onChange}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select State" />
+                            </SelectTrigger>
+
+                            <SelectContent className="max-h-80 overflow-y-auto">
+                              {/* Sticky search input */}
+                              {states.length > 0 && (
+                                <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                  <input
+                                    type="text"
+                                    placeholder="Search state..."
+                                    className="w-full px-2 py-1 border rounded"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                  />
+                                </div>
+                              )}
+
+                              {/* Render filtered states */}
+                              {filteredStates.length > 0
+                                ? filteredStates.map((s) => (
+                                    <SelectItem key={s.value} value={s.value}>
+                                      {s.label}
+                                    </SelectItem>
+                                  ))
+                                : (
+                                    <SelectItem value="na" disabled>No states available</SelectItem>
+                                  )}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
+
+              {/* City Select */}
+              <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="city_id"
+                  render={({ field }) => {
+                    const [searchTerm, setSearchTerm] = React.useState("");
+
+                    const filteredCities = React.useMemo(() => {
+                      if (!searchTerm) return cities;
+                      return cities.filter((c) =>
+                        c.label.toLowerCase().includes(searchTerm.toLowerCase())
+                      );
+                    }, [searchTerm, cities]);
+
+                    return (
+                      <FormItem>
+                        <FormLabel>
+                          City <span className="text-red-500">*</span>
+                        </FormLabel>
+                        <FormControl>
+                          <Select value={field.value || ""} onValueChange={field.onChange}>
+                            <SelectTrigger className="w-full">
+                              <SelectValue placeholder="Select City" />
+                            </SelectTrigger>
+
+                            <SelectContent className="max-h-80 overflow-y-auto">
+                              {/* Sticky search input */}
+                              {cities.length > 0 && (
+                                <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                  <input
+                                    type="text"
+                                    placeholder="Search city..."
+                                    className="w-full px-2 py-1 border rounded"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                  />
+                                </div>
+                              )}
+
+                              {/* Render filtered cities */}
+                              {filteredCities.length > 0
+                                ? filteredCities.map((c) => (
+                                    <SelectItem key={c.value} value={c.value}>
+                                      {c.label}
+                                    </SelectItem>
+                                  ))
+                                : (
+                                    <SelectItem value="na" disabled>No cities available</SelectItem>
+                                  )}
+                            </SelectContent>
+                          </Select>
+                        </FormControl>
+                        <FormMessage className="text-red-500" />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
+
               <div className='col-span-12 sm:col-span-4'>
                 <FormField
                   control={form.control}

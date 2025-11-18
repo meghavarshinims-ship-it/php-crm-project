@@ -388,36 +388,63 @@ useEffect(() => {
 
                     {/* Client / Company Dropdown */}
                     <div className="col-span-12 sm:col-span-4">
-                      <FormField
+                    <FormField
                       control={form.control}
                       name="company_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Company <span className="text-red-500">*</span></FormLabel>
-                          <FormControl>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Company" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {clients.length > 0 ? (
-                                  clients.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)}>
-                                      {c.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="na" disabled>No Company available</SelectItem>
-                                )}
-                              </SelectContent>
-                            </Select>
-                          </FormControl>
-                          <FormMessage className="text-red-500" />
-                        </FormItem>
-                      )}
-                    />
-                    </div>
+                      render={({ field }) => {
+                        const [searchTerm, setSearchTerm] = React.useState("");
 
+                        const filteredClients = React.useMemo(() => {
+                          if (!searchTerm) return clients;
+                          return clients.filter((c) =>
+                            c.name.toLowerCase().includes(searchTerm.toLowerCase())
+                          );
+                        }, [searchTerm, clients]);
+
+                        return (
+                          <FormItem>
+                            <FormLabel>
+                              Company <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Select value={field.value} onValueChange={field.onChange}>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select Company" />
+                                </SelectTrigger>
+
+                                <SelectContent className="max-h-80 overflow-y-auto">
+                                  {/* Sticky search input */}
+                                  {clients.length > 0 && (
+                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                      <input
+                                        type="text"
+                                        placeholder="Search..."
+                                        className="w-full px-2 py-1 border rounded"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* Render filtered companies */}
+                                  {filteredClients.length > 0
+                                    ? filteredClients.map((c) => (
+                                        <SelectItem key={c.id} value={String(c.id)}>
+                                          {c.name}
+                                        </SelectItem>
+                                      ))
+                                    : (
+                                        <SelectItem value="na" disabled>No Company available</SelectItem>
+                                      )}
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            <FormMessage className="text-red-500" />
+                          </FormItem>
+                        );
+                      }}
+                    />
+                  </div>
                   {/* Dynamic Selects */}
                   {[
                     {
