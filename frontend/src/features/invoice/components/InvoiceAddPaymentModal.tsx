@@ -35,14 +35,11 @@ const paymentSchema = z.object({
   payment_date: z.date({ required_error: "Payment Date is required" }),
   payment_method: z.string().nonempty("Payment Mode is required"),
   transaction_id: z.string().nonempty("Transaction ID is required"),
-  amount: z
-    .string()
-    .nonempty("Amount Paid is required")
-    .refine((val) => Number(val) > 0, "Amount must be greater than 0"),
-   status: z.string().nonempty("Invoice Status is required"),
-   notes: z.string().optional(),
-   invoice_id: z.number().optional(),
-   company_id: z.number().optional(),
+  amount: z.string().nonempty("Amount Paid is required"),
+  status: z.string().nonempty("Invoice Status is required"),
+  notes: z.string().optional(),
+  invoice_id: z.number().optional(),
+  company_id: z.number().optional(),
 })
 
 type PaymentFormValues = z.infer<typeof paymentSchema>
@@ -51,7 +48,7 @@ interface AddPaymentModalProps {
   open: boolean
   onClose: () => void
   clientName: string
-
+  totalAmount: number
   invoiceID:number
   companyID:number
 }
@@ -76,10 +73,23 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
   onClose,
   clientName,
   invoiceID,
-  companyID
+  companyID,
+  totalAmount
 }) => {
+
+  const enhancedSchema = paymentSchema.extend({
+    amount: z
+      .string()
+      .nonempty("Amount Paid is required")
+      .refine((val) => Number(val) > 0, "Amount must be greater than 0")
+      .refine(
+        (val) => Number(val) <= totalAmount,
+        `Amount cannot be greater than $${totalAmount}`
+      ),
+  })
+
   const form = useForm<PaymentFormValues>({
-    resolver: zodResolver(paymentSchema),
+    resolver: zodResolver(enhancedSchema),
     defaultValues: {
       payment_date: undefined,
       payment_method: "",
@@ -220,9 +230,8 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       <Input
                         type="number"
                         placeholder="Enter amount paid"
-                        className={`pl-7 ${
-                          form.formState.errors.amount
-                            ? "border-red-500"
+                        className={`pl-7 ${form.formState.errors.amount
+                            ? "border-red-500 focus-visible:border-red-500 focus-visible:ring-red-500/20 focus-visible:ring-[3px]"
                             : ""
                         }`}
                         {...field}
