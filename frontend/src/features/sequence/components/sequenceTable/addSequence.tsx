@@ -86,7 +86,7 @@ export default function AddSequence({
   const [showBcc, setShowBcc] = useState<boolean | null>(null);
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
   const [error, setError] = useState("");
-
+  const [search, setSearch] = useState("");
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -274,8 +274,8 @@ export default function AddSequence({
     if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
     if (!formData.wait_for_duration)
       newErrors.wait_for_duration = "Wait Duration is required";
-    // if (!formData.step_type)
-    //   newErrors.step_type = "Step Type is required";
+    if (!formData.step_type)
+      newErrors.step_type = "Step Type is required";
     if (!formData.template)
       newErrors.template = "template is required";
 
@@ -337,6 +337,11 @@ export default function AddSequence({
     setTemplateData(null);
     onClose(false);
   };
+
+  const filteredTemplates = templates.filter((tpl) =>
+    tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
+  );
+
 
   return (
     <Dialog.Root open={open} onOpenChange={onClose}>
@@ -465,7 +470,7 @@ export default function AddSequence({
 
 
               {/* Step Type */}
-              {/* <div>
+              <div>
                 <Label className="text-sm font-medium mb-1 block">
                   Step Type <span className="text-red-500">*</span>
                 </Label>
@@ -483,11 +488,11 @@ export default function AddSequence({
                   </SelectContent>
                 </Select>
 
-              
+
                 {errors.step_type && (
                   <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>
                 )}
-              </div> */}
+              </div>
 
               {/* Wait For & Duration */}
               <div className="flex flex-col gap-4 w-full max-w-md">
@@ -587,29 +592,69 @@ export default function AddSequence({
 
               {/* Template Selection */}
               <div className="flex flex-col">
-                <Label className="text-sm font-medium mb-1 block">Templates<span className="text-red-500">*</span></Label>
+                <Label className="text-sm font-medium mb-1 block">
+                  Templates<span className="text-red-500">*</span>
+                </Label>
+
                 <Select
+                  onOpenChange={(open) => {
+                    if (open) {
+                      setTimeout(() => {
+                        const inp = document.getElementById("template-search");
+                        inp?.focus();
+                      }, 20);
+                    }
+                  }}
                   onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
                   value={formData.template ? String(formData.template) : "none"}
                 >
                   <SelectTrigger className="w-full bg-white">
                     <SelectValue placeholder={loadingTemplates ? "Loading..." : "Select Template"} />
                   </SelectTrigger>
-                  <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
-                    <SelectGroup>
+
+                  <SelectContent
+                    position="popper"                // ⭐ FIXED
+                    className="z-[111111] max-h-[200px] overflow-y-auto"
+                    onCloseAutoFocus={(e) => e.preventDefault()}
+                  >
+                    {/* Search Bar */}
+                    <div
+                      className="p-2 border-b bg-white sticky top-0 pointer-events-auto"
+                      onMouseDown={(e) => e.stopPropagation()}
+                    >
+                      <Input
+                        id="template-search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Search..."
+                        className="h-8"
+                        onKeyDown={(e) => e.stopPropagation()}
+                        onKeyDownCapture={(e) => e.stopPropagation()}  // ⭐ important
+                      />
+                    </div>
+
+                    <SelectGroup className="pointer-events-auto">
                       {!loadingTemplates &&
-                        templates.map((tpl) => (
+                        filteredTemplates.map((tpl) => (
                           <SelectItem key={tpl.id} value={String(tpl.id)}>
                             {tpl.name}
                           </SelectItem>
                         ))}
+
+                      {!loadingTemplates && filteredTemplates.length === 0 && (
+                        <SelectItem value="no-results" disabled>
+                          No results found
+                        </SelectItem>
+                      )}
                     </SelectGroup>
                   </SelectContent>
                 </Select>
+
                 {errors.template && (
                   <p className="text-red-500 text-xs mt-1">{errors.template}</p>
                 )}
               </div>
+
 
               {/* Subject */}
               {/* <div>

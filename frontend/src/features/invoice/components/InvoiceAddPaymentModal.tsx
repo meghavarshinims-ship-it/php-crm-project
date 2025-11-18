@@ -1,5 +1,5 @@
-import React from "react"
-import { useForm } from "react-hook-form"
+import React, { useEffect } from "react"
+import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import {
@@ -91,28 +91,50 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
   const form = useForm<PaymentFormValues>({
     resolver: zodResolver(enhancedSchema),
     defaultValues: {
-      payment_date: undefined,
+      payment_date: new Date(),
       payment_method: "",
       transaction_id: "",
-      amount: "",
-      status: "",
+      amount: totalAmount.toString(),
+      status: totalAmount <= 0 ? "paid" : "partially_paid",
       notes: "",
       company_id: companyID,
       invoice_id:invoiceID
     },
   })
+  useEffect(() => {
+    if (!open) return;
+    form.setValue("amount", totalAmount.toString());
+    const initialStatus = totalAmount <= 0 ? "paid" : "partially_paid";
+    form.setValue("status", initialStatus);
+  }, [open, totalAmount, form]);
+  const watchedAmount = useWatch({
+    control: form.control,
+    name: "amount",
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    const typedAmount = Number(watchedAmount || 0);
+    const status = typedAmount >= totalAmount ? "paid" : "partially_paid";
+    if (form.getValues("status") !== status) {
+      form.setValue("status", status);
+    }
+  }, [watchedAmount, totalAmount, open, form]);
+
+
+
 
   const createPayment = useCreatePayment();
 
-
-  const handleSubmit = (data: PaymentFormValues) => {
-    createPayment.mutate(data, {
-      onSuccess: () => {
-        form.reset();
-        onClose();
-      }
-    });
-  };
+ const handleSubmit = async (data: PaymentFormValues) => {
+  try {
+    await createPayment.mutateAsync(data); 
+    form.reset();
+    onClose();
+  } catch (error) {
+    console.error(error);
+  }
+};
 
 
   return (

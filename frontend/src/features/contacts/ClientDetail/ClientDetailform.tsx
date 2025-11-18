@@ -433,7 +433,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                 </PopoverTrigger>
                                 <PopoverContent
                                     style={{ width: 'var(--radix-popover-trigger-width)' }}
-                                    className="p-2 max-h-[200px] overflow-y-auto"
+                                    className="p-2 max-h-[200px] overflow-y-auto z-0"
                                 >
                                     <div className="flex flex-col gap-2">
                                         {options.length > 0 ? (

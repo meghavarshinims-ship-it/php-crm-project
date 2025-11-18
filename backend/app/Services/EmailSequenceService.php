@@ -14,17 +14,17 @@ use App\Mail\EmployeeSequencesMail;
 use App\Models\Tenant\Note;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
-use App\Models\Tenant\CalendarAppointment;;
+use App\Models\Tenant\CalendarAppointment;
 
 class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
+        $contact = $this->getEmployeeDatas($model_type, $model_id);
         $user = auth()->user();
-        if (!$user) {
+        if (!$user||$contact->dnd_mail == 1) {
             return;
         }
-
         $this->emailsequencesscheduled($model, $model_type, $model_id);
         $this->sendEmail($model, $model_type, $model_id);
     }
@@ -633,7 +633,7 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created','Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Updated'],
             'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
