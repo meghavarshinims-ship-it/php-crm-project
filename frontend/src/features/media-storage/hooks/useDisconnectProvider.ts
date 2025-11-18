@@ -1,14 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { disconnectDriveProvider } from "../api/set-storage-provider";
-import { useMediaStorage } from "../context/media-storage-context";
 import { STORAGE_PROVIDERS } from "../types";
 
-export const useDisconnectProvider = () => {
-  const { handleChangeDrive } = useMediaStorage()
+export const useDisconnectProvider = (handleChangeDrive: (p: STORAGE_PROVIDERS) => void) => {
   return useMutation({
     mutationFn: disconnectDriveProvider,
     onSuccess: () => {
-        handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)
+      handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)
     },
   });
 };

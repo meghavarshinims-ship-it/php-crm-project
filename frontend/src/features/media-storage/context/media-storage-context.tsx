@@ -81,8 +81,6 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const files = useListFiles(queryParams)
 
- const { mutateAsync: disconnectProvider, isPending: disconnecting } =
-  useDisconnectProvider();
 
   // --- UI State ---
   const [search, setSearch] = useState('')
@@ -131,6 +129,10 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       toast.error(`Error while updating storage provider`, { duration: 2000 })
     }
   }
+
+   const { mutateAsync: disconnectProvider, isPending: disconnecting } =
+  useDisconnectProvider(handleChangeDrive);
+
 
   const handleCreateFolder = async (name: string) => {
     try {
