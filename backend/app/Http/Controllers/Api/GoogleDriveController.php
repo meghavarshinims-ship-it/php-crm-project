@@ -32,6 +32,7 @@ class GoogleDriveController extends Controller
         $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
         $s->status   = 'disconnected';
+        $s->user_id   = auth()->id();
 
         // auto-connect flag if config exists
         if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::where('user_id', auth()->id())->first()) {
