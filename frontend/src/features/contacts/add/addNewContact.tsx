@@ -15,6 +15,7 @@ import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSources } from '@/api/Opportunity'
+
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -860,7 +861,7 @@ function AddContact(): React.ReactElement {
               <DatePickerDOB
                 label="Date of Birth"  // The label that will appear above the date picker
                 placeholder="Select Date of Birth"
-                value={form.dob}  // 'form.dob' should be in 'YYYY-MM-DD' format
+                value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
                 onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
               //  error={errors.dob}  // Optional error message
               />
