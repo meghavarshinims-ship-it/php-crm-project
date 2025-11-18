@@ -394,6 +394,41 @@ public function createCompanyOnly(array $companyData): array
                         'ninja_support_email' => $companyData['email'],
                     ]);
                 }
+
+
+             try {
+
+                    Log::info("Filesentry Register Request", [
+                        'username'   => $employee->username,
+                        'email'      => $companyData['email'],
+                        'identifier' => $identifier,
+                        'p'   => $companyData['password']
+                    ]);
+
+                    $response = Filesentry::register(
+                        $employee->username,
+                        $companyData['email'],
+                        $companyData['password'],
+                        $identifier
+                    );
+
+                    Log::info("Filesentry Register Response", [
+                        'response' => $response
+                    ]);
+
+                } catch (\Throwable $e) {
+
+                    Log::error("Filesentry Register ERROR", [
+                        'message' => $e->getMessage(),
+                        'line'    => $e->getLine(),
+                        'file'    => $e->getFile(),
+                        'trace'   => $e->getTraceAsString()
+                    ]);
+
+                    throw $e; // rethrow if needed
+                }
+                        
+               
             }
 
             return [
@@ -512,6 +547,8 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         
         // Get the created employee
         $employee = DB::connection('mysql')->table('employees')->where('id', $masterEmployeeId)->first();
+
+
 
         Log::info('Employee created in master database during company creation', [
             'company_id' => $company->id,
