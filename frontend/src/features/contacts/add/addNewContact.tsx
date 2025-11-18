@@ -941,7 +941,7 @@ function AddContact(): React.ReactElement {
                   placeholder='Enter Address'
                   form={form}
                   handleInputTrim={handleInputTrim}
-                  // as='textarea'
+                  as='textarea'
                   rules={
                     {
                       // required: { value: true, message: "Address is required" }

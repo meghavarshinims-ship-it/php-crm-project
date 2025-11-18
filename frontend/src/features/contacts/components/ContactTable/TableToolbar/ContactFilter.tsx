@@ -138,7 +138,10 @@ export function FilterBlock() {
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
               placeholder="Enter Phone No"
               value={advancedFilter.phone_no}
-              onChange={(e) => { setAdvancedFilters({ ...advancedFilter, phone_no: e.target.value }) }}
+              onChange={(e) => { 
+                const onlyNumbers = e.target.value.replace(/[^0-9]/g, '').slice(0, 15);
+                setAdvancedFilters({ ...advancedFilter, phone_no: onlyNumbers}) 
+              }}
             />
           </div>
           <div>

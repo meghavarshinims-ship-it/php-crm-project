@@ -546,7 +546,7 @@ function NoteCard({
       contentElement.current.innerHTML = content
     }
   }, [content]);
-  
+
   return (
     <div className='flex flex-col gap-2 rounded-xl border bg-white p-4 shadow-sm'>
       <div className='flex w-full flex-col justify-between gap-4 sm:flex-row'>
@@ -1774,12 +1774,13 @@ function ChatSection({
 }
 
 // ðŸ"¥ Import from common component
-import { 
-  EmailCard, 
+import {
+  EmailCard,
   // handlePrint, 
-  createDownloadHandler 
+  createDownloadHandler
 } from '@/components/EmailThreadComponent'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
+import { GroupedListRenderer } from '../common/GroupedListRenderer'
 
 type Email = {
   id: string
@@ -1871,7 +1872,7 @@ function EmailHistory({
   toEmail,
   setShowCreationModel,
 }: EmailHistoryProps) {
-  
+
   // ðŸ"¥ Star handler using common component's interface
   const handleStar = async (id: any, isStarred: boolean | number) => {
     try {
@@ -1926,71 +1927,46 @@ function EmailHistory({
           profileData={toEmail}
         />
       )}
-      {Object.keys(groupedEmails).length === 0 ? (
-        <div className='py-6 text-center text-sm text-gray-500'>
-          {!showCreationModel && (
+
+      <GroupedListRenderer
+        data={groupedEmails}
+        search={searchEmailLogs}
+        searchFields={["author", "subject", "content"]}
+        emptyAllMessage={
+          !showCreationModel && (
             <EmptyCardState
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
-              description='No new mail right nowâ€"check back later.'
+              description='No new mail right now—check back later.'
               primaryButton={{
                 label: 'Compose',
                 onClick: () => setShowCreationModel(!showCreationModel),
               }}
             />
-          )}
-        </div>
-      ) : (
-        Object.entries(groupedEmails).map(([month, emails]: [any, any]) => {
-          const filteredEmails = emails.filter(
-            (email: any) =>
-              email.author
-                .toLowerCase()
-                .includes(searchEmailLogs.toLowerCase()) ||
-              email.subject
-                .toLowerCase()
-                .includes(searchEmailLogs.toLowerCase()) ||
-              email.content
-                .toLowerCase()
-                .includes(searchEmailLogs.toLowerCase())
           )
-
-          if (filteredEmails.length === 0) {
-            return (
-              <div key={month} className='text-center text-sm font-semibold text-gray-500'>
-                No emails found.
-              </div>
-            )
-          }
-
-          return (
-            <div key={month} className='space-y-3'>
-              <h4 className='text-sm font-medium text-gray-500'>{month}</h4>
-              {filteredEmails.map((email: any) => (
-                <EmailCard
-                  key={email.id}
-                  email={email}
-                  onDelete={() => {
-                    setOpenConfirmDelete(true)
-                    onDelete?.(email.id)
-                  }}
-                  onStar={handleStar}
-                  onRefresh={refreshData}
-                  downloadFile={downloadFile}
-                  ReplyComponent={ReplyEditor}
-                  showPrintButton={true}
-                  showDeleteButton={true}
-                  showStarButton={true}
-                  showReplyButton={true}
-                  autoExpandFirst={false}
-                  collapsible={true}
-                  showSubjectHeader={true}
-                />
-              ))}
-            </div>
-          )
-        })
-      )}
+        }
+        renderItem={(email: any) => (
+          <EmailCard
+            key={email.id}
+            email={email}
+            onDelete={() => {
+              setOpenConfirmDelete(true)
+              onDelete?.(email.id)
+            }}
+            onStar={handleStar}
+            onRefresh={refreshData}
+            downloadFile={downloadFile}
+            ReplyComponent={ReplyEditor}
+            showPrintButton={true}
+            showDeleteButton={true}
+            showStarButton={true}
+            showReplyButton={true}
+            autoExpandFirst={false}
+            collapsible={true}
+            showSubjectHeader={true}
+          />
+        )}
+      />
     </div>
   )
 }
@@ -2342,8 +2318,8 @@ const DocumentModel = ({ field }: { field: any }) => {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           className={`flex cursor-pointer flex-col items-center justify-center space-y-2 rounded-lg border-2 border-dashed p-6 text-center text-sm transition ${isDragging
-              ? 'border-indigo-500 bg-blue-100'
-              : 'border-[var(--crm-btn-color)] bg-white'
+            ? 'border-indigo-500 bg-blue-100'
+            : 'border-[var(--crm-btn-color)] bg-white'
             }`}
         >
           <div className='mb-2 rounded-lg bg-white p-2'>
@@ -2685,7 +2661,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         }
       })
       for (let index = 0; index < values.attachments.length; index++) {
-        formData.append('attachments[]',values.attachments[index]);        
+        formData.append('attachments[]', values.attachments[index]);
       }
       return formData
     }
@@ -3448,13 +3424,13 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   )
 }
 
-const NoResultFound = () => {
-  return (
-    <div className='text-muted-foreground flex flex-col gap-1 text-center text-sm'>
-      <p>No result round</p>
-    </div>
-  )
-}
+// const NoResultFound = () => {
+//   return (
+//     <div className='text-muted-foreground flex flex-col gap-1 text-center text-sm'>
+//       <p>No result round</p>
+//     </div>
+//   )
+// }
 
 const EditOpportunities = ({ }) => {
   const { id, contact_id }: any = useSearch({
@@ -3715,7 +3691,7 @@ const EditOpportunities = ({ }) => {
             value='manage appointment'
             className='flex w-full flex-col gap-4'
           >
-            <AddAppointment contactId={contact_id} onOpenChange={() => {}} open={true} opportunityId={id} />
+            <AddAppointment contactId={contact_id} onOpenChange={() => { }} open={true} opportunityId={id} />
           </TabsContent>
           <TabsContent
             value='tasks'
@@ -3730,9 +3706,9 @@ const EditOpportunities = ({ }) => {
                   value={searchTasks}
                   onChange={(e) => setSearchTasks(e.target.value)}
                 />
-                {searchTasks.length === 0 && (
-                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                )}
+                {/* {searchTasks.length === 0 && ( */}
+                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                {/* )} */}
               </div>
               {!showCreationModel ? (
                 <Button
@@ -3758,78 +3734,51 @@ const EditOpportunities = ({ }) => {
               )}
             </div>
             <div className='flex-1 pr-1'>
-              <div className='flex flex-col gap-4'>
-                {showCreationModel && (
-                  <CreationModel
-                    mode={editOpportunityActiveTab}
-                    profileData={{
-                      name: `${opportunityData?.contact?.first_name}${opportunityData?.contact?.last_name ? ' ' + opportunityData.contact.last_name : ''}`,
-                      profileUrl: opportunityData?.contact?.profile,
+              {showCreationModel && (
+                <CreationModel
+                  mode={editOpportunityActiveTab}
+                  profileData={{
+                    name: `${opportunityData?.contact?.first_name}${opportunityData?.contact?.last_name ? ' ' + opportunityData.contact.last_name : ''}`,
+                    profileUrl: opportunityData?.contact?.profile,
+                  }}
+                  refreshData={refreshData}
+                />
+              )}
+
+              <GroupedListRenderer
+                data={taskData}
+                search={searchTasks}
+                searchFields={["title"]}
+                emptyAllMessage={
+                  !showCreationModel && (
+                    <EmptyCardState
+                      imageSrc={EmptyNoTask}
+                      title="You're all caught up. No tasks waiting for action."
+                      description="Stay on top add your next task to keep the flow going."
+                      primaryButton={{
+                        label: 'Add Task',
+                        onClick: () => setShowCreationModel(!showCreationModel),
+                      }}
+                    />
+                  )
+                }
+                renderItem={(task: any, idx: number) => (
+                  <TaskCard
+                    key={idx}
+                    avatar={opportunityData?.contact?.profile || ''}
+                    title={task.title}
+                    user={task.user}
+                    date={{ startDate: task.startDate, dueDate: task.dueDate }}
+                    status={task.status}
+                    description={task.description}
+                    attachments={task.attachments}
+                    onDelete={() => {
+                      setDeleteTaskId(task.id)
+                      setOpenConfirmDeleteTask(true)
                     }}
-                    refreshData={refreshData}
                   />
                 )}
-
-                <div className='space-y-6'>
-                  {Object.keys(taskData).length === 0 ? (
-                    <div className='py-6 text-center text-sm text-gray-500'>
-                      {/* No tasks available */}
-                      {!showCreationModel && (
-                        <EmptyCardState
-                          imageSrc={EmptyNoTask}
-                          title='You’re all caught up. No tasks waiting for action.'
-                          description='Stay on top add your next task to keep the flow going.'
-                          primaryButton={{
-                            label: 'Add Task',
-                            onClick: () =>
-                              setShowCreationModel(!showCreationModel),
-                          }}
-                        // secondaryButton={{
-                        //   label: 'Refresh',
-                        //   onClick: () => {},
-                        // }}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    Object.entries(taskData).map(([monthYear, tasks]) => {
-                      const filteredTasks = tasks.filter((task: any) =>
-                        task.title
-                          .toLowerCase()
-                          .includes(searchTasks.toLowerCase())
-                      )
-
-                      if (filteredTasks.length === 0) return <NoResultFound />
-                      return (
-                        <div key={monthYear}>
-                          <h4 className='mb-2 text-sm font-medium text-gray-500'>
-                            {monthYear}
-                          </h4>
-                          {filteredTasks.map((task: any, idx: number) => (
-                            <TaskCard
-                              key={idx}
-                              avatar={opportunityData?.contact?.profile || ''}
-                              title={task.title}
-                              user={task.user}
-                              date={{
-                                startDate: task.startDate,
-                                dueDate: task.dueDate,
-                              }}
-                              status={task.status}
-                              onDelete={() => {
-                                setDeleteTaskId(task.id)
-                                setOpenConfirmDeleteTask(true)
-                              }}
-                              description={task.description}
-                              attachments={task.attachments}
-                            />
-                          ))}
-                        </div>
-                      )
-                    })
-                  )}
-                </div>
-              </div>
+              />
             </div>
             <ConfirmDeleteTask
               open={openConfirmDeleteTask}
@@ -3851,9 +3800,9 @@ const EditOpportunities = ({ }) => {
                   value={searchNotes}
                   onChange={(e) => setSearchNotes(e.target.value)}
                 />
-                {searchNotes.length === 0 && (
-                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                )}
+                {/* {searchNotes.length === 0 && ( */}
+                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                {/* )} */}
               </div>
               {!showCreationModel ? (
                 <Button
@@ -3879,73 +3828,46 @@ const EditOpportunities = ({ }) => {
               )}
             </div>
             <div className='flex-1 pr-1'>
-              <div className='flex flex-col gap-4'>
-                {showCreationModel && (
-                  <CreationModel
-                    mode={editOpportunityActiveTab}
-                    profileData={{
-                      name:
-                        opportunityData?.contact?.first_name +
-                        ' ' +
-                        opportunityData?.contact?.last_name,
-                      profileUrl: opportunityData?.contact?.profile,
-                    }}
-                    refreshData={refreshData}
-                  />
-                )}
-                <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
-                  {Object.keys(notesData).length === 0 ? (
-                    <div className='py-6 text-center text-sm text-gray-500'>
-                      {/* No notes available */}
-                      {!showCreationModel && (
-                        <EmptyCardState
-                          imageSrc={EmptyNoNote}
-                          title='No notes yet'
-                          description='Add a note to capture your thoughts or updates.'
-                          primaryButton={{
-                            label: 'Add Note',
-                            onClick: () => {
-                              setShowCreationModel(!showCreationModel)
-                            },
-                          }}
-                        // secondaryButton={{
-                        //   label: 'Refresh',
-                        //   onClick: () => {},
-                        // }}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    Object.entries(notesData).map(([month, notes]) => {
-                      // filter notes by search term
-                      const filteredNotes = notes.filter((note: any) =>
-                        note.content
-                          .toLowerCase()
-                          .includes(searchNotes.toLowerCase())
-                      )
+              {showCreationModel && (
+                <CreationModel
+                  mode={editOpportunityActiveTab}
+                  profileData={{
+                    name: opportunityData?.contact?.first_name + ' ' + opportunityData?.contact?.last_name,
+                    profileUrl: opportunityData?.contact?.profile,
+                  }}
+                  refreshData={refreshData}
+                />
+              )}
 
-                      if (filteredNotes.length === 0) return <NoResultFound />
-
-                      return (
-                        <div key={month} className='space-y-3'>
-                          <h4 className='text-sm font-medium text-gray-500'>
-                            {month}
-                          </h4>
-                          {filteredNotes.map((note: any) => (
-                            <NoteCard
-                              key={note.id}
-                              {...note}
-                              onDelete={() => {
-                                setDeleteNotesId(note.id)
-                                setOpenConfirmDeleteNotes(true)
-                              }}
-                            />
-                          ))}
-                        </div>
-                      )
-                    })
+              <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
+                <GroupedListRenderer
+                  data={notesData as any}
+                  search={searchNotes}
+                  searchFields={["content"]}
+                  emptyAllMessage={
+                    !showCreationModel && (
+                      <EmptyCardState
+                        imageSrc={EmptyNoNote}
+                        title='No notes yet'
+                        description='Add a note to capture your thoughts or updates.'
+                        primaryButton={{
+                          label: 'Add Note',
+                          onClick: () => setShowCreationModel(!showCreationModel),
+                        }}
+                      />
+                    )
+                  }
+                  renderItem={(note: any) => (
+                    <NoteCard
+                      key={note.id}
+                      {...note}
+                      onDelete={() => {
+                        setDeleteNotesId(note.id)
+                        setOpenConfirmDeleteNotes(true)
+                      }}
+                    />
                   )}
-                </div>
+                />
               </div>
             </div>
             <ConfirmDeleteNotes
@@ -3968,9 +3890,9 @@ const EditOpportunities = ({ }) => {
                   value={searchCallLogs}
                   onChange={(e) => setSearchCallLogs(e.target.value)}
                 />
-                {searchCallLogs.length === 0 && (
-                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                )}
+                {/* {searchCallLogs.length === 0 && ( */}
+                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                {/* )} */}
               </div>
               <Popover
                 open={openNumberListPopover}
@@ -4069,65 +3991,36 @@ const EditOpportunities = ({ }) => {
               />
             </div>
             <div className='flex-1 pr-1'>
-              <div className='flex flex-col gap-4'>
-                <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
-                  {Object.keys(callLogsData).length === 0 ? (
-                    <div className='py-6 text-center text-sm text-gray-500'>
-                      {/* No call history found */}
-                      {!showCreationModel && (
-                        <EmptyCardState
-                          imageSrc={EmptyNoCall}
-                          title='No calls found.'
-                          description='Log or schedule a call to track your interactions.'
-                        // secondaryButton={{
-                        //   label: 'Refresh',
-                        //   onClick: () => {},
-                        // }}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    Object.entries(callLogsData).map(([month, logs]: any) => {
-                      // 👇 filter logs based on search input
-                      const filteredLogs = logs.filter(
-                        (call: any) =>
-                          call.number
-                            .toLowerCase()
-                            .includes(searchCallLogs.toLowerCase()) ||
-                          call.type
-                            .toLowerCase()
-                            .includes(searchCallLogs.toLowerCase()) ||
-                          call.date
-                            .toLowerCase()
-                            .includes(searchCallLogs.toLowerCase())
-                      )
-
-                      if (filteredLogs.length === 0) return <NoResultFound />
-
-                      return (
-                        <div key={month} className='space-y-3'>
-                          <h4 className='text-sm font-medium text-gray-500'>
-                            {month}
-                          </h4>
-                          {filteredLogs.map((call: any, idx: number) => (
-                            <CallCard
-                              key={idx}
-                              number={call.number}
-                              type={call.type}
-                              date={call.date}
-                              time={call.time}
-                              duration={call.duration}
-                              onDelete={() => {
-                                setDeleteCallLogId(call.id)
-                                setOpenConfirmDeleteCallLog(true)
-                              }}
-                            />
-                          ))}
-                        </div>
-                      )
-                    })
+              <div className='mt-3 max-h-full space-y-6 rounded-xl px-1'>
+                <GroupedListRenderer
+                  data={callLogsData}
+                  search={searchCallLogs}
+                  searchFields={["number", "type", "date"]}
+                  emptyAllMessage={
+                    !showCreationModel && (
+                      <EmptyCardState
+                        imageSrc={EmptyNoCall}
+                        title='No calls found.'
+                        description='Log or schedule a call to track your interactions.'
+                      />
+                    )
+                  }
+                  renderItem={(call: any, idx: number) => (
+                    <CallCard
+                      key={idx}
+                      number={call.number}
+                      type={call.type}
+                      date={call.date}
+                      time={call.time}
+                      duration={call.duration}
+                      recording_url={call.recording_url}
+                      onDelete={() => {
+                        setDeleteCallLogId(call.id)
+                        setOpenConfirmDeleteCallLog(true)
+                      }}
+                    />
                   )}
-                </div>
+                />
               </div>
             </div>
             <ConfirmDeleteCallLog
@@ -4223,9 +4116,9 @@ const EditOpportunities = ({ }) => {
                   value={searchEmailLogs}
                   onChange={(e) => setSearchEmailLogs(e.target.value)}
                 />
-                {searchEmailLogs.length === 0 && (
-                  <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
-                )}
+                {/* {searchEmailLogs.length === 0 && ( */}
+                <Search className='absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-gray-400' />
+                {/* )} */}
               </div>
               {!showCreationModel ? (
                 <Button
