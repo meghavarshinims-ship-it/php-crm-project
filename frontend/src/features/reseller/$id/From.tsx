@@ -61,21 +61,21 @@ export const resellerSchema = z
   .object({
     name: z
       .string()
-      .nonempty('Reseller Name is required')
+      .nonempty('Reseller name is required')
       .max(50, 'Reseller name must be at most 50 characters')
       .refine((val) => nameRegex.test(val), {
         message: 'Reseller name must contain only letters',
       }),
     contact_person: z
       .string()
-      .nonempty('Contact Person is required')
+      .nonempty('Contact person is required')
       .max(50, 'Contact person must be at most 50 characters')
       .refine((val) => nameRegex.test(val), {
         message: 'Contact person name must contain only letters',
       }),
     phone_number: z
       .string()
-      .nonempty('Phone Number is required')
+      .nonempty('Phone number is required')
       .transform((val) => val.replace(/\D/g, ''))
       .refine((val) => phoneRegex.test(val), {
         message: 'Phone number must contain only digits',
@@ -89,18 +89,18 @@ export const resellerSchema = z
       .email('Invalid email address'),
     business_name: z
       .string()
-      .nonempty('Business Name is required')
+      .nonempty('Business name is required')
       .max(50, 'Business name must be at most 50 characters')
       .refine((val) => nameRegex.test(val), {
         message: 'Business name must contain only letters',
       }),
     business_niche: z
       .string()
-      .nonempty('Business Niche is required')
+      .nonempty('Business niche is required')
       .max(50, 'Business niche must be at most 50 characters'),
     business_phone: z
     .string()
-    .nonempty('Business Phone is required')
+    .nonempty('Business phone is required')
     .transform((val) => val.replace(/\D/g, ''))
     .refine((val) => phoneRegex.test(val), {
       message: 'Business phone must contain only digits',
@@ -120,7 +120,7 @@ export const resellerSchema = z
       .nonempty('Country is required'),
     zip: z
     .string()
-    .min(3, 'ZIP code must be at least 3 characters')
+    .min(5, 'ZIP code must be at least 5 characters')
     .max(10, 'ZIP code must not exceed 10 characters')
     .nonempty('ZIP code is required'),
     password: z
@@ -421,7 +421,7 @@ const AddResellerForm: React.FC = () => {
                         Reseller Name <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter reseller name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input placeholder='Enter Reseller Name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -440,7 +440,7 @@ const AddResellerForm: React.FC = () => {
                         Contact Person <span className='text-red-500'>*</span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter contact person' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input placeholder='Enter Contact Person' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -487,7 +487,7 @@ const AddResellerForm: React.FC = () => {
                       <FormControl>
                         <Input
                           type='email'
-                          placeholder='Enter email address'
+                          placeholder='Enter Email Address'
                           {...field}
                           disabled={!!resellerId}
                           className="disabled:bg-gray-300 disabled:text-black disabled:cursor-not-allowed"
@@ -605,9 +605,10 @@ const AddResellerForm: React.FC = () => {
                               <div className='relative'>
                                 <Input
                                   type={showPassword ? 'text' : 'password'}
-                                  placeholder='Enter password'
+                                  placeholder='Enter Password'
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
+                                  className="pr-10"
                                 />
                                 <button
                                   type='button'
@@ -650,9 +651,10 @@ const AddResellerForm: React.FC = () => {
                                   type={
                                     showConfirmPassword ? 'text' : 'password'
                                   }
-                                  placeholder='Confirm password'
+                                  placeholder='Confirm Password'
                                   {...field}
                                   onKeyDown={preventLeadingSpace(field.value)}
+                                  className="pr-10"
                                 />
                                 <button
                                   type='button'
@@ -692,7 +694,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Business Name <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter business name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input placeholder='Enter Business Name' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -707,7 +709,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Business Niche <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter business niche' {...field} onKeyDown={allowLettersOnly(field.value)}/>
+                        <Input placeholder='Enter Business Niche' {...field} onKeyDown={allowLettersOnly(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -729,7 +731,7 @@ const AddResellerForm: React.FC = () => {
                               Business Phone <span className='text-red-500'>*</span>
                             </>
                           }
-                          placeholder='Enter Contact Number'
+                          placeholder='Enter Business Phone'
                         />
                       </FormControl>
                       <FormMessage />
@@ -745,7 +747,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Address <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter address' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                        <Input placeholder='Enter Address' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -784,7 +786,7 @@ const AddResellerForm: React.FC = () => {
                                 <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
                                   <input
                                     type="text"
-                                    placeholder="Search country..."
+                                    placeholder="Search Country..."
                                     className="w-full px-2 py-1 border rounded"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -843,7 +845,7 @@ const AddResellerForm: React.FC = () => {
                                 <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
                                   <input
                                     type="text"
-                                    placeholder="Search state..."
+                                    placeholder="Search State..."
                                     className="w-full px-2 py-1 border rounded"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -939,7 +941,7 @@ const AddResellerForm: React.FC = () => {
                     <FormItem>
                       <FormLabel>Zip <span className='text-red-500'>*</span></FormLabel>
                       <FormControl>
-                        <Input placeholder='Enter zip code' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
+                        <Input placeholder='Enter Zip Code' {...field} onKeyDown={preventLeadingSpace(field.value)}/>
                       </FormControl>
                       <FormMessage />
                     </FormItem>

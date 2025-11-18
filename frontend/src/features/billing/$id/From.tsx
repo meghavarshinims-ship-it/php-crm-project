@@ -515,7 +515,7 @@ useEffect(() => {
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Day (1–30)" />
+                                <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
                                 {billingDateOptions.map((day) => (
@@ -593,7 +593,7 @@ useEffect(() => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            Total ($) <span className="text-red-500">*</span>
+                            Total ($)
                           </FormLabel>
                           <FormControl>
                             <Input type="number" disabled placeholder="" className="disabled:text-black disabled:bg-gray-100" {...field} />
@@ -614,7 +614,7 @@ useEffect(() => {
                         <FormItem>
                           <FormLabel>Invoice Notes</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Enter any notes..." rows={3} {...field} />
+                            <Textarea placeholder="Enter Your Invoice Notes..." rows={3} {...field} />
                           </FormControl>
                           <FormMessage className="text-red-500" />
                         </FormItem>
@@ -624,7 +624,7 @@ useEffect(() => {
 
                   {/* Buttons */}
                   <div className="col-span-12 mt-4 flex justify-end gap-3">
-                    <Button type="reset" variant="outline" onClick={() => form.reset()}>
+                    <Button type="reset" variant="outline" onClick={() => navigate({ to: `/${identifier}/billing` })}>
                       Cancel
                     </Button>
                     <Button type="submit" disabled={creating || updating}>
