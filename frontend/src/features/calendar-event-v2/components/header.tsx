@@ -9,6 +9,7 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select"
+import { useEffect, useState } from 'react'
 
 interface HeaderProps {
   view: 'day' | 'week' | 'month'
@@ -27,6 +28,13 @@ export default function Header({
   onMenuClick,
   onAddSchedule,
 }: HeaderProps) {
+
+  const [miniDate, setMiniDate] = useState(new Date(currentDate))
+
+  useEffect(() => {
+    setMiniDate(new Date(currentDate))
+  }, [currentDate])
+
   const handlePrevious = () => {
     const newDate = new Date(currentDate)
     if (view === 'day') newDate.setDate(newDate.getDate() - 1)
@@ -113,7 +121,7 @@ export default function Header({
               </SelectContent>
             </Select>
           </div>
-          
+
           <Button
             className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'
             onClick={onAddSchedule}

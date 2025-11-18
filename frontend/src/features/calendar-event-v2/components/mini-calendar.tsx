@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { useEffect } from 'react'
 
 interface MiniCalendarProps {
   currentDate: Date
@@ -34,7 +35,7 @@ export default function MiniCalendar({
     const newDate = new Date(miniDate.getFullYear(), miniDate.getMonth(), day)
     setCurrentDate(newDate)
     const ymd = newDate.toISOString().split("T")[0]
-    onDateChange?.(ymd)   // ✅ This is the log trigger
+    onDateChange?.(ymd)
   }
 
   const monthYear = miniDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
@@ -42,6 +43,15 @@ export default function MiniCalendar({
   const firstDay = getFirstDayOfMonth(miniDate)
   const days = Array.from({ length: daysInMonth }, (_, i) => i + 1)
   const emptyDays = Array.from({ length: firstDay }, (_, i) => i)
+
+  // 🔥 Always 6 rows (42 cells)
+  const totalCells = emptyDays.length + days.length
+  const fillerCount = totalCells < 42 ? 42 - totalCells : 0
+  const fillerDays = Array.from({ length: fillerCount }, (_, i) => i)
+
+  // 🔹 Helpers for previous & next month base dates
+  const prevMonthDate = new Date(miniDate.getFullYear(), miniDate.getMonth(), 0) // last day of previous month
+  const nextMonthBase = new Date(miniDate.getFullYear(), miniDate.getMonth() + 1, 1) // first day of next month
 
   const isToday = (day: number) => {
     const today = new Date()
@@ -56,6 +66,11 @@ export default function MiniCalendar({
     day === currentDate.getDate() &&
     miniDate.getMonth() === currentDate.getMonth() &&
     miniDate.getFullYear() === currentDate.getFullYear()
+
+  useEffect(() => {
+    setMiniDate(new Date(currentDate))
+  }, [currentDate])
+
 
   return (
     <div className='bg-card rounded-lg'>
@@ -80,22 +95,84 @@ export default function MiniCalendar({
       </div>
 
       <div className='grid grid-cols-7 gap-1'>
-        {emptyDays.map((_, i) => <div key={`empty-${i}`} className='h-6'></div>)}
+        {/* 🔹 Previous month days (replace empty blanks) */}
+        {emptyDays.map((_, i) => {
+          const dayNum =
+            prevMonthDate.getDate() - emptyDays.length + 1 + i
+          const newDate = new Date(
+            prevMonthDate.getFullYear(),
+            prevMonthDate.getMonth(),
+            dayNum
+          )
+          const isTodayPrev =
+            newDate.toDateString() === new Date().toDateString()
+
+          return (
+            <button
+              key={`prev-${i}`}
+              onClick={() => {
+                setMiniDate(newDate)
+                setCurrentDate(newDate)
+                const ymd = newDate.toISOString().split('T')[0]
+                onDateChange?.(ymd)
+              }}
+              className={`flex h-6 items-center justify-center rounded text-xs font-medium transition-colors
+                ${isTodayPrev
+                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+                  : 'text-muted-foreground'}
+                hover:bg-muted`}
+            >
+              {newDate.getDate()}
+            </button>
+          )
+        })}
+
+        {/* 🔹 Current month days */}
         {days.map((day) => (
           <button
             key={day}
             onClick={() => handleDateClick(day)}
-            className={`flex h-6 items-center justify-center rounded text-xs font-medium transition-colors ${
-              isSelected(day)
-                ? 'bg-primary text-primary-foreground'
-                : isToday(day)
+            className={`flex h-6 items-center justify-center rounded text-xs font-medium transition-colors ${isSelected(day)
+              ? 'bg-primary text-primary-foreground'
+              : isToday(day)
                 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
                 : 'hover:bg-muted text-foreground'
-            }`}
+              }`}
           >
             {day}
           </button>
         ))}
+
+        {/* 🔹 Next month filler days */}
+        {fillerDays.map((_, i) => {
+          const dayNum = i + 1
+          const newDate = new Date(
+            nextMonthBase.getFullYear(),
+            nextMonthBase.getMonth(),
+            dayNum
+          )
+          const isTodayNext =
+            newDate.toDateString() === new Date().toDateString()
+
+          return (
+            <button
+              key={`next-${i}`}
+              onClick={() => {
+                setMiniDate(newDate)
+                setCurrentDate(newDate)
+                const ymd = newDate.toISOString().split('T')[0]
+                onDateChange?.(ymd)
+              }}
+              className={`flex h-6 items-center justify-center rounded text-xs font-medium transition-colors
+                ${isTodayNext
+                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200'
+                  : 'text-muted-foreground'}
+                hover:bg-muted`}
+            >
+              {newDate.getDate()}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
