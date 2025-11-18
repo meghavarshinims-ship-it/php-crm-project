@@ -30,6 +30,8 @@ interface MediaStorageContextValue {
   viewMode: ViewMode
 
   isLoading?: boolean
+  disconnecting?: boolean
+
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
   updatingStorageProvider?: boolean
@@ -206,7 +208,8 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     search,
     sortBy,
     viewMode,
-    isLoading: loadingCreateFolder || uploadingFile || loadingDownload || disconnecting,
+    isLoading: loadingCreateFolder || uploadingFile || loadingDownload,
+    disconnecting,
     onSearch,
     handleSort,
     handleChangeViewMode,

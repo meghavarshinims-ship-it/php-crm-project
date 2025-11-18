@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import clsx from 'clsx'
-import { FolderPlus, Grid3X3, List, LoaderCircle, Plus } from 'lucide-react'
+import { FolderPlus, Grid3X3, List, LoaderCircle, Plus,LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -34,7 +34,7 @@ export const MediaStorageControls = ({
   isLoading?: boolean
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const { isTrashEnabled, handleTrashView, storageProvider,handleDisconnectDrive } = useMediaStorage()
+  const { isTrashEnabled, handleTrashView, storageProvider,handleDisconnectDrive,disconnecting } = useMediaStorage()
   return (
     <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
       <Select value={sortBy} onValueChange={onSort}>
@@ -120,13 +120,13 @@ export const MediaStorageControls = ({
         </div>
            <div className='flex items-center space-x-2'>
           { storageProvider?.provider === 'GOOGLE_DRIVE' && 
-             <Button
-              onClick={() => handleDisconnectDrive() }
-              variant='outline'
-              className='w-full bg-transparent'
-              size='lg'
+           <Button
+              onClick={handleDisconnectDrive}
+             variant='outline'
+              disabled={disconnecting}
             >
-              Disconnect 
+              {disconnecting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> :   <LogOut className="mr-2 h-4 w-4" />}
+               Disconnect
             </Button>
         }
         </div>

@@ -1,13 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { disconnectDriveProvider } from "../api/set-storage-provider";
+import { useMediaStorage } from "../context/media-storage-context";
+import { STORAGE_PROVIDERS } from "../types";
 
 export const useDisconnectProvider = () => {
-  const queryClient = useQueryClient();
-
+  const { handleChangeDrive } = useMediaStorage()
   return useMutation({
     mutationFn: disconnectDriveProvider,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["drive-status"] });
+        handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)
     },
   });
 };
