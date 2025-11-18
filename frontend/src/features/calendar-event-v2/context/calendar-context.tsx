@@ -34,6 +34,7 @@ type CalendarContextType = {
   setSelectedCalendars: React.Dispatch<React.SetStateAction<string[]>>
   selectedUsers: string[]
   setSelectedUsers: React.Dispatch<React.SetStateAction<string[]>>
+  isLoading: boolean
 }
 
 const CalendarContext = createContext<CalendarContextType | undefined>(
@@ -76,7 +77,7 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }
 
-  const { data } = useListAppointments({
+  const { data, isLoading } = useListAppointments({
     calendar_id: selectedCalendars?.join(',') || '',
     team_member: selectedUsers?.join(',') || '',
     ...getDateFilter(),
@@ -100,6 +101,7 @@ export const CalendarProvider: React.FC<{ children: React.ReactNode }> = ({
             }
           }) || [],
         calendarType,
+        isLoading,
         setCalendarType,
         currentDate,
         setCurrentDate,

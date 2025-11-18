@@ -12,7 +12,7 @@ interface DayViewProps {
 }
 
 export default function DayView({ date }: DayViewProps) {
-  const { tasks = [] } = useCalendarContext()
+  const { tasks = [], isLoading } = useCalendarContext()
   const hours = Array.from({ length: 24 }, (_, i) => i)
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
@@ -119,6 +119,27 @@ export default function DayView({ date }: DayViewProps) {
     const charLimit = Math.round(widthPercent / 4)      // 4% ≈ 1 character
     if (title.length <= charLimit) return title
     return title.slice(0, Math.max(3, charLimit)) + '…'
+  }
+
+  if (isLoading) {
+    return (
+      <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
+        <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
+          <div className="grid grid-cols-7 gap-[1px] bg-border p-3">
+            {Array.from({ length: 42 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-muted/10 h-[110px] rounded-md p-2 space-y-2"
+              >
+                <div className="w-6 h-4 bg-muted/100 rounded" />
+                <div className="w-full h-5 bg-muted/100 rounded" />
+                <div className="w-3/4 h-5 bg-muted/100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
