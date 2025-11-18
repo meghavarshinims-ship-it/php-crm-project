@@ -395,12 +395,22 @@ class Contact extends Model implements HasMedia, AuditableContract
         }
 
         // Tags
-        if ($request->tags) {
-            if ($type == "Update") { $this->updateContactUpdatedAt(); }
+        if ($request->has('tags')) {
+
+            if ($type == "Update") {
+                $this->updateContactUpdatedAt();
+            }
+
             $old = $this->tags()->pluck('tag_id')->toArray();
-            $this->tags()->sync($request->tags);
-            auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
+
+            // Null or empty array must clear tags
+            $new = $request->tags ?? [];
+
+            $this->tags()->sync($new);
+
+            auditRelationChange($this, 'updated', 'tags', $old, $new);
         }
+
 
         // HomeRequirements
         if ($request->home_requirements) {
