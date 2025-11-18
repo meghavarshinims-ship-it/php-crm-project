@@ -274,8 +274,8 @@ export default function AddSequence({
     if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
     if (!formData.wait_for_duration)
       newErrors.wait_for_duration = "Wait Duration is required";
-    if (!formData.step_type)
-      newErrors.step_type = "Step Type is required";
+    // if (!formData.step_type)
+    //   newErrors.step_type = "Step Type is required";
     if (!formData.template)
       newErrors.template = "template is required";
 
@@ -350,12 +350,12 @@ export default function AddSequence({
           <div className="flex justify-between items-center mb-4 border-b pb-3">
             <div>
               <Dialog.Title className="text-lg font-semibold leading-none">
-                {editData ? "Edit Email Action" : "Email Action"}
+                {editData ? "Edit Action" : "Action"}
               </Dialog.Title>
               <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
                 {editData
-                  ? "Modify the existing email sequence details"
-                  : "Send an email to the contact"}
+                  ? "Modify the existing option for this step"
+                  : "pick an option for this step"}
               </Dialog.Description>
             </div>
             <button
@@ -465,7 +465,7 @@ export default function AddSequence({
 
 
               {/* Step Type */}
-              <div>
+              {/* <div>
                 <Label className="text-sm font-medium mb-1 block">
                   Step Type <span className="text-red-500">*</span>
                 </Label>
@@ -483,11 +483,11 @@ export default function AddSequence({
                   </SelectContent>
                 </Select>
 
-                {/* Validation Message */}
+              
                 {errors.step_type && (
                   <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>
                 )}
-              </div>
+              </div> */}
 
               {/* Wait For & Duration */}
               <div className="flex flex-col gap-4 w-full max-w-md">
@@ -612,7 +612,7 @@ export default function AddSequence({
               </div>
 
               {/* Subject */}
-              <div>
+              {/* <div>
                 <Label className="text-sm font-medium mb-1 block">
                   Subject
                 </Label>
@@ -620,8 +620,26 @@ export default function AddSequence({
                   type="text"
                   placeholder="Subject"
                   value={formData.subject}
-                  readOnly
-                  className="w-full bg-gray-100 cursor-not-allowed"
+                  // readOnly
+                  className="w-full bg-gray-100 "
+                />
+                {errors.subject && (
+                  <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
+                )}
+              </div> */}
+
+              <div>
+                <Label className="text-sm font-medium mb-1 block">
+                  Subject
+                </Label>
+                <Input
+                  type="text"
+                  placeholder="Subject"
+                  value={formData.subject?formData.subject: templateData?.subject}
+                  onChange={(e) =>
+                    setFormData({ ...formData, subject: e.target.value })
+                  }
+                  className="w-full bg-white"
                 />
                 {errors.subject && (
                   <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
@@ -674,6 +692,7 @@ export default function AddSequence({
                   />
                 </div>
               )}
+
             </div>
 
             {/* Footer */}
