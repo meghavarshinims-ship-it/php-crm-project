@@ -274,8 +274,8 @@ export default function AddSequence({
     if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
     if (!formData.wait_for_duration)
       newErrors.wait_for_duration = "Wait Duration is required";
-    // if (!formData.step_type)
-    //   newErrors.step_type = "Step Type is required";
+    if (!formData.step_type)
+      newErrors.step_type = "Step Type is required";
     if (!formData.template)
       newErrors.template = "template is required";
 
@@ -465,7 +465,7 @@ export default function AddSequence({
 
 
               {/* Step Type */}
-              {/* <div>
+              <div>
                 <Label className="text-sm font-medium mb-1 block">
                   Step Type <span className="text-red-500">*</span>
                 </Label>
@@ -487,7 +487,7 @@ export default function AddSequence({
                 {errors.step_type && (
                   <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>
                 )}
-              </div> */}
+              </div>
 
               {/* Wait For & Duration */}
               <div className="flex flex-col gap-4 w-full max-w-md">
