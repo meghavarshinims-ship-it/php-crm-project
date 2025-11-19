@@ -733,7 +733,7 @@ class EmailSequenceService
                     }
                     break;
             }
-            if ($execUTC->isPast()) {
+            if ($execUTC->lt(now()->subDay())) {
                 continue;
             }
             EmailSequencesScheduledStep::create([
