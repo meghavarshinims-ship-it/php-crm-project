@@ -8,3 +8,9 @@ export const setStorageProvider = async (provider: STORAGE_PROVIDERS) => {
 
   return data
 }
+
+
+export const disconnectDriveProvider = async () => {
+  const res = await axios.post("/drive-disconnect");
+  return res.data;
+};

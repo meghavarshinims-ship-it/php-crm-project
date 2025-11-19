@@ -12,7 +12,7 @@ interface DayViewProps {
 }
 
 export default function DayView({ date }: DayViewProps) {
-  const { tasks = [] } = useCalendarContext()
+  const { tasks = [], isLoading } = useCalendarContext()
   const hours = Array.from({ length: 24 }, (_, i) => i)
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
@@ -121,6 +121,27 @@ export default function DayView({ date }: DayViewProps) {
     return title.slice(0, Math.max(3, charLimit)) + '…'
   }
 
+  if (isLoading) {
+    return (
+      <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
+        <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
+          <div className="grid grid-cols-7 gap-[1px] bg-border p-3">
+            {Array.from({ length: 42 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-muted/10 h-[110px] rounded-md p-2 space-y-2"
+              >
+                <div className="w-6 h-4 bg-muted/100 rounded" />
+                <div className="w-full h-5 bg-muted/100 rounded" />
+                <div className="w-3/4 h-5 bg-muted/100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className='flex h-full overflow-hidden bg-white max-h-[calc(100vh-150px)]'>
       <div className='flex-1 overflow-y-auto'>
@@ -164,7 +185,7 @@ export default function DayView({ date }: DayViewProps) {
                   {arrangedEvents.map((event) => {
                     const startPixels = timeToPixels(event.start_time)
                     const endPixels = timeToPixels(event.end_time)
-                    const height = Math.max(endPixels - startPixels, 30)
+                    const height = Math.max(endPixels - startPixels, 46)
 
                     const widthPercent = 100 / event.groupSize
                     const leftOffset = widthPercent * event.col
