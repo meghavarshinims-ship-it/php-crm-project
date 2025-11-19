@@ -651,7 +651,7 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail','Birthday Reminder'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Updated'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
@@ -732,6 +732,9 @@ class EmailSequenceService
                             ->setTimezone('UTC');
                     }
                     break;
+            }
+            if ($execUTC->isPast()) {
+                continue;
             }
             EmailSequencesScheduledStep::create([
                 'scheduled_id'       => $schedule_id,
