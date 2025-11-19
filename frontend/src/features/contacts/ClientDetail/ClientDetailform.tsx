@@ -191,12 +191,17 @@ const FormInput: React.FC<FormInputProps> = ({
                     ? `${label || "This field"} is required`
                     : false,
             pattern:
-                (name === "email" || name === "business_email")
+                (name === "home_budget")
                     ? {
-                        value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                        message: "Invalid email address",
+                        value: /^\d+(\.\d+)?$/,
+                        message: "Only numbers or decimal values are allowed",
                     }
-                    : undefined,
+                    : (name === "email" || name === "business_email")
+                        ? {
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: "Invalid email address",
+                        }
+                        : undefined
         }}
         render={({ field, fieldState: { error } }) => (
             <FormItem className="relative">
@@ -217,7 +222,7 @@ const FormInput: React.FC<FormInputProps> = ({
                     />
                 </FormControl>
                 {(error || externalError) && (
-                    <div className="text-destructive text-sm mt-1">
+                    <div className="text-destructive text-sm">
                         {error?.message || externalError}
                     </div>
                 )}
@@ -1154,7 +1159,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const cleanedPayload = Object.fromEntries(
                 Object.entries(payload).map(([key, value]) => [
                     key,
-                    (value === "" || ( Array.isArray(value) && value.length === 0)) ? null : value,
+                    (value === "" || (Array.isArray(value) && value.length === 0)) ? null : value,
                 ])
             );
 
@@ -1786,7 +1791,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         >
                             <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
                             <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
-                            <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" />
+                            {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
                             <PhoneInputField control={form.control} name="realtorPhoneNo" label="Primary No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />
