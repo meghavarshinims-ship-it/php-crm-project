@@ -101,7 +101,7 @@ const ExportImportDialog = ({ open, setOpen, mode }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
+      <DialogContent className="max-w-md sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden bg-white">
         <DialogClose asChild>
           <Button
             onClick={() => {

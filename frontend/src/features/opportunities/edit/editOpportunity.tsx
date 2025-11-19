@@ -334,7 +334,9 @@ function TaskCard({
   }[status]
 
   return (
-    <div className='mb-4 flex flex-col gap-3 rounded-xl border p-3 shadow-sm'>
+    <div className='mb-4 flex flex-col gap-3 rounded-xl border p-3 shadow-sm'
+      onClick={(e) => {setExpanded(!expanded); e.stopPropagation()}}
+    >
       <div className='flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
         <div className='flex w-full flex-col gap-2'>
           <div className='flex w-full flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
@@ -412,7 +414,6 @@ function TaskCard({
       {description && (
         <div
           className='cursor-pointer text-sm text-[#535862]'
-          onClick={() => setExpanded(!expanded)}
         >
           <p
             className={`transition-all duration-300 ${expanded
@@ -424,7 +425,7 @@ function TaskCard({
             <span className='font-semibold text-black'>Description: </span>
             {description}
           </p>
-          {!expanded && description.length > 50 && (
+          {!expanded && (description.length > 50 || attachments.length > 0) && (
             <span className='ml-1 text-xs text-blue-600 underline'>
               Read more
             </span>
@@ -768,7 +769,7 @@ function CallCard({
             </div>
           </>
         )}
-        <p className='text-xs text-[#8E8E8E]'>{type}</p>
+        <p className='text-xs text-[#8E8E8E]'>{type === 'Work No' ? 'Primary' : 'Primary'}</p>
       </div>
 
       <div className='flex w-full flex-col justify-between gap-2 sm:w-auto sm:flex-row sm:items-center sm:justify-end sm:gap-4'>
@@ -1485,7 +1486,7 @@ function ChatSection({
           <div className="flex items-center gap-2">
             <Avatar className="w-8 h-8">
               <AvatarImage src={contactData?.profile} />
-              <AvatarFallback>{contactData?.first_name.charAt(0)}</AvatarFallback>
+              <AvatarFallback>{contactData?.first_name?.charAt(0)}</AvatarFallback>
             </Avatar>
             <span className="text-sm font-medium">{contactData?.first_name}</span>
           </div>
@@ -2003,7 +2004,7 @@ const DatePickerInput = ({
                   <Button
                     variant='outline'
                     className={cn(
-                      'w-full pl-3 text-left font-normal border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)] bg-white',
+                      'w-full pl-3 text-left font-normal border border-gray-500 bg-white',
                       !dateValue && 'text-muted-foreground'
                     )}
                   >
@@ -2745,7 +2746,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Input
                     {...field}
                     placeholder='Enter Primary Contact Name'
-                    className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-[var(--crm-btn-color)]'}`}
+                    className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-500'}`}
                   />
                   {fieldState.error && (
                     <p className='mt-1 text-xs text-red-500'>
@@ -2844,7 +2845,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                 <Button
                   type='button'
                   variant='outline'
-                  className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
+                  className='w-full justify-between bg-white border border-gray-500'
                 >
                   {additionalContactsSelected &&
                     additionalContactsSelected.length > 0
@@ -3017,7 +3018,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field }) => (
                 <Select
                   onValueChange={(val) => field.onChange(Number(val))}
-                  value={String(field.value ?? '')}
+                  value={String(field.value ?? '1')}
                 >
                   <SelectTrigger className='w-full border-1'>
                     <SelectValue placeholder='Select Status' />
@@ -3920,7 +3921,7 @@ const EditOpportunities = ({ }) => {
                 >
                   <div className='flex flex-col gap-2'>
                     <div
-                      className='flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
+                      className='py-5 flex h-full cursor-pointer items-center justify-between gap-2 px-4 py-2 hover:bg-[#F3F4F8]'
                       onClick={() => {
                         setOpenDialPopover(true)
                         setOpenNumberListPopover(false)
@@ -3938,13 +3939,13 @@ const EditOpportunities = ({ }) => {
                       }}
                     >
                       <span className='text-muted-foreground text-xs font-semibold'>
-                        Personal No:
+                        Primary No:
                       </span>
                       <span className='text-xs font-semibold'>
                         {opportunityData?.contact?.phone_no}
                       </span>
                     </div>
-                    {opportunityData?.contact?.office_no && (
+                    {/* {opportunityData?.contact?.office_no && (
                       <>
                         <hr className='mx-4 my-0' />
                         <div
@@ -3977,7 +3978,7 @@ const EditOpportunities = ({ }) => {
                           </span>
                         </div>
                       </>
-                    )}
+                    )} */}
                   </div>
                 </PopoverContent>
               </Popover>
