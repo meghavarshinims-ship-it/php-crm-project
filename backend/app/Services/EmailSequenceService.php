@@ -698,57 +698,47 @@ class EmailSequenceService
             $this->emailsequencesscheduled($model_type, $model, $contact->id, $contact->dob);
         }
     }
-    private function scheduleEmailStepReverse($seq_id, $schedule_id, $seq, $dob,$timezone='Asia/Kolkata')
+    private function scheduleEmailStepReverse($seq_id, $schedule_id, $seq, $dob, $timezone = 'Asia/Kolkata')
     {
-        $dob = Carbon::parse($dob)->setYear(now()->year)->format('Y-m-d');
-        $baseDate = Carbon::parse($dob, $timezone)
-                      ->startOfDay()
-                      ->timezone('UTC');
+        // 1. Convert DOB to current year (Y-m-d format)
+        $dobThisYear = Carbon::parse($dob)->setYear(now()->year)->format('Y-m-d');
+
+        // 2. Convert local birthday midnight -> UTC
+        $baseDateLocal = Carbon::parse($dobThisYear, $timezone)->startOfDay();
+        $baseDateUTC   = $baseDateLocal->copy()->setTimezone('UTC');
+
+        // 3. Get sequence steps
         $steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
             ->orderBy('step_order', 'ASC')
             ->get();
-        $executionTimes = [];
+
+        $execUTC = $baseDateUTC->copy();
         foreach ($steps as $stp) {
-            $execution = $baseDate->copy()->setTimezone('UTC');
             $duration = (float) $stp->wait_for_duration;
             switch ($stp->wait_for) {
                 case 'Minutes':
-                    $execution->subMinutes($duration);
+                    $execUTC->subMinutes($duration);
                     break;
                 case 'Hours':
-                    $execution->subHours($duration);
+                    $execUTC->subHours($duration);
                     break;
                 case 'Days':
-                    $execution->subDays($duration);
+                    $execUTC->subDays($duration);
                     if (!empty($stp->execution_time)) {
                         [$h, $m] = explode(':', $stp->execution_time);
-                        $execution->setTime($h, $m, 0);
+                        $execUTC = $execUTC
+                            ->setTimezone($timezone)
+                            ->setTime($h, $m, 0)
+                            ->setTimezone('UTC');
                     }
                     break;
             }
-            $executionTimes[$stp->step_order] = $execution->copy()->setTimezone('UTC');
-        }
-        krsort($executionTimes);
-        $previous = null;
-        foreach ($executionTimes as $order => $datetime) {
-            if ($previous && $datetime->gt($previous)) {
-                $datetime = $previous->copy()->subMinute()->setTimezone('UTC');
-            }
-            $executionTimes[$order] = $datetime;
-            $previous = $datetime;
-        }
-        foreach ($steps as $stp) {
-
             EmailSequencesScheduledStep::create([
                 'scheduled_id'       => $schedule_id,
                 'sequences_steps_id' => $stp->id,
                 'step_order'         => $stp->step_order,
-                'execution_datetime' => $executionTimes[$stp->step_order]
-                    ->copy()
-                    ->setTimezone('UTC')
-                    ->toDateTimeString(),
-
+                'execution_datetime' => $execUTC->toDateTimeString(),
                 'created_by'         => auth()->id() ?? null,
                 'created_ip'         => request()->ip(),
             ]);
