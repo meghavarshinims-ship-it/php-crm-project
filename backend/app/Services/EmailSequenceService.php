@@ -15,6 +15,7 @@ use App\Models\Tenant\Note;
 use App\Models\Tenant\Opportunity;
 use App\Models\Tenant\Task;
 use App\Models\Tenant\CalendarAppointment;
+use Monolog\Handler\IFTTTHandler;
 
 class EmailSequenceService
 {
@@ -28,12 +29,15 @@ class EmailSequenceService
         $this->emailsequencesscheduled($model, $model_type, $model_id);
         $this->sendEmail($model, $model_type, $model_id);
     }
-    private function emailsequencesscheduled($model, $model_type, $model_id)
+    private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
         $sequence = EmailSequence::select('id')
             ->active()->where('publish_at', 1)
             ->where('trigger_event', $model)
             ->get();
+        if ($sequence->isEmpty()) {
+            return;
+        }
         foreach ($sequence as $seq) {
             $schedule = EmailSequencesScheduled::create([
                 'trigger_for' => $model,
@@ -45,7 +49,12 @@ class EmailSequenceService
                 'created_by' => auth()->id() ?? null,
                 'created_ip' => request()->ip(),
             ]);
-            $this->scheduleEmailStep($seq->id, $schedule->id, $seq);
+            if (in_array($model, ['Birthday Reminder'])) {
+                $this->scheduleEmailStepReverse($seq->id, $schedule->id, $seq, $baseDate);
+            } else {
+                $this->scheduleEmailStep($seq->id, $schedule->id, $seq);
+            }
+
             $this->updateSequences($seq->id);
         }
     }
@@ -253,7 +262,7 @@ class EmailSequenceService
                     'cc_email'   => $sequenceStep->cc,
                     'bcc_email'  => $sequenceStep->bcc,
                 ];
-                if ($employee->dnd_mail == 0) {
+                if ($employee->dnd_mail == 0 && $employee->record_status == 1) {
                     $this->sendEmailToEmployee($companydata, $emailData, $employee);
                     $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
                 } else {
@@ -288,7 +297,8 @@ class EmailSequenceService
                 'facebook_url'   => $contact->facebook_url,
                 'instagram_url'  => $contact->instagram_url,
                 'linkedin_url'   => $contact->linkedin_url,
-                'dnd_mail'       => $contact->dnd_mail,
+                'dnd_mail'    => $contact->dnd_mail,
+                'record_status'   => $contact->record_status,
             ];
             if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($contact->note)) {
                 $contactDetails->note = $contact->note->note ?? '';
@@ -321,7 +331,6 @@ class EmailSequenceService
 
     public function formatSequenceSteps(EmailSequence $sequence)
     {
-        // Format steps
         $formattedSteps = $sequence->sequencesstep
             ->sortBy('step_order')
             ->map(function ($step) {
@@ -648,5 +657,101 @@ class EmailSequenceService
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
         ];
         return $data[$model] ?? [];
+    }
+    public function BirthdayReminder()
+    {
+        $now = Carbon::now('UTC');
+        $start = $now->format('m-d');
+        $end = $now->copy()->addDays(30)->format('m-d');
+        $model_type = 'Birthday Reminder';
+        $model = 'Contacts';
+        $contacts = Contact::where('record_status', 1)
+            ->where('dnd_mail', 0)
+            ->whereNotNull('dob')
+            ->where('dob', '!=', '')   // <--- Required fix
+            ->where(function ($q) use ($start, $end) {
+
+                if ($start <= $end) {
+                    $q->whereRaw("DATE_FORMAT(dob, '%m-%d') BETWEEN ? AND ?", [$start, $end]);
+                } else {
+                    $q->whereRaw("DATE_FORMAT(dob, '%m-%d') >= ?", [$start])
+                        ->orWhereRaw("DATE_FORMAT(dob, '%m-%d') <= ?", [$end]);
+                }
+            })
+            ->get();
+        if ($contacts->isEmpty()) {
+            return;
+        }
+        foreach ($contacts as $contact) {
+            $exists = EmailSequencesScheduled::where('trigger_for', $model_type)
+                ->where('module_type', $model)
+                ->where('module_id', $contact->id)
+                ->whereHas('steps', function ($q) {
+                    $q->where('email_sent', 0);
+                })
+                ->exists();
+
+
+            if ($exists || !$contact->dob) {
+                continue;
+            }
+            $this->emailsequencesscheduled($model_type, $model, $contact->id, $contact->dob);
+        }
+    }
+    private function scheduleEmailStepReverse($seq_id, $schedule_id, $seq, $dob,$timezone='Asia/Kolkata')
+    {
+        $dob = Carbon::parse($dob)->setYear(now()->year)->format('Y-m-d');
+        $baseDate = Carbon::parse($dob, $timezone)
+                      ->startOfDay()
+                      ->timezone('UTC');
+        $steps = EmailSequencesStep::where('record_status', 1)
+            ->where('sequences_id', $seq_id)
+            ->orderBy('step_order', 'ASC')
+            ->get();
+        $executionTimes = [];
+        foreach ($steps as $stp) {
+            $execution = $baseDate->copy()->setTimezone('UTC');
+            $duration = (float) $stp->wait_for_duration;
+            switch ($stp->wait_for) {
+                case 'Minutes':
+                    $execution->subMinutes($duration);
+                    break;
+                case 'Hours':
+                    $execution->subHours($duration);
+                    break;
+                case 'Days':
+                    $execution->subDays($duration);
+                    if (!empty($stp->execution_time)) {
+                        [$h, $m] = explode(':', $stp->execution_time);
+                        $execution->setTime($h, $m, 0);
+                    }
+                    break;
+            }
+            $executionTimes[$stp->step_order] = $execution->copy()->setTimezone('UTC');
+        }
+        krsort($executionTimes);
+        $previous = null;
+        foreach ($executionTimes as $order => $datetime) {
+            if ($previous && $datetime->gt($previous)) {
+                $datetime = $previous->copy()->subMinute()->setTimezone('UTC');
+            }
+            $executionTimes[$order] = $datetime;
+            $previous = $datetime;
+        }
+        foreach ($steps as $stp) {
+
+            EmailSequencesScheduledStep::create([
+                'scheduled_id'       => $schedule_id,
+                'sequences_steps_id' => $stp->id,
+                'step_order'         => $stp->step_order,
+                'execution_datetime' => $executionTimes[$stp->step_order]
+                    ->copy()
+                    ->setTimezone('UTC')
+                    ->toDateTimeString(),
+
+                'created_by'         => auth()->id() ?? null,
+                'created_ip'         => request()->ip(),
+            ]);
+        }
     }
 }
