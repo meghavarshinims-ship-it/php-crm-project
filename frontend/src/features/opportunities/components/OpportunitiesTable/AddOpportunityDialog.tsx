@@ -4,12 +4,11 @@ import { AlertCircle, ChevronDown, CirclePlus } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
-import showEmptyIconEmployees from '@/assets/Employee/tableListEmployees.svg'
 // import addColumnCardIcon from "@/assets/addColumnCardIcon.svg"
 import {
   createOpportunity,
   getContactById,
-  getEmployees,
+  // getEmployees,
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
@@ -45,8 +44,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
-import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
-import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+// import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 import { SourceSelect } from './SourceSelect'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -189,7 +188,7 @@ export function AddOpportunityDialog({
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [sources, setSources] = useState<any[]>([])
-  const [employees, setEmployees] = useState<any[]>([])
+  // const [employees, setEmployees] = useState<any[]>([])
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
@@ -249,7 +248,7 @@ export function AddOpportunityDialog({
 
     if (field === 'email') {
       if (!value.trim()) {
-        error = 'Email is required.'
+        error = 'Primary Email is required.'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         error = 'Enter a valid email.'
       }
@@ -410,7 +409,7 @@ export function AddOpportunityDialog({
         safeFetch(getStatuses, setStatuses),
         safeFetch(getTags, setTags),
         safeFetch(getIndustryTypes, setIndustryTypes),
-        safeFetch(getEmployees, setEmployees),
+        // safeFetch(getEmployees, setEmployees),
         safeFetch(getSources, setSources),
       ])
     }
@@ -530,7 +529,7 @@ export function AddOpportunityDialog({
                         }))
                       }
                     }}
-                    errorMessage={errors?.contact_id}
+                    errorMessage={!formData.contact_id ? errors?.contact_id : ''}
                   />
 
                   {/* <div className='relative'>
@@ -628,7 +627,7 @@ export function AddOpportunityDialog({
                     readOnly={true}
                     onChange={(e) => handleChange('email', e.target.value)}
                   />
-                  {errors.email && (
+                  {!formData.email && errors.email && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.email}
@@ -831,84 +830,22 @@ export function AddOpportunityDialog({
                         owner_id: value,
                       }))
                     }}
-                    errorMessage={errors.owner_id}
+                    errorMessage={!formData.owner_id ? errors.owner_id : ''}
                     placeholder='Select Owner'
                   />
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Followers</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        type='button'
-                        variant='outline'
-                        className='w-full justify-between overflow-x-auto overflow-y-hidden bg-white border-input'
-                      >
-                        {!formData.followers ||
-                          formData.followers.length === 0 ? (
-                          <span className='text-slate-500'>
-                            Select Followers
-                          </span>
-                        ) : formData.followers.length === 1 ? (
-                          employees.find(
-                            (emp) => emp.id === formData.followers[0]
-                          )?.username || ''
-                        ) : (
-                          `${formData.followers.length} selected`
-                        )}
-                        <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
-                      </Button>
-                    </PopoverTrigger>
-
-                    <PopoverContent
-                      align='start'
-                      sideOffset={4}
-                      style={{ width: 'var(--radix-popover-trigger-width)' }}
-                      className='max-h-[200px] overflow-y-auto p-2'
-                    >
-                      {employees.length === 0 ? (
-                        <div className='p-2 text-center text-sm text-gray-500'>
-                          {/* No employees found */}
-
-                          <EmptyCardState
-                            imageSrc={showEmptyIconEmployees}
-                            title='No employees found '
-                          />
-                        </div>
-                      ) : (
-                        <div className='flex flex-col gap-2'>
-                          {employees.map((emp) => {
-                            const isSelected = formData?.followers?.includes(
-                              emp?.id
-                            )
-                            const toggleFollower = () => {
-                              setFormData((prev) => ({
-                                ...prev,
-                                followers: isSelected
-                                  ? prev.followers.filter((id) => id !== emp.id)
-                                  : [...prev.followers, emp.id],
-                              }))
-                            }
-
-                            return (
-                              <label
-                                key={emp.id}
-                                className='flex cursor-pointer items-center space-x-2'
-                              >
-                                <Checkbox
-                                  checked={isSelected}
-                                  onCheckedChange={toggleFollower}
-                                  className='h-5 w-5 border border-gray-300'
-                                />
-                                <span className='text-sm'>{emp.username}</span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </PopoverContent>
-                  </Popover>
+                  <TeamMemberMultiSelect
+                    label="Follower"
+                    value={formData.followers ?? []}
+                    onValueChange={(val) => setFormData((prev) => ({
+                        ...prev,
+                        followers: val,
+                      }))}
+                    className="bg-white"
+                    placeholder='Select Followers'
+                  />
                 </div>
 
                 <div className='space-y-2'>
@@ -967,6 +904,7 @@ export function AddOpportunityDialog({
                       sideOffset={4}
                       style={{ width: 'var(--radix-popover-trigger-width)' }}
                       className='max-h-[200px] overflow-y-auto'
+                      onWheel={(e) => e.stopPropagation()}
                     >
                       {tags.length === 0 ? (
                         <div className='text-muted-foreground px-4 py-2 text-sm'>

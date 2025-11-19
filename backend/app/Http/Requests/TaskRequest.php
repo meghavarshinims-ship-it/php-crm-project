@@ -56,6 +56,8 @@ class TaskRequest extends FormRequest
                 "nullable",
                 "date_format:H:i"
             ],
+            'status'      => 'nullable|in:todo,in_progress,done',
+            'priority'    => 'nullable|in:high,medium,low',
              "appointment_start_time" => [
                 "nullable",
                 "date_format:Y-m-d H:i",

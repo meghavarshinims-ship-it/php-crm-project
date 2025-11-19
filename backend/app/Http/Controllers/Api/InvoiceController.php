@@ -195,8 +195,22 @@ private function generatePdf($id, $outputMode)
     $mpdf = new \Mpdf\Mpdf();
     $mpdf->WriteHTML($html);
 
+    
+   $pdfContent = $mpdf->Output('', 'S');
+
     $filename = 'invoice-' . $invoice->id . '-' . date('Y-m-d') . '.pdf';
-    return $mpdf->Output($filename, $outputMode); // 'I' or 'D'
+    
+       $origin = env('FRONTEND_URL', '*');
+
+    // Return as Laravel response with CORS headers
+    return response($pdfContent, 200, [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => ($outputMode === 'D')
+            ? "attachment; filename=\"$filename\""
+            : "inline; filename=\"$filename\"",
+        'Access-Control-Allow-Origin' => $origin,
+        'Access-Control-Allow-Credentials' => 'true',
+    ]);
 }
 
 }

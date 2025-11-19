@@ -22,6 +22,8 @@ class TaskResource extends JsonResource
             "start_date" => $this->start_date,
             "opportunity_id" => $this->opportunity_id,
             "contact_id" => $this->contact_id,
+            'status'      => $this->status,
+            'priority'    => $this->priority, 
             "formatted_start_date" => $this->start_date 
                 ? refactorDateTimezone($this->start_date, "d/m/Y") 
                 : null,
