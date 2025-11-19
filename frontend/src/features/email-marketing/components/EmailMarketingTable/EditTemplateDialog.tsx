@@ -170,7 +170,7 @@ export default function EditTemplateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden z-[9999]">
         <div className="grid h-[95vh] md:h-[560px] xl:h-[75vh] grid-rows-[auto,1fr,auto]">
           <div className="px-6 pt-6 pb-2">
             <DialogHeader className="mb-4 text-left">
@@ -306,6 +306,7 @@ export default function EditTemplateDialog({
                   error={!!errors.htmlCode}
                 /> */}
                 <RichTextEditor
+                  key={`${templateId}-${isLoading ? "loading" : "ready"}`}
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
                   placeholder="Enter Description"
