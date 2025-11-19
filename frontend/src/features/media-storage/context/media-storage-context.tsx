@@ -15,6 +15,7 @@ import { useListFiles } from '../hooks/useListFiles'
 import { useSetStorageProvider } from '../hooks/useSetStorageProvider'
 import { useUploadFile } from '../hooks/useUploadFile'
 import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
+import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
 
 type ViewMode = 'grid' | 'list'
 
@@ -29,6 +30,8 @@ interface MediaStorageContextValue {
   viewMode: ViewMode
 
   isLoading?: boolean
+  disconnecting?: boolean
+
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
   updatingStorageProvider?: boolean
@@ -41,6 +44,8 @@ interface MediaStorageContextValue {
   handleUploadFiles: (files: FileList) => Promise<void>
   handleDownloadFile: (id: string, fileName: string) => Promise<void>
   handleTrashView: (checked: boolean) => void
+  handleDisconnectDrive: () => Promise<void>
+
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
@@ -75,6 +80,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
   } = useSetStorageProvider()
 
   const files = useListFiles(queryParams)
+
 
   // --- UI State ---
   const [search, setSearch] = useState('')
@@ -123,6 +129,10 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
       toast.error(`Error while updating storage provider`, { duration: 2000 })
     }
   }
+
+   const { mutateAsync: disconnectProvider, isPending: disconnecting } =
+  useDisconnectProvider(handleChangeDrive);
+
 
   const handleCreateFolder = async (name: string) => {
     try {
@@ -178,6 +188,16 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     })
   }
 
+  const handleDisconnectDrive = async () => {
+  try {
+    await disconnectProvider();
+    toast.success("Google Drive disconnected successfully", { duration: 3000 });
+  } catch (error) {
+    toast.error("Failed to disconnect drive", { duration: 3000 });
+  }
+};
+
+
   const value: MediaStorageContextValue = {
     // API
     driveStatus: driveStatus,
@@ -191,6 +211,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     sortBy,
     viewMode,
     isLoading: loadingCreateFolder || uploadingFile || loadingDownload,
+    disconnecting,
     onSearch,
     handleSort,
     handleChangeViewMode,
@@ -199,6 +220,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     handleUploadFiles,
     handleDownloadFile,
     handleTrashView,
+    handleDisconnectDrive
   }
 
   return (

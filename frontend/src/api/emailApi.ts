@@ -85,3 +85,21 @@ export const getSmsType = async (id: number) => {
     const { data } = await axios.get(`/smsthread/${id}?type=WHATSAPP`);
     return data.data;
 };
+
+
+export const getTrigarModule = async () => {
+    const { data } = await axios.get(`/email-sequences/get-sequence-model`);
+    return data.data;
+};
+
+export const getTrigarByModule = async (selectedmodule:any) => {
+    const { data } = await axios.get(`/email-sequences/get-sequence-model-list/${selectedmodule}`);
+    return data.data;
+};
+
+
+
+
+
+
+
