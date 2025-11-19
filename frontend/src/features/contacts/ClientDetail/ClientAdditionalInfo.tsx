@@ -1531,7 +1531,9 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
     }[status]
 
     return (
-        <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4">
+        <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
+        onClick={(e) => {setExpanded(!expanded); e.stopPropagation()}}
+        >
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
@@ -1601,7 +1603,6 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
             {description && (
                 <div
                     className="text-sm text-[#535862] cursor-pointer"
-                    onClick={() => setExpanded(!expanded)}
                 >
                     <p
                         className={`transition-all duration-300 ${expanded
@@ -1613,7 +1614,7 @@ function TaskCard({ title, user, date, status, onDelete, avatar, description, at
                         {/* <span className="font-semibold text-black">Description: </span> */}
                         {description}
                     </p>
-                    {!expanded && description.length > 50 && (
+                    {!expanded && (description.length > 50 || attachments.length > 0) && (
                         <span className="text-blue-600 text-xs ml-1">Read more</span>
                     )}
                 </div>
@@ -2327,7 +2328,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     makeCall("+" + contactDataById.phone_no?.replace(/\D/g, ""), identifier, refreshData, contactDataById.id, twilioConfig?.TWILIO_FROM)
                                                 }}
                                             >
-                                                <span className="text-xs text-muted-foreground font-semibold">Personal No:</span>
+                                                <span className="text-xs text-muted-foreground font-semibold">Primary No:</span>
                                                 <span className="text-xs font-semibold">{contactDataById.phone_no}</span>
                                             </div>
                                             {contactDataById.office_no && <hr className="mx-4 my-0" />}
@@ -2341,7 +2342,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 }}
                                             >
 
-                                                <span className="text-xs text-muted-foreground font-semibold">Work No:</span>
+                                                <span className="text-xs text-muted-foreground font-semibold">Secondary No:</span>
                                                 <span className="text-xs font-semibold">{contactDataById.office_no}</span>
                                             </div>)}
                                         </div>

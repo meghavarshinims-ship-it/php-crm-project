@@ -239,7 +239,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                                 setEditOpportunityActiveTab("email");
                                                 handleClick(e)
                                             }}>
-                                                <img src={EmailIcon} alt="" className="text-black w-4 h-4" />
+                                                <img src={EmailIcon} alt="" className="text-black w-8 h-8" />
                                             </Button>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -642,12 +642,16 @@ export default function KanbanBoard() {
 
     // Mutation for updating opportunity stage
     const updateStageMutation = useMutation({
-        mutationFn: async ({ dealId, stageId }: {
+        mutationFn: async ({ dealId, stageId, contact_id, opportunity_name }: {
             dealId: number;
             stageId: string;
+            contact_id?: string
+            opportunity_name?: string
         }) => {
             return await updateOpportunity(dealId, {
                 opportunity_stage_id: stageId,
+                opportunity_name: opportunity_name,
+                contact_id: contact_id,
                 _method: "PUT"
             });
         },
@@ -739,7 +743,9 @@ export default function KanbanBoard() {
                 // First update the stage
                 await updateStageMutation.mutateAsync({
                     dealId: Number(dealId),
-                    stageId: targetColumn.id
+                    stageId: targetColumn.id,
+                    contact_id: draggedDeal?.contact_id,
+                    opportunity_name: draggedDeal?.opp_name
                 });
 
                 // Then reorder
@@ -758,7 +764,7 @@ export default function KanbanBoard() {
             console.error("Error during drag and drop:", error);
             // Revert to previous state on error
             setColumns(previousColumns);
-            toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
+            // toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
         }
     };
 
