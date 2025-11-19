@@ -41,7 +41,7 @@ class CalendarAppointmentController extends Controller
                 $role = Role::on('tenant')->findOrFail(auth()->user()->role_id);
             }
 
-            $limit = $request->has('limit') ? $request->limit : '';
+            $limit = $request->has('limit') ? $request->limit : 1000000;
 
             // Fetch appointments based on role
             $query = CalendarAppointment::with(['calendar.timezone', 'teamMember', 'contact', 'contacts', 'opportunity'])

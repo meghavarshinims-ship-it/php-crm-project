@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Clock, Users, Link as LinkIcon, FileText, MapPin, Pencil, Trash2, Copy } from "lucide-react"
+import { Link as Pencil, Trash2, Copy } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
@@ -27,11 +27,17 @@ import {
 } from "@/components/ui/alert-dialog"
 import { toast } from "sonner"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
 } from "@/components/ui/tooltip"
+import CloseIcon from "@/assets/close.svg"
+import BellIcon from "@/assets/bell.svg"
+import MeetingLinkIcon from "@/assets/link.svg"
+import UsersIcon from "@/assets/users.svg"
+import DescriptionIcon from "@/assets/description.svg"
+import LoactionIcon from "@/assets/location.svg"
 
 interface ViewScheduleModalProps {
     open: boolean
@@ -48,8 +54,10 @@ interface Appointment {
     person_address?: string
     meeting_location?: string
     additional_info?: string
+    reminder_before_minutes?: string
     guest_list?: any[]
     guest_non_contacts?: string[]
+    appointment_color?: string
 }
 
 const getAppointmentById = async (id: string) => {
@@ -93,9 +101,10 @@ export default function ViewScheduleModal({
             const startDate = parse(start, "MMM dd, yyyy hh:mm a", new Date())
             const endDate = parse(end, "MMM dd, yyyy hh:mm a", new Date())
             return (
-                <div>
-                    <div className="font-medium">{format(startDate, "dd MMM")}</div>
-                    <div className="text-sm text-muted-foreground">
+                <div className="flex items-center gap-3">
+                    <div className="font-sm text-gray-600">{format(startDate, "dd MMM")}</div>
+                    <span className="w-1 h-1 rounded-2xl bg-gray-500"></span>
+                    <div className="font-sm text-gray-600">
                         {format(startDate, "h:mm a")} – {format(endDate, "h:mm a")}
                     </div>
                 </div>
@@ -129,14 +138,26 @@ export default function ViewScheduleModal({
         }
     };
 
+    const formatReminderTime = (value: number | string) => {
+        const minutes = Number(value);
+        if (isNaN(minutes) || minutes <= 0) return "--";
+
+        if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+        if (minutes < 1440) {
+            const hrs = Math.round(minutes / 60);
+            return `${hrs} hour${hrs === 1 ? "" : "s"}`;
+        }
+        const days = Math.round(minutes / 1440);
+        return `${days} day${days === 1 ? "" : "s"}`;
+    };
+
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit md:max-w-[32vw] bg-white rounded-lg p-0 gap-0">
+            <DialogContent className="w-fit md:max-w-[32vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose>
                 {/* Header with Edit button */}
-                <DialogHeader className="p-4 border-b flex justify-between items-center border-0 pb-0">
-                    <DialogTitle className="text-lg font-semibold flex items-center gap-3 w-full pr-[30px]">
-                        {data?.appointment_title || "Meeting Details"}
+                <DialogHeader className="p-5 border-b flex justify-between items-center border-0 pb-0">
+                    <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 w-full">
                         {data && (
                             <>
                                 <div className="flex items-center gap-2">
@@ -144,7 +165,7 @@ export default function ViewScheduleModal({
                                         <Tooltip>
                                             <TooltipTrigger asChild>
                                                 <Button className="w-[22px] h-[22px]"
-                                                    variant="outline"
+                                                    variant="ghost"
                                                     size="sm"
                                                     onClick={async () => {
                                                         try {
@@ -162,25 +183,25 @@ export default function ViewScheduleModal({
                                             </TooltipTrigger>
 
                                             <TooltipContent side="top" align="center">
-                                            Edit
+                                                Edit
                                             </TooltipContent>
                                         </Tooltip>
                                     </TooltipProvider>
-                                    
+
 
                                     <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="sm" className="w-[22px] h-[22px]">
+                                            <Button variant="ghost" size="sm" className="w-[22px] h-[22px]">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <span>
-                                                                <Trash2 className="!h-[14px] !w-[14px]" />
+                                                                <Trash2 className="!h-[15px] !w-[15px]" />
                                                             </span>
                                                         </TooltipTrigger>
 
                                                         <TooltipContent side="top" align="center">
-                                                        Delete
+                                                            Delete
                                                         </TooltipContent>
                                                     </Tooltip>
                                                 </TooltipProvider>
@@ -205,6 +226,27 @@ export default function ViewScheduleModal({
                                             </AlertDialogFooter>
                                         </AlertDialogContent>
                                     </AlertDialog>
+
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="w-[22px] h-[22px]"
+                                        onClick={onClose}
+                                    >
+                                        <TooltipProvider>
+                                            <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <span>
+                                                        <img src={CloseIcon} className="w-[14px] h-[14px]" alt="Close" />
+                                                    </span>
+                                                </TooltipTrigger>
+
+                                                <TooltipContent side="top" align="center">
+                                                    Close
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        </TooltipProvider>
+                                    </Button>
                                 </div>
                             </>
                         )}
@@ -212,7 +254,7 @@ export default function ViewScheduleModal({
 
                 </DialogHeader>
 
-                <div className="p-4 pt-3 space-y-5">
+                <div className="p-5 pt-2 space-y-5">
                     {isLoading && (
                         <div className="text-sm text-muted-foreground">Loading...</div>
                     )}
@@ -226,27 +268,28 @@ export default function ViewScheduleModal({
                     {!isLoading && data && (
                         <>
                             {(data.start_time || data.end_time) && (
-                                <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
-                                    <div className="flex items-center gap-2">
-                                        <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
-                                        <div className="font-medium mb-0 text-sm">Time</div>
+                                <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+                                    <div className="w-[15px] h-[15px] rounded-[4px] mt-[7px]" style={{ backgroundColor: data?.appointment_color || "#ccc" }}></div>
+                                    {/* <Clock className="!h-[14px] !w-[14px] text-muted-foreground mt-0" /> */}
+                                    {/* <div className="font-medium mb-0 text-sm">Time</div> */}
+                                    <div>
+                                        <div className="text-lg font-medium">{data?.appointment_title || "Meeting Details"}</div>
+                                        <div className="text-[14px]">{formatDateTime(data.start_time, data.end_time)}</div>
                                     </div>
-                                    <div className="text-sm">{formatDateTime(data.start_time, data.end_time)}</div>
                                 </div>
                             )}
 
                             {(data.guest_list && data.guest_list?.length > 0 ||
                                 data.guest_non_contacts && data.guest_non_contacts?.length > 0) && (
-                                    <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
+                                    <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
                                         <div className="flex items-center gap-2">
-                                            <Users className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
-                                            <div className="font-medium mb-0 text-sm">Guests</div>
+                                            <img src={UsersIcon} className="w-[17px] h-[17px]" alt="Close" />
                                         </div>
-                                        <div className="flex flex-col gap-2 overflow-hidden">
+                                        <div className="flex flex-wrap gap-2 overflow-hidden">
                                             {data.guest_list?.map((guest: any, idx: number) => (
                                                 <div
                                                     key={idx}
-                                                    className="flex items-center gap-2 bg-gray-100 px-2 py-1 rounded-md max-w-fit"
+                                                    className="flex items-center gap-2 bg-gray-200 pl-[5px] pr-3 py-1 rounded-xl max-w-fit"
                                                 >
                                                     <img
                                                         src={defaultAvatar}
@@ -265,10 +308,9 @@ export default function ViewScheduleModal({
                                 )}
 
                             {data.meeting_url && (
-                                <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
+                                <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
                                     <div className="flex items-center gap-2">
-                                        <LinkIcon className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
-                                        <div className="font-medium mb-0 text-sm">Meeting Link</div>
+                                        <img src={MeetingLinkIcon} className="w-[17px] h-[17px]" alt="Close" />
                                     </div>
                                     <div className="overflow-hidden">
                                         <div className="flex gap-2 items-center">
@@ -283,16 +325,16 @@ export default function ViewScheduleModal({
                                             <TooltipProvider>
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
-                                                    <div
-                                                        onClick={handleCopy}
-                                                        className="p-1 rounded-full hover:bg-gray-200 transition cursor-pointer"
-                                                    >
-                                                        <Copy className="w-4 h-4" />
-                                                    </div>
+                                                        <div
+                                                            onClick={handleCopy}
+                                                            className="ml-1 cursor-pointer"
+                                                        >
+                                                            <Copy className="w-[13px] h-[13px]" />
+                                                        </div>
                                                     </TooltipTrigger>
 
                                                     <TooltipContent side="top" align="center">
-                                                    Copy link
+                                                        Copy link
                                                     </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
@@ -303,27 +345,41 @@ export default function ViewScheduleModal({
 
                             {data.meeting_location === "In Person" &&
                                 data.person_address && (
-                                    <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
+                                    <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
                                         <div className="flex items-center gap-2">
-                                            <MapPin className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
-                                            <div className="font-medium mb-0 text-sm">Address</div>
+                                            <img src={LoactionIcon} className="w-[17px] h-[17px]" alt="Close" />
                                         </div>
                                         <div>
-                                            <div className="text-sm text-muted-foreground">
+                                            <div className="text-sm text-gray-600">
                                                 {data.person_address}
                                             </div>
                                         </div>
                                     </div>
-                                )}
+                                )
+                            }
 
-                            {data.additional_info && (
-                                <div className="flex flex-col items-start md:items-center md:grid grid-cols-[120px_1fr] gap-1 md:gap-4">
+
+
+                            {data.reminder_before_minutes && (
+                                <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
                                     <div className="flex items-center gap-2">
-                                        <FileText className="!h-[14px] !w-[14px] text-muted-foreground mt-0" />
-                                        <div className="font-medium mb-0 text-sm">Description</div>
+                                        <img src={BellIcon} className="w-[16px] h-[16px]" alt="Close" />
                                     </div>
                                     <div>
-                                        <p className="text-xs text-muted-foreground whitespace-pre-line">
+                                        <p className="text-sm text-gray-600 whitespace-pre-line leading-none">
+                                            {formatReminderTime(data.reminder_before_minutes)} before
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
+
+                            {data.additional_info && (
+                                <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+                                    <div className="flex items-center gap-2">
+                                        <img src={DescriptionIcon} className="w-[16px] h-[16px]" alt="Close" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm text-gray-600 whitespace-pre-line mt-[-4px]">
                                             {data.additional_info}
                                         </p>
                                     </div>

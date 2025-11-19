@@ -55,7 +55,7 @@ const passwordRegex = /^(?=.*[A-Z])(?=.*[!@#$%^&*])/
 export const companySchema = z
   .object({
     name: z.string().nonempty("Company name is required").max(50, "Company name must be at most 50 characters"),
-    email: z.string().email("Email address is required"),
+    email: z.string().email("Company email address is required").email("Company email address is invalid"),
     phone: z
       .string()
       .nonempty("Phone number is required")
@@ -66,6 +66,7 @@ export const companySchema = z
     address: z.string().nonempty("Company address is required"),
     password: z
       .string()
+      .max(50, "Password cannot exceed 50 characters")
       .optional()
       .refine(
         (val) => !val || passwordRegex.test(val),
@@ -75,7 +76,7 @@ export const companySchema = z
     reseller: z.string().optional(),
     reseller_id: z.number().optional(),
     crm_type: z.string().optional(),
-    contact_person: z.string().nonempty("Contact person is required"),
+    contact_person: z.string().nonempty("Contact person is required").max(50, "Contact person must be at most 50 characters"),
     status: z.string().optional(),
     timezone_id: z.number().optional(),
     logo: z.any().optional(),

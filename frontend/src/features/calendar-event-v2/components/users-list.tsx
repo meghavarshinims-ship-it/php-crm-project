@@ -109,7 +109,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
   return (
     <div
       ref={scrollContainerRef}
-      className='overflow-y-auto rounded-lg bg-white py-4 max-h-[calc(100vh-510px)]'
+      className='overflow-y-auto rounded-lg bg-white py-2 max-h-[calc(100vh-510px)]'
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>

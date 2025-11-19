@@ -183,9 +183,6 @@ export function SearchableSelect({
   )
 }
 
-// ----------------------
-// Multi Select Version
-// ----------------------
 export function SearchableMultiSelect({
   options = [],
   value = [],
@@ -247,12 +244,17 @@ export function SearchableMultiSelect({
     return merged
   }, [value, displayOptions, selectedOptionsCache])
 
-  // ✅ Keep cache updated when displayOptions includes selected ones
+  // ✅ Update cache only when new options are found (prevent infinite loop)
   React.useEffect(() => {
-    if (selectedOptions.length > 0) {
-      setSelectedOptionsCache(selectedOptions)
+    const newOptions = displayOptions.filter((opt) => 
+      value.includes(opt.value) && 
+      !selectedOptionsCache.some((cached) => cached.value === opt.value)
+    )
+    
+    if (newOptions.length > 0) {
+      setSelectedOptionsCache((prev) => [...prev, ...newOptions])
     }
-  }, [selectedOptions])
+  }, [displayOptions, value]) // Removed selectedOptionsCache from dependencies
 
   // ✅ Merge selected options with current display list for consistent rendering
   const finalDisplayOptions = React.useMemo(() => {
@@ -270,6 +272,13 @@ export function SearchableMultiSelect({
     onValueChange?.(newValues)
   }
 
+  // Clear search when closing
+  React.useEffect(() => {
+    if (!open) {
+      setSearchQuery('')
+    }
+  }, [open])
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -278,7 +287,7 @@ export function SearchableMultiSelect({
           role='combobox'
           aria-expanded={open}
           className={cn(
-            'w-full justify-between',
+            'w-full justify-between bg-white border border-input shadow-sm',
             className,
             value.length === 0 && 'text-muted-foreground font-normal'
           )}
@@ -290,7 +299,7 @@ export function SearchableMultiSelect({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className='w-full p-0' align='start'>
+      <PopoverContent className='w-full p-0' align='start' onWheel={(e) => e.stopPropagation()}>
         <Command
           shouldFilter={!onSearch}
           className='w-[var(--radix-popover-trigger-width)]'

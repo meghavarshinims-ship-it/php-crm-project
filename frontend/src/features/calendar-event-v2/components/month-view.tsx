@@ -27,7 +27,7 @@ interface MonthViewProps {
 }
 
 export default function MonthView({ date }: MonthViewProps) {
-  const { tasks = [] } = useCalendarContext()
+  const { tasks = [], isLoading } = useCalendarContext()
   const monthStart = startOfMonth(date)
   const monthEnd = endOfMonth(date)
   const calendarStart = startOfWeek(monthStart, { weekStartsOn: 0 })
@@ -51,6 +51,27 @@ export default function MonthView({ date }: MonthViewProps) {
   const parseTime = (timeStr: string) => {
     const time = parse(timeStr, 'HH:mm', new Date())
     return format(time, 'h:mm a')
+  }
+
+  if (isLoading) {
+    return (
+      <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
+        <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
+          <div className="grid grid-cols-7 gap-[1px] bg-border p-3">
+            {Array.from({ length: 42 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-muted/10 h-[110px] rounded-md p-2 space-y-2"
+              >
+                <div className="w-6 h-4 bg-muted/100 rounded" />
+                <div className="w-full h-5 bg-muted/100 rounded" />
+                <div className="w-3/4 h-5 bg-muted/100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
