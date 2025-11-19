@@ -215,7 +215,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         formData.append("subject", cleanedEmailObj.subject);
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
-
+        formData.append("current_body", bodyText);
         // Append files (attachments[])
         if (cleanedEmailObj.attachments?.length) {
             cleanedEmailObj.attachments.forEach((file: any) => {
