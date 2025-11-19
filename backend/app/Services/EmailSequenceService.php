@@ -285,7 +285,7 @@ class EmailSequenceService
     }
     private function getEmployeeData($trigger_for, $module_type, $module_id)
     {
-        $contact = $this->getEmployeeDatas($module_type, $module_id);
+        $contact = $this->getEmployeeDatas($trigger_for, $module_id);
         if ($contact) {
             $contactDetails = (object)[
                 'employee_name'  => trim($contact->first_name . ' ' . $contact->last_name),
@@ -382,12 +382,12 @@ class EmailSequenceService
             }
             return null;
         };
-
         switch ($module_type) {
             case 'Contact':
             case 'Contact Created':
             case 'Contact Updated':
             case 'Add Contact Tag':
+            case 'Birthday Reminder':
                 //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
                 break;
@@ -437,7 +437,7 @@ class EmailSequenceService
         $flattened = [];
         $timezone = $response['data']['timezone']['name'] ?? 'Asia/Kolkata';
         foreach ($sequence['schedules'] as $schedule) {
-            $contact = $this->getEmployeeDatas($schedule['module_type'], $schedule['module_id']);
+            $contact = $this->getEmployeeDatas($schedule['trigger_for'], $schedule['module_id']);
 
             $contactName = $contact
                 ? trim(($contact['first_name'] ?? '') . ' ' . ($contact['last_name'] ?? ''))
@@ -687,10 +687,9 @@ class EmailSequenceService
                 ->where('module_type', $model)
                 ->where('module_id', $contact->id)
                 ->whereHas('steps', function ($q) {
-                    $q->where('email_sent', 0);
+                    $q->whereYear('execution_datetime', now()->year);
                 })
                 ->exists();
-
 
             if ($exists || !$contact->dob) {
                 continue;
