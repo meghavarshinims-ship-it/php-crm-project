@@ -339,7 +339,7 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
             const formData = new FormData()
             formData.append('note', note)
             formData.append('contact_id', contact_id.toString())
-            if (attachedFileData?.length) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
                 });
@@ -432,8 +432,9 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
     const yesterday = new Date(today.setDate(today.getDate() - 1))
+    const tomorrow = new Date(today.setDate(today.getDate() + 1))
     const [dueOpen, setDueOpen] = useState(false)
-    const [rawDate, setRawDate] = useState(today)
+    const [rawDate, setRawDate] = useState(tomorrow)
 
     const handleDateSelect = (type: any, date: any) => {
         if (!date) return
@@ -854,7 +855,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                 formData.append('timezone', taskReq.timezone)
             }
 
-            if (attachedFileData?.length) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file)
                 })

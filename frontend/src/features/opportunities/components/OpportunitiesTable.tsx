@@ -287,6 +287,18 @@ export default function OpportunitiesTable() {
                                         <p>Export</p>
                                     </TooltipContent>
                                 </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button variant="outline" size="icon" className="hover:bg-gray-400 hover:shadow flex items-center w-auto px-2 border-gray-300 border bg-white"
+                                            onClick={() => handleImportExport("import")}
+                                        >
+                                            <Download className="w-6 h-6 text-black" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Import</p>
+                                    </TooltipContent>
+                                </Tooltip>
                                 <FiltersPanel type={viewValue} data={opportunitiesData} />
                                 <ManageFieldsPanel
                                     currentFieldsConfig={reorderedOpportunitiesTableHeaders}

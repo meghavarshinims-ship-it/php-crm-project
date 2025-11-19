@@ -383,7 +383,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                             <SelectGroup>
                                 {pipelineData && pipelineData.length > 0 ? (
                                     pipelineData.map((pipeline) => (
-                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()}>
+                                        <SelectItem key={pipeline.id} value={pipeline.id.toString()} className="truncate max-w-[250px]">
                                             {pipeline.name}
                                         </SelectItem>
                                     ))
