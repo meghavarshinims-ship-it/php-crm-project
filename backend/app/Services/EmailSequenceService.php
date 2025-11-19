@@ -253,10 +253,10 @@ class EmailSequenceService
                     'cc_email'   => $sequenceStep->cc,
                     'bcc_email'  => $sequenceStep->bcc,
                 ];
-                if ($employee->dnd_mail == 0) {                    
+                if ($employee->dnd_mail == 0) {
                     $this->sendEmailToEmployee($companydata, $emailData, $employee);
                     $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
-                }else{
+                } else {
                     $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
                 }
             }
@@ -290,27 +290,27 @@ class EmailSequenceService
                 'linkedin_url'   => $contact->linkedin_url,
                 'dnd_mail'       => $contact->dnd_mail,
             ];
-            if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($note)) {
-                $contactDetails->note = $note->note ?? '';
+            if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($contact->note)) {
+                $contactDetails->note = $contact->note->note ?? '';
             }
-            if (in_array($module_type, ['Task', 'Task Created']) && isset($task)) {
-                $contactDetails->Task_Assigned_to = trim(($task->assignedTo?->first_name ?? '') . ' ' . ($task->assignedTo?->last_name ?? ''));
-                $contactDetails->Task_due_date = $task->due_date
-                    ? Carbon::parse($task->due_date)->format('Y-m-d')
+            if (in_array($module_type, ['Task', 'Task Created']) && isset($contact->task)) {
+                $contactDetails->Task_Assigned_to = trim(($contact->task->assignedTo?->first_name ?? '') . ' ' . ($contact->task->assignedTo?->last_name ?? ''));
+                $contactDetails->Task_due_date = $contact->task->due_date
+                    ? Carbon::parse($contact->task->due_date)->format('Y-m-d')
                     : '';
 
-                $contactDetails->Task_start_time   = $task->appointment_start_time
-                    ? Carbon::parse($task->appointment_start_time)->format('H:i')
+                $contactDetails->Task_start_time   = $contact->task->appointment_start_time
+                    ? Carbon::parse($contact->task->appointment_start_time)->format('Y-m-d H:i:s')
                     : '';
-                $contactDetails->Task_description = $task->description ?? '';
+                $contactDetails->Task_description = $contact->task->description ?? '';
             }
-            if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($appointment)) {
-                $contactDetails->Appointment_meeting_link = $appointment->meeting_url ?? '';
-                $contactDetails->Appointment_title = $appointment->appointment_title ?? '';
-                $contactDetails->time = $appointment->start_time ? date('H:i', strtotime($appointment->start_time)) : '';
-                $contactDetails->Appointment_date = $appointment->start_time ? date('Y-m-d', strtotime($appointment->start_time)) : '';
-                $contactDetails->Appointment_description = $appointment->additional_info ?? '';
-                $contactDetails->Appointment_location = $appointment->meeting_location ?? '';
+            if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($contact->appointment)) {
+                $contactDetails->Appointment_meeting_link = $contact->appointment->meeting_url ?? '';
+                $contactDetails->Appointment_title = $contact->appointment->appointment_title ?? '';
+                $contactDetails->time = $contact->appointment->start_time ? date('H:i', strtotime($contact->appointment->start_time)) : '';
+                $contactDetails->Appointment_date = $contact->appointment->start_time ? date('Y-m-d', strtotime($contact->appointment->start_time)) : '';
+                $contactDetails->Appointment_description = $contact->appointment->additional_info ?? '';
+                $contactDetails->Appointment_location = $$contact->appointment->meeting_location ?? '';
             }
 
             return $contactDetails;
@@ -388,6 +388,7 @@ class EmailSequenceService
             case 'Notes Update':
                 $note = Note::find($module_id);
                 $contact = $resolveContact($note);
+                $contact->note = $note;
                 break;
 
             case 'Task':
@@ -395,6 +396,7 @@ class EmailSequenceService
                 //case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
+                $contact->task = $task;
                 break;
 
             case 'Appointment':
@@ -402,6 +404,7 @@ class EmailSequenceService
             case 'Appointment Update':
                 $appointment = CalendarAppointment::find($module_id);
                 $contact = $resolveContact($appointment);
+                $contact->appointment = $appointment;
                 break;
 
             case 'Opportunity':
@@ -411,6 +414,7 @@ class EmailSequenceService
             case 'Opportunity Stage Changed':
                 $opportunity = Opportunity::find($module_id);
                 $contact = $resolveContact($opportunity);
+                $contact->opportunity = $opportunity;
                 break;
 
             default:
