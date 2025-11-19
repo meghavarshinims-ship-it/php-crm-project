@@ -431,6 +431,7 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
 
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
+    const yesterday = new Date(today.setDate(today.getDate() - 1))
     const [dueOpen, setDueOpen] = useState(false)
     const [rawDate, setRawDate] = useState(today)
 
@@ -452,7 +453,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                         >
                             <div className="flex items-center gap-2">
                                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
-                                {taskReq.due_date ? taskReq.due_date : "Due Date"}
+                                {taskReq.due_date ? taskReq.due_date : "Start Date"}
                             </div>
                             <ChevronsUpDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
                         </Button>
@@ -467,7 +468,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                                 setRawDate(date as Date)
                                 handleDateSelect("due_date", date)
                             }}
-                            disabled={(date) => date < today}
+                            disabled={(date) => date <= yesterday}
                         />
                     </PopoverContent>
                 </Popover>

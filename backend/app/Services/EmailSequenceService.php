@@ -22,7 +22,7 @@ class EmailSequenceService
     {
         $contact = $this->getEmployeeDatas($model_type, $model_id);
         $user = auth()->user();
-        if (!$user||$contact->dnd_mail == 1) {
+        if (!$user || $contact->dnd_mail == 1) {
             return;
         }
         $this->emailsequencesscheduled($model, $model_type, $model_id);
@@ -253,8 +253,12 @@ class EmailSequenceService
                     'cc_email'   => $sequenceStep->cc,
                     'bcc_email'  => $sequenceStep->bcc,
                 ];
-                $this->sendEmailToEmployee($companydata, $emailData, $employee);
-                $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                if ($employee->dnd_mail == 0) {                    
+                    $this->sendEmailToEmployee($companydata, $emailData, $employee);
+                    $step->update(['email_sent' => true, 'updated_at' => Carbon::now('UTC')]);
+                }else{
+                    $step->update(['email_sent' => 2, 'updated_at' => Carbon::now('UTC')]);
+                }
             }
             $data->unsetRelation('steps');
             $data->load('steps');
@@ -284,6 +288,7 @@ class EmailSequenceService
                 'facebook_url'   => $contact->facebook_url,
                 'instagram_url'  => $contact->instagram_url,
                 'linkedin_url'   => $contact->linkedin_url,
+                'dnd_mail'       => $contact->dnd_mail,
             ];
             if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($note)) {
                 $contactDetails->note = $note->note ?? '';
@@ -387,7 +392,7 @@ class EmailSequenceService
 
             case 'Task':
             case 'Task Created':
-            //case 'Task Reminder':
+                //case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
                 break;
@@ -628,15 +633,15 @@ class EmailSequenceService
 
     public function SequenceModel(): array
     {
-        return ['Contacts', 'Opportunities', 'Appointments', 'Payments'];
+        return ['Contacts', 'Opportunities', 'Appointments'];
     }
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Remove Contact Tag', 'Notes Created', 'Task Created','Contact DND Mail'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Updated'],
-            'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
+            //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
         ];
         return $data[$model] ?? [];
     }

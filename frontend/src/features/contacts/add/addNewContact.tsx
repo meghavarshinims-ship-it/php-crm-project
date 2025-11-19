@@ -99,7 +99,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   return (
     <div className='relative mb-4 w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
+        <label className='mb-1 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
