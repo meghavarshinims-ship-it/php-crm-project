@@ -117,6 +117,23 @@ export const PushToLive= async (payload:any,seqId?: number) => {
   return data.data;
 };
 
+  export const createEditedtemplate = async (payload: any) => {
+    const { data } = await axios.post("email-templates", payload, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return data.data;
+  };
+
+  export const updateExistingtemplate = async (payload: any,tempId:any) => {
+    const { data } = await axios.put(`email-templates/${tempId}`, payload, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return data.data;
+  };
 
 
 
