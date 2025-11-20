@@ -34,6 +34,7 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '@/components/ui/popover'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip'
 
 interface ToolbarProps {
   targetRef: React.RefObject<HTMLDivElement | null>
@@ -250,7 +251,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
 
     // Check if clicked element is a link or inside a link
     const link = target.closest('a')
-    
+
     if (link && (e.ctrlKey || e.metaKey)) {
       e.preventDefault()
       const href = link.getAttribute('href')
@@ -289,20 +290,20 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
 
   const handleLinkButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation()
-    
+
     // Save current selection
     const selection = window.getSelection()
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0)
       setSavedSelection(range.cloneRange())
-      
+
       // Pre-fill display text if there's selected text
       const selectedText = selection.toString()
       if (selectedText) {
         setLinkDisplayText(selectedText)
       }
     }
-    
+
     setShowLinkDialog(true)
   }
 
@@ -317,308 +318,380 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   }
 
   return (
-    <div className='mt-2 flex w-full items-center justify-between'>
-      <div className='flex flex-row flex-wrap items-center gap-2'>
-        {/* Bold */}
-        <Button
-          variant={activeFormats.has('bold') ? 'default' : 'ghost'}
-          size='icon'
-          disabled={disabled}
-          onClick={(e) => {
-            e.stopPropagation()
-            exec('bold')
-          }}
-          className={
-            activeFormats.has('bold') ? 'bg-blue-100 text-blue-600' : ''
-          }
-        >
-          <img src={BoldIcon} alt='Bold' className='h-4 w-4' />
-        </Button>
-
-        {/* Italic */}
-        <Button
-          variant={activeFormats.has('italic') ? 'default' : 'ghost'}
-          size='icon'
-          disabled={disabled}
-          onClick={(e) => {
-            e.stopPropagation()
-            exec('italic')
-          }}
-          className={
-            activeFormats.has('italic') ? 'bg-blue-100 text-blue-600' : ''
-          }
-        >
-          <img src={ItalicIcon} alt='Italic' className='h-4 w-4' />
-        </Button>
-
-        {/* Underline */}
-        <Button
-          variant={activeFormats.has('underline') ? 'default' : 'ghost'}
-          size='icon'
-          disabled={disabled}
-          onClick={(e) => {
-            e.stopPropagation()
-            exec('underline')
-          }}
-          className={
-            activeFormats.has('underline') ? 'bg-blue-100 text-blue-600' : ''
-          }
-        >
-          <img src={UnderlineIcon} alt='Underline' className='h-4 w-4' />
-        </Button>
-
-        {/* Strike */}
-        <Button
-          variant={activeFormats.has('strikethrough') ? 'default' : 'ghost'}
-          size='icon'
-          disabled={disabled}
-          onClick={(e) => {
-            e.stopPropagation()
-            exec('strikeThrough')
-          }}
-          className={
-            activeFormats.has('strikethrough')
-              ? 'bg-blue-100 text-blue-600'
-              : ''
-          }
-        >
-          <img src={StrikeIcon} alt='Strike' className='h-4 w-4' />
-        </Button>
-
-        {/* Text Color */}
-        <Popover open={showTextColor} onOpenChange={setShowTextColor}>
-          <PopoverTrigger asChild>
-            <div data-popover-trigger>
-              <Button variant='ghost' size='icon' disabled={disabled} onClick={(e) => {
-                e.stopPropagation()
-                setShowTextColor(!showTextColor)
-              }}>
-                {selectedColor ? (
-                  <div
-                    className='h-4 w-4 rounded'
-                    style={{ backgroundColor: selectedColor }}
-                  />
-                ) : (
-                  <img
-                    src={TextColorIcon}
-                    alt='Text Color'
-                    className='h-4 w-4'
-                  />
-                )}
-              </Button>
-            </div>
-          </PopoverTrigger>
-          <PopoverContent className='w-48'>
-            <div className='grid grid-cols-6 gap-2 p-2'>
-              {colors.map((c) => (
-                <button
-                  key={c}
-                  className='h-6 w-6 rounded border border-gray-300 transition-transform hover:scale-110'
-                  style={{ backgroundColor: c }}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    setSelectedColor(c)
-                    exec('foreColor', c)
-                    setShowTextColor(false)
-                  }}
-                  title={c}
-                />
-              ))}
-            </div>
-          </PopoverContent>
-        </Popover>
-
-        {/* Alignment Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant='ghost' size='icon' disabled={disabled}>
-              <img src={AlignIcon} alt='Align' className='h-4 w-4' />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent className='flex flex-col items-start'>
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation()
-                exec('justifyLeft')
-              }}
-              className='cursor-pointer'
-            >
-              <AlignLeftIcon className='mr-2 h-4 w-4' />
-              Align Left
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation()
-                exec('justifyCenter')
-              }}
-              className='cursor-pointer'
-            >
-              <AlignCenterIcon className='mr-2 h-4 w-4' />
-              Center
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={(e) => {
-                e.stopPropagation()
-                exec('justifyRight')
-              }}
-              className='cursor-pointer'
-            >
-              <AlignRightIcon className='mr-2 h-4 w-4' />
-              Align Right
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {/* Link */}
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          disabled={disabled} 
-          onClick={handleLinkButtonClick}
-        >
-          <img src={LinkIcon} alt="Link" className="w-4 h-4" />
-        </Button>
-
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogContent className='sm:max-w-md'>
-            <DialogHeader>
-              <DialogTitle>Insert Image</DialogTitle>
-            </DialogHeader>
-            <div className='flex flex-col gap-4'>
-              <Input
-                type='url'
-                placeholder='Enter image URL'
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-              />
-            </div>
-            <DialogFooter>
+    <TooltipProvider>
+      <div className='mt-2 flex w-full items-center justify-between'>
+        <div className='flex flex-row flex-wrap items-center gap-2'>
+          {/* Bold */}
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button
-                variant='secondary'
+                variant={activeFormats.has('bold') ? 'default' : 'ghost'}
+                size='icon'
+                disabled={disabled}
                 onClick={(e) => {
                   e.stopPropagation()
-                  setOpen(false)
+                  exec('bold')
                 }}
+                className={
+                  activeFormats.has('bold') ? 'bg-blue-100 text-blue-600' : ''
+                }
               >
-                Cancel
+                <img src={BoldIcon} alt='Bold' className='h-4 w-4' />
               </Button>
-              <Button onClick={handleInsert}>Insert</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Bold</p>
+            </TooltipContent>
+          </Tooltip>
 
-        {/* Attach File */}
-        {showAttachmentButton && (
-          <Button
-            variant='ghost'
-            size='icon'
-            disabled={disabled}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleFileAttachment()
-            }}
-          >
-            <img src={AttachIcon} alt='Attach' className='h-4 w-4' />
-          </Button>
-        )}
-
-        {/* Emoji */}
-        <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-          <PopoverTrigger asChild>
-            <div data-popover-trigger onClick={(e) => e.stopPropagation()}>
-              <Button variant='ghost' size='icon' disabled={disabled}>
-                <img src={SmileIcon} alt='Emoji' className='h-4 w-4' />
+          {/* Italic */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={activeFormats.has('italic') ? 'default' : 'ghost'}
+                size='icon'
+                disabled={disabled}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('italic')
+                }}
+                className={
+                  activeFormats.has('italic') ? 'bg-blue-100 text-blue-600' : ''
+                }
+              >
+                <img src={ItalicIcon} alt='Italic' className='h-4 w-4' />
               </Button>
-            </div>
-          </PopoverTrigger>
-          <PopoverContent className='max-h-[345px] overflow-y-scroll w-full'>
-            <div className='grid grid-cols-5 gap-2 p-2'>
-              {emojis.map((emoji) => (
-                <button
-                  key={emoji}
-                  className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Italic</p>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Underline */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={activeFormats.has('underline') ? 'default' : 'ghost'}
+                size='icon'
+                disabled={disabled}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('underline')
+                }}
+                className={
+                  activeFormats.has('underline') ? 'bg-blue-100 text-blue-600' : ''
+                }
+              >
+                <img src={UnderlineIcon} alt='Underline' className='h-4 w-4' />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Underline</p>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Strike */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={activeFormats.has('strikethrough') ? 'default' : 'ghost'}
+                size='icon'
+                disabled={disabled}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('strikeThrough')
+                }}
+                className={
+                  activeFormats.has('strikethrough')
+                    ? 'bg-blue-100 text-blue-600'
+                    : ''
+                }
+              >
+                <img src={StrikeIcon} alt='Strike' className='h-4 w-4' />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Strikethrough</p>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Text Color */}
+          <Popover open={showTextColor} onOpenChange={setShowTextColor}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <div data-popover-trigger>
+                    <Button variant='ghost' size='icon' disabled={disabled} onClick={(e) => {
+                      e.stopPropagation()
+                      setShowTextColor(!showTextColor)
+                    }}>
+                      {selectedColor ? (
+                        <div
+                          className='h-4 w-4 rounded'
+                          style={{ backgroundColor: selectedColor }}
+                        />
+                      ) : (
+                        <img
+                          src={TextColorIcon}
+                          alt='Text Color'
+                          className='h-4 w-4'
+                        />
+                      )}
+                    </Button>
+                  </div>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Text Color</p>
+              </TooltipContent>
+            </Tooltip>
+            <PopoverContent className='w-48'>
+              <div className='grid grid-cols-6 gap-2 p-2'>
+                {colors.map((c) => (
+                  <button
+                    key={c}
+                    className='h-6 w-6 rounded border border-gray-300 transition-transform hover:scale-110'
+                    style={{ backgroundColor: c }}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setSelectedColor(c)
+                      exec('foreColor', c)
+                      setShowTextColor(false)
+                    }}
+                    title={c}
+                  />
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          {/* Alignment Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant='ghost' size='icon' disabled={disabled}>
+                    <img src={AlignIcon} alt='Align' className='h-4 w-4' />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Text Alignment</p>
+                </TooltipContent>
+              </Tooltip>
+
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className='flex flex-col items-start'>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('justifyLeft')
+                }}
+                className='cursor-pointer'
+              >
+                <AlignLeftIcon className='mr-2 h-4 w-4' />
+                Align Left
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('justifyCenter')
+                }}
+                className='cursor-pointer'
+              >
+                <AlignCenterIcon className='mr-2 h-4 w-4' />
+                Center
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation()
+                  exec('justifyRight')
+                }}
+                className='cursor-pointer'
+              >
+                <AlignRightIcon className='mr-2 h-4 w-4' />
+                Align Right
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Link */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={disabled}
+                onClick={handleLinkButtonClick}
+              >
+                <img src={LinkIcon} alt="Link" className="w-4 h-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Insert Link</p>
+            </TooltipContent>
+          </Tooltip>
+
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className='sm:max-w-md'>
+              <DialogHeader>
+                <DialogTitle>Insert Image</DialogTitle>
+              </DialogHeader>
+              <div className='flex flex-col gap-4'>
+                <Input
+                  type='url'
+                  placeholder='Enter image URL'
+                  value={imageUrl}
+                  onChange={(e) => setImageUrl(e.target.value)}
+                />
+              </div>
+              <DialogFooter>
+                <Button
+                  variant='secondary'
                   onClick={(e) => {
                     e.stopPropagation()
-                    exec('insertText', emoji)
+                    setOpen(false)
                   }}
                 >
-                  {emoji}
-                </button>
-              ))}
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
+                  Cancel
+                </Button>
+                <Button onClick={handleInsert}>Insert</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
 
-      <div>
-        {/* Remove Format */}
-        <Button
-          variant='ghost'
-          size='icon'
-          disabled={disabled}
-          onClick={removeFormatting}
-          title='Delete'
-        >
-          <Trash2 className='h-4 w-4 cursor-pointer hover:text-red-500' />
-        </Button>
-      </div>
+          {/* Attach File */}
+          {showAttachmentButton && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  disabled={disabled}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleFileAttachment()
+                  }}
+                >
+                  <img src={AttachIcon} alt='Attach' className='h-4 w-4' />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Attach File</p>
+              </TooltipContent>
+            </Tooltip>
+          )}
 
-      {/* Enhanced Link Dialog */}
-      <Dialog open={showLinkDialog} onOpenChange={setShowLinkDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Insert Link</DialogTitle>
-          </DialogHeader>
-          <div className='space-y-4'>
-            <div>
-              <label className='block text-sm font-medium text-gray-700 mb-2'>
-                Display as
-              </label>
-              <input
-                type='text'
-                value={linkDisplayText}
-                onChange={(e) => setLinkDisplayText(e.target.value)}
-                placeholder='Text to display'
-                className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
-              />
-            </div>
-            
-            <div>
-              <label className='block text-sm font-medium text-gray-700 mb-2'>
-                Web address (URL)
-              </label>
-              <input
-                type='url'
-                value={linkUrl}
-                onChange={(e) => setLinkUrl(e.target.value)}
-                placeholder='https://example.com'
-                className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
-                autoFocus
-              />
-            </div>
+          {/* Emoji */}
+          <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <div data-popover-trigger onClick={(e) => e.stopPropagation()}>
+                    <Button variant='ghost' size='icon' disabled={disabled}>
+                      <img src={SmileIcon} alt='Emoji' className='h-4 w-4' />
+                    </Button>
+                  </div>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Insert Emoji</p>
+              </TooltipContent>
+            </Tooltip>
+            <PopoverContent className='max-h-[345px] overflow-y-scroll w-full'>
+              <div className='grid grid-cols-5 gap-2 p-2'>
+                {emojis.map((emoji) => (
+                  <button
+                    key={emoji}
+                    className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      exec('insertText', emoji)
+                    }}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
 
-            <div className='flex justify-end gap-2'>
+        <div>
+          {/* Remove Format */}
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button
-                variant='secondary'
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setShowLinkDialog(false)
-                  setLinkUrl('')
-                  setLinkDisplayText('')
-                }}
+                variant='ghost'
+                size='icon'
+                disabled={disabled}
+                onClick={removeFormatting}
               >
-                Cancel
+                <Trash2 className='h-4 w-4 cursor-pointer hover:text-red-500' />
               </Button>
-              <Button
-                onClick={handleInsertLink}
-                disabled={!linkUrl.trim()}
-              >
-                OK
-              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Clear All Content</p>
+            </TooltipContent>
+          </Tooltip>
+        </div>
+
+        {/* Enhanced Link Dialog */}
+        <Dialog open={showLinkDialog} onOpenChange={setShowLinkDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Insert Link</DialogTitle>
+            </DialogHeader>
+            <div className='space-y-4'>
+              <div>
+                <label className='block text-sm font-medium text-gray-700 mb-2'>
+                  Display as
+                </label>
+                <input
+                  type='text'
+                  value={linkDisplayText}
+                  onChange={(e) => setLinkDisplayText(e.target.value)}
+                  placeholder='Text to display'
+                  className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+                />
+              </div>
+
+              <div>
+                <label className='block text-sm font-medium text-gray-700 mb-2'>
+                  Web address (URL)
+                </label>
+                <input
+                  type='url'
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  placeholder='https://example.com'
+                  className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+                  autoFocus
+                />
+              </div>
+
+              <div className='flex justify-end gap-2'>
+                <Button
+                  variant='secondary'
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setShowLinkDialog(false)
+                    setLinkUrl('')
+                    setLinkDisplayText('')
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleInsertLink}
+                  disabled={!linkUrl.trim()}
+                >
+                  OK
+                </Button>
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </TooltipProvider>
   )
 }
