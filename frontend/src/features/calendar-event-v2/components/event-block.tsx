@@ -14,6 +14,7 @@ interface EventBlockProps {
     appointment_color?: string
   }
   top: number
+  className?: string
   height: number
   fullWidth?: boolean
   viewType?: 'day' | 'week' | 'month'
@@ -31,6 +32,7 @@ export default function EventBlock({
   height,
   fullWidth,
   viewType = 'day',
+  className,
   onClick,
   style,
   onMouseEnter,
@@ -65,7 +67,7 @@ export default function EventBlock({
       }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`flex flex-col items-start gap-1 pointer-events-auto absolute truncate !min-h-[25px] cursor-pointer overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all duration-150 hover:scale-[1.02] hover:shadow-md ${fullWidth ? 'right-0 left-0 mx-4' : 'right-1 left-1'
+      className={`flex flex-col items-start gap-1 ${className || ""} pointer-events-auto absolute truncate !min-h-[25px] cursor-pointer overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all duration-150 hover:scale-[1.02] hover:shadow-md ${fullWidth ? 'right-0 left-0 mx-4' : 'right-1 left-1'
         }`}
       style={{
         top: `${top}px`,
