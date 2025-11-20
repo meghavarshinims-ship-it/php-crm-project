@@ -49,7 +49,7 @@ const ConfirmDeleteNotes = ({ open, setOpen, deleteNotesId }: Props) => {
                 <DialogHeader>
                     <DialogTitle>Delete Notes</DialogTitle>
                     <DialogDescription>
-                        Are you sure you want to delete this Notes?
+                        Are you sure you want to delete this Note?
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>

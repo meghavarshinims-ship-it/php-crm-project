@@ -62,11 +62,7 @@ public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $tot
      */
     public function content(): Content
     {
-        \Log::info("📧 InvoiceMail Content - Stripe Link for view:", [
-            'stripe_payment_link' => $this->stripePaymentLink,
-            'invoice_id' => $this->invoice['id'] ?? 'unknown'
-        ]);
-
+      
         return new Content(
             view: 'emails.invoice',
             with: [
@@ -86,14 +82,16 @@ public function __construct($invoice, $addressLine, $amountDue, $taxAmount, $tot
      */
     public function attachments(): array
     {
-        // Render the invoice Blade view as HTML
+            // Render the invoice Blade view as HTML
         $html = view('pdf.invoice', [
-            'invoice' => $this->invoice,
+            'invoice' => (object) $this->invoice,
             'addressLine' => $this->addressLine,
             'amountDue' => $this->amountDue,
             'taxAmount' => $this->taxAmount,
             'totalAmount' => $this->totalAmount,
             'paidAmount' => $this->paidAmount,
+            'viewType' => 'mail'
+            
         ])->render();
 
         // Generate PDF using mPDF

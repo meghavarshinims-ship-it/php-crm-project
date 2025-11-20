@@ -52,7 +52,8 @@ class CalendarAppointment extends Model implements AuditableContract
         'reminder_sent',
         'reminder_sent_at',
         'guest_list',
-
+        'appointment_color',
+        'task_id',
     ];
 
     protected $casts = [

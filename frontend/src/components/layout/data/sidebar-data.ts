@@ -324,17 +324,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
               },
-              ...(company?.is_reseller
-            ? [
-                {
-                  title: "Billing",
-                  url: `/${identifier}/billing`,
-                  icon: DollorIcon,
-                  permission: "dashboard.view",
-                  badge: 'Beta',
-                },
-              ]
-            : []),
+              {
+                title: 'Billing',
+                url: `/${identifier}/billingAccount`,
+                icon: DollorIcon,
+                permission: 'settings.calendar_master.view',
+              },
             ],
           },
           {

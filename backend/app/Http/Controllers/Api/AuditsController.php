@@ -7,6 +7,8 @@ use App\Http\Resources\AuditResource;
 use App\Http\Resources\DashboardAuditResource;
 use App\Models\Tenant\CalendarAppointment;
 use App\Models\Tenant\Contact;
+use App\Models\Tenant\Task;
+use App\Models\Tenant\Note;
 use App\Models\Tenant\EmailLog;
 use App\Models\Tenant\MessageLog;
 use App\Models\Tenant\Opportunity;
@@ -55,6 +57,16 @@ class AuditsController extends Controller
         $contact     = (clone $baseQuery)->where("auditable_type", Contact::class)
             ->whereIn('event', ['created', 'updated'])
             ->latest("id")->first();
+        $task     = (clone $baseQuery)->where("auditable_type", Task::class)
+            ->whereIn('event', ['created', 'deleted'])
+            ->latest("id")->first();
+        $note  = (clone $baseQuery)->where("auditable_type", Note::class)
+            ->whereIn('event', ['created', 'deleted'])
+            ->latest("id")->first();
+        $calendarappointment  = (clone $baseQuery)->where("auditable_type", CalendarAppointment::class)
+            ->whereIn('event', ['created', 'updated'])
+            ->latest("id")->first();
+            
 
         $emailLog    = (clone $baseQuery)->where("auditable_type", EmailLog::class)
             ->whereIn('event', ['created'])
@@ -69,7 +81,7 @@ class AuditsController extends Controller
             ->latest("id")->first();
 
         // Collect first 4
-        $audits = collect([$contact, $emailLog, $opportunity, $messageLog])
+        $audits = collect([$contact, $emailLog, $opportunity, $messageLog,$task, $note,$calendarappointment])
             ->filter()
             ->unique('id');
 
@@ -78,6 +90,9 @@ class AuditsController extends Controller
             EmailLog::class,
             Opportunity::class,
             MessageLog::class,
+            Task::class,
+            Note::class,
+            CalendarAppointment::class
         ];
 
         // Now get the latest ANY but not already in the 4

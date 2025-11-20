@@ -26,6 +26,7 @@ import {
   getBillingFormData,
   BillingFormData,
   getBillById,
+  getBillingOrganization,
 } from "../api/billingApi"
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
@@ -33,6 +34,7 @@ import { toast } from "@/lib/toast-utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/context/AuthContext"
+import { AlertCircle } from "lucide-react"
 
 
 export function AddBillingSkeleton() {
@@ -104,24 +106,53 @@ export function AddBillingSkeleton() {
 }
 // ✅ Validation schema
 const billingSchema = z.object({
+  type: z.string().optional(),
   company_id: z.string().nonempty("Company is required"),
   billing_frequency: z.string().nonempty("Billing frequency is required"),
   billing_type: z.string().nonempty("Billing type is required"),
-  cost: z.string().nonempty("Cost is required"),
+  cost: z
+  .string()
+  .nonempty("Cost is required")
+  .refine((val) => /^\d+(\.\d+)?$/.test(val), {
+    message: "Cost must be a valid number",
+  })
+  .refine((val) => Number(val) > 0, {
+    message: "Cost must be greater than 0",
+  }),
   billing_month: z.string().nonempty("Billing month is required"),
-  billing_date: z.string().nonempty("Billing date is required"),
+  billing_date: z.string().nonempty("Billing day is required"),
   billing_due_days: z
-    .string()
-    .nonempty("Billing due days are required")
-    .refine((val) => Number(val) <= 365, {
-      message: "Due days cannot exceed 365",
-    }),
-  tax_percentage: z.string().nonempty("Tax percentage is required"),
+  .string()
+  .nonempty("Billing due days are required")
+  .refine((val) => /^\d+$/.test(val), {
+    message: "Billing due days must be a valid number",
+  })
+  .refine((val) => Number(val) > 0, {
+    message: "Billing due days must be greater than 0",
+  })
+  .refine((val) => Number(val) <= 365, {
+    message: "Due days cannot exceed 365",
+  }),
+  tax_percentage: z
+  .string()
+  .nonempty("Tax percentage is required")
+  .refine((val) => /^\d+(\.\d+)?$/.test(val), {
+    message: "Tax percentage must be a valid number",
+  })
+  .refine((val) => Number(val) <= 100, {
+    message: "Tax percentage cannot exceed 100%",
+  }),
   invoice_notes: z.string().optional(),
   total: z.string().optional(),
 })
 
 type BillingFormValues = z.infer<typeof billingSchema>
+export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+  if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  if ((value?.length ?? 0) === 0 && e.key === " ") {
+    e.preventDefault();
+  }
+};
 
 const AddBillingForm: React.FC = () => {
   const { identifier, id } = useParams({ strict: false })
@@ -133,20 +164,19 @@ const AddBillingForm: React.FC = () => {
 
 
   const [formData, setFormData] = useState<BillingFormData>({
-    companies: [],
     billing_frequency_options: [],
     billing_type_options: [],
     months: [],
   })
-  const [loading, setLoading] = useState(false)
   const [costText, setCostText] = useState('')
-   const [employeeCount, setEmployeeCount] = useState(0)
+  const [employeeCount, setEmployeeCount] = useState(0)
 
 
 
   const form = useForm<BillingFormValues>({
     resolver: zodResolver(billingSchema),
     defaultValues: {
+      type: "companies",
       company_id: "",
       billing_frequency: "",
       billing_type: "",
@@ -159,14 +189,15 @@ const AddBillingForm: React.FC = () => {
       total:'0'
     },
   })
+  const [loadingDropdowns, setLoadingDropdowns] = useState(false);
+  const [loadingBilling, setLoadingBilling] = useState(false);
+  const { mutateAsync: createBill, isPending: creating } = useCreateBill();
+  const { mutateAsync: updateBill, isPending: updating } = useUpdateBill();
 
-  const { mutateAsync: createBill, isPending: creating } = useCreateBill()
-  const { mutateAsync: updateBill, isPending: updating } = useUpdateBill()
-
-  // ✅ Fetch dropdown data
+  const loading = loadingDropdowns || loadingBilling || creating || updating;
   useEffect(() => {
     const fetchData = async () => {
-       setLoading(true)
+       setLoadingDropdowns(true)
       try {
       const resellerId = company?.reseller_id ?? 0;
        const res = await getBillingFormData(resellerId);
@@ -174,17 +205,16 @@ const AddBillingForm: React.FC = () => {
       }  catch {
         toast.error("Failed to load form data", { duration: 3000 })
       } finally {
-        setLoading(false)
+        setLoadingDropdowns(false)
       }
     }
     fetchData()
   }, [])
 
-  // ✅ Load billing (edit)
   useEffect(() => {
     const fetchBilling = async () => {
       if (!billingId) return
-      setLoading(true)
+      setLoadingBilling(true)
       try {
         const billingData = await getBillById(billingId)
         form.reset({
@@ -201,15 +231,15 @@ const AddBillingForm: React.FC = () => {
       } catch {
         toast.error("Failed to load form data", { duration: 3000 })
       } finally {
-        setLoading(false)
+        setLoadingBilling(false)
       }
     }
     fetchBilling()
   }, [billingId])
 
-  // ✅ Submit
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
+      billing_users: data.type,
       company_id: Number(data.company_id),
       company: "N/A",
       billing_frequency: data.billing_frequency,
@@ -226,10 +256,10 @@ const AddBillingForm: React.FC = () => {
     try {
       if (billingId) {
         await updateBill({ id: billingId, bill: payload })
-        toast.success("Billing updated successfully")
+        toast.success("Billing updated successfully", {duration: 3000})
       } else {
-        await createBill(payload)
-        toast.success("Billing created successfully")
+        await createBill(payload as any)
+        toast.success("Billing created successfully", {duration: 3000})
       }
       navigate({ to: `/${identifier}/billing` })
     } catch (error: any) {
@@ -256,11 +286,9 @@ const AddBillingForm: React.FC = () => {
     }
   }
 
-  // ✅ Generate 1–30 options for billing date
   const billingDateOptions = Array.from({ length: 30 }, (_, i) => i + 1)
-
-
   const watchBillingFrequency = form.watch("billing_frequency")
+  const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")
   const watchCost = form.watch("cost")
   const watchTax = form.watch("tax_percentage")
@@ -274,7 +302,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
       if(watchBillingFrequency && watchBillingType){
         if(watchBillingType ==='employee'){
-            setCostText(`Cost per ${watchBillingFrequency} per Employee`)
+            setCostText(`Cost per ${watchBillingFrequency} `)
         } else {
           setCostText(`${toTitleCase(watchBillingType)} - Cost per ${watchBillingFrequency}`)
         }
@@ -288,10 +316,10 @@ useEffect(() => {
   const companyId = Number(watchCompanyId)
 
   
-    const selectedCompany = formData?.companies?.find(
+    const selectedCompany = clients?.find(
     (c: any) => Number(c.id) === companyId
   )
-    const employeeCount = selectedCompany?.employees_count || 0
+    const employeeCount = selectedCompany?.number_of_count || 0
       setEmployeeCount(employeeCount)
 
   if (!watchBillingType || !cost) {
@@ -312,6 +340,27 @@ useEffect(() => {
   }
 }, [watchBillingType, watchCost, watchTax, watchCompanyId, formData])
 
+const type = form.watch('type') || 'companies';
+const [clients, setClients] = useState<{ id: number; name: string; number_of_count: number }[]>([]);
+
+useEffect(() => {
+  const fetchAndSetClients = async () => {
+    try {
+      const orgData = await getBillingOrganization(type) ;
+      setFormData(prev => ({
+        ...prev,
+        ...orgData,
+      }));
+      setClients(orgData.data);
+
+      form.setValue('company_id', '');
+    } catch (err) {
+      console.error("Failed to fetch organizations", err);
+    }
+  };
+
+  fetchAndSetClients();
+}, [type]);
 
   return (
     <>
@@ -330,42 +379,102 @@ useEffect(() => {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="grid grid-cols-12 gap-6 rounded-xl bg-white py-4"
                 >
-                  {/* Company */}
-                  <div className="col-span-12 sm:col-span-4">
-                    <FormField
+                    {/* Type Dropdown */}
+                    <div className="col-span-12 sm:col-span-4">
+                      <FormField
                       control={form.control}
-                      name="company_id"
-                      render={({ field }) => (
+                      name="type"
+                      render={({ field,formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
-                          <FormLabel>
-                            Company <span className="text-red-500">*</span>
-                          </FormLabel>
+                          <FormLabel className="gap-1">Type <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
-                            <Select value={field.value} onValueChange={field.onChange}>
+                            <Select value={field.value || "companies"} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Company" />
+                                <SelectValue placeholder="Select Type" />
                               </SelectTrigger>
                               <SelectContent>
-                                {formData.companies.length > 0 ? (
-                                  formData.companies.map((c) => (
-                                    <SelectItem key={c.id} value={String(c.id)}>
-                                      {c.name}
-                                    </SelectItem>
-                                  ))
-                                ) : (
-                                  <SelectItem value="na" disabled>
-                                    No companies available
-                                  </SelectItem>
-                                )}
+                                <SelectItem value="companies">Company</SelectItem>
+                                <SelectItem value="resellers">Reseller</SelectItem>
                               </SelectContent>
                             </Select>
                           </FormControl>
-                          <FormMessage className="text-red-500" />
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs"/>
+                            </div>
+                          )}
                         </FormItem>
-                      )}
+                      )}}
+                    />
+                    </div>
+
+                    {/* Client / Company Dropdown */}
+                    <div className="col-span-12 sm:col-span-4">
+                    <FormField
+                      control={form.control}
+                      name="company_id"
+                      render={({ field , formState}) => {
+                        const [searchTerm, setSearchTerm] = React.useState("");
+
+                        const filteredClients = React.useMemo(() => {
+                          if (!searchTerm) return clients;
+                          return clients.filter((c) =>
+                            c.name.toLowerCase().includes(searchTerm.toLowerCase())
+                          );
+                        }, [searchTerm, clients]);
+                        const fieldError = formState.errors[field.name];
+                        return (
+                          <FormItem>
+                            <FormLabel className="gap-1">
+                              Company <span className="text-red-500">*</span>
+                            </FormLabel>
+                            <FormControl>
+                              <Select value={field.value} onValueChange={field.onChange}>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select Company" />
+                                </SelectTrigger>
+
+                                <SelectContent className="max-h-80 overflow-y-auto">
+                                  {/* Sticky search input */}
+                                  {clients.length > 0 && (
+                                    <div className="sticky top-[-5px] z-10 bg-white px-2 pt-1 pb-2 border-b">
+                                      <input
+                                        type="text"
+                                        placeholder="Search..."
+                                        className="w-full px-2 py-1 border rounded"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                      />
+                                    </div>
+                                  )}
+
+                                  {/* Render filtered companies */}
+                                  {filteredClients.length > 0
+                                    ? filteredClients.map((c) => (
+                                        <SelectItem key={c.id} value={String(c.id)}>
+                                          {c.name}
+                                        </SelectItem>
+                                      ))
+                                    : (
+                                        <SelectItem value="na" disabled>No Company available</SelectItem>
+                                      )}
+                                </SelectContent>
+                              </Select>
+                            </FormControl>
+                            {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
+                          </FormItem>
+                        );
+                      }}
                     />
                   </div>
-
                   {/* Dynamic Selects */}
                   {[
                     {
@@ -388,9 +497,11 @@ useEffect(() => {
                       <FormField
                         control={form.control}
                         name={name as keyof BillingFormValues}
-                        render={({ field }) => (
+                        render={({ field , formState }) => {
+                          const fieldError = formState.errors[field.name]
+                          return (
                           <FormItem>
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
@@ -399,17 +510,29 @@ useEffect(() => {
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  {options.map((opt) => (
-                                    <SelectItem key={opt.value} value={String(opt.value)}>
-                                      {opt.label}
-                                    </SelectItem>
-                                  ))}
+                                  {options.map((opt) => {
+                                    let displayLabel = opt.label;
+                                    if (name === "billing_type" && opt.value === "employee") {
+                                      displayLabel =
+                                      watchType === "companies" ? "Per Employee" : "Per Employee";
+                                    }
+                                    return (
+                                      <SelectItem key={opt.value} value={String(opt.value)}>
+                                        {displayLabel}
+                                      </SelectItem>
+                                    );
+                                  })}
                                 </SelectContent>
                               </Select>
                             </FormControl>
-                            <FormMessage className="text-red-500" />
+                            {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                           </FormItem>
-                        )}
+                        )}}
                       />
                     </div>
                   ))}
@@ -421,15 +544,17 @@ useEffect(() => {
                     <FormField
                       control={form.control}
                       name="billing_date"
-                      render={({ field }) => (
+                      render={({ field , formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
-                          <FormLabel>
-                            Billing Date <span className="text-red-500">*</span>
+                          <FormLabel className="gap-1">
+                            Billing Days <span className="text-red-500">*</span>
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select Day (1–30)" />
+                                <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
                                 {billingDateOptions.map((day) => (
@@ -440,9 +565,14 @@ useEffect(() => {
                               </SelectContent>
                             </Select>
                           </FormControl>
-                          <FormMessage className="text-red-500" />
+                           {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                         </FormItem>
-                      )}
+                      )}}
                     />
                   </div>
                   {/* Cost */}
@@ -450,26 +580,32 @@ useEffect(() => {
                     <FormField
                       control={form.control}
                       name="cost"
-                      render={({ field }) => (
+                      render={({ field , formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
                         <div className="flex justify-between items-center">
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {costText ? costText : "Cost ($)"} <span className="text-red-500">*</span>
                             </FormLabel>
-
-                            {/* ✅ Show employee count only if billing type is employee */}
-                            {watchBillingType === "employee" && (
-                              <span className="text-sm font-medium text-gray-600">
-                                Total Employee(s): {employeeCount}
-                              </span>
-                            )}
                           </div>
                           <FormControl>
                             <Input type="number" placeholder="Enter Cost" {...field} />
                           </FormControl>
-                          <FormMessage className="text-red-500" />
+                           {/* ✅ Show employee count only if billing type is employee */}
+                            {watchBillingType === "employee" && (
+                              <span className="text-sm font-medium text-gray-600">
+                                Total {watchType ==='companies' ? "Employees": "Employees" } : {employeeCount}
+                              </span>
+                            )}
+                           {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                         </FormItem>
-                      )}
+                      )}}
                     />
                   </div>
                   {/* Due Days & Tax */}
@@ -481,9 +617,11 @@ useEffect(() => {
                       <FormField
                         control={form.control}
                         name={name as keyof BillingFormValues}
-                        render={({ field }) => (
+                        render={({ field , formState }) => {
+                          const fieldError = formState.errors[field.name]
+                          return (
                           <FormItem>
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
@@ -491,11 +629,17 @@ useEffect(() => {
                                 type="number"
                                 placeholder={`Enter ${label}`}
                                 {...field}
+                                onKeyDown={preventLeadingSpace(field.value)}
                               />
                             </FormControl>
-                            <FormMessage className="text-red-500" />
+                             {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                           </FormItem>
-                        )}
+                        )}}
                       />
                     </div>
                   ))}
@@ -507,7 +651,7 @@ useEffect(() => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            Total ($) <span className="text-red-500">*</span>
+                            Total Cost ($)
                           </FormLabel>
                           <FormControl>
                             <Input type="number" disabled placeholder="" className="disabled:text-black disabled:bg-gray-100" {...field} />
@@ -528,7 +672,7 @@ useEffect(() => {
                         <FormItem>
                           <FormLabel>Invoice Notes</FormLabel>
                           <FormControl>
-                            <Textarea placeholder="Enter any notes..." rows={3} {...field} />
+                            <Textarea placeholder="Enter Your Invoice Notes..." rows={3} {...field} />
                           </FormControl>
                           <FormMessage className="text-red-500" />
                         </FormItem>
@@ -538,7 +682,7 @@ useEffect(() => {
 
                   {/* Buttons */}
                   <div className="col-span-12 mt-4 flex justify-end gap-3">
-                    <Button type="reset" variant="outline" onClick={() => form.reset()}>
+                    <Button type="reset" variant="outline" onClick={() => navigate({ to: `/${identifier}/billing` })}>
                       Cancel
                     </Button>
                     <Button type="submit" disabled={creating || updating}>

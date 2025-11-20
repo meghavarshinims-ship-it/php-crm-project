@@ -15,13 +15,13 @@ export const listCalendar = async ({
   limit = 10,
   ...rest
 }: Params) => {
-  const { data } = await axios.get<CalendarResponse>(`/calendars`, {
+  const { data } = await axios.get<CalendarResponse>(`/calendars/details`, {
     params: {
       page,
       limit,
       ...rest,
     },
   })
-
+  console.log('ShareableCalendarResponse', data)
   return data
 }

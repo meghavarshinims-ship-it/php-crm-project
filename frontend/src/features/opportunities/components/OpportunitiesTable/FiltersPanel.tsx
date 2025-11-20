@@ -26,6 +26,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { TeamMemberMultiSelect } from "@/components/searchable-dropdowns/team-member-search"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -112,11 +113,11 @@ export function MultiSelect({
             <label className="text-sm font-medium">{label}</label>
             <Popover>
                 <PopoverTrigger asChild>
-                    <Button variant="outline" 
-                            className={cn(
-                                "w-full justify-between text-muted-foreground border-[1.5px] border-[var(--crm-btn-color)] overflow-clip",
-                                className // ✅ FIXED — now className is used
-                            )}>
+                    <Button variant="outline"
+                        className={cn(
+                            "w-full justify-between text-muted-foreground border-[1.5px] border-gray-400 overflow-clip",
+                            className // ✅ FIXED — now className is used
+                        )}>
                         {selectedValues.length > 0 ? selectedValues.join(", ") : `Select ${label}`}
                     </Button>
                 </PopoverTrigger>
@@ -160,11 +161,11 @@ export function MultiSelect({
     )
 }
 
-export function PannelContent({ isOpen, setIsOpen, data}: any) {
+export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const [selectedFilters, setSelectedFilters] = useState<{ [key: string]: string[] }>({})
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
     const { owners, statuses, sources } = useFiltersData()
-     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
+    const filterConfig: Record<string, (item: any) => string | null | undefined> = {
         // Owner: (d) => d.owner,
         // Followers: (d) => d.follower,
         // Status: (d) => d.opportunityStatus,
@@ -192,18 +193,17 @@ export function PannelContent({ isOpen, setIsOpen, data}: any) {
 
             {/* Scrollable Content */}
             <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
-                <MultiSelect
+                <TeamMemberMultiSelect
                     label="Owner"
-                    options={owners}
-                    selected={selectedFilters.Owner ?? []}
-                    onChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
+                    value={selectedFilters.Owner ?? []}
+                    onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Owner: val }))}
                     className="bg-white"
                 />
-                <MultiSelect
+
+                <TeamMemberMultiSelect
                     label="Follower"
-                    options={owners}
-                    selected={selectedFilters.Followers ?? []}
-                    onChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
+                    value={selectedFilters.Followers ?? []}
+                    onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
                 />
                 <MultiSelect
@@ -277,7 +277,7 @@ export function PannelContent({ isOpen, setIsOpen, data}: any) {
 
 export function FiltersPanel({ type, data }: any) {
     const [isOpen, setIsOpen] = useState(false)
-    
+
     // const { data: opportunities, refetch, isLoading: isLoadingOpportunities } = useOpportunities(selectedFilters)
     // API state
     // const [owners, setOwners] = useState<string[]>([])
@@ -316,7 +316,7 @@ export function FiltersPanel({ type, data }: any) {
                     <p>Filters</p>
                 </TooltipContent>
             </Tooltip>
-            
+
 
             {/* Overlay */}
             {isOpen && (

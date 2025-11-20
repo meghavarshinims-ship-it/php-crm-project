@@ -2,7 +2,7 @@ import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Bell, PlusCircle, MoreVertical, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+// import { Checkbox } from "@/components/ui/checkbox"
 import {
   Popover,
   PopoverContent,
@@ -20,6 +20,8 @@ import {
 import { toast } from "@/lib/toast-utils"
 import InvoiceAddPaymentModal from "./InvoiceAddPaymentModal"
 import { sendInvoiceRemainder } from "../api/invoice"
+import { useAuth } from "@/context/AuthContext"
+import { useDownloadInvoicePDF } from "../hooks/useInvoice"
 
 export interface Invoice {
   id: number
@@ -34,35 +36,35 @@ export interface Invoice {
 }
 
 export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
-  {
-    id: "select",
-    header: ({ table }) => (
-      <div className="flex w-12 items-center justify-center">
-        <Checkbox
-          checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
-          }
-          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-          onClick={(e) => e.stopPropagation()}
-          className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-        />
-      </div>
-    ),
-    cell: ({ row }) => (
-      <div className="flex w-12 items-center justify-center">
-        <Checkbox
-          checked={row.getIsSelected()}
-          onCheckedChange={(value) => row.toggleSelected(!!value)}
-          onClick={(e) => e.stopPropagation()}
-          className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
-        />
-      </div>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    size: 50,
-  },
+  // {
+  //   id: "select",
+  //   header: ({ table }) => (
+  //     <div className="flex w-12 items-center justify-center">
+  //       <Checkbox
+  //         checked={
+  //           table.getIsAllPageRowsSelected() ||
+  //           (table.getIsSomePageRowsSelected() && "indeterminate")
+  //         }
+  //         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+  //         onClick={(e) => e.stopPropagation()}
+  //         className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //       />
+  //     </div>
+  //   ),
+  //   cell: ({ row }) => (
+  //     <div className="flex w-12 items-center justify-center">
+  //       <Checkbox
+  //         checked={row.getIsSelected()}
+  //         onCheckedChange={(value) => row.toggleSelected(!!value)}
+  //         onClick={(e) => e.stopPropagation()}
+  //         className="scale-125 border-[1.5px] border-gray-300 bg-white shadow-none"
+  //       />
+  //     </div>
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   size: 50,
+  // },
   {
     accessorKey: "id",
     header: ({column}) => 
@@ -122,7 +124,10 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">{row.original.billing_frequency.toUpperCase()}</div>
+      <div className="text-gray-600">
+        {row.original.billing_frequency?.toUpperCase() ?? "-"}
+      </div>
+
     ),
   },
   {
@@ -244,17 +249,30 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       const [confirmPDF, setConfirmPDF] = useState(false)
       const [confirmReminder, setConfirmReminder] = useState(false)
       const [loading, setLoading] = useState(false)
+      const { user, company } = useAuth()
+      const { mutate: downloadPDF, isPending: pdfLoading } = useDownloadInvoicePDF();
+      const toalpaidAmount = Number(invoice.total_amount);
+      const paidAmount = Number(invoice.paid_amount);
 
+      // Calculate due amount
+      const duetotalAmount = toalpaidAmount - paidAmount;
       const handleExport = async () => {
-        setLoading(true)
-        setTimeout(() => {
-          toast.success(`Invoice exported as PDF successfully`, {
-            duration: 3000,
-          })
-          setLoading(false)
-          setConfirmPDF(false)
-        }, 1000)
-      }
+        if (!invoice?.id) return;
+
+        downloadPDF(invoice.id, {
+          onSuccess: () => {
+            toast.success(`Invoice exported as PDF successfully`, {
+              duration: 3000,
+            });
+            setConfirmPDF(false);
+          },
+          onError: () => {
+            toast.error("Failed to export PDF. Please try again.", {
+              duration: 3000,
+            });
+          }
+        });
+      };
 
     const handleReminder = async () => {
     if (!invoice?.id) return;
@@ -287,22 +305,24 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="absolute right-0 h-auto w-[210px] p-0">
+            <PopoverContent className="absolute right-0 h-auto w-[200px] p-0">
               <div className="flex flex-col">
                 <div
-                  className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                  className={`flex items-center gap-3 px-4 py-2 
+                    ${status === "paid" ? "cursor-pointer hover:bg-[#F3F4F8]" : "opacity-50 cursor-not-allowed"}`}
                   onClick={(e) => {
-                    e.stopPropagation()
-                    setConfirmPDF(true)
+                    if (status !== "paid") return;
+                    e.stopPropagation();
+                    setConfirmPDF(true);
                   }}
                 >
                   <FileText className="text-muted-foreground h-5 w-5" />
-                  <span className="text-sm text-muted-foreground font-bold">
-                    Export as PDF
+                  <span className="text-sm text-muted-foreground font-semibold">
+                    {pdfLoading ? "Exporting..." : "Export as PDF"}
                   </span>
                 </div>
 
-               { status !=='paid' && <div
+               {/* { status !=='paid' && <div
                   className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -328,7 +348,36 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
                     Add Payment
                   </span>
                 </div>
-                }
+                } */}
+                {(user?.is_master_admin || company?.crm_type === "admin") && status !== 'paid' && (
+                  <>
+                    <div
+                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setConfirmReminder(true)
+                      }}
+                    >
+                      <Bell className="text-muted-foreground h-5 w-5" />
+                      <span className="text-sm text-muted-foreground font-semibold">
+                        Send Reminder
+                      </span>
+                    </div>
+
+                    <div
+                      className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-[#F3F4F8]"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setOpen(true)
+                      }}
+                    >
+                      <PlusCircle className="text-muted-foreground h-5 w-5" />
+                      <span className="text-sm text-muted-foreground font-semibold">
+                        Add Payment
+                      </span>
+                    </div>
+                  </>
+                  )}
               </div>
             </PopoverContent>
           </Popover>
@@ -340,6 +389,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
             clientName={"INV-"+invoice.id}
             invoiceID={invoice.id}
             companyID={invoice.company_id}
+            totalAmount={duetotalAmount}
           />
 
           {/* Confirm Export Dialog */}

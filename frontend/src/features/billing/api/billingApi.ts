@@ -3,8 +3,7 @@ import axios from "axios"
 export interface Company {
   id: number
   name: string
-  logo?: string | null
-  employees_count: number
+  number_of_count:number
 }
 
 export interface OptionItem {
@@ -27,6 +26,7 @@ export interface PaginationLinks {
 }
 
 export interface Billing {
+  billing_users?: string
   id?: number
   company_id: number
   company_name?: string
@@ -53,7 +53,6 @@ export const getBills = async (page = 1 , searchQuery: string): Promise<BillingL
   const { data } = await axios.get("/billings/list", {
     params: { page, search: searchQuery },
   }) 
-  console.log('billing data', data)
   return data
 }
 
@@ -80,7 +79,6 @@ export const deleteBill = async (id: number): Promise<void> => {
 }
 
 export interface BillingFormData {
-  companies: Company[]
   billing_frequency_options: OptionItem[]
   billing_type_options: OptionItem[]
   months: OptionItem[]
@@ -89,16 +87,27 @@ export interface BillingFormData {
 export const getBillingFormData = async (reseller_id:number): Promise<BillingFormData> => {
   const { data } = await axios.get(`/billings/add/data?reseller_id=${reseller_id}`)
   const payload = data?.data || {}
-
   return {
-    companies: payload.companies?.map((c: any) => ({
-      id: c.id,
-      name: c.name || "N/A",
-      logo: c.logo || null,
-      employees_count: c.employees_count
-    })) || [],
     billing_frequency_options: payload.billing_frequency_options || [],
     billing_type_options: payload.billing_type_options || [],
     months: payload.months || [],
   }
 }
+
+
+export const getBillingOrganization = async (
+  type:string
+) => {
+  const { data } = await axios.get(`/billing-organizations?type=${type}`);
+  return data || [];
+};
+
+export const stopInvoice = async (Id: number) => {
+  const { data } = await axios.post(`/billings/${Id}/stop-invoice`);
+  return data;
+};
+
+export const resumeInvoice = async (Id: number) => {
+  const { data } = await axios.post(`/billings/${Id}/resume-invoice`);
+  return data;
+};

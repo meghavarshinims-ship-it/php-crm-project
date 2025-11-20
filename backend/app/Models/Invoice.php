@@ -6,11 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes; // ← Add this
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
-    use HasFactory, SoftDeletes; // ← Use SoftDeletes here
+    use HasFactory, SoftDeletes;
 
     protected $table = 'invoices';
 
@@ -48,7 +48,6 @@ class Invoice extends Model
         'number_of_employees' => 'integer',
     ];
 
-    // 🕓 Enable soft deletes
     protected $dates = ['deleted_at'];
 
     // Relationships
@@ -83,10 +82,13 @@ class Invoice extends Model
         return $this->status === 'unpaid';
     }
 
-    public function calculateTotalPaid(): float
-    {
-        return $this->stripePayments()->completed()->sum('amount');
-    }
+ public function calculateTotalPaid(): float
+{
+    // Try different possible status values
+    return $this->stripePayments()
+                ->whereIn('status', ['unpaid', 'partially_paid', 'paid', 'success'])
+                ->sum('amount');
+}
 
     public function calculateRemainingBalance(): float
     {
@@ -100,13 +102,20 @@ class Invoice extends Model
     public function getPaymentStatus(): string
     {
         $remainingBalance = $this->calculateRemainingBalance();
+        $totalPaid = $this->calculateTotalPaid();
 
         if ($remainingBalance <= 0) {
             return 'paid';
-        } elseif ($this->calculateTotalPaid() > 0) {
+        } elseif ($totalPaid > 0) {
             return 'partially_paid';
         } else {
             return 'unpaid';
         }
     }
+
+    // ❌ REMOVE this scope from Invoice model - it doesn't belong here
+    // public function scopeCompleted($query)
+    // {
+    //     return $query->where('status', 'succeeded');
+    // }
 }

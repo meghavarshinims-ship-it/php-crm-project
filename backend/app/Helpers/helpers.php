@@ -902,21 +902,7 @@ function createCalendarAppointmentFromTask(Task $task)
             }
         }
 
-        // Conflict check
-        $exists = CalendarAppointment::where('calendar_id', $calendar->id)
-            ->where('record_status', 1)
-            ->where(function ($q) use ($startTimeUTC, $endTimeUTC) {
-                $q->where('start_time', '<', $endTimeUTC)
-                  ->where('end_time', '>', $startTimeUTC);
-            })->exists();
-
-        if ($exists) {
-            return [
-                'success' => false,
-                'data'    => null,
-                'message' => "Slot already booked for Task ID {$task->id}"
-            ];
-        }
+      
 
         // Create Calendar Appointment
         $appointment = CalendarAppointment::create([
@@ -941,7 +927,9 @@ function createCalendarAppointmentFromTask(Task $task)
             'user_timezone'      => $timezone,
             'reminder_type'      => 'email',
             'person_address'     => $task->contact->address ?? 'Default Address',
-            'guest_list'         => $finalGuestList ?? null, 
+            'guest_list'         => $finalGuestList ?? null,
+            'appointment_color' => $calendar->meeting_colour ?? '#4DB251',
+            'task_id' => $task->id
         ]);
 
         if (!empty($contactIdsToAttach)) {
@@ -993,6 +981,134 @@ function createCalendarAppointmentFromTask(Task $task)
             'success' => false,
             'data'    => null,
             'message' => "Failed to create appointment from Task ID {$task->id}: ".$e->getMessage()
+        ];
+    }
+}
+
+function updateCalendarAppointmentFromTask(Task $task)
+{
+    try {
+
+        $appointment = CalendarAppointment::where('task_id', $task->id)->first();
+
+        if (!$appointment) {
+            return [
+                'success' => false,
+                'message' => 'No existing appointment found for this task',
+                'data'    => null
+            ];
+        }
+
+        $employee = Employee::find($task->assigned_to);
+        $company  = getUserCompanyDetails();
+
+        // Get timezone - employee -> company -> fallback
+        $timezone = $employee->timezone->name 
+                    ?? $company->timezone->name 
+                    ?? 'Asia/Kolkata';
+
+        // Convert start/end time
+        if (!empty($task->appointment_start_time) && !empty($task->appointment_end_time)) {
+
+            $startTimeUser = Carbon::parse($task->appointment_start_time, $timezone);
+            $endTimeUser   = Carbon::parse($task->appointment_end_time, $timezone);
+
+        } else {
+            $startTimeUser = Carbon::parse($task->due_date, $timezone);
+            $endTimeUser   = $startTimeUser->copy()->addHour();
+        }
+
+        $startTimeUTC = $startTimeUser->clone()->setTimezone('UTC');
+        $endTimeUTC   = $endTimeUser->clone()->setTimezone('UTC');
+
+        /**
+         * Contact logic
+         */
+        $contactId     = $task->contact_id ?? null;
+        $contactEmail  = $task->contact->email ?? null;
+        $contactIds    = [];
+        $guestList     = [];
+
+        if ($contactEmail && !$contactId) {
+            $contactId = Contact::where('email', $contactEmail)->value('id');
+
+            if (!$contactId) {
+                $contact = Contact::create([
+                    'first_name' => $task->contact->first_name ?? null,
+                    'last_name'  => $task->contact->last_name ?? null,
+                    'email'      => $contactEmail,
+                    'phone'      => $task->contact->phone ?? null,
+                    'status'     => null,
+                    'office_no'  => $company->id ?? null,
+                ]);
+                $contactId = $contact->id;
+            }
+        }
+
+        if ($contactId) {
+            $contact = Contact::find($contactId);
+
+            if ($contact) {
+                $guestList[] = [
+                    'contact_id' => $contact->id,
+                    'email'      => $contact->email,
+                ];
+                $contactIds[] = $contact->id;
+            }
+        }
+
+        /**
+         * Update appointment
+         */
+        $appointment->update([
+            'first_name'        => $contact->first_name ?? $appointment->first_name,
+            'last_name'         => $contact->last_name ?? $appointment->last_name,
+            'email'             => $contact->email ?? $appointment->email,
+            'phone'             => $contact->phone ?? $appointment->phone,
+            'appointment_title' => $task->title,
+            'team_member'       => $employee->id,
+            'contact_id'        => $contactId,
+            'start_time'        => $startTimeUTC,
+            'end_time'          => $endTimeUTC,
+            'additional_info'   => $task->description,
+            'appointment_source'=> 'Task Update',
+            'opportunity_id'    => $task->opportunity_id,
+            'user_timezone'     => $timezone,
+            'guest_list'        => $guestList,
+        ]);
+
+        if (!empty($contactIds)) {
+            $appointment->contacts()->sync($contactIds);
+        }
+
+        /**
+         * Create update notification
+         */
+        Notification::create([
+            'title'               => 'Calendar Appointment Updated from Task '.$task->title,
+            'description'         => "The calendar appointment linked to task '{$task->title}' has been updated.",
+            'related_model'       => 'CalendarAppointment',
+            'related_model_id'    => $appointment->id,
+            'type'                => 'in_app',
+            'created_by_user_id'  => $task->created_by ?? null,
+            'assigned_to_user_id' => $employee->id,
+            'is_read'             => false,
+            'is_email_sent'       => false,
+            'is_active'           => true,
+        ]);
+
+        return [
+            'success' => true,
+            'message' => 'Appointment updated successfully',
+            'data'    => $appointment
+        ];
+
+    } catch (\Exception $e) {
+
+        return [
+            'success' => false,
+            'message' => $e->getMessage(),
+            'data'    => null
         ];
     }
 }

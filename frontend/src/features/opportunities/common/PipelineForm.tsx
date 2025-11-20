@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle, Trash2, GripVertical } from "lucide-react";
 import { Label } from "@/components/ui/label";
@@ -26,6 +26,7 @@ interface PipelineFormProps {
 export function PipelineForm({ editData = null, isEdit = false, refreshData }: PipelineFormProps) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
+    const stagesEndRef = useRef<HTMLDivElement>(null);
 
     const isAnyThingChangedInOpportunities = useOpportunitiesStore(
         (state) => state.isAnyThingChangedInOpportunities
@@ -33,7 +34,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
         (state) => state.setIsAnyThingChangedInOpportunities
     );
-    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
+    // const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
 
     const [pipelineName, setPipelineName] = useState("");
     const [pipeline_id, setPipeline_id] = useState("");
@@ -74,6 +75,11 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         };
         fetchPipelineData();
     }, [isEdit, editData]);
+
+    useEffect(() => {
+        stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [stages]);
+
 
     const resetForm = () => {
         setPipelineName("");
@@ -230,7 +236,6 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities);
             refreshData?.();
             navigate({ to: `/${identifier}/opportunities` });
-            setSelectedPipeline(0);
 
         } catch (error) {
             const err = error as AxiosError<any>;
@@ -247,7 +252,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                     .filter((msg): msg is string => typeof msg === "string");
 
                 if (messages.length > 0) {
-                    messages.forEach((msg) => toast.error(msg));
+                    messages.forEach((msg) => toast.error(msg, { duration: 3000 }));
                 } else {
                     toast.error(responseMessage, { duration: 3000 });
                 }
@@ -308,7 +313,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                             >
                                 {/* Drag Handle */}
                                 <div
-                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
+                                    className="flex items-center justify-center p-2 cursor-move text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0 mb-3"
                                     draggable
                                     onDragStart={(e) => handleDragStart(e, stage)}
                                 >
@@ -317,7 +322,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
 
                                 <div className="flex-1 space-y-2 w-full min-w-0">
                                     <Label>
-                                        Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)</span>}
+                                        Stage {index + 1} {stage.isInitial && <span className="text-xs text-blue-500">(Initial Stage)<span className="text-red-600">*</span></span>}
                                     </Label>
                                     <Input
                                         placeholder="Enter Stage Name"
@@ -360,10 +365,11 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                                 </div>
                             </div>
                         ))}
+                        <div ref={stagesEndRef} />
                     </div>
                     <Button
                         variant="ghost"
-                        className="flex items-center gap-2 w-full sm:w-auto"
+                        className="flex items-center gap-2 w-full sm:w-auto mb-3"
                         onClick={handleAddStage}
                     >
                         <img src="/images/pipeline/addpipline.svg" alt="add-pipline" /> Add Stage
@@ -378,7 +384,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                     onClick={() => {
                         resetForm();
                         navigate({ to: `/${identifier}/opportunities` });
-                        setSelectedPipeline(0);
+                        // setSelectedPipeline(0);
                     }}
                     className="w-[150px] h-[45px]"
                 >

@@ -15,6 +15,7 @@ import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { getEmployees, getSources } from '@/api/Opportunity'
+
 // import { useContacts } from '@/hooks/useContact'
 import {
   getCountries,
@@ -42,6 +43,7 @@ import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
+import { DatePickerDOB } from '../components/datePickerContact'
 
 interface PhoneInputFieldProps {
   name: string
@@ -97,7 +99,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
   return (
     <div className='relative mb-4 w-full gap-2'>
       <div className='flex items-center'>
-        <label className='mb-2 text-sm font-semibold text-black'>{label}</label>
+        <label className='mb-1 text-sm font-semibold text-black'>{label}</label>
         {required && <span className='text-destructive'> *</span>}
       </div>
       <Controller
@@ -126,7 +128,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     onCountryCodeChange?.(data.dialCode)
                   }
                 }}
-                inputClass='flex items-center border-2 border-[var(--crm-btn-color)] ring-[0.7px] ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                inputClass='flex items-center border border-gray-500 ring-[0.7px] ring-gray-500 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                 dropdownClass='overflow-auto top-8'
                 inputStyle={{ width: '100% !important' }}
@@ -264,6 +266,7 @@ function AddContact(): React.ReactElement {
       state: '',
       city: '',
       zipCode: '',
+      dob:"",
       preferredCommunities: [],
       preferredRegion: [],
       preferredHomeDesign: [],
@@ -518,6 +521,7 @@ function AddContact(): React.ReactElement {
       if (data.zipCode) formData.append('zip_code', data.zipCode)
       if (data.city) formData.append('city_id', data.city)
       if (data.state) formData.append('state_id', data.state)
+      if (data.dob) formData.append('dob', data.dob)
       if (selectedCountryId)
         formData.append('country_id', selectedCountryId.toString())
       if (data.priceRange)
@@ -854,6 +858,14 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
+              <DatePickerDOB
+                label="Date of Birth"  // The label that will appear above the date picker
+                placeholder="Select Date of Birth"
+                value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
+                onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
+              //  error={errors.dob}  // Optional error message
+              />
+
                 {/* <InputField
                   name="nickName"
                   label="Nick Name"
@@ -929,7 +941,7 @@ function AddContact(): React.ReactElement {
                   placeholder='Enter Address'
                   form={form}
                   handleInputTrim={handleInputTrim}
-                  // as='textarea'
+                  as='textarea'
                   rules={
                     {
                       // required: { value: true, message: "Address is required" }
@@ -997,6 +1009,9 @@ function AddContact(): React.ReactElement {
                   placeholder="Enter Office No"
                 // onCountryCodeChange={(code) => form.setValue("home_phone_number_country_code", code)}
                 /> */}
+
+
+
 
                 <SelectField
                   name='country'

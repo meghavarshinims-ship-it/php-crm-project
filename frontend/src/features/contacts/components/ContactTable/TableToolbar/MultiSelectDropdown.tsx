@@ -31,6 +31,7 @@ interface MultiSelectDropdownProps {
     clearAllFilters: undefined | boolean
     setClearAllFilters: React.Dispatch<React.SetStateAction<undefined | boolean>>
   }
+  setSelectedRows?: (rows: Record<number, boolean>) => void
 }
 
 export function MultiSelectDropdown({
@@ -40,6 +41,7 @@ export function MultiSelectDropdown({
   widthClass,
   selectedRows,
   clearAllFiltersObj,
+  setSelectedRows
 }: MultiSelectDropdownProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const [search, setSearch] = useState('');
@@ -193,7 +195,7 @@ export function MultiSelectDropdown({
         </div>
       </PopoverContent>
 
-      <ChangeStatusDialog openDialog={openDialog} setOpenDialog={setOpenDialog} selected={selected} setSelected={setSelected} />
+      <ChangeStatusDialog openDialog={openDialog} setOpenDialog={setOpenDialog} selected={selected} setSelected={setSelected} setSelectedRows={setSelectedRows} />
     </Popover>
   )
 }

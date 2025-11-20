@@ -84,6 +84,7 @@ export function ReplyEditor({
     formData.append("contact_id", String(cleanedEmailObj.contact_id));
     formData.append("employee_id", String(cleanedEmailObj.employee_id));
     formData.append("parent_id", String(cleanedEmailObj.parent_id));
+    formData.append("current_body", bodyText);
 
     // Append files (attachments[])
     if (cleanedEmailObj.attachments?.length) {
@@ -174,7 +175,7 @@ export function ReplyEditor({
 
       {/* Actions */}
       <div className="flex justify-end gap-2 mt-4 relative">
-        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label="Smart Assist"  />
+        <AiAssistanceButton textRef={textRef} setBodyText={setBodyText} body={bodyText} label="Smart Assist" mode="reply"  />
         <Button variant="outline" size="sm" onClick={() => setOpen(false)} className="flex items-center gap-2 px-8 py-[18px] shadow-sm bg-white">
           Cancel
         </Button>

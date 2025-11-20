@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef, useCallback } from "react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -13,18 +13,24 @@ import DollorIcon from '@/assets/Opportunity/dollorIcon.svg'
 import BusinessName from '@/assets/Opportunity/businessName.svg'
 import BusinessSource from '@/assets/Opportunity/businessSource.svg'
 import OpportunityAmount from '@/assets/Opportunity/opportunityAmount.svg'
-import { CirclePlus, PhoneIcon } from "lucide-react"
+import { CirclePlus, PhoneIcon, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import EditOpportunities from "../../dialogs/EditOpportunities"
 import { useNavigate, useParams } from '@tanstack/react-router'
-import { getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
+import { getOpportunitiesByStage, getOpportunityStages, reorderOpportunity, updateOpportunity } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import { AddOpportunityDialog } from "./AddOpportunityDialog"
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState"
 import showEmptyIconOpportunity from "@/assets/Opportunity/tableListEmptyOpportunity.svg"
 import { Separator } from "@/components/ui/separator"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type Deal = {
     id: string
@@ -50,15 +56,44 @@ type Column = {
         stages: { id: number; name: string }[]
     }
     totalAmount: number
+    count: number
+    currentPage: number
+    hasMore: boolean
+    isLoadingMore: boolean
 }
 
-// Drag state tracker to prevent race conditions
+// Drag state tracker
 let dragInProgress = false;
+
+// Throttle utility function
+function throttle<T extends (...args: any[]) => any>(
+    func: T,
+    delay: number
+): (...args: Parameters<T>) => void {
+    let timeoutId: NodeJS.Timeout | null = null;
+    let lastRan = 0;
+
+    return function (this: any, ...args: Parameters<T>) {
+        const now = Date.now();
+
+        if (now - lastRan >= delay) {
+            func.apply(this, args);
+            lastRan = now;
+        } else {
+            if (timeoutId) clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                func.apply(this, args);
+                lastRan = Date.now();
+            }, delay - (now - lastRan));
+        }
+    };
+}
 
 function DraggableCard({ deal }: { deal: Deal }) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
+    const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
 
     const colorClasses = [
         'bg-[#027A48] text-white',
@@ -70,11 +105,10 @@ function DraggableCard({ deal }: { deal: Deal }) {
         setIsDragging(true);
         dragInProgress = true;
 
-        // Set drag data
         e.dataTransfer.setData("dealId", deal.id);
+        e.dataTransfer.setData("stageName", deal.id); // Store for later use
         e.dataTransfer.effectAllowed = "move";
 
-        // Add dragging visual feedback
         if (e.currentTarget instanceof HTMLElement) {
             e.currentTarget.style.opacity = "0.5";
         }
@@ -83,12 +117,10 @@ function DraggableCard({ deal }: { deal: Deal }) {
     const handleDragEnd = (e: React.DragEvent) => {
         setIsDragging(false);
 
-        // Reset visual feedback
         if (e.currentTarget instanceof HTMLElement) {
             e.currentTarget.style.opacity = "1";
         }
 
-        // Reset drag state after a small delay
         setTimeout(() => {
             dragInProgress = false;
         }, 100);
@@ -138,7 +170,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                             <p className="text-xs text-gray-500">
                                 {deal?.business ? "Business Name: " : "Name: "}
                                 <span className="text-black font-semibold">
-                                    {deal?.business || deal?.name}
+                                    {deal?.business || deal?.name || "N/A"}
                                 </span>
                             </p>
                         </div>
@@ -146,7 +178,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={BusinessSource} alt="" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Source: <span className="text-black font-semibold">{deal.source}</span>
+                                Opportunity Source: <span className="text-black font-semibold">{deal.source || "N/A"}</span>
                             </p>
                         </div>
 
@@ -168,23 +200,84 @@ function DraggableCard({ deal }: { deal: Deal }) {
                                     </AvatarFallback>
                                 </Avatar>
                             </div>
-                            <div className="flex items-center gap-4">
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <PhoneIcon className="w-3 h-3" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={MessageSquareMoreIcon} className="w-3 h-3" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={EmailIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                                <Button variant="ghost" className="h-6 w-6 p-0">
-                                    <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
-                                </Button>
-                            </div>
+                            <TooltipProvider>
+                                <div className="flex items-center gap-4">
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("calls");
+                                                handleClick(e)
+                                            }}>
+                                                <PhoneIcon className="w-3 h-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Call</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("text");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={MessageSquareMoreIcon} className="w-3 h-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Message</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("email");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={EmailIcon} alt="" className="text-black w-8 h-8" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Email</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("notes");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={NotesIcon} alt="" className="text-black w-4 h-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Notes</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button variant="ghost" className="h-6 w-6 p-0" onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditOpportunityActiveTab("tasks");
+                                                handleClick(e)
+                                            }}>
+                                                <img src={TaskIcon} alt="" className="text-black w-4 h-4" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p>Task</p>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </div>
+                            </TooltipProvider>
                         </div>
                     </div>
                 </div>
@@ -196,13 +289,18 @@ function DraggableCard({ deal }: { deal: Deal }) {
 function Column({
     column,
     onDrop,
-    onAddOpportunity
+    onAddOpportunity,
+    onLoadMore,
 }: {
     column: Column
-    onDrop: (e: React.DragEvent, columnId: string) => void
+    onDrop: (e: React.DragEvent, stageName: string) => void
     onAddOpportunity: () => void
+    onLoadMore: () => void
 }) {
     const [isOver, setIsOver] = useState(false);
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const observerRef = useRef<IntersectionObserver | null>(null);
+    const loadMoreRef = useRef<HTMLDivElement>(null);
 
     const handleDragOver = (e: React.DragEvent) => {
         e.preventDefault();
@@ -211,7 +309,6 @@ function Column({
     };
 
     const handleDragLeave = (e: React.DragEvent) => {
-        // Only set to false if we're leaving the column itself, not a child
         if (e.currentTarget === e.target) {
             setIsOver(false);
         }
@@ -220,11 +317,46 @@ function Column({
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         setIsOver(false);
-        onDrop(e, column.id);
+        onDrop(e, column.title); // Pass stage name instead of ID
     };
+
+    // Throttled load more function (500ms throttle)
+    const throttledLoadMore = useRef(
+        throttle(() => {
+            if (column.hasMore && !column.isLoadingMore) {
+                onLoadMore();
+            }
+        }, 500)
+    ).current;
+
+    // Intersection Observer for infinite scroll
+    useEffect(() => {
+        if (!loadMoreRef.current || !column.hasMore || column.isLoadingMore) return;
+
+        observerRef.current = new IntersectionObserver(
+            (entries) => {
+                if (entries[0].isIntersecting) {
+                    throttledLoadMore();
+                }
+            },
+            { 
+                threshold: 0.1,
+                rootMargin: '50px' // Start loading slightly before reaching the end
+            }
+        );
+
+        observerRef.current.observe(loadMoreRef.current);
+
+        return () => {
+            if (observerRef.current) {
+                observerRef.current.disconnect();
+            }
+        };
+    }, [column.hasMore, column.isLoadingMore, throttledLoadMore]);
 
     return (
         <Card
+            ref={scrollRef}
             className={cn(
                 "min-w-[340px] p-2 shadow-sm min-h-[836px] h-fit overflow-y-auto max-h-[75vh] border-none pt-0 bg-[#F9F9FF] rounded-md gap-3 transition-all duration-200",
                 isOver && "ring-2 ring-[#5D5BD4] bg-[#F3F4FF]"
@@ -247,9 +379,9 @@ function Column({
                                     <div className="flex items-center gap-2 text-xs">
                                         <p className="flex items-center gap-2">
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
-                                            <span className="text-black font-semibold">{column.totalAmount}</span>
+                                            <span className="text-black font-semibold">${column.totalAmount.toFixed(2)}</span>
                                         </p>
-                                        <span className="text-[#64748B]">{column.deals.length} Leads</span>
+                                        <span className="text-[#64748B]">{column.count} Leads</span>
                                     </div>
                                 </h3>
                             </div>
@@ -264,98 +396,49 @@ function Column({
 
             {/* Cards */}
             <div className="flex flex-col gap-3 mt-3 justify-center items-center">
-                {column.deals.length === 0 ? (
+                {column.deals.length === 0 && !column.isLoadingMore ? (
                     <div className="text-sm text-gray-400 text-center py-8">
                         Drop deals here
                     </div>
                 ) : (
-                    column.deals.map((deal) => (
-                        <DraggableCard key={deal.id} deal={deal} />
-                    ))
+                    <>
+                        {column.deals.map((deal) => (
+                            <DraggableCard key={deal.id} deal={deal} />
+                        ))}
+
+                        {/* Load more trigger */}
+                        {column.hasMore && (
+                            <div ref={loadMoreRef} className="w-full py-4 flex justify-center">
+                                {column.isLoadingMore && (
+                                    <Loader2 className="h-6 w-6 animate-spin text-[#5D5BD4]" />
+                                )}
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </Card>
     )
 }
 
-function mapApiDataToColumns(
-    apiData: any[],
-    stages: { value: number; id: number; name: string }[],
-    pipeline_id: string
-): Column[] {
-    const stageColors: string[] = [
-        "bg-blue-500",
-        "bg-yellow-500",
-        "bg-red-800",
-        "bg-green-500",
-        "bg-gray-400",
-    ];
-
-    // Create stageMap from stages API
-    const stageMap: { [key: string]: Column } = {};
-    stages.forEach((stage) => {
-        stageMap[stage.name] = {
-            id: String(stage.id),
-            title: stage.name,
-            color: stageColors[stage.id % 5],
-            deals: [],
-            pipeline: { id: 0, name: "", stages: [] },
-            totalAmount: stage.value
-        };
-    });
-
-    // Filter apiData by pipeline_id and fill deals into stageMap
-    apiData
-        .filter((item) => String(item.pipline_id) === pipeline_id)
-        .forEach((item) => {
-            const stageName = item.opportunityStage?.name || "Unknown";
-            const statusName = item.opportunityStatus?.status || "Open";
-
-            const normalizedStatus =
-                statusName.toLowerCase().includes("abandon")
-                    ? "Abandon"
-                    : statusName.toLowerCase().includes("lost")
-                        ? "Lost"
-                        : statusName.toLowerCase().includes("won")
-                            ? "Won"
-                            : "Open";
-
-            const deal: any = {
-                id: String(item.id),
-                opp_name: `${item.opportunity_name || ""}`.trim(),
-                ...(item.business_name?.trim()
-                    ? { business: item.business_name?.trim() }
-                    : {
-                        name: `${item.contact?.first_name || ""} ${item.contact?.last_name || ""}`.trim(),
-                    }),
-                value: `$${item.opportunity_value || "0.00"}`,
-                owner: {
-                    name: `${item.owner?.first_name || ""} ${item.owner?.last_name || ""}`.trim(),
-                    avatar: item.owner?.profile_picture || "",
-                    fallback: (item.owner?.first_name?.[0] || "U").toUpperCase(),
-                },
-                status: normalizedStatus as "Open" | "Lost" | "Abandon" | "Won",
-                avatar: "",
-                contact_id: item.contact_id,
-                source: item.opportunity_source,
-            };
-
-            if (!stageMap[stageName]) {
-                stageMap[stageName] = {
-                    id: String(item.opportunityStage?.id || -1),
-                    title: stageName,
-                    color: stageColors[(item.opportunityStage?.id || 0) % 5],
-                    deals: [],
-                    pipeline: { id: 0, name: "", stages: [] },
-                    totalAmount: 0
-                };
-            }
-
-            stageMap[stageName].deals.push(deal);
-            stageMap[stageName].pipeline = item?.pipline;
-        });
-
-    return stages.map(stage => stageMap[stage.name]).filter(Boolean);
+// Transform API data to Deal format
+function transformApiDataToDeal(apiDeal: any): Deal {
+    return {
+        id: String(apiDeal.opportunity_id),
+        opp_name: apiDeal.opportunity_name || "Untitled",
+        business: apiDeal.business_name || "",
+        name: apiDeal.contact_name || "",
+        value: `$${parseFloat(apiDeal.opportunity_amount || 0).toFixed(2)}`,
+        owner: {
+            name: apiDeal.owner_name || "Unknown",
+            avatar: apiDeal.owner_avatar || "",
+            fallback: (apiDeal.owner_name?.[0] || "U").toUpperCase(),
+        },
+        status: apiDeal.status || "Open",
+        avatar: "",
+        contact_id: apiDeal.contact_id || "",
+        source: apiDeal.source || ""
+    };
 }
 
 export function KanbanBoardSkeleton() {
@@ -382,16 +465,166 @@ export function KanbanBoardSkeleton() {
 }
 
 // Main Board
-export default function KanbanBoard({ data }: any) {
-    const [loading, setLoading] = useState(true);
+export default function KanbanBoard() {
     const [openEditDialog, setOpenEditDialog] = useState(false);
     const [columns, setColumns] = useState<Column[]>([]);
-    const [allStages, setAllStages] = useState<{ id: number; name: string }[]>([]);
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [openAddDialog, setOpenAddDialog] = useState<boolean>(false);
     const [columnData, setColumnData] = useState<any>(null);
+    const { identifier } = useParams({ strict: false });
 
     const queryClient = useQueryClient();
+
+    // Fetch stages
+    const { data: stages, isLoading: stagesLoading } = useQuery({
+        queryKey: ['opportunity-stages', selectedPipeline],
+        queryFn: async () => {
+            if (!selectedPipeline) return [];
+            return await getOpportunityStages(selectedPipeline);
+        },
+        enabled: !!selectedPipeline,
+    });
+
+    // Fetch initial opportunities
+    const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier],
+        queryFn: async () => {
+            if (!selectedPipeline || !identifier) return null;
+            
+            const params: any = {
+                tenantname: identifier,
+                page: 1,
+                view: 'grid',
+                pipeline_id: selectedPipeline
+            };
+            
+            const response = await getOpportunitiesByStage(params);
+            return response;
+        },
+        enabled: !!selectedPipeline && !!identifier,
+        staleTime: 30000, // 30 seconds
+        refetchOnWindowFocus: false,
+    });
+
+    // Initialize columns from stages and opportunities data
+    useEffect(() => {
+        if (!stages || !opportunitiesData) return;
+
+        const stageColors: string[] = [
+            "bg-blue-500",
+            "bg-yellow-500",
+            "bg-red-800",
+            "bg-green-500",
+            "bg-gray-400",
+        ];
+
+        const newColumns: Column[] = stages.map((stage: any, index: number) => {
+            const stageName = stage.name;
+            const stageData = opportunitiesData[stageName];
+
+            const deals: Deal[] = [];
+            let total = 0;
+            let count = 0;
+
+            if (stageData) {
+                total = parseFloat(stageData.total || "0");
+                count = stageData.count || 0;
+
+                // Extract deals from numeric keys
+                Object.keys(stageData).forEach(key => {
+                    if (!isNaN(Number(key))) {
+                        deals.push(transformApiDataToDeal(stageData[key]));
+                    }
+                });
+            }
+
+            return {
+                id: String(stage.id),
+                title: stageName,
+                color: stageColors[index % 5],
+                deals,
+                pipeline: {
+                    id: stage.pipeline_id || 0,
+                    name: stage.pipeline_name || "",
+                    stages: stages
+                },
+                totalAmount: total,
+                count: count,
+                currentPage: 1,
+                hasMore: deals.length < count,
+                isLoadingMore: false
+            };
+        });
+
+        setColumns(newColumns);
+    }, [stages, opportunitiesData]);
+
+    // Load more opportunities for a specific stage with throttling
+    const loadMoreForStage = useCallback(async (stageName: string) => {
+        const column = columns.find(col => col.title === stageName);
+        if (!column || !column.hasMore || column.isLoadingMore || !selectedPipeline) return;
+
+        const nextPage = column.currentPage + 1;
+
+        // Set loading state
+        setColumns(prev => prev.map(col => 
+            col.title === stageName 
+                ? { ...col, isLoadingMore: true }
+                : col
+        ));
+
+        try {
+            const params: any = {
+                tenantname: identifier,
+                page: nextPage,
+                view: 'grid',
+                pipeline_id: selectedPipeline
+            };
+
+            const response = await getOpportunitiesByStage(params);
+            const newStageData = response[stageName];
+
+            if (newStageData) {
+                const newDeals: Deal[] = [];
+                Object.keys(newStageData).forEach(key => {
+                    if (!isNaN(Number(key))) {
+                        newDeals.push(transformApiDataToDeal(newStageData[key]));
+                    }
+                });
+
+                setColumns(prev => prev.map(col => {
+                    if (col.title === stageName) {
+                        const updatedDeals = [...col.deals, ...newDeals];
+                        return {
+                            ...col,
+                            deals: updatedDeals,
+                            currentPage: nextPage,
+                            hasMore: updatedDeals.length < col.count,
+                            isLoadingMore: false
+                        };
+                    }
+                    return col;
+                }));
+            } else {
+                // No more data
+                setColumns(prev => prev.map(col => 
+                    col.title === stageName 
+                        ? { ...col, hasMore: false, isLoadingMore: false }
+                        : col
+                ));
+            }
+        } catch (error) {
+            console.error("Error loading more opportunities:", error);
+            toast.error("Failed to load more opportunities");
+            
+            // Reset loading state on error
+            setColumns(prev => prev.map(col => 
+                col.title === stageName 
+                    ? { ...col, isLoadingMore: false }
+                    : col
+            ));
+        }
+    }, [columns, selectedPipeline, identifier]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -401,10 +634,6 @@ export default function KanbanBoard({ data }: any) {
                 order: order
             });
         },
-        onSuccess: () => {
-            // Invalidate opportunities query to refetch data
-            queryClient.invalidateQueries({ queryKey: ['opportunities'] });
-        },
         onError: (error) => {
             console.error("Reorder error:", error);
             toast.error("Failed to reorder deals", { duration: 3000 });
@@ -413,29 +642,25 @@ export default function KanbanBoard({ data }: any) {
 
     // Mutation for updating opportunity stage
     const updateStageMutation = useMutation({
-        mutationFn: async ({ dealId, stageId, dealData }: {
+        mutationFn: async ({ dealId, stageId, contact_id, opportunity_name }: {
             dealId: number;
             stageId: string;
-            dealData: any
+            contact_id?: string
+            opportunity_name?: string
         }) => {
-            const properData = structuredClone(dealData);
-            properData.opportunity_stage_id = stageId;
-            properData["_method"] = "PUT";
-            delete properData.tags;
-            properData.followers = dealData.followers?.map((f: any) => f.id) || [];
-
-            if (properData.attachments?.length > 0) {
-                delete properData.attachments;
-            }
-
-            return await updateOpportunity(dealId, properData);
+            return await updateOpportunity(dealId, {
+                opportunity_stage_id: stageId,
+                opportunity_name: opportunity_name,
+                contact_id: contact_id,
+                _method: "PUT"
+            });
         },
         onSuccess: (_, variables) => {
-            const stageName = allStages.find((s) => String(s.id) === String(variables.stageId))?.name;
+            const stageName = columns.find(col => col.id === variables.stageId)?.title;
             toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
-
-            // Invalidate opportunities query to refetch data
-            queryClient.invalidateQueries({ queryKey: ['opportunities'] });
+            
+            // Refetch to get updated data
+            queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
         },
         onError: (error) => {
             console.error("Update stage error:", error);
@@ -443,130 +668,66 @@ export default function KanbanBoard({ data }: any) {
         }
     });
 
-    // Fetch stages on mount and when dependencies change
-    useEffect(() => {
-        const fetchAllStages = async () => {
-            try {
-                if (selectedPipeline) {
-                    const response = await getOpportunityStages(selectedPipeline);
-                    setAllStages(response);
-
-                    if (data) {
-                        const mappedColumns = mapApiDataToColumns(data, response, selectedPipeline);
-                        const responseIds = response.map((r: any) => r.id);
-                        const filteredColumns = mappedColumns.filter((col) =>
-                            responseIds.includes(Number(col.id))
-                        );
-                        setColumns(filteredColumns);
-                    }
-                }
-            } catch (error) {
-                console.error("Error fetching stages:", error);
-                toast.error("Failed to load stages", { duration: 3000 });
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchAllStages();
-    }, [data, selectedPipeline]);
-
-    // Refresh when opportunities change
-    useEffect(() => {
-        const fetchAllStages = async () => {
-            try {
-                if (selectedPipeline && data) {
-                    const response = await getOpportunityStages(selectedPipeline);
-                    setAllStages(response);
-                    const mappedColumns = mapApiDataToColumns(data, response, selectedPipeline);
-                    setColumns(mappedColumns);
-                }
-            } catch (error) {
-                console.error("Error fetching stages:", error);
-            }
-        };
-
-        // Only run if data changes (happens after invalidateQueries)
-        if (data) {
-            fetchAllStages();
-        }
-    }, [data, selectedPipeline]);
-
-    const handleDrop = async (e: React.DragEvent, targetColumnId: string) => {
+    const handleDrop = async (e: React.DragEvent, targetStageName: string) => {
         e.preventDefault();
 
-        // Prevent multiple simultaneous drops
         if (dragInProgress === false) return;
 
         const dealId = e.dataTransfer.getData("dealId");
         if (!dealId) return;
 
-        let sourceColumnId: string | null = null;
+        let sourceStageName: string | null = null;
         let draggedDeal: Deal | null = null;
-        let sourceColumn: Column | null = null;
-        let targetColumn: Column | null = null;
 
-        // Find source and target columns, and the dragged deal
         const previousColumns = [...columns];
 
+        // Find the source column and deal
         for (const col of previousColumns) {
             const dealIndex = col.deals.findIndex((d) => String(d.id) === String(dealId));
             if (dealIndex !== -1) {
                 draggedDeal = col.deals[dealIndex];
-                sourceColumnId = col.id;
-                sourceColumn = col;
+                sourceStageName = col.title;
                 break;
             }
         }
 
-        targetColumn = previousColumns.find((col) => col.id === targetColumnId) || null;
-
-        if (!draggedDeal || !sourceColumn || !targetColumn) {
+        if (!draggedDeal || !sourceStageName) {
             console.error("Invalid drag operation");
             return;
         }
 
         // If dropped in the same column, just reorder
-        if (sourceColumnId === targetColumnId) {
-            const newColumns = previousColumns.map((col) => {
-                if (col.id === targetColumnId) {
-                    return { ...col, deals: [...col.deals] };
-                }
-                return col;
-            });
-
-            setColumns(newColumns);
-
-            // Update order in backend
-            const targetCol = newColumns.find((col) => col.id === targetColumnId);
-            if (targetCol) {
-                const orderData = targetCol.deals.map((d, i) => ({
+        if (sourceStageName === targetStageName) {
+            const targetColumn = previousColumns.find(col => col.title === targetStageName);
+            if (targetColumn) {
+                const orderData = targetColumn.deals.map((d, i) => ({
                     id: Number(d.id),
                     order: i + 1,
                 }));
 
                 reorderMutation.mutate({
-                    stageId: targetColumnId,
+                    stageId: targetColumn.id,
                     order: orderData
                 });
             }
-
             return;
         }
 
         // Optimistic UI update: Move deal to new column
         const newColumns = previousColumns.map((col) => {
-            if (col.id === sourceColumnId) {
-                // Remove from source
+            if (col.title === sourceStageName) {
                 return {
                     ...col,
-                    deals: col.deals.filter((d) => String(d.id) !== String(dealId))
+                    deals: col.deals.filter((d) => String(d.id) !== String(dealId)),
+                    count: col.count - 1,
+                    totalAmount: col.totalAmount - parseFloat(draggedDeal!.value.replace('$', ''))
                 };
-            } else if (col.id === targetColumnId) {
-                // Add to target
+            } else if (col.title === targetStageName) {
                 return {
                     ...col,
-                    deals: [...col.deals, draggedDeal!]
+                    deals: [...col.deals, draggedDeal!],
+                    count: col.count + 1,
+                    totalAmount: col.totalAmount + parseFloat(draggedDeal!.value.replace('$', ''))
                 };
             }
             return col;
@@ -574,41 +735,40 @@ export default function KanbanBoard({ data }: any) {
 
         setColumns(newColumns);
 
-        // Perform API calls sequentially
         try {
-            // 1. Reorder in the new column
-            const updatedTargetCol = newColumns.find((col) => col.id === targetColumnId);
-            if (updatedTargetCol) {
-                const orderData = updatedTargetCol.deals.map((d, i) => ({
+            // Get target stage ID
+            const targetColumn = newColumns.find(col => col.title === targetStageName);
+            
+            if (targetColumn) {
+                // First update the stage
+                await updateStageMutation.mutateAsync({
+                    dealId: Number(dealId),
+                    stageId: targetColumn.id,
+                    contact_id: draggedDeal?.contact_id,
+                    opportunity_name: draggedDeal?.opp_name
+                });
+
+                // Then reorder
+                const orderData = targetColumn.deals.map((d, i) => ({
                     id: Number(d.id),
                     order: i + 1,
                 }));
 
                 await reorderMutation.mutateAsync({
-                    stageId: targetColumnId,
+                    stageId: targetColumn.id,
                     order: orderData
                 });
             }
 
-            // 2. Update the opportunity's stage
-            const draggedOppData = data.find((e: any) => String(e.id) === String(dealId));
-            if (draggedOppData) {
-                await updateStageMutation.mutateAsync({
-                    dealId: Number(dealId),
-                    stageId: targetColumnId,
-                    dealData: draggedOppData
-                });
-            }
-
         } catch (error) {
-            // Rollback on error
             console.error("Error during drag and drop:", error);
+            // Revert to previous state on error
             setColumns(previousColumns);
-            toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
+            // toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
         }
     };
 
-    if (loading) {
+    if (stagesLoading || opportunitiesLoading) {
         return <KanbanBoardSkeleton />;
     }
 
@@ -632,6 +792,7 @@ export default function KanbanBoard({ data }: any) {
                                 setColumnData({ pipeline: col.pipeline, stageId: col.id });
                                 setOpenAddDialog(true);
                             }}
+                            onLoadMore={() => loadMoreForStage(col.title)}
                         />
                     ))}
                 </div>

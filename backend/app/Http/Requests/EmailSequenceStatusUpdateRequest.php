@@ -39,6 +39,8 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
             'from_email' => 'nullable|email|max:191',
             'from_number' => 'nullable|string|max:191',
             'mark_as_read' => 'nullable|boolean',
+            'record_status' => 'nullable|integer|in:0,1',
+            'publish_at'=>'nullable|integer|in:0,1',
         ];
     }
 
@@ -77,6 +79,8 @@ class EmailSequenceStatusUpdateRequest extends FormRequest
 
             // Foreign key validation
             'timezone_id.exists' => 'The selected timezone does not exist.',
+            'record_status.in' => 'The record status must be either 0 (inactive) or 1 (active).',
+            'publish_at.in' => 'The publish at field must be either 0 or 1.',
         ];
     }
 

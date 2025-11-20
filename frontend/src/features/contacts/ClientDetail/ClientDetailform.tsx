@@ -191,12 +191,17 @@ const FormInput: React.FC<FormInputProps> = ({
                     ? `${label || "This field"} is required`
                     : false,
             pattern:
-                (name === "email" || name === "business_email")
+                (name === "home_budget")
                     ? {
-                        value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
-                        message: "Invalid email address",
+                        value: /^\d+(\.\d+)?$/,
+                        message: "Only numbers or decimal values are allowed",
                     }
-                    : undefined,
+                    : (name === "email" || name === "business_email")
+                        ? {
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: "Invalid email address",
+                        }
+                        : undefined
         }}
         render={({ field, fieldState: { error } }) => (
             <FormItem className="relative">
@@ -217,7 +222,7 @@ const FormInput: React.FC<FormInputProps> = ({
                     />
                 </FormControl>
                 {(error || externalError) && (
-                    <div className="text-destructive text-sm mt-1">
+                    <div className="text-destructive text-sm">
                         {error?.message || externalError}
                     </div>
                 )}
@@ -433,7 +438,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
                                 </PopoverTrigger>
                                 <PopoverContent
                                     style={{ width: 'var(--radix-popover-trigger-width)' }}
-                                    className="p-2 max-h-[200px] overflow-y-auto"
+                                    className="p-2 max-h-[200px] overflow-y-auto z-0"
                                 >
                                     <div className="flex flex-col gap-2">
                                         {options.length > 0 ? (
@@ -796,7 +801,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             form.setValue('industry', contact.industry || '');
             form.setValue('business_name', contact.business_name || '');
             form.setValue('linkedin_url', contact.linkedin_url || '');
-            
+
             form.setValue('facebook_url', contact.facebook_url || '');
             form.setValue('instagram_url', contact.instagram_url || '');
             form.setValue('estimatedMoveInDate', contact.estimated_move_in || '');
@@ -1154,7 +1159,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             const cleanedPayload = Object.fromEntries(
                 Object.entries(payload).map(([key, value]) => [
                     key,
-                    value === "" ? null : value,
+                    (value === "" || (Array.isArray(value) && value.length === 0)) ? null : value,
                 ])
             );
 
@@ -1341,6 +1346,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             ? `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim()
                             : 'Jerry Helfer'}
                     </h2>
+
+                    {contactTags.length > 0 && 
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
                         {contactTags.map((tag, i) => (
                             <span
@@ -1359,7 +1366,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 +{contactTags.length - 2} more
                             </span>
                         )} */}
-                    </div>
+                    </div>}
                 </div>
                 <div>
                     <span
@@ -1786,7 +1793,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                         >
                             <FormInput control={form.control} name="realtorName" label="Realtor Name" placeholder="Enter Realtor Name" />
                             <FormInput control={form.control} name="realtorEmail" label="Email" placeholder="Enter Email" />
-                            <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" />
+                            {/* <FormInput control={form.control} name="realtorPhoneNo" label="Phone No" placeholder="Enter Phone No" /> */}
                             <PhoneInputField control={form.control} name="realtorPhoneNo" label="Primary No" placeholder="Enter Phone No" />
                             <FormInput control={form.control} name="brokerage" label="Brokerage" placeholder="Enter Brokerage" />
                             <FormTextarea control={form.control} name="comment" label="Comment" placeholder="Enter comment" />

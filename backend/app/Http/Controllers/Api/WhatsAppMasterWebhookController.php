@@ -55,62 +55,82 @@ class WhatsAppMasterWebhookController extends Controller
      * Handle incoming WhatsApp messages (POST request)
      */
     public function handleMasterWebhook(Request $request): JsonResponse
-    {
-        // Get raw body to avoid Laravel's automatic normalization
-        $rawBody = $request->getContent();
-        $body = json_decode($rawBody, true) ?? $request->all();
-        
-        // Log with size limit to avoid "over 9 levels deep" issue
-        Log::info('WhatsApp master webhook received', [
+{
+    // Get raw body (to preserve signature integrity)
+    $rawBody = $request->getContent();
+    $body = json_decode($rawBody, true) ?? $request->all();
+
+    // Lightweight log — avoids "over 9 levels deep" errors
+    Log::info('WhatsApp master webhook received', [
+        'payload_size' => strlen($rawBody),
+        'has_entry' => isset($body['entry']),
+        'entry_count' => is_array($body['entry'] ?? null) ? count($body['entry']) : 0,
+        'raw_keys' => array_keys($body ?? [])
+    ]);
+
+    // Verify Meta webhook signature
+    if (!$this->verifyWebhookSignature($request)) {
+        Log::warning('WhatsApp master webhook signature verification failed');
+        return response()->json(['error' => 'Unauthorized'], 403);
+    }
+
+    try {
+        // Process the webhook data
+        if (isset($body['entry']) && is_array($body['entry'])) {
+            foreach ($body['entry'] as $entryIndex => $entry) {
+                Log::info('Processing webhook entry', [
+                    'entry_index' => $entryIndex,
+                    'entry_id' => $entry['id'] ?? 'unknown',
+                    'has_changes' => isset($entry['changes']),
+                    'changes_count' => is_array($entry['changes'] ?? null) ? count($entry['changes']) : 0
+                ]);
+
+                $this->processWebhookEntry($entry, $entryIndex);
+            }
+        } elseif (isset($body['field']) && $body['field'] === 'messages' && isset($body['value'])) {
+            $this->processMessageChange($body['value']);
+        } elseif (isset($body['field']) && $body['field'] === 'message_template_status_update' && isset($body['value'])) {
+            $this->processTemplateStatusUpdate($body['value']);
+        } else {
+            Log::info('Webhook received with no processable data', [
+                'body_keys' => array_keys($body ?? []),
+                'field' => $body['field'] ?? 'not_set'
+            ]);
+        }
+
+        // -----------------------------
+        // ✅ Forward webhook to other URLs
+        // -----------------------------
+        $signature = $request->header('x-hub-signature-256');
+        $forwardUrls = [
+            'https://api.archescrm.com/api/whatsapp/webhook/master',
+        ];
+
+        foreach ($forwardUrls as $url) {
+            try {
+                Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'X-Hub-Signature-256' => $signature,
+                ])->withBody($rawBody, 'application/json') // ✅ must send raw JSON, not array
+                  ->post($url);
+            } catch (\Exception $e) {
+                Log::error("Failed to forward webhook to {$url}: " . $e->getMessage());
+            }
+        }
+
+        return response()->json(['status' => 'success'], 200);
+
+    } catch (\Exception $e) {
+        Log::error('Error processing WhatsApp master webhook', [
+            'error' => $e->getMessage(),
+            'line' => $e->getLine(),
+            'file' => $e->getFile(),
             'payload_size' => strlen($rawBody),
-            'has_entry' => isset($body['entry']),
-            'entry_count' => is_array($body['entry'] ?? null) ? count($body['entry']) : 0,
-            'raw_keys' => array_keys($body ?? [])
         ]);
 
-        // Verify the request is from Meta
-        if (!$this->verifyWebhookSignature($request)) {
-            Log::warning('WhatsApp master webhook signature verification failed');
-            return response()->json(['error' => 'Unauthorized'], 403);
-        }
-
-        try {
-            // Process the webhook data with enhanced error handling
-            if (isset($body['entry']) && is_array($body['entry'])) {
-                foreach ($body['entry'] as $entryIndex => $entry) {
-                    Log::info('Processing webhook entry', [
-                        'entry_index' => $entryIndex,
-                        'entry_id' => $entry['id'] ?? 'unknown',
-                        'has_changes' => isset($entry['changes']),
-                        'changes_count' => is_array($entry['changes'] ?? null) ? count($entry['changes']) : 0
-                    ]);
-                    
-                    $this->processWebhookEntry($entry, $entryIndex);
-                }
-            } elseif (isset($body['field']) && $body['field'] === 'messages' && isset($body['value'])) {
-                $this->processMessageChange($body['value']);
-            } elseif (isset($body['field']) && $body['field'] === 'message_template_status_update' && isset($body['value'])) {
-                $this->processTemplateStatusUpdate($body['value']);
-            } else {
-                Log::info('Webhook received with no processable data', [
-                    'body_keys' => array_keys($body ?? []),
-                    'field' => $body['field'] ?? 'not_set'
-                ]);
-            }
-
-            return response()->json(['status' => 'success'], 200);
-
-        } catch (\Exception $e) {
-            Log::error('Error processing WhatsApp master webhook', [
-                'error' => $e->getMessage(),
-                'line' => $e->getLine(),
-                'file' => $e->getFile(),
-                'payload_size' => strlen($rawBody)
-            ]);
-
-            return response()->json(['error' => 'Internal server error'], 500);
-        }
+        return response()->json(['error' => 'Internal server error'], 500);
     }
+}
 
     /**
      * Process individual webhook entry with enhanced error handling
@@ -1465,7 +1485,7 @@ class WhatsAppMasterWebhookController extends Controller
     {
         $signature = $request->header('x-hub-signature-256');
         $appSecret = config('services.meta.app_secret'); // Use master app secret from config
-
+        Log::warning($signature.' app Secret '.$appSecret);
         if (!$signature || !$appSecret) {
             Log::warning('Missing signature or app secret for webhook verification');
             return false;
