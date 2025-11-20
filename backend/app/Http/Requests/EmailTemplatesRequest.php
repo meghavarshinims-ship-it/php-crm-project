@@ -76,6 +76,7 @@ class EmailTemplatesRequest extends FormRequest
                 "attachments"
             ])
             ->merge([
+                "category" => $this->category ?? 'Default',
                 "created_by" => $user ? $user->id : null,
             ])
             ->toArray();
