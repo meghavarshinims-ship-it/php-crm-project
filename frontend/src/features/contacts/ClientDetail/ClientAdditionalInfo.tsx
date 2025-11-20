@@ -1235,7 +1235,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    setShowCreationModel
+    // setShowCreationModel
 }) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -1271,7 +1271,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                                 imageSrc={EmptyNoEmail}
                                 title="Inbox is clear"
                                 description="No new mail right now check back later."
-                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                // primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
                             />
                         </div>
                     )}
@@ -1294,10 +1294,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                             imageSrc={EmptyNoEmail}
                             title="Inbox is clear"
                             description="No new mail right now check back later."
-                            primaryButton={{
-                                label: "Compose",
-                                onClick: () => setShowCreationModel(!showCreationModel)
-                            }}
+                            // primaryButton={{
+                            //     label: "Compose",
+                            //     onClick: () => setShowCreationModel(!showCreationModel)
+                            // }}
                         />
                     )
                 }
@@ -2433,10 +2433,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoNote}
                                         title="No notes yet"
                                         description="Add a note to capture your thoughts or updates."
-                                        primaryButton={{
-                                            label: "Add Note",
-                                            onClick: () => setShowCreationModel(!showCreationModel)
-                                        }}
+                                        // primaryButton={{
+                                        //     label: "Add Note",
+                                        //     onClick: () => setShowCreationModel(!showCreationModel)
+                                        // }}
                                     />
                                 )
                             }
@@ -2469,10 +2469,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoTask}
                                         title="You're all caught up. No tasks waiting for action."
                                         description="Stay on top add your next task to keep the flow going."
-                                        primaryButton={{
-                                            label: "Add Task",
-                                            onClick: () => setShowCreationModel(!showCreationModel)
-                                        }}
+                                        // primaryButton={{
+                                        //     label: "Add Task",
+                                        //     onClick: () => setShowCreationModel(!showCreationModel)
+                                        // }}
                                     />
                                 )
                             }
@@ -2511,10 +2511,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoFile}
                                         title="No files found"
                                         description="Upload a file to get started"
-                                        primaryButton={{
-                                            label: "Upload",
-                                            onClick: () => setShowCreationModel(!showCreationModel)
-                                        }}
+                                        // primaryButton={{
+                                        //     label: "Upload",
+                                        //     onClick: () => setShowCreationModel(!showCreationModel)
+                                        // }}
                                     />
                                 )
                             }
