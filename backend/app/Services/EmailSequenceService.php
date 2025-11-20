@@ -328,7 +328,7 @@ class EmailSequenceService
                 $contactDetails->time = $contact->appointment->start_time ? date('H:i', strtotime($contact->appointment->start_time)) : '';
                 $contactDetails->Appointment_date = $contact->appointment->start_time ? date('Y-m-d', strtotime($contact->appointment->start_time)) : '';
                 $contactDetails->Appointment_description = $contact->appointment->additional_info ?? '';
-                $contactDetails->Appointment_location = $$contact->appointment->meeting_location ?? '';
+                $contactDetails->Appointment_location = $contact->appointment->meeting_location ?? '';
             }
 
             if (in_array($module_type, ['Opportunity', 'Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed']) && isset($contact->opportunity)) {
@@ -406,6 +406,7 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
+            case 'Contact DND Mail':
                 //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
                 break;
@@ -672,7 +673,7 @@ class EmailSequenceService
         $data = [
             'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail', 'Birthday Reminder'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
-            'Appointments' => ['Appointment Created', 'Appointment Updated'],
+            'Appointments' => ['Appointment Created', 'Appointment Update'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
         ];
         return $data[$model] ?? [];
