@@ -121,7 +121,7 @@ export const getCompanyColumns = ({
             {company.company_name?.[0].toUpperCase()}
           </div>
         )}
-        <span className="text-gray-800 font-medium truncate block max-w-full">{company.company_name}</span>
+        <span className="text-gray-800 font-medium truncate block max-w-full capitalize">{company.company_name}</span>
       </div>
     )
   },
@@ -144,7 +144,7 @@ export const getCompanyColumns = ({
         </Button>
       ),
       cell: ({ row }) => (
-        <span className="text-gray-700">
+        <span className="text-gray-700 capitalize">
           {row.original.reseller_name || "—"}
         </span>
       ),
@@ -174,7 +174,7 @@ export const getCompanyColumns = ({
     accessorKey: "contact_person",
     header: () => <div className="w-[180px] font-semibold">Contact Person</div>,
     cell: ({ row }) => (
-      <div className="text-gray-700">{row.original.contact_person || "—"}</div>
+      <div className="text-gray-700 capitalize">{row.original.contact_person || "—"}</div>
     ),
   })
 

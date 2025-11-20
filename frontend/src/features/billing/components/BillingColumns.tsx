@@ -131,7 +131,7 @@ export const getBillingColumns = (
               {firstLetter}
             </div>
           )}
-          <span className="font-medium text-gray-800">{name || "N/A"}</span>
+          <span className="font-medium text-gray-800 capitalize">{name || "N/A"}</span>
         </div>
       )
     },
@@ -335,7 +335,7 @@ export const getBillingColumns = (
             <div className="flex flex-col">
               {/* Edit */}
               <div className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100 cursor-pointer" onClick={onEdit}>
-                <Pencil className="w-5 h-5 text-muted-foreground" />
+                <Pencil className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm font-semibold text-muted-foreground">Edit</span>
               </div>
 
