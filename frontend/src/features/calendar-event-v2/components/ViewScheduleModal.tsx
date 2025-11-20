@@ -38,6 +38,8 @@ import MeetingLinkIcon from "@/assets/link.svg"
 import UsersIcon from "@/assets/users.svg"
 import DescriptionIcon from "@/assets/description.svg"
 import LoactionIcon from "@/assets/location.svg"
+import EditIcon from "@/assets/edit.svg"
+import DeleteIcon from "@/assets/delete.svg"
 
 interface ViewScheduleModalProps {
     open: boolean
@@ -154,17 +156,17 @@ export default function ViewScheduleModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="w-fit md:max-w-[32vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose>
+            <DialogContent className="w-fit md:max-w-[32vw] min-w-[25vw] bg-white rounded-2xl p-0 gap-0" hideClose onOpenAutoFocus={(e) => e.preventDefault()}>
                 {/* Header with Edit button */}
                 <DialogHeader className="p-5 border-b flex justify-between items-center border-0 pb-0">
                     <DialogTitle className="text-lg font-semibold flex items-center justify-end gap-3 w-full">
                         {data && (
                             <>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-[6px]">
                                     <TooltipProvider>
                                         <Tooltip>
                                             <TooltipTrigger asChild>
-                                                <Button className="w-[22px] h-[22px]"
+                                                <Button className="px-[6px] h-[22px]"
                                                     variant="ghost"
                                                     size="sm"
                                                     onClick={async () => {
@@ -178,7 +180,7 @@ export default function ViewScheduleModal({
                                                         }
                                                     }}
                                                 >
-                                                    <Pencil className="!h-[14px] !w-[14px]" />
+                                                    <img src={EditIcon} className="w-[14px] h-[14px]" alt="Close" />
                                                 </Button>
                                             </TooltipTrigger>
 
@@ -191,12 +193,12 @@ export default function ViewScheduleModal({
 
                                     <AlertDialog open={openDeleteDialog} onOpenChange={setOpenDeleteDialog}>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="ghost" size="sm" className="w-[22px] h-[22px]">
+                                            <Button variant="ghost" size="sm" className="px-[6px] h-[22px]">
                                                 <TooltipProvider>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <span>
-                                                                <Trash2 className="!h-[15px] !w-[15px]" />
+                                                                <img src={DeleteIcon} className="w-[14px] h-[14px]" alt="Close" />
                                                             </span>
                                                         </TooltipTrigger>
 
@@ -296,7 +298,7 @@ export default function ViewScheduleModal({
                                                         alt="guest"
                                                         className="w-5 h-5 rounded-full"
                                                     />
-                                                    <span className="text-xs truncate ps-1">
+                                                    <span className="text-xs truncate ps-1 leading-normal">
                                                         {typeof guest === "string"
                                                             ? guest
                                                             : guest?.email || guest?.name || "Unnamed Guest"}
@@ -403,6 +405,6 @@ export default function ViewScheduleModal({
                     editData={editData}
                 />
             </DialogContent>
-        </Dialog>
+        </Dialog >
     )
 }

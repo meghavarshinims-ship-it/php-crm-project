@@ -49,6 +49,7 @@ import DescriptionIcon from "@/assets/description.svg"
 import LoactionIcon from "@/assets/location.svg"
 import CalendarIcon from "@/assets/date.svg"
 import MeetingTypeIcon from "@/assets/meeting.svg"
+import CalendarTitleIcon from "@/assets/calendarTitle.svg"
 
 interface AddScheduleModalProps {
   open: boolean
@@ -1202,10 +1203,7 @@ export default function AddScheduleModal({
             {/* Title Name */}
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
               <div className="flex items-center gap-2">
-                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                  <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
-                </div> */}
-                {/* <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label> */}
+                <img src={CalendarTitleIcon} className="w-[15px] h-[15px]" alt="Close" />
               </div>
               <div className="min-w-0 w-full">
                 <Input
