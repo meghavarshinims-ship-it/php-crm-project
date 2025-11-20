@@ -3,7 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { X, PencilLine } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -53,6 +53,10 @@ interface EmailTemplate {
   emailTemplateFolder?: {
     id: number;
     name: string;
+  };
+  updated_by?: {
+    id: number;
+    first_name: string;
   };
 }
 
@@ -342,7 +346,6 @@ export default function AddSequence({
     tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-
   return (
     <Dialog.Root open={open} onOpenChange={onClose}>
       <Dialog.Portal>
@@ -512,7 +515,7 @@ export default function AddSequence({
                         <SelectItem value="Minutes">Minutes</SelectItem>
                         <SelectItem value="Hours">Hours</SelectItem>
                         <SelectItem value="Days">Days</SelectItem>
-                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
+                        {/* <SelectItem value="Scheduled Days">Scheduled Days</SelectItem> */}
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -614,12 +617,12 @@ export default function AddSequence({
 
                   <SelectContent
                     position="popper"                // ⭐ FIXED
-                    className="z-[111111] max-h-[200px] overflow-y-auto"
+                    className="z-[111111] p-0"
                     onCloseAutoFocus={(e) => e.preventDefault()}
                   >
                     {/* Search Bar */}
                     <div
-                      className="p-2 border-b bg-white sticky top-0 pointer-events-auto"
+                      className="p-2 border-b bg-white sticky top-0 z-10"
                       onMouseDown={(e) => e.stopPropagation()}
                     >
                       <Input
@@ -629,24 +632,27 @@ export default function AddSequence({
                         placeholder="Search..."
                         className="h-8"
                         onKeyDown={(e) => e.stopPropagation()}
-                        onKeyDownCapture={(e) => e.stopPropagation()}  // ⭐ important
+                        // onKeyDownCapture={(e) => e.stopPropagation()}  // ⭐ important
                       />
                     </div>
 
-                    <SelectGroup className="pointer-events-auto">
-                      {!loadingTemplates &&
-                        filteredTemplates.map((tpl) => (
-                          <SelectItem key={tpl.id} value={String(tpl.id)}>
-                            {tpl.name}
+                    {/* Scrollable List Only */}
+                    <div className="max-h-[100px] overflow-y-auto">
+                      <SelectGroup>
+                        {!loadingTemplates &&
+                          filteredTemplates.map((tpl) => (
+                            <SelectItem key={tpl.id} value={String(tpl.id)}>
+                              {tpl.name}
+                            </SelectItem>
+                          ))}
+                        <SelectItem value="none">None</SelectItem>
+                        {!loadingTemplates && filteredTemplates.length === 0 && (
+                          <SelectItem value="no-results" disabled>
+                            No results found
                           </SelectItem>
-                        ))}
-
-                      {!loadingTemplates && filteredTemplates.length === 0 && (
-                        <SelectItem value="no-results" disabled>
-                          No results found
-                        </SelectItem>
-                      )}
-                    </SelectGroup>
+                        )}
+                      </SelectGroup>
+                    </div>
                   </SelectContent>
                 </Select>
 
@@ -694,29 +700,55 @@ export default function AddSequence({
               {/* Template Preview / Custom Content */}
               {formData.template && templateData ? (
                 <div className="border rounded-md p-4 bg-gray-50">
-                  <div
-                    className="border rounded-md p-3 bg-white mb-3"
-                    dangerouslySetInnerHTML={{
-                      __html: templateData?.html_content || "<p>No content available</p>",
-                    }}
-                  />
+                  <div className="group relative">
+                    <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
+                      <div
+                        className="origin-top-left scale-[0.60]"
+                        style={{ width: "167%" }}
+                        dangerouslySetInnerHTML={{
+                          __html: templateData?.html_content || "<p>No content available</p>",
+                        }}
+                      />
+                    </div>
+                    <div 
+                      className="
+                        absolute inset-0 flex items-center justify-center
+                        opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none
+                        transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)]
+                        group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto
+                      ">
+                      <Button
+                        variant="outline"
+                        className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4"
+                        // onClick={() => {
+                        //   if (formData.template) {
+                        //     //setEditTemplateId(Number(formData.template)); 
+                        //     // setOpenEditTemplate(true);
+                        //   }
+                        // }}
+                      >
+                        <PencilLine className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-md text-muted-foreground font-medium">Edit</span>
+                      </Button>
+                    </div>
+                  </div>
                   <div className="text-xs text-gray-600">
-                    <p>
-                      Created On:{" "}
-                      <span className="font-medium">
-                        {templateData?.created_at
-                          ? new Date(templateData.created_at).toLocaleString()
-                          : "N/A"}
-                      </span>
-                    </p>
-                    <p>
-                      Updated On:{" "}
-                      <span className="font-medium">
-                        {templateData?.updated_at
-                          ? new Date(templateData.updated_at).toLocaleString()
-                          : "N/A"}
-                      </span>
-                    </p>
+                     <p>
+                        Created On:{" "}
+                        <span className="font-medium">
+                          {templateData?.updated_by?.first_name
+                            ? templateData?.updated_by?.first_name
+                            : "N/A"}
+                        </span>
+                      </p>
+                      <p>
+                        Updated On:{" "}
+                        <span className="font-medium">
+                          {templateData?.updated_at
+                            ? templateData.updated_at
+                            : "N/A"}
+                        </span>
+                      </p>
                   </div>
                 </div>
               ) : (
@@ -732,7 +764,8 @@ export default function AddSequence({
                     style={{
                       border: "1px solid #ccc",
                       padding: "10px",
-                      minHeight: "60px",
+                      minHeight: "120px",
+                      fontSize: "14px"
                     }}
                   />
                 </div>

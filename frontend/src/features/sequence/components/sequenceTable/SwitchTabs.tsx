@@ -358,7 +358,7 @@ const WaitDurationSelector = ({
                         <SelectItem value="Minutes">Minutes</SelectItem>
                         <SelectItem value="Hours">Hours</SelectItem>
                         <SelectItem value="Days">Days</SelectItem>
-                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
+                        {/* <SelectItem value="Scheduled Days">Scheduled Days</SelectItem> */}
                     </SelectGroup>
                 </SelectContent>
             </Select>
