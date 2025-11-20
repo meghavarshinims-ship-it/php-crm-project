@@ -8,12 +8,13 @@ import { useEmployeeStore } from '@/stores/employeeStore';
 import ExportEmployeeDialog from "./dialog/ExportDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DataTableNewPagination, MetaShape } from "@/components/common-table/pagination/DataTableNewPagination";
-import { ColumnDef, getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
+import { ColumnDef, getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table";
 import { EmptyCardState } from "../contacts/components/EmptyCard/EmptyState";
 import showEmptyIconEmployees from "@/assets/Employee/tableListEmployees.svg"
 import { useDebounce } from "../media-storage/hooks/useDebounce";
 import { useQueryClient } from "@tanstack/react-query";
 import { getEmployeesByPage, getEmployeesMetaData } from "@/api/Employee";
+
 
 type EmployeeApiResponse = {
     id: number;
@@ -181,7 +182,7 @@ const EmployeeListView = () => {
         columns: employeeColumns,
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
+       
     });
 
     // ✅ Show skeleton only on initial load
@@ -232,16 +233,21 @@ const EmployeeListView = () => {
                 page={page}
                 setPage={(p) => {
                     setPage(p);
-                    const lastPage = metaData?.meta?.last_page ?? 1;
+                     queryClient.invalidateQueries({
+                        queryKey: ["employees", "page", p, filters],
+                    });
+                    const lastPage = useEmployeeStore.getState().metaData?.meta?.last_page ?? 1;
+
                     if (p < lastPage) {
                         queryClient.prefetchQuery({
-                            queryKey: ["employees", "page", p + 1, JSON.stringify(filters)],
+                            queryKey: ["employees", "page", p + 1, filters],
                             queryFn: () => getEmployeesByPage(p + 1, {
                                 q: filters.search || undefined,
                                 is_active: filters.status === "Active" ? 1 :
                                     filters.status === "Inactive" ? 0 : undefined,
                             }),
                         });
+                        
                     }
                 }}
                 fetchMeta={async (currentFilters) => {

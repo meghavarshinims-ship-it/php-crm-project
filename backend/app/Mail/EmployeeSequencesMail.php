@@ -66,6 +66,8 @@ class EmployeeSequencesMail extends Mailable
             '{{Task Due Date}}'             => $employee->Task_due_date ?? '',
             '{{Task Start Time}}'           => $employee->Task_start_time ?? '',
             '{{Task Description}}'          => $employee->Task_description ?? '',
+            '{{Task Status}}'               => $employee->Task_status ?? '',
+            '{{Task Priority}}'             => $employee->Task_priority ?? '',
 
             // 📅 Appointment
             '{{Appointment Meeting Link}}'  => $employee->Appointment_meeting_link ?? '',
@@ -79,6 +81,16 @@ class EmployeeSequencesMail extends Mailable
             '{{Company Name}}'              => $company->company_name ?? '',
             '{{Support Email}}'             => $company->email ?? '',
             '{{Year}}'                      => $company->year ?? now()->year,
+
+            //Opportunity
+            '{{Opportunity Name}}'          => $employee->Opportunity_name ?? '',
+            '{{Opportunity Value}}'         => $employee->Opportunity_value ?? '',
+            '{{Opportunity Stage}}'         => $employee->Opportunity_stage ?? '',
+            '{{Opportunity Status}}'        => $employee->Opportunity_status ?? '',
+            '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
+            '{{Opportunity Business Name}}'       => $employee->business_name ?? '',  
+            '{{Opportunity Pipeline}}'       => $employee->Opportunity_pipleline ?? '',
+            '{{Opportunity Source}}'       => $employee->Opportunity_source ?? '',
         ];
 
         // Replace all placeholders in the HTML content

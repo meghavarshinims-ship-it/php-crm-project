@@ -9,6 +9,7 @@ interface AiAssistancePopupProps {
   onRefine: (action: string, label: string) => void;
   onInsert: (val: string) => void;
   loading: boolean;
+  mode?: string
 }
 
 const SkeletonLoader: React.FC = () => {
@@ -38,6 +39,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
   onRefine,
   onInsert,
   loading,
+  mode
 }) => {
   const [showRefineMenu, setShowRefineMenu] = useState(false);
   const [showToneSubmenu, setShowToneSubmenu] = useState(false);
@@ -80,7 +82,7 @@ const AiAssistancePopup: React.FC<AiAssistancePopupProps> = ({
    <div
   className={`
     absolute mt-2 w-[365px] rounded-[6px] border border-[#3B82F6]
-    bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10
+    bg-white shadow-[0_4px_15px_0_rgba(139,92,246,0.25)] p-4 z-10 ${mode === "reply" ? "left-0" : "left-[-160px]"}
     ${isEmailPage ? "right-0 -top-[250px]" : "left-0 -top-[300px]"}
   `}
 >

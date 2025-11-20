@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select"
 import { FormDatePicker } from "../components/DatePicker"
 import { useCreatePayment } from "../hooks/useInvoice"
+import { AlertCircle } from "lucide-react"
 
 
 const paymentSchema = z.object({
@@ -157,7 +158,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               name="payment_date"
               render={() => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="gap-1">
                     Payment Date <span className="text-red-500">*</span>
                   </FormLabel>
                   <div
@@ -171,7 +172,12 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       control={form.control}
                     />
                   </div>
-                  <FormMessage />
+                 {form.formState.errors.payment_date && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <FormMessage className="text-xs"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
             />
@@ -181,7 +187,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               name="payment_method"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="gap-1">
                     Payment Mode <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
@@ -207,7 +213,12 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       </SelectContent>
                     </Select>
                   </FormControl>
-                  <FormMessage />
+                  {form.formState.errors.payment_method && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <FormMessage className="text-xs"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
             />
@@ -217,7 +228,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               name="transaction_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="gap-1">
                     Transaction ID <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
@@ -231,7 +242,12 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       {...field}
                     />
                   </FormControl>
-                  <FormMessage />
+                  {form.formState.errors.transaction_id && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <FormMessage className="text-xs"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
             />
@@ -241,7 +257,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               name="amount"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="gap-1">
                     Amount Paid <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
@@ -260,7 +276,12 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       />
                     </div>
                   </FormControl>
-                  <FormMessage />
+                  {form.formState.errors.amount && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <FormMessage className="text-xs"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
             />
@@ -270,7 +291,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
+                  <FormLabel className="gap-1">
                     Invoice Status <span className="text-red-500">*</span>
                   </FormLabel>
                   <FormControl>
@@ -296,7 +317,12 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
                       </SelectContent>
                     </Select>
                   </FormControl>
-                  <FormMessage />
+                  {form.formState.errors.status && (
+                    <div className="flex items-center gap-1 text-red-500">
+                      <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                      <FormMessage className="text-xs"/>
+                    </div>
+                  )}
                 </FormItem>
               )}
             />
@@ -338,7 +364,7 @@ const InvoiceAddPaymentModal: React.FC<AddPaymentModalProps> = ({
               form="paymentForm"
               disabled={form.formState.isSubmitting}
             >
-              {form.formState.isSubmitting ? "Saving..." : "Save Payment"}
+              {form.formState.isSubmitting ? "Submitting..." : "Submit"}
             </Button>
           </DialogFooter>
         </Form>

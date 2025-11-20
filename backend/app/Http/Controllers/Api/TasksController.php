@@ -100,11 +100,26 @@ class TasksController extends Controller
      */
     public function update(TaskRequest $request, Task $task)
     {
+        
         $task->updateFromRequest($request);
 
-        $task = new TaskResource($task);
+        $appointmentResult = updateCalendarAppointmentFromTask($task);
 
-        return apiResponse(200, "Task updated successfully", $task);
+        // Prepare resource only for response
+        $taskResource = new TaskResource($task);
+
+        if (!$appointmentResult['success']) {
+            return apiResponse(
+                409,
+                "Task updated but appointment update failed: " . $appointmentResult['message'],
+                $taskResource
+            );
+        }
+
+        return apiResponse(200, "Task and appointment updated successfully", [
+            'task'        => $taskResource,
+            'appointment' => $appointmentResult['data']
+        ]);
     }
 
     /**
