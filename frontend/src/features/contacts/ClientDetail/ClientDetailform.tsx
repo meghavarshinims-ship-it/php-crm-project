@@ -1346,6 +1346,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             ? `${contact?.first_name || ''} ${contact?.last_name || ''}`.trim()
                             : 'Jerry Helfer'}
                     </h2>
+
+                    {contactTags.length > 0 && 
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
                         {contactTags.map((tag, i) => (
                             <span
@@ -1364,7 +1366,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 +{contactTags.length - 2} more
                             </span>
                         )} */}
-                    </div>
+                    </div>}
                 </div>
                 <div>
                     <span
