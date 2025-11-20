@@ -491,16 +491,8 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
 
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
-    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
     const [dueOpen, setDueOpen] = useState(false)
-    const [rawDate, setRawDate] = useState(tomorrow)
-
-    const handleDateSelect = (type: any, date: any) => {
-        if (!date) return
-        const formatted = format(date, "MM/dd/yyyy")
-        setTaskReq((prev: any) => ({ ...prev, [type]: formatted }))
-    }
+    const [rawDate, setRawDate] = useState(today)
 
     return (
         <div className="flex items-center gap-4 w-1/2">
@@ -525,20 +517,20 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                             captionLayout="label"
                             selected={taskReq.start_date ? new Date(taskReq.start_date) : rawDate}
                             onSelect={(date) => {
-                                if (!date) return
-                                setDueOpen(false)
-
-                                const formatted = format(date, "MM/dd/yyyy")
+                                const safeDate = date ?? rawDate   // <- if date is undefined, reuse selected date
+                                const formatted = format(safeDate, "MM/dd/yyyy")
 
                                 setTaskReq((prev: any) => ({
                                     ...prev,
                                     start_date: formatted,
-                                    due_date: formatted   // auto-set
+                                    due_date: formatted
                                 }))
-
-                                setRawDate(date)
+                                setRawDate(safeDate)
+                                setDueOpen(false)
                             }}
-                            disabled={(date) => date < yesterday}
+                            disabled={(date) =>
+                                date.setHours(0, 0, 0, 0) < today.setHours(0, 0, 0, 0)
+                            }
                         />
                     </PopoverContent>
                 </Popover>
