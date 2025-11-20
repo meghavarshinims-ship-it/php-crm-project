@@ -41,6 +41,10 @@ class EmailTemplatesRequest extends FormRequest
                 "required", 
                 Rule::exists("tenant.email_template_folders", "id")
             ],
+            "category" => [
+                "nullable",
+                "string"
+            ],
         ];
 
         if ($this->isMethod('POST')) {
@@ -72,6 +76,7 @@ class EmailTemplatesRequest extends FormRequest
                 "attachments"
             ])
             ->merge([
+                "category" => $this->category ?? 'Default',
                 "created_by" => $user ? $user->id : null,
             ])
             ->toArray();

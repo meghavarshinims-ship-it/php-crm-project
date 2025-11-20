@@ -9,6 +9,7 @@ interface AiAssistanceButtonProps {
   body?: any;
   setBodyText: (val: string) => void;
   textRef: any; // ref to textarea/input or contentEditable div
+  mode?: string
 }
 
 const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
@@ -17,6 +18,7 @@ const AiAssistanceButton: React.FC<AiAssistanceButtonProps> = ({
   className = "",
   setBodyText,
   textRef,
+  mode
 }) => {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
@@ -176,7 +178,7 @@ const handleRefine = async (type: string, label: string) => {
             setOpen(false);
           }}
 
-
+          mode={mode}
         />
       )}
     </div>

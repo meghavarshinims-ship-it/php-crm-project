@@ -308,7 +308,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
             </div>
-            <div className="flex justify-center gap-3 relative">
+            <div className="flex justify-end gap-3 relative">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
                 <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" onClick={() => handleSentEmail()} disabled={loading}>
                     {loading ? (
@@ -483,12 +483,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                                     due_date: formatted
                                 }))
                             }}
-                            // disabled={(date) => date < today}
-                            disabled={(date) => {
-                                const d = new Date(date.setHours(0, 0, 0, 0))
-                                const t = new Date(today.setHours(0, 0, 0, 0))
-                                return d < t
-                            }}
+                            disabled={(date) => date < yesterday}
                         />
                     </PopoverContent>
                 </Popover>

@@ -86,7 +86,7 @@ const BillingOverview: React.FC = () => {
             <div className='grid grid-cols-1 gap-6 border-l pl-6 md:grid-cols-2'>
               <div className='space-y-8 border-r border-gray-300'>
                 <div>
-                  <p className='text-muted-foreground text-sm'>Invoice Total Paid</p>
+                  <p className='text-muted-foreground text-sm'>Total Invoice Paid</p>
                   <p className='text-base font-medium'>
                     ₹{billingData?.total_paid_all_invoices?.toLocaleString() ?? 'N/A'}
                   </p>
