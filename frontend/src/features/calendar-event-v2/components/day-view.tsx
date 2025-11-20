@@ -209,7 +209,7 @@ export default function DayView({ date }: DayViewProps) {
                             width: `${widthPercent}%`,
                             transition: 'all 0.2s',
                             boxShadow: isHighlighted
-                              ? '0 0 0 2px #0003'
+                              ? '0 0 0 1px #0003'
                               : undefined,
                             filter: isHighlighted ? 'brightness(1.12)' : undefined
                           }}
