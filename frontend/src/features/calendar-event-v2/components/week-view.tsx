@@ -99,7 +99,7 @@ export default function WeekView({ date }: WeekViewProps) {
 
   const timeToPixels = (time: string) => {
     const [h, m] = time.split(':').map(Number)
-    return (h + 1) * 60 + m
+    return (h * 60 + m) * (64 / 60)
   }
 
   if (isLoading) {
