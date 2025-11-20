@@ -30,10 +30,11 @@ type Props = {
     exportData: Employee[]
 }
 
-export const handleExport = async (type: "PDF" | "CSV") => {
+export const handleExport = async (type: "PDF" | "CSV",search:string,status:string) => {
+
     // setLoading(true);
     try {
-        const response = await exportEmployees({ type });
+        const response = await exportEmployees({ type,search,is_active: status === "Active" ? 1 :status === "Inactive" ? 0 : undefined, });
 
         // Get filename from header if possible
         const disposition = response.headers["content-disposition"];

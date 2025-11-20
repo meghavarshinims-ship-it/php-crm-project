@@ -145,7 +145,7 @@ const EmployeeTableToolbar = React.memo(() => {
                    <Tooltip>
                         <TooltipTrigger asChild>
                             <button
-                                onClick={() => handleExport("CSV")}
+                                onClick={() => handleExport("CSV",searchInput,statusFilter)}
                                 className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
                                 aria-label="Export employees"
                             >

@@ -31,6 +31,10 @@ class EmailTemplatesController extends Controller
      */
     public function store(EmailTemplatesRequest $request)
     {
+          
+        if(!$request->has('category')) {
+            $request->merge(['category' => 'Default']);
+        }
         $emailTemplate = EmailTemplate::createFromRequest($request);
 
         $emailTemplate = new EmailTemplateResource($emailTemplate);
