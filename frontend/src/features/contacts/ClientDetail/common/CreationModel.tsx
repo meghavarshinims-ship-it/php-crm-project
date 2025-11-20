@@ -29,7 +29,7 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 // import { getAppointmentAvailability } from "@/features/calendar/api/get-calendar-availability";
 import { getEmployeesDefaultCalendar, getUserLocation } from "@/api/Employee";
 import { format } from 'date-fns'
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function resetObj(prev: any) {
     return {
@@ -215,7 +215,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         formData.append("subject", cleanedEmailObj.subject);
         formData.append("body", cleanedEmailObj.body);
         formData.append("contact_id", String(cleanedEmailObj.contact_id));
-
+        formData.append("current_body", bodyText);
         // Append files (attachments[])
         if (cleanedEmailObj.attachments?.length) {
             cleanedEmailObj.attachments.forEach((file: any) => {
@@ -469,7 +469,12 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                                 setRawDate(date as Date)
                                 handleDateSelect("due_date", date)
                             }}
-                            disabled={(date) => date <= yesterday}
+                            // disabled={(date) => date < today}
+                            disabled={(date) => {
+                                const d = new Date(date.setHours(0, 0, 0, 0))
+                                const t = new Date(today.setHours(0, 0, 0, 0))
+                                return d < t
+                            }}
                         />
                     </PopoverContent>
                 </Popover>
@@ -688,6 +693,35 @@ export function TimePicker({
 
     const displayTime = `${selectedHour}:${selectedMinute}`
 
+    const hourRef = useRef<HTMLDivElement>(null)
+    const minuteRef = useRef<HTMLDivElement>(null)
+
+    useEffect(() => {
+        if (open) {
+            const itemHeight = 36; // accurate height of 1 button
+
+            // Scroll Hour
+            if (hourRef.current) {
+                const hourIndex = hours.indexOf(selectedHour);
+                hourRef.current.scrollTo({
+                    top: hourIndex * itemHeight - 60, // centers better
+                    // behavior: "smooth",
+                });
+            }
+
+            // Scroll Minute
+            if (minuteRef.current) {
+                const minuteIndex = minutes.indexOf(selectedMinute);
+                minuteRef.current.scrollTo({
+                    top: minuteIndex * itemHeight - 60,
+                    // behavior: "smooth",
+                });
+            }
+        }
+    }, [open]);
+
+
+
     return (
         <div className="w-1/2 relative">
             <p className="font-semibold text-sm rounded-lg">
@@ -718,7 +752,7 @@ export function TimePicker({
                             {/* Hour Selector */}
                             <div className="flex-1">
                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
-                                <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+                                <div ref={hourRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {hours.map((hour) => (
                                         <button
                                             key={hour}
@@ -737,11 +771,16 @@ export function TimePicker({
                             {/* Minute Selector */}
                             <div className="flex-1">
                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
-                                <div className="border border-gray-200 rounded-md h-48 overflow-y-auto">
+                                <div ref={minuteRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
                                     {minutes.map((minute) => (
                                         <button
                                             key={minute}
-                                            onClick={() => setSelectedMinute(minute)}
+                                            onClick={() => {
+                                                setSelectedMinute(minute)
+                                                if (selectedHour && minute) {
+                                                    setOpen(false)
+                                                }
+                                            }}
                                             className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedMinute === minute
                                                 ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
                                                 : 'text-gray-700'
@@ -770,7 +809,8 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
         calendarId: '',
         slot: { start_time: '', end_time: '' },
         timezone: '',
-        status: 'open'
+        status: '',
+        priority: ''
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
@@ -826,6 +866,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
             formData.append('contact_id', contact_id.toString())
             formData.append('assigned_to', taskReq.assigned_to)
             formData.append('status', taskReq.status)
+            formData.append('priority', taskReq.priority);
 
             // Set both start_date and due_date to the same date
             formData.append('start_date', formattedDate)
@@ -904,7 +945,8 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                 calendarId: '',
                 slot: { start_time: '', end_time: '' },
                 timezone: '',
-                status: 'open'
+                status: '',
+                priority: ''
             })
             setAttachedFileData([])
             setBodyText('')
@@ -964,7 +1006,7 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
 
 
     return (
-        <div className="p-4 flex flex-col gap-4">
+        <div className="px-4 pt-0 pb-0 flex flex-col gap-4">
             <div>
                 <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
                 <SearchableSelect
@@ -1004,6 +1046,51 @@ const TaskModel = ({ contact_id }: TaskModelProps) => {
                     // value={taskReq.slot.start_time}
                     onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
                 />
+            </div>
+            <div className="flex items-center w-full gap-2">
+                {/* STATUS */}
+                <div className="w-full">
+                    <p className="font-semibold text-sm rounded-lg">Status</p>
+                    <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
+                        <Select
+                            value={taskReq.status}
+                            onValueChange={(value) =>
+                                setTaskReq((prev) => ({ ...prev, status: value }))
+                            }
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="todo">To Do</SelectItem>
+                                <SelectItem value="in_progress">In Progress</SelectItem>
+                                <SelectItem value="done">Done</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+
+                {/* PRIORITY */}
+                <div className="w-full">
+                    <p className="font-semibold text-sm rounded-lg">Priority</p>
+                    <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
+                        <Select
+                            value={taskReq.priority}
+                            onValueChange={(value) =>
+                                setTaskReq((prev) => ({ ...prev, priority: value }))
+                            }
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Priority" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="low">Low</SelectItem>
+                                <SelectItem value="medium">Medium</SelectItem>
+                                <SelectItem value="high">High</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
             </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>

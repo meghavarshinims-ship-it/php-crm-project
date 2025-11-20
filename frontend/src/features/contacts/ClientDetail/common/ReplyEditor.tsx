@@ -84,6 +84,7 @@ export function ReplyEditor({
     formData.append("contact_id", String(cleanedEmailObj.contact_id));
     formData.append("employee_id", String(cleanedEmailObj.employee_id));
     formData.append("parent_id", String(cleanedEmailObj.parent_id));
+    formData.append("current_body", bodyText);
 
     // Append files (attachments[])
     if (cleanedEmailObj.attachments?.length) {
