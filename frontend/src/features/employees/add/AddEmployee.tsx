@@ -672,7 +672,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
 
   const { errors, validateForm, handleChange } =
-  useEmployeeFormValidator(formData, setFormData, employeeId);
+  useEmployeeFormValidator(formData, setFormData, employeeId,phoneCountryCodeMobile,phoneCountryCodeWork);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
