@@ -250,7 +250,7 @@ class OutlookController extends Controller
                 $contactId = $contact?->id;
             }
 
-            logger("hi from outlook webhook", [$message,$mailUserId]);
+            logger("hi from outlook webhook", [$mailUserId]);
             $emailLog = EmailLog::updateOrCreate(
                 [
                     'message_id' => $message['internetMessageId'] ?? null,
