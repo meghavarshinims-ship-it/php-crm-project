@@ -70,7 +70,7 @@ class WhatsAppMasterWebhookController extends Controller
 
         // Verify the request is from Meta
         if (!$this->verifyWebhookSignature($request)) {
-            Log::warning('WhatsApp master webhook signature verification failed');
+            Log::warning('WhatsApp master webhook signature verification failedsss.');
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
@@ -1465,7 +1465,8 @@ class WhatsAppMasterWebhookController extends Controller
     {
         $signature = $request->header('x-hub-signature-256');
         $appSecret = config('services.meta.app_secret'); // Use master app secret from config
-
+        Log::warning(config('services.meta'));
+        Log::warning($signature.' app Secret '.$appSecret);
         if (!$signature || !$appSecret) {
             Log::warning('Missing signature or app secret for webhook verification');
             return false;
