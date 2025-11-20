@@ -320,7 +320,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   return (
     <TooltipProvider>
       <div className='mt-2 flex w-full items-center justify-between'>
-        <div className='flex flex-row flex-wrap items-center gap-2'>
+        <div className='flex flex-row flex-wrap items-center gap-1'>
           {/* Bold */}
           <Tooltip>
             <TooltipTrigger asChild>
