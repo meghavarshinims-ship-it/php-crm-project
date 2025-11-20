@@ -41,6 +41,10 @@ class EmailTemplateBuilder extends Builder
             $this->whereEmailTemplateFolder($filters->get('email_template_folder_id'));
         }
 
+        if ($filters->get('category')) {
+            $categories = explode(',', $filters->get('category'));
+            $this->whereIn('category', $categories);
+        }
         return $this;
     }
 }

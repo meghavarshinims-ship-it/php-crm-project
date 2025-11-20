@@ -191,7 +191,12 @@ class EmailSequenceService
         $bccEmails = !empty($sequenceStep->bcc_email)
             ? array_map('trim', explode(',', $sequenceStep->bcc_email))
             : [];
-        $mail = Mail::to($employee->email);
+        if (isset($employee->task_email) && $employee->task_email != '') {
+            $tomail = $employee->task_email;
+        } else {
+            $tomail = $employee->email;
+        }
+        $mail = Mail::to($tomail);
         if (!empty($ccEmails)) {
             $mail->cc(is_array($ccEmails) ? $ccEmails : explode(',', $ccEmails));
         }
@@ -313,6 +318,9 @@ class EmailSequenceService
                     ? Carbon::parse($contact->task->appointment_start_time)->format('Y-m-d H:i:s')
                     : '';
                 $contactDetails->Task_description = $contact->task->description ?? '';
+                $contactDetails->task_email = $contact->task->assignedTo?->work_email ?? '';
+                $contactDetails->Task_status = $contact->task->status ?? '';
+                $contactDetails->Task_priority = $contact->task->priority ?? '';
             }
             if (in_array($module_type, ['Appointment', 'Appointment Created', 'Appointment Update']) && isset($contact->appointment)) {
                 $contactDetails->Appointment_meeting_link = $contact->appointment->meeting_url ?? '';
@@ -321,6 +329,16 @@ class EmailSequenceService
                 $contactDetails->Appointment_date = $contact->appointment->start_time ? date('Y-m-d', strtotime($contact->appointment->start_time)) : '';
                 $contactDetails->Appointment_description = $contact->appointment->additional_info ?? '';
                 $contactDetails->Appointment_location = $$contact->appointment->meeting_location ?? '';
+            }
+
+            if (in_array($module_type, ['Opportunity', 'Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed']) && isset($contact->opportunity)) {
+                $contactDetails->Opportunity_name = $contact->opportunity->opportunity_name ?? '';
+                $contactDetails->Opportunity_value = $contact->opportunity->opportunity_value ?? '';
+                $contactDetails->Opportunity_stage = $contact->opportunity->opportunity_stage->name ?? '';
+                $contactDetails->Opportunity_status = $contact->opportunity->selected_opportunityStatus->status ?? '';
+                $contactDetails->Opportunity_source = $contact->opportunity->source_details->name ?? '';
+                $contactDetails->Opportunity_pipleline = $contact->opportunity->pipline->name ?? '';
+                $contactDetails->business_name = $contact->opportunity->business_name ?? '';
             }
 
             return $contactDetails;
@@ -421,7 +439,7 @@ class EmailSequenceService
             case 'Opportunity Updated':
             case 'Opportunity Status Changed':
             case 'Opportunity Stage Changed':
-                $opportunity = Opportunity::find($module_id);
+                $opportunity = Opportunity::with(['source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
                 $contact = $resolveContact($opportunity);
                 $contact->opportunity = $opportunity;
                 break;
@@ -429,6 +447,7 @@ class EmailSequenceService
             default:
                 $contact = null;
         }
+
         return $contact;
     }
     public function formatSequencetable($response)
@@ -651,7 +670,7 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail','Birthday Reminder'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail', 'Birthday Reminder'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Updated'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
