@@ -692,8 +692,9 @@ export default function AddScheduleModal({
                               setCurrentDate={setCurrentDate}
                               onDateChange={(ymd) => {
                                 setPopDate(ymd);
+                                const [year, month, day] = ymd.split("-").map(Number)
+                                const selectedDate = new Date(year, month - 1, day)
 
-                                const selectedDate = new Date(ymd);
                                 const currentStart = new Date(startDate);
                                 const currentEnd = new Date(endDate);
 
@@ -1257,9 +1258,18 @@ export default function AddScheduleModal({
                                 currentDate={currentDate}
                                 setCurrentDate={setCurrentDate}
                                 onDateChange={(ymd) => {
+                                  // Compare UTC vs Local parsing
+                                  console.log("➡️ new Date(ymd):", new Date(ymd));
+                                  console.log("➡️ Local conversion:",
+                                    (() => {
+                                      const [y, m, d] = ymd.split("-").map(Number);
+                                      return new Date(y, m - 1, d);
+                                    })()
+                                  );
                                   setPopDate(ymd);
+                                  const [year, month, day] = ymd.split("-").map(Number)
+                                  const selectedDate = new Date(year, month - 1, day)
 
-                                  const selectedDate = new Date(ymd);
                                   const currentStart = new Date(startDate);
                                   const currentEnd = new Date(endDate);
 
