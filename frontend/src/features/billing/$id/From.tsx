@@ -34,6 +34,7 @@ import { toast } from "@/lib/toast-utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/context/AuthContext"
+import { AlertCircle } from "lucide-react"
 
 
 export function AddBillingSkeleton() {
@@ -109,16 +110,38 @@ const billingSchema = z.object({
   company_id: z.string().nonempty("Company is required"),
   billing_frequency: z.string().nonempty("Billing frequency is required"),
   billing_type: z.string().nonempty("Billing type is required"),
-  cost: z.string().nonempty("Cost is required"),
+  cost: z
+  .string()
+  .nonempty("Cost is required")
+  .refine((val) => /^\d+(\.\d+)?$/.test(val), {
+    message: "Cost must be a valid number",
+  })
+  .refine((val) => Number(val) > 0, {
+    message: "Cost must be greater than 0",
+  }),
   billing_month: z.string().nonempty("Billing month is required"),
-  billing_date: z.string().nonempty("Billing date is required"),
+  billing_date: z.string().nonempty("Billing day is required"),
   billing_due_days: z
-    .string()
-    .nonempty("Billing due days are required")
-    .refine((val) => Number(val) <= 365, {
-      message: "Due days cannot exceed 365",
-    }),
-  tax_percentage: z.string().nonempty("Tax percentage is required"),
+  .string()
+  .nonempty("Billing due days are required")
+  .refine((val) => /^\d+$/.test(val), {
+    message: "Billing due days must be a valid number",
+  })
+  .refine((val) => Number(val) > 0, {
+    message: "Billing due days must be greater than 0",
+  })
+  .refine((val) => Number(val) <= 365, {
+    message: "Due days cannot exceed 365",
+  }),
+  tax_percentage: z
+  .string()
+  .nonempty("Tax percentage is required")
+  .refine((val) => /^\d+(\.\d+)?$/.test(val), {
+    message: "Tax percentage must be a valid number",
+  })
+  .refine((val) => Number(val) <= 100, {
+    message: "Tax percentage cannot exceed 100%",
+  }),
   invoice_notes: z.string().optional(),
   total: z.string().optional(),
 })
@@ -145,9 +168,8 @@ const AddBillingForm: React.FC = () => {
     billing_type_options: [],
     months: [],
   })
-  const [loading, setLoading] = useState(false)
   const [costText, setCostText] = useState('')
-   const [employeeCount, setEmployeeCount] = useState(0)
+  const [employeeCount, setEmployeeCount] = useState(0)
 
 
 
@@ -167,14 +189,15 @@ const AddBillingForm: React.FC = () => {
       total:'0'
     },
   })
+  const [loadingDropdowns, setLoadingDropdowns] = useState(false);
+  const [loadingBilling, setLoadingBilling] = useState(false);
+  const { mutateAsync: createBill, isPending: creating } = useCreateBill();
+  const { mutateAsync: updateBill, isPending: updating } = useUpdateBill();
 
-  const { mutateAsync: createBill, isPending: creating } = useCreateBill()
-  const { mutateAsync: updateBill, isPending: updating } = useUpdateBill()
-
-  // ✅ Fetch dropdown data
+  const loading = loadingDropdowns || loadingBilling || creating || updating;
   useEffect(() => {
     const fetchData = async () => {
-       setLoading(true)
+       setLoadingDropdowns(true)
       try {
       const resellerId = company?.reseller_id ?? 0;
        const res = await getBillingFormData(resellerId);
@@ -182,17 +205,16 @@ const AddBillingForm: React.FC = () => {
       }  catch {
         toast.error("Failed to load form data", { duration: 3000 })
       } finally {
-        setLoading(false)
+        setLoadingDropdowns(false)
       }
     }
     fetchData()
   }, [])
 
-  // ✅ Load billing (edit)
   useEffect(() => {
     const fetchBilling = async () => {
       if (!billingId) return
-      setLoading(true)
+      setLoadingBilling(true)
       try {
         const billingData = await getBillById(billingId)
         form.reset({
@@ -209,13 +231,12 @@ const AddBillingForm: React.FC = () => {
       } catch {
         toast.error("Failed to load form data", { duration: 3000 })
       } finally {
-        setLoading(false)
+        setLoadingBilling(false)
       }
     }
     fetchBilling()
   }, [billingId])
 
-  // ✅ Submit
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
       billing_users: data.type,
@@ -265,10 +286,7 @@ const AddBillingForm: React.FC = () => {
     }
   }
 
-  // ✅ Generate 1–30 options for billing date
   const billingDateOptions = Array.from({ length: 30 }, (_, i) => i + 1)
-
-
   const watchBillingFrequency = form.watch("billing_frequency")
   const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")
@@ -284,7 +302,7 @@ const AddBillingForm: React.FC = () => {
   useEffect(() => {
       if(watchBillingFrequency && watchBillingType){
         if(watchBillingType ==='employee'){
-            setCostText(`Cost per ${watchBillingFrequency} per `)
+            setCostText(`Cost per ${watchBillingFrequency} `)
         } else {
           setCostText(`${toTitleCase(watchBillingType)} - Cost per ${watchBillingFrequency}`)
         }
@@ -366,9 +384,11 @@ useEffect(() => {
                       <FormField
                       control={form.control}
                       name="type"
-                      render={({ field }) => (
+                      render={({ field,formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
-                          <FormLabel>Type <span className="text-red-500">*</span></FormLabel>
+                          <FormLabel className="gap-1">Type <span className="text-red-500">*</span></FormLabel>
                           <FormControl>
                             <Select value={field.value || "companies"} onValueChange={field.onChange}>
                               <SelectTrigger className="w-full">
@@ -380,9 +400,14 @@ useEffect(() => {
                               </SelectContent>
                             </Select>
                           </FormControl>
-                          <FormMessage className="text-red-500" />
+                          {fieldError && (
+                            <div className="flex items-center gap-1 text-red-500">
+                              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                              <FormMessage className="text-xs"/>
+                            </div>
+                          )}
                         </FormItem>
-                      )}
+                      )}}
                     />
                     </div>
 
@@ -391,7 +416,7 @@ useEffect(() => {
                     <FormField
                       control={form.control}
                       name="company_id"
-                      render={({ field }) => {
+                      render={({ field , formState}) => {
                         const [searchTerm, setSearchTerm] = React.useState("");
 
                         const filteredClients = React.useMemo(() => {
@@ -400,10 +425,10 @@ useEffect(() => {
                             c.name.toLowerCase().includes(searchTerm.toLowerCase())
                           );
                         }, [searchTerm, clients]);
-
+                        const fieldError = formState.errors[field.name];
                         return (
                           <FormItem>
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               Company <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
@@ -439,7 +464,12 @@ useEffect(() => {
                                 </SelectContent>
                               </Select>
                             </FormControl>
-                            <FormMessage className="text-red-500" />
+                            {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                           </FormItem>
                         );
                       }}
@@ -467,9 +497,11 @@ useEffect(() => {
                       <FormField
                         control={form.control}
                         name={name as keyof BillingFormValues}
-                        render={({ field }) => (
+                        render={({ field , formState }) => {
+                          const fieldError = formState.errors[field.name]
+                          return (
                           <FormItem>
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
@@ -482,7 +514,7 @@ useEffect(() => {
                                     let displayLabel = opt.label;
                                     if (name === "billing_type" && opt.value === "employee") {
                                       displayLabel =
-                                      watchType === "companies" ? "Per Employees" : "Per Employees";
+                                      watchType === "companies" ? "Per Employee" : "Per Employee";
                                     }
                                     return (
                                       <SelectItem key={opt.value} value={String(opt.value)}>
@@ -493,9 +525,14 @@ useEffect(() => {
                                 </SelectContent>
                               </Select>
                             </FormControl>
-                            <FormMessage className="text-red-500" />
+                            {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                           </FormItem>
-                        )}
+                        )}}
                       />
                     </div>
                   ))}
@@ -507,10 +544,12 @@ useEffect(() => {
                     <FormField
                       control={form.control}
                       name="billing_date"
-                      render={({ field }) => (
+                      render={({ field , formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
-                          <FormLabel>
-                            Billing Date <span className="text-red-500">*</span>
+                          <FormLabel className="gap-1">
+                            Billing Days <span className="text-red-500">*</span>
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
@@ -526,9 +565,14 @@ useEffect(() => {
                               </SelectContent>
                             </Select>
                           </FormControl>
-                          <FormMessage className="text-red-500" />
+                           {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                         </FormItem>
-                      )}
+                      )}}
                     />
                   </div>
                   {/* Cost */}
@@ -536,10 +580,12 @@ useEffect(() => {
                     <FormField
                       control={form.control}
                       name="cost"
-                      render={({ field }) => (
+                      render={({ field , formState }) => {
+                        const fieldError = formState.errors[field.name]
+                        return (
                         <FormItem>
                         <div className="flex justify-between items-center">
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {costText ? costText : "Cost ($)"} <span className="text-red-500">*</span>
                             </FormLabel>
                           </div>
@@ -552,9 +598,14 @@ useEffect(() => {
                                 Total {watchType ==='companies' ? "Employees": "Employees" } : {employeeCount}
                               </span>
                             )}
-                          <FormMessage className="text-red-500" />
+                           {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                         </FormItem>
-                      )}
+                      )}}
                     />
                   </div>
                   {/* Due Days & Tax */}
@@ -566,9 +617,11 @@ useEffect(() => {
                       <FormField
                         control={form.control}
                         name={name as keyof BillingFormValues}
-                        render={({ field }) => (
+                        render={({ field , formState }) => {
+                          const fieldError = formState.errors[field.name]
+                          return (
                           <FormItem>
-                            <FormLabel>
+                            <FormLabel className="gap-1">
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
@@ -579,9 +632,14 @@ useEffect(() => {
                                 onKeyDown={preventLeadingSpace(field.value)}
                               />
                             </FormControl>
-                            <FormMessage className="text-red-500" />
+                             {fieldError && (
+                              <div className="flex items-center gap-1 text-red-500">
+                                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                                <FormMessage className="text-xs"/>
+                              </div>
+                            )}
                           </FormItem>
-                        )}
+                        )}}
                       />
                     </div>
                   ))}
@@ -593,7 +651,7 @@ useEffect(() => {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>
-                            Total ($)
+                            Total Cost ($)
                           </FormLabel>
                           <FormControl>
                             <Input type="number" disabled placeholder="" className="disabled:text-black disabled:bg-gray-100" {...field} />

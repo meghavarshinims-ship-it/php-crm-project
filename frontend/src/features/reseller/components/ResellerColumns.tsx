@@ -101,7 +101,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
             </div>
           )}
 
-          <span className="text-gray-800 font-medium">{name}</span>
+          <span className="text-gray-800 font-medium capitalize">{name}</span>
         </div>
       )
     },
@@ -110,7 +110,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
   {
     accessorKey: 'contact_person',
     header: () => <div className="font-semibold">Contact Person</div>,
-    cell: ({ row }) => <div className="text-gray-600">{row.original.contact_person}</div>,
+    cell: ({ row }) => <div className="text-gray-600 capitalize">{row.original.contact_person}</div>,
   },
 
   {
@@ -181,7 +181,7 @@ export const getResellerColumns = ({ setPage }: { setPage: (page: number) => voi
             <PopoverContent className="w-[160px] p-0 right-0 absolute">
               <div className="flex flex-col">
                 <div onClick={handleEdit} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
-                  <Pencil className="w-5 h-5 text-muted-foreground" />
+                  <Pencil className="w-4 h-4 text-muted-foreground" />
                   <span className="text-sm font-semibold text-muted-foreground">Edit</span>
                 </div>
                 {/*<div onClick={() => setDeactivateDialog(true)} className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4">
