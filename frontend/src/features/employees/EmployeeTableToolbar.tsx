@@ -123,7 +123,26 @@ const EmployeeTableToolbar = React.memo(() => {
                         </Tooltip>
                     )}
 
+ 
+
                     <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                onClick={() => {
+                                    setOpenImportExport(true)
+                                }}
+                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                                aria-label="Import employees"
+                            >
+                                <Download className="w-4 h-4" />
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                            <p>Import Employees</p>
+                        </TooltipContent>
+                    </Tooltip>
+                    
+                   <Tooltip>
                         <TooltipTrigger asChild>
                             <button
                                 onClick={() => handleExport("CSV")}
@@ -152,22 +171,6 @@ const EmployeeTableToolbar = React.memo(() => {
                         </TooltipContent>
                     </Tooltip>
 
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <button
-                                onClick={() => {
-                                    setOpenImportExport(true)
-                                }}
-                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                                aria-label="Import employees"
-                            >
-                                <Download className="w-4 h-4" />
-                            </button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="center">
-                            <p>Import Employees</p>
-                        </TooltipContent>
-                    </Tooltip>
                 </TooltipProvider>
             </div>
             <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"import"} moduleName="employees" />
