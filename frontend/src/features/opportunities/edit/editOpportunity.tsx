@@ -1871,7 +1871,7 @@ function EmailHistory({
   refreshData,
   searchEmailLogs,
   toEmail,
-  setShowCreationModel,
+  // setShowCreationModel,
 }: EmailHistoryProps) {
 
   // ðŸ"¥ Star handler using common component's interface
@@ -1908,10 +1908,10 @@ function EmailHistory({
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
               description='No new mail right nowâ€"check back later.'
-              primaryButton={{
-                label: 'Compose',
-                onClick: () => setShowCreationModel(!showCreationModel),
-              }}
+              // primaryButton={{
+              //   label: 'Compose',
+              //   onClick: () => setShowCreationModel(!showCreationModel),
+              // }}
             />
           )}
         </div>
@@ -1939,10 +1939,10 @@ function EmailHistory({
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
               description='No new mail right now—check back later.'
-              primaryButton={{
-                label: 'Compose',
-                onClick: () => setShowCreationModel(!showCreationModel),
-              }}
+              // primaryButton={{
+              //   label: 'Compose',
+              //   onClick: () => setShowCreationModel(!showCreationModel),
+              // }}
             />
           )
         }
@@ -3756,10 +3756,10 @@ const EditOpportunities = ({ }) => {
                       imageSrc={EmptyNoTask}
                       title="You're all caught up. No tasks waiting for action."
                       description="Stay on top add your next task to keep the flow going."
-                      primaryButton={{
-                        label: 'Add Task',
-                        onClick: () => setShowCreationModel(!showCreationModel),
-                      }}
+                      // primaryButton={{
+                      //   label: 'Add Task',
+                      //   onClick: () => setShowCreationModel(!showCreationModel),
+                      // }}
                     />
                   )
                 }
@@ -3851,10 +3851,10 @@ const EditOpportunities = ({ }) => {
                         imageSrc={EmptyNoNote}
                         title='No notes yet'
                         description='Add a note to capture your thoughts or updates.'
-                        primaryButton={{
-                          label: 'Add Note',
-                          onClick: () => setShowCreationModel(!showCreationModel),
-                        }}
+                        // primaryButton={{
+                        //   label: 'Add Note',
+                        //   onClick: () => setShowCreationModel(!showCreationModel),
+                        // }}
                       />
                     )
                   }
