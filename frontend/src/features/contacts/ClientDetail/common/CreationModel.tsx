@@ -326,39 +326,96 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 
 }
 
-const NotesModel = ({ contact_id }: { contact_id: number }) => {
-    const textRef = useRef<HTMLDivElement | null>(null)
-    const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    const [bodyText, setBodyText] = useState("")
-    const [attachedFileData, setAttachedFileData] = useState([])
-    const handleAddNote = async () => {
-        const note = textRef.current?.innerHTML || ''
-        setLoading(true)
+const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteId?: number, onClose?: () => void }) => {
+    const textRef = useRef<HTMLDivElement | null>(null);
+    const [loading, setLoading] = useState(false);
+    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails);
+    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails);
+    const [bodyText, setBodyText] = useState("");
+    const [attachedFileData, setAttachedFileData] = useState([]);
+
+    // 🔹 Load note data when editing
+    useEffect(() => {
+        if (noteId) {
+            getNoteById(noteId);
+        }
+    }, [noteId]);
+
+    const getNoteById = async (id: number) => {
         try {
-            const formData = new FormData()
-            formData.append('note', note)
-            formData.append('contact_id', contact_id.toString())
+            const res = await axios.get(`/notes/${id}`);
+            const noteData = res.data.data;
+
+            if (textRef.current) {
+                textRef.current.innerHTML = noteData.note;
+            }
+            setBodyText(noteData.note);
+        } catch (err) {
+            toast.error("Failed to load note");
+            console.log(err);
+        }
+    };
+
+    const clearForm = () => {
+        if (textRef.current) {
+            textRef.current.innerHTML = "";
+        }
+        setBodyText("");
+        setAttachedFileData([]);
+    };
+
+    // 🔹 Add
+    const handleAddNote = async () => {
+        const note = textRef.current?.innerHTML || "";
+        setLoading(true);
+
+        try {
+            const formData = new FormData();
+            formData.append("note", note);
+            formData.append("contact_id", contact_id.toString());
+
             if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
                 });
             }
-            await addNotes(formData)
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
-            toast.success('Note added successfully', { duration: 3000 })
-            if (textRef.current) {
-                textRef.current.innerHTML = "";
-                setAttachedFileData([])
-            }
+
+            await addNotes(formData);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            toast.success("Note added successfully", { duration: 3000 });
+            clearForm();
+            onClose?.();
         } catch (error) {
-            toast.error('Failed to add note', { duration: 3000 })
-            console.log(error)
+            toast.error("Failed to add note", { duration: 3000 });
         } finally {
-            setLoading(false)
+            setLoading(false);
         }
-    }
+    };
+
+    // 🔹 Update
+    const handleUpdateNote = async () => {
+        const note = textRef.current?.innerHTML || "";
+        setLoading(true);
+
+        try {
+            const payload = {
+                note: note,
+                contact_id: contact_id,
+            };
+
+            await axios.put(`/notes/${noteId}`, payload);
+            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            toast.success("Note updated successfully", { duration: 3000 });
+
+            clearForm();
+            onClose?.();
+        } catch (error) {
+            toast.error("Failed to update note", { duration: 3000 });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="flex flex-col gap-4">
             <p className="font-semibold text-sm rounded-lg">Note</p>
@@ -366,54 +423,51 @@ const NotesModel = ({ contact_id }: { contact_id: number }) => {
                 <div
                     ref={textRef}
                     contentEditable
-                    onInput={(e: React.FormEvent<HTMLDivElement>) =>
-                        setBodyText(e.currentTarget.innerHTML || "")
-                    }
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words rounded-md p-2"
+                    onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Enter your note here..."
-                >
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2">
-                    {attachedFileData.map((file: any, index: any) => (
-                        <div
-                            key={index}
-                            className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
-                        >
-                            <span className="truncate max-w-[150px]">{file.name}</span>
-                            <span className="text-gray-500 text-xs">
-                                ({Math.round(file.size / 1024)} KB)
-                            </span>
-                            <button
-                                onClick={() =>
-                                    setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                }
-                                className="ml-1 text-gray-500 hover:text-red-500"
-                            >
-                                ✕
-                            </button>
-                        </div>
-                    ))}
-                </div>
-
+                />
                 <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+
+                {attachedFileData.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-2">
+                        {attachedFileData.map((file: any, index: any) => (
+                            <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
+                                <span className="truncate max-w-[150px]">{file.name}</span>
+                                <button
+                                    onClick={() => setAttachedFileData((prev) => prev.filter((_, i) => i !== index))}
+                                    className="ml-1 text-gray-500 hover:text-red-500"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
+
             <div className="flex justify-end gap-3">
-                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
-                <Button className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
+                <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label="Smart Assist" />
+
+                <Button
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    disabled={loading || !bodyText}
+                    onClick={noteId ? handleUpdateNote : handleAddNote}
+                >
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
+                            {noteId ? "Updating..." : "Adding..."}
                         </>
                     ) : (
-                        'Add Note'
+                        noteId ? "Update Note" : "Add Note"
                     )}
                 </Button>
             </div>
         </div>
-    )
-}
+    );
+};
 
 type TaskModelProps = {
     contact_id: number
@@ -437,8 +491,8 @@ export const fetchDefaultCalendar = async (assignedTo: string) => {
 
 export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     const today = new Date()
-    const yesterday = new Date(today.setDate(today.getDate() - 1))
-    const tomorrow = new Date(today.setDate(today.getDate() + 1))
+    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000)
     const [dueOpen, setDueOpen] = useState(false)
     const [rawDate, setRawDate] = useState(tomorrow)
 
@@ -469,19 +523,20 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                         <Calendar
                             mode="single"
                             captionLayout="label"
-                            selected={rawDate}
+                            selected={taskReq.start_date ? new Date(taskReq.start_date) : rawDate}
                             onSelect={(date) => {
+                                if (!date) return
                                 setDueOpen(false)
-                                setRawDate(date as Date)
 
                                 const formatted = format(date, "MM/dd/yyyy")
 
-                                // 🔥 Auto assign due_date = start_date
                                 setTaskReq((prev: any) => ({
                                     ...prev,
                                     start_date: formatted,
-                                    due_date: formatted
+                                    due_date: formatted   // auto-set
                                 }))
+
+                                setRawDate(date)
                             }}
                             disabled={(date) => date < yesterday}
                         />
@@ -691,7 +746,6 @@ const TaskModel = ({
 
     useEffect(() => {
         if (editMode && taskData) {
-            console.log("🟢 PATCHING DATA TO FORM (FULL API):", taskData);
 
             // Convert backend ISO → MM/dd/yyyy
             const formattedStart = taskData.start_date
@@ -1384,14 +1438,19 @@ const CreationModel = ({ mode,
     editMode,
     setEditMode,
     setSelectedTask,
-    setShowCreationModel
+    setShowCreationModel,
+    selectedNoteId,
+    onClose
 }: any) => {
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
+    const handleClose = () => {
+        onClose?.(); // triggers parent handler
+    };
 
     return (
         <Card className="border-none shadow-none pt-0">
             {mode === "email" && <EmailModel contact_id={id} profileData={profileData} />}
-            {mode === "notes" && <NotesModel contact_id={id} />}
+            {mode === "notes" && <NotesModel contact_id={id} noteId={selectedNoteId} onClose={handleClose} />}
             {mode === "task" && (
                 <TaskModel
                     contact_id={id}
