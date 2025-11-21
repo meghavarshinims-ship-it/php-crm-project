@@ -69,7 +69,7 @@ const validatePhone = (
   if (!value) return null;
 
   const digitsWithoutCountry = stripCountryCode(value.trim(), countryCode ?? "");
-  console.log(digitsWithoutCountry.length)
+ 
 
   if (digitsWithoutCountry.length > 0  && (digitsWithoutCountry.length < 7 || digitsWithoutCountry.length > 15)) {
     return `Please enter a valid ${label}`;
