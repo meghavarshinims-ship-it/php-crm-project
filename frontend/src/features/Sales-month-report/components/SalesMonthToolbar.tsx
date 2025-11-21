@@ -12,6 +12,7 @@ import { format } from "date-fns";
 import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
 import { toast } from "sonner";
+import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface SalesMonthToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -48,6 +49,40 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         window.addEventListener("mousedown", handler);
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
+
+    const [initialLoaded, setInitialLoaded] = useState(false);
+
+useEffect(() => {
+    const loadDefaults = async () => {
+        // 1️⃣ Set Current Month
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        setDateRange({ from: firstDay, to: lastDay });
+
+        // 2️⃣ Load Team Members → Auto-select all
+        try {
+            const res = await listTeamMembers({ page: 1, limit: 500 });
+            const members = res?.data || [];
+            setOwnerIds(members.map((m: any) => m.id));
+        } catch (err) {
+            console.error("Error loading members:", err);
+        }
+
+        // 3️⃣ Mark data ready → Trigger auto-search
+        setInitialLoaded(true);
+    };
+
+    loadDefaults();
+}, []);
+
+// ⭐⭐⭐ AUTO-SEARCH AFTER DEFAULTS LOADED ⭐⭐⭐
+useEffect(() => {
+    if (!initialLoaded) return;
+
+    handleSearch(); // Auto-trigger search
+}, [initialLoaded]);
+
 
     // ✅ Handle search
     const handleSearch = async () => {

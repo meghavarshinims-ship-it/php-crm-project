@@ -12,6 +12,7 @@ import { getOpportunityConversionReport } from "../../../api/opportunityConversi
 import { toast } from "sonner";
 import axios from "axios";
 import { MultiSelectStatus } from "./statusOption";
+import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -36,6 +37,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+       const [initialLoaded, setInitialLoaded] = useState(false);
 
     useEffect(() => {
     const today = new Date();
@@ -172,6 +174,25 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
 // FETCH SOURCES + AUTO SELECT ALL SOURCES
 useEffect(() => {
+    const fetchTeamMembers = async () => {
+        try {
+            const res = await listTeamMembers({ page: 1, limit: 500 });
+            const members = res?.data || [];
+
+            const allOwnerIds = members.map((m: any) => m.id);
+
+            setOwnerIds(allOwnerIds);     // ⭐ AUTO-SELECT ALL
+        } catch (err) {
+            console.error("❌ Failed to fetch team members:", err);
+        }
+    };
+
+
+    fetchTeamMembers();
+      setInitialLoaded(true);
+
+}, []);
+useEffect(() => {
     const fetchSources = async () => {
         try {
             const res = await listSources();
@@ -188,12 +209,6 @@ useEffect(() => {
 }, []);
 
 
-// FETCH OWNERS + AUTO SELECT THEM (TeamMemberMultiSelect returns list of team members)
-useEffect(() => {
-    // ❗ If your TeamMemberMultiSelect receives list from props/API,
-    // you must auto-select once the parent passes the list.
-}, []);
-
 
 // AUTO SELECT ALL STATUS
 useEffect(() => {
@@ -203,17 +218,21 @@ useEffect(() => {
 
 
 // AUTO-TRIGGER SEARCH WHEN ALL FILTERS ARE READY
-useEffect(() => {
-    if (
-        dateRange?.from &&
-        dateRange?.to &&
-        ownerIds.length > 0 &&
-        selectedSources.length > 0 &&
-        status.length > 0
-    ) {
-        handleSearch(); // automatically calls backend
-    }
-}, [dateRange, ownerIds, selectedSources, status]);
+// useEffect(() => {
+//     if (
+//         dateRange?.from &&
+//         dateRange?.to &&
+//         ownerIds.length > 0 &&
+//         selectedSources.length > 0 &&
+//         status.length > 0
+//     ) {
+//         handleSearch(); // automatically calls backend
+//     }
+// }, [dateRange, ownerIds, selectedSources, status]);
+ useEffect(() => {
+        if (!initialLoaded) return;
+        handleSearch();
+    }, [initialLoaded]);
 
     const hasActiveFilters =
         dateRange?.from || dateRange?.to || ownerIds.length > 0 || selectedSources.length > 0 || status;
