@@ -1238,7 +1238,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    // setShowCreationModel
+    setShowCreationModel
 }) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -1274,7 +1274,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                                 imageSrc={EmptyNoEmail}
                                 title="Inbox is clear"
                                 description="No new mail right now check back later."
-                            // primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
                             />
                         </div>
                     )}
@@ -2459,6 +2459,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoCall}
                                         title="No calls found."
                                         description="Log or schedule a call to track your interactions."
+                                        primaryButton={{
+                                            label: "Dial Now",
+                                            onClick: () => {
+                                                setSelectedNoteId(null); // ✅ Reset before adding new
+                                                setShowCreationModel(!showCreationModel);
+                                            }
+                                        }}
                                     />
                                 )
                             }
@@ -2623,10 +2630,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoFile}
                                         title="No files found"
                                         description="Upload a file to get started"
-                                    // primaryButton={{
-                                    //     label: "Upload",
-                                    //     onClick: () => setShowCreationModel(!showCreationModel)
-                                    // }}
+                                        primaryButton={{
+                                            label: "Upload",
+                                            onClick: () => setShowCreationModel(!showCreationModel)
+                                        }}
                                     />
                                 )
                             }
