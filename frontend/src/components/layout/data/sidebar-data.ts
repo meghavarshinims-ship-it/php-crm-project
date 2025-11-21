@@ -14,7 +14,7 @@ import {
   // SitesIcon,
   SitesNewsidebarIcon,
   CommunityIcon,
-  //HomeSvgIcon,
+  // HomeSvgIcon,
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
@@ -37,6 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
+  DocumentIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -200,6 +201,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',
+          },
+          {
+            title: 'Product Hub',
+            url: `/${identifier}/products`,
+            icon: DocumentIcon,
           },
           {
             title: 'Sites',
