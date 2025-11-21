@@ -99,9 +99,9 @@ const permission = usePermissionStore((state) => state.permissions);
                 <div className="flex flex-col">
                     <CardHeader className="px-0">
                         <img src={Linqhive} alt="Linqhive Logo" className="mb-4 md:mb-0" />
-                        <CardTitle className="text-md font-bold">Create your Own Website</CardTitle>
+                        <CardTitle className="text-md font-bold">LinqHive - (Create your own E-card)</CardTitle>
                         <CardDescription className="text-sm">
-                            Personalize your LinqHive to match your unique style and branding in just minutes. Choose from a variety of themes, layouts, and options to create a stunning link hub. Make it truly yours and captivate your audience effortlessly!
+                            Personalize your LinqHive to match your unique style and branding in just minutes.
                         </CardDescription>
                     </CardHeader>
 
