@@ -13,9 +13,11 @@ return [
          env('FRONTEND_URL'),
         'http://archescrm.local',
         'http://*.archescrm.local',
+        'https://*.archescrm.com',
         'https://archesconstructioncrm.com',
         'https://*.archesconstructioncrm.com',
         'http://archescrm.local/*',
+        
 
     ],
     'allowed_origins_patterns' => [
