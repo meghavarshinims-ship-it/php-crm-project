@@ -6,6 +6,7 @@ import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
   Check,
   CheckCheck,
+  // Edit,
   // Download,
   Loader2,
   Mail,
@@ -326,16 +327,30 @@ function TaskCard({
   attachments,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
+  // const statusColor = {
+  //   todo: 'bg-yellow-100 text-yellow-600',
+  //   in_progress: 'bg-purple-100 text-purple-600',
+  //   done: 'bg-green-100 text-green-600',
+  // }[taskReq.status] || 'bg-gray-100 text-gray-600'   // fallback
+  const statusColorMap = {
+    todo: 'bg-yellow-100 text-yellow-600',
+    in_progress: 'bg-purple-100 text-purple-600',
+    done: 'bg-green-100 text-green-600',
+  } as const
 
-  const statusColor = {
-    Overdue: 'bg-red-100 text-red-600',
-    Completed: 'bg-green-100 text-green-600',
-    Upcoming: 'bg-purple-100 text-purple-600',
-  }[status]
+  const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
+
+  const statusLabelMap = {
+    todo: 'To Do',
+    in_progress: 'In Progress',
+    done: 'Done',
+  } as const
+
+  const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
 
   return (
     <div className='mb-4 flex flex-col gap-3 rounded-xl border p-3 shadow-sm'
-      onClick={(e) => {setExpanded(!expanded); e.stopPropagation()}}
+      onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
     >
       <div className='flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'>
         <div className='flex w-full flex-col gap-2'>
@@ -369,10 +384,8 @@ function TaskCard({
             </div>
 
             <div className='flex flex-col items-start gap-2 sm:items-end'>
-              <span
-                className={`rounded px-2 py-0.5 text-xs font-semibold ${statusColor} h-1/2`}
-              >
-                {status}
+              <span className={`rounded px-2 py-0.5 text-xs font-semibold ${statusColor}`}>
+                {statusLabel}
               </span>
 
               {user && (
@@ -402,6 +415,14 @@ function TaskCard({
           </div>
         </div>
 
+        {/* <button className="text-gray-400 self-end sm:self-auto"
+          onClick={(e) => {
+            e.stopPropagation();
+            // onEdit();   // using parent callback
+          }}
+        >
+          <Edit className="w-4 h-4" />
+        </button> */}
         <button
           className='self-end text-gray-400 hover:text-red-500 sm:self-auto'
           onClick={onDelete}
@@ -1908,10 +1929,10 @@ function EmailHistory({
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
               description='No new mail right nowâ€"check back later.'
-              // primaryButton={{
-              //   label: 'Compose',
-              //   onClick: () => setShowCreationModel(!showCreationModel),
-              // }}
+            // primaryButton={{
+            //   label: 'Compose',
+            //   onClick: () => setShowCreationModel(!showCreationModel),
+            // }}
             />
           )}
         </div>
@@ -1939,10 +1960,10 @@ function EmailHistory({
               imageSrc={EmptyNoEmail}
               title='Inbox is clear'
               description='No new mail right now—check back later.'
-              // primaryButton={{
-              //   label: 'Compose',
-              //   onClick: () => setShowCreationModel(!showCreationModel),
-              // }}
+            // primaryButton={{
+            //   label: 'Compose',
+            //   onClick: () => setShowCreationModel(!showCreationModel),
+            // }}
             />
           )
         }
@@ -3756,10 +3777,10 @@ const EditOpportunities = ({ }) => {
                       imageSrc={EmptyNoTask}
                       title="You're all caught up. No tasks waiting for action."
                       description="Stay on top add your next task to keep the flow going."
-                      // primaryButton={{
-                      //   label: 'Add Task',
-                      //   onClick: () => setShowCreationModel(!showCreationModel),
-                      // }}
+                    // primaryButton={{
+                    //   label: 'Add Task',
+                    //   onClick: () => setShowCreationModel(!showCreationModel),
+                    // }}
                     />
                   )
                 }
@@ -3851,10 +3872,10 @@ const EditOpportunities = ({ }) => {
                         imageSrc={EmptyNoNote}
                         title='No notes yet'
                         description='Add a note to capture your thoughts or updates.'
-                        // primaryButton={{
-                        //   label: 'Add Note',
-                        //   onClick: () => setShowCreationModel(!showCreationModel),
-                        // }}
+                      // primaryButton={{
+                      //   label: 'Add Note',
+                      //   onClick: () => setShowCreationModel(!showCreationModel),
+                      // }}
                       />
                     )
                   }
