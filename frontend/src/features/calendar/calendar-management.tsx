@@ -135,7 +135,7 @@ export default function CalendarManagement() {
   // const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6'>
+    <div className='min-h-screen bg-gray-50 p-2'>
       <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
