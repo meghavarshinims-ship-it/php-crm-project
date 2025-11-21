@@ -987,7 +987,7 @@ const TaskModel = ({
                                 <SelectValue placeholder="Select Status" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="To Do">To Do</SelectItem>
+                                <SelectItem value="todo">To Do</SelectItem>
                                 <SelectItem value="in_progress">In Progress</SelectItem>
                                 <SelectItem value="done">Done</SelectItem>
                             </SelectContent>
