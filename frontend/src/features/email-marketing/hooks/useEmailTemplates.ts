@@ -56,7 +56,8 @@ export const useUpdateEmailTemplate = () => {
       updateEmailTemplate(id, payload),
     onSuccess: () => {
       const id = toast.success("Email template updated successfully", { duration: 3000 })
-      queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
@@ -78,7 +79,8 @@ export const useCreateEmailTemplate = () => {
       createEmailTemplate(payload),
     onSuccess: () => {
       const id = toast.success("Email template created successfully", { duration: 3000 })
-      queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
@@ -100,7 +102,8 @@ export const useDeleteEmailTemplate = () => {
     onSuccess: () => {
       const id = toast.success("Email template deleted successfully", { duration: 3000 })
       // ✅ Refresh template list
-      queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
@@ -130,7 +133,8 @@ export const useCreateEmailFolder = () => {
       createEmailFolder(payload),
     onSuccess: () => {
       const id = toast.success("Folder created successfully", { duration: 3000 })
-      queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
@@ -152,7 +156,8 @@ export const useDeleteEmailFolder = () => {
     onSuccess: () => {
       const id = toast.success("Folder deleted successfully", { duration: 3000 })
       // ✅ Refresh the folder list
-      queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
@@ -183,7 +188,8 @@ export const useUpdateEmailFolder = () => {
       updateEmailFolder(id, payload),
     onSuccess: () => {
       const id = toast.success("Folder renamed successfully", { duration: 3000 })
-      queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      // queryClient.invalidateQueries({ queryKey: ["email-folders"] })
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
       setTimeout(() => toast.dismiss(id), 3000)
     },
     onError: (error: any) => {
