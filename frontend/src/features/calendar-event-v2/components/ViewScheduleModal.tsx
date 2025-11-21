@@ -108,9 +108,9 @@ export default function ViewScheduleModal({
             const endDate = parse(end, "MMM dd, yyyy hh:mm a", new Date())
             return (
                 <div className="flex items-center gap-3">
-                    <div className="font-sm text-gray-600">{format(startDate, "dd MMM")}</div>
-                    <span className="w-1 h-1 rounded-2xl bg-gray-500"></span>
-                    <div className="font-sm text-gray-600">
+                    <div className="font-sm text-gray-600 whitespace-nowrap">{format(startDate, "dd MMM")}</div>
+                    <span className="min-w-1 min-h-1 w-1 h-1 rounded-2xl bg-gray-500"></span>
+                    <div className="font-sm text-gray-600 whitespace-nowrap">
                         {format(startDate, "h:mm a")} – {format(endDate, "h:mm a")}
                     </div>
                 </div>
