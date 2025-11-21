@@ -62,20 +62,31 @@ class ContactsController extends Controller
 
         $contact = new ContactResource($contact);
         // Contact Created email
-        $this->emailSequenceService->triggerWelcomeEmails(
-            'Contact Created',
-            'Contact',
-            $contact->id
-        );
-
-        // If tags exist, fire Add Contact Tag email
-        if ($request->tags && count($request->tags)) {
+        try {
             $this->emailSequenceService->triggerWelcomeEmails(
-                'Add Contact Tag',
+                'Contact Created',
                 'Contact',
                 $contact->id
             );
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed
+            
+        }    
+
+        // If tags exist, fire Add Contact Tag email
+        try {         
+            if ($request->tags && count($request->tags)) {
+                $this->emailSequenceService->triggerWelcomeEmails(
+                    'Add Contact Tag',
+                    'Contact',
+                    $contact->id
+                );
+            }
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed
+            
         }
+        
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }
@@ -98,7 +109,13 @@ class ContactsController extends Controller
         
         if($request->dnd_mail == 1){
             if($contact->dnd_mail == 0){
-                $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
+                try {
+                    $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
+                } catch (\Exception $e) {
+                    // Log the exception or handle it as needed
+                    
+                }
+               
             }            
         }
         $contact = $contact->updateFromRequest($request);
@@ -106,8 +123,13 @@ class ContactsController extends Controller
         
 
         $contact = new ContactResource($contact);
-
-        $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed
+            
+        }
+       
 
         return apiResponse(200, "Contact updated successfully", $contact);
     }

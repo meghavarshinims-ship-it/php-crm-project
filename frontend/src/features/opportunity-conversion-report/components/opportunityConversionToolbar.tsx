@@ -24,41 +24,83 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     onDataFetched,
     onSearchTriggered,
 }) => {
+
+    /** -------------------------------
+     *  FILTER STATES
+     * -------------------------------- */
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
     });
+
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
-   const [status, setStatus] = useState<string[]>([]);
-    const [loading, setLoading] = useState(false); // 🔹 for search
-    const [exporting, setExporting] = useState(false); // 🔹 for export
+    const [status, setStatus] = useState<any>([]);
+
+
+    /** -------------------------------
+     *  UI STATES
+     * -------------------------------- */
+    const [loading, setLoading] = useState(false);
+    const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
-    const menuRef = useRef<HTMLDivElement | null>(null);
-       const [initialLoaded, setInitialLoaded] = useState(false);
 
+    const menuRef = useRef<HTMLDivElement | null>(null);
+
+    /** -------------------------------
+     *  READY STATES (for auto-search)
+     * -------------------------------- */
+    const [datesReady, setDatesReady] = useState(false);
+    const [ownersReady, setOwnersReady] = useState(false);
+    const [sourcesReady, setSourcesReady] = useState(false);
+    const [statusReady, setStatusReady] = useState(false);
+
+    /** -------------------------------
+     *  1️⃣ SET DEFAULT DATE RANGE (CURRENT MONTH)
+     * -------------------------------- */
     useEffect(() => {
     const today = new Date();
     const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0); // ✔ last date of month
 
-    // 1️⃣ Set date range to current month
-    setDateRange({ from: firstDay, to: today });
-    
-
-    // 2️⃣ Select all owners (only after API loads)
-    //    So we watch team members list
+    setDateRange({ from: firstDay, to: lastDay });
+    setDatesReady(true);
 }, []);
 
+    /** -------------------------------
+     *  2️⃣ FETCH TEAM MEMBERS & AUTO SELECT ALL
+     * -------------------------------- */
+    useEffect(() => {
+        const fetchTeamMembers = async () => {
+            try {
+                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const members = res?.data || [];
+                const allOwnerIds = members.map((m: any) => m.id);
 
+                setOwnerIds(allOwnerIds);
+                setOwnersReady(true);
+            } catch (err) {
+                console.error("❌ Failed to fetch team members:", err);
+            }
+        };
+        fetchTeamMembers();
+    }, []);
 
-    // ✅ Fetch dynamic sources
+    /** -------------------------------
+     *  3️⃣ FETCH SOURCES & AUTO SELECT ALL
+     * -------------------------------- */
     useEffect(() => {
         const fetchSources = async () => {
             try {
                 const res = await listSources();
                 setSources(res || []);
+
+                const allSourceIds = (res || []).map((s: any) => s.id);
+                setSelectedSources(allSourceIds);
+
+                setSourcesReady(true);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
             }
@@ -66,7 +108,27 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         fetchSources();
     }, []);
 
-    // ✅ Handle search
+    /** -------------------------------
+     *  4️⃣ AUTO SELECT ALL STATUSES
+     * -------------------------------- */
+    useEffect(() => {
+        const allStatuses = ["Converted","Not Converted"];
+        setStatus(allStatuses);
+        setStatusReady(true);
+    }, []);
+
+    /** -------------------------------
+     *  5️⃣ AUTO-SEARCH WHEN ALL FILTERS ARE READY
+     * -------------------------------- */
+    useEffect(() => {
+        if (datesReady && ownersReady && sourcesReady && statusReady) {
+            handleSearch();
+        }
+    }, [datesReady, ownersReady, sourcesReady, statusReady]);
+
+    /** -------------------------------
+     *  SEARCH FUNCTION
+     * -------------------------------- */
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
@@ -81,13 +143,12 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
-                sourceIds: selectedSources.length > 0 ? selectedSources : undefined,
-                status: status.length ? status.join(",") : undefined,
+                ownerIds: ownerIds,
+                sourceIds: selectedSources,
+                status: status,
             };
 
             const result = await getOpportunityConversionReport(filters);
-            console.log("✅ Opportunity Conversion API Response:", result);
             onDataFetched(result);
         } catch (error) {
             console.error("❌ API Error:", error);
@@ -97,7 +158,9 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         }
     };
 
-    // ✅ Clear filters
+    /** -------------------------------
+     *  CLEAR FILTERS
+     * -------------------------------- */
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
@@ -108,7 +171,9 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         onSearchTriggered(false);
     };
 
-    // ✅ Backend Excel Export
+    /** -------------------------------
+     *  EXCEL EXPORT
+     * -------------------------------- */
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before exporting.", { duration: 3000 });
@@ -116,16 +181,16 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         }
 
         try {
-            setExporting(true); // ✅ separate export state
+            setExporting(true);
             toast.info("Preparing Excel file...", { duration: 3000 });
 
             const payload = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
-                sourceIds: selectedSources.length > 0 ? selectedSources : undefined,
-                status: status || undefined,
-                export: "excel", // ✅ added
+                ownerIds,
+                sourceIds: selectedSources,
+                status,
+                export: "excel",
             };
 
             const response = await axios.post("/reports/contact-conversion", payload, {
@@ -147,12 +212,14 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             console.error("❌ Excel Export Error:", error);
             toast.error("Failed to export Excel.", { duration: 4000 });
         } finally {
-            setExporting(false); // ✅ separate stop
+            setExporting(false);
             setExportMenuOpen(false);
         }
     };
 
-    // ✅ Close export dropdown
+    /** -------------------------------
+     * CLOSE EXPORT MENU ON OUTSIDE CLICK
+     * -------------------------------- */
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -163,76 +230,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         window.addEventListener("mousedown", handler);
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
-    useEffect(() => {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-
-    // Set default date range → Current month
-    setDateRange({ from: firstDay, to: today });
-}, []);
-
-
-// FETCH SOURCES + AUTO SELECT ALL SOURCES
-useEffect(() => {
-    const fetchTeamMembers = async () => {
-        try {
-            const res = await listTeamMembers({ page: 1, limit: 500 });
-            const members = res?.data || [];
-
-            const allOwnerIds = members.map((m: any) => m.id);
-
-            setOwnerIds(allOwnerIds);     // ⭐ AUTO-SELECT ALL
-        } catch (err) {
-            console.error("❌ Failed to fetch team members:", err);
-        }
-    };
-
-
-    fetchTeamMembers();
-      setInitialLoaded(true);
-
-}, []);
-useEffect(() => {
-    const fetchSources = async () => {
-        try {
-            const res = await listSources();
-            setSources(res || []);
-
-            // AUTO SELECT ALL SOURCES
-            const allSourceIds = (res || []).map((s: any) => s.id);
-            setSelectedSources(allSourceIds);
-        } catch (error) {
-            console.error("❌ Failed to fetch sources:", error);
-        }
-    };
-    fetchSources();
-}, []);
-
-
-
-// AUTO SELECT ALL STATUS
-useEffect(() => {
-    const allStatuses = ["New", "In Progress", "Qualified", "Closed Won", "Closed Lost"];
-    setStatus(allStatuses);
-}, []);
-
-
-// AUTO-TRIGGER SEARCH WHEN ALL FILTERS ARE READY
-// useEffect(() => {
-//     if (
-//         dateRange?.from &&
-//         dateRange?.to &&
-//         ownerIds.length > 0 &&
-//         selectedSources.length > 0 &&
-//         status.length > 0
-//     ) {
-//         handleSearch(); // automatically calls backend
-//     }
-// }, [dateRange, ownerIds, selectedSources, status]);
- useEffect(() => {
-        if (!initialLoaded) return;
-        handleSearch();
-    }, [initialLoaded]);
 
     const hasActiveFilters =
         dateRange?.from || dateRange?.to || ownerIds.length > 0 || selectedSources.length > 0 || status;
@@ -241,7 +238,8 @@ useEffect(() => {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
             {/* Filters */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
-                {/* 📅 Date Range */}
+
+                {/* 📅 DATE RANGE */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button
@@ -264,6 +262,7 @@ useEffect(() => {
                             )}
                         </Button>
                     </PopoverTrigger>
+
                     <PopoverContent className="w-auto p-2" align="start">
                         <Calendar
                             mode="range"
@@ -275,28 +274,28 @@ useEffect(() => {
                     </PopoverContent>
                 </Popover>
 
-                {/* 👤 Owner */}
+                {/* 👤 TEAM MEMBERS */}
                 <div className="w-[220px]">
                     <TeamMemberMultiSelect
-                                           value={ownerIds}
-                                           onValueChange={setOwnerIds}
-                                           placeholder="Select team members"
-                                       />
+                        value={ownerIds}
+                        onValueChange={setOwnerIds}
+                        placeholder="Select team members"
+                    />
                 </div>
 
-                {/* 📊 Source */}
+                {/* 📊 SOURCE */}
                 <div className="w-[220px]">
                     <SourceSelect
                         sources={sources}
                         value={selectedSources}
-                        onChange={(vals) => setSelectedSources(vals)}
+                        onChange={setSelectedSources}
                     />
                 </div>
 
-                {/* 🏷️ Status */}
+                {/* 🏷 STATUS */}
                 <MultiSelectStatus value={status} onChange={setStatus} />
 
-                {/* 🔎 Buttons */}
+                {/* 🔎 SEARCH + CLEAR */}
                 <div className="flex items-center gap-2">
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
@@ -320,7 +319,7 @@ useEffect(() => {
                 </div>
             </div>
 
-            {/* 📤 Export */}
+            {/* 📤 EXPORT */}
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
                 <Button
                     variant="outline"

@@ -128,7 +128,7 @@ const PhoneInputField: React.FC<PhoneInputFieldProps> = ({
                     onCountryCodeChange?.(data.dialCode)
                   }
                 }}
-                inputClass='flex items-center border border-gray-500 ring-[0.7px] ring-gray-500 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                inputClass='flex items-center border border-gray-300   rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                 dropdownClass='overflow-auto top-8'
                 inputStyle={{ width: '100% !important' }}
@@ -935,19 +935,30 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
-                <InputField
-                  name='address'
-                  label='Street Address'
-                  placeholder='Enter Address'
+
+                <TagMultiSelectField
                   form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+
+                <SourceSelect
+                  onChange={(value) => {
+                    form.setValue('contactSource', value)
+                  }}
+                  sources={sources}
+                  value={contactSource}
+                  onSourceAdd={async () => {
+                    await fetchSources()
+                  }}
+                  setValue={(value: any) => {
+                    form.setValue('source_id', value)
+                  }}
+                />
+
+
+                
 
                 {/* <InputField
                   name="password"
@@ -1078,6 +1089,22 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
+
+                <InputField
+                  name='address'
+                  label='Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
+
+                
                 {permission && permission === 'homeBuilder' && (
                   <SelectField
                     name='priceRange'
@@ -1110,12 +1137,7 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
                 /> */}
-                <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
-                />
+                
 
 
 
@@ -1228,19 +1250,7 @@ function AddContact(): React.ReactElement {
                   />
                 )}
 
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
-                />
+                
               </div>
             </section>
 
@@ -1517,7 +1527,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='button'
                 variant='outline'
-                className='h-[48px] w-[155px]'
+                className=' '
                 onClick={() => navigate({ to: `/${identifier}/contacts/` })}
               >
                 Cancel
@@ -1526,7 +1536,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='submit'
                 disabled={isSubmitting}
-                className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+                className='  bg-[var(--crm-btn-color)]'
               >
                 {isSubmitting ? (
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />

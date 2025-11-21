@@ -1101,7 +1101,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 </div>
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect Twillio
@@ -1120,7 +1120,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 </div>
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect WhatsApp
@@ -1532,13 +1532,22 @@ function transformTasks(rawTasks: any[]) {
 function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
 
-    const statusColor: Record<string, string> = {
-        "To Do": "bg-purple-100 text-purple-600",
-        "Done": "bg-green-100 text-green-600",
-        "In Progress": "bg-yellow-100 text-yellow-600",
-    };
+    const statusColorMap = {
+        todo: 'bg-yellow-100 text-yellow-600',
+        in_progress: 'bg-purple-100 text-purple-600',
+        done: 'bg-green-100 text-green-600',
+    } as const
 
-    const badge = statusColor[status] || "bg-gray-100 text-gray-600";
+    const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
+
+    const statusLabelMap = {
+        todo: 'To Do',
+        in_progress: 'In Progress',
+        done: 'Done',
+    } as const
+
+    const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
+
 
     return (
         <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
@@ -1572,12 +1581,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                         </div>
 
                         <div className="flex flex-col sm:items-end items-start gap-2">
-                            <span
-                                className={`text-xs font-semibold px-2 py-0.5 rounded ${badge} h-1/2`}
-                            >
-                                {status}
+                            <span className={`rounded px-2 py-0.5 text-xs font-semibold ${statusColor}`}>
+                                {statusLabel}
                             </span>
-
                             <div className="items-center gap-2 hidden sm:invisible sm:flex">
                                 <Avatar className="w-6 h-6">
                                     <AvatarImage src={avatar} />

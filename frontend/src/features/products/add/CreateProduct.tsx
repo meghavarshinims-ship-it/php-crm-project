@@ -18,8 +18,8 @@ import {
   Calendar,
   Building2,
   CheckCircle2,
-  Plus,
-  Grid3x3,
+ // Plus,
+ // Grid3x3,
   CalendarIcon
 } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'

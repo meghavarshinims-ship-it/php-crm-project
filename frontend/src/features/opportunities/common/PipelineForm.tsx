@@ -386,13 +386,13 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         navigate({ to: `/${identifier}/opportunities` });
                         // setSelectedPipeline(0);
                     }}
-                    className="w-[150px] h-[45px]"
+                    className=""
                 >
                     Cancel
                 </Button>
                 <Button
                     onClick={handleSubmit}
-                    className="w-[150px] h-[45px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
                     {isEdit ? "Update" : "Submit"}
                 </Button>

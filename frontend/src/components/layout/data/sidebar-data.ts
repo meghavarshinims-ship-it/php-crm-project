@@ -37,7 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
-  DocumentIcon,
+  ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -203,9 +203,9 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
-            title: 'Product Hub',
+            title: 'Products',
             url: `/${identifier}/products`,
-            icon: DocumentIcon,
+            icon: ProductHubIcon,
           },
           {
             title: 'Sites',

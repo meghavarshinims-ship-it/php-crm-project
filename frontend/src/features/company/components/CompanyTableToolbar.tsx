@@ -73,7 +73,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
               <TooltipTrigger asChild>
                 <Button
                   onClick={onAddCompany}
-                  className='rounded-lg bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
+                  className='rounded-md bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
                   variant='default'
                 >
                   <img src='/images/Employee/AddIcon.svg' alt='Add company' />
