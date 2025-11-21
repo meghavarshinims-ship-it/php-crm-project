@@ -19,7 +19,7 @@ export default function TableToolbar(_props: TableToolbarProps) {
   }
 
   return (
-    <div className='pt-1 pb-3'>
+    <div className='pt-1 pb-3 pr-3'>
       <div className="flex justify-between items-center w-full gap-3 flex-col sm:flex-row">
         <div className="relative mr-3 md:mr-0 w-full sm:w-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
@@ -37,10 +37,8 @@ export default function TableToolbar(_props: TableToolbarProps) {
             className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md shadow-none h-9 px-4 font-medium flex items-center gap-2" 
             onClick={handleCreateProduct}
           >
-            <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white">
-              <Plus className="h-3.5 w-3.5 text-[var(--crm-btn-color)]" />
-            </div>
-            <span>Add Product</span>
+              <Plus />
+            Add Product
           </Button>
         </div>
       </div>
