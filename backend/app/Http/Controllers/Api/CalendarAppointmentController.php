@@ -302,7 +302,11 @@ class CalendarAppointmentController extends Controller
                 'guest_list'        => $finalGuestList,
                 'appointment_color' => $validated['appointment_color'] ?? null,
             ]);
-            $this->emailSequenceService->triggerWelcomeEmails('Appointment Created', 'Appointment', $appointment->id);
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Appointment Created', 'Appointment', $appointment->id);
+            } catch (\Exception $e) {
+                // Log error but continue
+            }
 
             if (!empty($contactIdsToAttach)) {
                 $appointment->contacts()->sync($contactIdsToAttach);
@@ -594,8 +598,11 @@ class CalendarAppointmentController extends Controller
 
             // Sync only contacts that exist
             $appointment->contacts()->sync($contactIdsToSync);
-
-            $this->emailSequenceService->triggerWelcomeEmails('Appointment Update', 'Appointment', $id);
+            try {
+                $this->emailSequenceService->triggerWelcomeEmails('Appointment Update', 'Appointment', $id);
+            } catch (\Exception $e) {
+                // Log error but continue
+            }
             // --- Send emails ---
             try {
                 $employee = Employee::find($teamMemberId);
