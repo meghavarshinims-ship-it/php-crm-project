@@ -502,7 +502,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
                     <PopoverTrigger asChild>
                         <Button
                             variant="outline"
-                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black border border-gray-400 ring-gray-400 bg-white"
+                            className="w-full flex items-center justify-between gap-2 text-xs text-gray-600 hover:text-black border border-gray-300 ring-gray-400 bg-white"
                         >
                             <div className="flex items-center gap-2">
                                 <CalendarIcon className="h-4 w-4 text-muted-foreground" />
@@ -630,7 +630,7 @@ export function TimePicker({
             <button
                 ref={buttonRef}
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-gray-400 ring-gray-400"
+                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-gray-300 ring-gray-400"
             >
                 <div className="flex items-center gap-2 text-gray-600">
                     <Clock className="h-4 w-4" />

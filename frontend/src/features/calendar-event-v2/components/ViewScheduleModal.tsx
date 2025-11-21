@@ -41,6 +41,9 @@ import UsersIcon from "@/assets/users.svg"
 import LoactionIcon from "@/assets/location.svg"
 import EditIcon from "@/assets/edit.svg"
 import DeleteIcon from "@/assets/delete.svg"
+import ZoomIconScheduleIcon from "@/assets/ZoomIconSchedule.svg"
+import GoogleMeetIcon from "@/assets/GoogleMeetIcon.svg"
+import TeamsIcon from "@/assets/teamsIcon.svg"
 
 interface ViewScheduleModalProps {
     open: boolean
@@ -152,6 +155,17 @@ export default function ViewScheduleModal({
         }
         const days = Math.round(minutes / 1440);
         return `${days} day${days === 1 ? "" : "s"}`;
+    };
+
+    const getPlatformIcon = (url: string | undefined) => {
+        if (!url) return null;
+
+        const lower = url.toLowerCase();
+        if (lower.includes("zoom.us")) return ZoomIconScheduleIcon;
+        if (lower.includes("meet.google.com")) return GoogleMeetIcon;
+        if (lower.includes("teams.microsoft.com")) return TeamsIcon;
+
+        return null;
     };
 
 
@@ -345,6 +359,13 @@ export default function ViewScheduleModal({
                                     </div>
                                     <div className="overflow-hidden">
                                         <div className="flex gap-2 items-center">
+                                            {getPlatformIcon(data.meeting_url) && (
+                                                <img
+                                                    src={getPlatformIcon(data.meeting_url)!}
+                                                    className="w-5 h-4"
+                                                    alt="Platform"
+                                                />
+                                            )}
                                             <a
                                                 href={data.meeting_url}
                                                 target="_blank"

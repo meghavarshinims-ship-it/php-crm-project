@@ -94,7 +94,7 @@ export function TagMultiSelectField({
                             className={
                                 error
                                     ? "border-red-500 focus-visible:ring-red-500"
-                                    : "focus-visible:border-blue-500 focus-visible:ring-blue-500"
+                                    : "focus-within:ring-2 focus-within:ring-ring/90"
                             }
                         />
                         {error && <p className="text-red-500 text-sm translate-y-[-15px]">{error}</p>}
