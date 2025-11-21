@@ -225,7 +225,6 @@ class ReportController extends Controller
             'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'status' => 'array|nullable',
-            'status.*' => 'string|in:Converted,Not Converted',
             'limit' => 'nullable|integer|min:1',
             'export' => 'nullable|string|in:excel'
         ]);
