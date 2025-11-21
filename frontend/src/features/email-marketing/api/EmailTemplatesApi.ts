@@ -83,14 +83,21 @@ export const getEmailTemplates = async (
   searchQuery = "",
   folderId?: number | string
 ): Promise<EmailTemplateListResponse> => {
-  const params: any = { page, search: searchQuery }
+  // const params: any = { page, search: searchQuery }
+  const params: any = { page }
+  // ✅ FIX: backend expects ?name= for search
+  if (searchQuery) {
+    params.name = searchQuery
+  }// ✅ FIX: backend expects ?name= for search
+  if (searchQuery) {
+    params.name = searchQuery
+  }
+
   if (folderId !== undefined && folderId !== null) {
     params.email_template_folder_id = folderId
   }
 
-  const { data } = await axios.get("/email-templates", {
-    params,
-  })
+  const { data } = await axios.get("/email-templates", { params })
   console.log("Fetched email templates:", data)
   return data
 }
@@ -138,13 +145,30 @@ export interface EmailFolderListResponse {
 
 // ✅ Get all folders
 
+// export const getEmailFolders = async (
+//   page = 1,
+//   searchQuery = ""
+// ): Promise<EmailFolderListResponse> => {
+//   const { data } = await axios.get("/email-template-folders", {
+//     params: { page, search: searchQuery },
+//   })
+//   console.log("Fetched email folders:", data)
+//   return data
+// }
+
 export const getEmailFolders = async (
   page = 1,
   searchQuery = ""
 ): Promise<EmailFolderListResponse> => {
-  const { data } = await axios.get("/email-template-folders", {
-    params: { page, search: searchQuery },
-  })
+  const params: any = { page }
+
+  // 👇 backend expects ?name=xxx
+  if (searchQuery) {
+    params.name = searchQuery
+  }
+
+  const { data } = await axios.get("/email-template-folders", { params })
+
   console.log("Fetched email folders:", data)
   return data
 }

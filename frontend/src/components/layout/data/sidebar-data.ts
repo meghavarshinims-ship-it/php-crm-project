@@ -178,7 +178,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'calendar.view',
           },
           {
-            title: 'Media Storage',
+            title: 'Assets',
             url: `/${identifier}/media-storage/${provider}/`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
