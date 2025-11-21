@@ -716,8 +716,8 @@ const TaskModel = ({
         calendarId: '',
         slot: { start_time: '', end_time: '' },
         timezone: '',
-        status: '',
-        priority: ''
+        status: 'todo',
+        priority: 'low'
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
@@ -830,8 +830,8 @@ const TaskModel = ({
                     calendarId: '',
                     slot: { start_time: '', end_time: '' },
                     timezone: '',
-                    status: '',
-                    priority: ''
+                    status: 'todo',
+                    priority: 'low'
                 });
                 if (textRef.current) textRef.current.innerHTML = '';
                 setAttachedFileData([]);
@@ -917,8 +917,8 @@ const TaskModel = ({
                 calendarId: '',
                 slot: { start_time: '', end_time: '' },
                 timezone: '',
-                status: '',
-                priority: ''
+                status: 'todo',
+                priority: 'low'
             });
             if (textRef.current) textRef.current.innerHTML = '';
             setAttachedFileData([]);
@@ -987,7 +987,7 @@ const TaskModel = ({
                                 <SelectValue placeholder="Select Status" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="To Do">To Do</SelectItem>
+                                <SelectItem value="todo">To Do</SelectItem>
                                 <SelectItem value="in_progress">In Progress</SelectItem>
                                 <SelectItem value="done">Done</SelectItem>
                             </SelectContent>
