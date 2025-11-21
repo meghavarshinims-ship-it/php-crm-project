@@ -32,6 +32,7 @@ class ContactResource extends JsonResource
             "zip_code" => $this->zip_code,
             "price_range_id" => $this->price_range_id,
             "financial_fit" => $this->financial_fit,
+            "dob" => $this->dob,
             "profile" => $this->profile,
             "status" => $this->status,
             "sell_through" => $this->sell_through,

@@ -18,11 +18,15 @@ class BillingRequest extends FormRequest
             'billing_frequency' => 'nullable|in:monthly,quarterly,yearly',
             'billing_type' => 'nullable|in:flat,employee',
             'cost' => 'required|numeric|min:0',
+            'total' => 'required|numeric|min:0', // ← MAKE SURE THIS EXISTS
+
             'billing_month' => 'nullable|integer|between:1,12',
             'billing_date' => 'nullable|integer|between:1,31',
             'billing_due_days' => 'nullable|integer|min:1',
             'tax_percentage' => 'required|numeric|min:0|max:100',
             'invoice_notes' => 'nullable|string',
+
+            // 'type' =>  'required|in:companies,resellers', 
         ];
     }
 
@@ -38,6 +42,9 @@ class BillingRequest extends FormRequest
             'cost.numeric' => 'Cost must be a number',
             'billing_month.required' => 'Billing month is required',
             'billing_date.required' => 'Billing date is required',
+            'total.required' => 'The total amount is required',
+            'total.numeric' => 'The total must be a number',
+
         ];
     }
 }

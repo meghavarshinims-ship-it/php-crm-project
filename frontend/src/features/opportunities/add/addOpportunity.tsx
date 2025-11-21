@@ -6,8 +6,10 @@ import { toast } from 'sonner'
 import {
   createOpportunity,
   getContact,
+  getIndustryTypes,
   getOpportunityStages,
   getPipelines,
+  getSources,
   getStatuses,
 } from '@/api/Opportunity'
 import { getTags } from '@/api/contact'
@@ -31,11 +33,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
-import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { CustomPhoneInput } from '../components/OpportunitiesTable/AddOpportunityDialog'
 import { useQueryClient } from '@tanstack/react-query'
-
-//import { parsePhoneNumberFromString } from "libphonenumber-js";
+import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 
 type Pipeline = {
   id: number
@@ -58,22 +59,22 @@ type Tag = {
   name: string
 }
 
-// type IndustryType = {
-//     id: number
-//     name: string
-// }
-
 interface Contact {
   id: number
   first_name: string
   last_name: string
   tags: Tag[]
-  // Add more fields as needed
+}
+type IndustryType = {
+  id: number
+  name: string
 }
 
 export function AddOpportunity({ pipeline, stageId }: any) {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
+  const [sources, setSources] = useState<any[]>([])
+  const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [formData, setFormData] = useState({
     contact_name: '',
     email: '',
@@ -86,6 +87,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     opportunity_value: '',
     owner_id: '',
     follower_id: '',
+    followers: [] as number[],
     business_name: '',
     opportunity_source: '',
     tags: [] as number[],
@@ -106,6 +108,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       opportunity_value: '',
       owner_id: '',
       follower_id: '',
+      followers: [] as number[],
       business_name: '',
       opportunity_source: '',
       tags: [] as number[],
@@ -119,17 +122,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
-  // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const [contact, setContact] = useState<Contact[]>([])
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [loading, setLoading] = useState(false)
-  // const [isDialogOpen, setIsDialogOpen] = useState(false);
-  // const isAnyThingChangedInOpportunities = useOpportunitiesStore(
-  //   (state) => state.isAnyThingChangedInOpportunities
-  // )
-  // const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
-  //   (state) => state.setIsAnyThingChangedInOpportunities
-  // )
   const selectedPipeline = useOpportunitiesStore(
     (state) => state.selectedPipeline
   )
@@ -153,7 +148,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   }
 
   const handlePhoneChange = (value: string) => {
-    // const formatted = formatPhoneNumber(value);
     setFormData((prev) => ({ ...prev, phone_no: value }))
     const digits = value.replace(/\D/g, '')
     validateField('phone_no', digits)
@@ -162,56 +156,85 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   const validateField = (field: string, value: string) => {
     let error = ''
 
-    if (field === 'contact_name') {
-      if (!value.trim()) error = 'Primary contact name is required.'
-    }
-
-    if (field === 'email') {
+    if (field === 'contact_id') {
       if (!value.trim()) {
-        error = 'Email is required.'
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        error = 'Enter a valid email.'
+        error = `Primary ${industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name is required.`
       }
     }
-
-    // if (field === "phone_no") {
-    //     if (!value.trim()) {
-    //         error = "Invalid phone number.";
-    //     } else {
-    //         error = "";
-    //     }
-    // }
 
     if (field === 'opportunity_name') {
       if (!value.trim()) error = 'Opportunity name is required.'
     }
-    // if (field === "contact_id") {
-    //     if (!value.trim()) error = "contact name is required."
-    // }
+
+    if (field === 'pipline_id') {
+      if (!value.trim()) error = 'Pipeline is required.'
+    }
+
+    if (field === 'opportunity_stage_id') {
+      if (!value.trim()) error = 'Stage is required.'
+    }
+
+    if (field === 'owner_id') {
+      if (!value.trim()) error = 'Owner is required.'
+    }
 
     setErrors((prev) => ({ ...prev, [field]: error }))
     return error === ''
   }
 
-  // const handleInputTrim = (value: string): string => {
-  //     return value.replace(/^\s+/, "")
-  // }
-
   const handleChange = (field: string, value: string) => {
-    //const cleanValue = handleInputTrim(value)
-
     setFormData((prev) => ({ ...prev, [field]: value }))
-    // validateField(field, cleanValue)
+    // Clear error when user starts typing/selecting
+    if (value.trim()) {
+      setErrors((prev) => ({ ...prev, [field]: '' }))
+    }
+  }
+
+  const validateRequiredFields = (): boolean => {
+    let isValid = true
+    const newErrors: { [key: string]: string } = {}
+
+    // Validate contact_id
+    if (!formData.contact_id.trim()) {
+      newErrors.contact_id = `Primary ${industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name is required.`
+      isValid = false
+    }
+
+    // Validate opportunity_name
+    if (!formData.opportunity_name.trim()) {
+      newErrors.opportunity_name = 'Opportunity name is required.'
+      isValid = false
+    }
+
+    // Validate pipline_id
+    if (!formData.pipline_id.trim()) {
+      newErrors.pipline_id = 'Pipeline is required.'
+      isValid = false
+    }
+
+    // Validate opportunity_stage_id
+    if (!formData.opportunity_stage_id.trim()) {
+      newErrors.opportunity_stage_id = 'Stage is required.'
+      isValid = false
+    }
+
+    // Validate owner_id
+    if (!formData.owner_id.trim()) {
+      newErrors.owner_id = 'Owner is required.'
+      isValid = false
+    }
+
+    setErrors(newErrors)
+    return isValid
   }
 
   const handleSubmit = async () => {
-    let isValid = true
-    // Object.entries(formData).forEach(([field, value]) => {
-    //     const valid = validateField(field, value as string)
-    //     if (!valid) isValid = false
-    // })
+    // Validate required fields
+    if (!validateRequiredFields()) {
+      // toast.error('Please fill in all required fields.')
+      return
+    }
 
-    if (!isValid) return
     setLoading(true)
 
     try {
@@ -240,10 +263,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         )
 
       await createOpportunity(dataToSend)
-      // setIsAnyThingChangedInOpportunities(!isAnyThingChangedInOpportunities)
       toast.success('Opportunity added successfully', { duration: 3000 })
       resetForm()
-      // setIsDialogOpen(false);
       navigate({ to: `/${identifier}/opportunities` })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] });
     } catch (error) {
@@ -262,7 +283,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
           .filter((msg): msg is string => typeof msg === 'string')
 
         if (messages.length > 0) {
-          messages.forEach((msg) => toast.error(msg))
+          messages.forEach((msg) => toast.error(msg, { duration: 3000 }))
         } else {
           toast.error(responseMessage, { duration: 3000 })
         }
@@ -281,7 +302,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     try {
       const res = await fn()
       setter(res)
-      // console.log(fn.name, res);
     } catch (error) {
       console.error(`Failed to fetch ${fn.name}:`, error)
     }
@@ -291,7 +311,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     try {
       const res = await getOpportunityStages(pipelineId)
       setStages(res)
-      // console.log("stages", res);
     } catch (error) {
       console.error('Failed to fetch opportunity stages:', error)
     }
@@ -302,8 +321,9 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       safeFetch(getPipelines, setPipelines),
       safeFetch(getStatuses, setStatuses),
       safeFetch(getTags, setTags),
-      // safeFetch(getIndustryTypes, setIndustryTypes),
       safeFetch(getContact, setContact),
+      safeFetch(getSources, setSources),
+      safeFetch(getIndustryTypes, setIndustryTypes),
     ])
 
     if (selectedPipeline) {
@@ -316,7 +336,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
     if (stageId) {
       setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
     }
-    ;(async function () {
+    ; (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
         setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
@@ -352,7 +372,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               <div className='space-y-2'>
                 <ContactSearch
                   label={
-                    <span className=" text-sm text-gray-700 font-bold">
+                    <span className="text-sm text-gray-700 font-bold">
                       Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
                       <span className="text-red-500">*</span>
                     </span>
@@ -374,6 +394,8 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                           email: selectedContact.email,
                           tags: selectedContact.tags.map((t: any) => t.id),
                         }))
+                        // Clear error when contact is selected
+                        setErrors((prev) => ({ ...prev, contact_id: '' }))
                       }
                     } else {
                       setFormData((prev) => ({
@@ -388,6 +410,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   }}
                   errorMessage={errors.contact_id}
                 />
+                {/* {errors.contact_id && (
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.contact_id}
+                  </p>
+                )} */}
               </div>
 
               <div className='space-y-2'>
@@ -395,6 +423,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 <Input
                   placeholder='Enter Primary Email'
                   value={formData.email}
+                  readOnly={true}
                   onChange={(e) => handleChange('email', e.target.value)}
                 />
                 {errors.email && (
@@ -448,9 +477,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     handleChange('pipline_id', val)
                     if (val) {
                       fetchStagesForPipeline(Number(val))
-                      // setFormData((prev) => ({ ...prev, stage: "" }));
                     }
-                    // fetchStagesForPipeline(Number(val));
                   }}
                   value={
                     formData.pipline_id
@@ -480,6 +507,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     </SelectGroup>
                   </SelectContent>
                 </Select>
+                {errors.pipline_id && (
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.pipline_id}
+                  </p>
+                )}
               </div>
 
               <div className='space-y-2'>
@@ -489,9 +522,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     handleChange('opportunity_stage_id', val)
                   }
                   value={formData.opportunity_stage_id || ''}
-                  // disabled={!!stageId}
                 >
-                  {' '}
                   <SelectTrigger className='w-full'>
                     <SelectValue placeholder='Select Stage' />
                   </SelectTrigger>
@@ -509,6 +540,12 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     )}
                   </SelectContent>
                 </Select>
+                {errors.opportunity_stage_id && (
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                    <AlertCircle className='h-4 w-4' />
+                    {errors.opportunity_stage_id}
+                  </p>
+                )}
               </div>
 
               <div className='space-y-2'>
@@ -547,7 +584,6 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   step='0.01'
                   placeholder='Enter Opportunity Value'
                   value={formData.opportunity_value}
-                  // onChange={(e) => handleChange("opportunity_value", e.target.value)}
                   onChange={(e) => {
                     const val = e.target.value
                     handleChange(
@@ -561,16 +597,16 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               <div className='space-y-2'>
                 <TeamMemberSearch
                   label={
-                          <Label>
-                            Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
-                          </Label>
-                        }
+                    <Label>
+                      Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
+                    </Label>
+                  }
                   value={formData.owner_id}
                   onValueChange={(val) => handleChange('owner_id', val)}
                   placeholder='Select Owner'
                 />
                 {errors.owner_id && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.owner_id}
                   </p>
@@ -578,10 +614,20 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <TeamMemberSearch
+                {/* <TeamMemberSearch
                   label='Followers'
                   value={formData.follower_id}
                   onValueChange={(val) => handleChange('follower_id', val)}
+                  placeholder='Select Followers'
+                /> */}
+                <TeamMemberMultiSelect
+                  label="Follower"
+                  value={formData.followers ?? []}
+                  onValueChange={(val) => setFormData((prev) => ({
+                    ...prev,
+                    followers: val,
+                  }))}
+                  className="bg-white"
                   placeholder='Select Followers'
                 />
               </div>
@@ -598,13 +644,16 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Source</Label>
-                <Input
-                  placeholder='Enter Source'
+                <SourceSelect
+                  onChange={(e) => handleChange('opportunity_source', e)}
+                  sources={sources}
                   value={formData.opportunity_source}
-                  onChange={(e) =>
-                    handleChange('opportunity_source', e.target.value)
+                  setValue={(val: any) =>
+                    setFormData((prev) => ({ ...prev, source_id: val }))
                   }
+                  onSourceAdd={() => {
+                    safeFetch(getSources, setSources)
+                  }}
                 />
               </div>
 
@@ -615,7 +664,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     <Button
                       type='button'
                       variant='outline'
-                      className='w-full justify-between bg-white border border-[var(--crm-btn-color)] ring-[var(--crm-btn-color)]'
+                      className='w-full justify-between bg-white border border-gray-400 ring-gray-400'
                     >
                       {formData.tags.length === 0 ? (
                         <span className='text-slate-500'>Select Tags</span>
@@ -671,30 +720,34 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   </PopoverContent>
                 </Popover>
               </div>
-
-              {/* <div className="space-y-2">
-                                <Label>Industry Type</Label>
-                                <Select
-                                    onValueChange={(val) => handleChange("industry_type_id", val)}
-                                >
-                                    <SelectTrigger className="w-full">
-                                        <SelectValue placeholder="Select Industry Type" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {industryTypes.length > 0 ? (
-                                            industryTypes.map((industry) => (
-                                                <SelectItem key={industry.id} value={industry.id.toString()}>
-                                                    {industry.name}
-                                                </SelectItem>
-                                            ))
-                                        ) : (
-                                            <div className="px-4 py-2 text-muted-foreground text-sm">
-                                                No data found
-                                            </div>
-                                        )}
-                                    </SelectContent>
-                                </Select>
-                            </div> */}
+              <div className='space-y-2'>
+                <Label>Industry Type</Label>
+                <Select
+                  onValueChange={(val) =>
+                    handleChange('industry_type_id', val)
+                  }
+                >
+                  <SelectTrigger className='w-full'>
+                    <SelectValue placeholder='Select Industry Type' />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {industryTypes.length > 0 ? (
+                      industryTypes.map((industry) => (
+                        <SelectItem
+                          key={industry.id}
+                          value={industry.id.toString()}
+                        >
+                          {industry.name}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No industry type found
+                      </div>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </section>
         </div>

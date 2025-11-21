@@ -11,6 +11,7 @@ use App\Models\Country;
 use App\Models\Tenant\PhoneNo;
 use App\Helpers\ApiResponse;
 use App\Services\PhoneNoService;
+
 use Illuminate\Support\Facades\Log;
 class TwilioSetupController extends Controller
 {
@@ -39,85 +40,113 @@ class TwilioSetupController extends Controller
 
     public function updateTwilioDetails(Request $request)
     {
-        $request->validate([
-            "TWILIO_SID"        => "required|string",
-            "TWILIO_TOKEN"      => "required|string",
-            "TWILIO_FROM"       => "required|string",
-            "TWILIO_API_KEY"    => "required|string",
-            "TWILIO_API_SECRET" => "required|string",
-            "TWILIO_APP_SID"    => "required|string",
-        ]);
-
-        $data = $request->only([
-            "TWILIO_SID",
-            "TWILIO_TOKEN",
-            "TWILIO_FROM",
-            "TWILIO_API_KEY",
-            "TWILIO_API_SECRET",
-            "TWILIO_APP_SID",
-        ]);
-
-        Integration::updateOrCreate(
-            [
-                "provider" => Integration::PROVIDER_TWILIO,
-                "key"      => "config",
-            ],
-            [
-                "value"        => json_encode($data), // stored as string
-                "connected_at" => now(),
-            ]
-        );
-
-        $company = Company::first();
-        $company->update(["twilio_number" => $request->TWILIO_FROM]);
-        $twilioAcc = (object) [
-            'TWILIO_SID'   => $request->TWILIO_SID,
-            'TWILIO_TOKEN' => $request->TWILIO_TOKEN,
-        ];
-        try {
-            $twilio = new Client($twilioAcc->TWILIO_SID, $twilioAcc->TWILIO_TOKEN);
-            $number = $request->TWILIO_FROM;
-            if (!str_starts_with($number, '+')) {
-                $number = '+'.$number; // quick fix if you know it’s a valid country code number
-            }
-           
-            $data = ['phone_no'=>$request->TWILIO_FROM,'friendly_name'=>$request->TWILIO_FROM];
-            $data['sms'] = 0;
-            $data['mms'] = 0;
-            $data['voice'] = 0;
-            $lookup = $twilio->lookups->v1->phoneNumbers($number)->fetch();
-            $countryCode = $lookup->countryCode; 
-            $incomingNumbers = $twilio->incomingPhoneNumbers->read(['phoneNumber' => $number]);
-            $countryName = \Locale::getDisplayRegion('-' . strtolower($countryCode), 'en'); 
-            if (!empty($incomingNumbers)) {
-                $capabilities = $incomingNumbers[0]->capabilities;
-                if($capabilities->sms==true){
-                    $data['sms'] = 1;
-                }
-                if($capabilities->sms==true){
-                    $data['mms'] = 1;
-                }
-                if($capabilities->sms==true){
-                    $data['voice'] = 1;
-                }
-            }
-            if(!empty($countryName)) {
-                $data['country_name'] = $countryName;
-            }
-            $phone_no_exist = PhoneNo::where('phone_no',$request->TWILIO_FROM)->exists();
-            if($phone_no_exist==false)
-                PhoneNo::insert($data);
-            $company->masterCompany->update(["twilio_number" => $request->TWILIO_FROM]);
-            return response()->json([
-                "code" => 200,
-                "message" => "Twilio details updated successfully",
+        try{
+            $request->validate([
+                "TWILIO_SID"        => "required|string",
+                "TWILIO_TOKEN"      => "required|string",
+                "TWILIO_FROM"       => "required|string",
+                "TWILIO_API_KEY"    => "required|string",
+                "TWILIO_API_SECRET" => "required|string",
+                "TWILIO_APP_SID"    => "required|string",
             ]);
-         } catch (\Exception $e) {
-            return response()->json([
-                "code" => 400,
-                "message" => "Incorrect details",
+
+            $data = $request->only([
+                "TWILIO_SID",
+                "TWILIO_TOKEN",
+                "TWILIO_FROM",
+                "TWILIO_API_KEY",
+                "TWILIO_API_SECRET",
+                "TWILIO_APP_SID",
             ]);
-        }
+            // Update TwiML App
+            $twilio = new Client($request->TWILIO_SID, $request->TWILIO_TOKEN);
+            $twilio->applications($request->TWILIO_APP_SID)->update([
+                "voiceUrl"              => "https://api.archescrm.com/api/webhooks/twilio/voice-response",
+                "voiceMethod"           => "POST",
+
+                "voiceFallbackUrl"      => "https://api.archescrm.com/api/webhooks/twilio/voice-response",
+                "voiceFallbackMethod"   => "POST",
+
+                "statusCallback"        => "https://api.archescrm.com/api/webhooks/twilio/status",
+                "statusCallbackMethod"  => "POST",
+            ]);
+            Integration::updateOrCreate(
+                [
+                    "provider" => Integration::PROVIDER_TWILIO,
+                    "key"      => "config",
+                ],
+                [
+                    "value"        => json_encode($data), // stored as string
+                    "connected_at" => now(),
+                ]
+            );
+
+            $company = Company::first();
+            $company->update(["twilio_number" => $request->TWILIO_FROM]);
+            $twilioAcc = (object) [
+                'TWILIO_SID'   => $request->TWILIO_SID,
+                'TWILIO_TOKEN' => $request->TWILIO_TOKEN,
+            ];
+            try {
+                $twilio = new Client($twilioAcc->TWILIO_SID, $twilioAcc->TWILIO_TOKEN);
+                $number = $request->TWILIO_FROM;
+                if (!str_starts_with($number, '+')) {
+                    $number = '+'.$number; // quick fix if you know it’s a valid country code number
+                }
+            
+                $data = ['phone_no'=>$request->TWILIO_FROM,'friendly_name'=>$request->TWILIO_FROM];
+                $data['sms'] = 0;
+                $data['mms'] = 0;
+                $data['voice'] = 0;
+                $lookup = $twilio->lookups->v1->phoneNumbers($number)->fetch();
+                $countryCode = $lookup->countryCode; 
+                $incomingNumbers = $twilio->incomingPhoneNumbers->read(['phoneNumber' => $number]);
+                $countryName = \Locale::getDisplayRegion('-' . strtolower($countryCode), 'en'); 
+                if (!empty($incomingNumbers)) {
+                    $capabilities = $incomingNumbers[0]->capabilities;
+                    if($capabilities->sms==true){
+                        $data['sms'] = 1;
+                    }
+                    if($capabilities->sms==true){
+                        $data['mms'] = 1;
+                    }
+                    if($capabilities->sms==true){
+                        $data['voice'] = 1;
+                    }
+                }
+                if(!empty($countryName)) {
+                    $data['country_name'] = $countryName;
+                }
+                $phone_no_exist = PhoneNo::where('phone_no',$request->TWILIO_FROM)->exists();
+                if($phone_no_exist==false)
+                    PhoneNo::insert($data);
+                $company->masterCompany->update(["twilio_number" => $request->TWILIO_FROM]);
+                return response()->json([
+                    "code" => 200,
+                    "message" => "Twilio details updated successfully",
+                ]);
+            } catch (\Exception $e) {
+                return response()->json([
+                    "code" => 400,
+                    "message" => "Incorrect details",
+                ]);
+            }
+            } catch (\Twilio\Exceptions\RestException $e) {
+            return response()->json([
+                    "code"    => 400,
+                    "message" => "This is not a valid twilio credential",
+                ], 400);
+            } catch (\Twilio\Exceptions\TwilioException $e) {
+                    return response()->json([
+                        "code"    => 400,
+                        "message" => "This is not a valid twilio credential",
+                    ], 400);
+            } catch (\Exception $e) {
+                return response()->json([
+                    "code"    => 400,
+                    "message" => "Unexpected Error: " . $e->getMessage(),
+                ], 400);
+            }
         
     }
 

@@ -14,9 +14,9 @@ class TenantStorageResolver
 {
     public function status(): array
     {
-        $initialCheckGoogleDrive = GoogleDriveIntegration::first();
-        $initialCheckFilesentry = Filesentry::first();
-        $setting = MediaStorageSetting::first();
+        $initialCheckGoogleDrive = GoogleDriveIntegration::where('user_id', auth()->id())->first();
+        $initialCheckFilesentry = Filesentry::where('user_id', auth()->id())->first();
+        $setting = MediaStorageSetting::where('user_id', auth()->id())->first();
 
         if (!$initialCheckGoogleDrive && $setting) {
             if ($setting->provider == MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
@@ -45,7 +45,7 @@ class TenantStorageResolver
 
     public function disk()
     {
-        $setting = MediaStorageSetting::first();
+        $setting = MediaStorageSetting::where('user_id', auth()->id())->first();
 
         if (!$setting || $setting->status !== 'connected') {
             throw new HttpResponseException(response()->json([
@@ -55,7 +55,7 @@ class TenantStorageResolver
         }
 
         if ($setting->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            $conf = GoogleDriveIntegration::firstOrFail();
+            $conf = GoogleDriveIntegration::where('user_id', auth()->id())->firstOrFail();
 
             return Storage::build([
                 'driver'       => 'google',
@@ -67,7 +67,7 @@ class TenantStorageResolver
         }
 
         if ($setting->provider === 'filesentry') {
-            $conf = Filesentry::firstOrFail();
+            $conf = Filesentry::where('user_id', auth()->id())->firstOrFail();
 
             return Storage::build([
                 'driver' => 's3',

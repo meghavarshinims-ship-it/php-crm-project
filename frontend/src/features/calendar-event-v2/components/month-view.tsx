@@ -20,13 +20,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import AddScheduleModal from './AddScheduleModal'
 
 interface MonthViewProps {
   date: Date
 }
 
 export default function MonthView({ date }: MonthViewProps) {
-  const { tasks = [] } = useCalendarContext()
+  const { tasks = [], isLoading } = useCalendarContext()
   const monthStart = startOfMonth(date)
   const monthEnd = endOfMonth(date)
   const calendarStart = startOfWeek(monthStart, { weekStartsOn: 0 })
@@ -40,6 +41,8 @@ export default function MonthView({ date }: MonthViewProps) {
   const [openViewDialog, setOpenViewDialog] = useState(false)
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null)
   const [openPopover, setOpenPopover] = useState<string | null>(null)
+  const [openAddDialog, setOpenAddDialog] = useState(false)
+  const [selectedDateForAdd, setSelectedDateForAdd] = useState<Date | null>(null)
 
   const getEventsForDay = (day: Date) => {
     return tasks.filter((event) => isSameDay(event.date, day))
@@ -48,6 +51,27 @@ export default function MonthView({ date }: MonthViewProps) {
   const parseTime = (timeStr: string) => {
     const time = parse(timeStr, 'HH:mm', new Date())
     return format(time, 'h:mm a')
+  }
+
+  if (isLoading) {
+    return (
+      <div className="h-full overflow-auto max-h-[calc(100vh-150px)] p-3 rounded-0">
+        <div className="bg-card border-border overflow-hidden rounded-lg border shadow-sm">
+          <div className="grid grid-cols-7 gap-[1px] bg-border p-3">
+            {Array.from({ length: 42 }).map((_, i) => (
+              <div
+                key={i}
+                className="animate-pulse bg-muted/10 h-[110px] rounded-md p-2 space-y-2"
+              >
+                <div className="w-6 h-4 bg-muted/100 rounded" />
+                <div className="w-full h-5 bg-muted/100 rounded" />
+                <div className="w-3/4 h-5 bg-muted/100 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -87,7 +111,11 @@ export default function MonthView({ date }: MonthViewProps) {
 
                 return (
                   <div
-                    key={dayIdx}
+                    key={dayIdx} onClick={() => {
+                      console.log("🟢 Date clicked in MonthView:", day);
+                      setSelectedDateForAdd(day)
+                      setOpenAddDialog(true)
+                    }}
                     className={`relative p-1 md:p-2 min-h-[110px] max-h-[160px] overflow-y-auto ${isCurrentMonth ? 'bg-card' : 'bg-muted'}
       ${isToday ? 'bg-blue-50 dark:bg-blue-950' : ''}`}
                   >
@@ -106,25 +134,26 @@ export default function MonthView({ date }: MonthViewProps) {
                     {/* Events */}
                     <div className="space-y-0.5 md:space-y-1">
                       {visibleEvents.map((event) => {
-                        const colors = getEventColors(event.color)
+                        const colors = getEventColors(event.appointment_color || "#4DB251")
                         return (
                           <div
                             key={event.id}
-                            className="flex cursor-pointer truncate rounded-[8px] px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95"
+                            className="flex cursor-pointer truncate rounded-md px-1 py-0.5 text-xs md:px-2 md:py-1 transition hover:brightness-95 transition-all duration-150 hover:scale-[1.02] hover:shadow-md"
                             style={{
                               background: colors.bg,
                               border: `1px solid ${colors.border}`,
                               color: colors.text,
                             }}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               setSelectedEventId(event.id)
                               setOpenViewDialog(true)
                             }}
                           >
-                            <div className="flex-1 truncate">
+                            <div className="flex-1 truncate font-semibold">
                               {event.title}
                             </div>
-                            <div className='font-semibold'>{parseTime(event.start_time)}</div>
+                            <div className='font-medium'>{parseTime(event.start_time)}</div>
                           </div>
                         )
                       })}
@@ -140,11 +169,15 @@ export default function MonthView({ date }: MonthViewProps) {
                           }
                         >
                           <PopoverTrigger asChild>
-                            <button className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
+                            <button onClick={(e) => {
+                              e.stopPropagation();
+                            }} className="text-muted-foreground px-1 text-xs md:px-2 hover:text-blue-600">
                               +{remainingCount} more
                             </button>
                           </PopoverTrigger>
-                          <PopoverContent
+                          <PopoverContent onClick={(e) => {
+                            e.stopPropagation();
+                          }}
                             side={popoverSide}
                             align="center"
                             className="w-60 bg-white shadow-md border rounded-lg p-[10px] pb-1"
@@ -154,7 +187,7 @@ export default function MonthView({ date }: MonthViewProps) {
                             </div>
                             <div className="space-y-1 max-h-60 overflow-auto">
                               {dayEvents.map((event) => {
-                                const colors = getEventColors(event.color)
+                                const colors = getEventColors(event.appointment_color || "#4DB251")
                                 return (
                                   <div
                                     key={event.id}
@@ -198,6 +231,13 @@ export default function MonthView({ date }: MonthViewProps) {
         onClose={() => setOpenViewDialog(false)}
         appointmentId={selectedEventId}
       />
+
+      <AddScheduleModal
+        open={openAddDialog}
+        onClose={() => setOpenAddDialog(false)}
+        selectedDate={selectedDateForAdd}
+      />
+
     </div>
   )
 }

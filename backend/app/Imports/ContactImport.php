@@ -31,7 +31,6 @@ class ContactImport implements ToCollection, WithHeadingRow, WithValidation, Ski
         $agent = Employee::on("tenant")->where('id', $this->job->user_id)->first();
         
         foreach ($rows as $row) {
-            
             // Create contact
             $contact = Contact::create([
                 'first_name' => $row["first_name"],

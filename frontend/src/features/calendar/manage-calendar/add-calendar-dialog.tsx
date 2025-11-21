@@ -271,7 +271,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
 
       <DialogContent
         hideClose
-        className='flex max-h-[90vh] w-4xl !max-w-none flex-col p-0'
+        className='flex max-h-[90vh] w-4xl !max-w-none flex-col p-0 bg-white'
       >
         <Form {...form}>
           <form

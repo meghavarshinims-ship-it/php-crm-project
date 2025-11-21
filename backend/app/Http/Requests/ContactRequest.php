@@ -66,6 +66,7 @@ class ContactRequest extends FormRequest
             "price_range_id" => ["nullable", Rule::exists("tenant.price_ranges", "id")->whereNull("deleted_at")],
             "financial_fit" => ["nullable", "boolean"],
             "description" => ["nullable"],
+            "dob" => ["nullable"],
             "home_type" => ["nullable", Rule::in([
                 ContactHomeTypeEnum::HOME_TYPE_APPARTMENT,
                 ContactHomeTypeEnum::HOME_TYPE_SINGLE_HOME,
@@ -296,7 +297,8 @@ class ContactRequest extends FormRequest
                 "is_email_verified",
                 "is_business_email_verified",
                 "source",
-                "source_id"
+                "source_id",
+                "dob"
             ])
             ->merge([
                 "owner_id" => $this->owner_id ?? $user->id,

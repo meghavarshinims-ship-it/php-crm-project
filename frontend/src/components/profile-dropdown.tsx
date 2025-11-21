@@ -192,17 +192,6 @@ export function ProfileDropdown() {
           My Profile
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-       {!(user?.is_master_admin || company?.crm_type === "admin") && (
-          <>
-            <DropdownMenuItem
-              onClick={() => navigate({ to: `/${identifier}/billingAccount` })}
-              className="text-dark-600 focus:text-dark-600 focus:bg-gray-100 cursor-pointer"
-            >
-              Billing
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-          </>
-        )}
         <DropdownMenuItem
           onClick={handleLogout}
           className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"

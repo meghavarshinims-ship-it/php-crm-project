@@ -394,6 +394,11 @@ public function createCompanyOnly(array $companyData): array
                         'ninja_support_email' => $companyData['email'],
                     ]);
                 }
+
+
+           
+                        
+               
             }
 
             return [
@@ -408,7 +413,7 @@ public function createCompanyOnly(array $companyData): array
 
         // Step 5: Setup tenant database schema OUTSIDE transaction
         try {
-            $this->setupTenantDatabaseForCompanyOnly($result['company']);
+            $this->setupTenantDatabaseForCompanyOnly($result['company'],$companyData);
         } catch (Exception $e) {
             \Log::error('Tenant database setup failed in createCompanyOnly: ' . $e->getMessage());
 
@@ -476,9 +481,12 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         $username = strtolower(explode('@', $companyData['email'])[0]);
         $username = preg_replace('/[^a-z0-9._]/', '', $username);
 
-        // Employee data - include all required fields
+           // Employee data - include all required fields
+       $resellerId = $companyData['reseller_id'] ?? null;
+
         $employeeData = [
             'company_id' => $company->id,
+             'reseller_id' =>$resellerId,
             'tenant_employee_id' => 0, // Will be updated when tenant employee is created
             'employee_id' => $employeeId,
             'username' => $username,
@@ -510,6 +518,8 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
         // Get the created employee
         $employee = DB::connection('mysql')->table('employees')->where('id', $masterEmployeeId)->first();
 
+
+
         Log::info('Employee created in master database during company creation', [
             'company_id' => $company->id,
             'work_email' => $companyData['email'],
@@ -539,7 +549,7 @@ protected function createEmployeeForCompanyInMaster(Company $company, array $com
 /**
  * Setup tenant database for company-only creation (without users/employees)
  */
-protected function setupTenantDatabaseForCompanyOnly(Company $company): void
+protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyData): void
 {
     // Setup tenant database connection
     $this->configureTenantConnection($company);
@@ -555,7 +565,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
         $tenantConnection = $this->createFreshTenantConnection($company);
 
         // Use the fresh connection for company data setup
-        $tenantConnection->transaction(function () use ($company, $tenantConnection) {
+        $tenantConnection->transaction(function () use ($company, $tenantConnection,$companyData) {
 
             // Create company data in tenant database
             $tenantConnection->table('companies')->insert([
@@ -630,6 +640,13 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company): void
 
                 // ✅ Update the master employee record with the tenant employee ID
                 $tenantEmployeeId = $tenantConnection->getPdo()->lastInsertId();
+
+                $envValue = config('app.env', 'production');
+
+                if ($envValue == 'production') { 
+                    Filesentry::register($tenantEmployeeData['username'], $company->email, $companyData['password'], $company->identifier);
+                }
+
                 
                 DB::connection('mysql')
                     ->table('employees')
@@ -665,6 +682,11 @@ public function updateCompany(Company $company, array $companyData): array
     try {
         DB::connection('mysql')->transaction(function () use ($company, $companyData) {
             
+            \Log::debug('TenantService update - incoming data', [
+                'logo_in_companyData' => $companyData['logo'] ?? 'not set',
+                'all_keys' => array_keys($companyData)
+            ]);
+
             $updateData = [
                 'name' => $companyData['name'] ?? $company->name,
                 'email' => $companyData['email'] ?? $company->email,
@@ -675,8 +697,14 @@ public function updateCompany(Company $company, array $companyData): array
                 'timezone_id' => $companyData['timezone_id'] ?? $company->timezone_id,
                 'status' => $companyData['status'] ?? $company->status,
                 'contact_person' => $companyData['contact_person'] ?? $company->contact_person,
+                // CRITICAL FIX: Always include logo if present in companyData
                 'logo' => array_key_exists('logo', $companyData) ? $companyData['logo'] : $company->logo,
             ];
+
+            \Log::debug('TenantService update - final update data', [
+                'logo_in_update' => $updateData['logo'],
+                'update_keys' => array_keys($updateData)
+            ]);
 
             // Update slug and identifier if name changed
             if (isset($companyData['name']) && $companyData['name'] !== $company->name) {
@@ -684,7 +712,14 @@ public function updateCompany(Company $company, array $companyData): array
                 $updateData['identifier'] = $this->generateUniqueSubdomain($companyData['identifier'] ?? $updateData['slug']);
             }
 
-            $company->update($updateData);
+            // Perform the actual update
+            $affectedRows = $company->update($updateData);
+            
+            \Log::debug('TenantService update - after save', [
+                'affected_rows' => $affectedRows,
+                'company_logo_after' => $company->logo,
+                'company_logo_raw_after' => $company->getRawOriginal('logo')
+            ]);
 
             // Re-register with external services if critical data changed
             $criticalFields = ['name', 'email', 'identifier'];
@@ -703,9 +738,12 @@ public function updateCompany(Company $company, array $companyData): array
             }
         });
 
+        // Refresh the company to get latest data
+        $company->refresh();
+
         return [
             'success' => true,
-            'company' => $company->fresh(),
+            'company' => $company,
             'message' => 'Company updated successfully'
         ];
 

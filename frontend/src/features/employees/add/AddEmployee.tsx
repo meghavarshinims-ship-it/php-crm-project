@@ -46,6 +46,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
+import { useEmployeeFormValidator } from './validators'
 
 interface DatePickerFieldProps {
   label: string
@@ -222,7 +223,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     phone_no:''
   })
 
-  const [errors, setErrors] = useState<Record<string, string>>({})
+
   const [loading, setLoading] = useState(false)
   const [loadingStatic, setLoadingStatic] = useState(true)
   const [loadingPhone, setloadingPhone] = useState(true)
@@ -257,6 +258,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   )
 
   const [removeProfile, setRemoveProfile] = useState(false)
+   const [timezoneSearchTerm, setTimeZoneSearchTerm] = useState('')
+     const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
   const [countrySearchTerm, setCountrySearchTerm] = useState('')
   const [phoneSearchTerm, setPhoneSearchTerm] = useState('')
   const [stateSearchTerm, setStateSearchTerm] = useState('')
@@ -274,11 +277,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const [userPhoneNo, setUserPhone] = useState('');
   const [userTimezone, setUserTimezone] = useState('');
   const [passwordTouched, setPasswordTouched] = useState(false)
-  console.log("usertimezoneee=====>>>", userTimezone);
 
-  console.log("userCountryyy=====>", userCountry);
-
-  
 
 
   // Detect user's country & dial code on mount (same logic as signup)
@@ -298,7 +297,6 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           }
         }
       } catch (e) {
-        // fallback to getUserLocation (server) which you already call below
         console.warn('Could not auto-detect country, falling back to server location')
       }
     }
@@ -320,12 +318,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   useEffect(() => {
     getUserLocation().then((res) => {
-      console.log("resssss=====>>>", res);
       setSelectedCountryId(res?.country?.id ? String(res?.country?.id) : '')
       setUserCountry(res?.country?.name)
-      
       setUserTimezone(res?.timezone?.name)
-      // if server returns calling code, use it as fallback
       if (res?.country?.phone_code) {
         setPhoneCountryCodeMobile(String(res.country.phone_code))
         setPhoneCountryCodeWork(String(res.country.phone_code))
@@ -358,7 +353,6 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     const fetchPhoneOptions = async () => {
       try {
         const phoneRes = await getAllocatedPhones()
-        console.log('phoneRes',phoneRes);
         setAllocatePhone(
           phoneRes.map((c: { friendly_name: string }) => ({
             label: c.friendly_name,
@@ -389,7 +383,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         setloadingPhone(false)
       }
     }
-  // ...rest of original code unchanged until PhoneInput instances...
+ 
 
   // Filtered arrays for options
   const filteredStates = states.filter((s) =>
@@ -406,6 +400,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const filteredPhones = allocatedphone.filter((c) =>
     c.label.toLowerCase().includes(phoneSearchTerm.toLowerCase())
   )
+  const filteredUserTimezone = selectedTimeZone.filter((c) =>
+    c.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
+  )
 
       useEffect(() => {
     if (!currentEmployeeId) return
@@ -415,8 +412,6 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       try {
         const emp = await getEmployeeById(currentEmployeeId)
         setUserPhone(emp.phone_no)
-        // Normalize phone values to digits only (no '+' or '-') and ensure they
-        // are prefixed with a dial code fallback when missing.
         const ensureDialPrefixed = (raw: any, dialFallback: string) => {
           if (!raw) return ''
           const digits = String(raw).replace(/\D/g, '')
@@ -427,7 +422,6 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           return dial + digits
         }
 
-        // Detect dial from normalized digits (assumes last 10 digits are national number)
         const detectAndSetDial = (
           normalizedDigits: string,
           setDial: (d: string) => void,
@@ -554,14 +548,6 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         setSelectedCountryId(empData.country)
         setSelectedStateId(empData.state)
 
-        console.log(
-          'Form data set with values - Country:',
-          empData.country,
-          'State:',
-          empData.state,
-          'City:',
-          empData.city
-        )
       } catch (error) {
         console.error('Error loading employee:', error)
         toast.error('Failed to load employee data.', { duration: 3000 })
@@ -583,17 +569,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       !selectedStateId
     ) {
       setSelectedStateId(formData.state)
-      console.log('Setting selected state ID from form data:', formData.state)
+   
     }
   }, [states, formData.state, currentEmployeeId, selectedStateId])
 
   useEffect(() => {
-    // Force re-render of Select components when cities are loaded and we have a city value
     if (currentEmployeeId && cities.length > 0 && formData.city) {
-      console.log('Cities loaded, form city value:', formData.city)
-      // Verify that the city exists in the loaded cities
-      const cityExists = cities.some((city) => city.value === formData.city)
-      console.log('City exists in options:', cityExists)
+       cities.some((city) => city.value === formData.city)
+
     }
   }, [cities, formData.city, currentEmployeeId])
 
@@ -615,7 +598,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     const fetchStates = async () => {
       try {
-        console.log('Fetching states for country:', selectedCountryId) // Debug log
+     
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: { id: number; name: string }) => ({
           label: s.name,
@@ -655,7 +638,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     const fetchCities = async () => {
       try {
-        console.log('Fetching cities for state:', selectedStateId) // Debug log
+     
         const res = await getCitiesByState(Number(selectedStateId))
         const citiesData = res.map((c: { id: number; name: string }) => ({
           label: c.name,
@@ -683,531 +666,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         setFormData((prev) => ({ ...prev, city: '' }))
       }
     }
-    // else {
-    //     setFormData((prev) => ({ ...prev, city: "" }));
-    // }
   }, [cities, formData.city])
 
-  // useEffect(() => {
-  //     if (currentEmployeeId) {
-  //         setLoading(true);
-  //         getEmployeeById(currentEmployeeId)
-  //             .then((emp) => {
-  //                 const empData = {
-  //                     username: emp.username || "",
-  //                     password: "",
-  //                     first_name: emp.first_name || "",
-  //                     last_name: emp.last_name || "",
-  //                     work_email: emp.work_email || "",
-  //                     personal_email: emp.personal_email || "",
-  //                     mobile_no: emp.mobile_no || "",
-  //                     work_phone_no: emp.work_phone_no || "",
-  //                     employee_id: emp.employee_id || "",
-  //                     country: emp.country_id ? String(emp.country_id) : "",
-  //                     state: emp.state_id ? String(emp.state_id) : "",
-  //                     city: emp.city_id ? String(emp.city_id) : "",
-  //                     address: emp.address || "",
-  //                     dob: emp.date_of_birth ? emp.date_of_birth.split("T")[0] : "",
-  //                     job_title: emp.job_title || "",
-  //                     employee_role: emp.employee_role || "",
-  //                     salary_type: emp.salary_type || "",
-  //                     current_pay: emp.current_pay || "",
-  //                     salary_effective_date: emp.salary_effective_date ? emp.salary_effective_date.split("T")[0] : "",
-  //                     emergency_first_name: emp.emergency_first_name || "",
-  //                     emergency_last_name: emp.emergency_last_name || "",
-  //                     emergency_email: emp.emergency_email || "",
-  //                     emergency_mobile_no: emp.emergency_mobile_no || "",
-  //                     emergency_relationship: emp.emergency_relationship || "",
-  //                     profile_picture: emp.profile_picture || "",
-  //                     calendar_id: emp.calendar_id || "",
-  //                     language_id: emp.language_id || "",
-  //                     signature_description: emp.signature_description || '',
-  //                     is_signature_enabled: emp.is_signature_enabled ? 1 : 0,
-  //                     is_signature_quoted: emp.is_signature_quoted ? 1 : 0,
-  //                 };
-  //                 setFormData(empData as any);
-  //                 // setInitialFormData(empData);
-  //                 setLoading(false);
-  //                 if (emp.country) {
-  //                     setSelectedCountryId(emp.country.id);
-  //                     setSelectedStateId(emp.state.id);
-  //                 }
-  //             })
-  //             .catch(() => {
-  //                 toast.error("Failed to load employee data.", { duration: 3000 });
-  //                 setLoading(false);
-  //             });
-  //     } else {
-  //         // resetForm();
-  //         // setInitialFormData(null);
-  //     }
-  // }, [currentEmployeeId]);
-
-  const fieldRequiredMessages: Record<string, string> = {
-    // username: "Username is required.",
-    // password: "Password is required.",
-    first_name: 'First name is required.',
-    last_name: 'Last name is required.',
-    work_email: 'Primary email is required.',
-    personal_email: 'Secondary email is required.',
-    // employee_id: "Employee ID is required.",
-    // country: "Country selection is required.",
-    // state: "State selection is required.",
-    // city: "City selection is required.",
-    // address: "Address is required.",
-    // mobile_no: 'Primary number is required.',
-    work_phone_no: 'Secondary number is required.',
-    emergency_mobile_no: 'Mobile number is required.',
-    role_id: 'Role is required.',
-    // job_title: "Job title is required."
-  }
-
-  const validateField = (field: string, value: string): boolean => {
-    let error = ''
-
-    if (
-      [
-        // "username",
-        // "password",
-        'first_name',
-        'last_name',
-        'work_email',
-        'personal_email',
-        // "employee_id",
-        // "country",
-        // "state",
-        // "city",
-        // "address",
-        // 'mobile_no',
-        'work_phone_no',
-        'emergency_mobile_no',
-        // "job_title",
-      ].includes(field)
-    ) {
-      if (!value.trim()) {
-        error = fieldRequiredMessages[field] || 'This field is required.'
-      }
-    }
-
-    if (
-      field.endsWith('email') &&
-      value &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-    ) {
-      error = 'Please enter a valid email address.'
-    }
-    // if (field === 'password') {
-    //   if (!value.trim()) {
-    //     setErrors((prev) => ({ ...prev, password: 'Password is required.' }))
-    //     return false
-    //   }
-
-    //   if (!/[A-Z]/.test(value)) {
-    //     setErrors((prev) => ({
-    //       ...prev,
-    //       password: 'Include at least one uppercase letter.',
-    //     }))
-    //     return false
-    //   }
-    //   if (!/[a-z]/.test(value)) {
-    //     setErrors((prev) => ({
-    //       ...prev,
-    //       password: 'Include at least one lowercase letter.',
-    //     }))
-    //     return false
-    //   }
-    //   if (!/\d/.test(value)) {
-    //     setErrors((prev) => ({
-    //       ...prev,
-    //       password: 'Include at least one number.',
-    //     }))
-    //     return false
-    //   }
-    //   if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(value)) {
-    //     setErrors((prev) => ({
-    //       ...prev,
-    //       password: 'Include at least one special character.',
-    //     }))
-    //     return false
-    //   }
-    //   if (value.length < 8) {
-    //     setErrors((prev) => ({
-    //       ...prev,
-    //       password: 'Password must be at least 8 characters long.',
-    //     }))
-    //     return false
-    //   }
-    //   setErrors((prev) => ({ ...prev, password: '' }))
-    //   return true
-    // }
-
-    if (field === 'password') {
-        const trimmedValue = value.trim()
-
-        // Prevent spaces
-        if (/\s/.test(value)) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Spaces are not allowed in password.',
-          }))
-          return false
-        }
-
-        //  Only show "required" if truly empty
-        if (trimmedValue === '') {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password is required.',
-          }))
-          return false
-        }
-
-        // Length check
-        if (trimmedValue.length < 8) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password must be at least 8 characters long.',
-          }))
-          return false
-        }
-
-        // Pattern checks
-        if (!/[A-Z]/.test(trimmedValue)) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password must include at least one uppercase letter.',
-          }))
-          return false
-        }
-
-        if (!/[a-z]/.test(trimmedValue)) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password must include at least one lowercase letter.',
-          }))
-          return false
-        }
-
-        if (!/\d/.test(trimmedValue)) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password must include at least one number.',
-          }))
-          return false
-        }
-
-        if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(trimmedValue)) {
-          setErrors((prev) => ({
-            ...prev,
-            password: 'Password must include at least one special character.',
-          }))
-          return false
-        }
-
-        //  All checks passed
-        setErrors((prev) => ({ ...prev, password: '' }))
-        return true
-      }
-
-
-    // if ((field.endsWith('mobile_no') || field === 'work_phone_no') && value) {
-    //   const numericLength = value.replace(/\D/g, '').length
-    //   if (numericLength < 10 || numericLength > 15) {
-    //     error = 'Please enter a valid phone number.'
-    //   }
-    // }
-    // if (field.endsWith('mobile_no') || field.endsWith('work_phone_no')) {
-    //   const numericLength = value.replace(/\D/g, '').length
-    //   if (numericLength < 10 || numericLength > 15) {
-    //     error = 'Please enter a valid phone number.'
-    //   }
-    // }
-    // if (
-    //     (field.endsWith("mobile_no") || field === "work_phone_no") &&
-    //     value &&
-    //     value.replace(/\D/g, "").length !== 10
-    // ) {
-    //     error = "Please enter a 10-digit phone number.";
-    // }
-    setErrors((prev) => ({ ...prev, [field]: error }))
-    return !error
-  }
-
-    useEffect(() => {
-    //  Run validation only when password actually has a value
-    if (formData.password && formData.password.trim() !== '') {
-      validateField('password', formData.password)
-    }
-  }, [formData.password])
-  const validateForm = (): boolean => {
-    let isValid = true
-    const newErrors: Record<string, string> = {}
-
-    // Define required fields based on mode
-    let requiredFields = [
-      'username',
-      'password',
-      "first_name",
-      // "last_name",
-      'work_email',
-      // "personal_email",
-      // "country",
-      // "state",
-      // "city",
-      // "address",
-      // 'mobile_no',
-      // "work_phone_no",
-      // "job_title"
-      // 'role_id',
-    ]
-
-    // Add employee_id to required fields ONLY in add mode
-    if (employeeId) {
-      requiredFields.push('employee_id')
-      requiredFields = requiredFields.filter((field) => field !== 'password')
-    }
-
-    console.log('@validateForm', formData, requiredFields)
-
-    // Validate required fields
-    requiredFields.forEach((field) => {
-      const value = formData[field as keyof typeof formData]
-      if (!value || (typeof value === 'string' && value.trim()?.length === 0)) {
-        newErrors[field] =
-          fieldRequiredMessages[field] || `${field} is required`
-        isValid = false
-      }
-    })
-
-    // Email format validation
-    if (
-      formData.work_email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.work_email)
-    ) {
-      newErrors.work_email = 'Please enter a valid secondary email address'
-      isValid = false
-    }
-
-    if (
-      formData.personal_email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.personal_email)
-    ) {
-      newErrors.personal_email = 'Please enter a valid primary email address'
-      isValid = false
-    }
-
-    // Check if emails are the same
-    if (
-      formData.work_email &&
-      formData.personal_email &&
-      formData.work_email.trim() === formData.personal_email.trim()
-    ) {
-      newErrors.work_email =
-        'Primary and secondary email addresses must be different.'
-      newErrors.personal_email =
-        'Primary and secondary email addresses must be different.'
-      isValid = false
-    }
-
-    // Phone validation
-    // if (formData.mobile_no) {
-    //   const numericLength = formData.mobile_no.replace(/\D/g, '').length
-    //   if (numericLength < 10 || numericLength > 15) {
-    //     newErrors.mobile_no = 'Please enter a valid primary number'
-    //     isValid = false
-    //   }
-    // }
-
-    if (formData.work_phone_no) {
-      const numericLength = formData.work_phone_no.replace(/\D/g, '').length
-      if (numericLength < 10 || numericLength > 15) {
-        newErrors.work_phone_no = 'Please enter a valid secondary phone number'
-        isValid = false
-      }
-    }
-
-    // Password validation (required for add mode, optional for edit)
-    if (!employeeId && formData.password) {
-      const password = formData.password
-      if (password.length < 8) {
-        newErrors.password = 'Password must be at least 8 characters long'
-        isValid = false
-      } else if (!/[A-Z]/.test(password)) {
-        newErrors.password = 'Include at least one uppercase letter'
-        isValid = false
-      } else if (!/[a-z]/.test(password)) {
-        newErrors.password = 'Include at least one lowercase letter'
-        isValid = false
-      } else if (!/\d/.test(password)) {
-        newErrors.password = 'Include at least one number'
-        isValid = false
-      } else if (!/[!@#$%^&*()_+\-=[\]{};':\"\\|,.<>/?]/.test(password)) {
-        newErrors.password = 'Include at least one special character'
-        isValid = false
-      }
-    }
-
-    // Name validation
-    const nameRegex = /^[A-Za-z\s'-]+$/
-    if (formData.first_name && !nameRegex.test(formData.first_name)) {
-      newErrors.first_name =
-        'First name must contain alphabetic characters only'
-      isValid = false
-    }
-
-    if (formData.last_name && !nameRegex.test(formData.last_name)) {
-      newErrors.last_name = 'Last name must contain alphabetic characters only'
-      isValid = false
-    }
-
-    // Employee ID validation (only for add mode)
-    // const alphanumericRegex = /^[a-zA-Z0-9]+$/;
-    // if (!employeeId && formData.employee_id && !alphanumericRegex.test(formData.employee_id)) {
-    //     newErrors.employee_id = "Employee ID must be alphanumeric only";
-    //     isValid = false;
-    // }
-
-    // Emergency email validation (optional)
-    if (
-      formData.emergency_email &&
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.emergency_email)
-    ) {
-      newErrors.emergency_email = 'Please enter a valid emergency email address'
-      isValid = false
-    }
-
-    // Emergency phone validation (optional)
-    if (formData.emergency_mobile_no) {
-      const numericLength = formData.emergency_mobile_no.replace(
-        /\D/g,
-        ''
-      ).length
-      if (numericLength < 10 || numericLength > 15) {
-        newErrors.emergency_mobile_no =
-          'Please enter a valid emergency mobile number'
-        isValid = false
-      }
-    }
-
-    setErrors(newErrors)
-
-    console.log('Form validation result:', isValid)
-    console.log('Validation errors:', newErrors)
-    // console.log('Employee ID (edit mode):', employeeId);
-
-    return isValid
-  }
-
-  const nameRegex = /^[A-Za-z\s'-]+$/
-  const validateNameField = (
-    fieldName: string,
-    value: string
-  ): string | null => {
-    if (!value) return null
-    if (!nameRegex.test(value)) {
-      return `${fieldName} must contain alphabetic characters only.`
-    }
-    return null
-  }
-  // const alphanumericRegex = /^[a-zA-Z0-9]+$/;
-
-  const handleChange = (field: string, value: string) => {
 
 
 
-    setFormData((prev) => {
-      const newFormData = { ...prev, [field]: value }
-
-      // Handle country change
-      if (field === 'country') {
-        setSelectedCountryId(value)
-        // Reset state and city when country changes (except during initial load)
-        if (!currentEmployeeId || prev.country !== value) {
-          newFormData.state = ''
-          newFormData.city = ''
-          setSelectedStateId('')
-        }
-      }
-      // Reset state and city when phone changes (except during initial load)
-      if (field === 'phone_no') {
-        setSelectedPhoneId(value)
-       
-      }
-
-      // Handle state change
-      if (field === 'state') {
-        setSelectedStateId(value)
-        // Reset city when state changes (except during initial load)
-        if (!currentEmployeeId || prev.state !== value) {
-          newFormData.city = ''
-        }
-      }
-
-      // Rest of your existing handleChange logic...
-      if (errors[field]) {
-        if (value.trim().length > 0) {
-          setErrors((prevErrors) => {
-            const newErrors = { ...prevErrors }
-            delete newErrors[field]
-            return newErrors
-          })
-        }
-      }
-
-      // Email validation logic...
-      if (
-        (field === 'work_email' || field === 'personal_email') &&
-        newFormData.work_email.trim() !== '' &&
-        newFormData.personal_email.trim() !== '' &&
-        newFormData.work_email.trim() === newFormData.personal_email.trim()
-      ) {
-        setErrors((prevErrors) => ({
-          ...prevErrors,
-          work_email: 'Primary and secondary email addresses must be different.',
-          personal_email:
-            'Primary and secondary email addresses must be different.',
-        }))
-      } else {
-        setErrors((prevErrors) => {
-          const newErrors = { ...prevErrors }
-          delete newErrors.work_email
-          delete newErrors.personal_email
-          return newErrors
-        })
-      }
-
-      return newFormData
-    })
-
-    // Employee ID validation
-    // if (field === "employee_id") {
-    //     if (!alphanumericRegex.test(value) && value !== "") {
-    //         setErrors(prev => ({ ...prev, employee_id: "Employee ID must be alphanumeric only" }));
-    //     } else {
-    //         setErrors(prev => {
-    //             const { employee_id, ...rest } = prev;
-    //             return rest;
-    //         });
-    //     }
-    // }
-
-    // Name validation
-    if (field === 'first_name' || field === 'last_name') {
-      const errorMsg = validateNameField(
-        field === 'first_name' ? 'First name' : 'Last name',
-        value
-      )
-      setErrors((prevErrors) => {
-        const newErrors = { ...prevErrors }
-        if (errorMsg) {
-          newErrors[field] = errorMsg
-        } else {
-          delete newErrors[field]
-        }
-        return newErrors
-      })
-    }
-  }
+  const { errors, validateForm, handleChange } =
+  useEmployeeFormValidator(formData, setFormData, employeeId,phoneCountryCodeMobile,phoneCountryCodeWork);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -1228,70 +693,23 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     }))
   }
 
-  // const removeProfilePicture = () => {
-  //     setFormData((prev) => ({ ...prev, profile_picture: "" }));
-  //     if (fileInputRef.current) fileInputRef.current.value = "";
-  // };
+
 
   const resetForm = () => {
     navigate({ to: `/${identifier}/employees` })
-    // setFormData({
-    //     username: "",
-    //     password: "",
-    //     first_name: "",
-    //     last_name: "",
-    //     work_email: "",
-    //     personal_email: "",
-    //     mobile_no: "",
-    //     work_phone_no: "",
-    //     employee_id: "",
-    //     country: "",
-    //     state: "",
-    //     city: "",
-    //     address: "",
-    //     dob: "",
-    //     job_title: "",
-    //     employee_role: "",
-    //     salary_type: "",
-    //     current_pay: "",
-    //     salary_effective_date: "",
-    //     emergency_first_name: "",
-    //     emergency_last_name: "",
-    //     emergency_email: "",
-    //     emergency_mobile_no: "",
-    //     emergency_relationship: "",
-    //     profile_picture: "",
-    // });
-    // setErrors({});
+
   }
-  // const inputRef = useRef<HTMLInputElement>(null);
-  // const validateEmails = () => {
-  //     if (workEmail.trim() && personalEmail.trim() && workEmail.trim() === personalEmail.trim()) {
-  //         setError('secondary email and personal email cannot be the same.');
-  //         return false;
-  //     }
-  //     setError('');
-  //     return true;
-  // };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-
-    console.log('Form submission started, employeeId:', employeeId)
-    console.log('Form data:', formData)
-
     if (!validateForm()) {
-      console.log('Form validation failed')
-      console.log('Current errors:', errors)
       return
     }
-
     setLoading(true)
 
     try {
       if (employeeId) {
-        console.log('Updating employee with ID:', employeeId)
-
+ 
         const allFields: Record<string, any> = {
           username: formData.username,
           first_name: formData.first_name,
@@ -1345,27 +763,21 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           }
         })
 
-        console.log('Calling updateEmployee API with fields:', allFields)
+  
         await updateEmployee(employeeId, allFields)
 
         // Handle profile picture separately if needed
         if (profileFile || removeProfile) {
-          console.log('Updating profile picture')
+    
           const profilePayload = new FormData()
 
           profilePayload.append('employee_id', String(employeeId))
-          // profilePayload.append('employee_id', formData.employee_id || '');
           profilePayload.append('first_name', formData.first_name || '')
           profilePayload.append('last_name', formData.last_name || '')
-
           if (profileFile) {
             profilePayload.append('profile_picture', profileFile)
           }
           profilePayload.append('remove_profile_picture', '1')
-
-          // if (removeProfile) {
-          //     profilePayload.append('remove_profile_picture', '1');
-          // }
 
           await updateEmployeeProfile(profilePayload)
         }
@@ -1374,11 +786,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         navigate({ to: `/${identifier}/employees` })
       } else {
         // ADD MODE
-        console.log('Creating new employee')
+    
 
         const formDataPayload = new FormData()
 
-        // Add all form fields
         Object.entries(formData).forEach(([key, value]) => {
           if (
             value !== '' &&
@@ -1386,48 +797,38 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             value !== undefined &&
             key !== 'profile_picture'
           ) {
-            console.log(`Adding field ${key}:`, value)
+        
             formDataPayload.append(key, String(value))
           }
         })
 
         // Add location IDs
         if (formData.country) {
-          console.log('Adding country_id:', formData.country)
+         
           formDataPayload.append('country_id', formData.country)
         }
         if (formData.state) {
-          console.log('Adding state_id:', formData.state)
+      
           formDataPayload.append('state_id', formData.state)
         }
         if (formData.city) {
-          console.log('Adding city_id:', formData.city)
           formDataPayload.append('city_id', formData.city)
         }
 
-        // Add profile picture if exists
         if (profileFile) {
-          console.log('Adding profile picture file')
           formDataPayload.append('profile_picture', profileFile)
         }
 
-        // Debug: Log all FormData entries
-        console.log('FormData entries:')
-        for (let [key, value] of formDataPayload.entries()) {
-          console.log(key, ':', value)
-        }
+  
 
-        console.log('Calling createEmployee API')
-        const response = await createEmployee(formDataPayload)
-        console.log('Employee created successfully:', response)
+         await createEmployee(formDataPayload)
+     
 
         toast.success('Employee created successfully!', { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       }
     } catch (err: any) {
       const error = err as AxiosError<any>
-      console.error('Form submission failed:', error)
-      console.error('Error response:', error.response?.data)
 
       const responseMessage =
         error.response?.data?.message ||
@@ -1435,7 +836,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       const fieldErrors = error.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
-        console.log('Field errors:', fieldErrors)
+     
         const messages = Object.values(fieldErrors)
           .flat()
           .filter((msg): msg is string => typeof msg === 'string')
@@ -1459,13 +860,11 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       : 'Submit'
 
   const personalDetailsFields = [
-    // Only include Employee ID field in add mode
-    // ...(type === "edit" ? [{ label: "Employee ID", field: "employee_id", required: true }] : []),
     { label: 'First Name', field: 'first_name', required: true },
     { label: 'Last Name', field: 'last_name', required: false },
     { label: 'Primary Email', field: 'work_email', required: true },
     { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: false },
+    { label: 'Primary Number', field: 'mobile_no', required: true },
     { label: 'Secondary Number', field: 'work_phone_no', required: false },
   ]
 
@@ -1520,15 +919,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   if (val.includes(' ')) return
 
                   handleChange('password', val)
-                  setPasswordTouched(true) //  mark as touched when typing
+                  setPasswordTouched(true) 
 
-                  //  Run validation always for add; only when touched for edit
-                  if (type !== 'edit' || (type === 'edit' && val.trim() !== '')) {
-                    validateField('password', val)
-                  } else {
-                    // If password field cleared again on edit, remove error
-                    setErrors((prev) => ({ ...prev, password: '' }))
-                  }
+        
+           
                 }}
                 onKeyDown={(e) => {
                   if (e.key === ' ') e.preventDefault() // block spacebar
@@ -1631,10 +1025,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </Label>
               {field === 'mobile_no' || field === 'work_phone_no' ? (
                 <PhoneInput
-                  // Do not force the country when an existing number is present (prevents clearing in edit)
-                  country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
-                  // Force country even when a phone exists
-                  //country={defaultCountry}
+                  country={!employeeId && formData[field as keyof typeof formData] ? undefined : defaultCountry}
                   value={formData[field] || ''}
                   onChange={(phone: string, data: any) => {
                     handleChange(field, phone)
@@ -1649,7 +1040,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass={`flex items-center border border-[#e2e8f0] ring-1 ring-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                  inputClass={`flex items-center border border-gray-400 ring-1 ring-gray-400 rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
@@ -1662,8 +1053,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   disabled={field === 'employee_id' && type === 'edit'}
                   aria-invalid={!!errors[field]}
                   aria-describedby={`${field}-error`}
-                  maxLength={50}
-                  minLength={5}
+                //  maxLength={50}
+                 // minLength={5}
                 />
               )}
               {errors[field] && (
@@ -1728,17 +1119,20 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredCountries.length > 0 ? (
-                  filteredCountries.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                {/* 👇 Scrollable wrapper for country list */}
+                <div className="max-h-64 overflow-y-auto">
+                  {filteredCountries.length > 0 ? (
+                    filteredCountries.map((c) => (
+                      <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                        {c.label}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className="text-muted-foreground px-4 py-2 text-sm">
+                      No data found
+                    </div>
+                  )}
+                </div>
               </SelectContent>
             </Select>
             {errors.country && (
@@ -1793,17 +1187,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredStates.length > 0 ? (
-                  filteredStates.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                <div className="max-h-64 overflow-y-auto">
+                    {filteredStates.length > 0 ? (
+                      filteredStates.map((s) => (
+                        <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                          {s.label}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No data found
+                      </div>
+                    )}
+                </div>
               </SelectContent>
             </Select>
             {errors.state && (
@@ -1857,17 +1253,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div>
-                {filteredCities.length > 0 ? (
-                  filteredCities.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
-                      {c.label}
-                    </SelectItem>
-                  ))
-                ) : (
-                  <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
-                  </div>
-                )}
+                <div className="max-h-64 overflow-y-auto">
+                    {filteredCities.length > 0 ? (
+                      filteredCities.map((c) => (
+                        <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                          {c.label}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No data found
+                      </div>
+                    )}
+                </div>
               </SelectContent>
             </Select>
             {errors.city && (
@@ -1878,14 +1276,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
 
-          {/* <DatePickerField
-                        placeholder="Select Date of Birth"
-                        label="Date of Birth"
-                        value={formData.dob}
-                        onChange={(val) => handleChange("dob", val)}
-                        error={errors.dob}
-                        
-                    /> */}
+
 
           <div className='space-y-2'>
             <Label>
@@ -1914,23 +1305,64 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Label>Timezone</Label>
             <Select
               value={formData.timezone_id}
-              onValueChange={(val) => handleChange('timezone_id', val)}
+    
+              open={timezoneSelectOpen}
+              onOpenChange={(open) => {
+                setTimezoneSelectOpen(open)
+                if (!open) {
+                  setTimeZoneSearchTerm('') // Clear search when dropdown closes
+                }
+              }}
+              onValueChange={(val) => {
+                handleChange('timezone_id', val)
+                setTimeZoneSearchTerm('')
+                setTimezoneSelectOpen(false)
+              }}
+
+
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder={
                   userTimezone ? (
                     <span className="text-black">{userTimezone}</span>
                   ) : (
-                    'Select Country'
+                    'Select Timezone'
                   )
                 } />
               </SelectTrigger>
-              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
-                {selectedTimeZone.map((time) => (
-                  <SelectItem key={time.id} value={time.id.toString()}>
+           
+                <SelectContent side='bottom'>
+                <div className='sticky top-0 z-10 bg-white px-4 py-2'>
+                  <input
+                    className='w-full rounded border p-1 text-sm'
+                    placeholder='Search...'
+                    value={timezoneSearchTerm}
+                    onChange={(e) => {
+                      e.stopPropagation()
+                      setTimeZoneSearchTerm(e.target.value)
+                    }}
+                    onMouseDown={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      e.stopPropagation()
+                      if (e.key === 'Escape') {
+                        setTimezoneSelectOpen(false)
+                      }
+                    }}
+                    onFocus={(e) => e.stopPropagation()}
+                    autoFocus={false}
+                  />
+                </div> 
+                {filteredUserTimezone.length > 0 ? (
+                filteredUserTimezone.map((time) => (
+                  <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
                     {time.name}
                   </SelectItem>
-                ))}
+                ))
+                 ) : (
+                <div className='text-muted-foreground px-4 py-2 text-sm'>
+                  No data found
+                </div>
+               )}
               </SelectContent>
             </Select>
 
@@ -1994,7 +1426,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role</Label>
+            <Label>Employee Role<span className='text-destructive'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
@@ -2003,15 +1435,15 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder='Choose Employee Role' />
               </SelectTrigger>
-              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto'>
+              <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
                 {selectedRoleId.map((role) => (
-                  <SelectItem key={role.id} value={role.id.toString()}>
+                  <SelectItem key={role.id} value={role.id.toString()} className='cursor-pointer'>
                     {role.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            {/* {errors.role_id && (
+            {errors.role_id && (
               <p
                 id='job_title-error'
                 className='text-destructive mt-1 flex items-center gap-1 text-xs'
@@ -2019,7 +1451,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
               </p>
-            )} */}
+            )} 
           </div>
           
           <div className='space-y-2'>
@@ -2052,7 +1484,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 }
                 />
               </SelectTrigger>
-              <SelectContent side='bottom'>
+              <SelectContent side='bottom' >
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
@@ -2076,7 +1508,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 </div>
                 {filteredPhones.length > 0 ? (
                   filteredPhones.map((c) => (
-                    <SelectItem key={c.value} value={c.value}>
+                    <SelectItem key={c.value} value={c.value} className='cursor-pointer'>
                       {c.label}
                     </SelectItem>
                   ))
@@ -2175,7 +1607,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass='flex items-center border border-[var(--crm-btn-color)] rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                  inputClass='flex items-center border border-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-gray-400'
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}

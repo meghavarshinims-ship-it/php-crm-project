@@ -60,8 +60,14 @@ export function ActionMenu({ item }: ActionMenuProps) {
     e.stopPropagation()
     setMode("edit")
     setSelectedId(item.id)
-    setOpenEditDialog(true)
+    // setOpenEditDialog(true)
   }
+
+  useEffect(() => {
+    if (mode === "edit" && templateData && selectedId) {
+      setOpenEditDialog(true)
+    }
+  }, [templateData, mode, selectedId])
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation()

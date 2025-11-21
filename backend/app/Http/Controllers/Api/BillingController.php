@@ -15,6 +15,8 @@ use App\Models\Invoice;
 use App\Models\StripeLog;
 use Carbon\Carbon;
 use App\Models\StripePayment; // ✅ ADD THIS IMPORT
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 
 use Illuminate\Support\Facades\Mail;
 use Stripe\Stripe;
@@ -39,6 +41,21 @@ class BillingController extends Controller
 public function store(BillingRequest $request)
 {
     try {
+        $data = $request->validated();
+
+        if ($existing = $this->billingService->getActiveBillingForCompany((int) $data['company_id'])) {
+            return ApiResponse::send(
+                fn() => [
+                    'duplicate' => true,
+                    'billing_id' => $existing->id,
+                    'message' => 'Billing record already exists for the selected company.',
+                ],
+                'Billing record already exists for the selected company.',
+                409,
+                false
+            );
+        }
+
         $result = $this->billingService->createBilling($request);
         
         // Check if it's a duplicate response
@@ -165,6 +182,49 @@ public function store(BillingRequest $request)
 }
 
 
+public function getOrganizations(Request $request)
+{
+    $type = $request->query('type', 'companies'); // Default to companies
+    
+    if ($type === 'resellers') {
+        return $this->getResellers();
+    } else {
+        return $this->getCompanies();
+    }
+}
+/** ✅ Get companies without reseller */
+public function getCompanies()
+{
+    try {
+        $companies = $this->billingService->getCompanies();
+        return $companies; // This returns the response directly from service
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch companies: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
+
+/** ✅ Get resellers only */
+public function getResellers()
+{
+    try {
+        $resellers = $this->billingService->getResellers();
+        return $resellers;
+    } catch (\Exception $e) {
+        return ApiResponse::send(
+            fn() => ['error' => $e->getMessage()],
+            'Failed to fetch resellers: ' . $e->getMessage(),
+            500,
+            false
+        );
+    }
+}
+
 public function SendInvoiceWithStripe($id) {
 
       try {
@@ -182,7 +242,6 @@ public function SendInvoiceWithStripe($id) {
 
 
 }
-
 
  /** ✅ Add payment to existing invoice */
 public function addPaymentToInvoice(Request $request, $invoiceId)
@@ -442,8 +501,9 @@ $stripePayment = StripePayment::create([
             }
 
             // Create invoice payment record if the model exists
-            if (class_exists('App\Models\InvoicePayment')) {
-                \App\Models\InvoicePayment::create([
+            $invoicePaymentModel = 'App\\Models\\InvoicePayment';
+            if (class_exists($invoicePaymentModel)) {
+                call_user_func([$invoicePaymentModel, 'create'], [
                     'invoice_id' => $invoice->id,
                     'payment_date' => now(),
                     'payment_method' => 'card',
@@ -474,11 +534,11 @@ $stripePayment = StripePayment::create([
         if ($paymentStatus === 'succeeded') {
             try {
                 $this->sendPaymentSuccessEmail($invoice, $stripePayment, $newPaymentAmount);
-                \Log::info('✅ Payment success email sent for invoice #' . $invoice->id);
+                Log::info('✅ Payment success email sent for invoice #' . $invoice->id);
                 $emailSent = true;
             } catch (\Exception $emailException) {
                 $emailError = $emailException->getMessage();
-                \Log::error('❌ Failed to send payment success email: ' . $emailError);
+                Log::error('❌ Failed to send payment success email: ' . $emailError);
             }
         }
 
@@ -532,14 +592,14 @@ $stripePayment = StripePayment::create([
     } catch (\Exception $e) {
         DB::rollBack();
         
-        \Log::error('Stripe payment processing error: ' . $e->getMessage());
+        Log::error('Stripe payment processing error: ' . $e->getMessage());
         
         try {
             if (isset($sessionId)) {
                 StripeLog::where('stripe_session_id', $sessionId)->update(['status' => 'failed']);
             }
         } catch (\Exception $logException) {
-            \Log::error('Failed to update StripeLog: ' . $logException->getMessage());
+            Log::error('Failed to update StripeLog: ' . $logException->getMessage());
         }
         
         // Return appropriate error response
@@ -587,10 +647,10 @@ private function sendPaymentSuccessEmail($invoice, $stripePayment, $amountPaid)
         Mail::to('meghavarshini@skadits.com')
             ->send(new \App\Mail\PaymentSuccessMail($mailData));
 
-        \Log::info('Payment success email sent to: meghavarshini@skadits.com');
+        Log::info('Payment success email sent to: meghavarshini@skadits.com');
 
     } catch (\Exception $e) {
-        \Log::error('Error sending payment success email: ' . $e->getMessage());
+        Log::error('Error sending payment success email: ' . $e->getMessage());
         throw $e; // Re-throw to be handled by caller
     }
 }
@@ -641,7 +701,7 @@ public function testInvoiceEmail($invoiceId)
         ]);
 
     } catch (\Exception $e) {
-        \Log::error('Test invoice email error: ' . $e->getMessage());
+        Log::error('Test invoice email error: ' . $e->getMessage());
         return response()->json([
             'success' => false,
             'message' => 'Error sending invoice email',
@@ -882,7 +942,7 @@ public function testPaymentDirect(Request $request)
             $this->sendPaymentSuccessEmail($invoice, $stripePayment, 100.00);
             $emailSent = true;
         } catch (\Exception $e) {
-            \Log::error('Email error: ' . $e->getMessage());
+            Log::error('Email error: ' . $e->getMessage());
         }
 
         return response()->json([
@@ -1050,7 +1110,7 @@ private function sendInvoiceMail($invoice, $company, $data)
 {
     try {
         // ✅ DEBUG: Check what data is actually received
-        \Log::info("📥 sendInvoiceMail RECEIVED data:", [
+        Log::info("📥 sendInvoiceMail RECEIVED data:", [
             'received_stripe_payment_link' => $data['stripe_payment_link'] ?? 'NOT SET',
             'all_data_keys' => array_keys($data),
             'invoice_id' => $invoice->id
@@ -1066,21 +1126,21 @@ private function sendInvoiceMail($invoice, $company, $data)
         
         // ✅ If stripe_payment_link is not in data, generate it
         if (!$stripePaymentLink) {
-            \Log::info("🔄 Generating Stripe payment link for invoice ID: {$invoice->id}");
+            Log::info("🔄 Generating Stripe payment link for invoice ID: {$invoice->id}");
             try {
                 $stripeResult = $this->processStripeCheckout($invoice->id);
                 $stripePaymentLink = $stripeResult['checkout_url'] ?? null;
-                \Log::info("🔄 Generated Stripe Link:", [
+                Log::info("🔄 Generated Stripe Link:", [
                     'stripe_link' => $stripePaymentLink,
                     'invoice_id' => $invoice->id
                 ]);
             } catch (\Exception $e) {
-                \Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
+                Log::error("❌ Failed to generate Stripe link: " . $e->getMessage());
                 $stripePaymentLink = null;
             }
         }
 
-        \Log::info("💰 Stripe Payment Link in sendInvoiceMail:", [
+        Log::info("💰 Stripe Payment Link in sendInvoiceMail:", [
             'stripe_payment_link' => $stripePaymentLink,
             'invoice_id' => $invoice->id
         ]);
@@ -1100,7 +1160,7 @@ private function sendInvoiceMail($invoice, $company, $data)
             'status' => $invoice->status,
         ];
 
-        \Log::info("📧 Final email data being sent:", [
+        Log::info("📧 Final email data being sent:", [
             'stripe_payment_link_in_mail_data' => $invoiceMailData['stripe_payment_link'],
             'invoice_id' => $invoice->id
         ]);
@@ -1121,11 +1181,11 @@ private function sendInvoiceMail($invoice, $company, $data)
             ->bcc('test@gmail.com')
             ->send($invoiceMail);
 
-        \Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
-        \Log::info("💳 Stripe payment link in email: " . ($stripePaymentLink ? '✅ INCLUDED' : '❌ NOT INCLUDED'));
+        Log::info("✅ Invoice email sent for invoice ID: {$invoice->id}");
+        Log::info("💳 Stripe payment link in email: " . ($stripePaymentLink ? '✅ INCLUDED' : '❌ NOT INCLUDED'));
 
     } catch (\Exception $e) {
-        \Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
+        Log::error("❌ Failed to send invoice email for invoice ID: {$invoice->id}. Error: " . $e->getMessage());
         throw $e;
     }
 }
@@ -1135,7 +1195,7 @@ public function testPaymentSuccess(Request $request, $invoiceId)
     try {
         DB::beginTransaction();
 
-        \Log::info("🎯 TEST Payment Success Endpoint Triggered for invoice: " . $invoiceId);
+        Log::info("🎯 TEST Payment Success Endpoint Triggered for invoice: " . $invoiceId);
 
         // Get the specific invoice for testing
         $invoice = Invoice::with('company')->find($invoiceId);
@@ -1147,7 +1207,7 @@ public function testPaymentSuccess(Request $request, $invoiceId)
             ], 404);
         }
 
-        \Log::info("✅ Invoice found:", [
+        Log::info("✅ Invoice found:", [
             'invoice_id' => $invoice->id,
             'company_id' => $invoice->company_id,
             'current_status' => $invoice->status,
@@ -1160,7 +1220,7 @@ public function testPaymentSuccess(Request $request, $invoiceId)
         $paymentIntentId = 'pi_' . uniqid();
         $amount = $request->amount ?? 100.00;
 
-        \Log::info("📝 Creating test payment for invoice:", [
+        Log::info("📝 Creating test payment for invoice:", [
             'invoice_id' => $invoice->id,
             'session_id' => $sessionId,
             'amount' => $amount
@@ -1175,7 +1235,7 @@ public function testPaymentSuccess(Request $request, $invoiceId)
             'response_payload' => null,
         ]);
 
-        \Log::info("✅ StripeLog created", ['log_id' => $stripeLog->id]);
+        Log::info("✅ StripeLog created", ['log_id' => $stripeLog->id]);
 
         // 2. Create StripePayment record
         $stripePaymentData = [
@@ -1192,11 +1252,11 @@ public function testPaymentSuccess(Request $request, $invoiceId)
             'updated_at' => now(),
         ];
 
-        \Log::info("📝 Creating StripePayment with data:", $stripePaymentData);
+        Log::info("📝 Creating StripePayment with data:", $stripePaymentData);
 
         $stripePayment = StripePayment::create($stripePaymentData);
 
-        \Log::info("✅ StripePayment CREATED", [
+        Log::info("✅ StripePayment CREATED", [
             'payment_id' => $stripePayment->id,
             'amount' => $stripePayment->amount,
             'status' => $stripePayment->status,
@@ -1226,7 +1286,7 @@ public function testPaymentSuccess(Request $request, $invoiceId)
             'payment_method' => 'card',
         ]);
 
-        \Log::info("✅ Invoice updated", [
+        Log::info("✅ Invoice updated", [
             'new_status' => $invoiceStatus,
             'previous_paid_amount' => $previousPaidAmount,
             'new_paid_amount' => $newPaidAmount,
@@ -1246,22 +1306,22 @@ public function testPaymentSuccess(Request $request, $invoiceId)
             ],
         ]);
 
-        \Log::info("✅ StripeLog updated", ['new_status' => $invoiceStatus]);
+        Log::info("✅ StripeLog updated", ['new_status' => $invoiceStatus]);
 
         DB::commit();
 
-        \Log::info("🎉 Test payment processing completed successfully for invoice: " . $invoice->id);
+        Log::info("🎉 Test payment processing completed successfully for invoice: " . $invoice->id);
 
         // 5. Test email
         $emailSent = false;
         $emailError = null;
         try {
             $this->sendPaymentSuccessEmail($invoice, $stripePayment, $amount);
-            \Log::info('✅ Payment success email sent for invoice #' . $invoice->id);
+            Log::info('✅ Payment success email sent for invoice #' . $invoice->id);
             $emailSent = true;
         } catch (\Exception $e) {
             $emailError = $e->getMessage();
-            \Log::error('❌ Failed to send payment success email: ' . $emailError);
+            Log::error('❌ Failed to send payment success email: ' . $emailError);
         }
 
         return response()->json([
@@ -1303,8 +1363,8 @@ public function testPaymentSuccess(Request $request, $invoiceId)
     } catch (\Exception $e) {
         DB::rollBack();
         
-        \Log::error('❌ Test payment processing error for invoice ' . $invoiceId . ': ' . $e->getMessage());
-        \Log::error('Stack trace: ' . $e->getTraceAsString());
+        Log::error('❌ Test payment processing error for invoice ' . $invoiceId . ': ' . $e->getMessage());
+        Log::error('Stack trace: ' . $e->getTraceAsString());
         
         return response()->json([
             'success' => false,
@@ -1314,4 +1374,67 @@ public function testPaymentSuccess(Request $request, $invoiceId)
         ], 500);
     }
 }
+
+/**
+ * Get invoice details for display
+ */
+public function fetchInvoiceDetails(Request $request)
+{
+    try {
+        $invoiceDetails = $this->billingService->fetchInvoiceDetails($request);
+       
+        return response()->json($invoiceDetails);
+       
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Failed to fetch invoice details',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
+
+public function stopInvoice(Billing $billing)
+    {
+        try {
+            $billing->update([
+                'stop_generating_invoice' => 1
+            ]);
+ 
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice generation stopped successfully',
+                'data' => $billing->fresh()
+            ]);
+ 
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to stop invoice generation'
+            ], 500);
+        }
+    }
+ 
+ 
+    public function resumeInvoice(Billing $billing)
+    {
+        try {
+            $billing->update([
+                'stop_generating_invoice' => 0
+            ]);
+ 
+            return response()->json([
+                'success' => true,
+                'message' => 'Invoice generation resumed successfully',
+                'data' => $billing->fresh()
+            ]);
+ 
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to resume invoice generation'
+            ], 500);
+        }
+    }
+
 }

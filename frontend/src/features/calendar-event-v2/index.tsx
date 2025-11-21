@@ -45,7 +45,7 @@ function CalendarHome() {
         </div>
         <div className='flex flex-1 overflow-hidden bg-white'>
           <div
-            className={`${sidebarOpen ? 'block' : 'hidden'} fixed z-40 h-[90vh] overflow-hidden md:relative md:block`}
+            className={`${sidebarOpen ? 'w-0' : 'w-64'} transition-all duration-300 fixed z-40 h-[100vh] md:top-0 top-[64px] overflow-hidden md:relative md:block`}
           >
             <Sidebar
               currentDate={currentDate}

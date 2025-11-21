@@ -45,6 +45,7 @@ class CalendarAppointmentRequest extends FormRequest
             'person_address'   => 'nullable|string|max:255',
             'guest_list'   => ['nullable', 'array'],
             'guest_list.*' => ['email'],
+            'appointment_color' => 'nullable|string',
         ];
     }
 }

@@ -28,7 +28,7 @@ class ContactsController extends Controller
         $this->emailSequenceService = $emailSequenceService;
     }
 
-    
+
     /**
      * Display a listing of the resource.
      */
@@ -45,7 +45,7 @@ class ContactsController extends Controller
                 //$query->where("agent_id", $user->id);
 
             })
-            ->where('record_status',1)
+            ->where('record_status', 1)
             ->paginateData($limit);
 
         $contacts = ContactResource::collection($contacts);
@@ -61,7 +61,21 @@ class ContactsController extends Controller
         $contact = Contact::createFromRequest($request);
 
         $contact = new ContactResource($contact);
-        $this->emailSequenceService->triggerWelcomeEmails('Contact Created','Contact',$contact->id);
+        // Contact Created email
+        $this->emailSequenceService->triggerWelcomeEmails(
+            'Contact Created',
+            'Contact',
+            $contact->id
+        );
+
+        // If tags exist, fire Add Contact Tag email
+        if ($request->tags && count($request->tags)) {
+            $this->emailSequenceService->triggerWelcomeEmails(
+                'Add Contact Tag',
+                'Contact',
+                $contact->id
+            );
+        }
 
         return apiResponse(200, "Contact saved successfully", $contact);
     }
@@ -81,12 +95,71 @@ class ContactsController extends Controller
      */
     public function update(ContactRequest $request, Contact $contact)
     {
+        
+        if($request->dnd_mail == 1){
+            if($contact->dnd_mail == 0){
+                $this->emailSequenceService->triggerWelcomeEmails('Contact DND Mail', 'Contact', $contact->id);
+            }            
+        }
         $contact = $contact->updateFromRequest($request);
+       
+        
 
         $contact = new ContactResource($contact);
 
+        $this->emailSequenceService->triggerWelcomeEmails('Contact Updated', 'Contact', $contact->id);
+
         return apiResponse(200, "Contact updated successfully", $contact);
     }
+
+    // public function update(ContactRequest $request, Contact $contact)
+    // {
+    //     // 1️⃣ Get OLD TAGS before update
+    //     $oldTags = $contact->tags()->pluck('tag_id')->toArray();
+
+    //     // 2️⃣ Update contact data
+    //     $contact->updateFromRequest($request);
+
+    //     // 3️⃣ Sync tags manually AFTER updateFromRequest
+    //     if ($request->has('tags')) {
+    //         $contact->tags()->sync($request->tags);
+    //     }
+
+    //     // 4️⃣ Detect NEW tag additions
+    //     $newTags = $request->tags ?? [];
+    //     $addedTags = array_diff($newTags, $oldTags);
+
+    //     if (!empty($addedTags)) {
+    //         $this->emailSequenceService->triggerWelcomeEmails(
+    //             'Add Contact Tag',
+    //             'Contact',
+    //             $contact->id
+    //         );
+    //     }
+
+    //     // 5️⃣ Detect tag removals
+    //     $removedTags = array_diff($oldTags, $newTags);
+
+    //     if (!empty($removedTags)) {
+    //         $this->emailSequenceService->triggerWelcomeEmails(
+    //             'Remove Contact Tag',
+    //             'Contact',
+    //             $contact->id
+    //         );
+    //     }
+
+    //     // 6️⃣ Always trigger Contact Updated
+    //     $this->emailSequenceService->triggerWelcomeEmails(
+    //         'Contact Updated',
+    //         'Contact',
+    //         $contact->id
+    //     );
+
+    //     // Return response
+    //     $contact = new ContactResource($contact);
+    //     return apiResponse(200, "Contact updated successfully", $contact);
+    // }
+
 
     /**
      * Remove the specified resource from storage.
@@ -144,9 +217,9 @@ class ContactsController extends Controller
      */
     public function getContactEmailsForDropdown(Request $request)
     {
-        
+
         $contacts = $this->contactService->getContactEmailsForDropdown($request);
-        
+
         return [
             'contacts' => $contacts,
             'search_query' => $request->get('search', ''),
@@ -154,6 +227,5 @@ class ContactsController extends Controller
             'limit' => $request->get('limit', 20)
         ];
         return apiResponse(200, "Contact emails retrieved successfully", $contacts);
-        
     }
 }

@@ -48,9 +48,13 @@ class EmailSequenceController extends Controller
     public function store(EmailSequenceRequest $request)
     {
         $validated = $request->validated();
-
+        if (isset($validated['record_status'])) {
+            $validated['record_status'] = $validated['record_status'];
+        } else {
+            $validated['record_status'] = 0;
+        }
         $validated['created_by'] = auth()->id() ?? null;
-        $validated['created_ip'] = $request->ip();        
+        $validated['created_ip'] = $request->ip();
         $validated['created_at'] = Carbon::now('UTC');
 
         $sequence = EmailSequence::create($validated);
@@ -213,7 +217,7 @@ class EmailSequenceController extends Controller
             // dd($action);
             $sequence = EmailSequence::findOrFail($id);
             $sequence->update([
-                'publish_at' => ($action== true) ? 1 : 0,
+                'publish_at' => ($action == true) ? 1 : 0,
                 'updated_at' => now('UTC'),
             ]);
             $status = $action ? 'activated' : 'deactivated';
@@ -223,7 +227,6 @@ class EmailSequenceController extends Controller
                 'message' => "Email sequence {$status} successfully.",
                 'data' => $sequence
             ]);
-
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -231,5 +234,17 @@ class EmailSequenceController extends Controller
                 'data' => null
             ], 404);
         }
+    }
+    public function getSequenceModel()
+    {
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $this->emailSequenceService->SequenceModel(),
+        ], 'Sequence models retrieved successfully.', 'No sequence models found.');
+    }
+    public function getSequenceModellist($model)
+    {
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $this->emailSequenceService->SequenceModellist($model),
+        ], 'Sequence triggers retrieved successfully.', 'No sequence triggers found.');
     }
 }

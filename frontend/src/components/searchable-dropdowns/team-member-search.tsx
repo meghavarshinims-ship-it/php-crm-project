@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 import {
@@ -8,15 +8,17 @@ import {
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
+import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
 
 type Props = {
-  value: string | number | (string | number)[];
-  onValueChange: (value: string) => void
+  value: any;
+  onValueChange: (value: any) => void
   errorMessage?: string
   label?: string | React.ReactNode
   required?: boolean
   hideLabel?: boolean // 👈 NEW prop
   placeholder?: string // 👈 NEW prop
+  className?: string
 }
 
 const useListTeamMembers = (params: any) => {
@@ -33,7 +35,7 @@ export const TeamMemberSearch = ({
   label,
   required,
   hideLabel = false, // 👈 default: show label
-  placeholder = 'Select Team Member', // 👈 default: show label
+  placeholder = 'Select..', // 👈 default: show label
 }: Props) => {
   const [teamMemberSearch, setTeamMemberSearch] = useState('')
   const [selectedTeamMember, setSelectedTeamMember] = useState<{
@@ -132,5 +134,140 @@ export const TeamMemberSearch = ({
         <p className='text-destructive mt-1 text-sm'>{errorMessage}</p>
       )}
     </>
+  )
+}
+
+export const TeamMemberMultiSelect = ({
+  value = [],
+  onValueChange,
+  errorMessage,
+  label,
+  required,
+  hideLabel = false,
+  placeholder = 'Select..',
+  className,
+}: Props) => {
+  const [teamMemberSearch, setTeamMemberSearch] = useState('')
+  const [cachedMembers, setCachedMembers] = useState<
+    Map<string, { label: string; value: string }>
+  >(new Map())
+  const fetchingRef = useRef<Set<string>>(new Set())
+
+  const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
+
+  const { data: teamMembersResponse, isLoading: teamMemberLoading } =
+    useListTeamMembers({
+      page: 1,
+      limit: 20,
+      q: debouncedSearchValue,
+    })
+
+  const searchOptions = useMemo(
+    () =>
+      teamMembersResponse?.data?.map((el) => ({
+        label: `${el.first_name ?? 'Unknown'} ${el.last_name ?? ''}`,
+        value: el.id?.toString(),
+      })) ?? [],
+    [teamMembersResponse]
+  )
+
+  // Fetch missing team members
+  useEffect(() => {
+    if (!value || value.length === 0) {
+      return
+    }
+
+    // Find which selected values need to be fetched
+    const missingValues = value.filter(
+      (val: any) =>
+        !searchOptions.some((opt) => opt.value === val) &&
+        !cachedMembers.has(val) &&
+        !fetchingRef.current.has(val)
+    )
+
+    if (missingValues.length === 0) {
+      return
+    }
+
+    // Mark as fetching
+    missingValues.forEach((val: any) => fetchingRef.current.add(val))
+
+    // Fetch missing team members
+    Promise.all(
+      missingValues.map((val: any) =>
+        getTeamMemberById(val)
+          .then((response) => ({
+            label: `${response?.data?.first_name ?? 'Unknown'} ${response?.data?.last_name ?? ''}`,
+            value: val,
+          }))
+          .catch((error) => {
+            console.error('Failed to fetch team member:', error)
+            return null
+          })
+      )
+    ).then((fetchedMembers) => {
+      setCachedMembers((prev) => {
+        const newCache = new Map(prev)
+        fetchedMembers.forEach((member) => {
+          if (member) {
+            newCache.set(member.value, member)
+          }
+        })
+        return newCache
+      })
+
+      // Remove from fetching set
+      missingValues.forEach((val: any) => fetchingRef.current.delete(val))
+    })
+  }, [value, searchOptions, cachedMembers])
+
+  const mergedOptions = useMemo(() => {
+    // Get cached members that are currently selected but not in search results
+    const missingSelected: { label: string; value: string }[] = []
+    
+    value.forEach((val: any) => {
+      if (!searchOptions.some((opt) => opt.value === val)) {
+        const cached = cachedMembers.get(val)
+        if (cached) {
+          missingSelected.push(cached)
+        }
+      }
+    })
+
+    return [...missingSelected, ...searchOptions]
+  }, [value, cachedMembers, searchOptions])
+
+  return (
+    <div className="space-y-2">
+      {!hideLabel &&
+        (label ? (
+          label
+        ) : (
+          <Label>
+            Team Members{' '}
+            {required && <span className="text-destructive">*</span>}
+          </Label>
+        ))}
+
+      <SearchableMultiSelect
+        value={value}
+        onValueChange={onValueChange}
+        placeholder={placeholder}
+        searchPlaceholder="Search..."
+        emptyMessage="No team members found."
+        className={cn('w-full', errorMessage && 'border-destructive', className)}
+        onSearch={async (searchValue) => {
+          setTeamMemberSearch(searchValue)
+          return []
+        }}
+        searchResults={mergedOptions}
+        isLoading={teamMemberLoading}
+        debounceMs={300}
+      />
+
+      {errorMessage && (
+        <p className="text-destructive mt-1 text-sm">{errorMessage}</p>
+      )}
+    </div>
   )
 }

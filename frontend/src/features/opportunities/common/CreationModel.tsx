@@ -30,12 +30,12 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             formData.append('note', note)
             formData.append('contact_id', contact_id.toString())
             formData.append('opportunity_id', opportunityId.toString())
-            if (attachedFileData?.length) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
                 });
             }
-            await addNotes({ contact_id, note, opportunity_id: opportunityId })
+            await addNotes(formData)
             toast.success('Note added successfully', { duration: 3000 })
             if (textRef.current) {
                 textRef.current.innerHTML = "";
@@ -209,7 +209,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 formData.append('timezone', taskReq.timezone)
             }
 
-            if (attachedFileData?.length) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     formData.append("attachments[]", file);
                 })

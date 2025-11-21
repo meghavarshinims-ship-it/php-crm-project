@@ -21,6 +21,7 @@ class GoogleDriveController extends Controller
 
     public function status()
     {
+        
         return response()->json($this->resolver->status());
     }
 
@@ -28,17 +29,17 @@ class GoogleDriveController extends Controller
     {
         $request->validate(['provider' => "required|in:GOOGLE_DRIVE,FILESENTRY,NONE"]);
 
-        $s = MediaStorageSetting::first() ?? new MediaStorageSetting();
+        $s = MediaStorageSetting::where('user_id', auth()->id())->first() ?? new MediaStorageSetting();
         $s->provider = $request->provider;
         $s->status   = 'disconnected';
 
         // auto-connect flag if config exists
-        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::first()) {
+        if ($request->provider === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE && GoogleDriveIntegration::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
 
-        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::first()) {
+        if ($request->provider === MediaStorageSetting::PROVIDER_FILESENTRY && Filesentry::where('user_id', auth()->id())->first()) {
             $s->status = 'connected';
             $s->connected_at = now();
         }
@@ -51,6 +52,27 @@ class GoogleDriveController extends Controller
 
         return response()->json([
             'message' => 'Provider set',
+            'status'  => $this->resolver->status()
+        ]);
+    }
+
+
+    public function disconnectProvider(Request $request)
+    {
+        $userId = auth()->id();
+        GoogleDriveIntegration::where('user_id', $userId)->delete();
+        $s = MediaStorageSetting::where('user_id', $userId)->first();
+
+        if ($s) {
+            $s->provider         = 'NONE';
+            $s->status           = 'disconnected';
+            $s->disconnected_at  = now();
+            $s->connected_at     = null;
+            $s->save();
+        }
+
+        return response()->json([
+            'message' => 'Disconnected successfully',
             'status'  => $this->resolver->status()
         ]);
     }
@@ -634,7 +656,7 @@ class GoogleDriveController extends Controller
 
     protected function googleClientFromTenant(): array
     {
-        $conf = GoogleDriveIntegration::firstOrFail();
+        $conf = GoogleDriveIntegration::where('user_id', auth()->id())->firstOrFail();
 
         $client = new GoogleClient();
         $client->setClientId($conf->client_id);

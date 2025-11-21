@@ -13,6 +13,7 @@ use App\Helpers\ApiResponse;
 use App\Constants\ApiResponseMessage;
 use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
+use App\Models\Tenant\Filesentry;
 
 class EmployeeController extends Controller
 {
@@ -71,6 +72,49 @@ class EmployeeController extends Controller
                 // Don't fail the request, just log the error
             }
             
+
+           $envValue = config('app.env', 'production');
+        
+        // Log employee created data
+        Log::info('Employee created (before Filesentry register)', [
+            'employee_id' => $employee->id,
+            'username'    => $request->username,
+            'email'       => $request->work_email,
+            'env'         => $envValue,
+        ]);
+        
+        if ($envValue === 'production') {
+        
+            Log::info('Calling Filesentry::register()', [
+                'username'     => $request->username,
+                'work_email'   => $request->work_email,
+                'tenant'       => $identifier,
+                'employee_id'  => $employee->id,
+            ]);
+        
+            try {
+                $result = Filesentry::register(
+                    $request->username,
+                    $request->work_email,
+                    $request->password,
+                    $identifier.'_'. $employee->id,
+                    $employee->id
+                );
+        
+                Log::info('Filesentry register success', [
+                    'response' => $result
+                ]);
+        
+            } catch (\Exception $e) {
+                Log::error('Filesentry register failed', [
+                    'employee_id' => $employee->id,
+                    'error'       => $e->getMessage(),
+                    'trace'       => $e->getTraceAsString(),
+                ]);
+            }
+        }
+                
+    
             return $employee;
         }, ApiResponseMessage::EMPLOYEE_CREATED, 201);
     }

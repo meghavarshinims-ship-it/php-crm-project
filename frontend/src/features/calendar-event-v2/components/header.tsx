@@ -2,6 +2,14 @@
 
 import { ChevronLeft, ChevronRight, Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select"
+import { useEffect, useState } from 'react'
 
 interface HeaderProps {
   view: 'day' | 'week' | 'month'
@@ -9,7 +17,7 @@ interface HeaderProps {
   currentDate: Date
   setCurrentDate: (date: Date) => void
   onMenuClick: () => void
-  onAddSchedule: () => void 
+  onAddSchedule: () => void
 }
 
 export default function Header({
@@ -20,6 +28,13 @@ export default function Header({
   onMenuClick,
   onAddSchedule,
 }: HeaderProps) {
+
+  const [_miniDate, setMiniDate] = useState(new Date(currentDate))
+
+  useEffect(() => {
+    setMiniDate(new Date(currentDate))
+  }, [currentDate])
+
   const handlePrevious = () => {
     const newDate = new Date(currentDate)
     if (view === 'day') newDate.setDate(newDate.getDate() - 1)
@@ -40,10 +55,38 @@ export default function Header({
     setCurrentDate(new Date())
   }
 
-  const monthYear = currentDate.toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  })
+  const getDisplayMonthLabel = () => {
+    const monthLabel = currentDate.toLocaleDateString("en-US", {
+      month: "long",
+      year: "numeric",
+    })
+
+    // Month view → ALWAYS show only the selected month
+    if (view === "month") return monthLabel
+
+    // Day view → Always single month
+    if (view === "day") return monthLabel
+
+    // Week view → detect if start and end months are different
+    if (view === "week") {
+      const start = new Date(currentDate)
+      start.setDate(start.getDate() - start.getDay()) // beginning of week (Sun)
+
+      const end = new Date(start)
+      end.setDate(start.getDate() + 6) // end of week (Sat)
+
+      const startLabel = start.toLocaleDateString("en-US", { month: "long" })
+      const endLabel = end.toLocaleDateString("en-US", { month: "long" })
+      const yearLabel = end.toLocaleDateString("en-US", { year: "numeric" })
+
+      return startLabel === endLabel
+        ? `${startLabel} ${yearLabel}`
+        : `${startLabel} – ${endLabel} ${yearLabel}`
+    }
+
+    return monthLabel
+  }
+
 
   return (
     <div className='border-border bg-card border-b p-2 md:p-4'>
@@ -53,71 +96,60 @@ export default function Header({
             variant='ghost'
             size='icon'
             onClick={onMenuClick}
-            className='md:hidden'
           >
             <Menu className='h-4 w-4' />
-          </Button>
-
-          <div className='flex gap-1 md:gap-2'>
-            <Button
-              variant={view === 'day' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('day')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Day
-            </Button>
-            <Button
-              variant={view === 'week' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('week')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Week
-            </Button>
-            <Button
-              variant={view === 'month' ? 'default' : 'outline'}
-              size='sm'
-              onClick={() => setView('month')}
-              className='text-xs font-medium md:text-sm'
-            >
-              Month
-            </Button>
-          </div>
-        </div>
-
-        <div className='flex items-center gap-1 md:gap-2'>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={handlePrevious}
-            className='h-8 w-8 md:h-10 md:w-10'
-          >
-            <ChevronLeft className='h-4 w-4' />
           </Button>
           <Button
             variant='ghost'
             size='sm'
             onClick={handleToday}
-            className='min-w-16 text-xs md:min-w-24 md:text-sm'
+            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm'
           >
             Today
           </Button>
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={handleNext}
-            className='h-8 w-8 md:h-10 md:w-10'
-          >
-            <ChevronRight className='h-4 w-4' />
-          </Button>
 
-          <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
-            {monthYear}
+          <div className='flex items-center gap-1 md:gap-2'>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={handlePrevious}
+              className='h-8 w-8 md:h-6 md:w-5'
+            >
+              <ChevronLeft className='h-4 w-4' />
+            </Button>
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={handleNext}
+              className='h-8 w-8 md:h-6 md:w-5'
+            >
+              <ChevronRight className='h-4 w-4' />
+            </Button>
+
+            <div className='text-foreground ml-2 text-sm font-semibold whitespace-nowrap md:ml-4 md:text-lg'>
+              {getDisplayMonthLabel()}
+            </div>
           </div>
         </div>
 
-        <div className='flex items-center gap-1 md:gap-2'>
+
+        <div className='flex items-center gap-1 md:gap-3'>
+          <div className="flex items-center">
+            <Select
+              value={view}
+              onValueChange={(val) => setView(val as 'day' | 'week' | 'month')}
+            >
+              <SelectTrigger className="w-[130px] py-2 text-xs font-medium md:text-sm">
+                <SelectValue placeholder="Select View" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem className='cursor-pointer' value="day">Day</SelectItem>
+                <SelectItem className='cursor-pointer' value="week">Week</SelectItem>
+                <SelectItem className='cursor-pointer' value="month">Month</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           <Button
             className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'
             onClick={onAddSchedule}

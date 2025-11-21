@@ -52,7 +52,7 @@ class FilesEntryController extends Controller
 
     public function login(Request $request)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $url = config("services.filesentry.url") . "/api/signin";
 
@@ -87,7 +87,7 @@ class FilesEntryController extends Controller
 
     public function listFiles(Request $request)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
@@ -231,7 +231,7 @@ class FilesEntryController extends Controller
             'parent_id' => 'nullable',
         ]);
 
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $parentId = $request->parent_id ?? 0;
         $folderName = trim($request->name);
@@ -281,7 +281,7 @@ class FilesEntryController extends Controller
             'name' => 'required|string',
         ]);
 
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $newName = trim($request->name);
 
@@ -346,7 +346,7 @@ class FilesEntryController extends Controller
 
     public function delete(Request $request, $path)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $url = config("services.filesentry.url") . "/api/deleteFiles/" . $filesEntry->token . "/" . $path;
 
@@ -370,7 +370,7 @@ class FilesEntryController extends Controller
             'parent_id' => 'nullable',
         ]);
 
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $parentId = $request->parent_id ?? 0;
         $originalName = $request->file('file')->getClientOriginalName();
@@ -430,7 +430,7 @@ class FilesEntryController extends Controller
 
     public function download(Request $request, $path)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $url = config("services.filesentry.url") . "/api/hexaFileDownload/" . $filesEntry->token . "/" . $path;
 
@@ -465,7 +465,7 @@ class FilesEntryController extends Controller
 
     public function viewFile($path)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $url = config("services.filesentry.url") . "/api/hexaFileDownload/" . $filesEntry->token . "/" . $path;
 
@@ -491,7 +491,7 @@ class FilesEntryController extends Controller
 
     public function folderDetail(Request $request, $path)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         $url = config("services.filesentry.url") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
 
@@ -510,7 +510,7 @@ class FilesEntryController extends Controller
 
     public function viewTrash(Request $request)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
@@ -581,7 +581,7 @@ class FilesEntryController extends Controller
 
     public function restore(Request $request, $id)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([
@@ -613,7 +613,7 @@ class FilesEntryController extends Controller
 
     public function getBreadCrums(Request $request)
     {
-        $filesEntry = Filesentry::first();
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
         if (!$filesEntry || !$filesEntry->token) {
             return response()->json([

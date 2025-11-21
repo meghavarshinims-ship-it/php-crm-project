@@ -29,6 +29,7 @@ import {
 import {
   Command,
   CommandGroup,
+  CommandInput,
   CommandItem,
 } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
@@ -44,16 +45,54 @@ interface EditTemplateDialogProps {
 
 const TEMPLATE_VARIABLES: Record<string, string> = {
   contact_id: "{{Contact.id}}",
-  contact_name: "{{Contact.name}}",
-  email: "{{Contact.email}}",
-  phone_number: "{{Contact.phone}}",
+  contact_name: "{{Contact Name}}",
+  email: "{{Email}}",
+  source: "{{Source}}",
+  tags: "{{Tags}}",
+  project_budget: "{{Project Budget}}",
+  job_title: "{{Job Title}}",
+  facebook_url: "{{Facebook Url}}",
+  instagram_url: "{{Instagram Url}}",
+  linkedin_url: "{{LinkedIn Url}}",
+  notes: "{{Notes}}",
+  task_assigned_to: "{{Task Assigned To}}",
+  task_due_date: "{{Task Due Date}}",
+  task_start_time: "{{Task Start Time}}",
+  task_description: "{{Task Description}}",
+  appointment_meeting_link: "{{Appointment Meeting Link}}",
+  appointment_title: "{{Appointment Title}}",
+  appointment_time: "{{Appointment Time}}",
+  appointment_description: "{{Appointment Description}}",
+  appointment_location: "{{Appointment Location}}",
+  company_name: "{{Company Name}}",
+  support_email: "{{Support Email}}",
+  year: "{{Year}}",
 }
 
 const OPTIONS = [
   { label: "Contact ID", value: "contact_id" },
   { label: "Contact Name", value: "contact_name" },
   { label: "Email", value: "email" },
-  { label: "Phone Number", value: "phone_number" },
+  { label: "Source", value: "source" },
+  { label: "Tags", value: "tags" },
+  { label: "Project Budget", value: "project_budget" },
+  { label: "Job Title", value: "job_title" },
+  { label: "Facebook Url", value: "facebook_url" },
+  { label: "Instagram Url", value: "instagram_url" },
+  { label: "LinkedIn Url", value: "linkedin_url" },
+  { label: "Notes", value: "notes" },
+  { label: "Task Assigned To", value: "task_assigned_to" },
+  { label: "Task Due Date", value: "task_due_date" },
+  { label: "Task Start Time", value: "task_start_time" },
+  { label: "Task Description", value: "task_description" },
+  { label: "Appointment Meeting Link", value: "appointment_meeting_link" },
+  { label: "Appointment Title", value: "appointment_title" },
+  { label: "Appointment Time", value: "appointment_time" },
+  { label: "Appointment Description", value: "appointment_description" },
+  { label: "Appointment Location", value: "appointment_location" },
+  { label: "Company Name", value: "company_name" },
+  { label: "Support Email", value: "support_email" }, 
+  { label: "Year", value: "year" },
 ]
 
 export default function EditTemplateDialog({
@@ -131,7 +170,7 @@ export default function EditTemplateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden z-[9999]">
         <div className="grid h-[95vh] md:h-[560px] xl:h-[75vh] grid-rows-[auto,1fr,auto]">
           <div className="px-6 pt-6 pb-2">
             <DialogHeader className="mb-4 text-left">
@@ -147,7 +186,7 @@ export default function EditTemplateDialog({
             <div className="pt-4 pb-0 overflow-y-auto px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
-                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="templateName"
                     placeholder="Enter template name"
@@ -161,7 +200,7 @@ export default function EditTemplateDialog({
                 </div>
 
                 <div className="pb-3">
-                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="folder" className="pb-2">Folder<span className="text-red-500 -ml-2">*</span></Label>
                   <Select
                     value={folder}
                     onValueChange={(value) => handleFieldChange("folder", value)}
@@ -191,7 +230,7 @@ export default function EditTemplateDialog({
 
               <div className="flex justify-between gap-2 pb-3 items-center">
                 <div className="w-full">
-                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500">*</span></Label>
+                  <Label htmlFor="subject" className="pb-2">Subject<span className="text-red-500 -ml-2">*</span></Label>
                   <Input
                     id="subject"
                     ref={subjectRef}
@@ -212,36 +251,54 @@ export default function EditTemplateDialog({
                         <Braces className="h-4 w-4" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[220px] p-0">
+                    <PopoverContent
+                      className="w-[220px] p-0"
+                    >
                       <Command>
                         <CommandGroup heading="Basic Attributes">
+
                           <hr className="pb-2" />
-                          {OPTIONS.map((opt) => (
-                            <CommandItem
-                              key={opt.value}
-                              onSelect={() => {
-                                const token = TEMPLATE_VARIABLES[opt.value]
-                                if (token) {
-                                  handleFieldChange(
-                                    "subject",
-                                    subject ? subject + " " + token : token
-                                  )
-                                }
-                              }}
-                              className="cursor-pointer"
-                            >
-                              <span>{opt.label}</span>
-                            </CommandItem>
-                          ))}
+
+                          {/* Search input */}
+                          <div className="px-2 pb-2">
+                            <CommandInput placeholder="Search attributes..." />
+                          </div>
+
+                          {/* ✅ Scrollable list container */}
+                          <div
+                            className="max-h-56 overflow-y-auto custom-scroll"
+                            style={{ overscrollBehavior: "contain", pointerEvents: "auto" }}
+                            onWheel={(e) => e.stopPropagation()}
+                          >
+                            {OPTIONS.map((opt) => (
+                              <CommandItem
+                                key={opt.value}
+                                onSelect={() => {
+                                  const token = TEMPLATE_VARIABLES[opt.value];
+                                  if (token) {
+                                    handleFieldChange(
+                                      "subject",
+                                      subject ? subject + " " + token : token
+                                    );
+                                  }
+                                }}
+                                className="cursor-pointer"
+                              >
+                                <span>{opt.label}</span>
+                              </CommandItem>
+                            ))}
+                          </div>
+
                         </CommandGroup>
                       </Command>
                     </PopoverContent>
+
                   </Popover>
                 </div>
               </div>
 
               <div>
-                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500">*</span></Label>
+                <Label htmlFor="editor" className="pb-2">Main Content<span className="text-red-500 -ml-2">*</span></Label>
                 {/* <FroalaEditorWrapper
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
@@ -249,6 +306,7 @@ export default function EditTemplateDialog({
                   error={!!errors.htmlCode}
                 /> */}
                 <RichTextEditor
+                  key={`${templateId}-${isLoading ? "loading" : "ready"}`}
                   value={htmlCode}
                   onChange={(val) => handleFieldChange("htmlCode", val)}
                   placeholder="Enter Description"

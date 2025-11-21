@@ -185,6 +185,14 @@ class Opportunity extends Model implements HasMedia, AuditableContract
         return $this->belongsTo(Contact::class);
     }
 
+    public function single_contact()
+    {
+        return $this->belongsTo(Contact::class, foreignKey: "contact_id");
+    }
+    public function selected_opportunityStatus()
+    {
+        return $this->belongsTo(OpportunityStatus::class, foreignKey: "opportunity_status_id");
+    }
     public static function createFromRequest(OpportunityRequest $request)
     {
         $opportunity = self::create($request->getOpportunityPayload());

@@ -113,4 +113,33 @@ class EmployeeProfileController extends Controller
 
         return apiResponse(200, "Profile picture retrived successfully", $data);
     }
+
+    public function removeProfilePicture(Request $request)
+{
+    $tenantIdentifier = getCurrentTenant();
+
+    // Get employee (self or selected employee)
+    $employee = $request->employee_id 
+        ? Employee::find($request->employee_id)
+        : $request->user();
+
+    if (!$employee) {
+        return apiResponse(404, "Employee not found");
+    }
+
+    if ($employee->profile_picture) {
+        // Delete from storage
+        Storage::disk('public')->delete($employee->profile_picture);
+
+        // Update record
+        $employee->update([
+            'profile_picture' => null
+        ]);
+    }
+
+    return apiResponse(200, "Profile picture removed successfully", [
+        "profile_picture" => null
+    ]);
+}
+
 }

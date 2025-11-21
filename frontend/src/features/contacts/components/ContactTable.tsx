@@ -292,8 +292,8 @@ export default function ContactTable() {
         <>
             <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                 <CardContent className="pl-3 pr-0">
-                    <TableToolbar selectedRowsData={selectedRows} />
-                    {contactData.length === 0 && !searchLoading ? (
+                    <TableToolbar selectedRowsData={selectedRows} setSelectedRows={setSelectedRows} />
+                    {/* {contactData.length === 0 && !searchLoading ? (
                         <div className="flex flex-col items-center justify-center py-4">
                             {industryType === 'homeBuilder' ? (
                                 <EmptyCardState
@@ -307,7 +307,8 @@ export default function ContactTable() {
                                 />
                             )}
                         </div>
-                    ) : searchLoading ? (
+                    ) :  */}
+                    {searchLoading ? (
                         <div className="border rounded-md">
                             <div className="bg-[#F3F4F8] h-[50px] border-b">
                                 <div className="grid grid-cols-6 gap-4 px-6 py-3">
@@ -320,9 +321,19 @@ export default function ContactTable() {
                         </div>
                     ) : (
                         <div className='pr-3'>
-                            <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} />
+                            <CommonTable<Contact> columns={columns} data={contactData} toggleRow={toggleRow} emptyState={industryType === 'homeBuilder' ? (
+                                <EmptyCardState
+                                    imageSrc={showEmptyIcon}
+                                    title="No buyer found"
+                                />
+                            ) : (
+                                <EmptyCardState
+                                    imageSrc={showEmptyIcon}
+                                    title="No contact found"
+                                />
+                            )} />
                         </div>
-                    )}
+                    )} 
                 </CardContent>
                 <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} />
                 <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} />
