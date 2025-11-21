@@ -19,11 +19,11 @@ export default function SequenceList() {
 
   return (
     <>
-      <PageHeader>Sequence</PageHeader>
+      <PageHeader>Sequences</PageHeader>
 
       <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-white">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">Workflow List</h2>
+          <h2 className="text-lg font-semibold">Sequence List</h2>
 
           <button
             onClick={handleCreateSequence}

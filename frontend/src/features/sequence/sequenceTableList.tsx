@@ -20,6 +20,8 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 // ✅ Import route file for navigation
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
 import { Switch } from "@/components/ui/switch";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreHorizontal, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 // import { Button } from "react-day-picker";
 
@@ -102,6 +104,24 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     }
   };
 
+  const avatarColors = [
+    { bg: "bg-red-100", text: "text-red-700" },
+    { bg: "bg-green-100", text: "text-green-700" },
+    { bg: "bg-blue-100", text: "text-blue-700" },
+    { bg: "bg-yellow-100", text: "text-yellow-700" },
+    { bg: "bg-purple-100", text: "text-purple-700" },
+    { bg: "bg-pink-100", text: "text-pink-700" },
+    { bg: "bg-orange-100", text: "text-orange-700" },
+    { bg: "bg-teal-100", text: "text-teal-700" },
+    { bg: "bg-cyan-100", text: "text-cyan-700" },
+    { bg: "bg-indigo-100", text: "text-indigo-700" },
+  ];
+
+  const getColorByWord = (word: string) => {
+    if (!word) return avatarColors[0];
+    const index = word.toUpperCase().charCodeAt(0) % avatarColors.length;
+    return avatarColors[index];
+  };
 
   // ✅ Define columns
   // ✅ Define columns
@@ -144,13 +164,17 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
       header: "Title",
       cell: ({ row }) => {
         const text = row.original.title ?? row.original.name;
-        const truncated =
-          text?.length > 25 ? `${text.substring(0, 25)}...` : text;
+        const truncated = text?.length > 25 ? `${text.substring(0, 25)}...` : text;
+
         const id = row.original.id;
+        const word = row.original.title; // avatar label source
+        const firstLetter = word?.trim().charAt(0)?.toUpperCase() || "?";
+
+        const { bg, text: color } = getColorByWord(word); // 👈 color based on word
 
         return (
-          <span
-            className="font-medium text-blue-600 cursor-pointer hover:underline max-w-[15vw] block break-words"
+          <div
+            className="flex items-center gap-2 cursor-pointer max-w-[15vw] break-words"
             title={text}
             onClick={() =>
               navigate({
@@ -160,10 +184,18 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
               })
             }
           >
-            {truncated}
-          </span>
+            {/* Avatar */}
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold ${bg} ${color}`}>
+              {firstLetter}
+            </div>
+
+            {/* Title */}
+            <span className="font-semibold block">
+              {truncated}
+            </span>
+          </div>
         );
-      },
+      }
     },
 
     { accessorKey: "totalEnrolled", header: "Total Enrolled" },
@@ -187,8 +219,8 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
         return (
           <span
             className={`px-3 py-1 text-xs font-semibold rounded-full ${item.publish_at === 1
-                ? "bg-green-100 text-green-700"
-                : "bg-gray-200 text-gray-700"
+              ? "bg-green-100 text-green-700"
+              : "bg-gray-200 text-gray-700"
               }`}
           >
             {item.publish_at === 1 ? "Published" : "Draft"}
@@ -202,13 +234,13 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     // ============================
     {
       accessorKey: "action",
-      header: "Action",
+      header: "Is Active?",
       cell: ({ row }) => {
         const item = row.original;
 
         return (
           <div className="flex items-center justify-center">
-            <Switch
+            <Switch onClick={(e) => e.stopPropagation()}
               checked={!!item.record_status}
               onCheckedChange={(checked) => handleToggleStatus(item.id, checked)}
               className={`
@@ -222,6 +254,54 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
         );
       },
     },
+
+    {
+      accessorKey: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => {
+        const item = row.original;
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="p-2 hover:bg-gray-100 rounded-md">
+                <MoreVertical className="w-4 h-4 text-gray-600" />
+              </button>
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent align="end" className="w-32">
+              {/* EDIT */}
+              <DropdownMenuItem
+                onClick={() =>
+                  navigate({
+                    to: SwitchTabsRoute.to,
+                    params: { identifier },
+                    search: { id: row.original.id },
+                  })}
+                className="cursor-pointer"
+              >
+                <Pencil className="w-4 h-4 mr-2" /> Edit
+              </DropdownMenuItem>
+
+              {/* DELETE */}
+              {/* <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();           // prevent row navigation
+                  // your delete logic
+                  console.log("Delete clicked", item.id);
+                  // call delete API or confirmation popup
+                }}
+                className="cursor-pointer text-red-600 focus:text-red-700"
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> Delete
+              </DropdownMenuItem> */}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        );
+      },
+    },
+
   ];
 
 
@@ -236,13 +316,13 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
   return (
     <div className="w-full overflow-x-auto">
       <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-gray-100">
+        <thead className="bg-[#F3F4F8]">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="text-gray-700 font-semibold py-2 px-3 text-center border-b whitespace-nowrap"
+                  className="text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap"
                 >
                   {flexRender(header.column.columnDef.header, header.getContext())}
                 </th>
@@ -252,9 +332,15 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-b hover:bg-gray-50">
+            <tr key={row.id} className="border-b hover:bg-[#E7EBF5] cursor-pointer" onClick={() =>
+              navigate({
+                to: SwitchTabsRoute.to,
+                params: { identifier },
+                search: { id: row.original.id },
+              })
+            }>
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-3 text-center whitespace-nowrap">
+                <td key={cell.id} className="py-2 px-3 text-left whitespace-nowrap">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
