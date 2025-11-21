@@ -109,7 +109,7 @@ export const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={handleButtonClick}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left bg-white ${error ? "border-destructive focus:border-destructive" : "border-input"
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm h-[36px] border rounded-md bg-background text-left bg-white ${error ? "border-destructive focus:border-destructive" : "border-gray-300"
                     }`}
                 >
                   <span

@@ -886,7 +886,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between bg-white border-input'
+                        className='w-full justify-between bg-white border-gray-300'
                       >
                         {formData.tags.length === 0 ? (
                           <span className='text-slate-500'>Select Tags</span>

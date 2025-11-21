@@ -855,7 +855,7 @@ export default function AddScheduleModal({
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center gap-2">
-                  <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
+                  <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
                     {platformIcon && (
                       <img src={platformIcon} className="w-5 h-4" />
                     )}
@@ -1124,7 +1124,7 @@ export default function AddScheduleModal({
               <Select
                 value={reminderTime.toString()}
                 onValueChange={(v) => setReminderTime(parseInt(v, 10))}>
-                <SelectTrigger className="h-10 w-full border-[#444444]">
+                <SelectTrigger className="h-10 w-full border-gray-300">
                   <SelectValue placeholder="Select Reminder Time" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1309,7 +1309,7 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
+                    <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
                       {platformIcon && (
                         <img src={platformIcon} className="w-5 h-4" />
                       )}
@@ -1337,7 +1337,7 @@ export default function AddScheduleModal({
                 </div>
                 <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
+                    <div className="rounded px-2 py-2 bg-white border border-gray-300 flex items-center gap-2 w-full min-w-0">
                       {/* <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
                       <Input
                         placeholder="Enter address"
@@ -1640,7 +1640,7 @@ export default function AddScheduleModal({
                 <Select
                   value={reminderTime.toString()}
                   onValueChange={(v) => setReminderTime(parseInt(v, 10))}>
-                  <SelectTrigger className="h-10 w-full border-[#444444]">
+                  <SelectTrigger className="h-10 w-full border-gray-300">
                     <SelectValue placeholder="Select Reminder Time" />
                   </SelectTrigger>
                   <SelectContent>

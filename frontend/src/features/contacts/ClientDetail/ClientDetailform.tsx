@@ -1533,7 +1533,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 value={form.watch("source")}
                                 sources={sourceOptions}
                                 onChange={(val) => form.setValue("source", val)}
-                                setValue={(id) => form.setValue("source_id", id)}
+                                setValue={(id :any) => form.setValue("source_id", id)}
                                 onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
                             />
 

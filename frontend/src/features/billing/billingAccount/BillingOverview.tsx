@@ -46,7 +46,7 @@ const BillingOverview: React.FC = () => {
             <div>
               <p className='text-muted-foreground text-sm'>Bill Amount</p>
               <p className='text-4xl leading-tight font-semibold'>
-                ₹{billingData?.amount_due?.toLocaleString() ?? 'N/A'}
+                ${billingData?.amount_due?.toLocaleString() ?? 'N/A'}
               </p>
               <p className='text-muted-foreground mt-1 text-xs'>
                 Due Date:{' '}
@@ -88,14 +88,14 @@ const BillingOverview: React.FC = () => {
                 <div>
                   <p className='text-muted-foreground text-sm'>Total Invoice Paid</p>
                   <p className='text-base font-medium'>
-                    ₹{billingData?.total_paid_all_invoices?.toLocaleString() ?? 'N/A'}
+                    ${billingData?.total_paid_all_invoices?.toLocaleString() ?? 'N/A'}
                   </p>
                 </div>
 
                 <div>
                   <p className='text-muted-foreground text-sm'>Last Payment</p>
                   <p className='mt-1 font-semibold'>
-                    ₹{billingData?.last_payment?.amount?.toLocaleString() ?? 'N/A'}{' '}
+                    ${billingData?.last_payment?.amount?.toLocaleString() ?? 'N/A'}{' '}
                     <span className='text-muted-foreground mx-3 text-[16px]'>•</span>
                     {billingData?.last_payment?.date ?? 'N/A'}
                   </p>
