@@ -935,19 +935,30 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
-                <InputField
-                  name='address'
-                  label='Street Address'
-                  placeholder='Enter Address'
+
+                <TagMultiSelectField
                   form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+
+                <SourceSelect
+                  onChange={(value) => {
+                    form.setValue('contactSource', value)
+                  }}
+                  sources={sources}
+                  value={contactSource}
+                  onSourceAdd={async () => {
+                    await fetchSources()
+                  }}
+                  setValue={(value: any) => {
+                    form.setValue('source_id', value)
+                  }}
+                />
+
+
+                
 
                 {/* <InputField
                   name="password"
@@ -1078,6 +1089,22 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
+
+                <InputField
+                  name='address'
+                  label='Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
+
+                
                 {permission && permission === 'homeBuilder' && (
                   <SelectField
                     name='priceRange'
@@ -1110,12 +1137,7 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
                 /> */}
-                <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
-                />
+                
 
 
 
@@ -1228,19 +1250,7 @@ function AddContact(): React.ReactElement {
                   />
                 )}
 
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
-                />
+                
               </div>
             </section>
 
@@ -1517,7 +1527,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='button'
                 variant='outline'
-                className='h-[48px] w-[155px]'
+                className=' '
                 onClick={() => navigate({ to: `/${identifier}/contacts/` })}
               >
                 Cancel
@@ -1526,7 +1536,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='submit'
                 disabled={isSubmitting}
-                className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+                className='  bg-[var(--crm-btn-color)]'
               >
                 {isSubmitting ? (
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />

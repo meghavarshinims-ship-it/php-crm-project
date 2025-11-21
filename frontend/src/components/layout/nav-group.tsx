@@ -79,7 +79,7 @@ const SidebarMenuLink = ({ item, href }: { item: NavLink; href: string }) => {
           //     ? 'active-btn-left'
           //     : 'm-0 rounded-none border-l-4 border-transparent py-5 hover:border-l-4 hover:border-[var(--crm-btn-color)] hover:bg-[#EEF0FE] hover:text-[var(--crm-btn-hover)]'
           // }`}
-          className={`m-0 rounded-none border-l-4 border-transparent py-5 hover:bg-white ${item.title === 'Product Hub' ? 'pl-2' : ''}`}
+          className={`m-0 rounded-md border-l-4 border-transparent py-5 hover:bg-white ${item.title === 'Product Hub' ? 'pl-2' : ''}`}
         >
           {item.icon && <item.icon />}
           <span className='text-black py-4'>

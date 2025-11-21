@@ -203,7 +203,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
-            title: 'Product Hub',
+            title: 'Products',
             url: `/${identifier}/products`,
             icon: ProductHubIcon,
           },
