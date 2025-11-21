@@ -41,7 +41,6 @@ const LeadConversionTable: React.FC = () => {
             <CardContent className="p-0">
                 <LeadConversionToolbar
                     onDataFetched={setData}
-                    tableData={data}
                     onSearchTriggered={setSearchTriggered} // ✅ pass it
                 />
 
