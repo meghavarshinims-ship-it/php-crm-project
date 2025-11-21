@@ -24,7 +24,6 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Main } from "@/components/layout/main"
 import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "../hooks/useCompany"
 import { PhoneInputField } from "@/features/contacts/ClientDetail/ClientDetailform"
@@ -35,15 +34,15 @@ export function AddCompanySkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
       <CardContent className="grid grid-cols-12 gap-6 p-6">
-        {[...Array(8)].map((_, i) => (
-          <div key={i} className="col-span-12 sm:col-span-4">
-            <Skeleton className="mb-2 h-5 w-40" />
-            <Skeleton className="h-10 w-full rounded-md" />
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
         ))}
-        <div className="col-span-12 mt-4 flex justify-end">
-          <Skeleton className="h-10 w-24 rounded-md" />
-          <Skeleton className="ml-4 h-10 w-24 rounded-md" />
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
         </div>
       </CardContent>
     </Card>
@@ -246,7 +245,83 @@ const AddCompanyForm: React.FC = () => {
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-12 gap-6">
-            
+            <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="logo"
+                  render={({ field, formState }) => {
+                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                    const isFile = field.value instanceof File;
+                    const fieldError = formState.errors[field.name];
+                    // Generate preview for uploaded file and cleanup object URL
+                    React.useEffect(() => {
+                      if (isFile) {
+                        const url = URL.createObjectURL(field.value);
+                        setFilePreview(url);
+
+                        return () => URL.revokeObjectURL(url); // cleanup
+                      } else {
+                        setFilePreview(null);
+                      }
+                    }, [field.value, isFile]);
+
+                    // Final image source: uploaded file > existing URL > placeholder
+                    const imageSrc = filePreview || field.value || userPlaceholder;
+
+                    return (
+                      <div>
+                      <FormItem className="flex items-center gap-4">
+                        {/* Image Preview */}
+                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                          <img src={imageSrc} alt="Company Logo" className="object-cover w-full h-full" />
+                        </div>
+
+                        <div className="flex flex-col w-full">
+                          <FormLabel className="text-sm font-medium text-gray-800">
+                            Company Logo
+                          </FormLabel>
+
+                          {/* Upload + Remove */}
+                          <div className="flex items-center gap-2 mt-1 w-full">
+                            {/* Upload Button */}
+                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                              <Upload className="h-4 w-4" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {/* Remove Button */}
+                            {field.value && (
+                              <button
+                                type="button"
+                                onClick={() => field.onChange(null)}
+                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            Support PNG, JPG, GIF under 2MB.
+                          </p>
+                        </div>
+                      </FormItem>
+                       {fieldError && (
+                          <div className="flex items-center gap-1 text-red-500 mt-1">
+                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                            <FormMessage className="text-xs" />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }}
+                />
+              </div>
               {/* Reseller */}
               {!company?.reseller_id && (
                 <div className="col-span-12 sm:col-span-4">
@@ -354,100 +429,7 @@ const AddCompanyForm: React.FC = () => {
                   }}
                 />
               </div>
-              <div className="col-span-12 sm:col-span-4">
-                <FormField
-                  control={form.control}
-                  name="logo"
-                  render={({ field, formState }) => {
-                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
-                    const isFile = field.value instanceof File;
-                    const fieldError = formState.errors[field.name];
-                    // Generate preview for uploaded file and cleanup object URL
-                    React.useEffect(() => {
-                      if (isFile) {
-                        const url = URL.createObjectURL(field.value);
-                        setFilePreview(url);
-
-                        return () => URL.revokeObjectURL(url); // cleanup
-                      } else {
-                        setFilePreview(null);
-                      }
-                    }, [field.value, isFile]);
-
-                    // Final image source: uploaded file > existing URL > placeholder
-                    const imageSrc = filePreview || field.value || userPlaceholder;
-
-                    return (
-                      <div>
-                      <FormItem className="flex items-center gap-4">
-                        {/* Image Preview */}
-                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
-                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
-                        </div>
-
-                        <div className="flex flex-col w-full">
-                          <FormLabel className="text-sm font-medium text-gray-800">
-                            Company Logo
-                          </FormLabel>
-
-                          {/* Upload + Remove */}
-                          <div className="flex items-center gap-2 mt-1 w-full">
-                            {/* Upload Button */}
-                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
-                              <Upload className="h-4 w-4" />
-                              Upload
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => field.onChange(e.target.files?.[0])}
-                                className="hidden"
-                              />
-                            </label>
-
-                            {/* Remove Button */}
-                            {field.value && (
-                              <button
-                                type="button"
-                                onClick={() => field.onChange(null)}
-                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-
-                          {/* View existing uploaded image in edit mode */}
-                          {isEditMode && field.value && !isFile && (
-                            <div className="flex items-center gap-2 mt-2 text-sm">
-                              <span className="truncate max-w-[120px] text-gray-600">Uploaded Image</span>
-
-                              <a
-                                href={imageSrc}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="p-1 border rounded hover:bg-gray-50 transition"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </a>
-                            </div>
-                          )}
-
-                          <p className="text-xs text-gray-500 mt-1">
-                            We support PNG, JPG, GIF under 2MB.
-                          </p>
-                        </div>
-                      </FormItem>
-                       {fieldError && (
-                          <div className="flex items-center gap-1 text-red-500 mt-1">
-                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
-                            <FormMessage className="text-xs" />
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }}
-                />
-              </div>
+              
 
             {/* Contact Person (Added Field) */}
               <div className="col-span-12 sm:col-span-4">

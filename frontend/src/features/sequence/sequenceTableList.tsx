@@ -234,7 +234,7 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     // ============================
     {
       accessorKey: "action",
-      header: "Is Active?",
+      header: "Enabled / Disabled",
       cell: ({ row }) => {
         const item = row.original;
 
