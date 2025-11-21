@@ -980,14 +980,14 @@ export function AddOpportunityDialog({
             <DialogClose asChild>
               <Button
                 variant='outline'
-                className='h-[48px] w-[155px]'
+                className=''
                 onClick={resetForm}
               >
                 Cancel
               </Button>
             </DialogClose>
             <Button
-              className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+              className=' bg-[var(--crm-btn-color)]'
               onClick={handleSubmit}
             >
               Submit

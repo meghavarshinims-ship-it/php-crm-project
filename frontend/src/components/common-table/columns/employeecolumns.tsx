@@ -68,7 +68,7 @@ export const getEmployeeColumns = ({
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={emp?.profile_picture || ''} />
-                                <AvatarFallback className="font-bold" style={{ color: color.text, backgroundColor: color.bg }}>
+                                <AvatarFallback className="font-normal" style={{ color: color.text, backgroundColor: color.bg }}>
                                     {emp?.first_name
                                         ? emp.first_name.charAt(0).toUpperCase()
                                         : "?"}

@@ -1632,7 +1632,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <Button
           type='button'
           variant='outline'
-          className='h-[48px] w-[155px] px-6'
+          className='px-6'
           onClick={resetForm}
           disabled={loading}
         >
@@ -1640,7 +1640,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         </Button>
         <Button
           type='submit'
-          className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
+          className='rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
           disabled={loading}
         >
           {submitButtonLabel}

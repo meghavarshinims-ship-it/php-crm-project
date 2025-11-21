@@ -100,7 +100,7 @@ export const getContactColumns = ({
             <div className="relative">
               <Avatar>
                 <AvatarImage src={contact.profile} className="object-contain" />
-                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-bold">{contact.name[0]}</AvatarFallback>
+                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-normal">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
                 <img
