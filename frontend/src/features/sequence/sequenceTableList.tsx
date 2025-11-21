@@ -22,6 +22,8 @@ import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/se
 import { Switch } from "@/components/ui/switch";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import axios from "axios";
 
 // import { Button } from "react-day-picker";
 
@@ -35,10 +37,28 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
 
   // ✅ FIX 1: Ensure correct 'from' path matches your current route
   const { identifier } = useParams({ from: '/$identifier/_authenticated/sequence/' })
   console.log(identifier);
+
+  const handleDeleteSequence = async (id: number) => {
+    try {
+      await axios.delete(`/email-sequences/${id}/force`); // 🔥 axios delete by ID
+
+      // remove from UI after success
+      setData(prev => prev.filter(seq => seq.id !== id));
+
+      toast.success("Sequence deleted successfully", { duration: 1500 });
+    } catch (error) {
+      toast.error("Failed to delete sequence");
+      console.error(error);
+    } finally {
+      setDeleteTarget(null); // close dialog
+    }
+  };
+
 
   // ✅ Fetch all sequences
   useEffect(() => {
@@ -285,17 +305,15 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
               </DropdownMenuItem>
 
               {/* DELETE */}
-              {/* <DropdownMenuItem
+              <DropdownMenuItem
                 onClick={(e) => {
-                  e.stopPropagation();           // prevent row navigation
-                  // your delete logic
-                  console.log("Delete clicked", item.id);
-                  // call delete API or confirmation popup
+                  e.stopPropagation();
+                  setDeleteTarget(item);  // 👈 open React confirm dialog
                 }}
                 className="cursor-pointer text-red-600 focus:text-red-700"
               >
                 <Trash2 className="w-4 h-4 mr-2" /> Delete
-              </DropdownMenuItem> */}
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         );
@@ -348,6 +366,41 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
           ))}
         </tbody>
       </table>
+
+      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
+        <AlertDialogContent
+          onClick={(e) => e.stopPropagation()}
+        >
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete sequence?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the sequence
+              {deleteTarget?.title ? ` "${deleteTarget.title}"` : ""}.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              onClick={(e) => {
+                e.stopPropagation();
+                setDeleteTarget(null);
+              }}
+            >
+              Cancel
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (deleteTarget) handleDeleteSequence(deleteTarget.id);
+              }}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
