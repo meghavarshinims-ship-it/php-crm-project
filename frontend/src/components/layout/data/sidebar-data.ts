@@ -37,7 +37,6 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
-  DocumentIcon,
   ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
