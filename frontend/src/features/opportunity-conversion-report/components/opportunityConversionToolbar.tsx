@@ -36,7 +36,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
-    const [status, setStatus] = useState<string[]>([]);
+    const [status, setStatus] = useState<any>([]);
+
 
     /** -------------------------------
      *  UI STATES
@@ -144,7 +145,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds,
                 sourceIds: selectedSources,
-                status: status.join(","),
+                status: status,
             };
 
             const result = await getOpportunityConversionReport(filters);
