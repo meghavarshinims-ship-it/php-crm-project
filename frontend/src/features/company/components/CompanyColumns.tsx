@@ -238,10 +238,10 @@ export const getCompanyColumns = ({
 
       return (
         <div
-          className={`flex items-center justify-center gap-2 font-medium capitalize p-1 rounded-sm ${color}`}
+          className={`flex items-center justify-center gap-2 max-w-[100px] font-medium capitalize p-1 px-2 rounded-sm ${color}`}
         >
-          <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
-          {status}
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotColor}`}></span>
+          <div className="truncate">{status}</div>
         </div>
       )
     },

@@ -7,6 +7,7 @@ import { IntegrationProvider } from './dialogs/IntegrationContext'
 import OutlookIntegration from './components/outlookIntegration'
 import LinqhiveCard from './components/linqhiveCard'
 import { usePermissionStore } from '@/stores/permissionStore'
+import StripeConnect from './components/StripeConnect'
 // import FacebookConnect from './components/Facebook'
 
 export default function softwareIntegrationPage() {
@@ -31,6 +32,7 @@ export default function softwareIntegrationPage() {
                             <SoftwareIntegration />
                             <OpenAIConnect />
                             <GeminiConnect />
+                            <StripeConnect />
                         </>
                     )}
                     <EmailIntegration />
