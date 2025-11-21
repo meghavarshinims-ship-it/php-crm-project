@@ -208,8 +208,11 @@ class OpportunityController extends Controller
         $opportunity = Opportunity::createFromRequest($request);
 
         $opportunity = new OpportunityResource($opportunity);
-
-        $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);
+        try {
+            $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed 
+        }
 
         return apiResponse(200, "Opportunity saved successfully", $opportunity);
     }
@@ -240,32 +243,35 @@ class OpportunityController extends Controller
         $opportunityResource = new OpportunityResource($opportunity);
 
         // Trigger Normal Opportunity Updated
-
-      $this->emailSequenceService->triggerWelcomeEmails(
-            'Opportunity Updated',
-            'Opportunity',
-            $opportunity->id
-        );
-
-        // Trigger Status Change Email
-
-        if ($oldStatus != $request->opportunity_status_id) {
-
+        try {
             $this->emailSequenceService->triggerWelcomeEmails(
-                'Opportunity Status Changed',
+                'Opportunity Updated',
                 'Opportunity',
                 $opportunity->id
             );
-        }
 
-        // Trigger Stage Change Email 
-        if ($oldStage != $request->opportunity_stage_id) {
+            // Trigger Status Change Email
 
-            $this->emailSequenceService->triggerWelcomeEmails(
-                'Opportunity Stage Changed',
-                'Opportunity',
-                $opportunity->id
-            );
+            if ($oldStatus != $request->opportunity_status_id) {
+
+                $this->emailSequenceService->triggerWelcomeEmails(
+                    'Opportunity Status Changed',
+                    'Opportunity',
+                    $opportunity->id
+                );
+            }
+
+            // Trigger Stage Change Email 
+            if ($oldStage != $request->opportunity_stage_id) {
+
+                $this->emailSequenceService->triggerWelcomeEmails(
+                    'Opportunity Stage Changed',
+                    'Opportunity',
+                    $opportunity->id
+                );
+            }
+        } catch (\Exception $e) {
+            // Log the exception or handle it as needed 
         }
 
         return apiResponse(
