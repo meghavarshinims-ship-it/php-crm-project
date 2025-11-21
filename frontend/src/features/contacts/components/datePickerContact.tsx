@@ -81,17 +81,17 @@ export function DatePickerDOB({
             placeholder={placeholder}
             readOnly
             onClick={() => setOpen(true)}
-            className="w-full text-left"
+            className="w-full text-left placeholder:text-muted-foreground text-muted-foreground"
           />
         </PopoverTrigger>
 
         <PopoverContent className="w-auto p-2" align="start">
           {/* Dropdowns for year and month */}
-          <div className="flex justify-center items-center gap-2 mb-2 mt-1" >
+          <div className="flex justify-center items-center gap-1 mb-1 mt-1 w-[265px]" >
             <select
               value={currentMonth.getFullYear()}
               onChange={handleYearChange}
-              className="border border-gray-300 px-2 py-1 rounded-md text-sm"
+              className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
             >
               {years.map(year => (
                 <option key={year} value={year}>{year}</option>
@@ -101,7 +101,7 @@ export function DatePickerDOB({
             <select
               value={currentMonth.getMonth()}
               onChange={handleMonthChange}
-              className="border border-gray-300 px-2 py-1 rounded-md text-sm"
+              className="border border-gray-300 px-2 py-1 rounded-md text-sm h-[28px]"
             >
               {months.map((month, index) => (
                 <option key={month} value={index}>{month}</option>

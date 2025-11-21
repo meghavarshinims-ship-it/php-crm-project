@@ -9,12 +9,13 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
 import { toast } from "sonner";
 import axios from "axios";
+import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface LostDealsTableToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -38,6 +39,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+    const [initialLoaded, setInitialLoaded] = useState(false);
 
     // ✅ Fetch Sources
     useEffect(() => {
@@ -149,6 +151,45 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
 
+    useEffect(() => {
+        const loadDefaults = async () => {
+            // 1️⃣ Set current month
+            const today = new Date();
+            const first = new Date(today.getFullYear(), today.getMonth(), 1);
+            const last = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            setDateRange({ from: first, to: last });
+
+            // 2️⃣ Load Team Members → auto-select all
+            try {
+                const res = await listTeamMembers({ page: 1, limit: 500 });
+                const members = res?.data || [];
+                setOwnerIds(members.map((m: any) => m.id));
+            } catch (err) {
+                console.error("❌ Error loading team members:", err);
+            }
+
+            // 3️⃣ Load Sources → auto-select all ⭐ FIXED HERE
+            try {
+                const res = await listSources();
+                setSources(res || []);
+                setSourceIds(res.map((s: any) => s.id));   // ⭐ ADDED LINE
+            } catch (error) {
+                console.error("❌ Failed to fetch sources:", error);
+            }
+
+            // 4️⃣ Ready
+            setInitialLoaded(true);
+        };
+
+        loadDefaults();
+    }, []);
+
+    // ⭐⭐⭐ AUTO SEARCH WHEN DEFAULTS ARE LOADED ⭐⭐⭐
+    useEffect(() => {
+        if (!initialLoaded) return;
+        handleSearch();
+    }, [initialLoaded]);
+
     const hasActiveFilters =
         dateRange?.from || dateRange?.to || ownerIds.length > 0 || sourceIds.length > 0;
 
@@ -191,17 +232,13 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                 {/* 👤 Owner */}
                 <div className="w-[220px]">
-                    <TeamMemberSearch
-                        hideLabel={true}
-                        value={ownerIds.join(",")}
-                        onValueChange={(val) =>
-                            setOwnerIds(
-                                Array.isArray(val)
-                                    ? val.map((v) => Number(v))
-                                    : [Number(val)]
-                            )
-                        }
-                    />
+                    <div className="w-[220px]">
+                        <TeamMemberMultiSelect
+                            value={ownerIds}
+                            onValueChange={setOwnerIds}
+                            placeholder="Select team members"
+                        />
+                    </div>
                 </div>
 
                 {/* 📊 Source */}
