@@ -755,7 +755,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
         <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
           <Button
             variant='outline'
-            className='h-[48px] w-[155px]'
+            className=''
             onClick={() => {
               resetForm()
               navigate({ to: `/${identifier}/opportunities` })
@@ -764,7 +764,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
             Cancel
           </Button>
           <Button
-            className='h-[48px] w-[155px] bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+            className=' bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
             onClick={handleSubmit}
           >
             Submit

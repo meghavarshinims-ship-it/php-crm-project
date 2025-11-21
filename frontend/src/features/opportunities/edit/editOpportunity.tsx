@@ -1730,7 +1730,7 @@ function ChatSection({
                     <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
                       <Button
                         variant='default'
-                        className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                        className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                         onClick={() =>
                           navigate({ to: `/${identifier}/integrations` })
                         }
@@ -1761,7 +1761,7 @@ function ChatSection({
                   <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
                     <Button
                       variant='default'
-                      className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                      className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
                       onClick={() => navigate({ to: `/${identifier}/integrations` })}
                     >
                       Connect WhatsApp
@@ -3429,11 +3429,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             </p>
           </div>
           <div className='mt-4 flex gap-4 sm:mt-0'>
-            <Button className='h-[48px] w-[155px]' variant='outline'>
+            <Button className='' variant='outline'>
               Cancel
             </Button>
             <Button
-              className='h-[48px] w-[155px] bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+              className=' bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
               type='submit'
               disabled={loading}
             >
