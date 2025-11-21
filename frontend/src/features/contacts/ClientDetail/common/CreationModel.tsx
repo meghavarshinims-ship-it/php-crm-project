@@ -716,8 +716,8 @@ const TaskModel = ({
         calendarId: '',
         slot: { start_time: '', end_time: '' },
         timezone: '',
-        status: '',
-        priority: ''
+        status: 'todo',
+        priority: 'low'
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
@@ -830,8 +830,8 @@ const TaskModel = ({
                     calendarId: '',
                     slot: { start_time: '', end_time: '' },
                     timezone: '',
-                    status: '',
-                    priority: ''
+                    status: 'todo',
+                    priority: 'low'
                 });
                 if (textRef.current) textRef.current.innerHTML = '';
                 setAttachedFileData([]);
@@ -917,8 +917,8 @@ const TaskModel = ({
                 calendarId: '',
                 slot: { start_time: '', end_time: '' },
                 timezone: '',
-                status: '',
-                priority: ''
+                status: 'todo',
+                priority: 'low'
             });
             if (textRef.current) textRef.current.innerHTML = '';
             setAttachedFileData([]);
