@@ -121,7 +121,7 @@ const EmployeeListView = () => {
     // });
 
     const [page, setPage] = useState(1);
-    const [metaData, setMetaData] = useState<{
+    const [_metaData, setMetaData] = useState<{
         meta: any;
         links: any;
     } | null>(null);

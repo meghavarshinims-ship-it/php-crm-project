@@ -6,7 +6,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Link as Pencil, Trash2, Copy } from "lucide-react"
+import { Link as Copy } from "lucide-react"
 import { format, parse } from "date-fns"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
