@@ -30,11 +30,11 @@ class GmailWebhookController extends Controller
     public function handleGmailWebhook(Request $request, $tenantId, $employeeId = null): JsonResponse
     {
         try {
-            // Log::info('Gmail webhook received', [
-            //     'tenant_id' => $tenantId,
-            //     'employee_id' => $employeeId,
-            //     'url' => $request->fullUrl()
-            // ]);
+            Log::info('Gmail webhook received', [
+                'tenant_id' => $tenantId,
+                'employee_id' => $employeeId,
+                'url' => $request->fullUrl()
+            ]);
 
             // Find and configure tenant database
             $company = Company::on('mysql')->where('identifier', $tenantId)->first();

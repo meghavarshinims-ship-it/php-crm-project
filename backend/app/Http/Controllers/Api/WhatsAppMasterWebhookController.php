@@ -60,13 +60,7 @@ class WhatsAppMasterWebhookController extends Controller
     $rawBody = $request->getContent();
     $body = json_decode($rawBody, true) ?? $request->all();
 
-    // Lightweight log — avoids "over 9 levels deep" errors
-    Log::info('WhatsApp master webhook received', [
-        'payload_size' => strlen($rawBody),
-        'has_entry' => isset($body['entry']),
-        'entry_count' => is_array($body['entry'] ?? null) ? count($body['entry']) : 0,
-        'raw_keys' => array_keys($body ?? [])
-    ]);
+   
 
     // Verify Meta webhook signature
     if (!$this->verifyWebhookSignature($request)) {
@@ -307,6 +301,7 @@ class WhatsAppMasterWebhookController extends Controller
             'timestamp' => $timestamp
         ];
 
+
         // Handle different status types with detailed logging
         switch ($statusType) {
             case 'sent':
@@ -378,18 +373,7 @@ class WhatsAppMasterWebhookController extends Controller
             ]));
         }
         
-        // Main failure log
-        Log::error('WhatsApp message failed - Summary', array_merge($baseLogData, [
-            'error_count' => count($errorDetails),
-            'errors_summary' => array_map(function($error) {
-                return [
-                    'code' => $error['code'],
-                    'title' => $error['title'],
-                    'message' => $error['message']
-                ];
-            }, $errorDetails),
-            'full_status' => $status
-        ]));
+       
     }
 
     /**
@@ -686,13 +670,7 @@ class WhatsAppMasterWebhookController extends Controller
                         ]);
                     }*/
                     
-                    Log::info('Created placeholder message log for failed delivery', [
-                        'tenant' => $company->identifier,
-                        'message_log_id' => $messageLog->id,
-                        'message_id' => $messageId,
-                        'contact_id' => $contact->id,
-                        'error_code' => $errorCode
-                    ]);
+                   
                 }
             }
             

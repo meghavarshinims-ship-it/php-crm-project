@@ -21,7 +21,7 @@ use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use App\Models\Tenant\Call;
 use App\Models\Tenant\Opportunity;
 use App\Models\Timezone;
-
+use Illuminate\Support\Facades\Log;
 class Contact extends Model implements HasMedia, AuditableContract
 {
     use HasFactory, InteractsWithMedia, SoftDeletes, AuditableFieldsTrait, AuditableTrait;
@@ -356,7 +356,8 @@ class Contact extends Model implements HasMedia, AuditableContract
     {
         $data = $request->getContactPayload();
         unset($data['agent_id'], $data['agent_assign_date']);
-
+        Log::error('Error copying employees for company', [$data
+                ]);
         $this->update($data);
 
         if ($request->secondary_contacts && count($request->secondary_contacts)) {
