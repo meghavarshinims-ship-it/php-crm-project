@@ -9,7 +9,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getLostDealsReport } from "../../../api/lostDealsApi";
@@ -191,17 +191,13 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
                 {/* 👤 Owner */}
                 <div className="w-[220px]">
-                    <TeamMemberSearch
-                        hideLabel={true}
-                        value={ownerIds.join(",")}
-                        onValueChange={(val) =>
-                            setOwnerIds(
-                                Array.isArray(val)
-                                    ? val.map((v) => Number(v))
-                                    : [Number(val)]
-                            )
-                        }
-                    />
+                   <div className="w-[220px]">
+                                       <TeamMemberMultiSelect
+                                           value={ownerIds}
+                                           onValueChange={setOwnerIds}
+                                           placeholder="Select team members"
+                                       />
+                                   </div>
                 </div>
 
                 {/* 📊 Source */}

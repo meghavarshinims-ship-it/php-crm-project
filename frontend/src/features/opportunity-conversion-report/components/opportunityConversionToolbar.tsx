@@ -5,13 +5,13 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { getOpportunityConversionReport } from "../../../api/opportunityConversionApi";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import axios from "axios";
+import { MultiSelectStatus } from "./statusOption";
 
 interface OpportunityConversionToolbarProps {
     onDataFetched: (data: any[]) => void;
@@ -30,12 +30,26 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
-    const [status, setStatus] = useState<string>("");
+   const [status, setStatus] = useState<string[]>([]);
     const [loading, setLoading] = useState(false); // 🔹 for search
     const [exporting, setExporting] = useState(false); // 🔹 for export
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // 1️⃣ Set date range to current month
+    setDateRange({ from: firstDay, to: today });
+    
+
+    // 2️⃣ Select all owners (only after API loads)
+    //    So we watch team members list
+}, []);
+
+
 
     // ✅ Fetch dynamic sources
     useEffect(() => {
@@ -67,7 +81,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
                 sourceIds: selectedSources.length > 0 ? selectedSources : undefined,
-                status: status || undefined,
+                status: status.length ? status.join(",") : undefined,
             };
 
             const result = await getOpportunityConversionReport(filters);
@@ -86,7 +100,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
         setSelectedSources([]);
-        setStatus("");
+        setStatus([]);
         setFiltersApplied(false);
         onDataFetched([]);
         onSearchTriggered(false);
@@ -147,6 +161,59 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         window.addEventListener("mousedown", handler);
         return () => window.removeEventListener("mousedown", handler);
     }, [exportMenuOpen]);
+    useEffect(() => {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Set default date range → Current month
+    setDateRange({ from: firstDay, to: today });
+}, []);
+
+
+// FETCH SOURCES + AUTO SELECT ALL SOURCES
+useEffect(() => {
+    const fetchSources = async () => {
+        try {
+            const res = await listSources();
+            setSources(res || []);
+
+            // AUTO SELECT ALL SOURCES
+            const allSourceIds = (res || []).map((s: any) => s.id);
+            setSelectedSources(allSourceIds);
+        } catch (error) {
+            console.error("❌ Failed to fetch sources:", error);
+        }
+    };
+    fetchSources();
+}, []);
+
+
+// FETCH OWNERS + AUTO SELECT THEM (TeamMemberMultiSelect returns list of team members)
+useEffect(() => {
+    // ❗ If your TeamMemberMultiSelect receives list from props/API,
+    // you must auto-select once the parent passes the list.
+}, []);
+
+
+// AUTO SELECT ALL STATUS
+useEffect(() => {
+    const allStatuses = ["New", "In Progress", "Qualified", "Closed Won", "Closed Lost"];
+    setStatus(allStatuses);
+}, []);
+
+
+// AUTO-TRIGGER SEARCH WHEN ALL FILTERS ARE READY
+useEffect(() => {
+    if (
+        dateRange?.from &&
+        dateRange?.to &&
+        ownerIds.length > 0 &&
+        selectedSources.length > 0 &&
+        status.length > 0
+    ) {
+        handleSearch(); // automatically calls backend
+    }
+}, [dateRange, ownerIds, selectedSources, status]);
 
     const hasActiveFilters =
         dateRange?.from || dateRange?.to || ownerIds.length > 0 || selectedSources.length > 0 || status;
@@ -191,13 +258,11 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                 {/* 👤 Owner */}
                 <div className="w-[220px]">
-                    <TeamMemberSearch
-                        hideLabel={true}
-                        value={ownerIds.join(",")}
-                        onValueChange={(val) =>
-                            setOwnerIds(Array.isArray(val) ? val.map((v) => Number(v)) : [Number(val)])
-                        }
-                    />
+                    <TeamMemberMultiSelect
+                                           value={ownerIds}
+                                           onValueChange={setOwnerIds}
+                                           placeholder="Select team members"
+                                       />
                 </div>
 
                 {/* 📊 Source */}
@@ -210,15 +275,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 </div>
 
                 {/* 🏷️ Status */}
-                <Select value={status} onValueChange={setStatus}>
-                    <SelectTrigger className="w-[180px] h-[40px] border border-[#444ce7] font-normal text-sm text-[#62748e] data-[placeholder]:text-gray-500">
-                        <SelectValue placeholder="Select Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="Converted">Converted</SelectItem>
-                        <SelectItem value="Not Converted">Not Converted</SelectItem>
-                    </SelectContent>
-                </Select>
+                <MultiSelectStatus value={status} onChange={setStatus} />
 
                 {/* 🔎 Buttons */}
                 <div className="flex items-center gap-2">
