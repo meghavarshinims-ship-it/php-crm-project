@@ -10,7 +10,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { getLeadConversionReport } from "../../../api/leadConversionApi";
-import { TeamMemberMultiSelect } from "@/features/lead-conversion-report/components/teamMultiselect";
+import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";

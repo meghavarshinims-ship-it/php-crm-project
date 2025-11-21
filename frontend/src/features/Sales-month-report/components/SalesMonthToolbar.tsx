@@ -9,7 +9,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format } from "date-fns";
-import { TeamMemberSearch } from "@/components/searchable-dropdowns/team-member-search";
+import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
 import { toast } from "sonner";
 
@@ -170,17 +170,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
                 {/* 👤 Team Member Dropdown (same as OpportunityConversionToolbar) */}
                 <div className="w-[220px]">
-                    <TeamMemberSearch
-                        hideLabel={true}
-                        value={ownerIds.join(",")}
-                        onValueChange={(val) =>
-                            setOwnerIds(
-                                Array.isArray(val)
-                                    ? val.map((v) => Number(v))
-                                    : [Number(val)]
-                            )
-                        }
-                    />
+                     <TeamMemberMultiSelect className=""
+                                            value={ownerIds}
+                                            onValueChange={setOwnerIds}
+                                            placeholder="Select team members"
+                                        />
+                    
                 </div>
 
                 {/* 🔎 Search + Clear Buttons */}
