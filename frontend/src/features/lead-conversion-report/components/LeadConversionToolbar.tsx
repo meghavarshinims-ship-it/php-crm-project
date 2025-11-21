@@ -48,7 +48,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     // -------------------------------------------------------------------
     useEffect(() => {
         const loadDefaults = async () => {
-            // Set Current Month
+            // Set current month
             const from = startOfMonth(new Date());
             const to = endOfMonth(new Date());
             setDateRange({ from, to });
@@ -57,7 +57,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
                 const members = res?.data || [];
-                setOwnerIds(members.map((m: any) => m.id));
+                setOwnerIds(members.map((m: any) => m.id)); // select all
             } catch (err) {
                 console.error("Error loading members:", err);
             }
@@ -66,36 +66,23 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             try {
                 const res = await listSources();
                 setSources(res || []);
-                setSourceIds(res.map((s: any) => s.id));
+                setSourceIds(res.map((s: any) => s.id)); // select all
             } catch (err) {
                 console.error("Error loading sources:", err);
             }
 
-            // Mark initial filters ready
-            setInitialLoaded(true);   // ⭐ ADDED
+            // Mark filters-ready
+            setInitialLoaded(true);  // ⭐ THIS is the trigger
         };
 
         loadDefaults();
     }, []);
 
-    // -------------------------------------------------------------------
-    // ⭐⭐ 2. AUTO-TRIGGER SEARCH AFTER DEFAULT FILTERS ARE READY
-    // -------------------------------------------------------------------
     useEffect(() => {
-        if (
-            initialLoaded &&
-            dateRange?.from &&
-            dateRange?.to &&
-            ownerIds.length > 0 &&
-            sourceIds.length > 0
-        ) {
-            handleSearch();  // ⭐ AUTO SEARCH CALL
-        }
-    }, [initialLoaded, dateRange, ownerIds, sourceIds]);
+        if (!initialLoaded) return;  // run only once after defaults loaded
 
-    // -------------------------------------------------------------------
-    // SEARCH
-    // -------------------------------------------------------------------
+        handleSearch();  // ⭐ AUTO SEARCH
+    }, [initialLoaded]);
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.", { duration: 3000 });
@@ -116,9 +103,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
 
             const result = await getLeadConversionReport(filters);
             onDataFetched(result);
+             toast.success("Data fetched successfully!", { duration: 1000 });
 
         } catch (error) {
-            toast.error("Failed to fetch data. Please try again.", { duration: 3000 });
+            toast.error("Failed to fetch data. Please try again.", { duration: 1000 });
         } finally {
             setLoading(false);
         }
