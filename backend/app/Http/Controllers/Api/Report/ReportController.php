@@ -317,7 +317,7 @@ class ReportController extends Controller
             'status' => false,
             'message' => $emptyMessage,
             'data' => [],
-        ], 404);
+        ], 200);
     }
 
     /**

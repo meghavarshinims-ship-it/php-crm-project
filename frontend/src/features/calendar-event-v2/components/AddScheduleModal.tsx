@@ -42,13 +42,15 @@ import axios from "axios"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
-import BellIcon from "@/assets/bell.svg"
-import MeetingLinkIcon from "@/assets/link.svg"
-import UsersIcon from "@/assets/users.svg"
-import DescriptionIcon from "@/assets/description.svg"
-import LoactionIcon from "@/assets/location.svg"
-import CalendarIcon from "@/assets/date.svg"
-import MeetingTypeIcon from "@/assets/meeting.svg"
+// import BellIcon from "@/assets/bell.svg"
+// import MeetingLinkIcon from "@/assets/link.svg"
+import MeetingLinkVideoIcon from "@/assets/video-on.svg"
+// import UsersIcon from "@/assets/users.svg"
+// import DescriptionIcon from "@/assets/description.svg"
+// import LoactionIcon from "@/assets/location.svg"
+// import CalendarIcon from "@/assets/date.svg"
+// import MeetingTypeIcon from "@/assets/meeting.svg"
+// import CalendarTitleIcon from "@/assets/calendarTitle.svg"
 
 interface AddScheduleModalProps {
   open: boolean
@@ -501,6 +503,8 @@ export default function AddScheduleModal({
     setCurrentDate(new Date())
     setPopSelectedStartTime("")
     setPopSelectedEndTime("")
+    setMeetingLink("");
+    setPlatformIcon(null);
   }
 
   useEffect(() => {
@@ -540,18 +544,16 @@ export default function AddScheduleModal({
   }
 
   const getPlatformIcon = (url: string) => {
-    if (!url) return ZoomIconScheduleIcon;
-
     const lower = url.toLowerCase();
 
     if (lower.includes("zoom.us")) return ZoomIconScheduleIcon;
     if (lower.includes("meet.google.com")) return GoogleMeetIcon;
     if (lower.includes("teams.microsoft.com")) return TeamsIcon;
 
-    return ZoomIconScheduleIcon;
+    return null; // <-- no default icon
   };
 
-  const [platformIcon, setPlatformIcon] = useState(ZoomIconScheduleIcon);
+  const [platformIcon, setPlatformIcon] = useState<string | null>(null);
 
   const handleLinkChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -627,6 +629,34 @@ export default function AddScheduleModal({
       <div className="w-full mx-auto bg-white">
         <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-1 py-2">
 
+          {/* Calendar selector */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={calendarSvg} className="w-3 h-3" />
+              </div>
+              <label className="text-sm font-medium">Choose Calendar</label>
+            </div>
+            <div className="min-w-0 w-full">
+              <Select
+                value={selectedCalendarId}
+                onValueChange={(v) => {
+                  setSelectedCalendarId(v)
+                }}
+              >
+                <SelectTrigger className="h-10 w-full">
+                  <SelectValue placeholder="Select calendar" />
+                </SelectTrigger>
+                <SelectContent>
+                  {calendars.map((c) => (
+                    <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+            </div>
+          </div>
+
           {/* Title Name */}
           <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
             <div className="flex items-center gap-2">
@@ -644,199 +674,6 @@ export default function AddScheduleModal({
                 disabled={!selectedCalendarId}
               />
               {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
-            </div>
-          </div>
-
-          {/* Date and Time */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={DateTimeIconScheduleIcon} className="w-[15px] h-[15px]" alt="Close" />
-              </div>
-              <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
-            </div>
-            <div className="space-y-2 min-w-0 w-full">
-              <div className="text-sm text-muted-foreground flex">
-                {startDate && endDate ? (
-                  <>
-                    <Popover
-                      open={popOpen}
-                      onOpenChange={(open) => {
-                        if (open) {
-                          const s = new Date(startDate)
-                          const dateYmd = formatDateToYMD(s)
-                          setPopDate(dateYmd)
-                        }
-                        setPopOpen(open)
-                      }}
-                    >
-                      <PopoverTrigger asChild>
-                        <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
-                          <div className="flex items-center gap-1">
-                            <span>
-                              {startDate && !isNaN(new Date(startDate).getTime())
-                                ? format(new Date(startDate), "p, MMM d")
-                                : "--"}
-                            </span>
-                          </div>
-                        </div>
-                      </PopoverTrigger>
-
-                      <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
-                        <div className="space-y-3">
-                          <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
-                          <div className="grid grid-cols-1 gap-3">
-                            <MiniCalendar
-                              currentDate={currentDate}
-                              setCurrentDate={setCurrentDate}
-                              onDateChange={(ymd) => {
-                                setPopDate(ymd);
-
-                                const selectedDate = new Date(ymd);
-                                const currentStart = new Date(startDate);
-                                const currentEnd = new Date(endDate);
-
-                                const updatedStart = new Date(
-                                  selectedDate.getFullYear(),
-                                  selectedDate.getMonth(),
-                                  selectedDate.getDate(),
-                                  currentStart.getHours(),
-                                  currentStart.getMinutes()
-                                );
-                                const updatedEnd = new Date(
-                                  selectedDate.getFullYear(),
-                                  selectedDate.getMonth(),
-                                  selectedDate.getDate(),
-                                  currentEnd.getHours(),
-                                  currentEnd.getMinutes()
-                                );
-
-                                setStartDate(toLocalInput(updatedStart));
-                                setEndDate(toLocalInput(updatedEnd));
-                              }}
-                            />
-
-                            {/* Timezone */}
-                            <div className="flex flex-col gap-1">
-                              <div className="min-w-0">
-                                <TimezoneSearch
-                                  value={popTimezone}
-                                  onValueChange={(value) => {
-                                    setPopTimezone(value)
-                                  }}
-                                  errorMessage={errors.timezone}
-                                  required
-                                  showLabel={false}
-                                />
-                              </div>
-                            </div>
-
-                            {/* Start / End Time with static dropdown */}
-                            <div className="grid grid-cols-2 gap-3">
-                              {/* Start Time */}
-                              <div>
-                                <label className="text-xs font-medium block mb-1">
-                                  Start Time <span className="text-red-600">*</span>
-                                </label>
-                                <Select
-                                  value={popSelectedStartTime}
-                                  onValueChange={(val) => {
-                                    // 1) Update start time label
-                                    setPopSelectedStartTime(val);
-
-                                    // 2) Calculate new start Date using the chosen label
-                                    const baseStart = new Date(startDate || new Date());
-                                    const newStart = setTimeOnDate(baseStart, val);
-                                    setStartDate(toLocalInput(newStart));
-
-                                    // 3) Auto-set end = start + 30 minutes
-                                    const autoEnd = new Date(newStart.getTime() + 30 * 60000);
-                                    setEndDate(toLocalInput(autoEnd));
-
-                                    // 4) Patch end time dropdown label to match STATIC_TIMES format
-                                    const endLabel = autoEnd.toLocaleTimeString("en-US", {
-                                      hour: "numeric",
-                                      minute: "2-digit",
-                                      hour12: true,
-                                    });
-                                    setPopSelectedEndTime(endLabel);
-                                  }}
-                                >
-                                  <SelectTrigger className="h-10 w-full">
-                                    <SelectValue placeholder="Select start time" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {STATIC_TIMES.map((t, idx) => (
-                                      <SelectItem key={idx} value={t}>
-                                        {t}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-
-                              {/* End Time */}
-                              <div>
-                                <label className="text-xs font-medium block mb-1">
-                                  End Time <span className="text-red-600">*</span>
-                                </label>
-                                <Select
-                                  value={popSelectedEndTime}
-                                  onValueChange={(val) => {
-                                    setPopSelectedEndTime(val);
-
-                                    const base = new Date(endDate || new Date());
-                                    const newEnd = setTimeOnDate(base, val);
-                                    setEndDate(toLocalInput(newEnd));
-                                  }}
-                                >
-                                  <SelectTrigger className="h-10 w-full">
-                                    <SelectValue placeholder="Select end time" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {getEndTimes(popSelectedStartTime).map((t, idx) => (
-                                      <SelectItem key={idx} value={t}>
-                                        {t}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex justify-end gap-2">
-                            <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
-                              Discard
-                            </Button>
-                            <Button size="sm" onClick={() => setPopOpen(false)}>
-                              Save
-                            </Button>
-                          </div>
-                        </div>
-                      </PopoverContent>
-                    </Popover>
-                    <span className="text-muted-foreground pl-3">to</span>
-                    <div
-                      className="inline-block underline ml-3 text-blue-600 cursor-pointer"
-                      onClick={() => {
-                        const s = new Date(startDate)
-                        const dateYmd = formatDateToYMD(s)
-                        setPopDate(dateYmd)
-                        setPopOpen(true)
-                      }}
-                    >
-                      <div className="flex items-center gap-1">
-                        <span>
-                          {endDate && !isNaN(new Date(endDate).getTime())
-                            ? format(new Date(endDate), "p, MMM d")
-                            : "--"}
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                ) : null}
-              </div>
-              {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
             </div>
           </div>
 
@@ -1011,13 +848,17 @@ export default function AddScheduleModal({
           {locationType === 'Online' && (
             <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
-                <img src={MeetingLinkIcon} className="w-[17px] h-[17px]" alt="Close" />
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
+                </div>
                 <label className="text-sm font-medium">Meeting Link</label>
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center gap-2">
                   <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
-                    <img src={platformIcon} className="w-5 h-4" />
+                    {platformIcon && (
+                      <img src={platformIcon} className="w-5 h-4" />
+                    )}
                     <Input
                       placeholder="https://zoom.us/..."
                       value={meetingLink}
@@ -1057,34 +898,6 @@ export default function AddScheduleModal({
             </div>
           )}
 
-          {/* Calendar selector */}
-          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
-                <img src={calendarSvg} className="w-3 h-3" />
-              </div>
-              <label className="text-sm font-medium">Choose Calendar</label>
-            </div>
-            <div className="min-w-0 w-full">
-              <Select
-                value={selectedCalendarId}
-                onValueChange={(v) => {
-                  setSelectedCalendarId(v)
-                }}
-              >
-                <SelectTrigger className="h-10 w-full">
-                  <SelectValue placeholder="Select calendar" />
-                </SelectTrigger>
-                <SelectContent>
-                  {calendars.map((c) => (
-                    <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
-            </div>
-          </div>
-
           {/* Description */}
           <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
             <div className="flex items-center gap-2 pt-2">
@@ -1102,6 +915,200 @@ export default function AddScheduleModal({
                 className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
               />
               {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+            </div>
+          </div>
+
+          {/* Date and Time */}
+          <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
+              </div>
+              <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
+            </div>
+            <div className="space-y-2 min-w-0 w-full">
+              <div className="text-sm text-muted-foreground flex">
+                {startDate && endDate ? (
+                  <>
+                    <Popover
+                      open={popOpen}
+                      onOpenChange={(open) => {
+                        if (open) {
+                          const s = new Date(startDate)
+                          const dateYmd = formatDateToYMD(s)
+                          setPopDate(dateYmd)
+                        }
+                        setPopOpen(open)
+                      }}
+                    >
+                      <PopoverTrigger asChild>
+                        <div className="underline text-blue-600 flex items-center gap-3 cursor-pointer">
+                          <div className="flex items-center gap-1">
+                            <span>
+                              {startDate && !isNaN(new Date(startDate).getTime())
+                                ? format(new Date(startDate), "p, MMM d")
+                                : "--"}
+                            </span>
+                          </div>
+                        </div>
+                      </PopoverTrigger>
+
+                      <PopoverContent side="right" align="start" className="w-[300px] p-3 rounded-lg">
+                        <div className="space-y-3">
+                          <div className="text-xs font-medium mb-[6px]">Select Date & Time</div>
+                          <div className="grid grid-cols-1 gap-3">
+                            <MiniCalendar
+                              currentDate={currentDate}
+                              setCurrentDate={setCurrentDate}
+                              onDateChange={(ymd) => {
+                                setPopDate(ymd);
+                                const [year, month, day] = ymd.split("-").map(Number)
+                                const selectedDate = new Date(year, month - 1, day)
+
+                                const currentStart = new Date(startDate);
+                                const currentEnd = new Date(endDate);
+
+                                const updatedStart = new Date(
+                                  selectedDate.getFullYear(),
+                                  selectedDate.getMonth(),
+                                  selectedDate.getDate(),
+                                  currentStart.getHours(),
+                                  currentStart.getMinutes()
+                                );
+                                const updatedEnd = new Date(
+                                  selectedDate.getFullYear(),
+                                  selectedDate.getMonth(),
+                                  selectedDate.getDate(),
+                                  currentEnd.getHours(),
+                                  currentEnd.getMinutes()
+                                );
+
+                                setStartDate(toLocalInput(updatedStart));
+                                setEndDate(toLocalInput(updatedEnd));
+                              }}
+                            />
+
+                            {/* Timezone */}
+                            <div className="flex flex-col gap-1">
+                              <div className="min-w-0">
+                                <TimezoneSearch
+                                  value={popTimezone}
+                                  onValueChange={(value) => {
+                                    setPopTimezone(value)
+                                  }}
+                                  errorMessage={errors.timezone}
+                                  required
+                                  showLabel={false}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Start / End Time with static dropdown */}
+                            <div className="grid grid-cols-2 gap-3">
+                              {/* Start Time */}
+                              <div>
+                                <label className="text-xs font-medium block mb-1">
+                                  Start Time <span className="text-red-600">*</span>
+                                </label>
+                                <Select
+                                  value={popSelectedStartTime}
+                                  onValueChange={(val) => {
+                                    // 1) Update start time label
+                                    setPopSelectedStartTime(val);
+
+                                    // 2) Calculate new start Date using the chosen label
+                                    const baseStart = new Date(startDate || new Date());
+                                    const newStart = setTimeOnDate(baseStart, val);
+                                    setStartDate(toLocalInput(newStart));
+
+                                    // 3) Auto-set end = start + 30 minutes
+                                    const autoEnd = new Date(newStart.getTime() + 30 * 60000);
+                                    setEndDate(toLocalInput(autoEnd));
+
+                                    // 4) Patch end time dropdown label to match STATIC_TIMES format
+                                    const endLabel = autoEnd.toLocaleTimeString("en-US", {
+                                      hour: "numeric",
+                                      minute: "2-digit",
+                                      hour12: true,
+                                    });
+                                    setPopSelectedEndTime(endLabel);
+                                  }}
+                                >
+                                  <SelectTrigger className="h-10 w-full">
+                                    <SelectValue placeholder="Select start time" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {STATIC_TIMES.map((t, idx) => (
+                                      <SelectItem key={idx} value={t}>
+                                        {t}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              {/* End Time */}
+                              <div>
+                                <label className="text-xs font-medium block mb-1">
+                                  End Time <span className="text-red-600">*</span>
+                                </label>
+                                <Select
+                                  value={popSelectedEndTime}
+                                  onValueChange={(val) => {
+                                    setPopSelectedEndTime(val);
+
+                                    const base = new Date(endDate || new Date());
+                                    const newEnd = setTimeOnDate(base, val);
+                                    setEndDate(toLocalInput(newEnd));
+                                  }}
+                                >
+                                  <SelectTrigger className="h-10 w-full">
+                                    <SelectValue placeholder="Select end time" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {getEndTimes(popSelectedStartTime).map((t, idx) => (
+                                      <SelectItem key={idx} value={t}>
+                                        {t}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex justify-end gap-2">
+                            <Button variant="outline" size="sm" onClick={() => setPopOpen(false)}>
+                              Discard
+                            </Button>
+                            <Button size="sm" onClick={() => setPopOpen(false)}>
+                              Save
+                            </Button>
+                          </div>
+                        </div>
+                      </PopoverContent>
+                    </Popover>
+                    <span className="text-muted-foreground pl-3">to</span>
+                    <div
+                      className="inline-block underline ml-3 text-blue-600 cursor-pointer"
+                      onClick={() => {
+                        const s = new Date(startDate)
+                        const dateYmd = formatDateToYMD(s)
+                        setPopDate(dateYmd)
+                        setPopOpen(true)
+                      }}
+                    >
+                      <div className="flex items-center gap-1">
+                        <span>
+                          {endDate && !isNaN(new Date(endDate).getTime())
+                            ? format(new Date(endDate), "p, MMM d")
+                            : "--"}
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+              {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
             </div>
           </div>
 
@@ -1188,7 +1195,7 @@ export default function AddScheduleModal({
       }}
     >
       <DialogContent
-        className="p-0 rounded-2xl bg-white w-[95vw] max-w-[500px] max-h-[95vh]"
+        className="p-0 rounded-2xl bg-white w-[95vw] max-w-[500px] max-h-[95vh] min-w-[540px]"
       >
         <div className="h-full p-0 space-y-8">
           <div className="mb-0 sticky top-0 bg-white px-5 pt-4 pb-2 rounded-2xl">
@@ -1199,13 +1206,176 @@ export default function AddScheduleModal({
 
           <div className="space-y-5 overflow-y-auto max-h-[65vh] mb-0 px-5 pt-1">
 
-            {/* Title Name */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
+            {/* Calendar selector */}
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
-                {/* <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={calendarSvg} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">Choose Calendar</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={selectedCalendarId}
+                  onValueChange={(v) => {
+                    setSelectedCalendarId(v)
+                  }}
+                >
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder="Select calendar" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {calendars.map((c) => (
+                      <SelectItem key={c.id} value={c.id?.toString?.() || c.id}>{c.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
+              </div>
+            </div>
+
+            {/* Title Name */}
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4 pt-1">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
                   <img src={LostDealsReportsidebarIconSvg} className="w-3 h-3" />
-                </div> */}
-                {/* <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label> */}
+                </div>
+                <label className="text-sm font-medium">Title <span className="text-red-600">*</span></label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Input
+                  className="h-10 w-full"
+                  placeholder="Enter title"
+                  value={title}
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => setTitle(e.target.value)}
+                  disabled={!selectedCalendarId}
+                />
+                {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
+              </div>
+            </div>
+
+            {/* Guests Section */}
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2 pt-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={GuestIconsScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">
+                  Guests <span className="text-red-600">*</span>
+                </label>
+              </div>
+
+              <div className="flex items-start gap-2 w-full">
+                <GuestSelect
+                  contacts={contacts}
+                  setContacts={setContacts}
+                  error={errors.contact}
+                />
+              </div>
+            </div>
+
+            {/* Location Type */}
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={LocationIconScheduleIcon} className="w-3 h-3" />
+                </div>
+                <label className="text-sm font-medium">Location</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Select
+                  value={locationType}
+                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
+                  <SelectTrigger className="h-10 w-full">
+                    <SelectValue placeholder="Choose Location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Online">Online</SelectItem>
+                    <SelectItem value="In Person">In person</SelectItem>
+                  </SelectContent>
+                </Select>
+                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
+              </div>
+            </div>
+
+            {/* Meeting URL for Online */}
+            {locationType === 'Online' && (
+              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <img src={MeetingLinkVideoIcon} className="w-3 h-3" alt="Close" />
+                  </div>
+                  <label className="text-sm font-medium">Meeting Link</label>
+                </div>
+                <div className="min-w-0 w-full">
+                  <div className="flex items-center gap-2">
+                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
+                      {platformIcon && (
+                        <img src={platformIcon} className="w-5 h-4" />
+                      )}
+                      <Input
+                        placeholder="https://zoom.us/..."
+                        value={meetingLink}
+                        onChange={handleLinkChange}
+                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                      />
+                    </div>
+                  </div>
+                  {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
+                </div>
+              </div>
+            )}
+
+            {/* Address for In Person */}
+            {locationType === 'In Person' && (
+              <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+                <div className="flex items-center gap-2 pt-2">
+                  <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                    <Map className="w-3 h-3 text-muted-foreground" />
+                  </div>
+                  <label className="text-sm font-medium">Address</label>
+                </div>
+                <div className="min-w-0 w-full">
+                  <div className="flex items-center gap-2">
+                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
+                      {/* <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
+                      <Input
+                        placeholder="Enter address"
+                        value={location}
+                        onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
+                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                      />
+                    </div>
+                  </div>
+                  {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
+                </div>
+              </div>
+            )}
+
+            {/* Description */}
+            <div className="flex flex-col items-start md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
+              <div className="flex items-center gap-2 pt-2">
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <NotebookText className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Description</label>
+              </div>
+              <div className="min-w-0 w-full">
+                <Textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Add description"
+                  aria-disabled={!selectedCalendarId}
+                  className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
+                />
+                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
+              </div>
+            </div>
+
+            {/* Title Name */}
+            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4 pt-1">
+              <div className="flex items-center gap-2">
+                <img src={CalendarTitleIcon} className="w-[15px] h-[15px]" alt="Close" />
               </div>
               <div className="min-w-0 w-full">
                 <Input
@@ -1217,12 +1387,15 @@ export default function AddScheduleModal({
                 />
                 {errors.title && <p className="text-xs text-red-600 mt-1">{errors.title}</p>}
               </div>
-            </div>
+            </div> */}
 
             {/* Date and Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
-                <img src={DateTimeIconScheduleIcon} className="w-[15px] h-[15px]" alt="Close" />
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={DateTimeIconScheduleIcon} className="w-3 h-3" alt="Close" />
+                </div>
+                <label className="text-sm font-medium">Date & Time <span className="text-red-600">*</span></label>
               </div>
               <div className="space-y-2 min-w-0 w-full flex items-center gap-4">
                 <div className="text-sm text-muted-foreground flex mb-0">
@@ -1259,9 +1432,18 @@ export default function AddScheduleModal({
                                 currentDate={currentDate}
                                 setCurrentDate={setCurrentDate}
                                 onDateChange={(ymd) => {
+                                  // Compare UTC vs Local parsing
+                                  console.log("➡️ new Date(ymd):", new Date(ymd));
+                                  console.log("➡️ Local conversion:",
+                                    (() => {
+                                      const [y, m, d] = ymd.split("-").map(Number);
+                                      return new Date(y, m - 1, d);
+                                    })()
+                                  );
                                   setPopDate(ymd);
+                                  const [year, month, day] = ymd.split("-").map(Number)
+                                  const selectedDate = new Date(year, month - 1, day)
 
-                                  const selectedDate = new Date(ymd);
                                   const currentStart = new Date(startDate);
                                   const currentEnd = new Date(endDate);
 
@@ -1406,7 +1588,7 @@ export default function AddScheduleModal({
                   ) : null}
                 </div>
 
-                <div className="">
+                {/* <div className="">
                   <div className="min-w-0 w-full">
                     <div className="flex items-center justify-left">
                       <ColorPickerPopover
@@ -1416,104 +1598,15 @@ export default function AddScheduleModal({
                       />
                     </div>
                   </div>
-                </div>
+                </div> */}
                 {errors.date && <p className="text-xs text-red-600 mt-1">{errors.date}</p>}
               </div>
             </div>
 
-            {/* Guests Section */}
-            <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
-                <img src={UsersIcon} className="w-[17px] h-[17px]" alt="Close" />
-                <label className="text-sm font-medium">
-                  {/* Guests <span className="text-red-600">*</span> */}
-                </label>
-              </div>
-
-              <div className="flex items-start gap-2 w-full">
-                <GuestSelect
-                  contacts={contacts}
-                  setContacts={setContacts}
-                  error={errors.contact}
-                />
-              </div>
-            </div>
-
-            {/* Location Type */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2">
-                <img src={MeetingTypeIcon} className="w-[17px] h-[17px]" alt="Close" />
-                {/* <label className="text-sm font-medium">Location</label> */}
-              </div>
-              <div className="min-w-0 w-full">
-                <Select
-                  value={locationType}
-                  onValueChange={(v) => setLocationType(v as 'In Person' | 'Online')}>
-                  <SelectTrigger className="h-10 w-full">
-                    <SelectValue placeholder="Choose Location" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Online">Online</SelectItem>
-                    <SelectItem value="In Person">In person</SelectItem>
-                  </SelectContent>
-                </Select>
-                {errors.location && <p className="text-xs text-red-600 mt-1">{errors.location}</p>}
-              </div>
-            </div>
-
-            {/* Meeting URL for Online */}
-            {locationType === 'Online' && (
-              <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
-                <div className="flex items-center gap-2">
-                  <img src={MeetingLinkIcon} className="w-[19px] h-[19px]" alt="Close" />
-                  {/* <label className="text-sm font-medium">Meeting Link</label> */}
-                </div>
-                <div className="min-w-0 w-full">
-                  <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
-                      <img src={platformIcon} className="w-5 h-4" />
-                      <Input
-                        placeholder="https://zoom.us/..."
-                        value={meetingLink}
-                        onChange={handleLinkChange}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
-                      />
-                    </div>
-                  </div>
-                  {errors.meetingUrl && <p className="text-xs text-red-600 mt-1">{errors.meetingUrl}</p>}
-                </div>
-              </div>
-            )}
-
-            {/* Address for In Person */}
-            {locationType === 'In Person' && (
-              <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
-                <div className="flex items-center gap-2 pt-2">
-                  <img src={LoactionIcon} className="w-[17px] h-[17px]" alt="Close" />
-                  {/* <label className="text-sm font-medium">Address</label> */}
-                </div>
-                <div className="min-w-0 w-full">
-                  <div className="flex items-center gap-2">
-                    <div className="rounded px-2 py-2 bg-white border border-[#444444] flex items-center gap-2 w-full min-w-0">
-                      {/* <MapPin className="w-4 h-4 text-muted-foreground flex-shrink-0" /> */}
-                      <Input
-                        placeholder="Enter address"
-                        value={location}
-                        onChange={(e: ChangeEvent<HTMLInputElement>) => setLocation(e.target.value)}
-                        className="border-0 p-0 h-auto focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
-                      />
-                    </div>
-                  </div>
-                  {errors.person_address && <p className="text-xs text-red-600 mt-1">{errors.person_address}</p>}
-                </div>
-              </div>
-            )}
-
             {/* Calendar selector */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
                 <img src={CalendarIcon} className="w-[17px] h-[17px]" alt="Close" />
-                {/* <label className="text-sm font-medium">Choose Calendar</label> */}
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -1533,13 +1626,15 @@ export default function AddScheduleModal({
                 </Select>
                 {errors.calendarId && <p className="text-xs text-red-600 mt-1">{errors.calendarId}</p>}
               </div>
-            </div>
+            </div> */}
 
             {/* Reminder Time */}
-            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
-                <img src={BellIcon} className="w-[17px] h-[17px]" alt="Close" />
-                {/* <label className="text-sm font-medium">Reminder</label> */}
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <Timer className="w-3 h-3 text-muted-foreground" />
+                </div>
+                <label className="text-sm font-medium">Reminder <span className="text-red-600">*</span></label>
               </div>
               <div className="min-w-0 w-full">
                 <Select
@@ -1563,28 +1658,13 @@ export default function AddScheduleModal({
               </div>
             </div>
 
-            {/* Description */}
-            <div className="flex flex-col items-start md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
-              <div className="flex items-center gap-2 pt-2">
-                <img src={DescriptionIcon} className="w-[17px] h-[17px]" alt="Close" />
-                {/* <label className="text-sm font-medium">Description</label> */}
-              </div>
-              <div className="min-w-0 w-full">
-                <Textarea
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Add description"
-                  aria-disabled={!selectedCalendarId}
-                  className="w-full max-h-[80px] min-h-[60px] overflow-y-auto rounded-md border p-2 text-sm resize-none focus:outline-none"
-                />
-                {errors.description && <p className="text-xs text-red-600 mt-1">{errors.description}</p>}
-              </div>
-            </div>
-
             {/* Color Picker */}
-            {/* <div className="flex flex-col items-start md:items-center md:grid grid-cols-[20px_1fr] gap-1 md:gap-4">
+            <div className="flex flex-col items-start md:items-center md:grid grid-cols-[160px_1fr] gap-1 md:gap-4">
               <div className="flex items-center gap-2">
-                <img src={ColorIcon} className="w-[17px] h-[17px]" alt="Close" />
+                <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0">
+                  <img src={ColorIconSvg} className="w-3 h-3" alt="Close" />
+                </div>
+                <label className="text-sm font-medium">Color</label>
               </div>
               <div className="min-w-0 w-full">
                 <div className="flex items-center justify-left">
@@ -1595,7 +1675,7 @@ export default function AddScheduleModal({
                   />
                 </div>
               </div>
-            </div> */}
+            </div>
           </div>
 
           {/* Save Button */}
