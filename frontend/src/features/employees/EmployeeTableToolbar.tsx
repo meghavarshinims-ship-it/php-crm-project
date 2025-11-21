@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Download, Plus, Search } from "lucide-react";
+import { ChevronDown, Download, Search } from "lucide-react";
 import React, { useState, useEffect, useRef } from "react";
 import { useEmployeeStore } from '@/stores/employeeStore';
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -107,27 +107,20 @@ const EmployeeTableToolbar = React.memo(() => {
             <div className="flex gap-2 items-center w-full sm:w-auto justify-end">
                 <TooltipProvider delayDuration={150}>
                     {permission.includes("employees.add") && (
-                        <Button
-                            className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
-                            onClick={handleAddemployee}
-                            variant="default"
-                        >
-                            <Plus />Add Employee
-                        </Button>
-                        // <Tooltip>
-                        //     <TooltipTrigger asChild>
-                        //         <Button
-                        //             className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
-                        //             onClick={handleAddemployee}
-                        //             variant="default"
-                        //         >
-                        //             <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
-                        //         </Button>
-                        //     </TooltipTrigger>
-                        //     <TooltipContent side="top" align="center">
-                        //         <p>Add Employee</p>
-                        //     </TooltipContent>
-                        // </Tooltip>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
+                                    onClick={handleAddemployee}
+                                    variant="default"
+                                >
+                                    <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" align="center">
+                                <p>Add Employee</p>
+                            </TooltipContent>
+                        </Tooltip>
                     )}
 
  

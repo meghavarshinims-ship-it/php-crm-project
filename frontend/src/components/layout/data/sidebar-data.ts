@@ -234,6 +234,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
+              {
+                title: 'Default-Template',
+                url: `/${identifier}/default-template`,
+                icon: Emailsidebaricon,
+                permission: 'settings.whatsapp_setup.view',
+              },
             ],
           },
           // {
@@ -318,12 +324,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
-              {
-                title: 'Default-Template',
-                url: `/${identifier}/default-template`,
-                icon: Emailsidebaricon,
-                permission: 'settings.whatsapp_setup.view',
-              },
+              
               {
                 title: 'Calendar',
                 url: `/${identifier}/calendar`,
