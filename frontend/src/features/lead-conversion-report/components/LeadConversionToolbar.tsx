@@ -1,11 +1,7 @@
-import React, { useState, useEffect, useRef } from "react";
-import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { CalendarIcon, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
 import { format, startOfMonth, endOfMonth } from "date-fns";
@@ -14,14 +10,14 @@ import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";
-import axios from "axios";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface LeadConversionToolbarProps {
-    onDataFetched: (data: any[], total: number, lastPage: number) => void;
+    onDataFetched: (rows: any[], total: number, lastPage: number) => void;
     onSearchTriggered: (status: boolean) => void;
-    page: number;       // ⭐ PAGINATION
-    perPage: number;    // ⭐ PAGINATION
+    page: number;
+    perPage: number;
+    searchSignal: number;
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
@@ -29,6 +25,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     onSearchTriggered,
     page,
     perPage,
+    searchSignal,
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -37,17 +34,13 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-    const [sourceIds, setSourceIds] = useState<number[]>([]);
+    const [sourceIds, setSourceIds] = useState<number[]>([]);  // FIXED
     const [sources, setSources] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
-    const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
-    const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
 
-    const menuRef = useRef<HTMLDivElement | null>(null);
-
-    // ⭐ Load defaults (current month, all owners, all sources)
+    // ⭐ Load defaults
     useEffect(() => {
         const loadDefaults = async () => {
             const from = startOfMonth(new Date());
@@ -56,128 +49,75 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
-                const members = res?.data || [];
-                setOwnerIds(members.map((m: any) => m.id));
+                setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch {}
 
             try {
                 const res = await listSources();
                 setSources(res || []);
-                setSourceIds(res.map((s: any) => s.id));
+                setSourceIds([]); // ❌ FIXED (previously selected all)
             } catch {}
 
-            setInitialLoaded(true);
+            setTimeout(() => setInitialLoaded(true), 0);
         };
 
         loadDefaults();
     }, []);
 
-    // ⭐ Auto search after defaults load
+    // ⭐ Auto search after defaults are ready
     useEffect(() => {
         if (initialLoaded) {
             handleSearch();
         }
-    }, [initialLoaded]);
+    }, [initialLoaded, searchSignal]);
 
-  const handleSearch = async () => {
-    if (!dateRange?.from || !dateRange?.to) {
-        toast.warning("Please select a date range.", { duration: 2000 });
-        return;
-    }
+    const handleSearch = async () => {
+        if (!dateRange?.from || !dateRange?.to) return;
 
-    try {
-        setLoading(true);
-        setFiltersApplied(true);
-        onSearchTriggered(true);
+        try {
+            setLoading(true);
+            onSearchTriggered(true);
 
-        const filters = {
-            from: format(dateRange.from, "yyyy-MM-dd"),
-            to: format(dateRange.to, "yyyy-MM-dd"),
-            ownerIds: ownerIds.length ? ownerIds : undefined,
-            sourceIds: sourceIds.length ? sourceIds : undefined,
-            page,
-            limit: perPage,
-        };
+            const filters = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length ? ownerIds : undefined,
+                sourceIds: sourceIds.length ? sourceIds : undefined, // works now
+                page,
+                limit: perPage,
+            };
 
-        const res = await getLeadConversionReport(filters);
+            console.log("Filters sent:", filters);
 
-        // ⭐ ADJUSTED BASED ON YOUR API RESPONSE
-        onDataFetched(
-            res.data || [],
-            res.pagination?.total || 0,
-            res.pagination?.last_page || 1
-        );
+            const res = await getLeadConversionReport(filters);
 
-        toast.success("Data fetched successfully!", { duration: 1000 });
+            onDataFetched(
+                Array.isArray(res.data) ? res.data : [],
+                res.pagination?.total ?? 0,
+                res.pagination?.last_page ?? 1
+            );
 
-    } catch (error) {
-        toast.error("Failed to fetch data.", { duration: 1000 });
-    } finally {
-        setLoading(false);
-    }
-};
+        } catch {
+            toast.error("Failed to fetch data.");
+        } finally {
+            setLoading(false);
+            setFiltersApplied(true);
+        }
+    };
 
-
-    // ⭐ Clear filters
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
-        setSourceIds([]);
-        setFiltersApplied(false);
-
-        // ⭐ MUST SEND 3 VALUES
+        setSourceIds([]);  // FIXED
         onDataFetched([], 0, 1);
-
         onSearchTriggered(false);
+        setFiltersApplied(false);
     };
-
-    // ⭐ Export Excel
-    const handleExport = async () => {
-    if (!dateRange?.from || !dateRange?.to) {
-        toast.warning("Please select a date range before exporting.", { duration: 2000 });
-        return;
-    }
-
-    try {
-        setExporting(true);
-
-        const payload = {
-            from: format(dateRange.from, "yyyy-MM-dd"),
-            to: format(dateRange.to, "yyyy-MM-dd"),
-            ownerIds: ownerIds.length ? ownerIds : undefined,
-            sourceIds: sourceIds.length ? sourceIds : undefined,
-            export: "excel",
-        };
-
-        const response = await axios.post("/reports/contacts-opportunities", payload, {
-            responseType: "blob",
-        });
-
-        const blob = new Blob([response.data], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        });
-
-        const link = document.createElement("a");
-        link.href = window.URL.createObjectURL(blob);
-        link.download = "Lead_Conversion_Report.xlsx";
-        link.click();
-
-        toast.success("Excel downloaded!", { duration: 2000 });
-
-    } catch {
-        toast.error("Failed to export.", { duration: 2000 });
-    } finally {
-        setExporting(false);
-        setExportMenuOpen(false);
-    }
-};
-
 
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
-            {/* LEFT FILTERS */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
-                
+
                 {/* DATE RANGE */}
                 <Popover>
                     <PopoverTrigger asChild>
@@ -202,17 +142,16 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
 
-                {/* TEAM */}
+                {/* TEAM MULTISELECT */}
                 <div className="w-[220px]">
                     <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
                 </div>
 
-                {/* SOURCE */}
+                {/* SOURCE SELECT */}
                 <div className="w-[220px]">
                     <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>
 
-                {/* SEARCH & CLEAR */}
                 <div className="flex gap-2">
                     <Button onClick={handleSearch} disabled={loading}>
                         <Search className="w-4 h-4" />
@@ -225,29 +164,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                         </Button>
                     )}
                 </div>
-            </div>
-
-            {/* EXPORT */}
-            <div className="relative" ref={menuRef}>
-                <Button
-                    variant="outline"
-                    onClick={() => setExportMenuOpen((prev) => !prev)}
-                    disabled={exporting}
-                >
-                    <FileDown className="w-4 h-4" /> Export
-                    <ChevronDown className="w-4 h-4 ml-1" />
-                </Button>
-
-                {exportMenuOpen && (
-                    <div className="absolute right-0 top-full bg-white border rounded-lg shadow-lg w-36 py-1">
-                        <div
-                            className="px-4 py-2 cursor-pointer hover:bg-gray-50"
-                            onClick={handleExport}
-                        >
-                            Excel
-                        </div>
-                    </div>
-                )}
             </div>
         </div>
     );

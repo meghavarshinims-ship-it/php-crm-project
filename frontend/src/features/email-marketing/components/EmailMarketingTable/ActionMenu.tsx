@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog"
 import { useEmailTemplateById, useDeleteEmailTemplate } from "../../hooks/useEmailTemplates"
 import EditTemplateDialog from "./EditTemplateDialog"
+import { useQueryClient } from "@tanstack/react-query"
 
 export interface DocumentItem {
   id: number
@@ -29,11 +30,13 @@ export interface DocumentItem {
 
 interface ActionMenuProps {
   item: DocumentItem
+  folderId: number
   onDelete?: (id: number) => void
   onEdit?: (item: DocumentItem) => void
 }
 
-export function ActionMenu({ item }: ActionMenuProps) {
+//export function ActionMenu({ item }: ActionMenuProps) {
+export function ActionMenu({ item, folderId, onDelete }: ActionMenuProps) {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [openPreview, setOpenPreview] = useState(false)
   const [openEditDialog, setOpenEditDialog] = useState(false)
@@ -42,6 +45,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
   const { mutate: deleteTemplate, isPending } = useDeleteEmailTemplate()
   const { data: templateData, isLoading } = useEmailTemplateById(selectedId ?? undefined, !!selectedId)
   const textRef = useRef<HTMLDivElement>(null)
+  const queryClient = useQueryClient()
 
   // ✅ Only open Preview automatically when mode === "preview"
   useEffect(() => {
@@ -74,12 +78,26 @@ export function ActionMenu({ item }: ActionMenuProps) {
     setOpenDeleteDialog(true)
   }
 
+  // const confirmDelete = () => {
+  //   if (item?.id) {
+  //     deleteTemplate(item.id)
+  //     setOpenDeleteDialog(false)
+  //   }
+  // }
   const confirmDelete = () => {
-    if (item?.id) {
-      deleteTemplate(item.id)
-      setOpenDeleteDialog(false)
-    }
+    if (!item?.id) return
+    deleteTemplate(item.id, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["email-templates", folderId] })
+        setOpenDeleteDialog(false)
+        onDelete?.(item.id) // optional callback for parent
+      },
+      onError: (error) => {
+        console.error("Failed to delete template", error)
+      },
+    })
   }
+
 
   return (
     <>
@@ -91,7 +109,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
           </Button>
         </PopoverTrigger>
 
-        <PopoverContent className="w-[150px] p-0 right-0 absolute">
+        <PopoverContent className="w-[140px] p-0 right-0 absolute">
           <div className="flex flex-col">
             {/* ===== Preview ===== */}
             <button
@@ -99,7 +117,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
               onClick={handlePreview}
             >
               <Eye className="w-5 h-5 text-muted-foreground" />
-              <span className="text-md text-muted-foreground font-medium">Preview</span>
+              <span className="text-sm text-muted-foreground font-medium">Preview</span>
             </button>
 
             {/* ===== Edit ===== */}
@@ -108,7 +126,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
               onClick={handleEdit}
             >
               <PencilLine className="w-5 h-5 text-muted-foreground" />
-              <span className="text-md text-muted-foreground font-medium">Edit</span>
+              <span className="text-sm text-muted-foreground font-medium">Edit</span>
             </button>
 
             {/* ===== Delete ===== */}
@@ -117,7 +135,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
               onClick={handleDeleteClick}
             >
               <Trash2 className="w-5 h-5" />
-              <span className="text-md font-medium">Delete</span>
+              <span className="text-sm font-medium">Delete</span>
             </button>
           </div>
         </PopoverContent>
@@ -134,10 +152,10 @@ export function ActionMenu({ item }: ActionMenuProps) {
           }
         }}
       >
-        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
-          <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[90vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
-            <div className="px-6 pt-6 pb-2">
-              <DialogHeader>
+        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[80%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+          <div className="grid min-h-[50vh] max-h-[95vh] md:min-h-[400px] md:max-h-[560px] lg:min-h-[400px] lg:max-h-[560px] xl:min-h-[50vh] xl:max-h-[90vh] 2xl:min-h-[40vh] 2xl:max-h-[70vh]  grid-rows-[auto,1fr,auto]">
+            <div className="px-2 md:px-6 pt-6 pb-2">
+              <DialogHeader className="text-left">
                 <DialogTitle className="mb-2">
                   Preview:{" "}
                   <span className="font-semibold text-gray-800">
@@ -147,7 +165,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
               </DialogHeader>
             </div>
 
-            <div className="pb-0 overflow-y-auto px-6">
+            <div className="pb-0 overflow-y-auto px-2 md:px-6">
               <div className="border border-gray-300 rounded-md p-3 bg-white">
                 {isLoading ? (
                   <p>Loading content...</p>
@@ -167,7 +185,7 @@ export function ActionMenu({ item }: ActionMenuProps) {
                 )}
               </div>
             </div>
-            <DialogFooter className="flex justify-end gap-2 pt-2 px-6 pb-4">
+            <DialogFooter className="flex justify-end gap-2 pt-2 px-2 md:px-6 pb-4">
               <Button
                 variant="outline"
                 onClick={() => {
@@ -217,6 +235,9 @@ export function ActionMenu({ item }: ActionMenuProps) {
           setOpenEditDialog(false)
           setSelectedId(null)
           setMode(null)
+
+          // ✅ Refresh table after edit
+          onDelete?.(item.id)  // use the same callback as delete
         }}
         templateId={selectedId}
       />

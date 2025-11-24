@@ -84,7 +84,7 @@ export const getDocumentColumns = (
                                     }}
                                 >
                                     <PencilLine className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-md text-muted-foreground font-medium">Rename</span>
+                                    <span className="text-sm text-muted-foreground font-medium">Rename</span>
                                 </div>
 
                                 {/* ===== Delete ===== */}
@@ -96,7 +96,7 @@ export const getDocumentColumns = (
                                     }}
                                 >
                                     <Trash2 className="w-5 h-5 text-muted-foreground" />
-                                    <span className="text-md text-muted-foreground font-medium">Delete</span>
+                                    <span className="text-sm text-muted-foreground font-medium">Delete</span>
                                 </div>
                             </div>
                         </PopoverContent>
