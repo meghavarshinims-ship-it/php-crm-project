@@ -12,7 +12,7 @@ import TableToolbar from "./TableToolbar"
 import { useQuery } from "@tanstack/react-query"
 import { Main } from "@/components/layout/main"
 import { PageHeader } from "@/components/ui/page-header"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+// import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator, } from "@/components/ui/breadcrumb"
 import { Folder, List } from "lucide-react"
 import axios from "axios"
@@ -37,7 +37,7 @@ const DocumentListView: React.FC = () => {
 
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
-  const [activeTab, setActiveTab] = useState("Templates")
+  // const [activeTab, setActiveTab] = useState("Templates")
   
 
   // 📄 Fetch email templates for folder
@@ -94,19 +94,19 @@ const DocumentListView: React.FC = () => {
       <PageHeader showBackButton>Email Marketing</PageHeader>
       <Main className='pt-3 pl-2 pr-2 lg:pl-0 lg:pr-1 h-screen bg-white'>
           <div className="space-y-6 rounded-md bg-white">
-              <div className="space-y-6 rounded-md bg-white">
-                  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <div className="space-y-1 rounded-md bg-white">
+                  {/* <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                       <TabsList className="grid w-full grid-cols-2 border-b bg-white sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 shadow-none py-0 rounded-none px-0">
                           <TabsTrigger value="Templates" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
                               Templates
-                          </TabsTrigger>
+                          </TabsTrigger> */}
 
                           {/* <TabsTrigger value="Statistics" className="relative pb-2 text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6">
                               Statistics
                           </TabsTrigger> */}
-                      </TabsList>
+                      {/* </TabsList> */}
 
-                      <TabsContent value="Templates">
+                      {/* <TabsContent value="Templates"> */}
                           <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-5 py-3 rounded-[5px] ml-0 lg:ml-3 mr-0 md:mr-4">
                               <BreadcrumbList className="flex-wrap">
                                   <BreadcrumbItem>
@@ -166,14 +166,14 @@ const DocumentListView: React.FC = () => {
                             />
                           )}
 
-                      </TabsContent>
+                      {/* </TabsContent> */}
 
                       {/* <TabsContent value="Statistics">
                           <h3 className="p-4 text-gray-700">
                               Statistics
                           </h3>
                       </TabsContent> */}
-                  </Tabs>
+                  {/* </Tabs> */}
               </div>
           </div>
       </Main>

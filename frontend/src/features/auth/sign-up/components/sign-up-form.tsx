@@ -528,12 +528,12 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                           name: "phone",
                           required: true,
                           autoFocus: false,
-                          className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                          className: "w-full h-[40px] px-12 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         }}
                         containerClass="w-full"
-                        inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-input rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                        buttonClass="border-input bg-background border-r h-[40px] px-3"
-                        dropdownClass="border border-input bg-background text-foreground z-50"
+                        inputClass="w-full h-[40px] px-3 py-2 text-sm bg-background text-foreground border border-gray-300 rounded-md focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                        buttonClass="border-gray-300 bg-background border-r h-[40px] px-3"
+                        dropdownClass="border border-gray-300 bg-background text-foreground z-50"
                         enableSearch
                         searchPlaceholder="Search countries..."
                       />

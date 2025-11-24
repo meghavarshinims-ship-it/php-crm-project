@@ -24,6 +24,7 @@ import {
     Eye,
     PlayCircle,
     Edit,
+    Pencil,
     // Star,
     // Reply,
     // Printer,
@@ -1100,7 +1101,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 </div>
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
                                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect Twillio
@@ -1119,7 +1120,7 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                                 </div>
                             ) : (
                                 <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px] h-[48px]"
+                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
                                         onClick={() => navigate({ to: `/${identifier}/integrations` })}
                                     >
                                         Connect WhatsApp
@@ -1237,7 +1238,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    // setShowCreationModel
+    setShowCreationModel
 }) => {
     const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
@@ -1273,7 +1274,7 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                                 imageSrc={EmptyNoEmail}
                                 title="Inbox is clear"
                                 description="No new mail right now check back later."
-                                // primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
+                                primaryButton={{ label: "Compose", onClick: () => setShowCreationModel(!showCreationModel) }}
                             />
                         </div>
                     )}
@@ -1296,10 +1297,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
                             imageSrc={EmptyNoEmail}
                             title="Inbox is clear"
                             description="No new mail right now check back later."
-                            // primaryButton={{
-                            //     label: "Compose",
-                            //     onClick: () => setShowCreationModel(!showCreationModel)
-                            // }}
+                        // primaryButton={{
+                        //     label: "Compose",
+                        //     onClick: () => setShowCreationModel(!showCreationModel)
+                        // }}
                         />
                     )
                 }
@@ -1377,9 +1378,10 @@ function transformNotes(rawData: any[]) {
 
 type NoteCardProps = Note & {
     onDelete?: () => void;
+    onEdit: () => void;
 }
 
-function NoteCard({ author, avatar, content, date, onDelete, attachments }: NoteCardProps) {
+function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments }: NoteCardProps) {
     const [expanded, setExpanded] = useState(false);
     const contentElement = useRef<HTMLParagraphElement>(null);
 
@@ -1465,7 +1467,10 @@ function NoteCard({ author, avatar, content, date, onDelete, attachments }: Note
                     )}
                 </div>
 
-                <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0">
+                <div className="flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-3">
+                    <button onClick={onEdit} className="text-gray-400 hover:text-blue-500">
+                        <Pencil className="w-4 h-4" />
+                    </button>
                     <button onClick={onDelete} className="text-gray-400 hover:text-red-500">
                         <Trash2 className="w-4 h-4" />
                     </button>
@@ -1527,13 +1532,22 @@ function transformTasks(rawTasks: any[]) {
 function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, description, attachments }: TaskCardProps) {
     const [expanded, setExpanded] = useState(false)
 
-    const statusColor: Record<string, string> = {
-        "To Do": "bg-purple-100 text-purple-600",
-        "Done": "bg-green-100 text-green-600",
-        "In Progress": "bg-yellow-100 text-yellow-600",
-    };
+    const statusColorMap = {
+        todo: 'bg-yellow-100 text-yellow-600',
+        in_progress: 'bg-purple-100 text-purple-600',
+        done: 'bg-green-100 text-green-600',
+    } as const
 
-    const badge = statusColor[status] || "bg-gray-100 text-gray-600";
+    const statusColor = statusColorMap[status as keyof typeof statusColorMap] ?? 'bg-gray-100 text-gray-600'
+
+    const statusLabelMap = {
+        todo: 'To Do',
+        in_progress: 'In Progress',
+        done: 'Done',
+    } as const
+
+    const statusLabel = statusLabelMap[status as keyof typeof statusLabelMap] ?? status
+
 
     return (
         <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
@@ -1567,12 +1581,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                         </div>
 
                         <div className="flex flex-col sm:items-end items-start gap-2">
-                            <span
-                                className={`text-xs font-semibold px-2 py-0.5 rounded ${badge} h-1/2`}
-                            >
-                                {status}
+                            <span className={`rounded px-2 py-0.5 text-xs font-semibold ${statusColor}`}>
+                                {statusLabel}
                             </span>
-
                             <div className="items-center gap-2 hidden sm:invisible sm:flex">
                                 <Avatar className="w-6 h-6">
                                     <AvatarImage src={avatar} />
@@ -2188,6 +2199,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const [selectedTask, setSelectedTask] = useState<any>(null)
     const [editMode, setEditMode] = useState(false)
+    const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+
+    const handleCloseNotesModal = () => {
+        setShowCreationModel(false);
+        setSelectedNoteId(null); // ✅ Reset to null
+    };
+
 
     const handleEditTask = async (task: any) => {
         try {
@@ -2352,6 +2370,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                             setShowCreationModel(false);
                                             setEditMode(false);
                                             setSelectedTask(null);
+                                            setSelectedNoteId(null);
                                         }}
                                     >
                                         <img src={clearSvg} alt="" /> Discard
@@ -2446,6 +2465,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoCall}
                                         title="No calls found."
                                         description="Log or schedule a call to track your interactions."
+                                        primaryButton={{
+                                            label: "Dial Now",
+                                            onClick: () => {
+                                                setSelectedNoteId(null); // ✅ Reset before adding new
+                                                setShowCreationModel(!showCreationModel);
+                                            }
+                                        }}
                                     />
                                 )
                             }
@@ -2497,7 +2523,14 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    {showCreationModel && <CreationModel mode={activeTab} />}
+                    {showCreationModel && (
+                        <CreationModel
+                            mode={activeTab}
+                            selectedNoteId={selectedNoteId}
+                            setShowCreationModel={setShowCreationModel}
+                            onClose={handleCloseNotesModal}
+                        />
+                    )}
                     <div className="rounded-xl px-1 space-y-6 max-h-full">
                         <GroupedListRenderer
                             data={notesData as any}
@@ -2509,10 +2542,13 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoNote}
                                         title="No notes yet"
                                         description="Add a note to capture your thoughts or updates."
-                                        // primaryButton={{
-                                        //     label: "Add Note",
-                                        //     onClick: () => setShowCreationModel(!showCreationModel)
-                                        // }}
+                                        primaryButton={{
+                                            label: "Add Note",
+                                            onClick: () => {
+                                                setSelectedNoteId(null); // ✅ Reset before adding new
+                                                setShowCreationModel(!showCreationModel);
+                                            }
+                                        }}
                                     />
                                 )
                             }
@@ -2523,6 +2559,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                     onDelete={() => {
                                         setDeleteNotesId(note.id)
                                         setOpenConfirmDeleteNotes(true)
+                                    }}
+                                    onEdit={() => {
+                                        setSelectedNoteId(note.id); // ✅ Set noteId for edit
+                                        setShowCreationModel(true);
                                     }}
                                 />
                             )}
@@ -2596,10 +2636,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                         imageSrc={EmptyNoFile}
                                         title="No files found"
                                         description="Upload a file to get started"
-                                        // primaryButton={{
-                                        //     label: "Upload",
-                                        //     onClick: () => setShowCreationModel(!showCreationModel)
-                                        // }}
+                                        primaryButton={{
+                                            label: "Upload",
+                                            onClick: () => setShowCreationModel(!showCreationModel)
+                                        }}
                                     />
                                 )
                             }

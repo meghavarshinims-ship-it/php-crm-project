@@ -21,13 +21,16 @@ class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
-        $contact = $this->getEmployeeDatas($model_type, $model_id);
-        $user = auth()->user();
-        if (!$user || $contact->dnd_mail == 1) {
-            return;
+        try {
+            $contact = $this->getEmployeeDatas($model_type, $model_id);
+            $user = auth()->user();
+            if (!$user || $contact->dnd_mail == 1) {
+                return;
+            }
+            $this->emailsequencesscheduled($model, $model_type, $model_id);
+            $this->sendEmail($model, $model_type, $model_id);
+        } catch (\Exception $e) {
         }
-        $this->emailsequencesscheduled($model, $model_type, $model_id);
-        $this->sendEmail($model, $model_type, $model_id);
     }
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
@@ -432,7 +435,7 @@ class EmailSequenceService
             case 'Appointment Update':
                 $appointment = CalendarAppointment::find($module_id);
                 $contact = $resolveContact($appointment);
-                $contact->appointment = $appointment;
+                // $contact->appointment = $appointment;
                 break;
 
             case 'Opportunity':

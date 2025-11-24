@@ -14,6 +14,7 @@ import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
 import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember";
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import { cn } from "@/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
@@ -128,7 +129,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
         calendarId: '',
         slot: { start_time: '', end_time: '' },
         timezone: '',
-        status: 'open'
+        status: 'todo',
+        priority: 'medium'
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
@@ -180,7 +182,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             formData.append('description', note)
             formData.append('assigned_to', taskReq.assigned_to)
             formData.append('status', taskReq.status)
-
+            formData.append('priority', taskReq.priority)
             // Set both start_date and due_date to the same date
             formData.append('start_date', formattedDate)
             formData.append('due_date', formattedDate)
@@ -201,10 +203,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
 
             const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
             const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
-            
+
             formData.append('appointment_start_time', `${startTime24}`)
             formData.append('appointment_end_time', `${endTime24}`)
-            
+
             if (taskReq.timezone) {
                 formData.append('timezone', taskReq.timezone)
             }
@@ -224,8 +226,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 formData.append('appointment_end_time', formattedEnd);
             }
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
-            if (taskReq.status.length > 0) formData.append('status', taskReq.status)
-            function to24HourFormat(date : any, time: any) {
+
+            function to24HourFormat(date: any, time: any) {
                 // Convert date MM/DD/YYYY → YYYY-MM-DD
                 const [month, day, year] = date.split('/');
                 const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
@@ -251,7 +253,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 calendarId: '',
                 slot: { start_time: '', end_time: '' },
                 timezone: '',
-                status: 'open'
+                status: 'open',
+                priority: 'medium'
             })
             setAttachedFileData([])
             setBodyText('')
@@ -375,6 +378,51 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                     debounceMs={300}
                 />
             </div> */}
+            <div className="flex items-center w-full gap-2">
+                {/* STATUS */}
+                <div className="w-full">
+                    <p className="font-semibold text-sm rounded-lg mb-1">Status</p>
+                    <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
+                        <Select
+                            value={taskReq.status}
+                            onValueChange={(value) =>
+                                setTaskReq((prev) => ({ ...prev, status: value }))
+                            }
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="todo">To Do</SelectItem>
+                                <SelectItem value="in_progress">In Progress</SelectItem>
+                                <SelectItem value="done">Done</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+
+                {/* PRIORITY */}
+                <div className="w-full">
+                    <p className="font-semibold text-sm rounded-lg mb-1">Priority</p>
+                    <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
+                        <Select
+                            value={taskReq.priority}
+                            onValueChange={(value) =>
+                                setTaskReq((prev) => ({ ...prev, priority: value }))
+                            }
+                        >
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select Priority" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="low">Low</SelectItem>
+                                <SelectItem value="medium">Medium</SelectItem>
+                                <SelectItem value="high">High</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </div>
+            </div>
             <div>
                 <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
@@ -669,11 +717,11 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
                     className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto overflow-x-auto whitespace-pre-wrap break-words border rounded-md p-2"
                     suppressContentEditableWarning
                     data-placeholder="Body Text"
-                    // onPaste={(e) => {
-                    //     e.preventDefault();
-                    //     const text = e.clipboardData.getData("text/plain"); // get only plain text
-                    //     document.execCommand("insertText", false, text);
-                    // }}
+                // onPaste={(e) => {
+                //     e.preventDefault();
+                //     const text = e.clipboardData.getData("text/plain"); // get only plain text
+                //     document.execCommand("insertText", false, text);
+                // }}
                 >
 
                 </div>

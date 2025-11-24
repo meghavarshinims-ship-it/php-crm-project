@@ -268,8 +268,14 @@ class OpportunityService
     public function getRevenueChart(Request $request, $user)
     {
         try {
-            $startDate = $request->get('start_date', Carbon::now()->startOfYear()->toDateString());
-            $endDate = $request->get('end_date', Carbon::now()->toDateString());
+        
+            $startDate = Carbon::parse(
+                $request->get('start_date', Carbon::now()->startOfYear()->toDateString())
+            )->startOfDay();
+
+            $endDate = Carbon::parse(
+                $request->get('end_date', Carbon::now()->toDateString())
+            )->endOfDay();
 
             $query = Opportunity::where('record_status', 1)
                 ->whereBetween('created_at', [$startDate, $endDate])

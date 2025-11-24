@@ -12,6 +12,7 @@ import emplyeeListSvg from '@/assets/Employee List.svg'
 import manageEmployeeSvg from '@/assets/Manage Employee.svg'
 // import manageHomeDesignSvg from '@/assets/Manage Home Design.svg'
 import manageLotSvg from '@/assets/Manage Lot.svg'
+import BoxSvg from '@/assets/box.svg'
 import manageModelHomesSvg from '@/assets/Manage Model Homes.svg'
 import manageRoleSvg from '@/assets/Manage Role.svg'
 import manageSubDivisionSvg from '@/assets/Manage Sub Division.svg'
@@ -62,6 +63,9 @@ export const CalendarIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={calendarSvg} {...props} />
 )
 
+export const ProductHubIcon: React.ElementType = (props: any) => (
+  <SvgIconWrapper src={BoxSvg} size={26} {...props} />
+)
 export const ContactIcon: React.ElementType = (props: any) => (
   <SvgIconWrapper src={contactSvg} {...props} />
 )

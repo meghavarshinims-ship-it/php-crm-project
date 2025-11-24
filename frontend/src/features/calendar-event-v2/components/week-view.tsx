@@ -99,7 +99,7 @@ export default function WeekView({ date }: WeekViewProps) {
 
   const timeToPixels = (time: string) => {
     const [h, m] = time.split(':').map(Number)
-    return (h + 1) * 60 + m
+    return (h * 60 + m) * (64 / 60)
   }
 
   if (isLoading) {
@@ -188,7 +188,7 @@ export default function WeekView({ date }: WeekViewProps) {
                       {positioned.map((event) => {
                         const startPixels = timeToPixels(event.start_time)
                         const endPixels = timeToPixels(event.end_time)
-                        const height = Math.max(endPixels - startPixels, 45)
+                        const height = endPixels - startPixels
 
                         const columnWidth = 100 / event.groupSize
                         const leftOffset = columnWidth * event.col
@@ -214,6 +214,7 @@ export default function WeekView({ date }: WeekViewProps) {
                             viewType='week'
                             fullWidth={false}
                             style={{
+                              display: 'block',
                               position: 'absolute',
                               left: `${leftOffset}%`,
                               width: `${columnWidth}%`,
