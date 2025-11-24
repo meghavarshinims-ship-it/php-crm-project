@@ -191,14 +191,18 @@ class EmailSequenceService
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
             : [];
+        if (!empty($employee->ccemail_sequence)) {
+            $ccFromEmployee = array_map('trim', explode(',', $employee->ccemail_sequence));
+            $ccEmails = array_merge($ccEmails, $ccFromEmployee);
+        }    
         $bccEmails = !empty($sequenceStep->bcc_email)
             ? array_map('trim', explode(',', $sequenceStep->bcc_email))
             : [];
-        if (isset($employee->task_email) && $employee->task_email != '') {
-            $tomail = $employee->task_email;
-        } else {
-            $tomail = $employee->email;
+        if (!empty($employee->bccemail_sequence)) {
+            $bccFromEmployee = array_map('trim', explode(',', $employee->bccemail_sequence));
+            $bccEmails = array_merge($bccEmails, $bccFromEmployee);
         }
+        $tomail = $employee->toemail_sequence;
         $mail = Mail::to($tomail);
         if (!empty($ccEmails)) {
             $mail->cc(is_array($ccEmails) ? $ccEmails : explode(',', $ccEmails));
@@ -307,6 +311,9 @@ class EmailSequenceService
                 'linkedin_url'   => $contact->linkedin_url,
                 'dnd_mail'    => $contact->dnd_mail,
                 'record_status'   => $contact->record_status,
+                'toemail_sequence'   => $contact->toemail_sequence,
+                'ccemail_sequence'   => $contact->ccemail_sequence,
+                'bccemail_sequence'   => $contact->bccemail_sequence,
             ];
             if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($contact->note)) {
                 $contactDetails->note = $contact->note->note ?? '';
@@ -412,6 +419,12 @@ class EmailSequenceService
             case 'Contact DND Mail':
                 //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
+                if($contact)
+                {
+                   $contact->toemail_sequence = $contact->email;
+                   $contact->ccemail_sequence = '';
+                   $contact->bccemail_sequence = '';
+                }
                 break;
 
             case 'Notes':
@@ -419,7 +432,13 @@ class EmailSequenceService
             case 'Notes Update':
                 $note = Note::find($module_id);
                 $contact = $resolveContact($note);
-                $contact->note = $note;
+                if($contact)
+                {
+                    $contact->toemail_sequence = $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                    $contact->note = $note;
+                }
                 break;
 
             case 'Task':
@@ -427,15 +446,29 @@ class EmailSequenceService
                 //case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
-                $contact->task = $task;
+                if($contact)
+                {
+                    $contact->task = $task;
+                    $contact->toemail_sequence = $task->assignedTo->work_email ?? $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                }
+                
                 break;
 
             case 'Appointment':
             case 'Appointment Created':
             case 'Appointment Update':
-                $appointment = CalendarAppointment::find($module_id);
+                $appointment = CalendarAppointment::with(['calendar.teamMember'])->find($module_id);
                 $contact = $resolveContact($appointment);
-                // $contact->appointment = $appointment;
+                if($contact)
+                {
+                    $contact->appointment = $appointment;
+                    $contact->toemail_sequence = $contact->email;
+                    $contact->ccemail_sequence =$appointment->calendar->teamMember->work_email ?? '';
+                    $contact->bccemail_sequence = '';
+                }
+                
                 break;
 
             case 'Opportunity':
@@ -443,15 +476,20 @@ class EmailSequenceService
             case 'Opportunity Updated':
             case 'Opportunity Status Changed':
             case 'Opportunity Stage Changed':
-                $opportunity = Opportunity::with(['source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
+                $opportunity = Opportunity::with(['owner','source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
                 $contact = $resolveContact($opportunity);
-                $contact->opportunity = $opportunity;
+                if($contact)
+                {
+                    $contact->opportunity = $opportunity;
+                    $contact->toemail_sequence = $opportunity->owner->work_email??$contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                }
                 break;
 
             default:
                 $contact = null;
         }
-
         return $contact;
     }
     public function formatSequencetable($response)
