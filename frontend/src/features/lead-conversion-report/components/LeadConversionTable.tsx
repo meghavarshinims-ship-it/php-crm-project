@@ -8,6 +8,8 @@ import {
 } from "@tanstack/react-table";
 import LeadConversionToolbar from "./LeadConversionToolbar";
 import Pagination from "@/components/pagination/pagination";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import type { SortingState } from "@tanstack/react-table";
 
 interface LeadConversionRow {
     Source: string | null;
@@ -17,6 +19,12 @@ interface LeadConversionRow {
     Revenue: string;
     Conversion_Rate: string;
 }
+
+export const getSortIcon = (sort: any) => {
+    if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
+    if (sort === "desc") return <ArrowDown className="ml-2 w-4 h-4" />;
+    return <ArrowUpDown className="ml-2 w-4 h-4" />;
+};
 
 const columns: ColumnDef<LeadConversionRow>[] = [
     { accessorKey: "Source", header: "Source" },
@@ -38,16 +46,20 @@ const LeadConversionTable: React.FC = () => {
 
     // 🔥 triggers toolbar to re-fetch on page change
     const [searchSignal, setSearchSignal] = useState(0);
+    const [sorting, setSorting] = useState<SortingState>([]);
+    const sort_by = sorting[0]?.id || undefined;
+    const sort_order = sorting[0]?.desc ? "desc" : "asc";
 
     const table = useReactTable({
         data,
         columns,
         getCoreRowModel: getCoreRowModel(),
+        onSortingChange: setSorting,
     });
 
     // 🔥 callback from toolbar
     const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
-        console.log("📌 Incoming rows:", rows); 
+        console.log("📌 Incoming rows:", rows);
         setData(Array.isArray(rows) ? rows : []);
         setTotal(totalRecords);
         setLastPage(lastPageNo);
@@ -69,6 +81,8 @@ const LeadConversionTable: React.FC = () => {
                         onDataFetched={handleDataFetched}
                         onSearchTriggered={setSearchTriggered}
                         searchSignal={searchSignal}
+                        sort_order={sort_order}
+                        sort_by={sort_by}
                     />
 
                     <div className="overflow-x-auto mt-3">
@@ -77,11 +91,15 @@ const LeadConversionTable: React.FC = () => {
                                 {table.getHeaderGroups().map((headerGroup) => (
                                     <tr key={headerGroup.id}>
                                         {headerGroup.headers.map((header) => (
-                                            <th key={header.id} className="px-4 py-2 font-semibold border">
-                                                {flexRender(
-                                                    header.column.columnDef.header,
-                                                    header.getContext()
-                                                )}
+                                            <th
+                                                key={header.id}
+                                                className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                                                onClick={header.column.getToggleSortingHandler()}
+                                            >
+                                                <div className="flex items-center">
+                                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                                    {getSortIcon(header.column.getIsSorted())}
+                                                </div>
                                             </th>
                                         ))}
                                     </tr>

@@ -8,6 +8,9 @@ export interface LeadConversionFilters {
     export?: string; // ✅ added for backend Excel export
     limit?: number | null;
     page?: number | null;
+    sort_order?:string;
+    sort_by?:string
+
 }
 
 export const getLeadConversionReport = async (filters: LeadConversionFilters = {}) => {
@@ -19,7 +22,9 @@ export const getLeadConversionReport = async (filters: LeadConversionFilters = {
         sourceIds: filters.sourceIds || null,
         export: filters.export || null, // ✅ include when exporting
         page:filters.page || null,
-        limit:filters?.limit||null
+        limit:filters?.limit||null,
+        sort_order:filters.sort_order,
+        sort_by:filters.sort_by
 
     };
 

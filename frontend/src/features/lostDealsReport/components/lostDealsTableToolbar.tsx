@@ -19,6 +19,8 @@ interface LostDealsTableToolbarProps {
     tableData: any[];
     page: number;
     perPage: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
@@ -26,6 +28,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     onSearchTriggered,
     page,
     perPage,
+     sort_by,
+    sort_order
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -77,6 +81,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
                 page,
                 limit: perPage,
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
             };
 
             const res = await getLostDealsReport(filters);
@@ -118,6 +124,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 ownerIds: ownerIds.length ? ownerIds : undefined,
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 export: "excel",
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
             };
 
             const response = await axios.post("/reports/lost-opportunities", payload, {
@@ -169,10 +177,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         loadDefaults();
     }, []);
 
-    /** Auto Search After Load **/
-    useEffect(() => {
-        if (initialLoaded) handleSearch();
-    }, [initialLoaded]);
+   useEffect(() => {
+      if (initialLoaded) {
+          handleSearch();
+      }
+  }, [initialLoaded, sort_by, sort_order, page]); 
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
