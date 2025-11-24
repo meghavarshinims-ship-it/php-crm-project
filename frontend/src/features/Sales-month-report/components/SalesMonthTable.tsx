@@ -7,6 +7,7 @@ import {
     ColumnDef,
 } from "@tanstack/react-table";
 import SalesMonthToolbar from "./SalesMonthToolbar";
+import Pagination from "@/components/pagination/pagination";
 
 interface SalesPerformanceRow {
     Salesperson: string;
@@ -20,6 +21,21 @@ interface SalesPerformanceRow {
 const SalesMonthTable: React.FC = () => {
     const [data, setData] = useState<SalesPerformanceRow[]>([]);
     const [searchTriggered, setSearchTriggered] = useState(false); // ✅ track search
+    const [page, setPage] = useState(1);
+    const [perPage] = useState(10);  
+    const [total, setTotal] = useState(0);
+    const [lastPage, setLastPage] = useState(1);
+
+      const handleDataFetched = (
+        rows: any[],
+        totalRecords: number,
+        lastPageNo: number
+    ) => {
+        console.log("📌 Incoming rows:",rows)
+        setData(Array.isArray(rows) ? rows : []);
+        setTotal(totalRecords);
+        setLastPage(lastPageNo);
+    };
 
     const columns: ColumnDef<SalesPerformanceRow>[] = [
         { accessorKey: "Salesperson", header: "Team Member" },
@@ -40,9 +56,11 @@ const SalesMonthTable: React.FC = () => {
         <div className="w-full space-y-4">
             <Card className="p-3 gap-0">
                 <SalesMonthToolbar
-                    onDataFetched={setData}
+                    onDataFetched={handleDataFetched}
                     tableData={data}
-                    onSearchTriggered={setSearchTriggered} // ✅ connect trigger
+                    page={page}
+                    perPage={perPage}
+                    onSearchTriggered={setSearchTriggered}
                 />
                 <CardContent className="p-0">
                     <table className="min-w-full border border-gray-200 text-sm">
@@ -95,6 +113,19 @@ const SalesMonthTable: React.FC = () => {
                     </table>
                 </CardContent>
             </Card>
+
+             {/* 🔥 PAGINATION BELOW CARD */}
+            {total >= 0 && (
+                <div className="pb-4 pt-4">
+                    <Pagination
+                        page={page}
+                        total={total}
+                        pageSize={perPage}
+                        lastSize={lastPage}
+                        onPageChange={setPage}
+                    />
+                </div>
+            )}
         </div>
     );
 };

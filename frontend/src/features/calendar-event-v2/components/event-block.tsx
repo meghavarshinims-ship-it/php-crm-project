@@ -12,6 +12,7 @@ interface EventBlockProps {
     color: string
     category: string
     appointment_color?: string
+    showTime?: boolean
   }
   top: number
   className?: string
@@ -24,6 +25,7 @@ interface EventBlockProps {
   style?: React.CSSProperties
   onMouseEnter?: () => void
   onMouseLeave?: () => void
+  showTime?: boolean
 }
 
 export default function EventBlock({
@@ -37,6 +39,7 @@ export default function EventBlock({
   style,
   onMouseEnter,
   onMouseLeave,
+  showTime = true,
 }: EventBlockProps) {
   const colors = getEventColors(
     event.appointment_color || event.color || '#4DB251',
@@ -81,13 +84,13 @@ export default function EventBlock({
     >
       <div className="truncate w-full font-bold">{event.title}</div>
 
-      {(viewType === 'day' || viewType === 'week') && (
+      {(viewType === 'day' || viewType === 'week') && showTime && (
         <div className="font-medium text-xs truncate w-full">
           {parseTime(event.startTime)} – {parseTime(event.endTime)}
         </div>
       )}
 
-      {viewType === 'month' && (
+      {viewType === 'month' && showTime && (
         <div className="text-[11px] opacity-80 truncate w-full">
           {parseTime(event.startTime)}
         </div>
