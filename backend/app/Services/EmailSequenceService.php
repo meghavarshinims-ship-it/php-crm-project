@@ -194,7 +194,7 @@ class EmailSequenceService
         if (!empty($employee->ccemail_sequence)) {
             $ccFromEmployee = array_map('trim', explode(',', $employee->ccemail_sequence));
             $ccEmails = array_merge($ccEmails, $ccFromEmployee);
-        }    
+        }
         $bccEmails = !empty($sequenceStep->bcc_email)
             ? array_map('trim', explode(',', $sequenceStep->bcc_email))
             : [];
@@ -419,11 +419,10 @@ class EmailSequenceService
             case 'Contact DND Mail':
                 //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
-                if($contact)
-                {
-                   $contact->toemail_sequence = $contact->email;
-                   $contact->ccemail_sequence = '';
-                   $contact->bccemail_sequence = '';
+                if ($contact) {
+                    $contact->toemail_sequence = $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
                 }
                 break;
 
@@ -432,8 +431,7 @@ class EmailSequenceService
             case 'Notes Update':
                 $note = Note::find($module_id);
                 $contact = $resolveContact($note);
-                if($contact)
-                {
+                if ($contact) {
                     $contact->toemail_sequence = $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
@@ -446,14 +444,13 @@ class EmailSequenceService
                 //case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
-                if($contact)
-                {
+                if ($contact) {
                     $contact->task = $task;
                     $contact->toemail_sequence = $task->assignedTo->work_email ?? $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
                 }
-                
+
                 break;
 
             case 'Appointment':
@@ -461,14 +458,13 @@ class EmailSequenceService
             case 'Appointment Update':
                 $appointment = CalendarAppointment::with(['calendar.teamMember'])->find($module_id);
                 $contact = $resolveContact($appointment);
-                if($contact)
-                {
+                if ($contact) {
                     $contact->appointment = $appointment;
                     $contact->toemail_sequence = $contact->email;
-                    $contact->ccemail_sequence =$appointment->calendar->teamMember->work_email ?? '';
+                    $contact->ccemail_sequence = $appointment->calendar->teamMember->work_email ?? '';
                     $contact->bccemail_sequence = '';
                 }
-                
+
                 break;
 
             case 'Opportunity':
@@ -476,12 +472,11 @@ class EmailSequenceService
             case 'Opportunity Updated':
             case 'Opportunity Status Changed':
             case 'Opportunity Stage Changed':
-                $opportunity = Opportunity::with(['owner','source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
+                $opportunity = Opportunity::with(['owner', 'source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
                 $contact = $resolveContact($opportunity);
-                if($contact)
-                {
+                if ($contact) {
                     $contact->opportunity = $opportunity;
-                    $contact->toemail_sequence = $opportunity->owner->work_email??$contact->email;
+                    $contact->toemail_sequence = $opportunity->owner->work_email ?? $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
                 }
@@ -559,6 +554,9 @@ class EmailSequenceService
     public function jsonResponse($data, string $successMessage, string $emptyMessage)
     {
         $records = $data['data'] ?? [];
+        $meta = $data['pagination'] ?? null;
+        $sort = $data['sorting'] ?? null;
+        $links = $data['links'] ?? null;
         $hasData = false;
         if (is_array($records)) {
             $hasData = count($records) > 0;
@@ -567,19 +565,31 @@ class EmailSequenceService
         } elseif (!empty($records)) {
             $hasData = true;
         }
+
         if ($hasData) {
-            return response()->json([
-                'status' => true,
+            $response = [
+                'status'  => true,
                 'message' => $successMessage,
-                'data' => $records,
-            ], 200);
+                'data'    => $records,
+            ];
+            if ($meta !== null) {
+                $response['pagination'] = $meta;
+            }
+            if ($sort !== null) {
+                $response['sorting'] = $sort;
+            }
+            if ($links !== null) {
+                $response['links'] = $links;
+            }
+            return response()->json($response, 200);
         }
         return response()->json([
-            'status' => false,
+            'status'  => false,
             'message' => $emptyMessage,
-            'data' => [],
-        ], 404);
+            'data'    => [],
+        ], 200);
     }
+
     public function jsonError($errors = [], string $message = 'Validation failed.', int $statusCode = 422)
     {
         return response()->json([
