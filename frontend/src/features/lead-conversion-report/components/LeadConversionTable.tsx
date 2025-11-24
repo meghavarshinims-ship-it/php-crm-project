@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
@@ -7,9 +7,10 @@ import {
     ColumnDef,
 } from "@tanstack/react-table";
 import LeadConversionToolbar from "./LeadConversionToolbar";
+import Pagination from "@/components/pagination/pagination";
 
 interface LeadConversionRow {
-    Source: string;
+    Source: string | null;
     Total_Leads: number | string;
     Opportunities: number | string;
     Deals_Won: string | number;
@@ -28,7 +29,15 @@ const columns: ColumnDef<LeadConversionRow>[] = [
 
 const LeadConversionTable: React.FC = () => {
     const [data, setData] = useState<LeadConversionRow[]>([]);
-    const [searchTriggered, setSearchTriggered] = useState(false); // ✅ track search
+    const [searchTriggered, setSearchTriggered] = useState(false);
+
+    const [page, setPage] = useState(1);
+    const [perPage] = useState(10);
+    const [total, setTotal] = useState(0);
+    const [lastPage, setLastPage] = useState(1);
+
+    // 🔥 triggers toolbar to re-fetch on page change
+    const [searchSignal, setSearchSignal] = useState(0);
 
     const table = useReactTable({
         data,
@@ -36,69 +45,93 @@ const LeadConversionTable: React.FC = () => {
         getCoreRowModel: getCoreRowModel(),
     });
 
+    // 🔥 callback from toolbar
+    const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
+        console.log("📌 Incoming rows:", rows); 
+        setData(Array.isArray(rows) ? rows : []);
+        setTotal(totalRecords);
+        setLastPage(lastPageNo);
+    };
+
+    // debug
+    useEffect(() => {
+        console.log("📌 Table Data:", data);
+    }, [data]);
+
     return (
-        <Card className="w-full rounded-xl shadow-sm bg-white p-3">
-            <CardContent className="p-0">
-                <LeadConversionToolbar
-                    onDataFetched={setData}
-                    onSearchTriggered={setSearchTriggered} // ✅ pass it
-                />
+        <div className="w-full">
+            <Card className="w-full rounded-xl shadow-sm bg-white p-3">
+                <CardContent className="p-0">
 
-                <div className="overflow-x-auto mt-3">
-                    <table className="min-w-full text-sm text-left border-collapse">
-                        <thead className="bg-gray-100 text-gray-700">
-                            {table.getHeaderGroups().map((headerGroup) => (
-                                <tr key={headerGroup.id}>
-                                    {headerGroup.headers.map((header) => (
-                                        <th
-                                            key={header.id}
-                                            className="px-4 py-2 font-semibold border border-gray-200 text-left"
-                                        >
-                                            {flexRender(
-                                                header.column.columnDef.header,
-                                                header.getContext()
-                                            )}
-                                        </th>
-                                    ))}
-                                </tr>
-                            ))}
-                        </thead>
+                    <LeadConversionToolbar
+                        page={page}
+                        perPage={perPage}
+                        onDataFetched={handleDataFetched}
+                        onSearchTriggered={setSearchTriggered}
+                        searchSignal={searchSignal}
+                    />
 
-                        <tbody>
-                            {table.getRowModel().rows.map((row) => (
-                                <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
-                                    {row.getVisibleCells().map((cell) => (
-                                        <td
-                                            key={cell.id}
-                                            className="px-4 py-2 border border-gray-200 text-left"
-                                        >
-                                            {flexRender(
-                                                cell.column.columnDef.cell,
-                                                cell.getContext()
-                                            )}
+                    <div className="overflow-x-auto mt-3">
+                        <table className="min-w-full text-sm text-left border-collapse">
+                            <thead className="bg-gray-100 text-gray-700">
+                                {table.getHeaderGroups().map((headerGroup) => (
+                                    <tr key={headerGroup.id}>
+                                        {headerGroup.headers.map((header) => (
+                                            <th key={header.id} className="px-4 py-2 font-semibold border">
+                                                {flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                            </th>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </thead>
+
+                            <tbody>
+                                {table.getRowModel().rows.map((row) => (
+                                    <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
+                                        {row.getVisibleCells().map((cell) => (
+                                            <td key={cell.id} className="px-4 py-2 border">
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext()
+                                                )}
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+
+                                {data.length === 0 && (
+                                    <tr>
+                                        <td colSpan={columns.length} className="text-center py-6 text-gray-500">
+                                            {searchTriggered
+                                                ? "No data available"
+                                                : "Use filters above to fetch results."}
                                         </td>
-                                    ))}
-                                </tr>
-                            ))}
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </CardContent>
+            </Card>
 
-                            {/* ✅ Show messages based on state */}
-                            {data.length === 0 && (
-                                <tr>
-                                    <td
-                                        colSpan={columns.length}
-                                        className="text-center py-6 text-gray-500"
-                                    >
-                                        {searchTriggered
-                                            ? "No data available"
-                                            : "Click the filters above to view data."}
-                                    </td>
-                                </tr>
-                            )}
-                        </tbody>
-                    </table>
+            {total > 0 && (
+                <div className="pb-4 pt-4">
+                    <Pagination
+                        page={page}
+                        total={total}
+                        pageSize={perPage}
+                        lastSize={lastPage}
+                        onPageChange={(newPage) => {
+                            setPage(newPage);
+                            setSearchSignal(prev => prev + 1); // 🔥 refetch on page change
+                        }}
+                    />
                 </div>
-            </CardContent>
-        </Card>
+            )}
+        </div>
     );
 };
 

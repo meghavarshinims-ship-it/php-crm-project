@@ -16,11 +16,16 @@ import { PageHeader } from "@/components/ui/page-header"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator, } from "@/components/ui/breadcrumb"
 import { Folder, List } from "lucide-react"
 import axios from "axios"
+import { useQueryClient } from "@tanstack/react-query"
 
 // 🧩 Fetch templates for a given folder
 const fetchTemplatesByFolder = async (folderId: number, page: number, search: string) => {
   const { data } = await axios.get("/email-templates", {
-    params: { page, search, email_template_folder_id: folderId },
+    params: { 
+      page, 
+      name: search, 
+      email_template_folder_id: folderId 
+    },
   })
   return data
 }
@@ -38,7 +43,6 @@ const DocumentListView: React.FC = () => {
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState("")
   // const [activeTab, setActiveTab] = useState("Templates")
-  
 
   // 📄 Fetch email templates for folder
   const {
@@ -67,7 +71,7 @@ const DocumentListView: React.FC = () => {
   const emailMarketingUrl = `/${identifier}/email-marketing`
 
   const handleSearch = useCallback((query: string) => {
-    setSearch(query.toLowerCase())
+    setSearch(query)
     setPage(1)
   }, [])
 
@@ -75,19 +79,44 @@ const DocumentListView: React.FC = () => {
     alert("Add new email template")
   }
 
+  const handleRefresh = () => {
+    queryClient.invalidateQueries({
+      queryKey: ["email-templates", folderId, page, search]
+    })
+  }
+
+
   // 🧾 Extract data from templates API response
   const templates = templatesData?.data || []
   const total = templatesData?.meta?.total || 0
   const perPage = templatesData?.meta?.per_page || 10
   const lastPage = templatesData?.meta?.last_page || 1
 
+  const queryClient = useQueryClient()
+
   // 📊 Columns
+  // const documentColumns = useMemo(
+  //   () => getDocumentColumns({ folderId, onDelete: undefined }) as ColumnDef<DocumentItem, any>[],
+  //   [folderId]
+  // )
   const documentColumns = useMemo(
-    () => getDocumentColumns() as ColumnDef<DocumentItem, any>[],
-    []
+      () => getDocumentColumns({ folderId, onDelete: handleRefresh }) as ColumnDef<DocumentItem, any>[],
+      [folderId, page, search]
   )
 
-  
+  function EmailTemplatesTableSkeleton() {
+      return (
+          <div className="divide-y">
+              {[...Array(3)].map((_, row) => (
+                  <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                      {[...Array(3)].map((_, col) => (
+                          <Skeleton key={col} className="h-4 w-24" />
+                      ))}
+                  </div>
+              ))}
+          </div>
+      );
+  }
 
   return (
     <>
@@ -130,12 +159,21 @@ const DocumentListView: React.FC = () => {
                           {/* <TableTemplates /> */}
 
                           {/* 🔍 Toolbar (Search + Add button) */}
-                          <TableToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} />
+                          <TableToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} folderId={folderId} />
 
                           {/* 🧾 Table */}
                           {isTemplatesLoading ? (
-                            <div className="p-6">
-                              <Skeleton className="h-40 w-full" />
+                            <div className="pl-0 lg:pl-3 pr-0 md:pr-4 mt-3">
+                              <div className="border rounded-md">
+                                  <div className="bg-[#F3F4F8] h-[50px] border-b">
+                                      <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                                          {[...Array(6)].map((_, i) => (
+                                              <Skeleton key={i} className="h-4 w-20" />
+                                          ))}
+                                      </div>
+                                  </div>
+                                  <EmailTemplatesTableSkeleton />
+                              </div>
                             </div>
                           ) : isTemplatesError ? (
                             <Card>
@@ -177,9 +215,6 @@ const DocumentListView: React.FC = () => {
               </div>
           </div>
       </Main>
-
-
-      
     </>
   )
 }

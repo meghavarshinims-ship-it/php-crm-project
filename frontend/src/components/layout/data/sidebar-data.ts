@@ -234,12 +234,6 @@ export function getSidebarData(identifier: any): SidebarData {
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
-              {
-                title: 'Default-Template',
-                url: `/${identifier}/default-template`,
-                icon: Emailsidebaricon,
-                permission: 'settings.whatsapp_setup.view',
-              },
             ],
           },
           // {
@@ -301,7 +295,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'User Role',
+                title: 'Roles & Permissions',
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,

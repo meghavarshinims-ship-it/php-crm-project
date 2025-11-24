@@ -180,7 +180,9 @@ export default function DayView({ date }: DayViewProps) {
                   {arrangedEvents.map((event) => {
                     const startPixels = timeToPixels(event.start_time)
                     const endPixels = timeToPixels(event.end_time)
-                    const height = Math.max(endPixels - startPixels, 46)
+                    // const height = Math.max(endPixels - startPixels, 46)
+                    const height = endPixels - startPixels
+                    const showTime = height > 35;
 
                     const widthPercent = 100 / event.groupSize
                     const leftOffset = widthPercent * event.col
@@ -203,6 +205,7 @@ export default function DayView({ date }: DayViewProps) {
                           top={startPixels}
                           height={height}
                           fullWidth={false}
+                          showTime={showTime}               // ⬅️ ADD THIS
                           style={{
                             position: 'absolute',
                             left: `${leftOffset}%`,
