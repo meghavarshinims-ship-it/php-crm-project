@@ -112,7 +112,7 @@ class EmployeeImport implements ToCollection, WithHeadingRow, WithValidation, Sk
             : $firstName;
         $customUrl = generateUniqueCalendarUrl($identifier, $fullNameSlug);
         $calendarData = [
-            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))),
             'description' => "This is {$employee->first_name}" . 
                             (!empty($employee->last_name) ? " {$employee->last_name}" : '') . 
                             " default calendar",
