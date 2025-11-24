@@ -8,6 +8,10 @@ import {
 } from "@tanstack/react-table";
 import LostDealsTableToolbar from "./lostDealsTableToolbar";
 import Pagination from "@/components/pagination/pagination";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import type { SortingState } from "@tanstack/react-table";
+
+
 
 interface LostDealRow {
     Opportunity: string;
@@ -17,6 +21,12 @@ interface LostDealRow {
     Lost_Date: string;
     Owner: string;
 }
+
+export const getSortIcon = (sort: any) => {
+    if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
+    if (sort === "desc") return <ArrowDown className="ml-2 w-4 h-4" />;
+    return <ArrowUpDown className="ml-2 w-4 h-4" />;
+};
 
 const LostDealsTable: React.FC = () => {
 
@@ -28,6 +38,10 @@ const LostDealsTable: React.FC = () => {
 
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
+    const [sorting, setSorting] = useState<SortingState>([]);
+
+   const sort_by = sorting[0]?.id || undefined;
+    const sort_order = sorting[0]?.desc ? "desc" : "asc";
 
     const handleDataFetched = (rows: any[], totalCount: number, lastPageNo: number) => {
         console.log("📌 Incoming rows:", rows);
@@ -50,6 +64,8 @@ const LostDealsTable: React.FC = () => {
         data: tableData,
         columns,
         getCoreRowModel: getCoreRowModel(),
+        state: { sorting },
+        onSortingChange: setSorting,
     });
 
     return (
@@ -63,6 +79,8 @@ const LostDealsTable: React.FC = () => {
                         onDataFetched={handleDataFetched}
                         page={page}
                         perPage={perPage}
+                        sort_order={sort_order}
+                        sort_by={sort_by}
                     />
 
                     <div className="overflow-x-auto mt-3">
@@ -70,9 +88,16 @@ const LostDealsTable: React.FC = () => {
                             <thead className="bg-gray-100">
                                 {table.getHeaderGroups().map((hg) => (
                                     <tr key={hg.id}>
-                                        {hg.headers.map((h) => (
-                                            <th key={h.id} className="px-4 py-2 border">
-                                                {flexRender(h.column.columnDef.header, h.getContext())}
+                                        {hg.headers.map((header) => (
+                                            <th
+                                                key={header.id}
+                                                className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                                                onClick={header.column.getToggleSortingHandler()}
+                                            >
+                                                <div className="flex items-center">
+                                                    {flexRender(header.column.columnDef.header, header.getContext())}
+                                                    {getSortIcon(header.column.getIsSorted())}
+                                                </div>
                                             </th>
                                         ))}
                                     </tr>

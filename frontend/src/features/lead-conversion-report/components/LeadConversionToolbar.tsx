@@ -18,6 +18,8 @@ interface LeadConversionToolbarProps {
     page: number;
     perPage: number;
     searchSignal: number;
+     sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
@@ -26,6 +28,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     page,
     perPage,
     searchSignal,
+    sort_by,
+    sort_order
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -34,28 +38,30 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-    const [sourceIds, setSourceIds] = useState<number[]>([]);  // FIXED
+    const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
 
-    // ⭐ Load defaults
+    // ⭐ Load defaults on first load
     useEffect(() => {
         const loadDefaults = async () => {
             const from = startOfMonth(new Date());
             const to = endOfMonth(new Date());
             setDateRange({ from, to });
 
+            // Load Team Members
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch {}
 
+            // Load Sources + Select ALL
             try {
                 const res = await listSources();
                 setSources(res || []);
-                setSourceIds([]); // ❌ FIXED (previously selected all)
+                setSourceIds(res?.map((s: any) => s.id) || []);  // ⬅⬅⬅ AUTO SELECT ALL SOURCES
             } catch {}
 
             setTimeout(() => setInitialLoaded(true), 0);
@@ -64,13 +70,14 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         loadDefaults();
     }, []);
 
-    // ⭐ Auto search after defaults are ready
+    // ⭐ Auto search once defaults loaded
     useEffect(() => {
         if (initialLoaded) {
             handleSearch();
         }
-    }, [initialLoaded, searchSignal]);
+    }, [initialLoaded,sort_by, sort_order, searchSignal]);
 
+    // ⭐ SEARCH FUNCTION
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) return;
 
@@ -82,9 +89,11 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length ? ownerIds : undefined,
-                sourceIds: sourceIds.length ? sourceIds : undefined, // works now
+                sourceIds: sourceIds.length ? sourceIds : undefined,
                 page,
                 limit: perPage,
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
             };
 
             console.log("Filters sent:", filters);
@@ -108,7 +117,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
-        setSourceIds([]);  // FIXED
+        setSourceIds([]); 
         onDataFetched([], 0, 1);
         onSearchTriggered(false);
         setFiltersApplied(false);
@@ -118,7 +127,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
 
-                {/* DATE RANGE */}
+                {/* DATE RANGE PICKER */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
@@ -147,7 +156,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
                 </div>
 
-                {/* SOURCE SELECT */}
+                {/* SOURCE SELECT — NOW AUTO SELECTS ALL */}
                 <div className="w-[220px]">
                     <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>

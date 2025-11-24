@@ -16,13 +16,17 @@ interface SalesMonthToolbarProps {
     tableData: any[];
     page: number;
     perPage: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
     page,
-    perPage
+    perPage,
+    sort_by,
+    sort_order
 }) => {
 
     const [loading, setLoading] = useState(false);
@@ -55,8 +59,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
     }, [exportMenuOpen]);
 
-
-    /** Load Defaults (Current Month + Team Members) */
+    /** Load Defaults */
     useEffect(() => {
         const loadDefaults = async () => {
             const today = new Date();
@@ -67,8 +70,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
-                const members = res?.data || [];
-                setOwnerIds(members.map((m: any) => m.id));
+                setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch (err) {
                 console.error("Team members fetch error:", err);
             }
@@ -79,17 +81,17 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         loadDefaults();
     }, []);
 
-
-    /** Auto Search Once Defaults Are Ready */
-    useEffect(() => {
-        if (initialLoaded) handleSearch();
-    }, [initialLoaded]);
-
+    /** Auto Search After Defaults Loaded */
+ useEffect(() => {
+    if (initialLoaded) {
+        handleSearch();
+    }
+}, [initialLoaded, sort_by, sort_order, page]); 
 
     /** SEARCH */
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before searching.");
+            toast.warning("Please select a date range.");
             return;
         }
 
@@ -102,12 +104,14 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
                 page,
                 limit: perPage
             };
 
             const result = await getSalesPerformanceReport(filters);
-            console.log("result=========",result)
+
             onDataFetched(
                 result?.data?.data || [],
                 result?.data?.pagination?.total || 0,
@@ -116,12 +120,11 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
         } catch (err) {
             console.error("SEARCH ERROR:", err);
-            toast.error("Failed to fetch sales performance data.");
+            toast.error("Failed to fetch data.");
         } finally {
             setLoading(false);
         }
     };
-
 
     /** CLEAR FILTERS */
     const handleClearFilters = () => {
@@ -135,11 +138,10 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         toast.info("Filters cleared.");
     };
 
-
-    /** EXPORT (EXCEL) */
+    /** EXPORT */
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.");
+            toast.warning("Please select a date range.");
             return;
         }
 
@@ -149,12 +151,12 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
-                exportType: "excel" as const,   // 🔥 IMPORTANT
+                ownerIds,
+                sort_by,
+                sort_order,
                 page,
-                limit: perPage,
+                limit: perPage
             };
-
 
             const blobData = await getSalesPerformanceReport(filters);
 
@@ -170,8 +172,8 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             window.URL.revokeObjectURL(url);
 
             toast.success("Excel downloaded!");
+
         } catch (err) {
-            console.error("EXPORT ERROR:", err);
             toast.error("Failed to export Excel.");
         } finally {
             setExporting(false);
@@ -179,10 +181,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
         }
     };
 
-
-    const hasActiveFilters =
-        dateRange?.from || dateRange?.to || ownerIds.length > 0;
-
+    const hasActiveFilters = dateRange?.from || dateRange?.to || ownerIds.length > 0;
 
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
@@ -205,7 +204,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(range) => setDateRange(range)}
                         />
                     </PopoverContent>
                 </Popover>

@@ -8,6 +8,8 @@ export interface LostDealsFilters {
     exportType?: "excel";
     page?: number;
     limit?: number;
+    sort_by?:string;
+    sort_order?:string;
 }
 
 export const getLostDealsReport = async (filters: LostDealsFilters = {}) => {
@@ -19,6 +21,8 @@ export const getLostDealsReport = async (filters: LostDealsFilters = {}) => {
         page: filters.page || 1,
         limit: filters.limit || 10,
         export: filters.exportType === "excel" ? "excel" : undefined,
+        sort_by: filters.sort_by,
+        sort_order:filters.sort_order
     };
 
     try {

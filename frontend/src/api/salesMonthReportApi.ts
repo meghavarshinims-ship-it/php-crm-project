@@ -7,6 +7,9 @@ export interface SalesPerformanceFilters {
     page?: number;        // ✅ added for pagination
     limit?: number;       // ✅ added for pagination
     exportType?: "excel"; // optional export
+    sort_order?:string
+    sort_by?:string
+
 }
 
 /**
@@ -22,6 +25,8 @@ export const getSalesPerformanceReport = async (
         page: filters.page || 1,
         limit: filters.limit || 10,
         export: filters.exportType || undefined, // backend expects export='excel'
+        sort_order:filters.sort_order,
+        sort_by:filters.sort_by
     };
 
     // == EXPORT EXCEL ==
