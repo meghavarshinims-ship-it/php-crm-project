@@ -32,15 +32,18 @@ class EmailSequenceController extends Controller
             ->paginateData($limit);
         return response()->json($sequences);
     }
-    public function all()
+    public function all(Request $request)
     {
+        $limit = $request->limit ?? 10; // default 10
+
         $sequences = EmailSequence::withTrashed()
             ->with(['timezone', 'employee'])
             ->latest()
-            ->get();
+            ->paginate($limit);
 
         return response()->json($sequences);
     }
+
 
     /**
      * Store a new sequence.
