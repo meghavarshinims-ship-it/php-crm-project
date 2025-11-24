@@ -706,10 +706,10 @@ useEffect(() => {
 
                       <div className="max-h-[200px] overflow-y-auto">
                         <SelectGroup>
+                          <SelectItem value="none">None</SelectItem>
                           {!loadingTemplates && filteredTemplates.map((tpl) => (
                             <SelectItem key={tpl.id} value={String(tpl.id)}>{tpl.name}</SelectItem>
                           ))}
-                          <SelectItem value="none">None</SelectItem>
                           {!loadingTemplates && filteredTemplates.length === 0 && <SelectItem value="no-results" disabled>No results found</SelectItem>}
                         </SelectGroup>
                       </div>
