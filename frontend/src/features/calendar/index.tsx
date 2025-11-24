@@ -6,7 +6,7 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader>Calendar</PageHeader>
-      <Main className='h-screen bg-white pt-3 pl-3'>
+      <Main className=' bg-white pt-3 pl-3'>
         <CalendarManagement />
       </Main>
     </>

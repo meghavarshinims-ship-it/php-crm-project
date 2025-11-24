@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight, Menu } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Menu, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -99,14 +99,6 @@ export default function Header({
           >
             <Menu className='h-4 w-4' />
           </Button>
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={handleToday}
-            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm'
-          >
-            Today
-          </Button>
 
           <div className='flex items-center gap-1 md:gap-2'>
             <Button
@@ -134,6 +126,14 @@ export default function Header({
 
 
         <div className='flex items-center gap-1 md:gap-3'>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={handleToday}
+            className='border-1  border-primary text-primary px-2 text-xs md:px-4 md:text-sm h-[36px]'
+          >
+            Today
+          </Button>
           <div className="flex items-center">
             <Select
               value={view}
@@ -151,10 +151,15 @@ export default function Header({
           </div>
 
           <Button
-            className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm'
+            className='bg-primary text-primary-foreground px-2 text-xs md:px-4 md:text-sm flex flex-row'
             onClick={onAddSchedule}
           >
-            <span className='hidden sm:inline'>+ Add Schedule</span>
+            <span className='hidden sm:inline'>
+              <Plus /> 
+            </span>
+            <span className='hidden sm:inline'>
+              Add Schedule
+            </span>
             <span className='sm:hidden'>+</span>
           </Button>
         </div>

@@ -32,6 +32,8 @@ import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 import { Option } from '@/types/api';
 import { SelectField } from '../form/SelectField';
 import { getUserLocation } from '@/api/Employee';
+import { getSources } from '@/api/Opportunity';
+import { SourceSelect } from './sourceSelect';
 
 interface ContactFormValues {
     username: string;
@@ -103,6 +105,8 @@ interface ContactFormValues {
     country_id: string;
     state_id: string;
     city_id: string;
+    source: string;      // selected source name for UI
+    source_id: string;   // real id to send to backend
 }
 
 interface SelectOption {
@@ -712,6 +716,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [verifyingEmail, setVerifyingEmail] = useState(false);
     const [verifyingPersonalEmail, setVerifyingPersonalEmail] = useState(false);
     const permission = usePermissionStore((state) => state.industryType)
+    const [sourceOptions, setSourceOptions] = useState<any[]>([]);
 
     const form = useForm<ContactFormValues>({
         defaultValues: {
@@ -750,6 +755,12 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
     const [isCitiesLoading, setIsCitiesLoading] = useState(false)
     const [isStateLoading, setIsStateLoading] = useState(false)
 
+    useEffect(() => {
+        getSources().then((res) => {
+            setSourceOptions(res); // already [{id,name}]
+        });
+    }, []);
+
     const fetchContact = async () => {
         setIsLoading(true);
         try {
@@ -775,7 +786,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 const selectedHomeReqs = contact.homeRequirements.map((r: any) => String(r.id));
                 form.setValue('homeRequirement', selectedHomeReqs);
             }
-
+            if (contact?.source_detail) {
+                form.setValue("source", contact.source_detail.name || ""); // name in dropdown
+                form.setValue("source_id", String(contact.source_detail.id || "")); // id for payload
+            }
             // Prefill form fields
             form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
             // form.setValue('phone_no', formatPhoneNumber(contact.phone_no) || '');
@@ -1141,6 +1155,10 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
             //             value !== undefined
             //     )
             // );
+            if (data.source_id) {
+                payload.source_id = data.source_id;   // ✅ instead of cleanedPayload.source_id
+            }
+
             if (data.secondaryContactNo || data.secondaryEmail || data.secondaryName || data.relationship) {
                 payload.secondary_contacts = {
                     first_name: data.secondaryName || null,
@@ -1347,18 +1365,18 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                             : 'Jerry Helfer'}
                     </h2>
 
-                    {contactTags.length > 0 && 
-                    <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
-                        {contactTags.map((tag, i) => (
-                            <span
-                                key={tag.name}
-                                className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
-                            >
-                                <span className="pr-1 text-lg scale-[1.2]">•</span>
-                                <span className="font-semibold text-xs">{tag.name}</span>
-                            </span>
-                        ))}
-                        {/* {contactTags.length > 2 && (
+                    {contactTags.length > 0 &&
+                        <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
+                            {contactTags.map((tag, i) => (
+                                <span
+                                    key={tag.name}
+                                    className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
+                                >
+                                    <span className="pr-1 text-lg scale-[1.2]">•</span>
+                                    <span className="font-semibold text-xs">{tag.name}</span>
+                                </span>
+                            ))}
+                            {/* {contactTags.length > 2 && (
                             <span
                                 onClick={() => setOpenShowAllTags(true)}
                                 className="cursor-pointer text-xs font-semibold text-blue-600"
@@ -1366,7 +1384,7 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 +{contactTags.length - 2} more
                             </span>
                         )} */}
-                    </div>}
+                        </div>}
                 </div>
                 <div>
                     <span
@@ -1510,6 +1528,15 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                     </span>
                                 )}
                             </div>
+
+                            <SourceSelect
+                                value={form.watch("source")}
+                                sources={sourceOptions}
+                                onChange={(val) => form.setValue("source", val)}
+                                setValue={(id :any) => form.setValue("source_id", id)}
+                                onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
+                            />
+
                             <div className='relative'>
                                 <FormInput control={form.control} name="business_email" label="Secondary Email" placeholder="Enter Secondary Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
                                 {

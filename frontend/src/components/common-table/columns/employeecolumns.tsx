@@ -68,7 +68,7 @@ export const getEmployeeColumns = ({
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={emp?.profile_picture || ''} />
-                                <AvatarFallback className="font-bold" style={{ color: color.text, backgroundColor: color.bg }}>
+                                <AvatarFallback className="font-normal" style={{ color: color.text, backgroundColor: color.bg }}>
                                     {emp?.first_name
                                         ? emp.first_name.charAt(0).toUpperCase()
                                         : "?"}
@@ -382,7 +382,7 @@ export const getEmployeeColumns = ({
                                                 ) : (
                                                     <Check className="w-4 h-4" />
                                                 )}
-                                                {status === "active" ? "Terminate" : "Activate"}
+                                                {status === "active" ? "Deactivate" : "Activate"}
                                             </button>
                                         )}
 
@@ -390,11 +390,11 @@ export const getEmployeeColumns = ({
                                             <DialogContent className="sm:max-w-[425px]">
                                                 <DialogHeader>
                                                     <DialogTitle>
-                                                        {status === "active" ? "Terminate" : "Activate"} Employee
+                                                        {status === "active" ? "Deactivate" : "Activate"} Employee
                                                     </DialogTitle>
                                                     <DialogDescription>
                                                         Are you sure you want to{" "}
-                                                        {status === "active" ? "terminate" : "activate"}{" "}
+                                                        {status === "active" ? "deactivate" : "activate"}{" "}
                                                         {emp.first_name} {emp.last_name}?
                                                     </DialogDescription>
                                                 </DialogHeader>
@@ -412,10 +412,10 @@ export const getEmployeeColumns = ({
                                                         {loading ? (
                                                             <>
                                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                {status === "active" ? "Terminating..." : "Activating..."}
+                                                                {status === "active" ? "Deactivating..." : "Activating..."}
                                                             </>
                                                         ) : (
-                                                            status === "active" ? "Terminate" : "Activate"
+                                                            status === "active" ? "Deactivate" : "Activate"
                                                         )}
                                                     </Button>
                                                 </DialogFooter>

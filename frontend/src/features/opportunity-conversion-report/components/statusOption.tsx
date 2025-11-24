@@ -1,0 +1,113 @@
+import { useState, useMemo } from "react"
+import { Button } from "@/components/ui/button"
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ChevronDown } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
+
+const STATUS_OPTIONS = [
+  { label: "Converted", value: "Converted" },
+  { label: "Not Converted", value: "Not Converted" },
+]
+
+export function MultiSelectStatus({
+  value = [],
+  onChange,
+  placeholder = "Select Status",
+  className,
+}: {
+  value: string[]
+  onChange: (val: string[]) => void
+  placeholder?: string
+  className?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+
+  // Filter search
+  const filteredOptions = useMemo(() => {
+    if (!searchTerm.trim()) return STATUS_OPTIONS
+    return STATUS_OPTIONS.filter((o) =>
+      o.label.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  }, [searchTerm])
+
+  const allSelected = value.length === STATUS_OPTIONS.length
+
+  const toggleValue = (val: string) => {
+    if (value.includes(val)) {
+      onChange(value.filter((v) => v !== val))
+    } else {
+      onChange([...value, val])
+    }
+  }
+
+  const handleSelectAll = () => {
+    if (allSelected) onChange([])
+    else onChange(STATUS_OPTIONS.map((o) => o.value))
+  }
+
+  const selectedLabels = value.join(", ")
+
+  return (
+    <div className="space-y-2">
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className={cn(
+              "w-[180px] justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]",
+              className
+            )}
+          >
+            <span className="truncate">
+              {selectedLabels || placeholder}
+            </span>
+            <ChevronDown className={`w-4 h-4 ml-2 transition-transform ${open ? "rotate-180" : "rotate-0"}`} />
+          </Button>
+        </PopoverTrigger>
+
+        <PopoverContent className="w-[220px] p-2" align="start">
+
+          {/* Search box (optional) */}
+          <Input
+            placeholder="Search..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="mb-2 h-[35px] text-sm shadow-none"
+          />
+
+          {/* Select All */}
+          <div
+            className="flex items-center gap-2 px-2 py-1 mb-1 hover:bg-gray-50 rounded cursor-pointer"
+            onClick={handleSelectAll}
+          >
+            <Checkbox checked={allSelected} />
+            <span className="text-sm font-medium text-blue-600">
+              {allSelected ? "Clear All" : "Select All"}
+            </span>
+          </div>
+
+          {/* Options list */}
+          <div className="max-h-40 overflow-y-auto space-y-1">
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option) => (
+                <div
+                  key={option.value}
+                  className="flex items-center gap-2 px-2 py-1 hover:bg-gray-50 rounded cursor-pointer"
+                  onClick={() => toggleValue(option.value)}
+                >
+                  <Checkbox checked={value.includes(option.value)} />
+                  <span className="text-sm">{option.label}</span>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-gray-500 text-center py-3">No status found</p>
+            )}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  )
+}

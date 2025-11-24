@@ -13,7 +13,7 @@ use App\Exports\GenericReportExport;
 
 class ReportController extends Controller
 {
-   
+
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
@@ -68,7 +68,7 @@ class ReportController extends Controller
                 'Total Value',
                 'Average Deal Size',
                 'Win Rate (%)'
-            ],$filters), 'sales_performance_report.xlsx');
+            ], $filters), 'sales_performance_report.xlsx');
         }
 
         $offset = ($page - 1) * $limit;
@@ -139,7 +139,7 @@ class ReportController extends Controller
                 'Stage',
                 'Lost Date',
                 'Owner'
-            ],$filters), 'lost_opportunities_report.xlsx');
+            ], $filters), 'lost_opportunities_report.xlsx');
         }
 
         $offset = ($page - 1) * $limit;
@@ -202,7 +202,7 @@ class ReportController extends Controller
                 'Deals Won',
                 'Revenue',
                 'Conversion Rate (%)'
-            ],$filters), 'contacts_opportunities_report.xlsx');
+            ], $filters), 'contacts_opportunities_report.xlsx');
         }
 
         $offset = ($page - 1) * $limit;
@@ -224,16 +224,17 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
-            'status' => 'nullable|string|in:All,Converted,Not Converted',
+            'status' => 'array|nullable',
             'limit' => 'nullable|integer|min:1',
             'export' => 'nullable|string|in:excel'
         ]);
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
+
         $sources = $request->sourceIds ?? [];
         $owners = $request->ownerIds ?? [];
-        $status = $request->status ?? 'All';
+        $statuses = $request->status ?? [];
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
 
@@ -262,34 +263,49 @@ class ReportController extends Controller
                 $query->whereIn('contacts.source_Id', $sources);
             })
             ->groupBy('contacts.first_name', 'contacts.source', 'contacts.created_at')
-            ->when($status !== 'All', function ($query) use ($status) {
-                if ($status === 'Converted') {
-                    $query->havingRaw('COUNT(opportunities.id) > 0');
-                } elseif ($status === 'Not Converted') {
-                    $query->havingRaw('COUNT(opportunities.id) = 0');
+
+            // MULTI-SELECT STATUS FILTER (Converted / Not Converted)
+            ->when(!empty($statuses), function ($query) use ($statuses) {
+
+                $conditions = [];
+
+                if (in_array('Converted', $statuses)) {
+                    $conditions[] = 'COUNT(opportunities.id) > 0';
+                }
+
+                if (in_array('Not Converted', $statuses)) {
+                    $conditions[] = 'COUNT(opportunities.id) = 0';
+                }
+
+                // Combine OR conditions
+                if (!empty($conditions)) {
+                    $query->havingRaw('(' . implode(' OR ', $conditions) . ')');
                 }
             })
             ->orderByDesc('contacts.created_at')
             ->get();
-        // dd($results);
+
+        // EXCEL EXPORT
         if ($request->export === 'excel') {
             $filters = [
                 'From' => $from->format('Y-m-d'),
                 'To' => $to->format('Y-m-d'),
                 'Owner IDs' => !empty($owners) ? implode(', ', $owners) : 'All',
                 'Source IDs' => !empty($sources) ? implode(', ', $sources) : 'All',
-                'Status' => $status,
+                'Status' => !empty($statuses) ? implode(', ', $statuses) : 'All',
             ];
-            return Excel::download(new GenericReportExport($results, [
-                'Contact Name',
-                'Source',
-                'Contact Date',
-                'Opportunities',
-                'Total Value',
-                'Conversion Status'
-            ],$filters), 'contact_conversion_report.xlsx');
+
+            return Excel::download(
+                new GenericReportExport(
+                    $results,
+                    ['Contact Name', 'Source', 'Contact Date', 'Opportunities', 'Total Value', 'Conversion Status'],
+                    $filters
+                ),
+                'contact_conversion_report.xlsx'
+            );
         }
 
+        // PAGINATION
         $offset = ($page - 1) * $limit;
         $paginatedData = $results->slice($offset, $limit)->values();
 
@@ -298,6 +314,7 @@ class ReportController extends Controller
             'pagination' => $this->paginateMeta($results->count(), $page, $limit)
         ], 'Contacts conversion report fetched successfully.', 'No data found.');
     }
+
 
     /**
      * ✅ Common JSON Response
@@ -317,7 +334,7 @@ class ReportController extends Controller
             'status' => false,
             'message' => $emptyMessage,
             'data' => [],
-        ], 404);
+        ], 200);
     }
 
     /**

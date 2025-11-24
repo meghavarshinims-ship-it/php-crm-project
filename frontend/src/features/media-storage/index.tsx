@@ -10,9 +10,9 @@ export default function MediaStorageLayout() {
   return (
     <MediaStorageProvider>
       <PageHeader showBackButton backTo={`/${identifier}/`}>
-        Media Storage
+       Assets
       </PageHeader>
-      <Main className='h-screen bg-white pt-3 pl-3'>
+      <Main className=' bg-white pt-3 pl-3'>
         <MediaStorage />
       </Main>
     </MediaStorageProvider>

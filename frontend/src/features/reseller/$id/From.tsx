@@ -171,7 +171,7 @@ export const resellerSchema = z
 type ResellerFormValues = z.infer<typeof resellerSchema>
 
 export const allowLettersOnly = (value: string | undefined) => (e: React.KeyboardEvent<HTMLInputElement>) => {
-  const isLetter = /^[A-Za-z]$/.test(e.key);
+  const isLetter = /^[A-Za-z0-9]$/.test(e.key);
   const isSpace = e.key === " ";
   const isControlKey = ["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key);
   if ((value?.length ?? 0) === 0 && isSpace) {

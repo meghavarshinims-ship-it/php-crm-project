@@ -672,7 +672,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
 
   const { errors, validateForm, handleChange } =
-  useEmployeeFormValidator(formData, setFormData, employeeId);
+  useEmployeeFormValidator(formData, setFormData, employeeId,phoneCountryCodeMobile,phoneCountryCodeWork);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -1040,7 +1040,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus: false,
                   }}
                   containerClass='w-full'
-                  inputClass={`flex items-center border border-gray-400 ring-1 ring-gray-400 rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
+                  inputClass={`flex items-center border border-gray-300  rounded-md overflow-hidden bg-white ${errors[field] ? 'ring-1 ring-destructive' : 'focus-within:ring-2 focus-within:ring-ring/90'}`}
                   buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                   dropdownClass='overflow-auto top-8'
                   enableSearch={true}
@@ -1352,17 +1352,20 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     autoFocus={false}
                   />
                 </div> 
-                {filteredUserTimezone.length > 0 ? (
-                filteredUserTimezone.map((time) => (
-                  <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
-                    {time.name}
-                  </SelectItem>
-                ))
-                 ) : (
-                <div className='text-muted-foreground px-4 py-2 text-sm'>
-                  No data found
+                {/* Scrollable List */}
+                <div className='max-h-64 overflow-y-auto'>
+                  {filteredUserTimezone.length > 0 ? (
+                    filteredUserTimezone.map((time) => (
+                      <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
+                        {time.name}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
                 </div>
-               )}
               </SelectContent>
             </Select>
 
@@ -1629,7 +1632,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <Button
           type='button'
           variant='outline'
-          className='h-[48px] w-[155px] px-6'
+          className='px-6'
           onClick={resetForm}
           disabled={loading}
         >
@@ -1637,7 +1640,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         </Button>
         <Button
           type='submit'
-          className='h-[48px] w-[155px] rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
+          className='rounded-md bg-[var(--crm-btn-color)] px-4 py-2 text-white'
           disabled={loading}
         >
           {submitButtonLabel}

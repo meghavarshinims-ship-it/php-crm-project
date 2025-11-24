@@ -1,5 +1,5 @@
 import React from 'react'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 // import {
@@ -9,12 +9,12 @@ import { Input } from '@/components/ui/input'
 //   SelectTrigger,
 //   SelectValue,
 // } from '@/components/ui/select'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
+// import {
+//   Tooltip,
+//   TooltipContent,
+//   TooltipProvider,
+//   TooltipTrigger,
+// } from '@/components/ui/tooltip'
 
 type Props = {
   onSearch?: (query: string) => void
@@ -68,12 +68,19 @@ const CompanyTableToolbar: React.FC<Props> = ({
           </Select> */}
         </div>
         <div className='flex items-center gap-2'>
-          <TooltipProvider delayDuration={150}>
+          <Button
+            onClick={onAddCompany}
+            className='rounded-md bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
+            variant='default'
+          >
+            <Plus /> Add Company
+          </Button>
+          {/* <TooltipProvider delayDuration={150}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   onClick={onAddCompany}
-                  className='rounded-lg bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
+                  className='rounded-md bg-[var(--crm-btn-color)] p-2 text-white transition hover:opacity-90'
                   variant='default'
                 >
                   <img src='/images/Employee/AddIcon.svg' alt='Add company' />
@@ -83,7 +90,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
                 <p>Add Company</p>
               </TooltipContent>
             </Tooltip>
-          </TooltipProvider>
+          </TooltipProvider> */}
         </div>
       </div>
     </div>

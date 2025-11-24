@@ -35,7 +35,7 @@ const DocumentListView: React.FC = () => {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false)
   const [selectedFolder, setSelectedFolder] = useState<DocumentFolderItem | null>(null)
 
-  const { data, isLoading, isError } = useEmailFolders(page, search)
+  const { data, isLoading, isError, isFetching } = useEmailFolders(page, search)
   const { mutate: deleteFolder, isPending } = useDeleteEmailFolder()
   const { data: folderData } = useEmailFolderById(selectedId!, !!selectedId && openEdit)
 
@@ -96,18 +96,41 @@ const DocumentListView: React.FC = () => {
     [data] // ✅ re-memoize when data changes
   )
 
+  function EmailFolderTableSkeleton() {
+      return (
+          <div className="divide-y">
+              {[...Array(3)].map((_, row) => (
+                  <div key={row} className="grid grid-cols-6 gap-4 px-6 py-4">
+                      {[...Array(3)].map((_, col) => (
+                          <Skeleton key={col} className="h-4 w-24" />
+                      ))}
+                  </div>
+              ))}
+          </div>
+      );
+  }
+
   return (
     <>
       <TableFolderToolbar search={search} onSearch={handleSearch} onAdd={handleAdd} />
 
-      {isLoading ? (
-        <div className="p-6">
-          <Skeleton className="h-40 w-full" />
+      {isLoading || isFetching ? (
+        <div className="pl-0 lg:pl-3 pr-0 md:pr-4 mt-3">
+          <div className="border rounded-md">
+              <div className="bg-[#F3F4F8] h-[50px] border-b">
+                  <div className="grid grid-cols-6 gap-4 px-6 py-3">
+                      {[...Array(6)].map((_, i) => (
+                          <Skeleton key={i} className="h-4 w-20" />
+                      ))}
+                  </div>
+              </div>
+              <EmailFolderTableSkeleton />
+          </div>
         </div>
       ) : isError ? (
         <Card className="ml-3 mr-4 mt-3">
           <p className="py-6 text-center text-red-500">
-            Failed to load email templates. Please try again.
+            Failed to load email folders. Please try again.
           </p>
         </Card>
       ) : templates.length === 0 ? (

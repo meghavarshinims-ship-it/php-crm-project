@@ -345,7 +345,7 @@ export default function RichTextEditor({
             <div
                 ref={editorRef}
                 className={cn(
-                    "min-h-[250px] p-3 outline-none text-left border border-[#155dfc]",
+                    "min-h-[250px] p-3 outline-none text-left border border-gray-300 mb-1",
                     error && "border border-red-500"
                 )}
                 contentEditable

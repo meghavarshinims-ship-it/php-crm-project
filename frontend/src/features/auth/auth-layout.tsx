@@ -35,7 +35,7 @@ export default function AuthLayout({ children }: Props) {
   }, [subdomain]);
 
   return (
-    <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen">
+    <div className="flex flex-col [@media(min-width:1250px)]:flex-row w-full min-h-screen bg-white">
       <div className="flex w-full flex-col px-6 py-6 sm:px-8 sm:py-8 [@media(min-width:1250px)]:w-[40%] [@media(min-width:1250px)]:h-screen">
         {company?.logo && <img src={company?.logo} alt="Logo" className="w-[150px] sm:w-[200px] mb-6" />}
         {children}

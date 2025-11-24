@@ -256,69 +256,292 @@ class EmailLog extends Model implements HasMedia, AuditableContract
     /**
      * Send mail via Gmail API
      */
-    private static function sendViaGmail($user, $emailLog, $request, $integration)
+    // private static function sendViaGmail($user, $emailLog, $request, $integration)
+    // {
+    //     try {
+    //         // $config      = json_decode($integration->value, true);
+    //         // dd($config);
+    //         $accessToken = $integration->access_token;
+
+    //         // Build raw RFC822 email
+    //         $boundary = uniqid(rand(), true);
+    //         $headers  = "From: {$user->work_email}\r\n";
+    //         $headers .= "To: {$emailLog->to_email}\r\n";
+    //         $headers .= "Subject: {$emailLog->subject}\r\n";
+    //         $headers .= "MIME-Version: 1.0\r\n";
+    //         $headers .= "Content-Type: multipart/mixed; boundary=\"$boundary\"\r\n\r\n";
+
+    //         $body  = "--$boundary\r\n";
+    //         $body .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
+    //         $body .= $emailLog->body . "\r\n\r\n";
+
+    //         // Attachments
+    //         $mediaItems = $emailLog->getMedia('attachments');
+    //         foreach ($mediaItems as $attachment) {
+    //             $fileContent = base64_encode(file_get_contents($attachment->getPath()));
+    //             $body .= "--$boundary\r\n";
+    //             $body .= "Content-Type: {$attachment->mime_type}; name=\"{$attachment->file_name}\"\r\n";
+    //             $body .= "Content-Disposition: attachment; filename=\"{$attachment->file_name}\"\r\n";
+    //             $body .= "Content-Transfer-Encoding: base64\r\n\r\n";
+    //             $body .= chunk_split($fileContent) . "\r\n";
+    //         }
+
+    //         $body .= "--$boundary--";
+
+    //         $rawMessage = base64_encode($headers . $body);
+    //         $rawMessage = str_replace(['+', '/', '='], ['-', '_', ''], $rawMessage); // URL safe base64
+
+    //         $payload = ['raw' => $rawMessage];
+
+    //         $response = Http::withToken($accessToken)
+    //             ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+
+    //         if ($response->status() === 401) {
+    //             $accessToken = self::refreshGmailToken($user);
+    //             Log::info('Gmail Response', [$accessToken,$request->parent_id,$request->current_body]);
+    //             $response = Http::withToken($accessToken)
+    //                 ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
+    //         }
+
+    //         if (!$response->successful()) {
+    //             logger()->error("Gmail sendMail failed", ['response' => $response->json()]);
+    //             return ['success' => false];
+    //         }
+
+    //         $data = $response->json();
+
+    //         return [
+    //             'success'    => true,
+    //             'message_id' => $data['id'] ?? null,
+    //             'thread_id'  => $data['threadId'] ?? null,
+    //         ];
+    //     } catch (\Throwable $e) {
+    //         logger()->error("Gmail sendViaGmail exception: " . $e->getMessage());
+    //         return ['success' => false];
+    //     }
+    // }
+    private static function fetchMessageIdHeader($accessToken, $gmailApiMessageId)
+    {
+        $resp = Http::withToken($accessToken)->get(
+            "https://gmail.googleapis.com/gmail/v1/users/me/messages/{$gmailApiMessageId}",
+            [
+                'format' => 'metadata',
+                'metadataHeaders' => 'Message-ID',
+            ]
+        );
+        
+        if (!$resp->successful()) {
+            return null;
+        }
+        Log::info("GMAIL RAW RESPONSE", [$resp->json()]);
+        foreach ($resp['payload']['headers'] as $header) {
+            if (strtolower($header['name']) === 'message-id') {
+                return $header['value'];  // ✓ REAL Message-ID header
+            }
+        }
+    
+        return null;
+    }
+    private static function fetchThreadHeaders($accessToken, $gmailApiMessageId)
+    {
+        //$gmailApiMessageId = '19aa12667e1df01a';
+        $resp = Http::withToken($accessToken)->get("https://gmail.googleapis.com/gmail/v1/users/me/messages/{$gmailApiMessageId}",
+             [
+                'format' => 'full',
+               // 'metadataHeaders' => 'Message-ID,In-Reply-To,References'
+            ]
+        );
+        
+        
+        if (!$resp->successful()) {
+            
+            return [null, null, null];
+        }
+    
+        $message = $resp->json();
+        
+        $headers = $message['payload']['headers'] ?? [];
+    
+        $messageIdHeader = null;
+        $inReplyTo = null;
+        $references = null;
+    
+        foreach ($headers as $header) {
+            Log::info('Response Data1', [$header['name']]);
+            switch (strtolower($header['name'])) {
+                case 'message-id':
+                    $messageIdHeader = $header['value'];
+                    break;
+                case 'in-reply-to':
+                    $inReplyTo = $header['value'];
+                    break;
+                case 'references':
+                    $references = $header['value'];
+                    break;
+            }
+        }
+        
+         return [$messageIdHeader, $inReplyTo, $references];
+    }
+
+   private static function sendViaGmail($user, $emailLog, $request, $integration)
     {
         try {
-            // $config      = json_decode($integration->value, true);
-            // dd($config);
-            $accessToken = $integration->access_token;
-
-            // Build raw RFC822 email
-            $boundary = uniqid(rand(), true);
+            $accessToken = $integration->value;
+           
+             Log::info('$accessToken', [$accessToken]);
+            // $accessToken = 'ya29.a0ATi6K2sYXjC386CmwLFc-tHiAofRjbq9zU7cvxtBuJs11YdmQNl66a3_WrARAWB5K43DaSn5ctWUHBlKF0K6Kv2hewrbwEv22mLqgbq8tp1kOKn6HL9Qfk7TPFk6SEgWKBBLVwhTSNyST3ni_PC7yofd0Y7zi58Tp1eRLnP968K0fZzvL7t-Uk8PAP1v05QOiDFnJJiPaCgYKARgSARASFQHGX2MiMsI9om4Pj2bCUlaENJKEEA0207';
+            $id = $emailLog->id;
+            $gmailThreadId = "";
+            $emailLog1 = EmailLog::where('id', $request->parent_id)->first();
+            if(!empty($emailLog1)){
+                $gmailApiMessageId = $emailLog1->message_id;
+                $gmailThreadId     = $emailLog1->thread_id;
+                $messageIdHeader   = $emailLog1->gmail_message_header_id; // REAL message-id header
+                
+                $ret_d =
+                    self::fetchThreadHeaders($accessToken, $gmailApiMessageId);
+                $messageIdHeader = $ret_d[0] ?? null;
+                $inReplyTo = $ret_d[1] ?? null;
+                $references = $ret_d[2] ?? null;
+                Log::info('$messageIdHeaderss', [$messageIdHeader]);
+            }
+            
+            // Ensure <...> wrapper exists
+            // if ($messageIdHeader && strpos($messageIdHeader, '<') === false) {
+            //     $messageIdHeader = "<{$messageIdHeader}>";
+            // }
+            
+            // -------------------------------------------------
+            // BUILD RFC822 EMAIL HEADERS
+            // -------------------------------------------------
+            $boundary = uniqid("hub_", true);
+    
             $headers  = "From: {$user->work_email}\r\n";
             $headers .= "To: {$emailLog->to_email}\r\n";
-            $headers .= "Subject: {$emailLog->subject}\r\n";
+    
+            $subject = $emailLog->subject;
+            $cleanSubject = preg_replace('/^(Re:\s*)+/i', '', trim($emailLog->subject));
+
+            $subject = $cleanSubject;
+            
+            if ($gmailThreadId && stripos($subject, 'Re:') !== 0) {
+                $subject = "" . $subject;
+            }
+    
+    
+            $headers .= "Subject: {$subject}\r\n";
+    
+            // Threading headers
+            if (isset($messageIdHeader)) {
+                if ($messageIdHeader) {
+                    $headers .= "In-Reply-To: {$messageIdHeader}\r\n";
+                    $headers .= "References: {$messageIdHeader}\r\n";
+                }
+            }
+            
             $headers .= "MIME-Version: 1.0\r\n";
-            $headers .= "Content-Type: multipart/mixed; boundary=\"$boundary\"\r\n\r\n";
-
-            $body  = "--$boundary\r\n";
+            $headers .= "Content-Type: multipart/mixed; boundary=\"{$boundary}\"\r\n\r\n";
+            
+            // -------------------------------------------------
+            // BUILD BODY (GMAIL-STYLE QUOTING)
+            // -------------------------------------------------
+            $body  = "--{$boundary}\r\n";
             $body .= "Content-Type: text/html; charset=UTF-8\r\n\r\n";
-            $body .= $emailLog->body . "\r\n\r\n";
-
-            // Attachments
-            $mediaItems = $emailLog->getMedia('attachments');
-            foreach ($mediaItems as $attachment) {
+    
+            if (!empty($emailLog->parent_body)) {
+    
+                // Gmail native quote format
+                $quoted = sprintf(
+                    "<br>On %s, %s wrote:<br>
+                        <blockquote style='margin:0 0 0 10px;border-left:1px solid #ccc;padding-left:8px;'>
+                            %s
+                        </blockquote><br>",
+                    $emailLog->parent_date,
+                    e($emailLog->parent_from),
+                    nl2br("> " . str_replace("\n", "\n> ", e($emailLog->parent_body)))
+                );
+    
+                $body .= $emailLog->body . $quoted . "\r\n\r\n";
+    
+            } else {
+                $body .= $emailLog->body . "\r\n\r\n";
+            }
+    
+            // -------------------------------------------------
+            // ATTACHMENTS
+            // -------------------------------------------------
+            foreach ($emailLog->getMedia('attachments') as $attachment) {
                 $fileContent = base64_encode(file_get_contents($attachment->getPath()));
-                $body .= "--$boundary\r\n";
+    
+                $body .= "--{$boundary}\r\n";
                 $body .= "Content-Type: {$attachment->mime_type}; name=\"{$attachment->file_name}\"\r\n";
                 $body .= "Content-Disposition: attachment; filename=\"{$attachment->file_name}\"\r\n";
                 $body .= "Content-Transfer-Encoding: base64\r\n\r\n";
                 $body .= chunk_split($fileContent) . "\r\n";
             }
-
-            $body .= "--$boundary--";
-
-            $rawMessage = base64_encode($headers . $body);
-            $rawMessage = str_replace(['+', '/', '='], ['-', '_', ''], $rawMessage); // URL safe base64
-
-            $payload = ['raw' => $rawMessage];
-
+    
+            $body .= "--{$boundary}--";
+    
+            // -------------------------------------------------
+            // SEND VIA GMAIL API
+            // -------------------------------------------------
+            $raw = base64_encode($headers . $body);
+            $raw = str_replace(['+', '/', '='], ['-', '_', ''], $raw);
+    
+            $payload = ['raw' => $raw];
+    
+            if ($gmailThreadId) {
+                $payload['threadId'] = $gmailThreadId;
+            }
+    
             $response = Http::withToken($accessToken)
                 ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
-
+            Log::info('$response response', [$response]);
+            // Refresh token on error
+            
             if ($response->status() === 401) {
                 $accessToken = self::refreshGmailToken($user);
+    
                 $response = Http::withToken($accessToken)
                     ->post("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", $payload);
             }
-
+    
             if (!$response->successful()) {
-                logger()->error("Gmail sendMail failed", ['response' => $response->json()]);
+                logger()->error("Gmail sendMail FAILED", ['response' => $response->json()]);
                 return ['success' => false];
             }
-
+    
             $data = $response->json();
-
+            
+            // -------------------------------------------------
+            // SAVE THREAD + REAL MESSAGE-ID HEADER
+            // -------------------------------------------------
+            EmailLog::where('id', $emailLog->id)->update([
+                'message_id' => $data['id'],   // Gmail API ID
+                'thread_id'  => $data['threadId'],
+                'gmail_message_header_id' => isset($messageIdHeader)?$messageIdHeader:null,
+                'references'              => isset($references)?$references:null,
+                'in_reply_to'             => isset($inReplyTo)?$inReplyTo:null
+            ]);
+    
             return [
                 'success'    => true,
-                'message_id' => $data['id'] ?? null,
-                'thread_id'  => $data['threadId'] ?? null,
+                'message_id' => $data['id'],
+                'thread_id'  => $data['threadId']
             ];
+    
         } catch (\Throwable $e) {
-            logger()->error("Gmail sendViaGmail exception: " . $e->getMessage());
+            logger()->error("Gmail sendViaGmail exception: " . $e->getMessage()." ".$e->getLine());
             return ['success' => false];
         }
     }
+
+
+
+
+
+
     /**
      * Refresh Gmail Access Token
      */
@@ -348,8 +571,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             if (!$response->successful()) {
                 logger()->error("Gmail token refresh HTTP error", [
                     'status' => $response->status(),
-                    'response' => $response->json(),
-                    'user_id' => $user?->id
+                    'response' => $response->json()
                 ]);
                 throw new \Exception("Failed to refresh Gmail token: HTTP " . $response->status());
             }
@@ -359,7 +581,7 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             if (!isset($tokenResponse['access_token'])) {
                 logger()->error("Gmail token refresh response missing access_token", [
                     'response' => $tokenResponse,
-                    'user_id' => $user?->id
+                    'mail_user_id' => $user?->id
                 ]);
                 throw new \Exception("Failed to refresh Gmail token: No access token in response");
             }
@@ -408,16 +630,16 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
     
-            logger()->info("Gmail token refreshed successfully", [
-                'user_id' => $user?->id,
-                'expires_in' => $tokenResponse['expires_in'] ?? 'unknown'
-            ]);
+            // logger()->info("Gmail token refreshed successfully", [
+            //     'user_id' => $user?->id,
+            //     'expires_in' => $tokenResponse['expires_in'] ?? 'unknown'
+            // ]);
     
             return $tokenResponse['access_token'];
     
         } catch (\Throwable $e) {
             logger()->error("Gmail token refresh failed", [
-                'user_id' => $user?->id,
+                'mail_user_id' => $user?->id,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -425,8 +647,189 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         }
     }
 
+    // private static function sendViaOutlook($user, $emailLog, $request)
+    // {
+    //     $integration = Integration::where('provider', 'outlook')
+    //         ->where('key', 'config')
+    //         ->where('master_id', $user?->id)
+    //         ->first();
+    
+    //     if (!$integration) {
+    //         return ['success' => false];
+    //     }
+     
+    //     try {
+    //         $config = json_decode($integration->value, true);
+            
+    //         $accessToken = $config['access_token'];
+    //         $mediaItems = $emailLog->getMedia('attachments');
+    //         $attachments = [];
+    
+    //         foreach ($mediaItems as $attachment) {
+    //             if ($attachment->size <= 4194304) { // ≤ 4MB
+    //                 $attachments[] = [
+    //                     '@odata.type'  => '#microsoft.graph.fileAttachment',
+    //                     'name'         => $attachment->file_name,
+    //                     'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
+    //                 ];
+    //             }
+    //         }
+    
+    //         $messageId = null;
+    //         $threadId  = null;
+    
+    //         // 🧠 Detect if this is a reply
+    //         $parent = null;
+    //         if (!empty($emailLog->in_reply_to)) {
+    //             $parent = self::where('message_id', $emailLog->in_reply_to)->first();
+    //         } elseif (!empty($emailLog->parent_id)) {
+    //             $parent = self::find($emailLog->parent_id);
+    //         }
+    
+    //         $graphMessageId = $parent?->references; // Graph internal ID from webhook
+    //         $graphMessageId = rawurlencode($graphMessageId);
+    //         $mail_user_id = $parent?->mail_user_id;
+    //         if (!empty($graphMessageId)) {
+    //             /**
+    //              * ✅ Reply using Microsoft Graph’s native reply flow
+    //              * This automatically preserves conversationId & threading.
+    //              */
+    //             // Step 1: Create a reply draft
+    //             $createReply = Http::withToken($accessToken)
+    //             ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
+    //             ->json();
+            
+    //             Log::info('createReply response', $createReply);
+    //             $mailuserId = $mail_user_id;
+    //             // $createReply = Http::withToken($accessToken)
+    //             // ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$graphMessageId}/createReply")
+    //             // ->json();
+    //             $draftId = $createReply['id'] ?? null;
+    //             Log::info('Draft Id',[$draftId, $graphMessageId]);
+    //             if (!$draftId) {
+    //                 logger()->error('Outlook reply send failed', [$mailuserId,$draftId,'https://graph.microsoft.com/v1.0/users/1/messages/dr/send']);
+    //                 throw new \Exception("Failed to create Outlook reply draft");
+    //             }
+    
+    //             // Step 2: Update draft with our content + attachments
+    //             $updatePayload = [
+    //                 'body' => [
+    //                     'contentType' => 'HTML',
+    //                     'content' => $emailLog->body,
+    //                 ],
+    //                 'attachments' => $attachments,
+    //             ];
+    
+    //             Http::withToken($accessToken)
+    //             ->patch("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}", $updatePayload);
+    
+    //             // Step 3: Send it
+    //             $sendResponse = Http::withToken($accessToken)
+    //             ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}/send");
+    
+    //             if ($sendResponse->status() === 401) {
+    //                 $accessToken = self::refreshAccessToken($integration);
+    //                 $sendResponse = Http::withToken($accessToken)
+    //                     ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+    //             }
+    
+    //             if ($sendResponse->successful()) {
+    //                 // Fetch sent message metadata
+    //                 $sentMessage = Http::withToken($accessToken)
+    //                     ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+    //                     ->json();
+    
+    //                 $msg = $sentMessage['value'][0] ?? null;
+    
+    //                 return [
+    //                     'success' => true,
+    //                     'message_id' => $msg['internetMessageId'] ?? null,
+    //                     'references' => $msg['id'] ?? null,
+    //                     'thread_id'  => $msg['conversationId'] ?? null,
+    //                 ];
+    //             }
+    
+    //             logger()->error('Outlook reply send failed', ['response' => $sendResponse->json(),$mailuserId,$draftId,'https://graph.microsoft.com/v1.0/users/1/messages/dr/send']);
+    //             return ['success' => false];
+    //         }
+    
+    //         /**
+    //          * ✅ Fallback: new email (not a reply)
+    //          */
+    //         $payload = [
+    //             'message' => [
+    //                 'subject' => $emailLog->subject,
+    //                 'body' => [
+    //                     'contentType' => 'HTML',
+    //                     'content' => $emailLog->body,
+    //                 ],
+    //                 'toRecipients' => [
+    //                     ['emailAddress' => ['address' => $emailLog->to_email]],
+    //                 ],
+    //                 'attachments' => $attachments,
+    //             ],
+    //             'saveToSentItems' => true,
+    //         ];
+    
+    //         $response = Http::withToken($accessToken)
+    //             ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+    
+    //         if ($response->status() === 401) {
+    //             $accessToken = self::refreshAccessToken($integration);
+    //             $response = Http::withToken($accessToken)
+    //                 ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+    //         }
+    
+    //         if ($response->successful()) {
+    //             $userResponse = Http::withToken($accessToken)->get('https://graph.microsoft.com/v1.0/me');
+    //             $mailUserId = null;
+    //             if ($userResponse->successful()) {
+    //                 $userData = $userResponse->json();
+    //                 $mailUserId = $userData['id'] ?? null; // ← Your mail user ID (GUID)
+    //             }
+    //             $sentMessage = Http::withToken($accessToken)
+    //                 ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+    //                 ->json();
+    
+    //             $msg = $sentMessage['value'][0] ?? null;
+    
+    //             return [
+    //                 'success' => true,
+    //                 'message_id' => $msg['internetMessageId'] ?? null,
+    //                 'references' => $msg['id'] ?? null,
+    //                 'thread_id'  => $msg['conversationId'] ?? null,
+    //                 'mail_user_id'=> $mailUserId
+    //             ];
+    //         }
+    
+    //         logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
+    //         return ['success' => false];
+    
+    //     } catch (\Throwable $e) {
+    //         logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage()." , Line".$e->getLine());
+    //         return ['success' => false];
+    //     }
+    // }
+    public static function cleanOutlookHtml($html) {
+
+        // Fix missing quote indentation
+        $html = preg_replace('/<blockquote/i', '<blockquote style="border-left:2px solid #ccc;margin-left:10px;padding-left:10px;"', $html);
+    
+        // Remove hidden Outlook tags
+        $html = preg_replace('/<o:p>.*?<\/o:p>/i', '', $html);
+    
+        // Remove MS office span tags
+        $html = preg_replace('/<span[^>]*mso[^>]*>.*?<\/span>/i', '', $html);
+    
+        // Normalize font
+        $html = '<div style="font-family:Segoe UI,Arial;font-size:14px;">' . $html . '</div>';
+    
+        return $html;
+    }
+
     private static function sendViaOutlook($user, $emailLog, $request)
     {
+       
         $integration = Integration::where('provider', 'outlook')
             ->where('key', 'config')
             ->where('master_id', $user?->id)
@@ -435,16 +838,19 @@ class EmailLog extends Model implements HasMedia, AuditableContract
         if (!$integration) {
             return ['success' => false];
         }
-     
+    
         try {
             $config = json_decode($integration->value, true);
-            
             $accessToken = $config['access_token'];
+    
+            // -------------------------------
+            //  Attachments (≤ 4MB)
+            // -------------------------------
             $mediaItems = $emailLog->getMedia('attachments');
             $attachments = [];
     
             foreach ($mediaItems as $attachment) {
-                if ($attachment->size <= 4194304) { // ≤ 4MB
+                if ($attachment->size <= 4194304) {
                     $attachments[] = [
                         '@odata.type'  => '#microsoft.graph.fileAttachment',
                         'name'         => $attachment->file_name,
@@ -453,86 +859,114 @@ class EmailLog extends Model implements HasMedia, AuditableContract
                 }
             }
     
-            $messageId = null;
-            $threadId  = null;
-    
-            // 🧠 Detect if this is a reply
+            // ----------------------------------------------------
+            // Detect if this email is a REPLY to an existing email
+            // ----------------------------------------------------
             $parent = null;
+    
             if (!empty($emailLog->in_reply_to)) {
                 $parent = self::where('message_id', $emailLog->in_reply_to)->first();
             } elseif (!empty($emailLog->parent_id)) {
                 $parent = self::find($emailLog->parent_id);
             }
     
-            $graphMessageId = $parent?->references; // Graph internal ID from webhook
-            $graphMessageId = rawurlencode($graphMessageId);
-            $mail_user_id = $parent?->mail_user_id;
-            if (!empty($graphMessageId)) {
-                /**
-                 * ✅ Reply using Microsoft Graph’s native reply flow
-                 * This automatically preserves conversationId & threading.
-                 */
-                // Step 1: Create a reply draft
-                $createReply = Http::withToken($accessToken)
-                ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
-                ->json();
+            $graphMessageId = $parent?->references;
+            $status = $parent?->status;
+            Log::info('parent_id', [$emailLog->parent_id,$graphMessageId]);
+            // ----------------------------------------------------
+            // REPLY MODE
+            // ----------------------------------------------------
+            // if (strtolower($status) === 'sent') {
+
+            //     $internetId = addslashes($parent->message_id);
+
+            //     $url = "https://graph.microsoft.com/v1.0/me/messages?\$filter=internetMessageId eq '{$internetId}'";
+                
+            //     $lookup = Http::withToken($accessToken)->get($url)->json();
             
-                Log::info('createReply response', $createReply);
-                $mailuserId = $mail_user_id;
-                // $createReply = Http::withToken($accessToken)
-                // ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$graphMessageId}/createReply")
-                // ->json();
-                $draftId = $createReply['id'] ?? null;
-                Log::info('Draft Id',[$draftId, $graphMessageId]);
-                if (!$draftId) {
-                    throw new \Exception("Failed to create Outlook reply draft");
-                }
+            //     if (empty($lookup['value']) || empty($lookup['value'][0])) {
+            //         Log::error("Message not found using internetMessageId", [$url, $lookup]);
+            //         return ['success' => false, 'error' => 'Message not found in mailbox'];
+            //     }
+            //     $message = $lookup['value'][0];
+            //     $graphMessageId = $message['id'];                 
+            //     Log::info('parent_id', [$emailLog->parent_id,$graphMessageId]);
+            //     $conversationId = $message['conversationId'];
+            // }
+            if (!empty($graphMessageId)) {
+                
+                // STEP 1: Create a reply draft
+                $createReply = Http::withToken($accessToken)
+                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
+                    ->json();
     
-                // Step 2: Update draft with our content + attachments
+                Log::info('Outlook createReply response', $createReply);
+    
+                $draftId = $createReply['id'] ?? null;
+                 // STEP 2: Fetch Outlook auto-generated reply body
+                $draftData = Http::withToken($accessToken)
+                    ->get("https://graph.microsoft.com/v1.0/me/messages/{$draftId}")
+                    ->json();
+            
+                // THIS MUST BE DEFINED BEFORE USING IT
+                $outlookReplyHtml = $draftData['body']['content'] ?? '';
+                if (!$draftId) {
+                    logger()->error('Outlook reply failed during draft creation', [$graphMessageId, $createReply]);
+                    return ['success' => false];
+                }
+                
+                $emailLog->body = $request->current_body;
+                $mergedBody = self::cleanOutlookHtml("
+                <div>{$emailLog->body}</div>
+                <br><br>
+                {$outlookReplyHtml}
+            ");
+                // STEP 2: Update draft with body & attachments
                 $updatePayload = [
                     'body' => [
                         'contentType' => 'HTML',
-                        'content' => $emailLog->body,
+                        'content' => $mergedBody,
                     ],
                     'attachments' => $attachments,
                 ];
     
                 Http::withToken($accessToken)
-                ->patch("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}", $updatePayload);
+                    ->patch("https://graph.microsoft.com/v1.0/me/messages/{$draftId}", $updatePayload);
     
-                // Step 3: Send it
+                // STEP 3: Send the reply
                 $sendResponse = Http::withToken($accessToken)
-                ->post("https://graph.microsoft.com/v1.0/users/{$mailuserId}/messages/{$draftId}/send");
+                    ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
     
+                // Refresh token if expired
                 if ($sendResponse->status() === 401) {
                     $accessToken = self::refreshAccessToken($integration);
                     $sendResponse = Http::withToken($accessToken)
                         ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
                 }
     
-                if ($sendResponse->successful()) {
-                    // Fetch sent message metadata
-                    $sentMessage = Http::withToken($accessToken)
-                        ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
-                        ->json();
-    
-                    $msg = $sentMessage['value'][0] ?? null;
-    
-                    return [
-                        'success' => true,
-                        'message_id' => $msg['internetMessageId'] ?? null,
-                        'references' => $msg['id'] ?? null,
-                        'thread_id'  => $msg['conversationId'] ?? null,
-                    ];
+                if (!$sendResponse->successful()) {
+                    logger()->error('Outlook reply send failed', ['response' => $sendResponse->json()]);
+                    return ['success' => false];
                 }
     
-                logger()->error('Outlook reply send failed', ['response' => $sendResponse->json()]);
-                return ['success' => false];
+                // Fetch sent message metadata
+                $sentMessage = Http::withToken($accessToken)
+                    ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                    ->json();
+    
+                $msg = $sentMessage['value'][0] ?? null;
+    
+                return [
+                    'success' => true,
+                    'message_id' => $msg['internetMessageId'] ?? null,
+                    'references' => $msg['id'] ?? null,
+                    'thread_id'  => $msg['conversationId'] ?? null,
+                ];
             }
     
-            /**
-             * ✅ Fallback: new email (not a reply)
-             */
+            // ----------------------------------------------------
+            // NEW EMAIL MODE → sendMail
+            // ----------------------------------------------------
             $payload = [
                 'message' => [
                     'subject' => $emailLog->subject,
@@ -549,46 +983,218 @@ class EmailLog extends Model implements HasMedia, AuditableContract
             ];
     
             $response = Http::withToken($accessToken)
-                ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                ->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
     
             if ($response->status() === 401) {
                 $accessToken = self::refreshAccessToken($integration);
+    
                 $response = Http::withToken($accessToken)
-                    ->post('https://graph.microsoft.com/v1.0/me/sendMail', $payload);
+                    ->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
             }
     
-            if ($response->successful()) {
-                $userResponse = Http::withToken($accessToken)->get('https://graph.microsoft.com/v1.0/me');
-                $mailUserId = null;
-                if ($userResponse->successful()) {
-                    $userData = $userResponse->json();
-                    $mailUserId = $userData['id'] ?? null; // ← Your mail user ID (GUID)
-                }
-                $sentMessage = Http::withToken($accessToken)
-                    ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
-                    ->json();
-    
-                $msg = $sentMessage['value'][0] ?? null;
-    
-                return [
-                    'success' => true,
-                    'message_id' => $msg['internetMessageId'] ?? null,
-                    'references' => $msg['id'] ?? null,
-                    'thread_id'  => $msg['conversationId'] ?? null,
-                    'mail_user_id'=> $mailUserId
-                ];
+            if (!$response->successful()) {
+                logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
+                return ['success' => false];
             }
     
-            logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
-            return ['success' => false];
+            // Fetch user ID and sent message metadata
+            $userResponse = Http::withToken($accessToken)->get("https://graph.microsoft.com/v1.0/me");
+            $mailUserId = $userResponse->json()['id'] ?? null;
+    
+            $sentMessage = Http::withToken($accessToken)
+                ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+                ->json();
+    
+            $msg = $sentMessage['value'][0] ?? null;
+    
+            return [
+                'success' => true,
+                'message_id' => $msg['internetMessageId'] ?? null,
+                'references' => $msg['id'] ?? null,
+                'thread_id'  => $msg['conversationId'] ?? null,
+                'mail_user_id' => $mailUserId,
+            ];
     
         } catch (\Throwable $e) {
-            logger()->error("Outlook sendViaOutlook exception: " . $e->getMessage()." , Line".$e->getLine());
+            logger()->error("Outlook sendViaOutlook exception: {$e->getMessage()} on line {$e->getLine()}");
             return ['success' => false];
         }
     }
 
-
+    // private static function sendViaOutlook($user, $emailLog, $request)
+    // {
+    //     $integration = Integration::where('provider', 'outlook')
+    //         ->where('key', 'config')
+    //         ->where('master_id', $user?->id)
+    //         ->first();
+    
+    //     if (!$integration) {
+    //         return ['success' => false];
+    //     }
+    
+    //     try {
+    //         $config = json_decode($integration->value, true);
+    //         $accessToken = $config['access_token'];
+    
+    //         // -------------------------------
+    //         // Attachments (≤ 4MB)
+    //         // -------------------------------
+    //         $attachments = [];
+    //         foreach ($emailLog->getMedia('attachments') as $attachment) {
+    //             if ($attachment->size <= 4194304) {
+    //                 $attachments[] = [
+    //                     '@odata.type'  => '#microsoft.graph.fileAttachment',
+    //                     'name'         => $attachment->file_name,
+    //                     'contentBytes' => base64_encode(file_get_contents($attachment->getPath())),
+    //                 ];
+    //             }
+    //         }
+    
+    //         // ----------------------------------------------------
+    //         // Detect parent email entry
+    //         // ----------------------------------------------------
+    //         $parent = null;
+    
+    //         if (!empty($emailLog->in_reply_to)) {
+    //             $parent = self::where('message_id', $emailLog->in_reply_to)->first();
+    //         } elseif (!empty($emailLog->parent_id)) {
+    //             $parent = self::find($emailLog->parent_id);
+    //         }
+    
+    //         $graphMessageId = $parent?->references; // internal Graph ID
+    //         $status = $parent?->status; // internal Graph ID
+            
+    //         // ----------------------------------------------------
+            
+    
+    
+    //         // ----------------------------------------------------
+    //         // REPLY MODE
+    //         // ----------------------------------------------------
+    //         if (!empty($graphMessageId)) {
+    
+    //             // STEP 1: Create reply draft
+    //             $createReply = Http::withToken($accessToken)
+    //                 ->post("https://graph.microsoft.com/v1.0/me/messages/{$graphMessageId}/createReply")
+    //                 ->json();
+    
+    //             $draftId = $createReply['id'] ?? null;
+    
+    //             if (!$draftId) {
+    //                 logger()->error('Reply draft creation failed', ['response' => $createReply]);
+    //                 return ['success' => false];
+    //             }
+    
+    //             // STEP 2: Fetch Outlook reply template
+    //             $draftData = Http::withToken($accessToken)
+    //                 ->get("https://graph.microsoft.com/v1.0/me/messages/{$draftId}")
+    //                 ->json();
+    
+    //             $outlookReplyHtml = $draftData['body']['content'] ?? '';
+    
+    //             // Clean + format user's reply text
+    //             $cleanUserBody = self::cleanOutlookHtml($request->current_body);
+    
+    //             // STEP 3: Merge user's reply + Outlook quote
+    //             $mergedBody =
+    //                 "<div>{$cleanUserBody}</div>" .
+    //                 "<br><br>" .
+    //                 $outlookReplyHtml;
+    
+    //             // STEP 4: Patch draft
+    //             $updatePayload = [
+    //                 'body' => [
+    //                     'contentType' => 'HTML',
+    //                     'content' => $mergedBody,
+    //                 ],
+    //                 'attachments' => $attachments,
+    //             ];
+    
+    //             Http::withToken($accessToken)
+    //                 ->patch("https://graph.microsoft.com/v1.0/me/messages/{$draftId}", $updatePayload);
+    
+    //             // STEP 5: Send final reply
+    //             $sendResponse = Http::withToken($accessToken)
+    //                 ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+    
+    //             if ($sendResponse->status() === 401) {
+    //                 $accessToken = self::refreshAccessToken($integration);
+    //                 $sendResponse = Http::withToken($accessToken)
+    //                     ->post("https://graph.microsoft.com/v1.0/me/messages/{$draftId}/send");
+    //             }
+    
+    //             if (!$sendResponse->successful()) {
+    //                 logger()->error('Reply send failed', ['response' => $sendResponse->json()]);
+    //                 return ['success' => false];
+    //             }
+    
+    //             // STEP 6: Retrieve final sent reply metadata
+    //             $sentMessage = Http::withToken($accessToken)
+    //                 ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+    //                 ->json();
+    
+    //             $msg = $sentMessage['value'][0] ?? null;
+    
+    //             return [
+    //                 'success'     => true,
+    //                 'message_id'  => $msg['internetMessageId'] ?? null,
+    //                 'references'  => $msg['id'] ?? null,
+    //                 'thread_id'   => $msg['conversationId'] ?? null,
+    //             ];
+    //         }
+    
+    
+    //         // ----------------------------------------------------
+    //         // NEW EMAIL MODE
+    //         // ----------------------------------------------------
+    //         $payload = [
+    //             'message' => [
+    //                 'subject' => $emailLog->subject,
+    //                 'body' => [
+    //                     'contentType' => 'HTML',
+    //                     'content' => $emailLog->body,
+    //                 ],
+    //                 'toRecipients' => [
+    //                     ['emailAddress' => ['address' => $emailLog->to_email]],
+    //                 ],
+    //                 'attachments' => $attachments,
+    //             ],
+    //             'saveToSentItems' => true,
+    //         ];
+    
+    //         $response = Http::withToken($accessToken)
+    //             ->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
+    
+    //         if ($response->status() === 401) {
+    //             $accessToken = self::refreshAccessToken($integration);
+    //             $response = Http::withToken($accessToken)
+    //                 ->post("https://graph.microsoft.com/v1.0/me/sendMail", $payload);
+    //         }
+    
+    //         if (!$response->successful()) {
+    //             logger()->error('Outlook sendMail failed', ['response' => $response->json()]);
+    //             return ['success' => false];
+    //         }
+    
+    //         // Fetch sent metadata
+    //         $sentMessage = Http::withToken($accessToken)
+    //             ->get("https://graph.microsoft.com/v1.0/me/messages?\$top=1&\$orderby=sentDateTime desc")
+    //             ->json();
+    
+    //         $msg = $sentMessage['value'][0] ?? null;
+    
+    //         return [
+    //             'success'     => true,
+    //             'message_id'  => $msg['internetMessageId'] ?? null,
+    //             'references'  => $msg['id'] ?? null,
+    //             'thread_id'   => $msg['conversationId'] ?? null,
+    //         ];
+    
+    //     } catch (\Throwable $e) {
+    //         logger()->error("Outlook sendViaOutlook exception: {$e->getMessage()} on line {$e->getLine()}");
+    //         return ['success' => false];
+    //     }
+    // }
 
     public static function refreshAccessToken($integration)
     {

@@ -119,7 +119,7 @@ export function NotificationPopup() {
             <TabsTrigger
               value="all"
               className={cn(
-                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent',
+                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-[#ffffffb8]',
                 'py-3 font-medium'
               )}
             >
@@ -128,7 +128,7 @@ export function NotificationPopup() {
             <TabsTrigger
               value="unread"
               className={cn(
-                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent',
+                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-[#ffffffb8]',
                 'py-3 font-medium'
               )}
             >

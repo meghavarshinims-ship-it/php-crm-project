@@ -21,13 +21,16 @@ class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
-        $contact = $this->getEmployeeDatas($model_type, $model_id);
-        $user = auth()->user();
-        if (!$user || $contact->dnd_mail == 1) {
-            return;
+        try {
+            $contact = $this->getEmployeeDatas($model_type, $model_id);
+            $user = auth()->user();
+            if (!$user || $contact->dnd_mail == 1) {
+                return;
+            }
+            $this->emailsequencesscheduled($model, $model_type, $model_id);
+            $this->sendEmail($model, $model_type, $model_id);
+        } catch (\Exception $e) {
         }
-        $this->emailsequencesscheduled($model, $model_type, $model_id);
-        $this->sendEmail($model, $model_type, $model_id);
     }
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
@@ -328,7 +331,7 @@ class EmailSequenceService
                 $contactDetails->time = $contact->appointment->start_time ? date('H:i', strtotime($contact->appointment->start_time)) : '';
                 $contactDetails->Appointment_date = $contact->appointment->start_time ? date('Y-m-d', strtotime($contact->appointment->start_time)) : '';
                 $contactDetails->Appointment_description = $contact->appointment->additional_info ?? '';
-                $contactDetails->Appointment_location = $$contact->appointment->meeting_location ?? '';
+                $contactDetails->Appointment_location = $contact->appointment->meeting_location ?? '';
             }
 
             if (in_array($module_type, ['Opportunity', 'Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed']) && isset($contact->opportunity)) {
@@ -406,6 +409,7 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
+            case 'Contact DND Mail':
                 //case 'Remove Contact Tag':    
                 $contact = Contact::with('tags')->find($module_id);
                 break;
@@ -431,7 +435,7 @@ class EmailSequenceService
             case 'Appointment Update':
                 $appointment = CalendarAppointment::find($module_id);
                 $contact = $resolveContact($appointment);
-                $contact->appointment = $appointment;
+                // $contact->appointment = $appointment;
                 break;
 
             case 'Opportunity':
@@ -672,7 +676,7 @@ class EmailSequenceService
         $data = [
             'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail', 'Birthday Reminder'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
-            'Appointments' => ['Appointment Created', 'Appointment Updated'],
+            'Appointments' => ['Appointment Created', 'Appointment Update'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
         ];
         return $data[$model] ?? [];
