@@ -107,11 +107,11 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
             };
 
             const result = await getSalesPerformanceReport(filters);
-
+            console.log("result=========",result)
             onDataFetched(
-                result?.rows || [],
-                result?.total || 0,
-                result?.lastPage || 1
+                result?.data?.data || [],
+                result?.data?.pagination?.total || 0,
+                result?.data?.pagination?.last_page || 1
             );
 
         } catch (err) {
