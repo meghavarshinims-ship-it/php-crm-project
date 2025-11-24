@@ -65,9 +65,10 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     const fetchSequences = async () => {
       try {
         const apiData = await getAllsequence();
-        const normalized = apiData.map((item: any) => ({
+        const normalized = apiData.data.map((item: any) => ({
           id: item.id ?? 0,
           title: item.title ?? item.name ?? "Untitled",
+          created_at: item.title ?? new Date(item.created_at).toLocaleString() ?? "N/A",
           totalEnrolled: item.total_enrolled ?? 0,
           activeEnrolled: item.active_enrolled ?? 0,
           delivered: item.delivered ?? 0,
@@ -226,6 +227,7 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     { accessorKey: "Replied", header: "Replied" },
     { accessorKey: "bounced", header: "Bounced" },
     { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "created_at", header: "Created On" },
 
     // ============================
     // ✅ STATUS LABEL (Active / Draft)
@@ -358,7 +360,7 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
               })
             }>
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-3 text-left whitespace-nowrap">
+                <td key={cell.id} className="py-2 px-5 text-left whitespace-nowrap">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
