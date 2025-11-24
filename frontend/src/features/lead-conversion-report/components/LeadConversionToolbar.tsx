@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface LeadConversionToolbarProps {
-    onDataFetched: (data: any[], total: number, lastPage: number) => void;
+    onDataFetched: (rows: any[], total: number, lastPage: number) => void;
     onSearchTriggered: (status: boolean) => void;
     page: number;
     perPage: number;

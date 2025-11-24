@@ -31,7 +31,8 @@ const SalesMonthTable: React.FC = () => {
         totalRecords: number,
         lastPageNo: number
     ) => {
-        setData(rows || []);
+        console.log("📌 Incoming rows:",rows)
+        setData(Array.isArray(rows) ? rows : []);
         setTotal(totalRecords);
         setLastPage(lastPageNo);
     };
