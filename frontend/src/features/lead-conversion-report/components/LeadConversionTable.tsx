@@ -7,10 +7,10 @@ import {
     ColumnDef,
 } from "@tanstack/react-table";
 import LeadConversionToolbar from "./LeadConversionToolbar";
-import Pagination from "@/components/pagination/pagination"
+import Pagination from "@/components/pagination/pagination";
 
 interface LeadConversionRow {
-    Source: string;
+    Source: string | null;
     Total_Leads: number | string;
     Opportunities: number | string;
     Deals_Won: string | number;
@@ -28,7 +28,6 @@ const columns: ColumnDef<LeadConversionRow>[] = [
 ];
 
 const LeadConversionTable: React.FC = () => {
-
     const [data, setData] = useState<LeadConversionRow[]>([]);
     const [searchTriggered, setSearchTriggered] = useState(false);
 
@@ -37,54 +36,48 @@ const LeadConversionTable: React.FC = () => {
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
 
+    // 🔥 triggers toolbar to re-fetch on page change
+    const [searchSignal, setSearchSignal] = useState(0);
+
     const table = useReactTable({
         data,
         columns,
         getCoreRowModel: getCoreRowModel(),
     });
 
-   const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
-    setData(Array.isArray(rows) ? rows : []);
-    setTotal(totalRecords);
-    setLastPage(lastPageNo);
-};
+    // 🔥 callback from toolbar
+    const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
+        console.log("📌 Incoming rows:", rows); 
+        setData(Array.isArray(rows) ? rows : []);
+        setTotal(totalRecords);
+        setLastPage(lastPageNo);
+    };
 
+    // debug
     useEffect(() => {
-        setSearchTriggered(true); // search on first load
-    }, []);
-
-   useEffect(() => {
-    if (searchTriggered) {
-        setSearchTriggered(true); // keep flag
-    }
-}, [page]);
+        console.log("📌 Table Data:", data);
+    }, [data]);
 
     return (
         <div className="w-full">
-
-            {/* CARD */}
             <Card className="w-full rounded-xl shadow-sm bg-white p-3">
                 <CardContent className="p-0">
 
-                    {/* FILTER TOOLBAR */}
                     <LeadConversionToolbar
                         page={page}
                         perPage={perPage}
                         onDataFetched={handleDataFetched}
                         onSearchTriggered={setSearchTriggered}
+                        searchSignal={searchSignal}
                     />
 
-                    {/* TABLE */}
                     <div className="overflow-x-auto mt-3">
                         <table className="min-w-full text-sm text-left border-collapse">
                             <thead className="bg-gray-100 text-gray-700">
                                 {table.getHeaderGroups().map((headerGroup) => (
                                     <tr key={headerGroup.id}>
                                         {headerGroup.headers.map((header) => (
-                                            <th
-                                                key={header.id}
-                                                className="px-4 py-2 font-semibold border border-gray-200 text-left"
-                                            >
+                                            <th key={header.id} className="px-4 py-2 font-semibold border">
                                                 {flexRender(
                                                     header.column.columnDef.header,
                                                     header.getContext()
@@ -99,10 +92,7 @@ const LeadConversionTable: React.FC = () => {
                                 {table.getRowModel().rows.map((row) => (
                                     <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
                                         {row.getVisibleCells().map((cell) => (
-                                            <td
-                                                key={cell.id}
-                                                className="px-4 py-2 border border-gray-200 text-left"
-                                            >
+                                            <td key={cell.id} className="px-4 py-2 border">
                                                 {flexRender(
                                                     cell.column.columnDef.cell,
                                                     cell.getContext()
@@ -114,10 +104,7 @@ const LeadConversionTable: React.FC = () => {
 
                                 {data.length === 0 && (
                                     <tr>
-                                        <td
-                                            colSpan={columns.length}
-                                            className="text-center py-6 text-gray-500"
-                                        >
+                                        <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                             {searchTriggered
                                                 ? "No data available"
                                                 : "Use filters above to fetch results."}
@@ -130,15 +117,17 @@ const LeadConversionTable: React.FC = () => {
                 </CardContent>
             </Card>
 
-            {/* PAGINATION BELOW THE CARD */}
-            {total >= 0 && (
+            {total > 0 && (
                 <div className="pb-4 pt-4">
                     <Pagination
                         page={page}
                         total={total}
                         pageSize={perPage}
                         lastSize={lastPage}
-                        onPageChange={setPage}
+                        onPageChange={(newPage) => {
+                            setPage(newPage);
+                            setSearchSignal(prev => prev + 1); // 🔥 refetch on page change
+                        }}
                     />
                 </div>
             )}
