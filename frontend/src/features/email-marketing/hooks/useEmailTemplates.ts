@@ -72,27 +72,60 @@ export const useUpdateEmailTemplate = () => {
 }
 
 // 🧩 Create new email template
-export const useCreateEmailTemplate = () => {
-  const queryClient = useQueryClient()
+// export const useCreateEmailTemplate = () => {
+//   const queryClient = useQueryClient()
+//   return useMutation({
+//     mutationFn: (payload: EmailTemplateCreatePayload) =>
+//       createEmailTemplate(payload),
+//     onSuccess: () => {
+//       const id = toast.success("Email template created successfully", { duration: 3000 })
+//       // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
+//       queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
+//       setTimeout(() => toast.dismiss(id), 3000)
+//     },
+//     onError: (error: any) => {
+//       console.error("Failed to create email template:", error)
+//       toast.error(
+//         error?.response?.data?.message ||
+//           "Failed to create email template. Please try again.",
+//         { duration: 3000 }
+//       )
+//     },
+//   })
+// }
+
+export const useCreateEmailTemplate = (folderId?: number) => {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (payload: EmailTemplateCreatePayload) =>
-      createEmailTemplate(payload),
+    mutationFn: (payload: EmailTemplateCreatePayload) => createEmailTemplate(payload),
     onSuccess: () => {
-      const id = toast.success("Email template created successfully", { duration: 3000 })
-      // queryClient.invalidateQueries({ queryKey: ["email-templates"] })
-      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false })
-      setTimeout(() => toast.dismiss(id), 3000)
+      const id = toast.success("Email template created successfully", { duration: 3000 });
+
+      // ⬅️ Invalidate folder-specific template list
+      if (folderId) {
+        queryClient.invalidateQueries({
+          queryKey: ["email-templates", folderId],
+          exact: false, // include pagination/search keys
+        });
+      } else {
+        queryClient.invalidateQueries({ queryKey: ["email-templates"], exact: false });
+      }
+
+      // ⬅️ Optional: refresh folder list
+      queryClient.invalidateQueries({ queryKey: ["email-folders"], exact: false });
+
+      setTimeout(() => toast.dismiss(id), 3000);
     },
     onError: (error: any) => {
-      console.error("Failed to create email template:", error)
+      console.error("Failed to create email template:", error);
       toast.error(
-        error?.response?.data?.message ||
-          "Failed to create email template. Please try again.",
+        error?.response?.data?.message || "Failed to create email template. Please try again.",
         { duration: 3000 }
-      )
+      );
     },
-  })
-}
+  });
+};
 
 // 🧩 Delete email template
 export const useDeleteEmailTemplate = () => {
