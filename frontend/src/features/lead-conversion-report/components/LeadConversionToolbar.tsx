@@ -79,40 +79,44 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         }
     }, [initialLoaded]);
 
-    const handleSearch = async () => {
-        if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.", { duration: 2000 });
-            return;
-        }
+  const handleSearch = async () => {
+    if (!dateRange?.from || !dateRange?.to) {
+        toast.warning("Please select a date range.", { duration: 2000 });
+        return;
+    }
 
-        try {
-            setLoading(true);
-            setFiltersApplied(true);
-            onSearchTriggered(true);
+    try {
+        setLoading(true);
+        setFiltersApplied(true);
+        onSearchTriggered(true);
 
-            // ⭐ INCLUDE PAGINATION
-            const filters = {
-                from: format(dateRange.from, "yyyy-MM-dd"),
-                to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length ? ownerIds : undefined,
-                sourceIds: sourceIds.length ? sourceIds : undefined,
-                page,
-                limit: perPage,
-            };
+        const filters = {
+            from: format(dateRange.from, "yyyy-MM-dd"),
+            to: format(dateRange.to, "yyyy-MM-dd"),
+            ownerIds: ownerIds.length ? ownerIds : undefined,
+            sourceIds: sourceIds.length ? sourceIds : undefined,
+            page,
+            limit: perPage,
+        };
 
-            const res = await getLeadConversionReport(filters);
+        const res = await getLeadConversionReport(filters);
 
-            // ⭐ Expect API: { data, total, lastPage }
-            onDataFetched(res.data ||[], res.total ||0, res.lastPage ||1);
+        // ⭐ ADJUSTED BASED ON YOUR API RESPONSE
+        onDataFetched(
+            res.data || [],
+            res.pagination?.total || 0,
+            res.pagination?.last_page || 1
+        );
 
-            toast.success("Data fetched successfully!", { duration: 1000 });
+        toast.success("Data fetched successfully!", { duration: 1000 });
 
-        } catch (error) {
-            toast.error("Failed to fetch data.", { duration: 1000 });
-        } finally {
-            setLoading(false);
-        }
-    };
+    } catch (error) {
+        toast.error("Failed to fetch data.", { duration: 1000 });
+    } finally {
+        setLoading(false);
+    }
+};
+
 
     // ⭐ Clear filters
     const handleClearFilters = () => {
@@ -129,44 +133,45 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
 
     // ⭐ Export Excel
     const handleExport = async () => {
-        if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.", { duration: 2000 });
-            return;
-        }
+    if (!dateRange?.from || !dateRange?.to) {
+        toast.warning("Please select a date range before exporting.", { duration: 2000 });
+        return;
+    }
 
-        try {
-            setExporting(true);
+    try {
+        setExporting(true);
 
-            const payload = {
-                from: format(dateRange.from, "yyyy-MM-dd"),
-                to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length ? ownerIds : undefined,
-                sourceIds: sourceIds.length ? sourceIds : undefined,
-                export: "excel",
-            };
+        const payload = {
+            from: format(dateRange.from, "yyyy-MM-dd"),
+            to: format(dateRange.to, "yyyy-MM-dd"),
+            ownerIds: ownerIds.length ? ownerIds : undefined,
+            sourceIds: sourceIds.length ? sourceIds : undefined,
+            export: "excel",
+        };
 
-            const response = await axios.post("/reports/contacts-opportunities", payload, {
-                responseType: "blob",
-            });
+        const response = await axios.post("/reports/contacts-opportunities", payload, {
+            responseType: "blob",
+        });
 
-            const blob = new Blob([response.data], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            });
+        const blob = new Blob([response.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
 
-            const link = document.createElement("a");
-            link.href = window.URL.createObjectURL(blob);
-            link.download = "Lead_Conversion_Report.xlsx";
-            link.click();
+        const link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.download = "Lead_Conversion_Report.xlsx";
+        link.click();
 
-            toast.success("Excel downloaded!", { duration: 2000 });
+        toast.success("Excel downloaded!", { duration: 2000 });
 
-        } catch {
-            toast.error("Failed to export.", { duration: 2000 });
-        } finally {
-            setExporting(false);
-            setExportMenuOpen(false);
-        }
-    };
+    } catch {
+        toast.error("Failed to export.", { duration: 2000 });
+    } finally {
+        setExporting(false);
+        setExportMenuOpen(false);
+    }
+};
+
 
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">

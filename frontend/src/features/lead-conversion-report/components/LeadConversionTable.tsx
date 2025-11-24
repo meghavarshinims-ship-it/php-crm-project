@@ -43,21 +43,21 @@ const LeadConversionTable: React.FC = () => {
         getCoreRowModel: getCoreRowModel(),
     });
 
-    const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
-        setData(Array.isArray(rows) ? rows : []);
-        setTotal(totalRecords);
-        setLastPage(lastPageNo);
-    };
+   const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
+    setData(Array.isArray(rows) ? rows : []);
+    setTotal(totalRecords);
+    setLastPage(lastPageNo);
+};
 
     useEffect(() => {
         setSearchTriggered(true); // search on first load
     }, []);
 
-    useEffect(() => {
-        if (searchTriggered) {
-            setSearchTriggered(true);
-        }
-    }, [page]);
+   useEffect(() => {
+    if (searchTriggered) {
+        setSearchTriggered(true); // keep flag
+    }
+}, [page]);
 
     return (
         <div className="w-full">
