@@ -31,7 +31,6 @@ import {
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
 import { toast } from "@/lib/toast-utils"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/context/AuthContext"
 import { AlertCircle } from "lucide-react"
@@ -40,65 +39,20 @@ import { AlertCircle } from "lucide-react"
 export function AddBillingSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
-      <CardContent className="space-y-6 p-6 grid grid-cols-12 gap-6">
-        {/* Company */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            {/* Label Skeleton */}
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            {/* Input Skeleton */}
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+          </div>
+        ))}
 
-        {/* Billing Frequency */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Type */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Month */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Date */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Cost */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Due Days */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Tax Percentage */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Notes */}
-        <div className="col-span-12">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-24 w-full rounded-md" />
-        </div>
-
-        {/* Buttons */}
-        <div className="col-span-12 mt-4 flex justify-end">
-          <Skeleton className="h-10 w-24 rounded-md" />
-          <Skeleton className="ml-4 h-10 w-24 rounded-md" />
+        {/* Buttons Skeleton */}
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
         </div>
       </CardContent>
     </Card>
