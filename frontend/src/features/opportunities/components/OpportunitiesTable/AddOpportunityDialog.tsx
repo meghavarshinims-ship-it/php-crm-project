@@ -886,7 +886,7 @@ export function AddOpportunityDialog({
                       <Button
                         type='button'
                         variant='outline'
-                        className='w-full justify-between bg-white border-input'
+                        className='w-full justify-between bg-white border-gray-300'
                       >
                         {formData.tags.length === 0 ? (
                           <span className='text-slate-500'>Select Tags</span>
@@ -980,14 +980,14 @@ export function AddOpportunityDialog({
             <DialogClose asChild>
               <Button
                 variant='outline'
-                className='h-[48px] w-[155px]'
+                className=''
                 onClick={resetForm}
               >
                 Cancel
               </Button>
             </DialogClose>
             <Button
-              className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+              className=' bg-[var(--crm-btn-color)]'
               onClick={handleSubmit}
             >
               Submit

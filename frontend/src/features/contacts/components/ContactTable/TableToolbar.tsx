@@ -24,6 +24,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { usePermissionStore } from '@/stores/permissionStore'
+import { Input } from "@/components/ui/input"
 
 export const handleSearchContact = async (value: any) => {
     const params = new URLSearchParams()
@@ -199,11 +200,12 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         <div className='pt-1'>
             <div className="relative mr-3 md:mr-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
-                <input
+                <Input
                     type="text"
                     placeholder="Search"
                     value={searchInput}
-                    onChange={e => setSearchInput(e.target.value)}
+                    // onChange={e => setSearchInput(e.target.value)}
+                    onChange={(e) => setSearchInput(e.target.value)}
                     // onKeyUp={() => handleSearchContact(searchInput)}
                     // onKeyDown={e => {
                     //     if (e.key === "Enter") handleSearchContact(searchInput)

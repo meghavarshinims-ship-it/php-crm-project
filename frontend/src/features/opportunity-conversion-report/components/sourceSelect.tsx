@@ -73,7 +73,7 @@ export function SourceSelect({
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
-                        className="w-full justify-between text-left h-[36px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]"
+                        className="w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]"
                     >
                         <span className="truncate">
                             {selectedLabels || "Select Sources"}

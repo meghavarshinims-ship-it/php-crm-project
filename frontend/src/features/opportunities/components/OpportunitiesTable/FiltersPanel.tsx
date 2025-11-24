@@ -256,7 +256,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                         handleFilterChange({}, setOpportunitiesData)
                         setSelectedFilters({})
                     }}
-                    className="w-[155px] h-[48px]"
+                    className=""
                 >
                     Reset
                 </Button>
@@ -266,7 +266,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                         setIsOpen(false)
                     }}
                     disabled={Object.keys(selectedFilters).length === 0}
-                    className="w-[155px] h-[48px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
                     Apply
                 </Button>

@@ -435,7 +435,7 @@ export default function AddCalendarModal({ timeZone }: AddCalendarModalProps) {
                       form.formState.errors.meetingDuration ||
                         form.formState.errors.durationType
                         ? 'border-destructive' // red border when error
-                        : 'border-input' // normal gray border
+                        : 'border-gray-300' // normal gray border
                     )}
                   >
                     {/* Input field (no border itself) */}

@@ -14,7 +14,7 @@ import {
   // SitesIcon,
   SitesNewsidebarIcon,
   CommunityIcon,
-  //HomeSvgIcon,
+  // HomeSvgIcon,
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
@@ -37,6 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
+  ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -202,6 +203,11 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'email.view',
           },
           {
+            title: 'Products',
+            url: `/${identifier}/products`,
+            icon: ProductHubIcon,
+          },
+          {
             title: 'Sites',
             url: `/${identifier}/Sites`,
             icon: SitesNewsidebarIcon,
@@ -227,6 +233,12 @@ export function getSidebarData(identifier: any): SidebarData {
                 title: 'Email Templates',
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
+              },
+              {
+                title: 'Default-Template',
+                url: `/${identifier}/default-template`,
+                icon: Emailsidebaricon,
+                permission: 'settings.whatsapp_setup.view',
               },
             ],
           },
@@ -312,12 +324,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
-              {
-                title: 'Default-Template',
-                url: `/${identifier}/default-template`,
-                icon: Emailsidebaricon,
-                permission: 'settings.whatsapp_setup.view',
-              },
+              
               {
                 title: 'Calendar',
                 url: `/${identifier}/calendar`,
