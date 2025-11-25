@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
     getCoreRowModel,
-    getSortedRowModel,
+    // getSortedRowModel,
     flexRender,
     ColumnDef,
 } from "@tanstack/react-table";
@@ -62,7 +62,7 @@ const SalesMonthTable: React.FC = () => {
         state: { sorting },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
+        // getSortedRowModel: getSortedRowModel(),
     });
 
     return (

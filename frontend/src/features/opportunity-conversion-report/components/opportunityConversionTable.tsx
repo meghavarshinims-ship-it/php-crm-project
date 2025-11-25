@@ -13,7 +13,7 @@ import {
 import OpportunityConversionToolbar from "./opportunityConversionToolbar";
 import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
-import { getSortedRowModel, SortingState } from "@tanstack/react-table";
+import { SortingState } from "@tanstack/react-table";
 
 
 
@@ -67,7 +67,7 @@ const OpportunityConversionTable: React.FC = () => {
           state: { sorting },
           onSortingChange: setSorting,
           getCoreRowModel: getCoreRowModel(),
-          getSortedRowModel: getSortedRowModel(),
+          // getSortedRowModel: getSortedRowModel(),
       });
 
   return (
