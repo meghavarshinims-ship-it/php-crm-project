@@ -1,8 +1,8 @@
 import axios from 'axios'
 
 
-export const getAllsequence = async () => {
-  const { data } = await axios.get(`/email-sequences/all`);
+export const getAllsequence = async (page:any) => {
+  const { data } = await axios.get(`/email-sequences/all`,page);
   return data;
 };
 

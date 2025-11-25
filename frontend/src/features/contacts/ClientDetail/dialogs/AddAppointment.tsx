@@ -23,6 +23,8 @@ import { useContactStore } from "@/stores/contactStore"
 import { addAppointment } from "@/api/contact"
 import { Loader2 } from "lucide-react"
 import { toast } from '@/lib/toast-utils'
+import { useQueryClient } from "@tanstack/react-query"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 
 type Props = {
     open: boolean
@@ -36,8 +38,7 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
     const [date, setDate] = useState<Date | undefined>(undefined)
     const AddAppointmentObj = useContactStore((state) => state.addAppointment)
     const setAddAppointment = useContactStore((state) => state.setAddAppointment)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
+    const queryClient = useQueryClient()
 
     const handleAddAppointmentRequest = async () => {
         const isValidAppointment =
@@ -51,7 +52,7 @@ const AddAppointment = ({ open, setOpen, contactId }: Props) => {
                 const body = { ...AddAppointmentObj, contact_id: contactId, date: date?.toISOString().split("T")[0] }
                 const response = await addAppointment(body)
                 if (response) {
-                    setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(contactId) });
                     setAddAppointment({ contact_id: 0, title: "", description: "", location: "", meeting_link: "", date: new Date(), time: "" })
                     setDate(undefined)
                 }

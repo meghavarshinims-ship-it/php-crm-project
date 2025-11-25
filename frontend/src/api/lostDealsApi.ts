@@ -5,28 +5,46 @@ export interface LostDealsFilters {
     to?: string;
     ownerIds?: number[];
     sourceIds?: number[];
-    export?: string; // ✅ Added for backend Excel export
+    exportType?: "excel";
+    page?: number;
+    limit?: number;
+    sort_by?:string;
+    sort_order?:string;
 }
 
 export const getLostDealsReport = async (filters: LostDealsFilters = {}) => {
     const payload = {
         from: filters.from || null,
         to: filters.to || null,
-        ownerIds: filters.ownerIds || null,
-        sourceIds: filters.sourceIds || null,
-        export: filters.export || null, // ✅ Include when exporting
+        ownerIds: filters.ownerIds?.length ? filters.ownerIds : null,
+        sourceIds: filters.sourceIds?.length ? filters.sourceIds : null,
+        page: filters.page || 1,
+        limit: filters.limit || 10,
+        export: filters.exportType === "excel" ? "excel" : undefined,
+        sort_by: filters.sort_by,
+        sort_order:filters.sort_order
     };
 
     try {
-        const { data } = await axios.post(`/reports/lost-opportunities`, payload);
-
-        if (data?.status && Array.isArray(data?.data)) {
-            return data.data;
+        // Excel Export
+        if (filters.exportType === "excel") {
+            const response = await axios.post("/reports/lost-opportunities", payload, {
+                responseType: "blob",
+            });
+            return response.data;
         }
 
-        return [];
+        // Normal Fetch
+        const response = await axios.post("/reports/lost-opportunities", payload);
+
+        return {
+            rows: response.data?.data || [],
+            total: response.data?.pagination?.total || 0,
+            lastPage: response.data?.pagination?.last_page || 1,
+        };
+
     } catch (error) {
         console.error("❌ Error fetching lost deals:", error);
-        return [];
+        return { rows: [], total: 0, lastPage: 1 };
     }
 };
