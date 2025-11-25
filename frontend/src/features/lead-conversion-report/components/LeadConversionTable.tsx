@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
     getCoreRowModel,
+    getSortedRowModel,
     flexRender,
     ColumnDef,
 } from "@tanstack/react-table";
@@ -44,8 +45,8 @@ const LeadConversionTable: React.FC = () => {
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
 
-    // 🔥 triggers toolbar to re-fetch on page change
     const [searchSignal, setSearchSignal] = useState(0);
+
     const [sorting, setSorting] = useState<SortingState>([]);
     const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
@@ -53,22 +54,17 @@ const LeadConversionTable: React.FC = () => {
     const table = useReactTable({
         data,
         columns,
-        getCoreRowModel: getCoreRowModel(),
+        state: { sorting },
         onSortingChange: setSorting,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(), // 🔥 REQUIRED FOR SORTING
     });
 
-    // 🔥 callback from toolbar
     const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {
-        console.log("📌 Incoming rows:", rows);
         setData(Array.isArray(rows) ? rows : []);
         setTotal(totalRecords);
         setLastPage(lastPageNo);
     };
-
-    // debug
-    useEffect(() => {
-        console.log("📌 Table Data:", data);
-    }, [data]);
 
     return (
         <div className="w-full">
@@ -111,10 +107,7 @@ const LeadConversionTable: React.FC = () => {
                                     <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
                                         {row.getVisibleCells().map((cell) => (
                                             <td key={cell.id} className="px-4 py-2 border">
-                                                {flexRender(
-                                                    cell.column.columnDef.cell,
-                                                    cell.getContext()
-                                                )}
+                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                             </td>
                                         ))}
                                     </tr>
@@ -144,7 +137,7 @@ const LeadConversionTable: React.FC = () => {
                         lastSize={lastPage}
                         onPageChange={(newPage) => {
                             setPage(newPage);
-                            setSearchSignal(prev => prev + 1); // 🔥 refetch on page change
+                            setSearchSignal(prev => prev + 1);
                         }}
                     />
                 </div>
