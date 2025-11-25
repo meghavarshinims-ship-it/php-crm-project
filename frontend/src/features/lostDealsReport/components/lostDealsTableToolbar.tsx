@@ -19,6 +19,8 @@ interface LostDealsTableToolbarProps {
     tableData: any[];
     page: number;
     perPage: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
@@ -26,6 +28,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     onSearchTriggered,
     page,
     perPage,
+     sort_by,
+    sort_order
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -49,7 +53,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -77,6 +81,8 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
                 page,
                 limit: perPage,
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
             };
 
             const res = await getLostDealsReport(filters);
@@ -118,11 +124,14 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 ownerIds: ownerIds.length ? ownerIds : undefined,
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 export: "excel",
+                sort_by: sort_by || "Total_Opportunities",
+                sort_order: sort_order || "asc",
             };
 
             const response = await axios.post("/reports/lost-opportunities", payload, {
                 responseType: "blob",
             });
+            console.log("response======",response)
 
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -159,7 +168,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
-            const src = await listSources();
+            const src = await listSources({ page: 1, limit: 500 });
             setSources(src || []);
             setSourceIds(src.map((s: any) => s.id));
 
@@ -169,10 +178,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
         loadDefaults();
     }, []);
 
-    /** Auto Search After Load **/
-    useEffect(() => {
-        if (initialLoaded) handleSearch();
-    }, [initialLoaded]);
+   useEffect(() => {
+      if (initialLoaded) {
+          handleSearch();
+      }
+  }, [initialLoaded, sort_by, sort_order, page]); 
 
     const hasActiveFilters =
         dateRange?.from || ownerIds.length > 0 || sourceIds.length > 0;
