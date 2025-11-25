@@ -71,7 +71,7 @@ export function SourceSelect({
     }, [localSources, searchTerm]);
 
     // ✅ Display label
-    const selectedLabels = localSources
+    const selectedLabels = allSelected?"All":localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
