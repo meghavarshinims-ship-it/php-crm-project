@@ -2,222 +2,166 @@ import { useEffect, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
+  getSortedRowModel,
   flexRender,
   ColumnDef,
+  SortingState,
 } from "@tanstack/react-table";
-import {
-  getAllsequence,
-  updateSequenceStatus,
-} from "@/api/sequenceApi";
+import { getAllsequence, updateSequenceStatus } from "@/api/sequenceApi";
 import { toast } from "sonner";
-// import {
-//   Tooltip,
-//   TooltipContent,
-//   TooltipProvider,
-//   TooltipTrigger,
-// } from "@radix-ui/react-tooltip";
 import { useNavigate, useParams } from "@tanstack/react-router";
-// ✅ Import route file for navigation
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
 import { Switch } from "@/components/ui/switch";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import {  MoreVertical, Pencil, Trash2 } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import axios from "axios";
+import Pagination from "@/components/pagination/pagination";
 
-// import { Button } from "react-day-picker";
+// Sorting icon helper
+export const getSortIcon = (sort: any) => {
+  if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
+  if (sort === "desc") return <ArrowDown className="ml-2 w-4 h-4" />;
+  return <ArrowUpDown className="ml-2 w-4 h-4" />;
+};
 
-
-interface SequenceTableListProps {
-  setShowSequenceTable?: React.Dispatch<React.SetStateAction<boolean>>;
-  setSelectedSequence?: React.Dispatch<React.SetStateAction<any>>;
-}
-
-export default function SequenceTableList({ }: SequenceTableListProps) {
+export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const perPage = 10;
+
+  // Sorting
+  const [sorting, setSorting] = useState<SortingState>([]);
+
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
 
-  // ✅ FIX 1: Ensure correct 'from' path matches your current route
-  const { identifier } = useParams({ from: '/$identifier/_authenticated/sequence/' })
-  console.log(identifier);
+  const { identifier } = useParams({
+    from: "/$identifier/_authenticated/sequence/",
+  });
 
   const handleDeleteSequence = async (id: number) => {
     try {
-      await axios.delete(`/email-sequences/${id}/force`); // 🔥 axios delete by ID
-
-      // remove from UI after success
-      setData(prev => prev.filter(seq => seq.id !== id));
-
+      await axios.delete(`/email-sequences/${id}/force`);
+      setData((prev) => prev.filter((seq) => seq.id !== id));
       toast.success("Sequence deleted successfully", { duration: 1500 });
     } catch (error) {
       toast.error("Failed to delete sequence");
       console.error(error);
     } finally {
-      setDeleteTarget(null); // close dialog
+      setDeleteTarget(null);
     }
   };
 
+  const fetchSequences = async () => {
+    setLoading(true);
+    try {
+      const apiData = await getAllsequence({ page });
 
-  // ✅ Fetch all sequences
+      setLastPage(apiData.pagination?.last_page || 1);
+      setTotal(apiData.pagination?.total || 0);
+
+      const normalized = apiData.data.map((item: any) => ({
+        id: item.id || 0,
+        title: item.name || "Untitled",
+        created_at: new Date(item.created_at).toLocaleString(),
+        totalEnrolled: item.total_enrolled || 0,
+        activeEnrolled: item.active_enrolled || 0,
+        delivered: item.emails_delivered || 0,
+        Opened: item.emails_opened || "0%",
+        Clicked: item.emails_clicked || "0%",
+        Replied: item.emails_replied || "0%",
+        bounced: item.emails_bounced || "0%",
+        Owner: item.employee?.username || "Unknown",
+        status: item.status || "inactive",
+        record_status: item.record_status || 0,
+        lastUpdated: item.updated_at || "N/A",
+        publish_at: item.publish_at || 0,
+      }));
+
+      setData(normalized);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchSequences = async () => {
-      try {
-        const apiData = await getAllsequence();
-        const normalized = apiData.map((item: any) => ({
-          id: item.id ?? 0,
-          title: item.title ?? item.name ?? "Untitled",
-          totalEnrolled: item.total_enrolled ?? 0,
-          activeEnrolled: item.active_enrolled ?? 0,
-          delivered: item.delivered ?? 0,
-          Opened: item.emails_opened ?? "0%",
-          Clicked: item.emails_clicked ?? "0%",
-          Replied: item.emails_replied ?? "0%",
-          bounced: item.emails_bounced ?? "0%",
-          Owner: item.employee.username ?? item.owner ?? "Unknown",
-          status: item.status ?? "inactive",
-          lastUpdated: item.updated_at ?? item.updatedAt ?? "N/A",
-          record_status: item.record_status ?? 0,
-          publish_at: item.publish_at ?? false,
-        }));
-        setData(normalized);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchSequences();
-  }, []);
+  }, [page]);
 
-  // ✅ Toggle status
   const handleToggleStatus = async (id: number, checked: boolean) => {
-    const status = checked ? 1 : 0; // <-- THIS IS THE FIX
+    const status = checked ? 1 : 0;
 
     try {
-      // instantly update UI
-      setData(prev =>
-        prev.map(seq =>
+      setData((prev) =>
+        prev.map((seq) =>
           seq.id === id ? { ...seq, record_status: status } : seq
         )
       );
 
-      // API call
       await updateSequenceStatus(id, status);
 
       toast.success(
         checked ? "Sequence activated successfully" : "Sequence deactivated successfully",
         { duration: 1000 }
       );
-
     } catch (error) {
       console.error(error);
-
-      // rollback on error
-      setData(prev =>
-        prev.map(seq =>
+      setData((prev) =>
+        prev.map((seq) =>
           seq.id === id ? { ...seq, record_status: checked ? 0 : 1 } : seq
         )
       );
     }
   };
 
-  const avatarColors = [
-    { bg: "bg-red-100", text: "text-red-700" },
-    { bg: "bg-green-100", text: "text-green-700" },
-    { bg: "bg-blue-100", text: "text-blue-700" },
-    { bg: "bg-yellow-100", text: "text-yellow-700" },
-    { bg: "bg-purple-100", text: "text-purple-700" },
-    { bg: "bg-pink-100", text: "text-pink-700" },
-    { bg: "bg-orange-100", text: "text-orange-700" },
-    { bg: "bg-teal-100", text: "text-teal-700" },
-    { bg: "bg-cyan-100", text: "text-cyan-700" },
-    { bg: "bg-indigo-100", text: "text-indigo-700" },
-  ];
-
-  const getColorByWord = (word: string) => {
-    if (!word) return avatarColors[0];
-    const index = word.toUpperCase().charCodeAt(0) % avatarColors.length;
-    return avatarColors[index];
-  };
-
-  // ✅ Define columns
-  // ✅ Define columns
   const columns: ColumnDef<any>[] = [
-    // {
-    //   accessorKey: "publish_at",
-    //   header: "",
-    //   cell: ({ row }) => {
-    //     const isPublished = row.original.publish_at === 1;
-    //     const tooltipText = isPublished ? "Active" : "Draft";
-
-    //     return (
-    //       <TooltipProvider delayDuration={150}>
-    //         <Tooltip>
-    //           <TooltipTrigger asChild>
-    //             <span
-    //               className={`inline-block w-3 h-3 rounded-full cursor-pointer ${
-    //                 isPublished ? "bg-green-500" : "bg-gray-400"
-    //               }`}
-    //             />
-    //           </TooltipTrigger>
-
-    //           <TooltipContent
-    //             side="top"
-    //             align="center"
-    //             sideOffset={8}
-    //             className="relative bg-[var(--crm-btn-color)] text-white text-xs font-medium px-3 py-1.5 rounded-md shadow-md"
-    //           >
-    //             <p>{tooltipText}</p>
-    //             <div className="absolute bottom-[-5px] left-1/2 transform -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--crm-btn-color)]"></div>
-    //           </TooltipContent>
-    //         </Tooltip>
-    //       </TooltipProvider>
-    //     );
-    //   },
-    // },
-
     {
       accessorKey: "title",
       header: "Title",
-      cell: ({ row }) => {
-        const text = row.original.title ?? row.original.name;
-        const truncated = text?.length > 25 ? `${text.substring(0, 25)}...` : text;
-
-        const id = row.original.id;
-        const word = row.original.title; // avatar label source
-        const firstLetter = word?.trim().charAt(0)?.toUpperCase() || "?";
-
-        const { bg, text: color } = getColorByWord(word); // 👈 color based on word
-
-        return (
-          <div
-            className="flex items-center gap-2 cursor-pointer max-w-[15vw] break-words"
-            title={text}
-            onClick={() =>
-              navigate({
-                to: SwitchTabsRoute.to,
-                params: { identifier },
-                search: { id },
-              })
-            }
-          >
-            {/* Avatar */}
-            <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold ${bg} ${color}`}>
-              {firstLetter}
-            </div>
-
-            {/* Title */}
-            <span className="font-semibold block">
-              {truncated}
-            </span>
-          </div>
-        );
-      }
+      cell: ({ row }) => (
+        <div
+          onClick={() =>
+            navigate({
+              to: SwitchTabsRoute.to,
+              params: { identifier },
+              search: { id: row.original.id },
+            })
+          }
+          className="cursor-pointer font-semibold"
+        >
+          {row.original.title}
+        </div>
+      ),
     },
-
     { accessorKey: "totalEnrolled", header: "Total Enrolled" },
     { accessorKey: "activeEnrolled", header: "Active Enrolled" },
     { accessorKey: "delivered", header: "Delivered" },
@@ -226,139 +170,101 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
     { accessorKey: "Replied", header: "Replied" },
     { accessorKey: "bounced", header: "Bounced" },
     { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "created_at", header: "Created On" },
 
-    // ============================
-    // ✅ STATUS LABEL (Active / Draft)
-    // ============================
     {
-      accessorKey: "record_status",
-      header: "Status",
-      cell: ({ row }) => {
-        const item = row.original;
-
-        return (
-          <span
-            className={`px-3 py-1 text-xs font-semibold rounded-full ${item.publish_at === 1
-              ? "bg-green-100 text-green-700"
-              : "bg-gray-200 text-gray-700"
-              }`}
-          >
-            {item.publish_at === 1 ? "Published" : "Draft"}
-          </span>
-        );
-      },
-    },
-
-    // ============================
-    // ✅ NEW ACTION COLUMN (Switch only)
-    // ============================
-    {
-      accessorKey: "action",
+      accessorKey: "status",
       header: "Enabled / Disabled",
-      cell: ({ row }) => {
-        const item = row.original;
-
-        return (
-          <div className="flex items-center justify-center">
-            <Switch onClick={(e) => e.stopPropagation()}
-              checked={!!item.record_status}
-              onCheckedChange={(checked) => handleToggleStatus(item.id, checked)}
-              className={`
-      ${item.record_status ? "text-blue-600" : "bg-gray-300"} 
-      data-[state=checked]:text-blue-600 
-      data-[state=unchecked]:bg-gray-300
-    `}
-            />
-          </div>
-
-        );
-      },
+      cell: ({ row }) => (
+        <Switch
+          checked={!!row.original.record_status}
+          onCheckedChange={(checked) =>
+            handleToggleStatus(row.original.id, checked)
+          }
+        />
+      ),
     },
 
     {
       accessorKey: "actions",
       header: "Actions",
-      enableSorting: false,
-      cell: ({ row }) => {
-        const item = row.original;
+      cell: ({ row }) => (
+        <DropdownMenu>
+          <DropdownMenuTrigger>
+            <MoreVertical className="w-4 h-4" />
+          </DropdownMenuTrigger>
 
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button className="p-2 hover:bg-gray-100 rounded-md">
-                <MoreVertical className="w-4 h-4 text-gray-600" />
-              </button>
-            </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem
+              onClick={() =>
+                navigate({
+                  to: SwitchTabsRoute.to,
+                  params: { identifier },
+                  search: { id: row.original.id },
+                })
+              }
+            >
+              <Pencil className="mr-2" /> Edit
+            </DropdownMenuItem>
 
-            <DropdownMenuContent align="end" className="w-32">
-              {/* EDIT */}
-              <DropdownMenuItem
-                onClick={() =>
-                  navigate({
-                    to: SwitchTabsRoute.to,
-                    params: { identifier },
-                    search: { id: row.original.id },
-                  })}
-                className="cursor-pointer"
-              >
-                <Pencil className="w-4 h-4 mr-2" /> Edit
-              </DropdownMenuItem>
-
-              {/* DELETE */}
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDeleteTarget(item);  // 👈 open React confirm dialog
-                }}
-                className="cursor-pointer text-red-600 focus:text-red-700"
-              >
-                <Trash2 className="w-4 h-4 mr-2" /> Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
-      },
+            <DropdownMenuItem
+              className="text-red-600"
+              onClick={() => setDeleteTarget(row.original)}
+            >
+              <Trash2 className="mr-2" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ),
     },
-
   ];
 
-
+  // Table with sorting
   const table = useReactTable({
     data,
     columns,
+    state: {
+      sorting,
+    },
+    onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
   });
 
-  if (loading) return <div className="p-4 text-center">Loading...</div>;
+  if (loading)
+    return <div className="p-4 text-center">Loading Sequences...</div>;
 
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="w-full">
+      {/* TABLE */}
       <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-[#F3F4F8]">
+        <thead className="bg-gray-100">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap"
+                  className="px-4 py-2 border-b font-bold text-left cursor-pointer select-none"
+                  onClick={header.column.getToggleSortingHandler()}
                 >
-                  {flexRender(header.column.columnDef.header, header.getContext())}
+                  <div className="flex items-center">
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
+                    {getSortIcon(header.column.getIsSorted())}
+                  </div>
                 </th>
               ))}
             </tr>
           ))}
         </thead>
+
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-b hover:bg-[#E7EBF5] cursor-pointer" onClick={() =>
-              navigate({
-                to: SwitchTabsRoute.to,
-                params: { identifier },
-                search: { id: row.original.id },
-              })
-            }>
+            <tr key={row.id} className="border-b hover:bg-gray-50">
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-3 text-left whitespace-nowrap">
+                <td key={cell.id} className="px-4 py-2 border-b">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
@@ -367,34 +273,39 @@ export default function SequenceTableList({ }: SequenceTableListProps) {
         </tbody>
       </table>
 
-      <AlertDialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
-        <AlertDialogContent
-          onClick={(e) => e.stopPropagation()}
-        >
+      {/* PAGINATION */}
+      {total >= 0 && (
+        <div className="pb-4 pt-4">
+          <Pagination
+            page={page}
+            total={total}
+            pageSize={perPage}
+            lastSize={lastPage}
+            onPageChange={setPage}
+          />
+        </div>
+      )}
+
+      {/* DELETE POPUP */}
+      <AlertDialog
+        open={!!deleteTarget}
+        onOpenChange={(v) => !v && setDeleteTarget(null)}
+      >
+        <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete sequence?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Sequence?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the sequence
-              {deleteTarget?.title ? ` "${deleteTarget.title}"` : ""}.
+              This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel
-              onClick={(e) => {
-                e.stopPropagation();
-                setDeleteTarget(null);
-              }}
-            >
-              Cancel
-            </AlertDialogCancel>
-
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-red-600 hover:bg-red-700"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (deleteTarget) handleDeleteSequence(deleteTarget.id);
-              }}
+              className="bg-red-600"
+              onClick={() =>
+                deleteTarget && handleDeleteSequence(deleteTarget.id)
+              }
             >
               Delete
             </AlertDialogAction>

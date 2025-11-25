@@ -32,15 +32,45 @@ class EmailSequenceController extends Controller
             ->paginateData($limit);
         return response()->json($sequences);
     }
-    public function all()
+    public function all(Request $request)
     {
+        $limit = $request->limit ?? config('crm.limit'); // default 10
+
+        $allowedSorts = ['name', 'trigger_event', 'trigger_model', 'created_at'];
+
+        // Validate sort_by
+        $sortBy = $request->sort_by;
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'created_at'; // default sort column
+        }
+
+        // Validate sort_order
+        $sortOrder = strtolower($request->sort_order) === 'asc' ? 'asc' : 'desc';
         $sequences = EmailSequence::withTrashed()
             ->with(['timezone', 'employee'])
-            ->latest()
-            ->get();
+            ->orderBy($sortBy, $sortOrder)
+            ->paginate($limit);
 
-        return response()->json($sequences);
+        $data = [
+            'data' => $sequences->items(),   // records
+            'pagination' => [
+                'current_page' => $sequences->currentPage(),
+                'last_page'    => $sequences->lastPage(),
+                'per_page'     => $sequences->perPage(),
+                'total'        => $sequences->total(),
+            ],
+            'sorting' => [
+                'sort_by' => $sortBy,
+                'sort_order' => $sortOrder
+            ]
+        ];
+        return $this->emailSequenceService->jsonResponse(
+            $data,
+            "Email sequences fetched successfully.",
+            "No email sequences found."
+        );
     }
+
 
     /**
      * Store a new sequence.

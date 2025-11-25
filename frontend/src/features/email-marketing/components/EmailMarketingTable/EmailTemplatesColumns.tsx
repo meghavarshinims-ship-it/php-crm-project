@@ -15,10 +15,16 @@ export interface DocumentItem {
     }
 }
 
+interface GetDocumentColumnsProps {
+  folderId: number
+  onDelete?: (id: number) => void
+}
+
 // ===== Main Component =====
-export const getDocumentColumns = (
-    onDelete?: (id: number) => void
-): ColumnDef<DocumentItem, any>[] => [
+// export const getDocumentColumns = (
+//     onDelete?: (id: number) => void
+// ): ColumnDef<DocumentItem, any>[] => [
+export const getDocumentColumns = ({ folderId, onDelete }: GetDocumentColumnsProps): ColumnDef<DocumentItem, any>[] => [
     {
         accessorKey: "name",
         header: () => <div className="font-semibold">Title</div>,
@@ -61,7 +67,7 @@ export const getDocumentColumns = (
         id: "action",
         header: () => <div className="font-semibold">Action</div>,
         cell: ({ row }) => (
-        <ActionMenu item={row.original} onDelete={onDelete} />
+        <ActionMenu item={row.original} onDelete={onDelete} folderId={folderId}/>
         ),
     },
 ]
