@@ -45,6 +45,7 @@ import ColorIconSvg from "@/assets/background-color.svg"
 // import BellIcon from "@/assets/bell.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -470,6 +471,7 @@ export default function AddScheduleModal({
       } else {
         await createAppointment(payload)
         toast.success("Appointment created successfully", { duration: 3000 })
+        queryClient.invalidateQueries({ queryKey: contactKeys.appointments(Number(contactId)) });
       }
 
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
