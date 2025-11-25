@@ -18,6 +18,7 @@ class CountryResource extends JsonResource
             "id" => $this->id,
             "name" => $this->name,
             "iso_code" => $this->iso_code,
+            "is_region_support" => $this->is_region_support
         ];
     }
 }
