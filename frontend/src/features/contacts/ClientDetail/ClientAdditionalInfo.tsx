@@ -1083,6 +1083,7 @@ type EmailHistoryProps = {
     searchValues: any
     emails: any
     setShowCreationModel: any
+    contactId: number
 }
 
 const normalizeFileUrl = (url: string) => {
@@ -1111,7 +1112,7 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id,
+        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
         attachments: email.attachments || [],
         replies: email.replies.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
@@ -1146,18 +1147,35 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    setShowCreationModel
+    setShowCreationModel,
+    contactId
 }) => {
     // Use TanStack Query mutation for email updates
     const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
-    const handleStar = async (id: any, isStarred: boolean | number, contactId: number) => {
+    const resolveContactId = (emailContactId?: number) => {
+        const normalizedPropId = Number(emailContactId ?? contactId);
+        if (Number.isFinite(normalizedPropId) && normalizedPropId > 0) {
+            return normalizedPropId;
+        }
+
+        const fallback = Number(emails?.[0]?.contactId);
+        return Number.isFinite(fallback) && fallback > 0 ? fallback : null;
+    };
+
+    const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
+        const normalizedContactId = resolveContactId(emailContactId);
+        if (!normalizedContactId) {
+            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            return;
+        }
+
         try {
             await updateEmailLogMutation({ 
                 id, 
                 data: { is_favorite: isStarred ? 1 : 0, is_read: 1 }, 
-                contactId: contactId 
+                contactId: normalizedContactId 
             });
             toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
         } catch (error) {
@@ -1166,7 +1184,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     }
 
     const handleRefresh = () => {
-        invalidateContactQueries(emails[0]?.contactId);
+        const normalizedContactId = resolveContactId();
+        if (normalizedContactId) {
+            invalidateContactQueries(normalizedContactId);
+        }
     }
 
     const isEmpty =
@@ -2247,7 +2268,17 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id: any) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
+                    <EmailHistory
+                        groupedEmails={emailLogsData}
+                        onDelete={(id: any) => setDeleteMailId(id)}
+                        activeTab={activeTab}
+                        showCreationModel={showCreationModel}
+                        setOpenConfirmDelete={setOpenConfirmDelete}
+                        searchValues={searchValues}
+                        emails={emails}
+                        setShowCreationModel={setShowCreationModel}
+                        contactId={contactId}
+                    />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                 </TabsContent>
 

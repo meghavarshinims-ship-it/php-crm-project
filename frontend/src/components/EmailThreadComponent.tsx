@@ -509,7 +509,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
     email,
     onDelete,
     onStar,
-    onRefresh,
+    // onRefresh,
     downloadFile,
     ReplyComponent,
     fallBackColorClasses,
@@ -552,7 +552,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
         if (onStar) {
             try {
                 await onStar(emailId, isStarred, contactId);
-                if (onRefresh) onRefresh();
+                // if (onRefresh) onRefresh();
             } catch (error) {
                 console.error('Failed to star email:', error);
             }
