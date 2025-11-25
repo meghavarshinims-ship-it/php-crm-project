@@ -46,7 +46,7 @@ const CompanyTableToolbar: React.FC<Props> = ({
         <Search className='absolute top-2.5 left-2 h-4 w-4 text-gray-400' />
         <Input
           type='text'
-          placeholder='Search company...'
+          placeholder='Search...'
           value={searchQuery}
           onChange={handleSearchChange}
           className='pl-8'
