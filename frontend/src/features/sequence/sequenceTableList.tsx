@@ -2,22 +2,24 @@ import { useEffect, useState } from "react";
 import {
   useReactTable,
   getCoreRowModel,
-  getSortedRowModel,
   flexRender,
   ColumnDef,
   SortingState,
 } from "@tanstack/react-table";
+
 import { getAllsequence, updateSequenceStatus } from "@/api/sequenceApi";
 import { toast } from "sonner";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
 import { Switch } from "@/components/ui/switch";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import {
   ArrowDown,
   ArrowUp,
@@ -26,6 +28,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +39,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+
 import axios from "axios";
 import Pagination from "@/components/pagination/pagination";
 
@@ -56,7 +60,7 @@ export default function SequenceTableList() {
   const [total, setTotal] = useState(0);
   const perPage = 10;
 
-  // Sorting
+  // Sorting (server side)
   const [sorting, setSorting] = useState<SortingState>([]);
 
   const navigate = useNavigate();
@@ -66,23 +70,34 @@ export default function SequenceTableList() {
     from: "/$identifier/_authenticated/sequence/",
   });
 
+  // ---------------------------------------------------------------------- //
+  // DELETE
   const handleDeleteSequence = async (id: number) => {
     try {
       await axios.delete(`/email-sequences/${id}/force`);
       setData((prev) => prev.filter((seq) => seq.id !== id));
       toast.success("Sequence deleted successfully", { duration: 1500 });
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete sequence");
-      console.error(error);
     } finally {
       setDeleteTarget(null);
     }
   };
 
+  // ---------------------------------------------------------------------- //
+  // FETCH SEQUENCES (SERVER SORTING)
   const fetchSequences = async () => {
     setLoading(true);
+
+    const sortField = sorting[0]?.id || undefined;
+    const sortOrder = sorting[0]?.desc ? "desc" : "asc";
+
     try {
-      const apiData = await getAllsequence({ page });
+      const apiData = await getAllsequence({
+        page,
+        sort_by: sortField,    // 🔥 send to API
+        sort_order: sortOrder, // 🔥 send to API
+      });
 
       setLastPage(apiData.pagination?.last_page || 1);
       setTotal(apiData.pagination?.total || 0);
@@ -101,22 +116,23 @@ export default function SequenceTableList() {
         Owner: item.employee?.username || "Unknown",
         status: item.status || "inactive",
         record_status: item.record_status || 0,
-        lastUpdated: item.updated_at || "N/A",
-        publish_at: item.publish_at || 0,
       }));
 
       setData(normalized);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      toast.error("Failed to fetch sequences");
     } finally {
       setLoading(false);
     }
   };
 
+  // Fetch on load + on sort change + on page change
   useEffect(() => {
     fetchSequences();
-  }, [page]);
+  }, [page, sorting]);
 
+  // ---------------------------------------------------------------------- //
+  // STATUS TOGGLE
   const handleToggleStatus = async (id: number, checked: boolean) => {
     const status = checked ? 1 : 0;
 
@@ -130,11 +146,12 @@ export default function SequenceTableList() {
       await updateSequenceStatus(id, status);
 
       toast.success(
-        checked ? "Sequence activated successfully" : "Sequence deactivated successfully",
+        checked
+          ? "Sequence activated successfully"
+          : "Sequence deactivated successfully",
         { duration: 1000 }
       );
-    } catch (error) {
-      console.error(error);
+    } catch {
       setData((prev) =>
         prev.map((seq) =>
           seq.id === id ? { ...seq, record_status: checked ? 0 : 1 } : seq
@@ -143,10 +160,13 @@ export default function SequenceTableList() {
     }
   };
 
+  // ---------------------------------------------------------------------- //
+  // COLUMNS — ONLY title & created_at ARE SORTABLE
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "title",
       header: "Title",
+      enableSorting: true, // 🔥 SORTABLE
       cell: ({ row }) => (
         <div
           onClick={() =>
@@ -162,19 +182,26 @@ export default function SequenceTableList() {
         </div>
       ),
     },
-    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
-    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
-    { accessorKey: "delivered", header: "Delivered" },
-    { accessorKey: "Opened", header: "Opened" },
-    { accessorKey: "Clicked", header: "Clicked" },
-    { accessorKey: "Replied", header: "Replied" },
-    { accessorKey: "bounced", header: "Bounced" },
-    { accessorKey: "Owner", header: "Owner" },
-    { accessorKey: "created_at", header: "Created On" },
+
+    { accessorKey: "totalEnrolled", header: "Total Enrolled", enableSorting: false },
+    { accessorKey: "activeEnrolled", header: "Active Enrolled", enableSorting: false },
+    { accessorKey: "delivered", header: "Delivered", enableSorting: false },
+    { accessorKey: "Opened", header: "Opened", enableSorting: false },
+    { accessorKey: "Clicked", header: "Clicked", enableSorting: false },
+    { accessorKey: "Replied", header: "Replied", enableSorting: false },
+    { accessorKey: "bounced", header: "Bounced", enableSorting: false },
+    { accessorKey: "Owner", header: "Owner", enableSorting: false },
+
+    {
+      accessorKey: "created_at",
+      header: "Created On",
+      enableSorting: true, // 🔥 SORTABLE
+    },
 
     {
       accessorKey: "status",
       header: "Enabled / Disabled",
+      enableSorting: false,
       cell: ({ row }) => (
         <Switch
           checked={!!row.original.record_status}
@@ -188,6 +215,7 @@ export default function SequenceTableList() {
     {
       accessorKey: "actions",
       header: "Actions",
+      enableSorting: false,
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger>
@@ -219,16 +247,16 @@ export default function SequenceTableList() {
     },
   ];
 
-  // Table with sorting
+  // ---------------------------------------------------------------------- //
+  // TABLE INSTANCE — server-only sorting (NO local sorting)
   const table = useReactTable({
     data,
     columns,
-    state: {
-      sorting,
-    },
+    state: { sorting },
     onSortingChange: setSorting,
+    enableSortingRemoval: true,
+    manualSorting: true,      // ⭐ SERVER SORTING ONLY
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
   });
 
   if (loading)
@@ -244,15 +272,21 @@ export default function SequenceTableList() {
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className="px-4 py-2 border-b font-bold text-left cursor-pointer select-none"
-                  onClick={header.column.getToggleSortingHandler()}
+                  className={`px-4 py-2 border-b font-bold text-left ${
+                    header.column.getCanSort() ? "cursor-pointer" : ""
+                  }`}
+                  onClick={
+                    header.column.getCanSort()
+                      ? header.column.getToggleSortingHandler()
+                      : undefined
+                  }
                 >
                   <div className="flex items-center">
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-                    {getSortIcon(header.column.getIsSorted())}
+                    {flexRender(header.column.columnDef.header, header.getContext())}
+
+                    {/* Only show sorting icons on sortable columns */}
+                    {header.column.getCanSort() &&
+                      getSortIcon(header.column.getIsSorted())}
                   </div>
                 </th>
               ))}
@@ -301,6 +335,7 @@ export default function SequenceTableList() {
 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
+
             <AlertDialogAction
               className="bg-red-600"
               onClick={() =>
