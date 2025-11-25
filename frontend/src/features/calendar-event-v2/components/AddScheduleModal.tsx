@@ -45,7 +45,6 @@ import ColorIconSvg from "@/assets/background-color.svg"
 // import BellIcon from "@/assets/bell.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
-import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -64,6 +63,7 @@ interface AddScheduleModalProps {
   inlineMode?: boolean;
   opportunityId?: string | number
   selectedDate?: Date | null
+  contactInvalidateQueries?: () => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -114,6 +114,7 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
+  contactInvalidateQueries
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
@@ -471,9 +472,10 @@ export default function AddScheduleModal({
       } else {
         await createAppointment(payload)
         toast.success("Appointment created successfully", { duration: 3000 })
-        queryClient.invalidateQueries({ queryKey: contactKeys.appointments(Number(contactId)) });
       }
-
+      if (contactInvalidateQueries) {
+        contactInvalidateQueries()
+      }
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
