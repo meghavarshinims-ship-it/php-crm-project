@@ -26,10 +26,10 @@ import {
 } from "@/components/ui/select"
 import { Main } from "@/components/layout/main"
 import { useCreateCompany, useCompany, useUpdateCompany, useResellers } from "../hooks/useCompany"
-import { PhoneInputField } from "@/features/contacts/ClientDetail/ClientDetailform"
 import { useAuth } from "@/context/AuthContext"
 import { CompanyCreatePayload } from "../api/companyApi"
 import userPlaceholder from '@/assets/user.png';
+import { PhoneInputField } from "@/features/contacts/ClientDetail/form-fields/ContactFormFields"
 export function AddCompanySkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">

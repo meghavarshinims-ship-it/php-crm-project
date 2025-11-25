@@ -24,11 +24,11 @@ import {
   useUpdateReseller,
   useReseller,
 } from '../hooks/useReseller'
-import { PhoneInputField } from '@/features/contacts/ClientDetail/ClientDetailform'
 import userPlaceholder from '@/assets/user.png';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { getCitiesByState, getCountries, getStatesByCountry } from '../api/resellerApi'
+import { PhoneInputField } from '@/features/contacts/ClientDetail/form-fields/ContactFormFields'
 
 
 

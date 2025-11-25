@@ -418,12 +418,23 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             return;
         }
 
+        const normalizedContactId = Number(contactId);
+        if (!normalizedContactId) {
+            toast.error('Missing contact id, please refresh and try again', { duration: 3000 });
+            return;
+        }
+
         updateProfilePictureMutation.mutate(
-            { contactId: contact.id, data: { file, type: "Update" } },
+            { contactId: normalizedContactId, data: { file, type: "Update" } },
             {
                 onSuccess: (_) => {
                     toast.success('Profile picture updated successfully', { duration: 3000 });
-                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(contact.id) });
+                    queryClient.invalidateQueries({ queryKey: contactKeys.detail(normalizedContactId) });
+                    queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
+                    queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) });
+                    queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
+                    queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
+
                 },
                 onError: (error: any) => {
                     toast.error('Failed to upload profile picture', { duration: 3000 });
