@@ -333,7 +333,7 @@ export function AddOpportunityDialog({
         )
 
       await createOpportunity(dataToSend)
-      queryClient.invalidateQueries({ queryKey: ['opportunities'] })
+      queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] })
       toast.success('Opportunity added successfully', { duration: 3000 })
       resetForm()
       onOpenChange(false)

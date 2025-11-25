@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Twilio\Rest\Client;
 use App\Models\Country;
 use App\Models\Tenant\PhoneNo;
+
+use App\Models\State;
 use App\Helpers\ApiResponse;
 use App\Services\PhoneNoService;
 
@@ -180,7 +182,19 @@ class TwilioSetupController extends Controller
     public function pullAvailablePhone(Request $request)
     {
         try{
-             $country_id = $request->get('country_id', 212);
+            $country_id = $request->get('country_id', 212);
+            $get_region = $request->get('region', 0);
+            $region = '';
+            if(!empty($get_region)){
+               $state = State::where('id',$get_region)->select('iso_code','name')->first();
+               $region = $state->iso_code; 
+            }
+           
+            $state_l = State::where('country_id',$country_id)->select('iso_code','name')->get();
+            $state_list = [];
+            foreach($state_l as $k=>$v){
+                $state_list[$v->iso_code] = $v->name;
+            }
             $countries = Country::select('iso_code')->where('id',$country_id)->orderBy('name')->first();
             $integration = Integration::where("provider", Integration::PROVIDER_TWILIO)->first();
             if(empty($integration)){
@@ -190,8 +204,8 @@ class TwilioSetupController extends Controller
                 ]);
             }
             $twilio_acc_details = json_decode($integration->value);
-            $page = $request->get('page', 0);
-            $pageSize = $request->get('limit', 10);
+            $page = $request->get('page', 1000);
+            $pageSize = $request->get('limit', 100000);
             $country_name = $countries->iso_code;
             if(!empty($twilio_acc_details)){
                 $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
@@ -200,30 +214,58 @@ class TwilioSetupController extends Controller
                 // ->local
                 // ->read([
                 //     'smsEnabled' => true,
-                    
                 // ], $pageSize, $page);
-
                 $availableNumbers = [];
-
                 // Helper function to safely fetch type
-                $fetchType = function($type) use ($twilio, $country_name, $pageSize, $page) {
+                $fetchType = function($type) use ($twilio, $country_name, $pageSize, $page, $region,$state_list) {
                     try {
                         $ph_type = $type=='Toll Free'?'tollFree':$type;
+                        // $read_data = ['smsEnabled' => true];
+                        // $numbers = $twilio->availablePhoneNumbers($country_name)
+                        //             ->$ph_type
+                        //             ->read($read_data, $pageSize, $page);
+                        $read_data = [
+                            'inRegion' => $region,      // Example: "CA"
+                            'smsEnabled' => true  // optional filters
+                        ];
                         $numbers = $twilio->availablePhoneNumbers($country_name)
-                                    ->$ph_type
-                                    ->read(['smsEnabled' => true], $pageSize, $page);
-                         return array_map(function ($num) use ($type) {
-                            return (object) [
-                                'phoneNumber'   => $num->phoneNumber ?? null,
-                                'friendlyName'  => $num->friendlyName ?? null,
-                                'isoCountry'    => $num->isoCountry ?? null,
-                                'region'        => $num->region ?? null,
-                                'locality'      => $num->locality ?? null,
-                                'type'          => $type,
-                                'capabilities'  => $num->capabilities ?? [],
-                                'postalCode'    => $num->postalCode ?? null,
-                                'addressRequirements'=> $num->addressRequirements ?? 'none'
-                            ];
+                        ->{$ph_type}  
+                        ->read($read_data, $pageSize, $page);
+                         
+                        return array_map(function ($num) use ($type,$region,$state_list) {
+                            $region_name = $num->region;
+                            if(isset($state_list[$num->region])){
+                                $region_name = $state_list[$num->region];
+                            }
+                            if(!empty($region)){
+                                if(strtolower($num->region)==strtolower($region)){
+                                    return (object) [
+                                        'phoneNumber'   => $num->phoneNumber ?? null,
+                                        'friendlyName'  => $num->friendlyName ?? null,
+                                        'isoCountry'    => $num->isoCountry ?? null,
+                                        'region'        => $num->region ?? 'All',
+                                        'region_name'   => $region_name ?? 'All',
+                                        'locality'      => $num->locality ?? null,
+                                        'type'          => $type,
+                                        'capabilities'  => $num->capabilities ?? [],
+                                        'postalCode'    => $num->postalCode ?? null,
+                                        'addressRequirements'=> $num->addressRequirements ?? 'none'
+                                    ];
+                                }
+                            }else{
+                                    return (object) [
+                                        'phoneNumber'   => $num->phoneNumber ?? null,
+                                        'friendlyName'  => $num->friendlyName ?? null,
+                                        'isoCountry'    => $num->isoCountry ?? null,
+                                        'region'        => $num->region ?? 'All',
+                                        'region_name'   => $region_name ?? 'All',
+                                        'locality'      => $num->locality ?? null,
+                                        'type'          => $type,
+                                        'capabilities'  => $num->capabilities ?? [],
+                                        'postalCode'    => $num->postalCode ?? null,
+                                        'addressRequirements'=> $num->addressRequirements ?? 'none'
+                                    ];
+                            }
                         }, $numbers);
                     } catch (\Exception $e) {
                         // Type not available for this country
@@ -233,7 +275,10 @@ class TwilioSetupController extends Controller
 
                 $local = $fetchType('local');
                 $mobile = $fetchType('mobile');
-                $tollFree = $fetchType('Toll Free');
+                $tollFree = [];
+                if(empty($region)){
+                    $tollFree = $fetchType('Toll Free');
+                }
                 $avail_Phone_no = array_merge($local, $mobile, $tollFree);
                 
                 $phone_number = [];
@@ -250,10 +295,21 @@ class TwilioSetupController extends Controller
                         $price_detail[$v['number_type']] = array('base_price'=>$v['base_price'],'current_price'=>'$ '.$v['current_price']);
                     }
                     foreach ($avail_Phone_no as $num) {
-                        $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
-                        "locality"=>$num->locality,"region"=>$num->region,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
-                        "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
-                        "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']['current_price'],'type'=>$num->type,'addressRequirements'=>$num->addressRequirements);
+                        if(!empty($region)){
+                            if(!empty($num->region)){
+                                if(strtolower($num->region)==strtolower($region)){
+                                    $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
+                                    "locality"=>$num->locality,"region"=>$num->region,'region_name'  => $num->region_name,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
+                                    "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
+                                    "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']['current_price'],'type'=>$num->type,'addressRequirements'=>$num->addressRequirements);
+                                }
+                            }
+                        }else{
+                            $phone_number[]=array('friendlyName'=>$num->friendlyName,'phoneNumber'=>$num->phoneNumber,
+                                "locality"=>$num->locality,"region"=>$num->region,'region_name'  => $num->region_name,"postalCode"=>$num->postalCode,"isoCountry"=>$num->isoCountry,
+                                "voice"=>$num->capabilities->voice ? 'Yes' : 'No',"sms"=>$num->capabilities->sms ? 'Yes' : 'No',
+                                "mms"=>$num->capabilities->mms ? 'Yes' : 'No',"price"=>$price_detail['local']['current_price'],'type'=>$num->type,'addressRequirements'=>$num->addressRequirements);
+                        }
                     }
                     return response()->json([
                         "code" => 200,
@@ -276,7 +332,7 @@ class TwilioSetupController extends Controller
         }catch(\Exception $e){
             return response()->json([
                 "code" => 404,
-                "message" => $e->getMessage(),
+                "message" => $e->getMessage().' '.$e->getLine(),
             ]);
         }
        

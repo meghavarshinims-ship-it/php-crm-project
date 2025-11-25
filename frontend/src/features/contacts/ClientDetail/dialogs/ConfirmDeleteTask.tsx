@@ -12,24 +12,22 @@ import { deleteTask } from "@/api/contact"
 import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import { useContactStore } from "@/stores/contactStore"
 
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteTaskId: number | string
+    refreshData: () => void
 }
 
-const ConfirmDeleteTask = ({ open, setOpen, deleteTaskId }: Props) => {
+const ConfirmDeleteTask = ({ open, setOpen, deleteTaskId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
     const handleDelete = async () => {
         setLoading(true)
         try {
             await deleteTask(deleteTaskId as number)
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            refreshData();
             toast.success('Task deleted successfully', {
                 duration: 3000
             })

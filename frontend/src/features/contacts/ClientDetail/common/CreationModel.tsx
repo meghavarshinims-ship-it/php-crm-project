@@ -12,7 +12,6 @@ import pngIcon from "@/assets/PNG.svg"
 import csvIcon from "@/assets/CSV.svg"
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { addDocument, addNotes, addTask, sendMail } from "@/api/contact";
-import { useContactStore } from "@/stores/contactStore";
 import { toast } from '@/lib/toast-utils'
 import { CalendarIcon, ChevronsUpDown, Clock, Loader2, Trash2 } from "lucide-react";
 import { useParams } from "@tanstack/react-router";
@@ -31,6 +30,8 @@ import { getEmployeesDefaultCalendar, getUserLocation } from "@/api/Employee";
 import { format } from 'date-fns'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import axios from "axios";
+import { useQueryClient } from "@tanstack/react-query";
+import { contactKeys } from "@/hooks/queries/useContactQueries";
 
 function resetObj(prev: any) {
     return {
@@ -124,9 +125,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
     });
     const [attachedFileData, setAttachedFileData] = useState([])
     const [bodyText, setBodyText] = useState("")
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-
+    const queryClient = useQueryClient()
     function isRequestEmailObjEmpty(obj: any) {
         return (
             (!obj.contact_id || obj.contact_id === 0) &&
@@ -227,7 +226,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
         setLoading(true);
         try {
             await sendMail(formData);
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(contact_id) });
             toast.success("Email sent successfully", { duration: 3000 });
             setRequestEmailObj(prev => resetObj(prev))
             setAttachedFileData([]);
@@ -329,8 +328,7 @@ const EmailModel = ({ contact_id, profileData }: { contact_id: number, profileDa
 const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteId?: number, onClose?: () => void }) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [loading, setLoading] = useState(false);
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails);
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails);
+    const queryClient = useQueryClient();
     const [bodyText, setBodyText] = useState("");
     const [attachedFileData, setAttachedFileData] = useState([]);
 
@@ -381,7 +379,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            queryClient.invalidateQueries({ queryKey: contactKeys.notes(contact_id) });
             toast.success("Note added successfully", { duration: 3000 });
             clearForm();
             onClose?.();
@@ -404,7 +402,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             };
 
             await axios.put(`/notes/${noteId}`, payload);
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+            queryClient.invalidateQueries({ queryKey: contactKeys.notes(contact_id) });
             toast.success("Note updated successfully", { duration: 3000 });
 
             clearForm();
@@ -721,12 +719,9 @@ const TaskModel = ({
     })
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
-    // const [slots, setSlots] = useState<Slot[]>([])
-    // const [slotLoading, setSlotLoading] = useState(false)
+    const queryClient = useQueryClient()
 
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
@@ -813,7 +808,7 @@ const TaskModel = ({
                 setSelectedTask(null)
                 setShowCreationModel(false)
 
-                setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+                queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
                 return
             }
             else {
@@ -843,7 +838,8 @@ const TaskModel = ({
                 setShowCreationModel(false);
             }
 
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            // Fetch tasks
+            queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
 
             // Reset only after create (not required after edit)
             if (!editMode) {
@@ -1114,13 +1110,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     const [timeRemaining, setTimeRemaining] = useState<string>("")
     const [isSimulating, setIsSimulating] = useState(false)
     const [disabled, setDisabled] = useState(false)
-
-    const setIsAnyThingChangedInContactDetails = useContactStore(
-        (state) => state.setIsAnyThingChangedInContactDetails
-    )
-    const isAnyThingChangedInContactDetails = useContactStore(
-        (state) => state.isAnyThingChangedInContactDetails
-    )
+    const queryClient = useQueryClient()
 
     const simulateProgress = () => {
         setProgress(0)
@@ -1285,7 +1275,7 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
             await addDocument(formData, contact_id)
 
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            queryClient.invalidateQueries({ queryKey: contactKeys.detail(contact_id) })
             toast.success("Documents added successfully", { duration: 3000 })
 
             if (fileRef.current) fileRef.current.value = ""
