@@ -85,7 +85,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
 
                 const allSourceIds = (res || []).map((s: any) => s.id);
@@ -135,7 +135,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             };
 
             const result = await getOpportunityConversionReport(filters);
-            console.log("result=======",result)
 
             onDataFetched(
     result.rows,

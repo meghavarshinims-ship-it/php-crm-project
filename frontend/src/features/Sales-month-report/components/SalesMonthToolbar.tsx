@@ -9,6 +9,7 @@ import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { getSalesPerformanceReport } from "@/api/salesMonthReportApi";
 import { toast } from "sonner";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
+import axios from "axios";
 
 interface SalesMonthToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -112,6 +113,8 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
             const result = await getSalesPerformanceReport(filters);
 
+           
+
             onDataFetched(
                 result?.data?.data || [],
                 result?.data?.pagination?.total || 0,
@@ -139,47 +142,71 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     };
 
     /** EXPORT */
-    const handleExport = async () => {
-        if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range.");
+ const handleExport = async () => {
+    if (!dateRange?.from || !dateRange?.to) {
+        toast.warning("Please select a date range.");
+        return;
+    }
+
+    try {
+        setExporting(true);
+
+        const filters = {
+            from: format(dateRange.from, "yyyy-MM-dd"),
+            to: format(dateRange.to, "yyyy-MM-dd"),
+            ownerIds,
+            sort_by,
+            sort_order,
+            export: "excel",
+        };
+
+        const response = await axios.post(
+            "/reports/sales-performance",
+            filters,
+            {
+                responseType: "blob",
+                headers: {
+                    Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                },
+            }
+        );
+        console.log("response=======",response)
+
+        // 🛑 Check content type
+        if (response.data.type === "application/json") {
+            const reader = new FileReader();
+            reader.onload = () => {
+                console.error("Server returned JSON instead of Excel:", reader.result);
+            };
+            reader.readAsText(response.data);
+
+            toast.error("Server returned JSON instead of Excel. Check backend export logic.");
             return;
         }
 
-        try {
-            setExporting(true);
+        // Download
+        const blob = new Blob([response.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
 
-            const filters = {
-                from: format(dateRange.from, "yyyy-MM-dd"),
-                to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds,
-                sort_by,
-                sort_order,
-                page,
-                limit: perPage
-            };
+        const url = window.URL.createObjectURL(blob);
+        console.log("url====",url)
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Sales_Performance_Report.xlsx";
+        a.click();
+        window.URL.revokeObjectURL(url);
 
-            const blobData = await getSalesPerformanceReport(filters);
+        toast.success("Excel downloaded!");
+    } catch (err) {
+        toast.error("Failed to export Excel.");
+    } finally {
+        setExporting(false);
+        setExportMenuOpen(false);
+    }
+};
 
-            const blob = new Blob([blobData], {
-                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            });
 
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "Sales_Performance_Report.xlsx";
-            a.click();
-            window.URL.revokeObjectURL(url);
-
-            toast.success("Excel downloaded!");
-
-        } catch (err) {
-            toast.error("Failed to export Excel.");
-        } finally {
-            setExporting(false);
-            setExportMenuOpen(false);
-        }
-    };
 
     const hasActiveFilters = dateRange?.from || dateRange?.to || ownerIds.length > 0;
 

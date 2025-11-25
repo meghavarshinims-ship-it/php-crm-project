@@ -53,7 +53,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -131,6 +131,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const response = await axios.post("/reports/lost-opportunities", payload, {
                 responseType: "blob",
             });
+            console.log("response======",response)
 
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -167,7 +168,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
-            const src = await listSources();
+            const src = await listSources({ page: 1, limit: 500 });
             setSources(src || []);
             setSourceIds(src.map((s: any) => s.id));
 
