@@ -63,6 +63,7 @@ interface AddScheduleModalProps {
   inlineMode?: boolean;
   opportunityId?: string | number
   selectedDate?: Date | null
+  contactInvalidateQueries?: () => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -113,6 +114,7 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
+  contactInvalidateQueries
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
@@ -471,7 +473,9 @@ export default function AddScheduleModal({
         await createAppointment(payload)
         toast.success("Appointment created successfully", { duration: 3000 })
       }
-
+      if (contactInvalidateQueries) {
+        contactInvalidateQueries()
+      }
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()
