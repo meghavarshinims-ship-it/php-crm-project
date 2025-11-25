@@ -7,12 +7,16 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 
-import { getAllsequence, updateSequenceStatus } from "@/api/sequenceApi";
+import {
+  getAllsequence,
+  updateSequenceStatus,
+} from "@/api/sequenceApi";
+
 import { toast } from "sonner";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
-import { Switch } from "@/components/ui/switch";
 
+import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,40 +47,35 @@ import {
 import axios from "axios";
 import Pagination from "@/components/pagination/pagination";
 
-// Sorting icon helper
 export const getSortIcon = (sort: any) => {
-  if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
-  if (sort === "desc") return <ArrowDown className="ml-2 w-4 h-4" />;
-  return <ArrowUpDown className="ml-2 w-4 h-4" />;
+  if (sort === "asc") return <ArrowUp className="ml-1 w-4 h-4" />;
+  if (sort === "desc") return <ArrowDown className="ml-1 w-4 h-4" />;
+  return <ArrowUpDown className="ml-1 w-4 h-4" />;
 };
 
 export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Pagination
+  const navigate = useNavigate();
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
+
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal] = useState(0);
   const perPage = 10;
 
-  // Sorting (server side)
   const [sorting, setSorting] = useState<SortingState>([]);
-
-  const navigate = useNavigate();
-  const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
 
   const { identifier } = useParams({
     from: "/$identifier/_authenticated/sequence/",
   });
 
-  // ---------------------------------------------------------------------- //
-  // DELETE
   const handleDeleteSequence = async (id: number) => {
     try {
       await axios.delete(`/email-sequences/${id}/force`);
       setData((prev) => prev.filter((seq) => seq.id !== id));
-      toast.success("Sequence deleted successfully", { duration: 1500 });
+      toast.success("Sequence deleted successfully");
     } catch {
       toast.error("Failed to delete sequence");
     } finally {
@@ -84,73 +83,69 @@ export default function SequenceTableList() {
     }
   };
 
-  // ---------------------------------------------------------------------- //
-  // FETCH SEQUENCES (SERVER SORTING)
-  const fetchSequences = async () => {
-    setLoading(true);
-
-    const sortField = sorting[0]?.id || undefined;
-    const sortOrder = sorting[0]?.desc ? "desc" : "asc";
-
-    try {
-      const apiData = await getAllsequence({
-        page,
-        sort_by: sortField,    // 🔥 send to API
-        sort_order: sortOrder, // 🔥 send to API
-      });
-
-      setLastPage(apiData.pagination?.last_page || 1);
-      setTotal(apiData.pagination?.total || 0);
-
-      const normalized = apiData.data.map((item: any) => ({
-        id: item.id || 0,
-        title: item.name || "Untitled",
-        created_at: new Date(item.created_at).toLocaleString(),
-        totalEnrolled: item.total_enrolled || 0,
-        activeEnrolled: item.active_enrolled || 0,
-        delivered: item.emails_delivered || 0,
-        Opened: item.emails_opened || "0%",
-        Clicked: item.emails_clicked || "0%",
-        Replied: item.emails_replied || "0%",
-        bounced: item.emails_bounced || "0%",
-        Owner: item.employee?.username || "Unknown",
-        status: item.status || "inactive",
-        record_status: item.record_status || 0,
-      }));
-
-      setData(normalized);
-    } catch {
-      toast.error("Failed to fetch sequences");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Fetch on load + on sort change + on page change
+  // FETCH WITH SORTING
   useEffect(() => {
+    const fetchSequences = async () => {
+      setLoading(true);
+
+      const sortField = sorting[0]?.id; // name OR created_at
+      let sortOrder = "asc";
+      if (sorting[0]) {
+        sortOrder = sorting[0].desc ? "desc" : "asc";
+      }
+
+      console.log("SORT FIELD:", sortField, "SORT ORDER:", sortOrder);
+
+      try {
+        const payload = {
+          page,
+          sort_by: sortField,
+          sort_order: sortOrder,
+        };
+
+        const apiData = await getAllsequence(payload);
+
+        setLastPage(apiData.pagination?.last_page || 1);
+        setTotal(apiData.pagination?.total || 0);
+
+        const normalized = apiData.data.map((item: any) => ({
+          id: item.id,
+          name: item.name ?? item.title ?? "Untitled",
+          created_at: new Date(item.created_at).toLocaleString(),
+          totalEnrolled: item.total_enrolled ?? 0,
+          activeEnrolled: item.active_enrolled ?? 0,
+          delivered: item.delivered ?? 0,
+          Opened: item.emails_opened ?? 0,
+          Clicked: item.emails_clicked ?? 0,
+          Replied: item.emails_replied ?? 0,
+          bounced: item.emails_bounced ?? 0,
+          Owner: item.employee?.username ?? "Unknown",
+          publish_at: item.publish_at,
+          record_status: item.record_status,
+        }));
+
+        setData(normalized);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchSequences();
   }, [page, sorting]);
 
-  // ---------------------------------------------------------------------- //
-  // STATUS TOGGLE
   const handleToggleStatus = async (id: number, checked: boolean) => {
     const status = checked ? 1 : 0;
 
+    setData((prev) =>
+      prev.map((seq) =>
+        seq.id === id ? { ...seq, record_status: status } : seq
+      )
+    );
+
     try {
-      setData((prev) =>
-        prev.map((seq) =>
-          seq.id === id ? { ...seq, record_status: status } : seq
-        )
-      );
-
       await updateSequenceStatus(id, status);
-
-      toast.success(
-        checked
-          ? "Sequence activated successfully"
-          : "Sequence deactivated successfully",
-        { duration: 1000 }
-      );
     } catch {
       setData((prev) =>
         prev.map((seq) =>
@@ -160,50 +155,92 @@ export default function SequenceTableList() {
     }
   };
 
-  // ---------------------------------------------------------------------- //
-  // COLUMNS — ONLY title & created_at ARE SORTABLE
+  // Avatar colors
+  const avatarColors = [
+    { bg: "bg-red-100", text: "text-red-700" },
+    { bg: "bg-green-100", text: "text-green-700" },
+    { bg: "bg-blue-100", text: "text-blue-700" },
+    { bg: "bg-yellow-100", text: "text-yellow-700" },
+    { bg: "bg-purple-100", text: "text-purple-700" },
+    { bg: "bg-pink-100", text: "text-pink-700" },
+  ];
+
+  const getColorByWord = (word: string) => {
+    const index = word?.toUpperCase().charCodeAt(0) % avatarColors.length;
+    return avatarColors[index] || avatarColors[0];
+  };
+
+  // ⭐ SORTABLE COLUMNS ⭐
   const columns: ColumnDef<any>[] = [
     {
-      accessorKey: "title",
+      accessorKey: "name",
       header: "Title",
-      enableSorting: true, // 🔥 SORTABLE
-      cell: ({ row }) => (
-        <div
-          onClick={() =>
-            navigate({
-              to: SwitchTabsRoute.to,
-              params: { identifier },
-              search: { id: row.original.id },
-            })
-          }
-          className="cursor-pointer font-semibold"
-        >
-          {row.original.title}
-        </div>
-      ),
+      enableSorting: true,
+      cell: ({ row }) => {
+        const text = row.original.name;
+        const truncated = text.length > 25 ? text.slice(0, 25) + "..." : text;
+
+        const firstLetter = text.charAt(0).toUpperCase();
+        const { bg, text: color } = getColorByWord(text);
+
+        return (
+          <div className="flex items-center gap-2">
+            <div className={`w-7 h-7 rounded-full flex items-center justify-center ${bg} ${color}`}>
+              {firstLetter}
+            </div>
+
+            <span
+              data-title-text
+              className="font-semibold cursor-pointer"
+              onClick={() =>
+                navigate({
+                  to: SwitchTabsRoute.to,
+                  params: { identifier },
+                  search: { id: row.original.id },
+                })
+              }
+            >
+              {truncated}
+            </span>
+          </div>
+        );
+      },
     },
 
-    { accessorKey: "totalEnrolled", header: "Total Enrolled", enableSorting: false },
-    { accessorKey: "activeEnrolled", header: "Active Enrolled", enableSorting: false },
-    { accessorKey: "delivered", header: "Delivered", enableSorting: false },
-    { accessorKey: "Opened", header: "Opened", enableSorting: false },
-    { accessorKey: "Clicked", header: "Clicked", enableSorting: false },
-    { accessorKey: "Replied", header: "Replied", enableSorting: false },
-    { accessorKey: "bounced", header: "Bounced", enableSorting: false },
-    { accessorKey: "Owner", header: "Owner", enableSorting: false },
+    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
+    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
+    { accessorKey: "delivered", header: "Delivered" },
+    { accessorKey: "Opened", header: "Opened" },
+    { accessorKey: "Clicked", header: "Clicked" },
+    { accessorKey: "Replied", header: "Replied" },
+    { accessorKey: "bounced", header: "Bounced" },
+    { accessorKey: "Owner", header: "Owner" },
 
     {
       accessorKey: "created_at",
       header: "Created On",
-      enableSorting: true, // 🔥 SORTABLE
+      enableSorting: true,
     },
 
     {
-      accessorKey: "status",
+      accessorKey: "record_status",
+      header: "Status",
+      cell: ({ row }) => (
+        <span
+          className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
+            }`}
+        >
+          {row.original.publish_at ? "Published" : "Draft"}
+        </span>
+      ),
+    },
+
+    {
+      accessorKey: "toggle",
       header: "Enabled / Disabled",
-      enableSorting: false,
       cell: ({ row }) => (
         <Switch
+          data-no-nav
           checked={!!row.original.record_status}
           onCheckedChange={(checked) =>
             handleToggleStatus(row.original.id, checked)
@@ -218,12 +255,13 @@ export default function SequenceTableList() {
       enableSorting: false,
       cell: ({ row }) => (
         <DropdownMenu>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger data-no-nav>
             <MoreVertical className="w-4 h-4" />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent>
             <DropdownMenuItem
+              data-no-nav
               onClick={() =>
                 navigate({
                   to: SwitchTabsRoute.to,
@@ -236,6 +274,7 @@ export default function SequenceTableList() {
             </DropdownMenuItem>
 
             <DropdownMenuItem
+              data-no-nav
               className="text-red-600"
               onClick={() => setDeleteTarget(row.original)}
             >
@@ -247,45 +286,38 @@ export default function SequenceTableList() {
     },
   ];
 
-  // ---------------------------------------------------------------------- //
-  // TABLE INSTANCE — server-only sorting (NO local sorting)
   const table = useReactTable({
     data,
     columns,
     state: { sorting },
+    manualSorting: true,
     onSortingChange: setSorting,
-    enableSortingRemoval: true,
-    manualSorting: true,      // ⭐ SERVER SORTING ONLY
     getCoreRowModel: getCoreRowModel(),
   });
 
-  if (loading)
-    return <div className="p-4 text-center">Loading Sequences...</div>;
+  if (loading) return <div className="p-4 text-center">Loading...</div>;
 
   return (
-    <div className="w-full">
-      {/* TABLE */}
+    <div className="w-full overflow-x-auto">
       <table className="min-w-full border border-gray-200 text-sm">
-        <thead className="bg-gray-100">
+        <thead className="bg-[#F3F4F8]">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
-                  className={`px-4 py-2 border-b font-bold text-left ${
-                    header.column.getCanSort() ? "cursor-pointer" : ""
-                  }`}
+                  className={`text-black font-bold py-[14px] px-5 text-left border-b whitespace-nowrap ${header.column.getCanSort() ? "cursor-pointer" : ""
+                    }`}
                   onClick={
                     header.column.getCanSort()
                       ? header.column.getToggleSortingHandler()
                       : undefined
                   }
                 >
-                  <div className="flex items-center">
+                  <div className="flex items-center gap-1">
                     {flexRender(header.column.columnDef.header, header.getContext())}
 
-                    {/* Only show sorting icons on sortable columns */}
-                    {header.column.getCanSort() &&
+                    {(header.column.id === "name" || header.column.id === "created_at") &&
                       getSortIcon(header.column.getIsSorted())}
                   </div>
                 </th>
@@ -296,9 +328,23 @@ export default function SequenceTableList() {
 
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-b hover:bg-gray-50">
+            <tr
+              key={row.id}
+              className="border-b hover:bg-[#E7EBF5] cursor-pointer"
+              onClick={(e) => {
+                if ((e.target as HTMLElement).closest("th")) return;
+                if ((e.target as HTMLElement).closest("[data-no-nav]")) return;
+                if ((e.target as HTMLElement).closest("[data-title-text]")) return;
+
+                navigate({
+                  to: SwitchTabsRoute.to,
+                  params: { identifier },
+                  search: { id: row.original.id },
+                });
+              }}
+            >
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="px-4 py-2 border-b">
+                <td key={cell.id} className="py-2 px-5">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
@@ -307,40 +353,29 @@ export default function SequenceTableList() {
         </tbody>
       </table>
 
-      {/* PAGINATION */}
-      {total >= 0 && (
-        <div className="pb-4 pt-4">
-          <Pagination
-            page={page}
-            total={total}
-            pageSize={perPage}
-            lastSize={lastPage}
-            onPageChange={setPage}
-          />
-        </div>
-      )}
+      <Pagination
+        page={page}
+        total={total}
+        pageSize={perPage}
+        lastSize={lastPage}
+        onPageChange={setPage}
+      />
 
-      {/* DELETE POPUP */}
       <AlertDialog
         open={!!deleteTarget}
         onOpenChange={(v) => !v && setDeleteTarget(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Sequence?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This action cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>Delete sequence?</AlertDialogTitle>
+            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-
             <AlertDialogAction
               className="bg-red-600"
-              onClick={() =>
-                deleteTarget && handleDeleteSequence(deleteTarget.id)
-              }
+              onClick={() => deleteTarget && handleDeleteSequence(deleteTarget.id)}
             >
               Delete
             </AlertDialogAction>
