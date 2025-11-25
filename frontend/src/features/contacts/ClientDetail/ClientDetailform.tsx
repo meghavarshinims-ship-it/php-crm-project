@@ -34,6 +34,7 @@ import { SelectField } from '../form/SelectField';
 import { getUserLocation } from '@/api/Employee';
 import { getSources } from '@/api/Opportunity';
 import { SourceSelect } from './sourceSelect';
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 
 interface ContactFormValues {
     username: string;
@@ -107,6 +108,8 @@ interface ContactFormValues {
     city_id: string;
     source: string;      // selected source name for UI
     source_id: string;   // real id to send to backend
+    owner_id: string;
+    followers: string[];
 }
 
 interface SelectOption {
@@ -407,11 +410,9 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
 
                 const toggleValue = (val: string) => {
                     let newValues;
-                    if (selectedValues.includes(val)) {
-                        newValues = selectedValues.filter((v) => v !== val);
-                    } else {
-                        newValues = [...selectedValues, val];
-                    }
+                    newValues = selectedValues.includes(val)
+                        ? selectedValues.filter(v => v !== val)
+                        : Array.from(new Set([...selectedValues, val])); // remove duplicates
                     field.onChange(newValues);
                 };
 
@@ -745,6 +746,8 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 mobile_no: ''
             },
             social_reference: '',
+            owner_id: "",
+            followers: [],
         }
     });
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(
@@ -780,6 +783,17 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 label: req.name
             }));
             setHomeRequirementOptions(homeRequirementOptions);
+
+            // OWNER
+            if (contact.owner) {
+                form.setValue("owner_id", String(contact.owner.id));
+            }
+
+            // FOLLOWERS
+            if (contact.followers?.length) {
+                const followerIds = contact.followers.map((f: any) => String(f.id));
+                form.setValue("followers", followerIds);
+            }
 
             // Preselect saved homeRequirements
             if (contact.homeRequirements?.length) {
@@ -1173,6 +1187,16 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                 payload.city_id = data.city;
             }
 
+            // OWNER
+            if (data.owner_id) {
+                payload.owner_id = data.owner_id;
+            }
+
+            // FOLLOWERS (array)
+            if (data.followers?.length) {
+                payload.followers = data.followers;
+            }
+
             // Replace all empty strings ("") with null
             const cleanedPayload = Object.fromEntries(
                 Object.entries(payload).map(([key, value]) => [
@@ -1533,9 +1557,38 @@ function Clientdetailform({ contactId, setActiveTab, setProfileData }: any) {
                                 value={form.watch("source")}
                                 sources={sourceOptions}
                                 onChange={(val) => form.setValue("source", val)}
-                                setValue={(id :any) => form.setValue("source_id", id)}
+                                setValue={(id: any) => form.setValue("source_id", id)}
                                 onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
                             />
+
+                            {/* OWNER FIELD */}
+                            <Controller
+                                control={form.control}
+                                name="owner_id"
+                                render={({ field }) => (
+                                    <TeamMemberSearch
+                                        label="Owner"
+                                        value={field.value}
+                                        onValueChange={(val) => field.onChange(val)}
+                                        placeholder="Select Owner"
+                                    />
+                                )}
+                            />
+
+                            {/* FOLLOWERS FIELD */}
+                            <Controller
+                                control={form.control}
+                                name="followers"
+                                render={({ field }) => (
+                                    <TeamMemberMultiSelect
+                                        label="Followers"
+                                        value={field.value ?? []}
+                                        onValueChange={(val) => field.onChange(val)}
+                                        placeholder="Select Followers"
+                                    />
+                                )}
+                            />
+
 
                             <div className='relative'>
                                 <FormInput control={form.control} name="business_email" label="Secondary Email" placeholder="Enter Secondary Email" onChangeFn={() => setVerifiedWorkEmail(false)} externalError={verifyingWorkEmailError} />
