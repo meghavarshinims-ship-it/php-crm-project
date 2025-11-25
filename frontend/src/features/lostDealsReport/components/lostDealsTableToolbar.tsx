@@ -86,8 +86,6 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             };
 
             const res = await getLostDealsReport(filters);
-            console.log("🔍 API RESULT:", res);
-
             onDataFetched(res.rows, res.total, res.lastPage);
 
         } catch (error) {
@@ -125,13 +123,12 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 export: "excel",
                 sort_by: sort_by || "Total_Opportunities",
-                sort_order: sort_order || "asc",
+                sort_order: sort_order || "dsc",
             };
 
             const response = await axios.post("/reports/lost-opportunities", payload, {
                 responseType: "blob",
             });
-            console.log("response======",response)
 
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
