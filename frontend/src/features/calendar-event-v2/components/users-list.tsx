@@ -109,7 +109,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
   return (
     <div
       ref={scrollContainerRef}
-      className='overflow-y-auto rounded-lg bg-white py-2 max-h-[calc(100vh-510px)]'
+      className='overflow-y-auto rounded-lg bg-white py-2 max-h-[calc(100vh-470px)]'
       style={{ scrollBehavior: 'smooth' }}
     >
       <div className='space-y-3'>
@@ -124,7 +124,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
               />
               <label
                 htmlFor={userId}
-                className='font-regular flex-1 cursor-pointer text-sm leading-none text-[#111322]'
+                className='font-regular flex-1 cursor-pointer text-sm text-[#111322]'
               >
                 {user.first_name} {user.last_name}
               </label>

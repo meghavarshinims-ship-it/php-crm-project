@@ -14,7 +14,7 @@ import {
   // SitesIcon,
   SitesNewsidebarIcon,
   CommunityIcon,
-  //HomeSvgIcon,
+  // HomeSvgIcon,
   UserRoleIcon,
   ManageHomeDesignIcon,
   SurveyLinkIcon,
@@ -37,6 +37,7 @@ import {
   SequencesidebarIcon,
   LostDealsReportsidebarIcon,
   DollorIcon,
+  ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
@@ -178,7 +179,7 @@ export function getSidebarData(identifier: any): SidebarData {
             permission: 'calendar.view',
           },
           {
-            title: 'Media Storage',
+            title: 'Assets',
             url: `/${identifier}/media-storage/${provider}/`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
@@ -200,6 +201,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',
+          },
+          {
+            title: 'Products',
+            url: `/${identifier}/products`,
+            icon: ProductHubIcon,
           },
           {
             title: 'Sites',
@@ -289,7 +295,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'User Role',
+                title: 'Roles & Permissions',
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
@@ -312,12 +318,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
-              {
-                title: 'Default-Template',
-                url: `/${identifier}/default-template`,
-                icon: Emailsidebaricon,
-                permission: 'settings.whatsapp_setup.view',
-              },
+              
               {
                 title: 'Calendar',
                 url: `/${identifier}/calendar`,

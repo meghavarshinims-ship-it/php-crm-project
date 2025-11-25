@@ -10,10 +10,17 @@ use App\Models\Tenant\Contact;
 use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\GenericReportExport;
+use App\Services\EmailSequenceService;
 
 class ReportController extends Controller
 {
-   
+    protected EmailSequenceService $emailSequenceService;
+
+    public function __construct(EmailSequenceService $emailSequenceService)
+    {
+        $this->emailSequenceService = $emailSequenceService;
+    }
+
     public function getSalesPerformance(Request $request)
     {
         $request->validate([
@@ -21,21 +28,26 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
+            'statusIds' => 'array|nullable',
             'limit' => 'nullable|integer|min:1',
-            'export' => 'nullable|string|in:excel'
+            'export' => 'nullable|string|in:excel',
+            'sort_by' => 'nullable|string',
+            'sort_order' => 'nullable|in:asc,desc',
         ]);
+
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
         $ownerIds = $request->ownerIds ?? [];
         $sourceIds = $request->sourceIds ?? [];
-        $limit = $request->limit ?? 1000;
+        $statusIds = $request->statusIds ?? [];
+        $limit = $request->limit ?? config('crm.limit');
         $page = $request->input('page', 1);
-
         $results = Opportunity::query()
             ->with('owner:id,username')
             ->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
             ->when(!empty($ownerIds), fn($q) => $q->whereIn('owner_id', $ownerIds))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('source_id', $sourceIds))
+            ->when(!empty($statusIds), fn($q) => $q->whereIn('opportunity_status_id', $statusIds)) // <-- added
             ->get()
             ->groupBy(fn($opp) => $opp->owner?->username ?? 'Unknown')
             ->map(function ($group, $username) {
@@ -53,36 +65,68 @@ class ReportController extends Controller
                 ];
             })
             ->values();
-
+        $sortBy = $request->sort_by ?? 'Salesperson';
+        $sortDir = $request->sort_order ?? 'asc';
+        $allowedSortColumns = [
+            'Salesperson',
+            'Total_Opportunities',
+            'Deals_Won',
+            'Total_Value',
+            'Average_Deal_Size',
+            'Win_Rate',
+        ];
+        if (in_array($sortBy, $allowedSortColumns)) {
+            $results = $results->sortBy(
+                fn($item) => $item[$sortBy],
+                SORT_REGULAR,
+                $sortDir === 'desc'
+            )->values();
+        }
         if ($request->export === 'excel') {
             $filters = [
                 'From' => $from->format('Y-m-d'),
                 'To' => $to->format('Y-m-d'),
                 'Owner IDs' => !empty($ownerIds) ? implode(', ', $ownerIds) : 'All',
                 'Source IDs' => !empty($sourceIds) ? implode(', ', $sourceIds) : 'All',
+                'Status IDs' => !empty($statusIds) ? implode(', ', $statusIds) : 'All', // <-- added
+                'Sort By' => $sortBy,
+                'Sort Direction' => $sortDir,
             ];
-            return Excel::download(new GenericReportExport($results, [
-                'Salesperson',
-                'Total Opportunities',
-                'Deals Won',
-                'Total Value',
-                'Average Deal Size',
-                'Win Rate (%)'
-            ],$filters), 'sales_performance_report.xlsx');
+            return Excel::download(new GenericReportExport(
+                $results,
+                [
+                    'Salesperson',
+                    'Total Opportunities',
+                    'Deals Won',
+                    'Total Value',
+                    'Average Deal Size',
+                    'Win Rate (%)'
+                ],
+                $filters
+            ), 'sales_performance_report.xlsx');
         }
-
         $offset = ($page - 1) * $limit;
         $paginatedData = $results->slice($offset, $limit)->values();
-
-        return $this->jsonResponse([
+        $total = $results->count();
+        $pagination = [
+            'current_page' => $page,
+            'per_page' => $limit,
+            'total' => $total,
+            'last_page' => ceil($total / $limit),
+        ];
+        $data = [
             'data' => $paginatedData,
-            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+            'pagination' => $pagination,
+            'sorting' => [
+                'sort_by' => $sortBy,
+                'sort_order' => $sortDir
+            ]
+        ];
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $data,
         ], 'Sales performance report fetched successfully.', 'No data found.');
     }
 
-    /**
-     * 📉 2️⃣ Lost Opportunities Report
-     */
     public function getLostOpportunities(Request $request)
     {
         $request->validate([
@@ -91,7 +135,9 @@ class ReportController extends Controller
             'ownerIds' => 'array|nullable',
             'sourceIds' => 'array|nullable',
             'limit' => 'nullable|integer|min:1',
-            'export' => 'nullable|string|in:excel'
+            'export' => 'nullable|string|in:excel',
+            'sort_by' => 'nullable|string',
+            'sort_order' => 'nullable|in:asc,desc',
         ]);
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
@@ -100,6 +146,25 @@ class ReportController extends Controller
         $sourceIds = $request->sourceIds ?? [];
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
+
+        // Sorting values
+        $sortBy = $request->sort_by ?? 'Lost_Date';
+        $sortDir = $request->sort_order ?? 'desc';
+
+        // Allowed columns for sorting
+        $allowedSortColumns = [
+            'Opportunity',
+            'Source',
+            'Value',
+            'Stage',
+            'Lost_Date',
+            'Owner'
+        ];
+
+        // fallback if invalid sort column received
+        if (!in_array($sortBy, $allowedSortColumns)) {
+            $sortBy = 'Lost_Date';
+        }
 
         $results = Opportunity::query()
             ->with('owner:id,first_name,last_name')
@@ -125,6 +190,14 @@ class ReportController extends Controller
             })
             ->values();
 
+        if (!empty($results)) {
+            $results = collect($results)->sortBy(
+                $sortBy,
+                SORT_REGULAR,
+                $sortDir === 'desc'
+            )->values();
+        }
+
         if ($request->export === 'excel') {
             $filters = [
                 'From' => $from->format('Y-m-d'),
@@ -139,16 +212,26 @@ class ReportController extends Controller
                 'Stage',
                 'Lost Date',
                 'Owner'
-            ],$filters), 'lost_opportunities_report.xlsx');
+            ], $filters), 'lost_opportunities_report.xlsx');
         }
 
         $offset = ($page - 1) * $limit;
         $paginatedData = $results->slice($offset, $limit)->values();
 
-        return $this->jsonResponse([
+        $data = [
             'data' => $paginatedData,
-            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
-        ], 'Lost opportunities report fetched successfully.', 'No data found.');
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit),
+            'sorting' => [
+                'sort_by' => $sortBy,
+                'sort_order' => $sortDir
+            ]
+        ];
+
+        return $this->emailSequenceService->jsonResponse(
+            $data,
+            'Lost opportunities report fetched successfully.',
+            'No data found.'
+        );
     }
 
     /**
@@ -162,7 +245,9 @@ class ReportController extends Controller
             'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
             'limit' => 'nullable|integer|min:1',
-            'export' => 'nullable|string|in:excel'
+            'export' => 'nullable|string|in:excel',
+            'sort_by' => 'nullable|string',
+            'sort_order' => 'nullable|in:asc,desc',
         ]);
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
@@ -171,6 +256,18 @@ class ReportController extends Controller
         $ownerIds = $request->ownerIds ?? [];
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
+
+        $allowedSortColumns = [
+            'Source' => 'contacts.source',
+            'Total_Leads' => 'Total_Leads',
+            'Opportunities' => 'Opportunities',
+            'Deals_Won' => 'Deals_Won',
+            'Revenue' => 'Revenue',
+            'Conversion_Rate' => 'Conversion_Rate'
+        ];
+
+        $sortBy = $request->sort_by;
+        $sortDir = $request->sort_order ?? 'asc';
 
         $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
@@ -184,9 +281,15 @@ class ReportController extends Controller
             ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
             ->when(!empty($ownerIds), fn($q) => $q->whereIn('contacts.owner_id', $ownerIds))
-            ->groupBy('contacts.source')
-            ->orderBy('contacts.source')
-            ->get();
+            ->groupBy('contacts.source');
+
+        if ($sortBy && isset($allowedSortColumns[$sortBy])) {
+            $results->orderBy($allowedSortColumns[$sortBy], $sortDir);
+        } else {
+            // Default sorting
+            $results->orderBy('contacts.source', 'asc');
+        }
+        $results = $results->get();
 
         if ($request->export === 'excel') {
             $filters = [
@@ -202,15 +305,21 @@ class ReportController extends Controller
                 'Deals Won',
                 'Revenue',
                 'Conversion Rate (%)'
-            ],$filters), 'contacts_opportunities_report.xlsx');
+            ], $filters), 'contacts_opportunities_report.xlsx');
         }
 
         $offset = ($page - 1) * $limit;
         $paginatedData = $results->slice($offset, $limit)->values();
-
-        return $this->jsonResponse([
+        $data = [
             'data' => $paginatedData,
-            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit),
+            'sorting' => [
+                'sort_by' => $sortBy,
+                'sort_order' => $sortDir
+            ]
+        ];
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $data,
         ], 'Contacts and opportunities report fetched successfully.', 'No data found.');
     }
 
@@ -224,18 +333,33 @@ class ReportController extends Controller
             'to' => 'nullable|date',
             'sourceIds' => 'array|nullable',
             'ownerIds' => 'array|nullable',
-            'status' => 'nullable|string|in:All,Converted,Not Converted',
+            'status' => 'array|nullable',
             'limit' => 'nullable|integer|min:1',
-            'export' => 'nullable|string|in:excel'
+            'export' => 'nullable|string|in:excel',
+            'sort_by' => 'nullable|string',
+            'sort_order' => 'nullable|in:asc,desc',
         ]);
 
         $from = $request->from ? Carbon::parse($request->from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $request->to ? Carbon::parse($request->to)->endOfDay() : Carbon::today()->endOfDay();
+
         $sources = $request->sourceIds ?? [];
         $owners = $request->ownerIds ?? [];
-        $status = $request->status ?? 'All';
+        $statuses = $request->status ?? [];
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
+
+        $allowedSort = [
+            'Contact_Name' => 'Contact_Name',
+            'Source' => 'Source',
+            'Contact_Date' => 'Contact_Date',
+            'Opportunities' => 'Opportunities',
+            'Total_Value' => 'Total_Value',
+            'Conversion_Status' => 'Conversion_Status',
+        ];
+
+        $sortBy = $request->sort_by;
+        $sortDir = $request->sort_order ?? 'asc';
 
         $results = Contact::query()
             ->select([
@@ -262,67 +386,76 @@ class ReportController extends Controller
                 $query->whereIn('contacts.source_Id', $sources);
             })
             ->groupBy('contacts.first_name', 'contacts.source', 'contacts.created_at')
-            ->when($status !== 'All', function ($query) use ($status) {
-                if ($status === 'Converted') {
-                    $query->havingRaw('COUNT(opportunities.id) > 0');
-                } elseif ($status === 'Not Converted') {
-                    $query->havingRaw('COUNT(opportunities.id) = 0');
+
+            // MULTI-SELECT STATUS FILTER (Converted / Not Converted)
+            ->when(!empty($statuses), function ($query) use ($statuses) {
+
+                $conditions = [];
+
+                if (in_array('Converted', $statuses)) {
+                    $conditions[] = 'COUNT(opportunities.id) > 0';
+                }
+
+                if (in_array('Not Converted', $statuses)) {
+                    $conditions[] = 'COUNT(opportunities.id) = 0';
+                }
+
+                // Combine OR conditions
+                if (!empty($conditions)) {
+                    $query->havingRaw('(' . implode(' OR ', $conditions) . ')');
                 }
             })
             ->orderByDesc('contacts.created_at')
             ->get();
-        // dd($results);
+
+        if ($sortBy && isset($allowedSort[$sortBy])) {
+            $results = collect($results)->sortBy(
+                $allowedSort[$sortBy],
+                SORT_NATURAL,
+                $sortDir === 'desc'
+            )->values();
+        } else {
+            // Default: Recent contacts first
+            $results = collect($results)->sortBy('Contact_Date', SORT_NATURAL, true)->values();
+        }
+
+        // EXCEL EXPORT
         if ($request->export === 'excel') {
             $filters = [
                 'From' => $from->format('Y-m-d'),
                 'To' => $to->format('Y-m-d'),
                 'Owner IDs' => !empty($owners) ? implode(', ', $owners) : 'All',
                 'Source IDs' => !empty($sources) ? implode(', ', $sources) : 'All',
-                'Status' => $status,
+                'Status' => !empty($statuses) ? implode(', ', $statuses) : 'All',
             ];
-            return Excel::download(new GenericReportExport($results, [
-                'Contact Name',
-                'Source',
-                'Contact Date',
-                'Opportunities',
-                'Total Value',
-                'Conversion Status'
-            ],$filters), 'contact_conversion_report.xlsx');
+
+            return Excel::download(
+                new GenericReportExport(
+                    $results,
+                    ['Contact Name', 'Source', 'Contact Date', 'Opportunities', 'Total Value', 'Conversion Status'],
+                    $filters
+                ),
+                'contact_conversion_report.xlsx'
+            );
         }
 
+        // PAGINATION
         $offset = ($page - 1) * $limit;
         $paginatedData = $results->slice($offset, $limit)->values();
-
-        return $this->jsonResponse([
+        $data = [
             'data' => $paginatedData,
-            'pagination' => $this->paginateMeta($results->count(), $page, $limit)
+            'pagination' => $this->paginateMeta($results->count(), $page, $limit),
+            'sorting' => [
+                'sort_by' => $sortBy,
+                'sort_order' => $sortDir
+            ]
+        ];
+
+        return $this->emailSequenceService->jsonResponse([
+            'data' => $data,
         ], 'Contacts conversion report fetched successfully.', 'No data found.');
     }
 
-    /**
-     * ✅ Common JSON Response
-     */
-    private function jsonResponse($data, string $successMessage, string $emptyMessage)
-    {
-        if (!empty($data['data']) && count($data['data']) > 0) {
-            return response()->json([
-                'status' => true,
-                'message' => $successMessage,
-                'data' => $data['data'],
-                'pagination' => $data['pagination'],
-            ], 200);
-        }
-
-        return response()->json([
-            'status' => false,
-            'message' => $emptyMessage,
-            'data' => [],
-        ], 404);
-    }
-
-    /**
-     * 📄 Common Pagination Metadata
-     */
     private function paginateMeta($total, $page, $limit)
     {
         return [

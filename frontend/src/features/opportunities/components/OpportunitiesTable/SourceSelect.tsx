@@ -259,7 +259,7 @@ export function SourceSelect({
               }}
               className={`${error
                 ? 'border-red-500 focus-visible:ring-red-500'
-                : 'focus-visible:border-blue-500 focus-visible:ring-blue-500'
+                : 'focus-within:ring-2 focus-within:ring-ring/90'
                 }`}
             />
 

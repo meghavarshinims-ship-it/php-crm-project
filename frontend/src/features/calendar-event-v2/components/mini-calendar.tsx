@@ -34,8 +34,10 @@ export default function MiniCalendar({
   const handleDateClick = (day: number) => {
     const newDate = new Date(miniDate.getFullYear(), miniDate.getMonth(), day)
     setCurrentDate(newDate)
-    const ymd = newDate.toISOString().split("T")[0]
-    onDateChange?.(ymd)
+    const y = newDate.getFullYear();
+    const m = String(newDate.getMonth() + 1).padStart(2, "0");
+    const d = String(newDate.getDate()).padStart(2, "0");
+    onDateChange?.(`${y}-${m}-${d}`);
   }
 
   const monthYear = miniDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })

@@ -12,8 +12,10 @@ interface EventBlockProps {
     color: string
     category: string
     appointment_color?: string
+    showTime?: boolean
   }
   top: number
+  className?: string
   height: number
   fullWidth?: boolean
   viewType?: 'day' | 'week' | 'month'
@@ -23,6 +25,7 @@ interface EventBlockProps {
   style?: React.CSSProperties
   onMouseEnter?: () => void
   onMouseLeave?: () => void
+  showTime?: boolean
 }
 
 export default function EventBlock({
@@ -31,10 +34,12 @@ export default function EventBlock({
   height,
   fullWidth,
   viewType = 'day',
+  className,
   onClick,
   style,
   onMouseEnter,
   onMouseLeave,
+  showTime = true,
 }: EventBlockProps) {
   const colors = getEventColors(
     event.appointment_color || event.color || '#4DB251',
@@ -65,7 +70,7 @@ export default function EventBlock({
       }}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      className={`flex flex-col items-start gap-1 pointer-events-auto absolute truncate !min-h-[25px] cursor-pointer overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all duration-150 hover:scale-[1.02] hover:shadow-md ${fullWidth ? 'right-0 left-0 mx-4' : 'right-1 left-1'
+      className={`flex flex-col items-start gap-1 ${className || ""} pointer-events-auto absolute truncate !min-h-[25px] cursor-pointer overflow-hidden rounded-md px-2 py-1 text-xs font-medium transition-all duration-150 hover:scale-[1.01] hover:shadow-md ${fullWidth ? 'right-0 left-0 mx-4' : 'right-1 left-1'
         }`}
       style={{
         top: `${top}px`,
@@ -79,13 +84,13 @@ export default function EventBlock({
     >
       <div className="truncate w-full font-bold">{event.title}</div>
 
-      {(viewType === 'day' || viewType === 'week') && (
+      {(viewType === 'day' || viewType === 'week') && showTime && (
         <div className="font-medium text-xs truncate w-full">
           {parseTime(event.startTime)} – {parseTime(event.endTime)}
         </div>
       )}
 
-      {viewType === 'month' && (
+      {viewType === 'month' && showTime && (
         <div className="text-[11px] opacity-80 truncate w-full">
           {parseTime(event.startTime)}
         </div>

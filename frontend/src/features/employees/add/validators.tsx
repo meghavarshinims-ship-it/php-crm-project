@@ -45,17 +45,38 @@ const validateEmail = (label: string, value?: string): string | null => {
   return null;
 };
 
-// Phone validator (10–15 digits)
-const phoneDigits = (num?: string): number =>
-  num?.replace(/\D/g, "").length ?? 0;
 
-const validatePhone = (label: string, value?: string): string | null => {
-  if (!value) return null;
-  const len = phoneDigits(value);
-  if (len < 10 || len > 15) return `Please enter a valid ${label}`;
-  return null;
+
+const stripCountryCode = (value: string, countryCode: string): string => {
+  if (!value || !countryCode) return value;
+  
+  const cleanValue = value.replace(/\D/g, ""); // digits only
+  const cleanCountry = countryCode.replace(/\D/g, "");
+
+  // If the number STARTS with the country code, remove it
+  if (cleanValue.startsWith(cleanCountry)) {
+    return cleanValue.slice(cleanCountry.length);
+  }
+
+  return cleanValue;
 };
 
+const validatePhone = (
+  label: string,
+  value?: string,
+  countryCode?: string
+): string | null => {
+  if (!value) return null;
+
+  const digitsWithoutCountry = stripCountryCode(value.trim(), countryCode ?? "");
+ 
+
+  if (digitsWithoutCountry.length > 0  && (digitsWithoutCountry.length < 7 || digitsWithoutCountry.length > 15)) {
+    return `Please enter a valid ${label}`;
+  }
+
+  return null;
+};
 // Password validator
 const validatePassword = (pwd: string): string | null => {
   if (!pwd.trim()) return null;
@@ -77,7 +98,9 @@ const validatePassword = (pwd: string): string | null => {
 export const useEmployeeFormValidator = (
   formData: any,
   setFormData: any,
-  employeeId: any
+  employeeId: any,
+  phoneCountryCodeMobile:string,
+  phoneCountryCodeWork:string
 ) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -146,11 +169,11 @@ export const useEmployeeFormValidator = (
       isValid = false;
     }
 
-   /* const pErr = validateEmail("Secondary email", formData.personal_email);
+    const pErr = validateEmail("Secondary email", formData.personal_email);
     if (pErr) {
       newErrors.personal_email = pErr;
       isValid = false;
-    }*/
+    }
 
     if (
       formData.work_email?.trim() &&
@@ -165,7 +188,7 @@ export const useEmployeeFormValidator = (
     }
 
     // Phones
-    const mobErr = validatePhone("primary number", formData.mobile_no);
+    const mobErr = validatePhone("primary number", formData.mobile_no,phoneCountryCodeMobile);
     if (mobErr) {
       newErrors.mobile_no = mobErr;
       isValid = false;
@@ -173,7 +196,7 @@ export const useEmployeeFormValidator = (
 
 
 
-    const wpErr = validatePhone("secondary phone number", formData.work_phone_no);
+    const wpErr = validatePhone("secondary phone number", formData.work_phone_no,phoneCountryCodeWork);
     if (wpErr) {
       newErrors.work_phone_no = wpErr;
       isValid = false;
@@ -219,11 +242,11 @@ export const useEmployeeFormValidator = (
         error = validateEmail("Secondary email", value);
         break;
       case "mobile_no":
-        error = validatePhone("primary number", value);
+        error = validatePhone("primary number", value,phoneCountryCodeMobile);
         break;
       case "work_phone_no":
       
-        error = validatePhone("secondary phone number", value);
+        error = validatePhone("secondary phone number", value,phoneCountryCodeWork);
         break;
       case "password":
         if (!employeeId) error = validatePassword(value);

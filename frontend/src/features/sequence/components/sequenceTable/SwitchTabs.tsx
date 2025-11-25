@@ -358,7 +358,7 @@ const WaitDurationSelector = ({
                         <SelectItem value="Minutes">Minutes</SelectItem>
                         <SelectItem value="Hours">Hours</SelectItem>
                         <SelectItem value="Days">Days</SelectItem>
-                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
+                        {/* <SelectItem value="Scheduled Days">Scheduled Days</SelectItem> */}
                     </SelectGroup>
                 </SelectContent>
             </Select>
@@ -384,7 +384,9 @@ const WorkflowSettings = ({
     setTaskReq,
     sequenceId,
     sequenceData,
-    setSelectedDays
+    setSelectedDays,
+    setActiveTab,
+    setSequenceData
 }: any) => {
 
     const validateTimes = (start: Date, end: Date) => {
@@ -473,8 +475,8 @@ const WorkflowSettings = ({
             console.log("✅ Final Workflow Settings Payload:", payload);
             try {
                 const res = await updateSetting(sequenceId, payload);
+                setSequenceData(res)
                 toast.success("Workflow settings updated successfully!",{duration:1000});
-                console.log("🟢 Response:", res);
             } catch (err) {
                 toast.error("Failed to update workflow settings!",{duration:1000});
                 console.error(err);
@@ -762,10 +764,27 @@ const WorkflowSettings = ({
 
                 {/* Apply Button */}
                 <div className="flex justify-end items-center mb-6 mr-10">
-                    <Button onClick={handleApply} className="bg-blue-600">
-                        Apply
-                    </Button>
-                </div>
+  <div className="flex items-center justify-between gap-3">
+    
+    {/* Cancel Button */}
+    <Button
+      onClick={() => setActiveTab("overview")}
+      className="bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 px-5 py-2 rounded-md"
+    >
+      Cancel
+    </Button>
+
+    {/* Apply Button */}
+    <Button
+      onClick={handleApply}
+      className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
+    >
+      Apply
+    </Button>
+
+  </div>
+</div>
+
             </section>
         </div>
     );
@@ -1546,6 +1565,8 @@ export default function SwitchTabs() {
                         setTaskReq={setTaskReq}
                         sequenceId={sequenceId}
                         sequenceData={sequenceData}
+                        setActiveTab={setActiveTab}
+                        setSequenceData={setSequenceData}
                     />
                 </TabsContent>
             </Tabs>

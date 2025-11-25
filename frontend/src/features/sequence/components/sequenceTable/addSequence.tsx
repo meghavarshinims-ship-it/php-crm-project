@@ -3,7 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { X, PencilLine } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/select";
 import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
-import { getEmailTemplates, getTempletById } from "@/api/sequenceApi";
+import { createEditedtemplate, getEmailTemplates, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
+import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor";
 
 export interface SequenceFormData {
   system_type?: string;
@@ -39,22 +40,42 @@ export interface SequenceFormData {
   finalText?: string;
   id?: number;
   templates: string;
-
 }
 
-interface EmailTemplate {
-  id: number;
+export interface EmailTemplate {
+  id?: number;
   name: string;
   subject: string;
   html_content: string;
-  email_template_folder_id: number;
+  email_template_folder_id?: number | null;
+
+  // Optional created/updated audit fields
   created_at?: string;
   updated_at?: string;
+
+  // Folder reference (from API response)
   emailTemplateFolder?: {
     id: number;
     name: string;
   };
+
+  // Updated by user info
+  updated_by?: {
+    id: number;
+    first_name: string;
+  };
+
+  // Additional fields needed for POST payload
+  text_content?: string;
+  variables?: Record<string, any>;
+  category?: string;
+  is_active?: boolean;
+
+  header_id?: number | null;
+  use_default_header?: boolean;
+  use_default_footer?: boolean;
 }
+
 
 export interface FullSequenceData extends SequenceFormData {
   action_name: string;
@@ -68,6 +89,152 @@ interface AddSequenceProps {
   onSave?: (data: FullSequenceData) => void;
   editData?: Partial<SequenceFormData> | null;
   index?: number;
+}
+
+/**
+ * Small Edit dialog for editing a template's HTML (demo).
+ * Replace saveTemplate with real API call as needed.
+ */
+function EditTemplateDialog({
+  open,
+  onClose,
+  templateId,
+  fetchTemplates,
+  onSave,
+}: {
+  open: boolean;
+  onClose: () => void;
+  templateId: number | null;
+  fetchTemplates: () => Promise<void>;
+  onSave?: (updated: EmailTemplate) => void;
+}) {
+  const [loading, setLoading] = useState(false);
+  const [template, setTemplate] = useState<EmailTemplate | null>(null);
+  const [html, setHtml] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    async function fetchTpl() {
+      if (!templateId) {
+        setTemplate(null);
+        setHtml("");
+        return;
+      }
+      setLoading(true);
+      try {
+        const data = await getTempletById(templateId);
+        if (mounted) {
+          setTemplate(data || null);
+          setHtml(data?.html_content ?? "");
+        }
+      } catch (err) {
+        console.error("Error loading template for edit:", err);
+        if (mounted) {
+          setTemplate(null);
+          setHtml("");
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    }
+    fetchTpl();
+    return () => {
+      mounted = false;
+    };
+  }, [templateId]);
+
+  
+
+const saveTemplate = async () => {
+  if (!template) return;
+
+  const payload: any = {
+    id: undefined,
+    name: template.name + " edited",
+    subject: template.subject,
+    html_content: html,
+    text_content: template.text_content || "",
+    variables: template.variables || {},
+    category: template.category || "Email Sequences",
+    is_active: template.is_active ?? true,
+    header_id: template.header_id || 1,
+    email_template_folder_id: template.email_template_folder_id || 1,
+    use_default_header: template.use_default_header ?? true,
+    use_default_footer: template.use_default_footer ?? true,
+  };
+
+  try {
+    let updatedTemplate;
+
+    // create or update
+    if (!template.category || template.category !== "Email Sequences") {
+      updatedTemplate = await createEditedtemplate(payload);
+    } else {
+      payload.id = template.id; 
+      payload.name= template.name
+      updatedTemplate = await updateExistingtemplate(payload, template.id);
+    }
+
+    // refresh parent list
+    await fetchTemplates();
+
+    // 🔥 CALL onSave so parent gets updated template
+    if (onSave && updatedTemplate) {
+      onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
+    }
+
+    onClose();
+  } catch (error) {
+    console.error("Error saving template:", error);
+  }
+};
+
+
+
+
+  return (
+    <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 bg-black/30" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-50">
+          <div className="flex justify-between items-center mb-2">
+            <Dialog.Title className="text-lg font-semibold">Edit Template</Dialog.Title>
+            <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
+              <X />
+            </button>
+          </div>
+
+          <div>
+            {loading ? (
+              <p>Loading...</p>
+            ) : template ? (
+              <>
+                <p className="text-sm text-gray-600 mb-2">
+                  Editing: <span className="font-medium">{template.name}</span>
+                </p>
+                <Label className="text-xs">HTML Content</Label>
+               <div className="h-[400px] overflow-y-auto">
+                 <RichTextEditor 
+                  value={html}
+                  onChange={(val) => setHtml(val)}
+                  placeholder="Enter Description"
+                  error={false}
+                />
+               </div>
+
+                <div className="flex justify-end gap-2 mt-3">
+                  <Button variant="outline" onClick={onClose}>Cancel</Button>
+                  <Button onClick={saveTemplate}>Save</Button>
+                </div>
+              </>
+            ) : (
+              <p>No template loaded</p>
+            )}
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
 }
 
 export default function AddSequence({
@@ -87,6 +254,9 @@ export default function AddSequence({
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const [mode, setMode] = useState<"preview" | "edit" | null>(null);
+  const [openEditDialog, setOpenEditDialog] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SequenceFormData>({
     actionName: "",
     fromName: "",
@@ -104,26 +274,62 @@ export default function AddSequence({
     templates: "",
   });
 
+ const fetchTemplates = async () => {
+    try {
+      setLoadingTemplates(true);
+      const templatesList = await getEmailTemplates();
+      setTemplates(templatesList);
+    } catch (error) {
+      console.error("❌ Error fetching templates:", error);
+    } finally {
+      setLoadingTemplates(false);
+    }
+  };
 
 
-  // ❌ Disallowed special characters
+
   const forbiddenChars = /[!#$%^&*()+={}[\]:;"'<>,?\/\\|]/g;
-
-  // ✅ Email pattern for validation
   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+  // safe handler: accepts event and optional template
+  const handleEdit = (e: React.MouseEvent, template?: EmailTemplate | null) => {
+    e.stopPropagation();
+    setMode("edit");
+    setSelectedId(template?.id ?? null);
+    // If the template passed is the currently loaded templateData, ensure it's set
+    if (template) {
+      setTemplateData(template);
+      setFormData((prev) => ({ ...prev, subject: template.subject }));
+    }
+  };
+
+  // open the small EditTemplateDialog when mode/edit + templateData + selectedId present
+  useEffect(() => {
+    if (mode === "edit" && selectedId) {
+      // ensure templateData corresponds; if not, try fetch
+      if (!templateData || templateData.id !== selectedId) {
+        // fetch template
+        getTempletById(selectedId)
+          .then((d) => {
+            setTemplateData(d);
+            setOpenEditDialog(true);
+          })
+          .catch(() => {
+            setTemplateData(null);
+          });
+      } else {
+        setOpenEditDialog(true);
+      }
+    }
+  }, [mode, selectedId]); // note: templateData not required as dependency here
 
   const handleEmailChange = (e: any) => {
     let value = e.target.value;
-
-    // Step 1: Remove forbidden characters while typing
     if (forbiddenChars.test(value)) {
       value = value.replace(forbiddenChars, "");
     }
-
-    // Step 2: Update parent state
     handleChange("fromEmail", value);
 
-    // Step 3: Live validation
     if (value && !emailPattern.test(value)) {
       setError("Please enter a valid email address.");
     } else {
@@ -131,29 +337,20 @@ export default function AddSequence({
     }
   };
 
-  // Fetch templates on mount
-  useEffect(() => {
-    const fetchTemplates = async () => {
-      try {
-        const templatesList = await getEmailTemplates();
-        setTemplates(templatesList);
-      } catch (error) {
-        console.error("❌ Error fetching templates:", error);
-      } finally {
-        setLoadingTemplates(false);
-      }
-    };
-    fetchTemplates();
-  }, []);
+  // Fetch templates list on mount
+  // 1️⃣ Move this OUTSIDE useEffect so saveTemplate can call it
 
-  // Handle editData changes
-  useEffect(() => {
-    console.log("🧩 AddSequence useEffect triggered", { editData, open, index });
+useEffect(() => {
+  fetchTemplates();   // calls initially
+}, []);
 
+
+  // when editData changes (open editor to edit existing step)
+  useEffect(() => {
+    // console.log("AddSequence useEffect", { editData, open, index });
     const fetchTemplate = async (templateId: number) => {
       try {
         const data = await getTempletById(templateId);
-        console.log("🧩 Fetched template data:", data);
         if (data) {
           setTemplateData(data);
           setFormData((prev) => ({ ...prev, subject: data.subject }));
@@ -165,7 +362,6 @@ export default function AddSequence({
     };
 
     if (editData && open) {
-      console.log("🧩 Editing sequence data:", editData);
       setFormData((prev) => ({
         ...prev,
         ...editData,
@@ -201,38 +397,26 @@ export default function AddSequence({
     }
   }, [editData, open, index]);
 
-  const handleEmailListChange = (
-    key: "cc" | "bcc",
-    value: string
-  ) => {
-    // Step 1: Remove forbidden characters (except comma & space)
+  const handleEmailListChange = (key: "cc" | "bcc", value: string) => {
     if (forbiddenChars.test(value)) {
       value = value.replace(forbiddenChars, "");
     }
-
-    // Step 2: Update the field value
     handleChange(key, value);
 
-    // Step 3: Split by comma and trim
     const emails = value
       .split(",")
       .map((email) => email.trim())
       .filter((email) => email.length > 0);
 
-    // Step 4: Validate all emails
     const invalidEmails = emails.filter((email) => !emailPattern.test(email));
 
     if (invalidEmails.length > 0) {
-      setErrors((prev: any) => ({
-        ...prev,
-        [key]: `Invalid email`,
-      }));
+      setErrors((prev: any) => ({ ...prev, [key]: `Invalid email` }));
     } else {
       setErrors((prev: any) => ({ ...prev, [key]: "" }));
     }
   };
 
-  // Handle input / dropdown changes
   const handleChange = async (field: keyof SequenceFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: "" }));
@@ -247,7 +431,7 @@ export default function AddSequence({
           setFormData((prev) => ({ ...prev, subject: selected.subject }));
         }
 
-        // Fetch template from API as fallback
+        // fetch from API as fallback / ensure latest
         try {
           const data = await getTempletById(templateId);
           if (data) {
@@ -265,25 +449,16 @@ export default function AddSequence({
     }
   };
 
-  // Validation
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.actionName.trim())
-      newErrors.actionName = "Action name is required";
-    // if (!formData.subject.trim()) newErrors.subject = "Subject is required";
+    if (!formData.actionName.trim()) newErrors.actionName = "Action name is required";
     if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
-    if (!formData.wait_for_duration)
-      newErrors.wait_for_duration = "Wait Duration is required";
-    if (!formData.step_type)
-      newErrors.step_type = "Step Type is required";
-    if (!formData.template)
-      newErrors.template = "template is required";
-
-
+    if (!formData.wait_for_duration) newErrors.wait_for_duration = "Wait Duration is required";
+    if (!formData.step_type) newErrors.step_type = "Step Type is required";
+    // if (!formData.template) newErrors.template = "template is required";
     return newErrors;
   };
 
-  // Submit
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors = validate();
@@ -292,10 +467,9 @@ export default function AddSequence({
       return;
     }
 
-    const finalContent =
-      formData.template && formData.template !== "none"
-        ? templateData?.html_content || ""
-        : formData.customContent;
+    const finalContent = formData.template && formData.template !== "none"
+      ? templateData?.html_content || ""
+      : formData.customContent;
 
     const fullData: FullSequenceData = {
       ...formData,
@@ -332,7 +506,6 @@ export default function AddSequence({
       step_type: "",
       step_order: (formData.step_order ?? 0) + 1,
       templates: "",
-
     });
     setTemplateData(null);
     onClose(false);
@@ -342,418 +515,287 @@ export default function AddSequence({
     tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
   );
 
-
   return (
-    <Dialog.Root open={open} onOpenChange={onClose}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
-        <Dialog.Content
-          className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200 
+    <>
+      <Dialog.Root open={open} onOpenChange={onClose}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+          <Dialog.Content
+            className="fixed top-0 right-0 h-full w-[400px] bg-white shadow-xl border-l border-gray-200 
                      p-4 animate-slideIn z-[100000] overflow-y-auto"
-        >
-          {/* Header */}
-          <div className="flex justify-between items-center mb-4 border-b pb-3">
-            <div>
-              <Dialog.Title className="text-lg font-semibold leading-none">
-                {editData ? "Edit Action" : "Action"}
-              </Dialog.Title>
-              <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
-                {editData
-                  ? "Modify the existing option for this step"
-                  : "pick an option for this step"}
-              </Dialog.Description>
+          >
+            {/* Header */}
+            <div className="flex justify-between items-center mb-4 border-b pb-3">
+              <div>
+                <Dialog.Title className="text-lg font-semibold leading-none">
+                  {editData ? "Edit Action" : "Action"}
+                </Dialog.Title>
+                <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
+                  {editData ? "Modify the existing option for this step" : "pick an option for this step"}
+                </Dialog.Description>
+              </div>
+              <button onClick={() => onClose(false)} className="p-1 rounded-full hover:bg-gray-100">
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
             </div>
-            <button
-              onClick={() => onClose(false)}
-              className="p-1 rounded-full hover:bg-gray-100"
-            >
-              <X className="w-5 h-5 text-gray-500" />
-            </button>
-          </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit}>
-            <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)]">
-              {/* Action Name */}
-              <div>
-                <Label className="text-sm font-medium mb-1 block">
-                  Action Name <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  type="text"
-                  placeholder="Action Name"
-                  value={formData.actionName}
-                  onChange={(e) => handleChange("actionName", e.target.value)}
-                  className="w-full"
-                />
-                {errors.actionName && (
-                  <p className="text-red-500 text-xs mt-1">{errors.actionName}</p>
-                )}
-              </div>
-
-              {/* From Name */}
-              <div>
-                <Label className="text-sm font-medium mb-1 block">From Name</Label>
-                <Input
-                  type="text"
-                  placeholder="From Name"
-                  value={formData.fromName}
-                  onChange={(e) => handleChange("fromName", e.target.value)}
-                  className="w-full"
-                />
-              </div>
-
-              {/* From Email */}
-              <div>
-                <Label className="text-sm font-medium mb-1 block">From Email</Label>
-                <Input
-                  type="text"
-                  placeholder="From Email"
-                  value={formData.fromEmail}
-                  onChange={handleEmailChange}
-                  className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`}
-                />
-
-                {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
-              </div>
-
-              {/* CC / BCC */}
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowCc((prev) => !prev)}
-
-                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
-                    }`}
-                >
-                  Cc
-                </Button>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowBcc((prev) => !prev)}
-                  className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"
-                    }`}
-                >
-                  Bcc
-                </Button>
-              </div>
-              {showCc && (
-                <div className="transition-all">
-                  <Label className="text-sm font-medium mb-1 block">Cc</Label>
-                  <Input
-                    type="text"
-                    placeholder="Enter Cc emails (comma separated)"
-                    value={formData.cc}
-                    onChange={(e) => handleEmailListChange("cc", e.target.value)}
-                    className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`}
-                  />
-                  {errors.cc && <p className="text-red-500 text-xs mt-1">{errors.cc}</p>}
-                </div>
-              )}
-
-              {showBcc && (
-                <div className="transition-all">
-                  <Label className="text-sm font-medium mb-1 block">Bcc</Label>
-                  <Input
-                    type="text"
-                    placeholder="Enter Bcc emails (comma separated)"
-                    value={formData.bcc}
-                    onChange={(e) => handleEmailListChange("bcc", e.target.value)}
-                    className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`}
-                  />
-                  {errors.bcc && <p className="text-red-500 text-xs mt-1">{errors.bcc}</p>}
-                </div>
-              )}
-
-
-              {/* Step Type */}
-              <div>
-                <Label className="text-sm font-medium mb-1 block">
-                  Step Type <span className="text-red-500">*</span>
-                </Label>
-                <Select
-                  value={formData.step_type || ""}
-                  onValueChange={(val) => handleChange("step_type", val)}
-                >
-                  <SelectTrigger className="w-full bg-white">
-                    <SelectValue placeholder="Select Step Type" />
-                  </SelectTrigger>
-                  <SelectContent className="z-111111">
-                    <SelectGroup>
-                      <SelectItem value="Send Email">Send Email</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-
-
-                {errors.step_type && (
-                  <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>
-                )}
-              </div>
-
-              {/* Wait For & Duration */}
-              <div className="flex flex-col gap-4 w-full max-w-md">
-                <div className="flex flex-col">
+            {/* Form */}
+            <form onSubmit={handleSubmit}>
+              <div className="flex-1 flex gap-5 flex-col overflow-y-auto pr-2 max-h-[calc(100vh-170px)]">
+                {/* Action Name */}
+                <div>
                   <Label className="text-sm font-medium mb-1 block">
-                    Wait for <span className="text-red-500">*</span>
+                    Action Name <span className="text-red-500">*</span>
                   </Label>
-                  <Select
-                    value={formData.wait_for || ""}
-                    onValueChange={(val) => handleChange("wait_for", val)}
-                  >
-                    <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
-                      <SelectValue placeholder="Select wait unit" />
+                  <Input
+                    type="text"
+                    placeholder="Action Name"
+                    value={formData.actionName}
+                    onChange={(e) => handleChange("actionName", e.target.value)}
+                    className="w-full"
+                  />
+                  {errors.actionName && <p className="text-red-500 text-xs mt-1">{errors.actionName}</p>}
+                </div>
+
+                {/* From Name */}
+                <div>
+                  <Label className="text-sm font-medium mb-1 block">From Name</Label>
+                  <Input type="text" placeholder="From Name" value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className="w-full" />
+                </div>
+
+                {/* From Email */}
+                <div>
+                  <Label className="text-sm font-medium mb-1 block">From Email</Label>
+                  <Input type="text" placeholder="From Email" value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                  {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+                </div>
+
+                {/* CC / BCC toggles */}
+                <div className="flex gap-2">
+                  <Button type="button" variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
+                    Cc
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => setShowBcc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
+                    Bcc
+                  </Button>
+                </div>
+
+                {showCc && (
+                  <div className="transition-all">
+                    <Label className="text-sm font-medium mb-1 block">Cc</Label>
+                    <Input type="text" placeholder="Enter Cc emails (comma separated)" value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                    {errors.cc && <p className="text-red-500 text-xs mt-1">{errors.cc}</p>}
+                  </div>
+                )}
+
+                {showBcc && (
+                  <div className="transition-all">
+                    <Label className="text-sm font-medium mb-1 block">Bcc</Label>
+                    <Input type="text" placeholder="Enter Bcc emails (comma separated)" value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                    {errors.bcc && <p className="text-red-500 text-xs mt-1">{errors.bcc}</p>}
+                  </div>
+                )}
+
+                {/* Step Type */}
+                <div>
+                  <Label className="text-sm font-medium mb-1 block">
+                    Step Type <span className="text-red-500">*</span>
+                  </Label>
+                  <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Select Step Type" />
                     </SelectTrigger>
-                    <SelectContent className="z-[111111]">
+                    <SelectContent className="z-111111">
                       <SelectGroup>
-                        <SelectItem value="Minutes">Minutes</SelectItem>
-                        <SelectItem value="Hours">Hours</SelectItem>
-                        <SelectItem value="Days">Days</SelectItem>
-                        <SelectItem value="Scheduled Days">Scheduled Days</SelectItem>
+                        <SelectItem value="Send Email">Send Email</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
-                  {errors.wait_for && (
-                    <p className="text-red-500 text-xs mt-1">{errors.wait_for}</p>
-                  )}
+                  {errors.step_type && <p className="text-red-500 text-xs mt-1">{errors.step_type}</p>}
                 </div>
 
-                <div>
-                  <Label className="text-sm font-medium mb-1 block">
-                    Wait Duration <span className="text-red-500">*</span>
-                  </Label>
-                  <Input
-                    type="text"
-                    placeholder="Enter wait duration"
-                    inputMode="decimal"
-                    value={formData.wait_for_duration ?? ""}
-                    onChange={(e) => {
-                      let val = e.target.value;
-                      if (/^\d*\.?\d*$/.test(val)) {
-                        if (val.includes(".")) {
-                          val = val.replace(/\.0+$/, "");
-                          if (/^\d+\.0*$/.test(val)) val = val.split(".")[0];
-                        }
-                        handleChange("wait_for_duration", val);
-                      }
-                    }}
-                    className="w-full"
-                  />
-                  {errors.wait_for_duration && (
-                    <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>
-                  )}
-                </div>
-                {/* Execution Time (conditional) */}
-                {/* Execution Time */}
-                {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
+                {/* Wait For & Duration */}
+                <div className="flex flex-col gap-4 w-full max-w-md">
                   <div className="flex flex-col">
-                    <label className="text-sm font-medium mb-1">
-                      Execution time
-                    </label>
-                    <Select
-                      value={formData.execution_time || ""}
-                      onValueChange={(val) => handleChange("execution_time", val)}
-                    >
-                      <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 
-        focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
-                        <SelectValue placeholder="Select time" />
+                    <Label className="text-sm font-medium mb-1 block">Wait for <span className="text-red-500">*</span></Label>
+                    <Select value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
+                      <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
+                        <SelectValue placeholder="Select wait unit" />
                       </SelectTrigger>
-
-                      <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
+                      <SelectContent className="z-[111111]">
                         <SelectGroup>
-                          {Array.from({ length: 96 }).map((_, i) => {
-                            const totalMinutes = i * 15;
-                            const hours = Math.floor(totalMinutes / 60);
-                            const minutes = totalMinutes % 60;
-                            const time = `${hours.toString().padStart(2, "0")}:${minutes
-                              .toString()
-                              .padStart(2, "0")}`;
-                            return (
-                              <SelectItem key={time} value={time}>
-                                {time}
-                              </SelectItem>
-                            );
-                          })}
+                          <SelectItem value="Minutes">Minutes</SelectItem>
+                          <SelectItem value="Hours">Hours</SelectItem>
+                          <SelectItem value="Days">Days</SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-
-                    {errors.execution_time && (
-                      <p className="text-red-500 text-xs mt-1">{errors.execution_time}</p>
-                    )}
+                    {errors.wait_for && <p className="text-red-500 text-xs mt-1">{errors.wait_for}</p>}
                   </div>
-                )}
 
-              </div>
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">Wait Duration <span className="text-red-500">*</span></Label>
+                    <Input
+                      type="text"
+                      placeholder="Enter wait duration"
+                      inputMode="decimal"
+                      value={formData.wait_for_duration ?? ""}
+                      onChange={(e) => {
+                        let val = e.target.value;
+                        if (/^\d*\.?\d*$/.test(val)) {
+                          if (val.includes(".")) {
+                            val = val.replace(/\.0+$/, "");
+                            if (/^\d+\.0*$/.test(val)) val = val.split(".")[0];
+                          }
+                          handleChange("wait_for_duration", val);
+                        }
+                      }}
+                      className="w-full"
+                    />
+                    {errors.wait_for_duration && <p className="text-red-500 text-xs mt-1">{errors.wait_for_duration}</p>}
+                  </div>
 
+                  {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
+                    <div className="flex flex-col">
+                      <label className="text-sm font-medium mb-1">Execution time</label>
+                      <Select value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
+                        <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
+                          <SelectValue placeholder="Select time" />
+                        </SelectTrigger>
+                        <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
+                          <SelectGroup>
+                            {Array.from({ length: 96 }).map((_, i) => {
+                              const totalMinutes = i * 15;
+                              const hours = Math.floor(totalMinutes / 60);
+                              const minutes = totalMinutes % 60;
+                              const time = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
+                              return <SelectItem key={time} value={time}>{time}</SelectItem>;
+                            })}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      {errors.execution_time && <p className="text-red-500 text-xs mt-1">{errors.execution_time}</p>}
+                    </div>
+                  )}
+                </div>
 
-              {/* Template Selection */}
-              <div className="flex flex-col">
-                <Label className="text-sm font-medium mb-1 block">
-                  Templates<span className="text-red-500">*</span>
-                </Label>
+                {/* Template Selection */}
+                <div className="flex flex-col">
+                  <Label className="text-sm font-medium mb-1 block">Templates<span className="text-red-500">*</span></Label>
 
-                <Select
-                  onOpenChange={(open) => {
-                    if (open) {
-                      setTimeout(() => {
-                        const inp = document.getElementById("template-search");
-                        inp?.focus();
-                      }, 20);
-                    }
-                  }}
-                  onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
-                  value={formData.template ? String(formData.template) : "none"}
-                >
-                  <SelectTrigger className="w-full bg-white">
-                    <SelectValue placeholder={loadingTemplates ? "Loading..." : "Select Template"} />
-                  </SelectTrigger>
-
-                  <SelectContent
-                    position="popper"                // ⭐ FIXED
-                    className="z-[111111] max-h-[200px] overflow-y-auto"
-                    onCloseAutoFocus={(e) => e.preventDefault()}
+                  <Select
+                    onOpenChange={(open) => {
+                      if (open) {
+                        setTimeout(() => {
+                          const inp = document.getElementById("template-search");
+                          inp?.focus();
+                        }, 20);
+                      }
+                    }}
+                    onValueChange={(val) => handleChange("template", val === "none" ? "" : val)}
+                    value={formData.template ? String(formData.template) : "none"}
                   >
-                    {/* Search Bar */}
-                    <div
-                      className="p-2 border-b bg-white sticky top-0 pointer-events-auto"
-                      onMouseDown={(e) => e.stopPropagation()}
-                    >
-                      <Input
-                        id="template-search"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search..."
-                        className="h-8"
-                        onKeyDown={(e) => e.stopPropagation()}
-                        onKeyDownCapture={(e) => e.stopPropagation()}  // ⭐ important
-                      />
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder={loadingTemplates ? "Loading..." : "Select Template"} />
+                    </SelectTrigger>
+
+                    <SelectContent position="popper" className="z-[111111] p-0" onCloseAutoFocus={(e) => e.preventDefault()}>
+                      <div className="p-2 border-b bg-white sticky top-0 z-10" onMouseDown={(e) => e.stopPropagation()}>
+                        <Input id="template-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search..." className="h-8" onKeyDown={(e) => e.stopPropagation()} />
+                      </div>
+
+                      <div className="max-h-[200px] overflow-y-auto">
+                        <SelectGroup>
+                          <SelectItem value="none">None</SelectItem>
+                          {!loadingTemplates && filteredTemplates.map((tpl) => (
+                            <SelectItem key={tpl.id} value={String(tpl.id)}>{tpl.name}</SelectItem>
+                          ))}
+                          {!loadingTemplates && filteredTemplates.length === 0 && <SelectItem value="no-results" disabled>No results found</SelectItem>}
+                        </SelectGroup>
+                      </div>
+                    </SelectContent>
+                  </Select>
+
+                  {errors.template && <p className="text-red-500 text-xs mt-1">{errors.template}</p>}
+                </div>
+
+                {/* Subject */}
+                <div>
+                  <Label className="text-sm font-medium mb-1 block">Subject</Label>
+                  <Input
+                    type="text"
+                    placeholder="Subject"
+                    value={formData.subject ? formData.subject : templateData?.subject ?? ""}
+                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                    className="w-full bg-white"
+                  />
+                  {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
+                </div>
+
+                {/* Template Preview / Custom Content */}
+                {formData.template && templateData ? (
+                  <div className="border rounded-md p-4 bg-gray-50">
+                    <div className="group relative">
+                      <div className="border rounded-md bg-white mb-3 min-h-[260px] max-h-[260px] overflow-hidden">
+                        <div className="origin-top-left scale-[0.60]" style={{ width: "167%" }} dangerouslySetInnerHTML={{ __html: templateData?.html_content || "<p>No content available</p>" }} />
+                      </div>
+
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
+                        <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
+                          <PencilLine className="w-5 h-5 text-muted-foreground" />
+                          <span className="text-md text-muted-foreground font-medium">Edit</span>
+                        </Button>
+                      </div>
                     </div>
 
-                    <SelectGroup className="pointer-events-auto">
-                      {!loadingTemplates &&
-                        filteredTemplates.map((tpl) => (
-                          <SelectItem key={tpl.id} value={String(tpl.id)}>
-                            {tpl.name}
-                          </SelectItem>
-                        ))}
-
-                      {!loadingTemplates && filteredTemplates.length === 0 && (
-                        <SelectItem value="no-results" disabled>
-                          No results found
-                        </SelectItem>
-                      )}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-
-                {errors.template && (
-                  <p className="text-red-500 text-xs mt-1">{errors.template}</p>
-                )}
-              </div>
-
-
-              {/* Subject */}
-              {/* <div>
-                <Label className="text-sm font-medium mb-1 block">
-                  Subject
-                </Label>
-                <Input
-                  type="text"
-                  placeholder="Subject"
-                  value={formData.subject}
-                  // readOnly
-                  className="w-full bg-gray-100 "
-                />
-                {errors.subject && (
-                  <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
-                )}
-              </div> */}
-
-              <div>
-                <Label className="text-sm font-medium mb-1 block">
-                  Subject
-                </Label>
-                <Input
-                  type="text"
-                  placeholder="Subject"
-                  value={formData.subject?formData.subject: templateData?.subject}
-                  onChange={(e) =>
-                    setFormData({ ...formData, subject: e.target.value })
-                  }
-                  className="w-full bg-white"
-                />
-                {errors.subject && (
-                  <p className="text-red-500 text-xs mt-1">{errors.subject}</p>
-                )}
-              </div>
-
-              {/* Template Preview / Custom Content */}
-              {formData.template && templateData ? (
-                <div className="border rounded-md p-4 bg-gray-50">
-                  <div
-                    className="border rounded-md p-3 bg-white mb-3"
-                    dangerouslySetInnerHTML={{
-                      __html: templateData?.html_content || "<p>No content available</p>",
-                    }}
-                  />
-                  <div className="text-xs text-gray-600">
-                    <p>
-                      Created On:{" "}
-                      <span className="font-medium">
-                        {templateData?.created_at
-                          ? new Date(templateData.created_at).toLocaleString()
-                          : "N/A"}
-                      </span>
-                    </p>
-                    <p>
-                      Updated On:{" "}
-                      <span className="font-medium">
-                        {templateData?.updated_at
-                          ? new Date(templateData.updated_at).toLocaleString()
-                          : "N/A"}
-                      </span>
-                    </p>
+                    <div className="text-xs text-gray-600">
+                      <p>
+                        Created On: <span className="font-medium">{templateData?.updated_by?.first_name ?? "N/A"}</span>
+                      </p>
+                      <p>
+                        Updated On: <span className="font-medium">{templateData?.updated_at ?? "N/A"}</span>
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div>
-                  <Label className="text-sm font-medium mb-1 block">Message</Label>
-                  <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
-                  <div
-                    ref={textRef}
-                    contentEditable
-                    dir="ltr"
-                    suppressContentEditableWarning
-                    onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)}
-                    style={{
-                      border: "1px solid #ccc",
-                      padding: "10px",
-                      minHeight: "60px",
-                    }}
-                  />
-                </div>
-              )}
-
-            </div>
-
-            {/* Footer */}
-            <div className="flex justify-end pt-4 border-t mt-3">
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => onClose(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">
-                  {editData ? "Update Action" : "Save Action"}
-                </Button>
+                ) : (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">Message</Label>
+                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+                    <div ref={textRef} contentEditable dir="ltr" suppressContentEditableWarning onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)} style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }} />
+                  </div>
+                )}
               </div>
-            </div>
-          </form>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+
+              {/* Footer */}
+              <div className="flex justify-end pt-4 border-t mt-3">
+                <div className="flex gap-2">
+                  <Button variant="outline" onClick={() => onClose(false)}>Cancel</Button>
+                  <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">{editData ? "Update Action" : "Save Action"}</Button>
+                </div>
+              </div>
+            </form>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {/* Edit Template Dialog */}
+      <EditTemplateDialog
+  open={openEditDialog}
+  onClose={() => {
+    setOpenEditDialog(false);
+    setSelectedId(null);
+    setMode(null);
+  }}
+  templateId={selectedId}
+  fetchTemplates={fetchTemplates}   //  <-- ✔ pass it here
+  onSave={(updated) => {
+    setTemplates((prev) =>
+      prev.map((t) => (t.id === updated.id ? updated : t))
+    );
+    if (templateData?.id === updated.id) setTemplateData(updated);
+  }}
+/>
+
+    </>
   );
 }

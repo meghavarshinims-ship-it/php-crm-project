@@ -75,7 +75,9 @@ export default function DayView({ date }: DayViewProps) {
     const [hStr, mStr] = normalized.split(':')
     const h = Number(hStr) || 0
     const m = Number(mStr) || 0
-    return (h + 1) * 60 + m
+    // return (h + 1) * 60 + m
+    return (h * 60 + m) * (64 / 60)
+
   }
 
   const dayEvents = getEventsForDay()
@@ -113,13 +115,6 @@ export default function DayView({ date }: DayViewProps) {
   }
 
   const arrangedEvents = arrangeEvents(dayEvents)
-
-  // ✨ Smart Title Truncation by width coverage
-  const getTruncatedTitle = (title: string, widthPercent: number) => {
-    const charLimit = Math.round(widthPercent / 4)      // 4% ≈ 1 character
-    if (title.length <= charLimit) return title
-    return title.slice(0, Math.max(3, charLimit)) + '…'
-  }
 
   if (isLoading) {
     return (
@@ -185,15 +180,12 @@ export default function DayView({ date }: DayViewProps) {
                   {arrangedEvents.map((event) => {
                     const startPixels = timeToPixels(event.start_time)
                     const endPixels = timeToPixels(event.end_time)
-                    const height = Math.max(endPixels - startPixels, 46)
+                    // const height = Math.max(endPixels - startPixels, 46)
+                    const height = endPixels - startPixels
+                    const showTime = height > 35;
 
                     const widthPercent = 100 / event.groupSize
                     const leftOffset = widthPercent * event.col
-
-                    const truncatedTitle = getTruncatedTitle(
-                      event.title,
-                      widthPercent
-                    )
 
                     const isHighlighted =
                       hoverGroup && hoverGroup === event._groupId
@@ -204,7 +196,7 @@ export default function DayView({ date }: DayViewProps) {
                           key={event.id}
                           event={{
                             id: event.id,
-                            title: truncatedTitle,
+                            title: event.title,
                             startTime: event.start_time,
                             endTime: event.end_time,
                             category: '',
@@ -213,13 +205,14 @@ export default function DayView({ date }: DayViewProps) {
                           top={startPixels}
                           height={height}
                           fullWidth={false}
+                          showTime={showTime}               // ⬅️ ADD THIS
                           style={{
                             position: 'absolute',
                             left: `${leftOffset}%`,
                             width: `${widthPercent}%`,
                             transition: 'all 0.2s',
                             boxShadow: isHighlighted
-                              ? '0 0 0 2px #0003'
+                              ? '0 0 0 1px #0003'
                               : undefined,
                             filter: isHighlighted ? 'brightness(1.12)' : undefined
                           }}
