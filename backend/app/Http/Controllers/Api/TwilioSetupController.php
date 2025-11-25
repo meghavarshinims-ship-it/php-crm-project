@@ -100,7 +100,7 @@ class TwilioSetupController extends Controller
                 $data['sms'] = 0;
                 $data['mms'] = 0;
                 $data['voice'] = 0;
-                $lookup = $twilio->lookups->v1->phoneNumbers($number)->fetch();
+                $lookup = $twilio->lookups->v1->phoneNumbers($number)->fetch(["type" => ["caller-name"]]);
                 $countryCode = $lookup->countryCode; 
                 $incomingNumbers = $twilio->incomingPhoneNumbers->read(['phoneNumber' => $number]);
                 $countryName = \Locale::getDisplayRegion('-' . strtolower($countryCode), 'en'); 
@@ -118,6 +118,7 @@ class TwilioSetupController extends Controller
                 }
                 if(!empty($countryName)) {
                     $data['country_name'] = $countryName;
+                    $data['country_code'] = $countryCode;
                 }
                 $phone_no_exist = PhoneNo::where('phone_no',$request->TWILIO_FROM)->exists();
                 if($phone_no_exist==false)
@@ -225,13 +226,29 @@ class TwilioSetupController extends Controller
                         //             ->$ph_type
                         //             ->read($read_data, $pageSize, $page);
                         $read_data = [
-                            'inRegion' => $region,      // Example: "CA"
                             'smsEnabled' => true  // optional filters
                         ];
-                        $numbers = $twilio->availablePhoneNumbers($country_name)
+                        if(!empty($region)){
+                            $read_data['inRegion'] = $region;
+                        }
+                        $voice_data = [
+                            'voiceEnabled' => true  // optional filters
+                        ];
+                        if(!empty($region)){
+                            $voice_data['inRegion'] = $region;
+                        }
+                        $sms_enabled_numbers = $twilio->availablePhoneNumbers($country_name)
                         ->{$ph_type}  
                         ->read($read_data, $pageSize, $page);
-                         
+
+                        $voiceNumbers = $twilio->availablePhoneNumbers($country_name)
+                        ->local
+                        ->read($voice_data, $pageSize, $page);
+                        $allNumbers = array_merge($sms_enabled_numbers, $voiceNumbers);
+                        $numbers = collect($allNumbers)
+                        ->unique("phoneNumber")
+                        ->values()
+                        ->all();
                         return array_map(function ($num) use ($type,$region,$state_list) {
                             $region_name = $num->region;
                             if(isset($state_list[$num->region])){
@@ -349,8 +366,26 @@ class TwilioSetupController extends Controller
                 $phone_l = (array)$phone_l;
             }
             $phone_no = trim($request->params['phone_no']);
+
             if(!empty($twilio_acc_details)){
                 $twilio = new Client($twilio_acc_details->TWILIO_SID, $twilio_acc_details->TWILIO_TOKEN);
+                $lookup = $twilio->lookups->v1->phoneNumbers($phone_no)->fetch();
+                $search = substr($phone_no, -10); 
+                $numbers = $twilio->availablePhoneNumbers($lookup->countryCode)
+                ->local
+                ->read([
+                    "contains" => $search
+                ]);
+                $countries = Country::select('id')->where('iso_code',$lookup->countryCode)->orderBy('name')->first();
+                $country_id = $countries->id;
+                $state_l = State::where('country_id',$country_id)->select('iso_code','name')->get();
+                $state_list = [];
+                foreach($state_l as $k=>$v){
+                    $state_list[$v->iso_code] = $v->name;
+                }
+                $region = isset($numbers[0]->region)?$numbers[0]->region:0;
+                $purchased_region = isset($state_list[$region]) ?$state_list[$region]: null;
+                
                 // $purchased = $twilio->incomingPhoneNumbers->create([
                 //     'phoneNumber' => $phone_no,
                 //     'smsUrl' => route('twilio.sms.handler'),
@@ -362,7 +397,7 @@ class TwilioSetupController extends Controller
                     'voiceUrl' => 'http://192.168.0.81/crm/backend/public/api/twilio/voice-handler',
                 ]);
                 $capabilities = (array) $purchased->capabilities;
-                $data = ['phone_no'=>$phone_no,'friendly_name'=>$phone_no];
+                $data = ['phone_no'=>$phone_no,'friendly_name'=>$phone_no,'purchased_region'=>$purchased_region];
                 $data['sms'] = 0;
                 $data['mms'] = 0;
                 $data['voice'] = 0;
@@ -375,10 +410,11 @@ class TwilioSetupController extends Controller
                 if($purchased->capabilities->voice==true){
                     $data['voice'] = 1;
                 }
-                $lookup = $twilio->lookups->v1->phoneNumbers($phone_no)->fetch();
+                
                 $countryName = \Locale::getDisplayRegion('-' . strtolower($lookup->countryCode), 'en'); 
                 if(!empty($countryName)) {
                     $data['country_name'] = $countryName;
+                    $data['country_code'] = $lookup->countryCode;
                 }
                 PhoneNo::insert($data);
                 if(count($phone_l)>0){
