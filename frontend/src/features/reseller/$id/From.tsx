@@ -133,12 +133,12 @@ export const resellerSchema = z
     .nonempty('ZIP code is required'),
     password: z
     .string()
-    .optional()
+    .nonempty("Password is required")
     .refine(
       (val) => !val || passwordRegex.test(val),
       'Password must contain at least one uppercase letter and one special character'
     ),
-    confirmPassword: z.string().optional(),
+    confirmPassword: z.string().nonempty("Confirm password is required"),
     reseller_logo: z
     .any()
     .optional()
