@@ -64,7 +64,7 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search clients..."
+            placeholder="Search..."
             value={searchQuery}
             onChange={handleSearchChange}
             className="pl-9 h-[38px] rounded-md"

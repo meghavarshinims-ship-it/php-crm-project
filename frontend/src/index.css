@@ -240,3 +240,10 @@ input[type=number] {
 .border-ring:focus-visible {
   border-color: var(--ring);
 }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

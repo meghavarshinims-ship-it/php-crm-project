@@ -88,7 +88,7 @@ class InvoiceController extends Controller
  
     }
  
-    $format = fn($date) => $date ? Carbon::parse($date)->format('M d') : null;
+    $format = fn($date) => $date ? Carbon::parse($date)->format('m/d/Y') : null;
  
  
     // Wrap paginator in ResourceCollection with meta

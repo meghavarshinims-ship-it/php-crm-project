@@ -13,17 +13,21 @@ class CompanyCreationWelcomeMail extends Mailable
     use Queueable, SerializesModels;
 
     public $company;
-    // public $user;
     public $employee;
+    public $resetUrl;
+    public $companyUrl;
+    public $password;
 
     /**
      * Create a new message instance.
      */
-    public function __construct($company, $employee)
+    public function __construct($company, $employee, $resetUrl, $password, $companyUrl)
     {
         $this->company = $company;
-        // $this->user = $user;
         $this->employee = $employee;
+        $this->password = $password;
+        $this->resetUrl = $resetUrl;
+        $this->companyUrl = $companyUrl;
     }
 
     /**
@@ -32,7 +36,7 @@ class CompanyCreationWelcomeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to ' . config('app.name') . ' - Company Registration Successful!',
+            subject: 'Welcome to ' . $this->company->name . ' - Company Registration Successful!',
             from: config('mail.from.address'),
             replyTo: config('mail.support.address', config('mail.from.address')),
         );
@@ -44,11 +48,14 @@ class CompanyCreationWelcomeMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.companycreate.registration-welcome',
+            markdown: 'emails.company.registration-welcome',
             with: [
                 'company' => $this->company,
-                // 'user' => $this->user,
-                "employee" => $this->employee,
+                'employee' => $this->employee,
+                'user' => $this->employee,
+                'password' => $this->password,
+                'resetUrl' => $this->resetUrl,
+                'companyUrl' => $this->companyUrl,
             ],
         );
     }
