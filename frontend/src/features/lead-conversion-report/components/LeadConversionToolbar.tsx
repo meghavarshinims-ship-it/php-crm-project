@@ -18,7 +18,7 @@ interface LeadConversionToolbarProps {
     page: number;
     perPage: number;
     searchSignal: number;
-     sort_by?: string;
+    sort_by?: string;
     sort_order?: "asc" | "desc";
 }
 
@@ -44,24 +44,21 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
 
-    // ⭐ Load defaults on first load
     useEffect(() => {
         const loadDefaults = async () => {
             const from = startOfMonth(new Date());
             const to = endOfMonth(new Date());
             setDateRange({ from, to });
 
-            // Load Team Members
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
             } catch {}
 
-            // Load Sources + Select ALL
             try {
                 const res = await listSources();
                 setSources(res || []);
-                setSourceIds(res?.map((s: any) => s.id) || []);  // ⬅⬅⬅ AUTO SELECT ALL SOURCES
+                setSourceIds(res?.map((s: any) => s.id) || []);
             } catch {}
 
             setTimeout(() => setInitialLoaded(true), 0);
@@ -70,14 +67,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         loadDefaults();
     }, []);
 
-    // ⭐ Auto search once defaults loaded
     useEffect(() => {
-        if (initialLoaded) {
-            handleSearch();
-        }
-    }, [initialLoaded,sort_by, sort_order, searchSignal]);
+        if (initialLoaded) handleSearch();
+    }, [initialLoaded, sort_by, sort_order, searchSignal]);
 
-    // ⭐ SEARCH FUNCTION
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) return;
 
@@ -95,8 +88,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 sort_by: sort_by || "Total_Opportunities",
                 sort_order: sort_order || "asc",
             };
-
-            console.log("Filters sent:", filters);
 
             const res = await getLeadConversionReport(filters);
 
@@ -117,7 +108,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
-        setSourceIds([]); 
+        setSourceIds([]);
         onDataFetched([], 0, 1);
         onSearchTriggered(false);
         setFiltersApplied(false);
@@ -127,7 +118,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
 
-                {/* DATE RANGE PICKER */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
@@ -151,12 +141,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
 
-                {/* TEAM MULTISELECT */}
                 <div className="w-[220px]">
                     <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
                 </div>
 
-                {/* SOURCE SELECT — NOW AUTO SELECTS ALL */}
                 <div className="w-[220px]">
                     <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>
