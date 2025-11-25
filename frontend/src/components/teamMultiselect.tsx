@@ -104,7 +104,7 @@ export const TeamMemberMultiSelect = ({
     else onValueChange(mergedOptions.map((m) => Number(m.value)))
   }
 
-  const selectedLabels = mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
+  const selectedLabels =allSelected?"All": mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
 
   return (
     <div className="space-y-2">
