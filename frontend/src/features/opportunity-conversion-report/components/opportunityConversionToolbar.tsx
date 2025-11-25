@@ -176,8 +176,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                 sort_by: sort_by || "Total_Opportunities",
-                sort_order: sort_order || "asc",
+                 sort_by: sort_by || "Contact_Name",
+                sort_order: sort_order || "dsc",
             };
 
             const response = await axios.post("/reports/contact-conversion", payload, {
