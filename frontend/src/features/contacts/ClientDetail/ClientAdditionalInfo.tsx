@@ -1152,12 +1152,12 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
-    const handleStar = async (id: any, isStarred: boolean | number) => {
+    const handleStar = async (id: any, isStarred: boolean | number, contactId: number) => {
         try {
             await updateEmailLogMutation({ 
                 id, 
                 data: { is_favorite: isStarred ? 1 : 0, is_read: 1 }, 
-                contactId: emails[0]?.contactId 
+                contactId: contactId 
             });
             toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
         } catch (error) {
