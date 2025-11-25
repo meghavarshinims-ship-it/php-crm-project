@@ -147,7 +147,11 @@ public function list(Request $request): JsonResponse
 
         // Query companies from master DB with employee count and reseller name
         $companiesQuery = \DB::table('companies as c')
-            ->leftJoin('employees as e', 'e.company_id', '=', 'c.id')
+            ->leftJoin('employees as e', function($join) {
+                $join->on('e.company_id', '=', 'c.id')
+                     ->where('e.is_active', 1) 
+                     ->where('e.record_status', 1); 
+            })
             ->leftJoin('resellers as r', 'r.id', '=', 'c.reseller_id')
             ->select(
                 'c.id',
@@ -201,7 +205,7 @@ public function list(Request $request): JsonResponse
                     'company_name'   => $company->name,
                     'company_email'  => $company->email,
                     'contact_person' => $company->contact_person,
-                    'mobile_number'  => $company->phone,
+                   'mobile_number'  => $company->phone ? '+' . $company->phone : null,
                     'reseller_id'    => $company->reseller_id,
                     'reseller_name'  => $company->reseller_name,
                     'package'        => $company->package,
@@ -237,7 +241,7 @@ public function list(Request $request): JsonResponse
                 'company_name'   => $company->name,
                 'company_email'  => $company->email,
                 'contact_person' => $company->contact_person,
-                'mobile_number'  => $company->phone,
+                'mobile_number'  => $company->phone ? '+' . $company->phone : null,
                 'reseller_id'    => $company->reseller_id,
                 'reseller_name'  => $company->reseller_name,
                 'package'        => $company->package,
@@ -296,12 +300,7 @@ public function list(Request $request): JsonResponse
         ], 500);
     }
 }
-/**
- * Format logo URL consistently across all methods
- */
-/**
- * Format logo URL consistently across all methods
- */
+
 private function formatLogoUrl($logoValue): ?string
 {
     if (empty($logoValue)) {
@@ -373,8 +372,6 @@ public function createCompany(Request $request): JsonResponse
         if ($request->hasFile('logo') && $request->file('logo')->isValid()) {
             $logoFile = $request->file('logo');
             $logoPath = $logoFile->store('company-logos', 'public');
-            // Store only the path like: 'company-logos/filename.png'
-            // Don't generate full URL here
         }
  
         // Add logo PATH (not URL) to validated data
@@ -419,8 +416,7 @@ public function createCompany(Request $request): JsonResponse
 
 
             // ✅ Send welcome message with ONLY 2 parameters
-            SendCompanyCreationWelcomeJob::dispatch($result['company'], $result['employee']);
-
+        SendCompanyCreationWelcomeJob::dispatch($result['company'], $result['employee'], $validated['password']);
 
         // Generate full URL for response only (not for storage)
         $companyLogo = $result['company']->logo;

@@ -17,58 +17,72 @@ use Illuminate\Http\Request;
 class BillingService
 {
     // Fetch and list the billing entries with associated companies
-    public function listBillings(Request $request)
-    {
-        $billings = Billing::with(['company' => function ($query) {
-            $query->select('id', 'name', 'email');
-        }])
-        ->when($request->search, function ($query, $search) {
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('company', fn($q2) => $q2->where('name', 'like', "%$search%"))
-                  ->orWhere('billing_type', 'like', "%$search%")
-                  ->orWhere('billing_frequency', 'like', "%$search%")
-                  ->orWhere('billing_date', 'like', "%$search%")
-                  ->orWhere('billing_month', 'like', "%$search%")
-                  ->orWhere('billing_due_days', 'like', "%$search%")
-                  ->orWhere('cost', 'like', "%$search%")
-                  ->orWhere('created_at', 'like', "%$search%");
-            });
-        })
-        ->when($request->created_at_range, function ($query) use ($request) {
-            $dates = explode(' to ', $request->created_at_range);
-            if (count($dates) === 2) {
-                $query->whereBetween(DB::raw('DATE(created_at)'), [
-                    date('Y-m-d', strtotime($dates[0])),
-                    date('Y-m-d', strtotime($dates[1]))
-                ]);
-            }
-        })
-        ->orderBy('created_at', 'desc')
-        ->paginate($request->per_page ?? 10);
-
-        // Transform and return the data
-        $billings->getCollection()->transform(function ($billing) {
-            return [
-                'id' => $billing->id,
-                'company_id' => $billing->company_id,
-                'billing_frequency' => $billing->billing_frequency,
-                'billing_type' => $billing->billing_type,
-                'cost' => $billing->cost,
-                'billing_month' => $billing->billing_month,
-                'billing_date' => $billing->billing_date,
-                'billing_due_days' => $billing->billing_due_days,
-                'tax_percentage' => $billing->tax_percentage,
-                'invoice_notes' => $billing->invoice_notes,
-                'created_at' => $billing->created_at,
-                'updated_at' => $billing->updated_at,
-                'company_name' => $billing->company->name ?? 'N/A',
-                'total' => $billing->total,
-                'stop_generating_invoice' => $billing->stop_generating_invoice,
-            ];
+ public function listBillings(Request $request)
+{
+    $billings = Billing::with(['company' => function ($query) {
+        $query->select('id', 'name', 'email');
+    }])
+    ->when($request->search, function ($query, $search) {
+        $query->where(function ($q) use ($search) {
+            $q->whereHas('company', fn($q2) => $q2->where('name', 'like', "%$search%"))
+              ->orWhere('billing_type', 'like', "%$search%")
+              ->orWhere('billing_frequency', 'like', "%$search%")
+              ->orWhere('billing_date', 'like', "%$search%")
+              ->orWhere('billing_month', 'like', "%$search%")
+              ->orWhere('billing_due_days', 'like', "%$search%")
+              ->orWhere('cost', 'like', "%$search%")
+              ->orWhere('created_at', 'like', "%$search%");
         });
+    })
+    ->when($request->created_at_range, function ($query) use ($request) {
+        $dates = explode(' to ', $request->created_at_range);
+        if (count($dates) === 2) {
+            $query->whereBetween(DB::raw('DATE(created_at)'), [
+                date('Y-m-d', strtotime($dates[0])),
+                date('Y-m-d', strtotime($dates[1]))
+            ]);
+        }
+    })
+    ->orderBy('created_at', 'desc')
+    ->paginate($request->per_page ?? 10);
 
-        return $billings;
-    }
+    // Transform and return the data
+    $billings->getCollection()->transform(function ($billing) {
+        $formattedBillingDate = null;
+        if ($billing->billing_month && $billing->billing_date) {
+            $currentYear = date('Y');
+            
+            // Convert month number to month name first, then parse
+            $monthName = \Carbon\Carbon::create()->month($billing->billing_month)->format('F');
+            $dateString = $monthName . ' ' . $billing->billing_date . ' ' . $currentYear;
+            $formattedBillingDate = \Carbon\Carbon::parse($dateString)->format('m/d/Y');
+        }
+        
+        // Format created_at and updated_at
+        $createdAt = $billing->created_at ? $billing->created_at->format('m/d/Y') : null;
+        $updatedAt = $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null;
+
+        return [
+            'id' => $billing->id,
+            'company_id' => $billing->company_id,
+            'billing_frequency' => $billing->billing_frequency,
+            'billing_type' => $billing->billing_type,
+            'cost' => $billing->cost,
+            'billing_month' => $billing->billing_month,
+            'billing_date' => $formattedBillingDate, // This now shows the combined date
+            'billing_due_days' => $billing->billing_due_days,
+            'tax_percentage' => $billing->tax_percentage,
+            'invoice_notes' => $billing->invoice_notes,
+            'created_at' => $createdAt,
+            'updated_at' => $updatedAt,
+            'company_name' => $billing->company->name ?? 'N/A',
+            'total' => $billing->total,
+            'stop_generating_invoice' => $billing->stop_generating_invoice,
+        ];
+    });
+
+    return $billings;
+}
 
     /**
      * Find an active billing record for a given company.
