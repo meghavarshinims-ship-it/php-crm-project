@@ -142,7 +142,7 @@ class GoogleDriveController extends Controller
         ];*/
 
         return response()->json([
-            'data' => $formattedFolders,
+            'folders' => $formattedFolders,
          //   'meta' => $meta,
         ]);
     } catch (\Exception $e) {
