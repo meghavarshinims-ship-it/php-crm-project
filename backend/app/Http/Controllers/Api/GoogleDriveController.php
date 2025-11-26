@@ -154,7 +154,7 @@ class GoogleDriveController extends Controller
     }
 }
 
-public function listFilesOnly(Request $request)
+public function listFiles(Request $request)
 {
     $status = $this->resolver->status();
     if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
