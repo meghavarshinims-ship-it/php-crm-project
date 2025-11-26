@@ -53,7 +53,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -86,8 +86,6 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             };
 
             const res = await getLostDealsReport(filters);
-            console.log("🔍 API RESULT:", res);
-
             onDataFetched(res.rows, res.total, res.lastPage);
 
         } catch (error) {
@@ -125,7 +123,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 export: "excel",
                 sort_by: sort_by || "Total_Opportunities",
-                sort_order: sort_order || "asc",
+                sort_order: sort_order || "dsc",
             };
 
             const response = await axios.post("/reports/lost-opportunities", payload, {
@@ -167,7 +165,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
 
-            const src = await listSources();
+            const src = await listSources({ page: 1, limit: 500 });
             setSources(src || []);
             setSourceIds(src.map((s: any) => s.id));
 

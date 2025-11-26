@@ -466,25 +466,25 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
         )}
 
         <div className=''>
-          <div className="bg-card mb-4">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="bg-card mb-4 2xl:mb-5">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-5">
               <FormField
                 control={form.control}
                 name='name'
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Name <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='Arches Construction'
-                        className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
-                        {...field}
-                        onFocus={handleCompanyNameFocus}
-                      />
-                    </FormControl>
-                    <div className="lg:lg:min-h-[24px]">
-                      <FormMessage />
+                  <FormItem className='block'>
+                    <div>
+                      <FormLabel className='mb-2'>Company Name <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder='Arches Construction'
+                          className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md"
+                          {...field}
+                          onFocus={handleCompanyNameFocus}
+                        />
+                      </FormControl>
                     </div>
+                      <FormMessage />
                   </FormItem>
                 )}
               />
@@ -493,14 +493,14 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name='email'
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Company Email <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
-                    </FormControl>
-                    <div className="lg:min-h-[24px]">
-                      <FormMessage />
+                  <FormItem className='block'>
+                    <div>
+                      <FormLabel className='mb-2'>Company Email <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <Input placeholder='admin@company.com' type='email' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" {...field} />
+                      </FormControl>
                     </div>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -509,8 +509,8 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name="phone"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>
+                  <FormItem className='block'>
+                    <FormLabel className='mb-2'>
                       Phone Number <span className="text-destructive">*</span>
                     </FormLabel>
                     <FormControl>
@@ -538,7 +538,6 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                         searchPlaceholder="Search countries..."
                       />
                     </FormControl>
-                    <div className="lg:min-h-[24px]" />
                   </FormItem>
                 )}
               />
@@ -547,24 +546,24 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name="industry"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Industry</FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
-                          <SelectValue placeholder="Select an industry" />
-                        </SelectTrigger>
-                        <SelectContent className='w-full'>
-                          <SelectItem value="general">General</SelectItem>
-                          <SelectItem value="homeBuilder">Home Builder</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-                    <div className="lg:min-h-[24px]">
-                      <FormMessage />
+                  <FormItem className='block'>
+                    <div>
+                      <FormLabel className='mb-2'>Industry</FormLabel>
+                      <FormControl>
+                        <Select
+                          onValueChange={field.onChange}
+                        >
+                          <SelectTrigger className="data-[size=default]:h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md">
+                            <SelectValue placeholder="Select an industry" />
+                          </SelectTrigger>
+                          <SelectContent className='w-full'>
+                            <SelectItem value="general">General</SelectItem>
+                            <SelectItem value="homeBuilder">Home Builder</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </FormControl>
                     </div>
+                      <FormMessage />
                   </FormItem>
                 )}
               />
@@ -575,34 +574,34 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
             control={form.control}
             name='address'
             render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Address <span className="text-destructive">*</span></FormLabel>
-                <FormControl>
-                  <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
-                </FormControl>
-                <div className="min-h-[15px] lg:min-h-[24px]">
-                  <FormMessage />
+              <FormItem className='mb-4 2xl:mb-5 block'>
+                <div>
+                  <FormLabel className='mb-2'>Company Address <span className="text-destructive">*</span></FormLabel>
+                  <FormControl>
+                    <Input placeholder='123 Business Street, City, State' className="h-[40px] w-full border border-[#F4F3FF] focus:outline-none focus-visible:border-[#444CE7] focus-visible:ring-4 focus-visible:ring-[#EEF0FE] transition-colors rounded-md" maxLength={300} {...field} />
+                  </FormControl>
                 </div>
+                  <FormMessage />
               </FormItem>
             )}
           />
 
-          <div className="bg-card mb-3">
-            <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-4">
+          <div className="bg-card mb-3 2xl:mb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2  gap-4 2xl:gap-5">
               <FormField
                 control={form.control}
                 name='password'
                 render={({ field }) => (
-                  <FormItem className='[grid-template-rows:18px_40px_auto] pt-2 md:pt-0'>
-                    <FormLabel>Password <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
-                      </div>
-                    </FormControl>
-                    <div className="min-h-[15px] lg:min-h-[24px]">
-                      <FormMessage />
+                  <FormItem className='block'>
+                    <div>
+                      <FormLabel className='mb-2'>Password <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <PasswordInput placeholder='Enter secure password' className="h-[40px] w-full" {...field} />
+                        </div>
+                      </FormControl>
                     </div>
+                      <FormMessage />
                   </FormItem>
                 )}
               />
@@ -611,22 +610,22 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 control={form.control}
                 name='password_confirmation'
                 render={({ field }) => (
-                  <FormItem className='[grid-template-rows:18px_40px_auto] pt-2 md:pt-0'>
-                    <FormLabel>Confirm Password <span className="text-destructive">*</span></FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
-                      </div>
+                  <FormItem className='block'>
+                    <div>
+                      <FormLabel className='mb-2'>Confirm Password <span className="text-destructive">*</span></FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <PasswordInput placeholder='Confirm your password' className="h-[40px] w-full" {...field} />
+                        </div>
                     </FormControl>
-                    <div className="min-h-[15px] lg:min-h-[24px]">
-                      <FormMessage />
                     </div>
+                      <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
             <p className="text-xs text-muted-foreground mt-2">
-              Must be at least 8 characters long and contain at least one uppercase letter
+              Password Must be at least 8 characters and contain at least one uppercase letter
             </p>
           </div>
         </div>

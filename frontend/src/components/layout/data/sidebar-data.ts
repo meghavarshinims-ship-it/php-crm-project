@@ -180,7 +180,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: 'Assets',
-            url: `/${identifier}/media-storage/${provider}/`,
+            url: `/${identifier}/media-storage/${provider}/home`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
           },

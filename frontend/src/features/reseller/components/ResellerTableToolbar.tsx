@@ -29,7 +29,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
           type="text"
-          placeholder="Search reseller..."
+          placeholder="Search..."
           value={searchQuery}
           onChange={onSearch}
           className="pl-8"

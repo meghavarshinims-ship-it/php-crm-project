@@ -109,8 +109,8 @@ export const useEmployeeFormValidator = (
     password: "Password is required",
     first_name: "First name is required",
     work_email: "Primary email is required",
-    mobile_no: "Mobile number is required",
-    role_id: "Role is required",
+    mobile_no: "Primary number is required",
+    role_id: "Employee role is required",
     employee_id: "Employee ID is required",
   };
 

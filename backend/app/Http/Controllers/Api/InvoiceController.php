@@ -22,94 +22,60 @@ class InvoiceController extends Controller
     {
     }
  
-    public function index(Request $request)
-    {
-        $filters = $request->only(['company_id','status','q','tab','per_page']);
+public function index(Request $request)
+{
+    $filters = $request->only(['company_id','status','q','tab','per_page']);
     $perPage = (int) ($filters['per_page'] ?? 15);
- 
+
+    // Get paginated results
     $paginatedInvoices = $this->service->list($filters, $perPage);
- 
- 
-    $latestUpdateAll = null;
-    $latestPaidUpdate = null;
-    $latestUnpaidUpdate = null;
-    $latestDueSoonUpdate = null;
- 
-    // Compute summary on current page
-    $today = Carbon::today();
-    $overTotal = $overPaidAmount = $unPaidAmount = $dueIn7Days = 0;
- 
-    foreach ($paginatedInvoices->items() as $invoice) {
- 
-    $updatedAt = Carbon::parse($invoice->updated_at);
-    $latestUpdateAll = $latestUpdateAll ? max($latestUpdateAll, $updatedAt) : $updatedAt;
- 
- 
-        $baseAmount = (float) $invoice->total_amount;
-        $taxPercent = (float) $invoice->tax_percentage;
-        $taxAmount = ($baseAmount * $taxPercent) / 100;
-        $grandTotal = $baseAmount + $taxAmount;
-        $overTotal += $grandTotal;
- 
- 
-        $paidAmount = (float)$invoice->paid_amount;
-        $remaining = max($grandTotal - $paidAmount, 0);
-        if ($remaining > 0) {
-            $unPaidAmount += $remaining;
-        }
- 
- 
-       $dueDate = $invoice->due_date ? Carbon::parse($invoice->due_date) : null;
- 
-        if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
-            $dueIn7Days += $remaining;
-        }
- 
-     
-      //  if ($dueDate && $dueDate->lt($today) && $remaining > 0) {
- 
-            $overPaidAmount += $paidAmount;
-        //}
- 
- 
-          if ($paidAmount > 0) {
-        $latestPaidUpdate = $latestPaidUpdate ? max($latestPaidUpdate, $updatedAt) : $updatedAt;
+
+    // Build summary query directly in controller
+    $summaryQuery = Invoice::query();
+    
+    // Apply same filters as list() method
+    if (!empty($filters['company_id'])) {
+        $summaryQuery->where('company_id', $filters['company_id']);
     }
-    if ($remaining > 0) {
-        $latestUnpaidUpdate = $latestUnpaidUpdate ? max($latestUnpaidUpdate, $updatedAt) : $updatedAt;
+    if (!empty($filters['status'])) {
+        $summaryQuery->where('status', $filters['status']);
     }
- 
-    $dueDate = Carbon::parse($invoice->due_date);
-    if ($dueDate && $dueDate->gte($today) && $dueDate->lte($today->copy()->addDays(7))) {
-        $latestDueSoonUpdate = $latestDueSoonUpdate ? max($latestDueSoonUpdate, $updatedAt) : $updatedAt;
+    if (!empty($filters['q'])) {
+        $summaryQuery->where('invoice_number', 'like', '%' . $filters['q'] . '%');
     }
- 
- 
- 
-    }
- 
-    $format = fn($date) => $date ? Carbon::parse($date)->format('M d') : null;
- 
- 
-    // Wrap paginator in ResourceCollection with meta
+    
+    $today = now()->format('Y-m-d');
+    $nextWeek = now()->addDays(7)->format('Y-m-d');
+    
+    $summary = $summaryQuery->selectRaw('
+        SUM(total_amount + (total_amount * tax_percentage / 100)) as over_total,
+        SUM(paid_amount) as over_paid_amount,
+        SUM(GREATEST((total_amount + (total_amount * tax_percentage / 100)) - paid_amount, 0)) as un_paid_amount,
+        SUM(CASE WHEN due_date BETWEEN ? AND ? THEN GREATEST((total_amount + (total_amount * tax_percentage / 100)) - paid_amount, 0) ELSE 0 END) as due_in_7_days,
+        MAX(updated_at) as latest_update_all,
+        MAX(CASE WHEN paid_amount > 0 THEN updated_at END) as latest_paid_update,
+        MAX(CASE WHEN (total_amount + (total_amount * tax_percentage / 100)) > paid_amount THEN updated_at END) as latest_unpaid_update,
+        MAX(CASE WHEN due_date BETWEEN ? AND ? THEN updated_at END) as latest_due_soon_update
+    ', [$today, $nextWeek, $today, $nextWeek])->first();
+
+    $format = fn($date) => $date ? Carbon::parse($date)->format('m/d/Y') : null;
+
     return InvoiceResource::collection($paginatedInvoices)
         ->additional([
             'meta' => [
                 'summary' => [
-                    'over_total' => number_format($overTotal,2),
-                    'over_total_date' => $format($latestUpdateAll),
-                    'over_paid_amount' => number_format($overPaidAmount,2),
-                    'over_paid_amount_date' => $format($latestPaidUpdate),
-                    'un_paid_amount' => number_format($unPaidAmount,2),
-                     'un_paid_date' => $format($latestUnpaidUpdate),
-                    'due_in_7_days' => number_format($dueIn7Days,2),
-                    'due_in_7_days_date' =>  $format($latestDueSoonUpdate),
+                    'over_total' => number_format($summary['over_total'], 2),
+                    'over_total_date' => $format($summary['latest_update_all']),
+                    'over_paid_amount' => number_format($summary['over_paid_amount'], 2),
+                    'over_paid_amount_date' => $format($summary['latest_paid_update']),
+                    'un_paid_amount' => number_format($summary['un_paid_amount'], 2),
+                    'un_paid_date' => $format($summary['latest_unpaid_update']),
+                    'due_in_7_days' => number_format($summary['due_in_7_days'], 2),
+                    'due_in_7_days_date' => $format($summary['latest_due_soon_update']),
                 ]
             ]
         ]);
- 
-    }
- 
+}
     public function show(int $id)
     {
         $invoice = $this->service->find($id);

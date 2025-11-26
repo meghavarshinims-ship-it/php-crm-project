@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useRouter, useSearch } from '@tanstack/react-router'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NoFilesIcon } from '@/components/icons/custom-icons'
@@ -9,13 +8,40 @@ import { MediaStorageControls } from './components/controls'
 import { CreateFolderDialog } from './components/create-folder-dialog'
 import { FilePreviewModal } from './components/file-preview'
 import { StorageLoading } from './components/storage-loading'
-import { TokenPagination } from './components/token-pagination'
 import { useMediaStorage } from './context/media-storage-context'
 import { getFileType } from './helper'
 import { FileItem, STORAGE_PROVIDERS } from './types'
+import Breadcrumbs from './components/breadcrumbs'
+import Pagination from '@/components/pagination/pagination'
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem
+} from "@/components/ui/select"
+
+interface MediaStorageCommonHeaderProps {
+  storageDrive?: STORAGE_PROVIDERS | string;
+  isLoading: boolean;
+  handleChangeDrive: (provider: STORAGE_PROVIDERS) => void;
+}
+
+export const MediaStorageCommonHeader: React.FC<MediaStorageCommonHeaderProps> = ({
+  storageDrive,
+  isLoading,
+  handleChangeDrive,
+}) => {
+  return (
+    <MediaStorageHeader
+      storageDrive={storageDrive as string}
+      isLoading={isLoading}
+      handleChangeDrive={handleChangeDrive}
+    />
+  );
+};
 
 export default function MediaStorage() {
-  const router = useRouter()
 
   const {
     search,
@@ -26,18 +52,24 @@ export default function MediaStorage() {
     handleChangeViewMode,
     driveStatus: { data: storage, isLoading, ...storageStatus },
     files,
+    folders,
     isLoading: loadingCreation,
     updatingStorageProvider,
     isTrashEnabled,
     handleChangeDrive,
     handleCreateFolder,
     handleUploadFiles,
+     params, setParams
   } = useMediaStorage()
   const [createFolderOpen, setCreateFolderOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>()
-  const { prevPageToken } = useSearch({
-    from: '/$identifier/_authenticated/media-storage/$storage/$/',
-  })
+
+
+  const handlePageChange = (page: number) => {
+    setParams(prev => ({ ...prev, page }))
+  }
+
+  
 
   if (isLoading || files.isLoading) {
     return (
@@ -101,7 +133,18 @@ export default function MediaStorage() {
   }
 
   if (storage?.provider === STORAGE_PROVIDERS.NONE) {
-    return <ConnectionView />
+    return ( <>
+     <div className='min-h-screen bg-white p-4 md:p-6'>
+      <div className='mx-auto space-y-6'>
+     <MediaStorageCommonHeader
+        storageDrive={storage?.provider}
+        isLoading={isLoading}
+        handleChangeDrive={handleChangeDrive}
+      />
+    <ConnectionView />
+    </div>
+    </div>
+    </>)
   }
 
   if (!Array.isArray(files.data?.data)) {
@@ -123,16 +166,13 @@ export default function MediaStorage() {
     )
   }
 
-  const folders = files.data?.data
-    ?.filter((file) => file.type === 'dir')
-    .map((folder) => ({
-      id: folder.path,
-      name: folder.name,
-      assetCount: folder.asset_count as number, // Needs to be implemented
-      updatedOn: new Date(folder.timestamp).toLocaleDateString(),
-    }))
+  const folderInfo = folders.data?.folders?.map((folder) => ({
+     id: String(folder.path ?? folder.id),
+     name: folder.name ?? folder.title_of_assest ?? "Untitled",
+    assetCount: folder?.files_count || 0,
+  })) || []
+
   const fileItems = files.data?.data
-    ?.filter((file) => file.type === 'file')
     .map((file) => ({
       id: file.path,
       name: file.name,
@@ -148,35 +188,40 @@ export default function MediaStorage() {
   return (
     <div className='min-h-screen bg-white p-4 md:p-6'>
       <div className='mx-auto space-y-6'>
-        {/* Header */}
-        <MediaStorageHeader
-          onSearch={onSearch}
-          searchQuery={search}
-          handleChangeDrive={handleChangeDrive}
-          storageDrive={storage?.provider as string}
-          isLoading={isLoading}
-        />
+     
+         <MediaStorageCommonHeader
+        storageDrive={storage?.provider}
+        isLoading={isLoading}
+        handleChangeDrive={handleChangeDrive}
+      />
 
         {/* Controls */}
         <MediaStorageControls
+          onSearch={onSearch}
+          searchQuery={search}
           onSort={handleSort}
-          onViewModeChange={handleChangeViewMode}
+      
           sortBy={sortBy}
-          viewMode={viewMode}
+       
           onAddFile={handleUploadFiles}
           onAddFolder={() => setCreateFolderOpen(true)}
           isLoading={loadingCreation}
+          
         />
 
-        {/* Folders Section */}
-        {folders.length > 0 && (
+        <Breadcrumbs data={ folders.data?.breadcrumbs}  />
+
+       
+        {!isTrashEnabled && folderInfo.length > 0 && (
           <FoldersSection
-            folders={folders ?? []}
+            folders={folderInfo ?? []}
             isTrashEnabled={isTrashEnabled}
           />
         )}
 
         {updatingStorageProvider && <StorageLoading />}
+
+
         {/* Files Section */}
         <FilesSection
           // @ts-ignore
@@ -184,43 +229,43 @@ export default function MediaStorage() {
           onFileSelect={setPreviewFile}
           viewMode={viewMode}
           isTrashEnabled={isTrashEnabled}
+            onViewModeChange={handleChangeViewMode}
         />
 
-        {fileItems.length > 0 && (
-          <TokenPagination
-            nextPageToken={files.data.nextPageToken}
-            perPage={files.data.per_page}
-            onPageChange={(token) => {
-              router.navigate({
-                to: '/$identifier/media-storage/$storage/$',
-                //@ts-ignore
-                search: (old) => ({
-                  page: old?.page,
-                  per_page: old?.per_page,
-                  search: old?.search,
-                  sort_by: old?.sortBy,
-                  sort_direction: old?.sortDirection,
-                  pageToken: token,
-                  prevPageToken: old?.pageToken || -1,
-                }),
-              })
-            }}
-            onPerPageChange={(perPage) => {
-              router.navigate({
-                to: '/$identifier/media-storage/$storage/$',
-                //@ts-ignore
-                search: (old) => ({
-                  page: old?.page,
-                  per_page: perPage,
-                  search: old?.search,
-                  sort_by: old?.sortBy,
-                  sort_direction: old?.sortDirection,
-                }),
-              })
-            }}
-            prevPageToken={prevPageToken || null}
+      
+        <div className="flex justify-end items-center gap-2 mt-4">
+
+
+          <Pagination
+            page={Number(params.page)}
+            total={files.data?.meta.total ?? 0}
+            pageSize={files.data?.meta.per_page ?? 10}
+            lastSize={files.data?.meta.last_page ?? 1}
+            onPageChange={handlePageChange}
           />
-        )}
+
+            <Select
+            value={String(params.per_page || 10)}
+            onValueChange={(value) =>
+              setParams(prev => ({ ...prev, per_page: Number(value), page: 1 }))
+            }
+          >
+            <SelectTrigger className="w-[120px]">
+              <SelectValue placeholder="Per page" />
+            </SelectTrigger>
+
+            <SelectContent>
+              {[10, 25, 50, 75, 100].map(size => (
+                <SelectItem key={size} value={String(size)}>
+                  {size}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+        </div>
+
+       
 
         <CreateFolderDialog
           open={createFolderOpen}

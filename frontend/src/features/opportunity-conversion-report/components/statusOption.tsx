@@ -48,7 +48,7 @@ export function MultiSelectStatus({
     else onChange(STATUS_OPTIONS.map((o) => o.value))
   }
 
-  const selectedLabels = value.join(", ")
+  const selectedLabels =allSelected?"All":value.join(", ")
 
   return (
     <div className="space-y-2">
