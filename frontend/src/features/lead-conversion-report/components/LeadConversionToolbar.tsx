@@ -89,7 +89,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 page,
                 limit: perPage,
-                sort_by: sort_by || "Total_Opportunities",
+                sort_by: sort_by || "Source",
                 sort_order: sort_order || "asc",
             };
 

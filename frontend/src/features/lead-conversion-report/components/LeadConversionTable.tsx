@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
     useReactTable,
     getCoreRowModel,
-    getSortedRowModel,
     flexRender,
     ColumnDef,
 } from "@tanstack/react-table";
@@ -57,7 +56,7 @@ const LeadConversionTable: React.FC = () => {
         state: { sorting },
         onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(), // 🔥 REQUIRED FOR SORTING
+        // getSortedRowModel: getSortedRowModel()
     });
 
     const handleDataFetched = (rows: any[], totalRecords: number, lastPageNo: number) => {

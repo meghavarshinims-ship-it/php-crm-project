@@ -105,8 +105,8 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
-                sort_by: sort_by || "Total_Opportunities",
-                sort_order: sort_order || "asc",
+                sort_by: sort_by || "Salesperson",
+                sort_order: sort_order || "dsc",
                 page,
                 limit: perPage
             };

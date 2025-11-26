@@ -48,7 +48,7 @@ export const getOrganisationNumbers = async () => {
     }
     const formattedData = Object.entries(rawData).map(([number, info]:any) => ({
       id: number.startsWith('+') ? number : `+${number}`, // normalize
-      flagUrl: info.flagUrl,
+      flagUrl: `https://flagcdn.com/w40/${info.country_code.toLowerCase()}.png`,
       friendly_name: info.friendly_name.startsWith('+') ? info.friendly_name : `+${info.friendly_name}`,
       country: info.country,
       name: info.friendlyName,
