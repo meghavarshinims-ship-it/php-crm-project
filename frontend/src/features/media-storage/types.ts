@@ -1,7 +1,7 @@
 export interface Folder {
   id: string
   name: string
-  assetCount: number
+  assetCount?: number
 }
 
 export interface FileItem {
@@ -57,6 +57,13 @@ export interface DriveItem {
   asset_count?: number
 }
 
+
+export interface PaginationMeta {
+  total: number
+  per_page: number
+  page: number
+  last_page: number
+}
 export interface DriveResponse {
   data: DriveItem[]
   total: number
@@ -65,6 +72,28 @@ export interface DriveResponse {
   nextPageToken: string | null
   page: number
   per_page: number
+  meta:PaginationMeta
+}
+
+export interface DriveFolderItem {
+  id: number
+  path: string
+  name: string
+  timestamp?: string 
+  title_of_assest?:string
+  files_count?: number
+}
+
+export interface BreadcrumbItem {
+  id: number | string
+  name: string
+}
+
+export interface DriveResponseFolder {
+  folders: DriveFolderItem[]
+  breadcrumbs:BreadcrumbItem[]
+  current_folder: string
+  current_folder_name: string | null
 }
 
 export interface TrashFile {
@@ -80,3 +109,4 @@ export interface TrashFilesResponse {
   total: number
   nextPageToken: string | null
 }
+
