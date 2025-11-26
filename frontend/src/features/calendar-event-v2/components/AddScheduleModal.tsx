@@ -42,6 +42,7 @@ import axios from "axios"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import BellIcon from "@/assets/bell.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
@@ -114,7 +115,7 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
-  contactInvalidateQueries
+  // contactInvalidateQueries
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
@@ -407,6 +408,13 @@ export default function AddScheduleModal({
     }
   }, [calendars, selectedCalendarId])
 
+  const invalidateContactAppointments = () => {
+    if (!contactId) return;
+    const normalizedContactId = Number(contactId);
+    if (!Number.isFinite(normalizedContactId)) return;
+    queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
+  };
+
   const handleSave = async () => {
     const newErrors: any = {}
 
@@ -473,9 +481,10 @@ export default function AddScheduleModal({
         await createAppointment(payload)
         toast.success("Appointment created successfully", { duration: 3000 })
       }
-      if (contactInvalidateQueries) {
-        contactInvalidateQueries()
-      }
+      // if (contactInvalidateQueries) {
+      //   contactInvalidateQueries()
+      // }
+      invalidateContactAppointments();
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()

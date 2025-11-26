@@ -368,9 +368,16 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         setLoading(true);
 
         try {
+            const normalizedContactId = Number(contact_id);
+            if (!Number.isFinite(normalizedContactId)) {
+                toast.error("Invalid contact ID", { duration: 3000 });
+                setLoading(false);
+                return;
+            }
+
             const formData = new FormData();
             formData.append("note", note);
-            formData.append("contact_id", contact_id.toString());
+            formData.append("contact_id", normalizedContactId.toString());
 
             if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
@@ -379,7 +386,8 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
             }
 
             await addNotes(formData);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(contact_id) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
             toast.success("Note added successfully", { duration: 3000 });
             clearForm();
             onClose?.();
@@ -396,13 +404,21 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         setLoading(true);
 
         try {
+            const normalizedContactId = Number(contact_id);
+            if (!Number.isFinite(normalizedContactId)) {
+                toast.error("Invalid contact ID", { duration: 3000 });
+                setLoading(false);
+                return;
+            }
+
             const payload = {
                 note: note,
-                contact_id: contact_id,
+                contact_id: normalizedContactId,
             };
 
             await axios.put(`/notes/${noteId}`, payload);
-            queryClient.invalidateQueries({ queryKey: contactKeys.notes(contact_id) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
             toast.success("Note updated successfully", { duration: 3000 });
 
             clearForm();
@@ -809,6 +825,7 @@ const TaskModel = ({
                 setShowCreationModel(false)
 
                 queryClient.invalidateQueries({ queryKey: contactKeys.tasks(contact_id) });
+                queryClient.invalidateQueries({ queryKey: contactKeys.activities(contact_id) });
                 return
             }
             else {
@@ -1425,17 +1442,18 @@ const CreationModel = ({ mode,
     onClose
 }: any) => {
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
+    const normalizedContactId = Number(id);
     const handleClose = () => {
         onClose?.(); // triggers parent handler
     };
 
     return (
         <Card className="border-none shadow-none pt-0">
-            {mode === "email" && <EmailModel contact_id={id} profileData={profileData} />}
-            {mode === "notes" && <NotesModel contact_id={id} noteId={selectedNoteId} onClose={handleClose} />}
+            {mode === "email" && <EmailModel contact_id={normalizedContactId} profileData={profileData} />}
+            {mode === "notes" && <NotesModel contact_id={normalizedContactId} noteId={selectedNoteId} onClose={handleClose} />}
             {mode === "task" && (
                 <TaskModel
-                    contact_id={id}
+                    contact_id={normalizedContactId}
                     profileData={profileData}
                     taskData={taskData}
                     editMode={editMode}
@@ -1444,7 +1462,7 @@ const CreationModel = ({ mode,
                     setShowCreationModel={setShowCreationModel}
                 />
             )}
-            {mode === "document" && <DocumentModel contact_id={id} />}
+            {mode === "document" && <DocumentModel contact_id={normalizedContactId} />}
         </Card>
     )
 }

@@ -95,7 +95,7 @@ import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 // import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
-import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import {
   // downloadFile,
   MessageAttachments,
@@ -113,7 +113,7 @@ import { PhoneCallPopup } from '@/features/contacts/ClientDetail/dialogs/PhoneCa
 import StartWithTemplateModal from '@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal'
 import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import { MultiSelectField } from '@/features/contacts/form/Multiselect'
+// import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
 import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
@@ -143,13 +143,13 @@ type Tag = {
   name: string
 }
 
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-  first_name?: string
-  last_name?: string
-}
+// type Employee = {
+//   id: number
+//   username: string
+//   employee_id: string
+//   first_name?: string
+//   last_name?: string
+// }
 
 // type IndustryType = {
 //   id: number
@@ -2095,6 +2095,7 @@ type FormValues = {
   attachments?: File[] | null
   source_id: number | null
   followers: number[]
+  phone_no: string
 }
 
 type OpportunityDetailProps = {
@@ -2130,6 +2131,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       attachments: null,
       source_id: null,
       followers: [],
+      phone_no: '',
     }
   }
 
@@ -2137,8 +2139,8 @@ function normalizeOpportunityData(apiData: any): FormValues {
     primaryContactName: apiData?.contact
       ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim()
       : '',
-    primaryEmail: apiData?.email ?? '',
-    primaryPhoneNo: apiData?.phone_no ?? '',
+    primaryEmail: apiData?.contact?.email ?? '',
+    primaryPhoneNo: apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
     additionalContacts:
       apiData?.additional_contacts?.map((c: any) => c.id) ?? [],
 
@@ -2184,6 +2186,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
     notesModifiedDate: apiData?.notes_modified_date ?? null,
     attachments: null,
     source_id: apiData.source_id,
+    phone_no: apiData?.contact?.phone_no ?? '',
   }
 }
 
@@ -2499,7 +2502,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
+  // const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
   const [tags, setTags] = useState<any>([])
   // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
@@ -2509,16 +2512,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [sources, setSources] = useState<any[]>([])
   const [selectDataLoading, setSelectDataLoading] = useState(true)
   const industryType = usePermissionStore((state) => state.industryType)
-  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
   const navigate = useNavigate()
-  const {identifier} = useParams({strict: false})
+  const { identifier } = useParams({ strict: false })
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(
-    (emp) => ({
-      label: `${emp.username}`,
-      value: emp.id.toString(),
-    })
-  )
+  // const employeeOptions: { label: string; value: string }[] = employees.map(
+  //   (emp) => ({
+  //     label: `${emp.username}`,
+  //     value: emp.id.toString(),
+  //   })
+  // )
 
   const fetchSelectData = async () => {
     try {
@@ -2526,7 +2529,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       const [
         pipelinesRes,
         statusesRes,
-        employeesRes,
+        // employeesRes,
         contactsRes,
         tagsRes,
         // industryTypesRes,
@@ -2548,7 +2551,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
-      setEmployees(employeesRes)
+      // setEmployees(employeesRes)
       setContacts(contactsRes)
       const formattedTags = processTags(tagsRes)
       setTags(formattedTags)
@@ -2671,6 +2674,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       contact_id: data?.contact?.id,
       source_id: values.source_id,
       additional_contact_ids: values.additionalContacts,
+      followers: values.followers,
     }
 
     if (values.attachments) {
@@ -2770,6 +2774,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     {...field}
                     placeholder='Enter Primary Contact Name'
                     className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
+                    disabled={true}
                   />
                   {fieldState.error && (
                     <p className='mt-1 text-xs text-red-500'>
@@ -2794,6 +2799,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     {...field}
                     placeholder='Enter Primary Email'
                     className='border-1'
+                    disabled={true}
                   />
                 </div>
               )}
@@ -2831,7 +2837,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           <div className=''>
             <Controller
               control={control}
-              name='primaryPhoneNo'
+              name='phone_no'
               render={({ field }) => (
                 <div className='space-y-2'>
                   <Label className='mb-2 translate-y-2 text-sm'>
@@ -2847,13 +2853,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       required: true,
                       autoFocus: false,
                     }}
-                    inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                    inputClass='opacity-50 flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-gray-600 focus-within:ring-2 focus-within:ring-ring/90'
                     buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                     dropdownClass='overflow-auto top-8'
                     // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
                     enableAreaCodes={true}
                     disableDropdown={false}
                     enableSearch={true}
+                    disabled={true}
                   />
                 </div>
               )}
@@ -3107,19 +3114,21 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            {/* <Label className='mb-2 text-sm translate-y-2'>Followers</Label> */}
             <Controller
-              control={control}
-              name='followerId'
-              render={() => (
-                <MultiSelectField
-                  name='followers'
-                  label='Followers'
-                  placeholder='Select Followers'
-                  options={employeeOptions}
-                  form={form as any}
-                  openDropdown={openDropdown as any}
-                  setOpenDropdown={setOpenDropdown as any}
+              control={form.control}
+              name="followers"
+              render={({ field }) => (
+                <TeamMemberMultiSelect
+                  label="Follower"
+                  value={field.value ?? []}
+                  onValueChange={(val) => {
+                    const ownerId = form.getValues("ownerId");
+                    const filtered = val.filter((v: number) => v !== ownerId); // remove if owner added
+                    const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
+                    field.onChange(uniqueValues);
+                  }}
+                  className="bg-white"
+                  placeholder="Select Followers"
                 />
               )}
             />
@@ -3431,11 +3440,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             </p>
           </div>
           <div className='mt-4 flex gap-4 sm:mt-0'>
-            <Button className='' variant='outline' onClick={(e)=>{
+            <Button className='' variant='outline' onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()
               navigate({ to: `/${identifier}/opportunities/` })
-              }}>
+            }}>
               Cancel
             </Button>
             <Button

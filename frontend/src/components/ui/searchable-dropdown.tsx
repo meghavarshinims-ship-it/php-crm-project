@@ -246,15 +246,22 @@ export function SearchableMultiSelect({
 
   // ✅ Update cache only when new options are found (prevent infinite loop)
   React.useEffect(() => {
-    const newOptions = displayOptions.filter((opt) => 
-      value.includes(opt.value) && 
-      !selectedOptionsCache.some((cached) => cached.value === opt.value)
-    )
-    
-    if (newOptions.length > 0) {
-      setSelectedOptionsCache((prev) => [...prev, ...newOptions])
-    }
-  }, [displayOptions, value]) // Removed selectedOptionsCache from dependencies
+    setSelectedOptionsCache((prev) => {
+      // Convert previous cache to a map for quick lookup
+      const existing = new Set(prev.map((p) => p.value));
+
+      // Add only options not already in cache
+      const newItems = displayOptions.filter(
+        (opt) => value.includes(opt.value) && !existing.has(opt.value)
+      );
+
+      // If no new items, return existing cache
+      if (newItems.length === 0) return prev;
+
+      return [...prev, ...newItems];
+    });
+  }, [displayOptions, value]);
+  // Removed selectedOptionsCache from dependencies
 
   // ✅ Merge selected options with current display list for consistent rendering
   const finalDisplayOptions = React.useMemo(() => {

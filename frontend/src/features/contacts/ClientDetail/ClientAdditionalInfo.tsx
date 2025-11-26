@@ -86,8 +86,10 @@ import {
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
-    useInvalidateContactQueries
+    useInvalidateContactQueries,
+    contactKeys
 } from "@/hooks/queries/useContactQueries";
+import { useQueryClient } from "@tanstack/react-query"
 
 type CallRecord = {
     id: number;
@@ -557,7 +559,7 @@ interface ChatSectionProps {
     isWhatsApp: boolean;
     initialMessages: any[];
     contactId: number;
-    canSendCustomMessage: {can_send_custom: boolean, whatsapp_from_number: string};
+    canSendCustomMessage: { can_send_custom: boolean, whatsapp_from_number: string };
     contactData: any
 }
 
@@ -1083,6 +1085,7 @@ type EmailHistoryProps = {
     searchValues: any
     emails: any
     setShowCreationModel: any
+    contactId: number
 }
 
 const normalizeFileUrl = (url: string) => {
@@ -1111,7 +1114,7 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id,
+        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
         attachments: email.attachments || [],
         replies: email.replies.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
@@ -1146,18 +1149,35 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    setShowCreationModel
+    setShowCreationModel,
+    contactId
 }) => {
     // Use TanStack Query mutation for email updates
     const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
-    const handleStar = async (id: any, isStarred: boolean | number, contactId: number) => {
+    const resolveContactId = (emailContactId?: number) => {
+        const normalizedPropId = Number(emailContactId ?? contactId);
+        if (Number.isFinite(normalizedPropId) && normalizedPropId > 0) {
+            return normalizedPropId;
+        }
+
+        const fallback = Number(emails?.[0]?.contactId);
+        return Number.isFinite(fallback) && fallback > 0 ? fallback : null;
+    };
+
+    const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
+        const normalizedContactId = resolveContactId(emailContactId);
+        if (!normalizedContactId) {
+            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            return;
+        }
+
         try {
-            await updateEmailLogMutation({ 
-                id, 
-                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 }, 
-                contactId: contactId 
+            await updateEmailLogMutation({
+                id,
+                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 },
+                contactId: normalizedContactId
             });
             toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
         } catch (error) {
@@ -1166,7 +1186,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     }
 
     const handleRefresh = () => {
-        invalidateContactQueries(emails[0]?.contactId);
+        const normalizedContactId = resolveContactId();
+        if (normalizedContactId) {
+            invalidateContactQueries(normalizedContactId);
+        }
     }
 
     const isEmpty =
@@ -1791,8 +1814,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus);
 
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
-    
+
     const searchParams = useSearch({ strict: false }) as { type?: string; id?: string };
+
+    const queryClient = useQueryClient();
+    const normalizedContactId = Number(contactId);
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
@@ -1977,12 +2003,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         setChatsLoading(showWhatsAppChat ? whatsappLoading : smsLoading);
     }, [showWhatsAppChat, smsLoading, whatsappLoading, setChatsLoading]);
 
-    const isLoading = contactLoading || callLogsLoading || emailLogsLoading || 
-                     notesLoading || tasksLoading;
+    const isLoading = contactLoading || callLogsLoading || emailLogsLoading ||
+        notesLoading || tasksLoading;
 
     if (isLoading) {
         return <ClientAdditionalInfoSkeleton />
-    }
+    }   
+
+    const scrollActiveTabToTop = () => {
+        const activeTabContent = document.querySelector('[data-state="active"][role="tabpanel"]');
+        if (activeTabContent) {
+            // Scroll the content to top
+            activeTabContent.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    };
 
     return (
         <div className="rounded-xl border p-3 shadow-sm h-[calc(100vh-50px)] flex flex-col">
@@ -2083,6 +2120,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
+                                                setTimeout(() => scrollActiveTabToTop(), 50);
                                             }
                                         }}
                                         disabled={(activeTab === 'call' && contactData?.dnd_call) ||
@@ -2247,7 +2285,17 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id: any) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
+                    <EmailHistory
+                        groupedEmails={emailLogsData}
+                        onDelete={(id: any) => setDeleteMailId(id)}
+                        activeTab={activeTab}
+                        showCreationModel={showCreationModel}
+                        setOpenConfirmDelete={setOpenConfirmDelete}
+                        searchValues={searchValues}
+                        emails={emails}
+                        setShowCreationModel={setShowCreationModel}
+                        contactId={contactId}
+                    />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                 </TabsContent>
 
@@ -2297,7 +2345,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             )}
                         />
                     </div>
-                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={refreshData} />
+                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2348,7 +2399,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             />
                         )}
                     </div>
-                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={refreshData} />
+                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
