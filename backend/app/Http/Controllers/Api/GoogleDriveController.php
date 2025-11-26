@@ -96,7 +96,16 @@ class GoogleDriveController extends Controller
          $search = $request->input('search', '');
          $sortBy = $request->input('sort_by', 'name'); // name, date, size
          $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
-            // Map frontend sort options to Google Drive fields
+
+        $query = "'{$folderId}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'";
+
+        if ($search) {
+            // Escape single quotes in search
+            $search = str_replace("'", "\\'", $search);
+            $query .= " and name contains '{$search}'";
+        }
+
+                    // Map frontend sort options to Google Drive fields
             $sortMap = [
                 'name' => 'name',
                 'date' => 'modifiedTime',
@@ -112,6 +121,7 @@ class GoogleDriveController extends Controller
                 'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
                 'orderBy' => $orderBy, // <-- add this
             ];
+
         if ($pageToken) $params['pageToken'] = $pageToken;
 
         $result = $drive->files->listFiles($params);
