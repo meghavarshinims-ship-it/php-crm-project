@@ -15,19 +15,24 @@ import { MultiSelectStatus } from "./statusOption";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
 
 interface OpportunityConversionToolbarProps {
-    onDataFetched: (data: any[]) => void;
-    onSearchTriggered: (status: boolean) => void;
+    onDataFetched: (rows: any[], total: number, lastPage: number) => void;
+    onSearchTriggered: (v: boolean) => void;
     tableData: any[];
+    page: number;
+    perPage: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
+     page,
+    perPage,
+    sort_by,
+    sort_order
 }) => {
 
-    /** -------------------------------
-     *  FILTER STATES
-     * -------------------------------- */
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
         from: undefined,
         to: undefined,
@@ -38,47 +43,36 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
     const [status, setStatus] = useState<any>([]);
 
-
-    /** -------------------------------
-     *  UI STATES
-     * -------------------------------- */
     const [loading, setLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
-
     const menuRef = useRef<HTMLDivElement | null>(null);
 
-    /** -------------------------------
-     *  READY STATES (for auto-search)
-     * -------------------------------- */
     const [datesReady, setDatesReady] = useState(false);
     const [ownersReady, setOwnersReady] = useState(false);
     const [sourcesReady, setSourcesReady] = useState(false);
     const [statusReady, setStatusReady] = useState(false);
 
-    /** -------------------------------
-     *  1️⃣ SET DEFAULT DATE RANGE (CURRENT MONTH)
-     * -------------------------------- */
+    // DEFAULT DATE RANGE
     useEffect(() => {
-    const today = new Date();
-    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
-    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0); // ✔ last date of month
+        const today = new Date();
+        const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+        const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+        setDateRange({ from: firstDay, to: lastDay });
+        setDatesReady(true);
+    }, []);
 
-    setDateRange({ from: firstDay, to: lastDay });
-    setDatesReady(true);
-}, []);
+     useEffect(() => {
+            handleSearch();
+    }, [ sort_by, sort_order, page]);
 
-    /** -------------------------------
-     *  2️⃣ FETCH TEAM MEMBERS & AUTO SELECT ALL
-     * -------------------------------- */
     useEffect(() => {
         const fetchTeamMembers = async () => {
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
                 const members = res?.data || [];
                 const allOwnerIds = members.map((m: any) => m.id);
-
                 setOwnerIds(allOwnerIds);
                 setOwnersReady(true);
             } catch (err) {
@@ -88,18 +82,14 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         fetchTeamMembers();
     }, []);
 
-    /** -------------------------------
-     *  3️⃣ FETCH SOURCES & AUTO SELECT ALL
-     * -------------------------------- */
     useEffect(() => {
         const fetchSources = async () => {
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
 
                 const allSourceIds = (res || []).map((s: any) => s.id);
                 setSelectedSources(allSourceIds);
-
                 setSourcesReady(true);
             } catch (error) {
                 console.error("❌ Failed to fetch sources:", error);
@@ -108,30 +98,22 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         fetchSources();
     }, []);
 
-    /** -------------------------------
-     *  4️⃣ AUTO SELECT ALL STATUSES
-     * -------------------------------- */
     useEffect(() => {
-        const allStatuses = ["Converted","Not Converted"];
+        const allStatuses = ["Converted", "Not Converted"];
         setStatus(allStatuses);
         setStatusReady(true);
     }, []);
 
-    /** -------------------------------
-     *  5️⃣ AUTO-SEARCH WHEN ALL FILTERS ARE READY
-     * -------------------------------- */
+    // AUTO FETCH WHEN READY
     useEffect(() => {
         if (datesReady && ownersReady && sourcesReady && statusReady) {
             handleSearch();
         }
     }, [datesReady, ownersReady, sourcesReady, statusReady]);
 
-    /** -------------------------------
-     *  SEARCH FUNCTION
-     * -------------------------------- */
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before searching.", { duration: 3000 });
+            toast.warning("Please select a date range before searching.");
             return;
         }
 
@@ -143,46 +125,49 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds,
+                ownerIds,
                 sourceIds: selectedSources,
-                status: status,
+                status,
+                page,
+                limit: perPage,
+                sort_by,
+                sort_order,
             };
 
             const result = await getOpportunityConversionReport(filters);
-            onDataFetched(result);
+
+            onDataFetched(
+    result.rows,
+    result.total,
+    result.lastPage
+);
         } catch (error) {
             console.error("❌ API Error:", error);
-            toast.error("Failed to fetch opportunity conversion data.", { duration: 4000 });
+            toast.error("Failed to fetch opportunity conversion data.");
         } finally {
             setLoading(false);
         }
     };
 
-    /** -------------------------------
-     *  CLEAR FILTERS
-     * -------------------------------- */
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
         setSelectedSources([]);
         setStatus([]);
         setFiltersApplied(false);
-        onDataFetched([]);
+
+        onDataFetched([], 0, 1);
         onSearchTriggered(false);
     };
 
-    /** -------------------------------
-     *  EXCEL EXPORT
-     * -------------------------------- */
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.", { duration: 3000 });
+            toast.warning("Please select a date range before exporting.");
             return;
         }
 
         try {
             setExporting(true);
-            toast.info("Preparing Excel file...", { duration: 3000 });
 
             const payload = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
@@ -191,6 +176,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
+                 sort_by: sort_by || "Contact_Name",
+                sort_order: sort_order || "dsc",
             };
 
             const response = await axios.post("/reports/contact-conversion", payload, {
@@ -200,6 +187,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             });
+
             const url = window.URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
@@ -207,19 +195,17 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             link.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded successfully!", { duration: 3000 });
+            toast.success("Excel downloaded successfully!");
         } catch (error) {
             console.error("❌ Excel Export Error:", error);
-            toast.error("Failed to export Excel.", { duration: 4000 });
+            toast.error("Failed to export Excel.");
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
         }
     };
 
-    /** -------------------------------
-     * CLOSE EXPORT MENU ON OUTSIDE CLICK
-     * -------------------------------- */
+    // CLOSE EXPORT MENU WHEN CLICKING OUTSIDE
     useEffect(() => {
         if (!exportMenuOpen) return;
         const handler = (e: MouseEvent) => {
@@ -232,20 +218,25 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     }, [exportMenuOpen]);
 
     const hasActiveFilters =
-        dateRange?.from || dateRange?.to || ownerIds.length > 0 || selectedSources.length > 0 || status;
+        dateRange?.from ||
+        dateRange?.to ||
+        ownerIds.length > 0 ||
+        selectedSources.length > 0 ||
+        status.length > 0;
 
     return (
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
-            {/* Filters */}
+
+            {/* LEFT SIDE FILTERS */}
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
 
-                {/* 📅 DATE RANGE */}
+                {/* DATE RANGE PICKER */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button
                             id="date"
                             variant="outline"
-                            className="w-[250px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
+                            className="w-[250px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-gray-300 h-[36px]"
                         >
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from ? (
@@ -268,13 +259,13 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(value) => setDateRange(value || undefined)} // FIXED
                             initialFocus
                         />
                     </PopoverContent>
                 </Popover>
 
-                {/* 👤 TEAM MEMBERS */}
+                {/* TEAM MEMBERS */}
                 <div className="w-[220px]">
                     <TeamMemberMultiSelect
                         value={ownerIds}
@@ -283,7 +274,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     />
                 </div>
 
-                {/* 📊 SOURCE */}
+                {/* SOURCE */}
                 <div className="w-[220px]">
                     <SourceSelect
                         sources={sources}
@@ -292,10 +283,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     />
                 </div>
 
-                {/* 🏷 STATUS */}
+                {/* STATUS */}
                 <MultiSelectStatus value={status} onChange={setStatus} />
 
-                {/* 🔎 SEARCH + CLEAR */}
+                {/* SEARCH + CLEAR BUTTONS */}
                 <div className="flex items-center gap-2">
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
@@ -319,7 +310,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 </div>
             </div>
 
-            {/* 📤 EXPORT */}
+            {/* EXPORT MENU */}
             <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
                 <Button
                     variant="outline"

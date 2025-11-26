@@ -4,9 +4,10 @@ import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichText
 import blackReplayIcon from "@/assets/Contact/blackReplayIcon.svg"
 import { sendMail } from "@/api/contact"
 import { toast } from "sonner"
-import { useContactStore } from "@/stores/contactStore"
 import { Loader2 } from "lucide-react"
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton"
+import { useQueryClient } from "@tanstack/react-query"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 
 export function ReplyEditor({
   open,
@@ -22,8 +23,7 @@ export function ReplyEditor({
   const textRef = useRef<HTMLDivElement>(null)
   const [bodyText, setBodyText] = useState("")
   const [attachedFileData, setAttachedFileData] = useState<any[]>([])
-  const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-  const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+  const queryClient = useQueryClient()
   const [loading, setLoading] = useState<boolean>(false)
   if (!open) return null // don't render until triggered
 
@@ -96,7 +96,7 @@ export function ReplyEditor({
     setLoading(true);
     try {
       await sendMail(formData);
-      setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails);
+      queryClient.invalidateQueries({ queryKey: contactKeys.emailLogs(email.contactId) });
       toast.success("Email sent successfully", { duration: 3000 });
       // setRequestEmailObj((prev: any) => resetObj(prev))
       setAttachedFileData([]);

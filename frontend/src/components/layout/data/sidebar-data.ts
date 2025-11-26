@@ -180,7 +180,7 @@ export function getSidebarData(identifier: any): SidebarData {
           },
           {
             title: 'Assets',
-            url: `/${identifier}/media-storage/${provider}/`,
+            url: `/${identifier}/media-storage/${provider}/home`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
           },
@@ -295,7 +295,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'User Role',
+                title: 'Roles & Permissions',
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
@@ -318,12 +318,7 @@ export function getSidebarData(identifier: any): SidebarData {
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
-              {
-                title: 'Default-Template',
-                url: `/${identifier}/default-template`,
-                icon: Emailsidebaricon,
-                permission: 'settings.whatsapp_setup.view',
-              },
+              
               {
                 title: 'Calendar',
                 url: `/${identifier}/calendar`,

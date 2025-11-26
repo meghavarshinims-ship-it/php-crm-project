@@ -11,7 +11,7 @@ export function useRenameFile() {
       renameFile(storage, id, { name }),
     onSuccess: () => {
       // ✅ refresh the list after rename
-      queryClient.invalidateQueries({ queryKey: ['list-files'] })
+      queryClient.invalidateQueries({ queryKey: ['list-folders'] })
     },
   })
 }

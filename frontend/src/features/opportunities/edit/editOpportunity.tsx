@@ -2510,6 +2510,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [selectDataLoading, setSelectDataLoading] = useState(true)
   const industryType = usePermissionStore((state) => state.industryType)
   const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  const navigate = useNavigate()
+  const {identifier} = useParams({strict: false})
 
   const employeeOptions: { label: string; value: string }[] = employees.map(
     (emp) => ({
@@ -3429,7 +3431,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             </p>
           </div>
           <div className='mt-4 flex gap-4 sm:mt-0'>
-            <Button className='' variant='outline'>
+            <Button className='' variant='outline' onClick={(e)=>{
+              e.preventDefault()
+              e.stopPropagation()
+              navigate({ to: `/${identifier}/opportunities/` })
+              }}>
               Cancel
             </Button>
             <Button

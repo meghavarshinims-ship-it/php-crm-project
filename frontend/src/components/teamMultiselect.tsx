@@ -104,7 +104,7 @@ export const TeamMemberMultiSelect = ({
     else onValueChange(mergedOptions.map((m) => Number(m.value)))
   }
 
-  const selectedLabels = mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
+  const selectedLabels =allSelected?"All": mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
 
   return (
     <div className="space-y-2">
@@ -115,7 +115,7 @@ export const TeamMemberMultiSelect = ({
           <Button
             variant="outline"
             className={cn(
-              "w-full justify-between text-left h-[36px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]",
+              "w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]",
               className
             )}
           >

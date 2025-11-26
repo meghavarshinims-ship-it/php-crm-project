@@ -91,16 +91,16 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     ),
   },
   {
-    accessorKey: "client",
+    accessorKey: "company_name",
     header: ({column}) => (
     <Button
         variant="ghost"
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
         onClick={() =>
-              column.toggleSorting(column.getIsSorted() === "asc")
-            }
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
           >
-          Client
+          Companies
             <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
           </Button>
     ),
@@ -109,7 +109,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     ),
   },
   {
-    accessorKey: "frequency",
+    accessorKey: "billing_frequency",
     header: ({column}) => (
        <Button
         variant="ghost"
@@ -124,21 +124,21 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">
-        {row.original.billing_frequency?.toUpperCase() ?? "-"}
-      </div>
+     <div className="text-gray-600 capitalize">
+      {row.original.billing_frequency ?? "-"}
+     </div>
 
     ),
   },
   {
-    accessorKey: "total",
-    header: () => <div className="w-15 font-semibold">$Total</div>,
+    accessorKey: "total_amount",
+    header: () => <div className="w-15 font-semibold">Total Paid</div>,
       cell: ({ row }) => {
       // Convert string to numbers
       const total = Number(row.original.total_amount);
       return (
         <div className="font-semibold">
-          {total.toFixed(2)}
+          ${total.toFixed(2)}
         </div>
       );
     },
@@ -146,16 +146,16 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   },
   {
     accessorKey: "paid",
-    header: () => <div className="w-15 font-semibold">$Paid</div>,
+    header: () => <div className="w-15 font-semibold">Paid</div>,
     cell: ({ row }) => { 
       
       return (
-      <div className="font-semibold text-green-600">{row.original.paid_amount}</div>
+      <div className="font-semibold text-green-600">${row.original.paid_amount}</div>
     )} ,
   },
   {
     accessorKey: "due",
-    header: () => <div className="w-15 font-semibold">$Due</div>,
+    header: () => <div className="w-15 font-semibold">Due</div>,
     cell: ({ row }) => {
       // Convert string to numbers
         const total = Number(row.original.total_amount);
@@ -165,7 +165,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div className="font-semibold">
-          {dueAmount.toFixed(2)}
+          ${dueAmount.toFixed(2)}
         </div>
       );
     },
@@ -220,7 +220,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     },
   },
   {
-    accessorKey: "paymentDate",
+    accessorKey: "payment_date",
     header: ({column}) =>
        (
        <Button
@@ -230,7 +230,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
               column.toggleSorting(column.getIsSorted() === "asc")
             }
           >
-          Payment Date
+          Paid Date
             <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
           </Button>
 

@@ -58,7 +58,7 @@ export function TagMultiSelectField({
     }
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-2 z-10">
             <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
             <MultiSelectField
                 name={mode === "contact" ? "tag" : "tags"}

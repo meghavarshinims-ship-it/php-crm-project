@@ -19,10 +19,12 @@ import AddTemplatesDialog from "./AddTemplatesDialog"
 interface TableToolbarProps {
     search: string
     onSearch: (value: string) => void
+    folderId?: number; 
     onAdd?: () => void
 }
 
-export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
+//export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
+export default function TableToolbar({ search, onSearch, folderId }: TableToolbarProps) {
 
     // const [open, setOpen] = useState(false)
     // const [folderName, setFolderName] = useState("")
@@ -138,7 +140,7 @@ export default function TableToolbar({ search, onSearch }: TableToolbarProps) {
                                 </form>
                             </Dialog> */}
                         
-                            <AddTemplatesDialog />
+                            <AddTemplatesDialog folderId={folderId} />
                         </div>
                     </div>
                 </div>
