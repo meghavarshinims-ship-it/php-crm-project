@@ -18,9 +18,10 @@ import { cn } from "@/lib/utils"
 // import { getOpportunity } from "@/api/Opportunity"
 // import { toast } from "sonner"
 import { useFiltersData } from "@/hooks/useOpportunityFiltersData"
-import { getOpportunity } from "@/api/Opportunity"
+import { getOpportunity, getOpportunitiesByStage } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
+import { useParams } from '@tanstack/react-router'
 import {
     Tooltip,
     TooltipContent,
@@ -43,9 +44,12 @@ const apiKeyMap: Record<string, string> = {
     // "Updated On": "updated_at",
 }
 
-export const buildApiParams = (filters: { [key: string]: string[] }) => {
+export const buildApiParams = (filters: { [key: string]: string[] }, pipelineId: string, view: string, identifier: string) => {
     const params: Record<string, string | string[]> = {}
-
+    params['pipeline_id'] = pipelineId;
+    params['view'] = view;
+    params['tenantname'] = identifier;
+    
     Object.entries(filters).forEach(([label, values]) => {
         if (values.length > 0) {
             const apiKey = apiKeyMap[label]
@@ -58,11 +62,34 @@ export const buildApiParams = (filters: { [key: string]: string[] }) => {
     return params
 }
 
-export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any) => {
-    const params = buildApiParams(filters)
+export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
+    
+    const params = buildApiParams(filters,pipelineId,viewValue,identifier)
+    //const { identifier } = useParams({ strict: false });
+    
     try {
-        const data = await getOpportunity(params)
-        setOpportunitiesData(data)
+        if(viewValue=='list'){
+            var data = await getOpportunity(params);
+            setOpportunitiesData(data)
+        }else{
+             const params: any = {
+                tenantname: identifier,
+                page: 1,
+                view: 'grid',
+                pipeline_id: pipelineId,
+                
+            };
+             Object.entries(filters).forEach(([label, values]) => {
+                if (values.length > 0) {
+                    const apiKey = apiKeyMap[label]
+                    if (apiKey) {
+                        params[apiKey] = values
+                    }
+                }
+            })
+            var data = await getOpportunitiesByStage(params);
+            setOpportunitiesData(data)
+        }
         // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
         toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
@@ -178,7 +205,10 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
         // "Created On": (d) => d.created_at,
         // "Updated On": (d) => d.updated_at,
     }
-    return (
+    const viewValue = useOpportunitiesStore((state) => state.viewValue);
+    const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline);
+    const { identifier } = useParams({ strict: false });
+     return (
         <div
             className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
@@ -253,7 +283,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 <Button
                     variant="outline"
                     onClick={() => {
-                        handleFilterChange({}, setOpportunitiesData)
+                        handleFilterChange({}, setOpportunitiesData, viewValue, pipelineId, identifier)
                         setSelectedFilters({})
                     }}
                     className=""
@@ -262,7 +292,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 </Button>
                 <Button
                     onClick={() => {
-                        handleFilterChange(selectedFilters, setOpportunitiesData)
+                        handleFilterChange(selectedFilters, setOpportunitiesData, viewValue, pipelineId, identifier)
                         setIsOpen(false)
                     }}
                     disabled={Object.keys(selectedFilters).length === 0}
