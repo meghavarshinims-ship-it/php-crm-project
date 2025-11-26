@@ -376,25 +376,36 @@ public function listFiles(Request $request)
         return response()->json(['message' => 'Folder created', 'path' => $path]);
     }
 
-    public function upload(Request $request)
-    {
-        $status = $this->resolver->status();
+  public function upload(Request $request)
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            // Google Drive specific implementation
-            $request->validate([
-                'file' => 'required|file|max:51200',
-                'parent_id' => 'nullable|string',
-            ]);
+    /**
+     * ---------------------------------------
+     * GOOGLE DRIVE MULTIPLE FILE UPLOAD
+     * ---------------------------------------
+     */
+    if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
 
-            [$client, $drive] = $this->googleClientFromTenant();
+        // Accept array: file[]
+        $request->validate([
+            'file.*' => 'required|file|max:51200',
+            'file'   => 'required',
+            'parent_id' => 'nullable|string',
+        ]);
 
-            $file = $request->file('file');
-            $parentId = $request->input('parent_id', 'root');
+        [$client, $drive] = $this->googleClientFromTenant();
+
+        $parentId = $request->input('parent_id', 'root');
+        $files = $request->file('file');
+
+        $uploadedList = [];
+
+        foreach ($files as $file) {
 
             $originalName = $file->getClientOriginalName();
 
-            // check if a file with same name exists in the parent; if yes, generate unique name
+            // Check if same name exists
             $existsQuery = sprintf(
                 "name = '%s' and '%s' in parents and trashed = false",
                 addslashes($originalName),
@@ -408,16 +419,19 @@ public function listFiles(Request $request)
             ]);
 
             $uploadName = $originalName;
+
             if (count($existing->getFiles()) > 0) {
                 $uploadName = $this->generateUniqueNameForDrive($drive, $parentId, $originalName, false);
             }
 
+            // Upload metadata
             $fileMetadata = new DriveFile([
                 'name' => $uploadName,
                 'parents' => [$parentId]
             ]);
 
             $content = file_get_contents($file->getRealPath());
+
             $uploadedFile = $drive->files->create($fileMetadata, [
                 'data' => $content,
                 'mimeType' => $file->getMimeType(),
@@ -425,13 +439,12 @@ public function listFiles(Request $request)
                 'fields' => 'id, name, mimeType, size, webContentLink'
             ]);
 
-            // ✅ Immediately make the file public (anyone-with-link read access)
+            // Make public
             try {
                 $permission = new \Google\Service\Drive\Permission([
                     'type' => 'anyone',
                     'role' => 'reader',
                 ]);
-
                 $drive->permissions->create($uploadedFile->getId(), $permission);
             } catch (\Exception $e) {
                 \Log::warning('Failed to make file public', [
@@ -440,31 +453,52 @@ public function listFiles(Request $request)
                 ]);
             }
 
-            // ✅ Re-fetch for links (since permissions may change webContentLink)
-            $file = $drive->files->get($uploadedFile->getId(), [
+            // Re-fetch the file details
+            $fileInfo = $drive->files->get($uploadedFile->getId(), [
                 'fields' => 'id, name, mimeType, webViewLink, webContentLink, thumbnailLink'
             ]);
 
-            return response()->json([
-                'message' => 'Uploaded',
-                'id' => $uploadedFile->getId(),
-                'name' => $uploadedFile->getName(),
-                'url' => $uploadedFile->getWebContentLink()
-            ]);
+            $uploadedList[] = [
+                'id' => $fileInfo->id,
+                'name' => $fileInfo->name,
+                'url' => $fileInfo->webContentLink,
+                'thumbnail' => $fileInfo->thumbnailLink,
+                'view_link' => $fileInfo->webViewLink,
+            ];
         }
 
-        // Default implementation for other providers
-        $request->validate([
-            'file' => 'required|file|max:51200',
-            'folder' => 'nullable|string',
+        return response()->json([
+            'message' => 'Uploaded',
+            'files' => $uploadedList
         ]);
-
-        $disk = $this->resolver->disk();
-        $folder = $request->input('folder', '');
-
-        $storedPath = $disk->putFile($folder, $request->file('file'));
-        return response()->json(['message' => 'Uploaded', 'path' => $storedPath]);
     }
+
+    /**
+     * ---------------------------------------
+     * LOCAL STORAGE MULTIPLE FILE UPLOAD
+     * ---------------------------------------
+     */
+    $request->validate([
+        'file' => 'required',
+        'file.*' => 'file|max:51200',
+        'folder' => 'nullable|string',
+    ]);
+
+    $disk = $this->resolver->disk();
+    $folder = $request->input('folder', '');
+
+    $uploadedLocal = [];
+
+    foreach ($request->file('file') as $file) {
+        $path = $disk->putFile($folder, $file);
+        $uploadedLocal[] = $path;
+    }
+
+    return response()->json([
+        'message' => 'Uploaded',
+        'paths' => $uploadedLocal
+    ]);
+}
 
     public function delete($id)
     {
