@@ -402,7 +402,7 @@ class EmailSequenceService
             if (!$model) return null;
 
             if ($model->contact_id) {
-                return Contact::with('tags')->find($model->contact_id);
+                return Contact::with('tags,owner')->find($model->contact_id);
             }
 
             if ($model->opportunity_id) {
@@ -435,7 +435,7 @@ class EmailSequenceService
                 $note = Note::find($module_id);
                 $contact = $resolveContact($note);
                 if ($contact) {
-                    $contact->toemail_sequence = $contact->email;
+                    $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
                     $contact->note = $note;
