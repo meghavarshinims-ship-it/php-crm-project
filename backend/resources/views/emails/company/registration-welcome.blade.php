@@ -1,47 +1,33 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Welcome to {{ $company->name }}</title>
-    <style>
-        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: #f8f9fa; padding: 20px; text-align: center; border-radius: 5px; margin-bottom: 20px; }
-        .button { display: inline-block; padding: 12px 24px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; margin: 10px 5px; }
-        .panel { background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0; border-left: 4px solid #007bff; }
-        .details { margin: 20px 0; }
-        .details li { margin: 8px 0; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>Welcome to {{ $company->name }}!</h1>
-    </div>
+@component('mail::message')
 
-    <p>Hello <strong>{{ $employee->name ?? $employee->username ?? $employee->work_email }}</strong>,</p>
+# Welcome to {{ $company->name }}!
 
-    <p>Congratulations! Your company <strong>{{ $company->name }}</strong> has been successfully registered.</p>
+Hello **{{ $user->name }}**,
 
-    <div class="details">
-        <h2>Your Registration Details</h2>
-        <ul>
-            <li><strong>Company:</strong> {{ $company->name }}</li>
-            <li><strong>Admin:</strong> {{ $employee->name ?? $employee->username ?? 'Administrator' }}</li>
-            <li><strong>Username:</strong> {{ $employee->username }}</li>
-            <li><strong>Email:</strong> {{ $employee->work_email }}</li>
-            <li><strong>Date:</strong> {{ $company->created_at->format('F j, Y') }}</li>
-            @if(!empty($password))
-            <li><strong>Password:</strong> {{ $password }}</li>
-            @endif
-        </ul>
-    </div>
+Congratulations! Your company **{{ $company->name }}** has been successfully registered.
 
+## Your Registration Details
 
-    <h2>Reset Your Password</h2>
-    <p>To secure your account, please reset your password by clicking the link below:</p>
-    <a href="{{ $resetUrl }}">Reset Your Password</a>
+- **Company:** {{ $company->name }}
+- **Admin:** {{ $user->name }}
+- **Username:** {{ $employee->username }}
+- **Email:** {{ $user->email }}
+- **Date:** {{ $company->created_at->format('F j, Y') }}
 
-    <hr>
-    <p style="color: #666; font-size: 12px;">
-        If you have any questions, please contact our support team.
-    </p>
-</body>
-</html>
+## Get Started Now
+
+@component('mail::button', ['url' => $company->companyUrl])
+Access Dashboard
+@endcomponent
+
+@component('mail::panel')
+### Your Dashboard Link
+
+You can also copy and bookmark this link for easy access:
+
+**{{ $company->companyUrl }}**
+
+Save this link to access your dashboard anytime!
+@endcomponent
+
+@endcomponent

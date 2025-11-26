@@ -11,6 +11,7 @@ use App\Http\Requests\CompanyRegistrationRequest;
 use App\Services\TenantService;
 use Illuminate\Support\Facades\Validator;
 use App\Services\CompanyService;
+use Illuminate\Validation\Rule;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
