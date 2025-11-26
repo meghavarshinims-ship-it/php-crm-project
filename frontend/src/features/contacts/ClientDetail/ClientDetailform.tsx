@@ -47,6 +47,8 @@ import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 import { ContactFormValues, SelectOption, Tag } from './types/ContactFormTypes';
 import { handleVerifyEmail } from './utils/contactFormUtils';
 import { useQueryClient } from '@tanstack/react-query';
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
+import { Label } from '@/components/ui/label';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -180,7 +182,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             dnd_all: 0, phone_number_country_code: '', home_phone_number_country_code: '',
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
-            social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: ''
+            social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
+            owner_id: 0, followers: []
         }
     });
 
@@ -310,6 +313,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
         form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
         form.setValue('comment', contact.additional_information || '');
+        form.setValue('followers', contact.followers?.map((f: any) => f.id) ?? []);
+        form.setValue('owner_id', contact.owner_id || '');
 
         // Home requirements
         if (contact.homeRequirements?.length) {
@@ -367,7 +372,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         if (!contact) return '';
         return JSON.stringify(contact.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
     }, [contact?.tags, contact?.id]);
-    
+
     useEffect(() => {
         if (!contact) {
             setContactTags([]);
@@ -377,7 +382,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         // Always sync tags with contact data
         const tags = contact.tags || [];
         setContactTags(tags);
-        
+
         // Also update form value
         if (tags.length > 0) {
             form.setValue('tags', tags.map((t: any) => String(t.id)));
@@ -660,6 +665,38 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 onChange={(val) => form.setValue("source", val)}
                                 setValue={(id: any) => form.setValue("source_id", id)}
                                 onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
+                            />
+                            <TeamMemberSearch
+                                label={
+                                    <Label>
+                                        Owner
+                                    </Label>
+                                }
+                                value={form.watch("owner_id")}
+                                onValueChange={(val) => form.setValue('owner_id', val)}
+                                placeholder='Select Owner'
+                            />
+                            <TeamMemberMultiSelect
+                                label={
+                                    <Label>
+                                        Follower
+                                    </Label>
+                                }
+                                value={form.watch("followers") ?? []}
+                                onValueChange={(val) => {
+                                    const ownerId = form.getValues("owner_id");
+                                    const filtered = val.filter((v: any) => Number(v) !== Number(ownerId));
+                                    const uniqueValues: any = Array.from(new Set(filtered));
+
+                                    // Use shouldValidate and shouldDirty options
+                                    form.setValue('followers', uniqueValues, {
+                                        shouldValidate: true,
+                                        shouldDirty: true,
+                                        shouldTouch: true
+                                    });
+                                }}
+                                placeholder='Select Followers'
+                                className="bg-white"
                             />
 
                             {/* Continue with rest of fields in Part 4... */}
