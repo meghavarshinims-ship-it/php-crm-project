@@ -130,7 +130,7 @@ class GoogleDriveController extends Controller
         }
 
         // Pagination meta
-        $totalItems = count($formattedFolders);
+       /* $totalItems = count($formattedFolders);
         $lastPage = (int) ceil($totalItems / $pageSize);
 
         $meta = [
@@ -139,11 +139,11 @@ class GoogleDriveController extends Controller
             'current_page' => $page,
             'last_page' => $lastPage,
             'next_page_token' => $result->getNextPageToken(),
-        ];
+        ];*/
 
         return response()->json([
             'data' => $formattedFolders,
-            'meta' => $meta,
+         //   'meta' => $meta,
         ]);
     } catch (\Exception $e) {
         return response()->json([
