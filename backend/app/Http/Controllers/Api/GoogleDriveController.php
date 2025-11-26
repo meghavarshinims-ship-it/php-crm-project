@@ -93,8 +93,16 @@ class GoogleDriveController extends Controller
         $pageToken = $request->input('pageToken');
         $page = (int) $request->input('page', 1);
 
-        $query = "'{$folderId}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'";
+         $search = $request->input('search', '');
+         $sortBy = $request->input('sort_by', 'name'); // name, date, size
+         $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
 
+
+        $query = "'{$folderId}' in parents and trashed = false";
+        if ($search) {
+            $query .= " and name contains '{$search}'";
+        }
+        
         $params = [
             'q' => $query,
             'pageSize' => 1000,
