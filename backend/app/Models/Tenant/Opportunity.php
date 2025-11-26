@@ -225,7 +225,6 @@ class Opportunity extends Model implements HasMedia, AuditableContract
             $this->tags()->sync($request->tags);
             auditRelationChange($this, 'updated', 'tags', $old, $request->tags);
         }
-        dd($request->followers);
         $this->followers()->sync($request->followers);
 
         return $this;
