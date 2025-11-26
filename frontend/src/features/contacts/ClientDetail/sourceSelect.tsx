@@ -245,7 +245,7 @@ export function SourceSelect({
                         <DialogDescription>Search or create a new source</DialogDescription>
                     </DialogHeader>
 
-                    <div className='grid gap-4 py-4'>
+                    <div className='grid gap-4'>
                         <Label htmlFor='newSource' className='translate-y-2'>
                             Source <span className='text-red-500'>*</span>
                         </Label>

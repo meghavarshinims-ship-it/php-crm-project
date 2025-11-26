@@ -27,12 +27,15 @@ export function AddSourceDialog({ setLeadData }: any) {
     const [open, setOpen] = useState(false)
     const [newSource, setNewSource] = useState("")
     const [loading, setLoading] = useState(false)
+    const [error, setError] = useState("");
 
     const handleAddSource = async () => {
+        // if (!newSource.trim()) {
+        //     toast.error("Enter the Source", {duration:300})
+        //     return;
+        // }
         if (!newSource.trim()) {
-
-            toast.error("Enter the Source", {duration:300})
-            
+            setError("Source is required");
             return;
         }
 
@@ -88,8 +91,15 @@ export function AddSourceDialog({ setLeadData }: any) {
                             id="newSource"
                             placeholder="Enter new source"
                             value={newSource}
-                            onChange={(e) => setNewSource(e.target.value)}
+                            onChange={(e) => {
+                                setNewSource(e.target.value);
+                                setError("");
+                            }}
+                            className={error ? "border-red-500 focus-visible:ring-red-500" : ""}
                         />
+                        {error && (
+                            <p className="text-red-500 text-sm mt-1">{error}</p>
+                        )}
                     </div>
 
                     <DialogFooter>
