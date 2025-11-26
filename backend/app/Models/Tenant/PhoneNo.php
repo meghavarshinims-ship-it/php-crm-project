@@ -14,6 +14,8 @@ class PhoneNo extends Model
         'mms',
         'voice',
         'record_status',
-        'country_name'
+        'country_name',
+        'purchased_region',
+        'country_code'
     ];
 }

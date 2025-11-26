@@ -14,7 +14,7 @@ import ExportImportDialog, { handleExport } from './dialogs/ExportImportDialog'
 import { createTag, getContacts, /*getPriorities, getRealtors,*/ getTags } from '@/api/contact'
 import { useContactStore } from '@/stores/contactStore'
 import { toast } from '@/lib/toast-utils'
-import { Plus, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { transformContactData } from './table'
 import { FormattedContact, RawContact } from '@/types/contact'
 import {
@@ -258,20 +258,16 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                         <div className="flex gap-2">
                             {/* Add Contact */}
                             {permission.includes('contacts.add') &&
-                                    <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                        <Plus /> Add Contact
-                                    </Button>
-                                // <Tooltip>
-                                //     <TooltipTrigger asChild>
-                                //         <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
-                                //             <Plus /> Add Contact
-                                //         </Button>
-                                        
-                                //     </TooltipTrigger>
-                                //     <TooltipContent>
-                                //         <p>Add Contact</p>
-                                //     </TooltipContent>
-                                // </Tooltip>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button className="p-2 border bg-[var(--crm-btn-color)] text-white rounded-md hover:bg-[var(--crm-btnHover-color)] hover:shadow" onClick={handleAddContact} variant={'default'}>
+                                            <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Add Contact</p>
+                                    </TooltipContent>
+                                </Tooltip>
                             }
 
                             {/* Add Tags */}

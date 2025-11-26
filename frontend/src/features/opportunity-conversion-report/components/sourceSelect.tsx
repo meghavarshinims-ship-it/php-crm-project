@@ -58,14 +58,15 @@ export function SourceSelect({
     const filteredSources = localSources.filter((src) =>
         src.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
+     const allSelected = value.length === localSources.length && localSources.length > 0;
 
-    const selectedLabels = localSources
+    const selectedLabels =allSelected?"All":localSources
         .filter((src) => value.includes(src.id))
         .map((src) => src.name)
         .join(", ");
 
     // ⚡ NEW: Check if all are selected
-    const allSelected = value.length === localSources.length && localSources.length > 0;
+   
 
     return (
         <div className="space-y-2">
@@ -73,7 +74,7 @@ export function SourceSelect({
                 <PopoverTrigger asChild>
                     <Button
                         variant="outline"
-                        className="w-full justify-between text-left h-[36px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]"
+                        className="w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]"
                     >
                         <span className="truncate">
                             {selectedLabels || "Select Sources"}

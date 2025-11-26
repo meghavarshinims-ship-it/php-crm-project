@@ -100,7 +100,7 @@ useEffect(() => {
                   //   className="w-full h-full object-cover"
                   // />
                   <Avatar className='h-10 w-10'>
-                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover p-3" />
+                    <AvatarImage src={email?.contact?.profile} className="w-full h-full object-cover p-1" />
                     {/* <AvatarFallback className={`font-bold ${fallBackColorClasses[Math.floor(Math.random() * fallBackColorClasses.length)]} text-xs`}>{opportunity.contact.first_name.split('')[0]}</AvatarFallback> */}
                     <AvatarFallback className={`font-bold ${fallBackColorClasses[email.id % fallBackColorClasses.length]} text-xs p-3`}>
                       {email.contact?.first_name?.charAt(0)}

@@ -11,9 +11,9 @@ export default function SequenceList() {
   const { identifier } = useParams({ from: "/$identifier/_authenticated/sequence/" }); // 👈 use actual identifier
 
   const handleCreateSequence = () => {
-      navigate({
-        to: `/${identifier}/sequence/switchTabs`, // ✅ explicitly go to sequence list page
-        replace: true, // optional: prevents going back to this page
+    navigate({
+      to: `/${identifier}/sequence/switchTabs`, // ✅ explicitly go to sequence list page
+      replace: true, // optional: prevents going back to this page
     });
   };
 
@@ -21,7 +21,7 @@ export default function SequenceList() {
     <>
       <PageHeader>Sequences</PageHeader>
 
-      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-white">
+      <Main className="px-4 py-3 border-t border-[#e3e3e3] bg-white min-h-[calc(100vh-64px)]">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold">Sequence List</h2>
 
@@ -35,12 +35,12 @@ export default function SequenceList() {
 
         <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12">
           <SequenceTableList
-            // setSelectedSequence={() =>
-            //   navigate({
-            //     to: SwitchTabsRoute.to,
-            //     params: { identifier },
-            //   })
-            // }
+          // setSelectedSequence={() =>
+          //   navigate({
+          //     to: SwitchTabsRoute.to,
+          //     params: { identifier },
+          //   })
+          // }
           />
         </div>
       </Main>

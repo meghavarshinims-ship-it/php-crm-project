@@ -99,15 +99,15 @@ export function RecentActivity() {
 
 
   return (
-<div className='flex items-center gap-4 mb-4'>
+<div className='flex items-start gap-4 mb-4'>
 
- <div className="col-span-2">
+ <div className="col-span-2 pt-1">
   {getIcon(activity?.model)}
   </div>
  <div className="col-span-10">
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
+        <div className='flex flex-1 flex-wrap items-start justify-between'>
           <div className="space-y-1">
-            <p className='text-[16px] break-all font-medium'>{activity.title}</p>
+            <p className='text-[15px] font-medium'>{activity.title}</p>
           
           </div>
           

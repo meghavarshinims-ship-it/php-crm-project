@@ -40,6 +40,12 @@ import { useEmailFolders } from "../../hooks/useEmailTemplates"
 import EmailTemplateCard from "./EmailTemplateCard"
 import { DefaultEmailTemplate, getDefaultEmailTemplates } from "@/api/defaultEmailTemplatesApi"
 
+interface AddTemplatesDialogProps {
+  folderId?: number;
+  foldersData?: any; // your folders data
+  foldersLoading?: boolean;
+}
+
 // ✅ Variable token mapping
 const TEMPLATE_VARIABLES: Record<string, string> = {
   contact_id: "{{Contact.id}}",
@@ -65,7 +71,17 @@ const TEMPLATE_VARIABLES: Record<string, string> = {
   company_name: "{{Company Name}}",
   support_email: "{{Support Email}}",
   year: "{{Year}}",
+  opportunity_name: "{{Opportunity Name}}",
+  opportunity_value: "{{Opportunity Value}}",
+  opportunity_stage: "{{Opportunity Stage}}",
+  opportunity_status: "{{Opportunity Status}}",
+  opportunity_source: "{{Opportunity Source}}",
+  opportunity_business_name: "{{Opportunity Business Name}}",
+  opportunity_pipeline: "{{Opportunity Pipeline}}",
+  task_status: "{{Task Status}}",
+  task_priority: "{{Task Priority}}"
 };
+
 
 const OPTIONS = [
   { label: "Contact ID", value: "contact_id" },
@@ -91,23 +107,52 @@ const OPTIONS = [
   { label: "Company Name", value: "company_name" },
   { label: "Support Email", value: "support_email" },
   { label: "Year", value: "year" },
+
+ 
+  { label: "Opportunity Name", value: "opportunity_name" },
+  { label: "Opportunity Value", value: "opportunity_value" },
+  { label: "Opportunity Stage", value: "opportunity_stage" },
+  { label: "Opportunity Status", value: "opportunity_status" },
+  { label: "Opportunity Source", value: "opportunity_source" },
+  { label: "Opportunity Business Name", value: "opportunity_business_name" },
+  { label: "Opportunity Pipeline", value: "opportunity_pipeline" },
+
+  { label: "Task Status", value: "task_status" },
+  { label: "Task Priority", value: "task_priority" }
 ];
 
 
-export default function TemplateSelect() {
+interface AddTemplatesDialogProps {
+  folderId?: number;
+}
+
+interface Errors {
+  templateName?: string;
+  subject?: string;
+  folder?: string;
+  htmlCode?: string;
+}
+
+//export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps) {
+// export default function TemplateSelect() {
+export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps) {
   const [openNew, setOpenNew] = useState(false)
   const [openTemplate, setOpenTemplate] = useState(false)
   const [openPreview, setOpenPreview] = useState(false)
   const [selected, setSelected] = useState("")
   const [templateName, setTemplateName] = useState("")
   const [subject, setSubject] = useState("")
-  const [folder, setFolder] = useState("")
+  //const [folder, setFolder] = useState("")
+  const [folder, setFolder] = useState<string>(""); // selected folder
   const [htmlCode, setHtmlCode] = useState("<p>Hello, world!</p>")
   const [openVariables, setOpenVariables] = useState(false)
   const textRef = useRef<HTMLDivElement | null>(null)
   const subjectRef = useRef<HTMLInputElement | null>(null) // ✅ Added for cursor tracking
-  const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const createTemplate = useCreateEmailTemplate()
+  //const [errors, setErrors] = useState<{ [key: string]: string }>({})
+  //const [errors, setErrors] = useState<{ folder?: string }>({});
+  const [errors, setErrors] = useState<Errors>({});
+  //const createTemplate = useCreateEmailTemplate()
+  const createTemplate = useCreateEmailTemplate(folderId); // ✅ Pass folderId here
   const { data: foldersData, isLoading: foldersLoading } = useEmailFolders(1, "")
 
   // ✅ Core Validation Function
@@ -123,7 +168,7 @@ export default function TemplateSelect() {
   }
 
   // ✅ Field-specific live validation
-  const handleFieldChange = (field: string, value: string) => {
+  const handleFieldChange = (field: keyof Errors, value: string) => {
     if (field === "templateName") setTemplateName(value)
     if (field === "subject") setSubject(value)
     if (field === "htmlCode") setHtmlCode(value)
@@ -132,7 +177,7 @@ export default function TemplateSelect() {
     setErrors((prev) => {
       const newErrors = { ...prev }
       // Remove error if value now valid
-      if (value.trim()) delete newErrors[field]
+      if (value.trim()) delete newErrors[field as keyof Errors]
       // Add error if empty
       else {
         if (field === "templateName") newErrors.templateName = "Template Name is required"
@@ -142,6 +187,7 @@ export default function TemplateSelect() {
       }
       return newErrors
     })
+    setErrors((prev) => ({ ...prev, folder: undefined }));
   }
 
   const handleSave = async () => {
@@ -176,7 +222,12 @@ export default function TemplateSelect() {
     setTemplateName("")
     setSubject("")
     setHtmlCode("")
-    setFolder("")
+    // Only clear folder if no folderId is provided
+    if (!folderId) {
+      setFolder("");
+    } else {
+      setFolder(String(folderId)); // keep folder selected from URL
+    }
     setErrors({})
     if (textRef.current) textRef.current.innerHTML = ""
   }
@@ -186,7 +237,14 @@ export default function TemplateSelect() {
       setSelected("")
       resetForm()
     }
-  }, [openNew, openPreview])
+  }, [openNew, openPreview, folderId]);
+
+  useEffect(() => {
+    if (folderId) {
+      setFolder(String(folderId));
+    }
+  }, [folderId]);
+
 
   useEffect(() => {
     if (openTemplate) {
@@ -264,15 +322,15 @@ export default function TemplateSelect() {
 
       {/* ===== New Template Dialog ===== */}
       <Dialog open={openNew} onOpenChange={setOpenNew}>
-        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
+        <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[85%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
           <div className="grid h-[95vh] md:h-[560px] lg:h-[560px] xl:h-[75vh] 2xl:h-[70vh] grid-rows-[auto,1fr,auto]">
-            <div className="px-6 pt-6 pb-2">
-              <DialogHeader className="mb-4 text-left">
+            <div className="px-2 md:px-6 pt-6 pb-2">
+              <DialogHeader className="mb-2 md:mb-4 text-left">
                 <DialogTitle>New Email Template</DialogTitle>
               </DialogHeader>
             </div>
             <Separator className="bg-gray-300 h-[1px]" />
-            <div className="pt-4 pb-0 overflow-y-auto px-6">
+            <div className="pt-4 pb-0 overflow-y-auto px-2 md:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 {/* Template Name */}
                 <div className="pb-3">
@@ -313,9 +371,9 @@ export default function TemplateSelect() {
                             Loading folders...
                           </SelectItem>
                         ) : foldersData?.data?.length ? (
-                          foldersData.data.map((folder) => (
-                            <SelectItem key={folder.id} value={String(folder.id)}>
-                              {folder.name}
+                          foldersData.data.map((f: any) => (
+                            <SelectItem key={f.id} value={String(f.id)}>
+                              {f.name}
                             </SelectItem>
                           ))
                         ) : (
@@ -404,23 +462,21 @@ export default function TemplateSelect() {
                           {/* Inline scrollbar styling */}
                           <style>
                             {`
-        .custom-scroll::-webkit-scrollbar {
-          width: 6px;
-        }
-        .custom-scroll::-webkit-scrollbar-thumb {
-          background-color: rgba(0, 0, 0, 0.2);
-          border-radius: 3px;
-        }
-        .custom-scroll {
-          scrollbar-width: thin;
-          scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
-        }
-      `}
+                              .custom-scroll::-webkit-scrollbar {
+                                width: 6px;
+                              }
+                              .custom-scroll::-webkit-scrollbar-thumb {
+                                background-color: rgba(0, 0, 0, 0.2);
+                                border-radius: 3px;
+                              }
+                              .custom-scroll {
+                                scrollbar-width: thin;
+                                scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+                              }
+                            `}
                           </style>
                         </PopoverContent>
                       </Popover>
-
-
                     </div>
                   </div>
                   {errors.subject && (
@@ -454,7 +510,7 @@ export default function TemplateSelect() {
             </div>
 
             {/* Buttons */}
-            <div className="bg-background flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row">
+            <div className="bg-background flex w-full flex-col justify-end gap-2 px-2 md:px-6 py-2 sm:flex-row">
               <DialogFooter className="flex  justify-end gap-2 pt-2">
 
                 {/* <Button

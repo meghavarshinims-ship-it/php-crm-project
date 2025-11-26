@@ -2,40 +2,60 @@
 
 namespace App\Jobs;
 
-use App\Mail\CompanyCreationWelcomeMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Mail;
+use App\Models\MasterEmployee;
+use App\Mail\CompanyCreationWelcomeMail;
 
 class SendCompanyCreationWelcomeJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $company;
-    // protected $user;
-    protected $employee;
+    public $company;
+    public $employee;
+    public $password;
 
-    /**
-     * Create a new job instance.
-     */
-    public function __construct($company,$employee)
+    public function __construct($company, $employee, $password)
     {
         $this->company = $company;
-        // $this->user = $user;
         $this->employee = $employee;
+        $this->password = $password;
     }
 
-    /**
-     * Execute the job.
-     */
-    public function handle(): void
+    public function handle()
     {
-                Mail::to($this->employee->work_email)->send(new CompanyCreationWelcomeMail($this->company, $this->employee));
-        // Mail::to($this->user->email)
-        //     ->send(new CompanyRegistrationWelcomeMail($this->company, $this->user, $this->employee));
+        $employeeModel = MasterEmployee::find($this->employee->id);
+        
+        if (!$employeeModel) {
+            \Log::error('Employee not found for welcome email', ['employee_id' => $this->employee->id]);
+            return;
+        }
+
+        $token = Password::broker('employees')->createToken($employeeModel);
+        $frontendUrl = env('FRONTEND_URL');
+        $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employeeModel->work_email);
+
+        try {
+            Mail::to($employeeModel->work_email)
+                ->send(new CompanyCreationWelcomeMail(
+                    $this->company,
+                    $employeeModel,
+                    $resetUrl,
+                    $this->password,
+                    $this->company->companyUrl
+                ));
+        } catch (\Exception $e) {
+            \Log::error('Email sending failed:', [
+                'error' => $e->getMessage(),
+                'employee_id' => $employeeModel->id
+            ]);
+            throw $e;
+        }
     }
 
     /**
@@ -43,10 +63,9 @@ class SendCompanyCreationWelcomeJob implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        // Log the failure or send notification to admin
         \Log::error('Company registration welcome email failed', [
             'company_id' => $this->company->id,
-            // 'user_id' => $this->user->id,
+            'employee_id' => $this->employee->id ?? 'unknown',
             'error' => $exception->getMessage()
         ]);
     }

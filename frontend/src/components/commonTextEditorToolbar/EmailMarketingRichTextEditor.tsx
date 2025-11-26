@@ -98,41 +98,65 @@ export default function RichTextEditor({
   const [codeContent, setCodeContent] = useState(value)
   const [openVariables, setOpenVariables] = useState(false)
 
-  const insertAtCursor = (html: string) => {
-    const sel = window.getSelection()
-    if (!sel || sel.rangeCount === 0) return
+  const savedSelection = useRef<Range | null>(null)
 
-    const range = sel.getRangeAt(0)
-    range.deleteContents()
-
-    const el = document.createElement("span")
-    el.innerHTML = html
-    const frag = document.createDocumentFragment()
-    let node, lastNode
-    while ((node = el.firstChild)) {
-        lastNode = frag.appendChild(node)
-    }
-    range.insertNode(frag)
-
-    // move cursor after inserted content
-    if (lastNode) {
-        range.setStartAfter(lastNode)
-        range.collapse(true)
-        sel.removeAllRanges()
-        sel.addRange(range)
+    const saveSelection = () => {
+        const sel = window.getSelection()
+        if (sel && sel.rangeCount > 0) {
+            savedSelection.current = sel.getRangeAt(0).cloneRange()
+        }
     }
 
-    onChange(editorRef.current?.innerHTML || "")
+    const restoreSelection = () => {
+        const sel = window.getSelection()
+        if (sel && savedSelection.current) {
+            sel.removeAllRanges()
+            sel.addRange(savedSelection.current)
+        }
+    }
+
+    const insertAtCursor = (html: string) => {
+        const editor = editorRef.current
+        if (!editor) return
+
+        editor.focus() // focus editor to ensure selection
+
+        const sel = window.getSelection()
+        if (!sel || sel.rangeCount === 0) return
+
+        const range = sel.getRangeAt(0)
+        range.deleteContents()
+
+        const el = document.createElement("span")
+        el.innerHTML = html
+        const frag = document.createDocumentFragment()
+        let lastNode: ChildNode | null = null
+        while (el.firstChild) {
+            lastNode = frag.appendChild(el.firstChild)
+        }
+        range.deleteContents()
+        range.insertNode(frag)
+
+        // move cursor after inserted content
+        if (lastNode) {
+            range.setStartAfter(lastNode)
+            range.collapse(true)
+            sel.removeAllRanges()
+            sel.addRange(range)
+        }
+
+        // Update React state to reflect changes
+        onChange(editor.innerHTML)
     }
 
     useEffect(() => {
-    if (editorRef.current && !isCodeView) {
-        // Only update HTML when switching to normal view
-        editorRef.current.innerHTML = value || ""
-        editorRef.current.style.direction = "ltr"
-        editorRef.current.style.unicodeBidi = "bidi-override" // ✅ key fix
-        editorRef.current.style.textAlign = "left"
-    }
+        if (editorRef.current && !isCodeView) {
+            // Only update HTML when switching to normal view
+            editorRef.current.innerHTML = value || ""
+            // editorRef.current.style.direction = "ltr"
+            // editorRef.current.style.unicodeBidi = "bidi-override" // ✅ key fix
+            // editorRef.current.style.textAlign = "left"
+        }
     }, [isCodeView]) // ✅ only run when toggling views
 
     const handleCommand = (command: string, value?: string) => {
@@ -285,7 +309,13 @@ export default function RichTextEditor({
                     <TooltipContent>Toggle Code View</TooltipContent>
                 </Tooltip>
                 
-                <Popover open={openVariables} onOpenChange={setOpenVariables}>
+                <Popover 
+                    open={openVariables}
+                    onOpenChange={(open) => {
+                        if (open) saveSelection()
+                        setOpenVariables(open)
+                    }}
+                >
                     <PopoverTrigger asChild>
                         <Button size="icon" variant="ghost">
                         <Braces className="w-4 h-4" />
@@ -310,21 +340,22 @@ export default function RichTextEditor({
                                 onWheel={(e) => e.stopPropagation()}
                               ></div>
                               <div
-                className="max-h-56 overflow-y-auto custom-scroll"
-                style={{
-                  overscrollBehavior: "contain",
-                  pointerEvents: "auto",
-                }}
-                onWheel={(e) => e.stopPropagation()}
-              >
+                                className="max-h-56 overflow-y-auto custom-scroll"
+                                style={{
+                                overscrollBehavior: "contain",
+                                pointerEvents: "auto",
+                                }}
+                                onWheel={(e) => e.stopPropagation()}
+                            >
                             {OPTIONS.map((option) => (
 
                             <CommandItem
                                 key={option.value}
                                 onSelect={() => {
-                                const token = TEMPLATE_VARIABLES[option.value]
-                                insertAtCursor(token)
-                                setOpenVariables(false)
+                                    restoreSelection() // ✅ restore cursor
+                                    const token = TEMPLATE_VARIABLES[option.value]
+                                    insertAtCursor(token)
+                                    setOpenVariables(false)
                                 }}
                                 className="cursor-pointer"
                             >
@@ -345,7 +376,7 @@ export default function RichTextEditor({
             <div
                 ref={editorRef}
                 className={cn(
-                    "min-h-[250px] p-3 outline-none text-left border border-gray-300 mb-1",
+                    "min-h-[250px] p-3 outline-none text-left border border-gray-300",
                     error && "border border-red-500"
                 )}
                 contentEditable

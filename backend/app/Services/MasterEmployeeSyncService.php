@@ -75,7 +75,7 @@ class MasterEmployeeSyncService
         Log::info('Employee created in master database', [
             'company_id' => $company->id,
             'tenant_employee_id' => $employee->id,
-            'work_email' => $employee->work_email
+            'personal_email' => $employee->personal_email
         ]);
     }
 
@@ -110,9 +110,89 @@ class MasterEmployeeSyncService
             'master_employee_id' => $existingEmployee->id,
             'company_id' => $company->id,
             'tenant_employee_id' => $employee->id,
-            'work_email' => $employee->work_email
+            'personal_email' => $employee->personal_email
+        ]);
+
+        // Update company and reseller email based on employee's personal_email
+        $this->updateCompanyAndResellerEmail($employee, $company);
+    }
+
+    /**
+     * Update company and reseller email based on employee personal_email
+     */
+protected function updateCompanyAndResellerEmail(Employee $employee, Company $company): void
+{
+    try {
+        $masterEmployee = DB::connection('mysql')
+            ->table('employees')
+            ->where('company_id', $company->id)
+            ->where('tenant_employee_id', $employee->id)
+            ->first();
+
+        if (!$masterEmployee) {
+            Log::warning('Employee not found in master database for company/reseller email update', [
+                'company_id' => $company->id,
+                'tenant_employee_id' => $employee->id
+            ]);
+            return;
+        }
+
+        // Update company email and phone using the company_id from employee record
+        if ($masterEmployee->company_id) {
+            $companyUpdateData = [
+                'email' => $employee->personal_email, // Use personal_email instead of work_email
+                'updated_at' => now()
+            ];
+
+            // Update company phone/mobile if employee mobile_no is available
+            if (!empty($employee->mobile_no)) {
+                $companyUpdateData['phone'] = $employee->mobile_no;
+            }
+
+            DB::connection('mysql')
+                ->table('companies')
+                ->where('id', $masterEmployee->company_id)
+                ->update($companyUpdateData);
+            
+            Log::info('Company email and phone updated from employee data', [
+                'company_id' => $masterEmployee->company_id,
+                'new_email' => $employee->personal_email,
+                'new_phone' => $employee->mobile_no ?? 'not updated'
+            ]);
+        }
+
+        // Update reseller email and phone if employee has reseller_id
+        if ($masterEmployee->reseller_id) {
+            $resellerUpdateData = [
+                'email' => $employee->personal_email, // Use personal_email instead of work_email
+                'updated_at' => now()
+            ];
+
+            // Update reseller phone_number if employee mobile_no is available
+            if (!empty($employee->mobile_no)) {
+                $resellerUpdateData['phone_number'] = $employee->mobile_no;
+            }
+
+            DB::connection('mysql')
+                ->table('resellers')
+                ->where('id', $masterEmployee->reseller_id)
+                ->update($resellerUpdateData);
+            
+            Log::info('Reseller email and phone updated from employee personal_email', [
+                'reseller_id' => $masterEmployee->reseller_id,
+                'new_email' => $employee->personal_email,
+                'new_phone_number' => $employee->mobile_no ?? 'not updated'
+            ]);
+        }
+
+    } catch (Exception $e) {
+        Log::error('Failed to update company/reseller email from employee personal_email', [
+            'employee_id' => $employee->id,
+            'company_id' => $company->id,
+            'error' => $e->getMessage()
         ]);
     }
+}
 
     /**
      * Delete employee in master database (soft delete)
@@ -167,7 +247,7 @@ class MasterEmployeeSyncService
             'first_name' => $employee->first_name,
             'last_name' => $employee->last_name,
             'work_email' => $employee->work_email,
-            'personal_email' => $employee->personal_email,
+            'personal_email' => $employee->personal_email, // This is the field we want to update
             'mobile_no' => $employee->mobile_no,
             'work_phone_no' => $employee->work_phone_no,
             'country_id' => $this->validateForeignKeyId('countries', $employee->country_id),
@@ -318,4 +398,5 @@ class MasterEmployeeSyncService
 
         return $result;
     }
+    
 }

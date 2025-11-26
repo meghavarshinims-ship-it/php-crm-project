@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent,
   AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
   AlertDialogFooter, AlertDialogCancel, AlertDialogAction 
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -76,6 +77,7 @@ const MyProfile = () => {
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
+    const [confirmDialog, setConfirmDialog] = useState(false);
     
 
 
@@ -1337,7 +1339,7 @@ const MyProfile = () => {
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end pr-4 sm:pr-6">
-                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
+                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1348,6 +1350,33 @@ const MyProfile = () => {
                     )}
                 </Button>
             </div>
+            <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>Confirm Update</DialogTitle>
+                            <DialogDescription>
+                                Are you sure you want to apply changes to your company account?
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" disabled={loading}>
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button
+                                variant="destructive"
+                                onClick={() => {
+                                    handleUpdateProfile();
+                                    setConfirmDialog(false);
+                                }}
+                                disabled={loading}
+                            >
+                                {loading ? "Updating..." : "Yes, Apply"}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
         </>
     );
 };

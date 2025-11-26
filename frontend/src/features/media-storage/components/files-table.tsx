@@ -120,8 +120,9 @@ const FileIcon = ({
 export function FilesTable({ files, isTrashEnabled }: Props) {
   const { handleDownloadFile } = useMediaStorage()
 
+
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
-  const [selectAll, setSelectAll] = useState(false)
+  //const [selectAll, setSelectAll] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
 
@@ -132,26 +133,26 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
   const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
   const { mutateAsync: rename } = useRenameFile()
-  const { mutateAsync: deleteFile } = useDeleteFile()
+  const { mutateAsync: deleteFile } = useDeleteFile('file')
   const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
   const { mutateAsync: deletePermanent, isPending: loadingDelete } =
     useDeletePermanent()
 
-  const handleSelectAll = (checked: boolean) => {
+  /*const handleSelectAll = (checked: boolean) => {
     setSelectAll(checked)
     if (checked) {
       setSelectedFiles(files.map((file) => file.id))
     } else {
       setSelectedFiles([])
     }
-  }
+  }*/
 
   const handleSelectFile = (fileId: string, checked: boolean) => {
     if (checked) {
       setSelectedFiles((prev) => [...prev, fileId])
     } else {
       setSelectedFiles((prev) => prev.filter((id) => id !== fileId))
-      setSelectAll(false)
+     // setSelectAll(false)
     }
   }
 
@@ -181,7 +182,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
   const handleRestore = async (file: FileItem) => {
     try {
       await restore(file.id)
-      toast.success('File restored successfully!.')
+      toast.success('File restored successfully!.', {duration:3000})
     } catch (error) {
       console.log(error)
       toast.error('Failed to restore folder. Please try again.', {
@@ -212,21 +213,18 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
 
   return (
     <div className='w-full'>
-      <div className='mb-6'>
-        <h1 className='text-2xl font-semibold text-gray-900'>Files</h1>
-      </div>
-
+  
       {/* Desktop Table */}
       <div className='hidden overflow-hidden rounded-lg border md:block'>
         <Table>
           <TableHeader>
             <TableRow className='bg-gray-50'>
-              <TableHead className='w-12'>
+             {/* <TableHead className='w-12'>
                 <Checkbox
                   checked={selectAll}
                   onCheckedChange={handleSelectAll}
                 />
-              </TableHead>
+              </TableHead>*/}
               <TableHead className='font-medium text-gray-900'>Name</TableHead>
               <TableHead className='font-medium text-gray-900'>
                 Updated On
@@ -243,7 +241,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {files.map((file, index) => (
+            {files?.length ? ( files.map((file, index) => (
               <FileRow
                 key={file.id}
                 file={file}
@@ -263,7 +261,15 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                 handleRestore={handleRestore}
                 isLoadingRestore={loadingRestore}
               />
-            ))}
+            ))
+            ) : (
+          <tr>
+            <td colSpan={6} className="text-center py-8 text-gray-500">
+              No files found
+            </td>
+          </tr>
+        )}
+            
           </TableBody>
         </Table>
       </div>
@@ -361,8 +367,8 @@ interface FileRowProps {
 export function FileRow({
   file,
   index,
-  selectedFiles,
-  handleSelectFile,
+ // selectedFiles,
+ // handleSelectFile,
   handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
@@ -375,16 +381,18 @@ export function FileRow({
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
+
+
   return (
     <TableRow className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
-      <TableCell>
+    {/*  <TableCell>
         <Checkbox
           checked={selectedFiles.includes(file.id)}
           onCheckedChange={(checked) =>
             handleSelectFile(file.id, checked as boolean)
           }
         />
-      </TableCell>
+      </TableCell>*/}
       <TableCell>
         <div className='flex items-center gap-3'>
           {/* Assuming FileIcon is typed properly elsewhere */}
