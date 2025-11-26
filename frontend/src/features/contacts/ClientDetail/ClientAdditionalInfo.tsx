@@ -86,8 +86,10 @@ import {
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
-    useInvalidateContactQueries
+    useInvalidateContactQueries,
+    contactKeys
 } from "@/hooks/queries/useContactQueries";
+import { useQueryClient } from "@tanstack/react-query"
 
 type CallRecord = {
     id: number;
@@ -557,7 +559,7 @@ interface ChatSectionProps {
     isWhatsApp: boolean;
     initialMessages: any[];
     contactId: number;
-    canSendCustomMessage: {can_send_custom: boolean, whatsapp_from_number: string};
+    canSendCustomMessage: { can_send_custom: boolean, whatsapp_from_number: string };
     contactData: any
 }
 
@@ -1172,10 +1174,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
         }
 
         try {
-            await updateEmailLogMutation({ 
-                id, 
-                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 }, 
-                contactId: normalizedContactId 
+            await updateEmailLogMutation({
+                id,
+                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 },
+                contactId: normalizedContactId
             });
             toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
         } catch (error) {
@@ -1812,8 +1814,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus);
 
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
-    
+
     const searchParams = useSearch({ strict: false }) as { type?: string; id?: string };
+
+    const queryClient = useQueryClient();
+    const normalizedContactId = Number(contactId);
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
@@ -1998,8 +2003,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         setChatsLoading(showWhatsAppChat ? whatsappLoading : smsLoading);
     }, [showWhatsAppChat, smsLoading, whatsappLoading, setChatsLoading]);
 
-    const isLoading = contactLoading || callLogsLoading || emailLogsLoading || 
-                     notesLoading || tasksLoading;
+    const isLoading = contactLoading || callLogsLoading || emailLogsLoading ||
+        notesLoading || tasksLoading;
 
     if (isLoading) {
         return <ClientAdditionalInfoSkeleton />
@@ -2328,7 +2333,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             )}
                         />
                     </div>
-                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={refreshData} />
+                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2379,7 +2387,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             />
                         )}
                     </div>
-                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={refreshData} />
+                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
