@@ -94,7 +94,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
     const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
-
+    
     const colorClasses = [
         'bg-[#027A48] text-white',
         'bg-[#175CD3] text-white',
