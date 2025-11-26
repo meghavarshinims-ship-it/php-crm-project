@@ -20,7 +20,7 @@ export const API_MAPPING: Record<
 > = {
   LIST_FILES: {
     [STORAGE_PROVIDERS.GOOGLE_DRIVE]: '/drive-list',
-    [STORAGE_PROVIDERS.FILESENTRY]: '/filesentry-folder-list',
+    [STORAGE_PROVIDERS.FILESENTRY]: '/filesentry-files-list',
     [STORAGE_PROVIDERS.NONE]: '',
   },
   ADD_FILE: {
