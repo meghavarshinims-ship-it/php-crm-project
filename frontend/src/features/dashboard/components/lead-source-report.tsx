@@ -105,12 +105,15 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                   <FormItem>
                     <FormLabel>All Pipelines</FormLabel>
                     <Select
-                      onValueChange={(val) => {
-                        field.onChange(val);   
-                        onFilterChange?.(val); 
-                      }}
-                      value={field.value}
-                    >
+                        onValueChange={async (val) => {
+                          setLeadSourceLoading(true);     // 🔹 Start loader
+                          field.onChange(val);
+                          await onFilterChange?.(val);    // 🔹 Wait for API filter result
+                          setLeadSourceLoading(false);    // 🔹 Stop loader
+                        }}
+                        value={field.value}
+                      >
+
                       <FormControl>
                         <SelectTrigger style={{ width: '200px' }}>
                           <SelectValue placeholder="All" />

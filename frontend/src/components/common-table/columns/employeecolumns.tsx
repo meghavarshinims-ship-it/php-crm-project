@@ -361,7 +361,7 @@ export const getEmployeeColumns = ({
                                 </PopoverTrigger>
 
                                 <PopoverContent className="w-[155px] p-0 right-0 absolute" align="end">
-                                    <div className="flex flex-col gap-2 w-full">
+                                    <div className="flex flex-col w-full">
                                         {canEdit && (
                                             <button
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"

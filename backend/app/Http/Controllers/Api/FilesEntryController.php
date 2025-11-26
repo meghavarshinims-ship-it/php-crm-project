@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use App\Models\Tenant\Filesentry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FilesEntryController extends Controller
 {
@@ -302,7 +303,7 @@ private function fetchFolders($token, $parentId = "root",$request)
         $folderName = trim($request->name);
 
   
-        $url = config("services.filesentry.url") . "/api/createFolder";
+        $url = config("services.filesentry.url") . "/api/crm/create-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -315,8 +316,10 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
+
         if ($response->successful()) {
             $data = $response->json();
+
 
             return response()->json([
                 'message'   => 'Folder created',
@@ -342,7 +345,7 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $newName = trim($request->name);
 
-        // Get current folder detail to compare name and find parent
+      /*  // Get current folder detail to compare name and find parent
         $detailUrl = rtrim(config("services.filesentry.url"), "/") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
         $detailResp = $this->httpWithSystemHeaders()->get($detailUrl);
         $currentName = null;
@@ -363,8 +366,8 @@ private function fetchFolders($token, $parentId = "root",$request)
                 'name'      => $currentName,
             ], 200);
         }
-
-        $url = config("services.filesentry.url") . "/api/createFolder";
+*/
+        $url = config("services.filesentry.url") . "/api/crm/rename-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -580,7 +583,7 @@ public function upload(Request $request)
 
         $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
             "token" => $filesEntry->token,
-            "start" => $page,
+            "start" => $page-1,
             "end"   => $perPage,
         ]);
 

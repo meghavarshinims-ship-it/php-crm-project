@@ -986,7 +986,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
         Route::post("filesentry-login", [FilesEntryController::class, "login"]);
-        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get("/filesentry-files-list", [FilesEntryController::class, "listFilesOnly"]);
+          Route::get("/filesentry-files-list-folder", [FilesEntryController::class, "listFolders"]);
         Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
         Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
         Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);
