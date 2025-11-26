@@ -48,7 +48,7 @@ class CompanyCreationWelcomeMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.company.registration-welcome',
+            markdown: 'emails.companycreate.registration-welcome',
             with: [
                 'company' => $this->company,
                 'employee' => $this->employee,

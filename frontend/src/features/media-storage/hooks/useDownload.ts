@@ -5,7 +5,7 @@ import { STORAGE_PROVIDERS } from '../types'
 
 export function useDownloadFile() {
   const { storage } = useParams({
-    from: '/$identifier/_authenticated/media-storage/$storage/$/',
+    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
   })
 
   const parsedStorage = storage
