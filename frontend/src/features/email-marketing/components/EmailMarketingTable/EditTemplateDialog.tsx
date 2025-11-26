@@ -67,7 +67,17 @@ const TEMPLATE_VARIABLES: Record<string, string> = {
   company_name: "{{Company Name}}",
   support_email: "{{Support Email}}",
   year: "{{Year}}",
-}
+  opportunity_name: "{{Opportunity Name}}",
+  opportunity_value: "{{Opportunity Value}}",
+  opportunity_stage: "{{Opportunity Stage}}",
+  opportunity_status: "{{Opportunity Status}}",
+  opportunity_source: "{{Opportunity Source}}",
+  opportunity_business_name: "{{Opportunity Business Name}}",
+  opportunity_pipeline: "{{Opportunity Pipeline}}",
+  task_status: "{{Task Status}}",
+  task_priority: "{{Task Priority}}"
+};
+
 
 const OPTIONS = [
   { label: "Contact ID", value: "contact_id" },
@@ -91,9 +101,21 @@ const OPTIONS = [
   { label: "Appointment Description", value: "appointment_description" },
   { label: "Appointment Location", value: "appointment_location" },
   { label: "Company Name", value: "company_name" },
-  { label: "Support Email", value: "support_email" }, 
+  { label: "Support Email", value: "support_email" },
   { label: "Year", value: "year" },
-]
+
+ 
+  { label: "Opportunity Name", value: "opportunity_name" },
+  { label: "Opportunity Value", value: "opportunity_value" },
+  { label: "Opportunity Stage", value: "opportunity_stage" },
+  { label: "Opportunity Status", value: "opportunity_status" },
+  { label: "Opportunity Source", value: "opportunity_source" },
+  { label: "Opportunity Business Name", value: "opportunity_business_name" },
+  { label: "Opportunity Pipeline", value: "opportunity_pipeline" },
+
+  { label: "Task Status", value: "task_status" },
+  { label: "Task Priority", value: "task_priority" }
+];
 
 export default function EditTemplateDialog({
   open,
