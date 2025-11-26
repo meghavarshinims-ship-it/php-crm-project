@@ -65,14 +65,13 @@ export const companySchema = z
     address: z.string().nonempty("Company address is required").min(3, 'Company address must be at least 3 characters'),
     password: z
     .string()
-    .nonempty("Password is required")
     .max(50, "Password cannot exceed 50 characters")
     .optional()
     .refine(
       (val) => !val || passwordRegex.test(val),
       "Password must contain at least one uppercase letter, one lowercase letter, and one special character"
     ),
-    confirmPassword: z.string().nonempty("Confirm password is required"),
+    confirmPassword: z.string().optional(),
     reseller: z.string().optional(),
     reseller_id: z.number().optional(),
     crm_type: z.string().optional(),
