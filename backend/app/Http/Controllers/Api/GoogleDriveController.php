@@ -176,36 +176,50 @@ public function listFiles(Request $request)
 
         $folderId = $request->input('folder', 'root');
         $pageSize = (int) $request->input('per_page', 50);
-        $pageToken = $request->input('pageToken');
         $page = (int) $request->input('page', 1);
 
-            $search = trim($request->input('search', ''));
-            $sortBy = $request->input('sort_by', 'name');        // name|date|size
-            $sortDirection = strtolower($request->input('sort_direction', 'asc')); // asc|desc
+        $search = trim($request->input('search', ''));
+        $sortBy = $request->input('sort_by', 'name');        
+        $sortDirection = strtolower($request->input('sort_direction', 'asc')); 
 
-            // Google Drive query — only FILES (not folders)
-            $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+        // Query only FILES
+        $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
 
-            // Search filter
-            if ($search) {
-                $search = str_replace("'", "\\'", $search);
-                $query .= " and name contains '{$search}'";
-            }
+        if ($search) {
+            $search = str_replace("'", "\\'", $search);
+            $query .= " and name contains '{$search}'";
+        }
 
-            $params = [
-                'q' => $query,
-                'pageSize' => 1000, // fetch all then paginate manually
-                'fields' => 'files(id, name, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
-            ];
+        $params = [
+            'q' => $query,
+            'pageSize' => 1000,
+            'fields' => 'files(id, name, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
+        ];
 
-        if ($pageToken) $params['pageToken'] = $pageToken;
+        // ---------------------------------------------
+        // 1) LOOP THROUGH ALL PAGES → BUILD FULL LIST
+        // ---------------------------------------------
+        $allFiles = [];
+        $pageToken = null;
 
-        $result = $drive->files->listFiles($params);
-        $files = iterator_to_array($result->getFiles());
+        do {
+            if ($pageToken) $params['pageToken'] = $pageToken;
 
-        $formattedFiles = [];
-        foreach ($files as $file) {
-            $formattedFiles[] = [
+            $response = $drive->files->listFiles($params);
+            $allFiles = array_merge($allFiles, iterator_to_array($response->getFiles()));
+            $pageToken = $response->getNextPageToken();
+
+        } while ($pageToken);
+
+        // Now $allFiles contains ALL files in folder
+        $totalItems = count($allFiles);
+
+        // ---------------------------------------------
+        // 2) FORMAT FILES
+        // ---------------------------------------------
+        $formatted = [];
+        foreach ($allFiles as $file) {
+            $formatted[] = [
                 'id' => $file->getId(),
                 'name' => $file->getName(),
                 'size' => $file->getSize() ? (int)$file->getSize() : 0,
@@ -217,21 +231,38 @@ public function listFiles(Request $request)
             ];
         }
 
-        // Pagination meta
-        $totalItems = count($formattedFiles);
-        $lastPage = (int) ceil($totalItems / $pageSize);
+        // ---------------------------------------------
+        // 3) SORTING
+        // ---------------------------------------------
+        usort($formatted, function ($a, $b) use ($sortBy, $sortDirection) {
+            $valueA = $a[$sortBy] ?? null;
+            $valueB = $b[$sortBy] ?? null;
 
-        $meta = [
-            'total' => $totalItems,
-            'per_page' => $pageSize,
-            'current_page' => $page,
-            'last_page' => $lastPage,
-            'next_page_token' => $result->getNextPageToken(),
-        ];
+            if ($sortDirection === 'asc') {
+                return $valueA <=> $valueB;
+            } else {
+                return $valueB <=> $valueA;
+            }
+        });
+
+        // ---------------------------------------------
+        // 4) MANUAL PAGINATION
+        // ---------------------------------------------
+        $offset = ($page - 1) * $pageSize;
+        $pagedItems = array_slice($formatted, $offset, $pageSize);
+
+        $lastPage = ceil($totalItems / $pageSize);
 
         return response()->json([
-            'data' => $formattedFiles,
-            'meta' => $meta,
+            'data' => $pagedItems,
+            'meta' => [
+                'total' => $totalItems,            // ← TRUE TOTAL
+                'per_page' => $pageSize,
+                'current_page' => $page,
+                'last_page' => $lastPage,
+                'from' => $offset + 1,
+                'to' => $offset + count($pagedItems)
+            ]
         ]);
 
     } catch (\Exception $e) {
@@ -242,7 +273,6 @@ public function listFiles(Request $request)
         ], 403);
     }
 }
-
 
     /**
      * Apply custom sorting to the files array
@@ -611,104 +641,115 @@ public function listFiles(Request $request)
         ]);
     }
 
-    public function listTrash(Request $request)
-    {
-        $status = $this->resolver->status();
+   public function listTrash(Request $request)
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            return response()->json(['data' => [], 'total' => 0]);
-        }
-
-        [$client, $drive] = $this->googleClientFromTenant();
-        $pageSize = (int) $request->input('per_page', 50);
-        $pageToken = $request->input('pageToken');
-
-        // Sorting
-        $sortBy = $request->input('sort_by', 'name'); // name, date, size
-        $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
-
-        $params = [
-            'q' => "trashed = true",
-            'pageSize' => $pageSize,
-            'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
-        ];
-
-        if ($pageToken) {
-            $params['pageToken'] = $pageToken;
-        }
-
-        $result = $drive->files->listFiles($params);
-        $files = iterator_to_array($result->getFiles());
-
-        $totalFiles = 0;
-        $totalFolders = 0;
-        $formattedFiles = [];
-
-        foreach ($files as $file) {
-            $isFolder = strpos($file->getMimeType(), 'folder') !== false;
-
-            if ($isFolder) {
-                $totalFolders++;
-            } else {
-                $totalFiles++;
-            }
-
-            $fileData = [
-                'type' => $isFolder ? 'dir' : 'file',
-                'path' => $file->getId(),
-                'name' => $file->getName(),
-                'size' => $file->getSize() ? (int)$file->getSize() : 0,
-                'size_formatted' => $this->formatFileSize($file->getSize()),
-                'timestamp' => $file->getModifiedTime(),
-                'date_formatted' => $this->formatDate($file->getModifiedTime()),
-                'mimetype' => $file->getMimeType(),
-                'url' => $file->getWebContentLink(),
-                'webViewLink' => $file->getWebViewLink(),
-                'thumbnailLink' => $file->getThumbnailLink(),
-                'is_folder' => $isFolder
-            ];
-
-            // asset_count only for folders
-            if ($isFolder) {
-                try {
-                    $countQuery = "'{$file->getId()}' in parents and trashed = true";
-                    $countResult = $drive->files->listFiles([
-                        'q' => $countQuery,
-                        'fields' => 'files(id)',
-                        'pageSize' => 1000
-                    ]);
-
-                    $assetCount = count(iterator_to_array($countResult->getFiles()));
-                    $fileData['asset_count'] = $assetCount;
-                    $fileData['assets_text'] = sprintf('%02d Assets', $assetCount);
-                } catch (\Exception $e) {
-                    \Log::error('Error getting asset count for trash folder ' . $file->getName() . ': ' . $e->getMessage());
-                    $fileData['asset_count'] = 0;
-                    $fileData['assets_text'] = '00 Assets';
-                }
-            }
-
-            $formattedFiles[] = $fileData;
-        }
-
-        // Apply same sorting
-        $this->applySorting($formattedFiles, $sortBy, $sortDirection);
-
-        return response()->json([
-            'data' => $formattedFiles,
-            'total' => count($formattedFiles),
-            'total_files' => $totalFiles,
-            'total_folders' => $totalFolders,
-            'folder_counts' => [], // same legacy field
-            'nextPageToken' => $result->getNextPageToken(),
-            'page' => $request->input('page', 1),
-            'per_page' => $pageSize,
-            'sort_by' => $sortBy,
-            'sort_direction' => $sortDirection,
-            'current_folder' => 'trash'
-        ]);
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json(['data' => [], 'meta' => []]);
     }
 
+    [$client, $drive] = $this->googleClientFromTenant();
+
+    // Inputs
+    $pageSize = (int) $request->input('per_page', 50);
+    $page = (int) $request->input('page', 1);
+    $search = trim($request->input('search', ''));
+    $sortBy = $request->input('sort_by', 'name');       // name|date|size
+    $sortDirection = strtolower($request->input('sort_direction', 'asc')); // asc|desc
+
+    // Build query
+    $query = "trashed = true";
+
+    if ($search !== '') {
+        $search = str_replace("'", "\\'", $search);
+        $query .= " and name contains '{$search}'";
+    }
+
+    // Fetch all trashed items once (Google pagination is slow)
+    $params = [
+        'q' => $query,
+        'pageSize' => 1000,
+        'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+    ];
+
+    $result = $drive->files->listFiles($params);
+    $files = iterator_to_array($result->getFiles());
+
+    // Format items
+    $formatted = [];
+    $totalFolders = 0;
+    $totalFiles = 0;
+
+    foreach ($files as $file) {
+        $isFolder = strpos($file->getMimeType(), 'folder') !== false;
+
+        if ($isFolder) $totalFolders++;
+        else $totalFiles++;
+
+        $item = [
+            'type'          => $isFolder ? 'dir' : 'file',
+            'id'            => $file->getId(),
+            'name'          => $file->getName(),
+            'size'          => $file->getSize() ? (int)$file->getSize() : 0,
+            'size_formatted'=> $this->formatFileSize($file->getSize()),
+            'timestamp'     => $file->getModifiedTime(),
+            'date_formatted'=> $this->formatDate($file->getModifiedTime()),
+            'mimetype'      => $file->getMimeType(),
+            'webViewLink'   => $file->getWebViewLink(),
+            'webContentLink'=> $file->getWebContentLink(),
+            'thumbnailLink' => $file->getThumbnailLink(),
+            'is_folder'     => $isFolder,
+        ];
+
+        // Count children inside a trashed folder
+        if ($isFolder) {
+            try {
+                $countQuery = "'{$file->getId()}' in parents and trashed = true";
+                $countRes = $drive->files->listFiles([
+                    'q' => $countQuery,
+                    'fields' => 'files(id)',
+                    'pageSize' => 1000
+                ]);
+
+                $assetCount = count(iterator_to_array($countRes->getFiles()));
+            } catch (\Exception $e) {
+                $assetCount = 0;
+            }
+
+            $item['asset_count'] = $assetCount;
+            $item['assets_text'] = sprintf('%02d Assets', $assetCount);
+        }
+
+        $formatted[] = $item;
+    }
+
+    // Sorting
+    $this->applySorting($formatted, $sortBy, $sortDirection);
+
+    // Manual Pagination
+    $total = count($formatted);
+    $lastPage = max(1, (int) ceil($total / $pageSize));
+
+    $paginated = array_slice($formatted, ($page - 1) * $pageSize, $pageSize);
+
+    // Meta structure (same as listFiles)
+    $meta = [
+        'total' => $total,              // overall total
+        'total_files' => $totalFiles,
+        'total_folders' => $totalFolders,
+        'per_page' => $pageSize,
+        'current_page' => $page,
+        'last_page' => $lastPage,
+        'next_page_token' => $result->getNextPageToken(),
+    ];
+
+    return response()->json([
+        'data' => $paginated,
+        'meta' => $meta,
+        'current_folder' => 'trash'
+    ]);
+}
 
     public function restore($id)
     {
