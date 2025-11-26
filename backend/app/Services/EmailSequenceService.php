@@ -402,7 +402,7 @@ class EmailSequenceService
             if (!$model) return null;
 
             if ($model->contact_id) {
-                return Contact::with('tags,owner')->find($model->contact_id);
+                return Contact::with(['tags','owner'])->find($model->contact_id);
             }
 
             if ($model->opportunity_id) {
