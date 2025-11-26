@@ -3123,7 +3123,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   value={field.value ?? []}
                   onValueChange={(val) => {
                     const ownerId = form.getValues("ownerId");
-                    const filtered = val.filter((v: number) => v != ownerId); // remove if owner added
+                    const filtered = val.filter((v: number) => v !== ownerId); // remove if owner added
                     const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
                     field.onChange(uniqueValues);
                   }}
