@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use App\Models\Tenant\Filesentry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FilesEntryController extends Controller
 {
@@ -580,7 +581,7 @@ public function upload(Request $request)
 
         $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
             "token" => $filesEntry->token,
-            "start" => $page,
+            "start" => $page-1,
             "end"   => $perPage,
         ]);
 

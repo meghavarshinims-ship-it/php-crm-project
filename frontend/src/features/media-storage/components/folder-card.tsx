@@ -124,7 +124,7 @@ export const FolderCard = ({
               </button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-40 p-1" align="end">
+            <PopoverContent className="w-40 p-1" align="end" onClick={(e) => e.stopPropagation()} >
               {!isTrashEnabled ? (
                 <>
                   <button
@@ -181,12 +181,7 @@ export const FolderCard = ({
       {/* Title + Info BELOW card */}
       <div className="mt-2 pl-1 w-full">
         <p className="font-medium truncate">{folder.name}</p>
-        <p className="text-sm text-gray-500">
-          {folder.assetCount} Files {/*• {folder.size || "—"}*/}
-        </p>
-        {/*folder.date && (
-          <p className="text-xs text-gray-400">{folder.date}</p>
-        )*/}
+
       </div>
 
       {/* Dialogs */}
