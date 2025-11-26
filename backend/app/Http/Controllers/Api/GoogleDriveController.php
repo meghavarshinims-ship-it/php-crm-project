@@ -97,7 +97,7 @@ class GoogleDriveController extends Controller
 
         $params = [
             'q' => $query,
-            'pageSize' => $pageSize,
+            'pageSize' => 1000,
             'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
         ];
         if ($pageToken) $params['pageToken'] = $pageToken;
