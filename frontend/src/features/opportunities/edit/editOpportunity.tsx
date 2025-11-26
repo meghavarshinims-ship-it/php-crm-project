@@ -2139,8 +2139,8 @@ function normalizeOpportunityData(apiData: any): FormValues {
     primaryContactName: apiData?.contact
       ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim()
       : '',
-    primaryEmail: apiData?.email ?? '',
-    primaryPhoneNo: apiData?.phone_no ?? '',
+    primaryEmail: apiData?.contact?.email ?? '',
+    primaryPhoneNo: apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
     additionalContacts:
       apiData?.additional_contacts?.map((c: any) => c.id) ?? [],
 
@@ -2186,7 +2186,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
     notesModifiedDate: apiData?.notes_modified_date ?? null,
     attachments: null,
     source_id: apiData.source_id,
-    phone_no: apiData?.phone_no ?? '',
+    phone_no: apiData?.contact?.phone_no ?? '',
   }
 }
 
@@ -2853,7 +2853,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       required: true,
                       autoFocus: false,
                     }}
-                    inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-gray-600 focus-within:ring-2 focus-within:ring-ring/90'
+                    inputClass='opacity-50 flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-gray-600 focus-within:ring-2 focus-within:ring-ring/90'
                     buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                     dropdownClass='overflow-auto top-8'
                     // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
