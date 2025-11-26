@@ -572,7 +572,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                         >
                             <FormInput control={form.control} name="first_name" label="First Name" placeholder="Enter First Name" />
                             <FormInput control={form.control} name="last_name" label="Last Name" placeholder="Enter Last Name" />
-                            
+
                             <FormMultiSelect
                                 control={form.control}
                                 name="tags"
@@ -600,13 +600,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             )}
 
                             <div className='relative'>
-                                <FormInput 
-                                    control={form.control} 
-                                    name="email" 
-                                    label="Primary Email" 
-                                    placeholder="Enter Primary Email" 
-                                    onChangeFn={() => setVerifiedPersonalEmail(false)} 
-                                    externalError={verifyingPersonalEmailError} 
+                                <FormInput
+                                    control={form.control}
+                                    name="email"
+                                    label="Primary Email"
+                                    placeholder="Enter Primary Email"
+                                    onChangeFn={() => setVerifiedPersonalEmail(false)}
+                                    externalError={verifyingPersonalEmailError}
                                 />
                                 {verifiedPersonalEmail || form.getValues("is_email_verified") ? (
                                     <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -647,13 +647,13 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
 
                             {/* Secondary Email */}
                             <div className='relative'>
-                                <FormInput 
-                                    control={form.control} 
-                                    name="business_email" 
-                                    label="Secondary Email" 
-                                    placeholder="Enter Secondary Email" 
-                                    onChangeFn={() => setVerifiedWorkEmail(false)} 
-                                    externalError={verifyingWorkEmailError} 
+                                <FormInput
+                                    control={form.control}
+                                    name="business_email"
+                                    label="Secondary Email"
+                                    placeholder="Enter Secondary Email"
+                                    onChangeFn={() => setVerifiedWorkEmail(false)}
+                                    externalError={verifyingWorkEmailError}
                                 />
                                 {verifiedWorkEmail || form.getValues("is_business_email_verified") ? (
                                     <CircleCheckBig className="absolute top-[0%] right-2 text-[var(--crm-btn-color)] w-4 h-4" />
@@ -680,17 +680,17 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             </div>
 
                             <FormInput control={form.control} name="home_budget" label="Project Budget" placeholder="Enter Project Budget" />
-                            
+
                             {permission === "homeBuilder" && (
-                                <FormSelect 
-                                    control={form.control} 
-                                    name="preferredArea" 
-                                    label="Preferred Area" 
-                                    placeholder="Select Preferred Area" 
-                                    options={areaOptions} 
+                                <FormSelect
+                                    control={form.control}
+                                    name="preferredArea"
+                                    label="Preferred Area"
+                                    placeholder="Select Preferred Area"
+                                    options={areaOptions}
                                 />
                             )}
-                            
+
                             {permission === "homeBuilder" && (
                                 <FormSelect
                                     control={form.control}
@@ -701,18 +701,18 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 />
                             )}
 
-                            <FormSelect 
-                                control={form.control} 
-                                name="social_reference" 
-                                label="How did you hear about us" 
-                                placeholder="Select" 
-                                options={hearAboutOptions} 
+                            <FormSelect
+                                control={form.control}
+                                name="social_reference"
+                                label="How did you hear about us"
+                                placeholder="Select"
+                                options={hearAboutOptions}
                             />
-                            
+
                             {permission === "homeBuilder" && (
                                 <FormInput control={form.control} name="intendToBuy" label="Intend to Buy" placeholder="Enter Intend to Buy" />
                             )}
-                            
+
                             {permission === "homeBuilder" && (
                                 <FormMultiSelect
                                     control={form.control}
@@ -734,7 +734,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <FormInput control={form.control} name="linkedin_url" label="LinkedIn URL" placeholder="Enter LinkedIn URL" />
                             <FormInput control={form.control} name="facebook_url" label="Facebook URL" placeholder="Enter Facebook URL" />
                             <FormInput control={form.control} name="instagram_url" label="Instagram URL" placeholder="Enter Instagram URL" />
-                            
+
                             {permission === "homeBuilder" && (
                                 <>
                                     <FormInput control={form.control} name="secondaryName" label="Secondary Name" placeholder="Enter Secondary Name" />
