@@ -1,6 +1,6 @@
 // src/components/contact/ClientDetailForm.tsx (PART 1 - Hooks & State Setup)
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import { Loader2, CircleCheckBig } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -271,12 +271,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
-        // Set contact tags
-        if (contact.tags?.length) {
-            setContactTags(contact.tags);
-            form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
-        }
-
         // Populate all form fields
         form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
         form.setValue('first_name', contact.first_name || '');
@@ -366,6 +360,31 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setSelectedStateId(contact.state_id);
         }
     }, [contact]);
+
+    // Separate effect to ensure tags update when contact.tags changes
+    // Use useMemo to create a stable dependency that detects tag changes
+    const tagsKey = useMemo(() => {
+        if (!contact) return '';
+        return JSON.stringify(contact.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+    }, [contact?.tags, contact?.id]);
+    
+    useEffect(() => {
+        if (!contact) {
+            setContactTags([]);
+            return;
+        }
+
+        // Always sync tags with contact data
+        const tags = contact.tags || [];
+        setContactTags(tags);
+        
+        // Also update form value
+        if (tags.length > 0) {
+            form.setValue('tags', tags.map((t: any) => String(t.id)));
+        } else {
+            form.setValue('tags', []);
+        }
+    }, [tagsKey, contact?.id]); // Watch tags key (stringified) and contact id
 
     // Continue in Part 3...
     // src/components/contact/ClientDetailForm.tsx (PART 3 - Handlers & DND Logic)

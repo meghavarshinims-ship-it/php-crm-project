@@ -2009,6 +2009,31 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     if (isLoading) {
         return <ClientAdditionalInfoSkeleton />
     }
+    const callTabRef = useRef<HTMLDivElement>(null);
+    const emailTabRef = useRef<HTMLDivElement>(null);
+    const notesTabRef = useRef<HTMLDivElement>(null);
+    const taskTabRef = useRef<HTMLDivElement>(null);
+    const documentTabRef = useRef<HTMLDivElement>(null);
+
+    // 2. Create a function to scroll the active tab to top:
+    const scrollActiveTabToTop = () => {
+        const refs: Record<TabKey, React.RefObject<HTMLDivElement | null>> = {
+            call: callTabRef,
+            email: emailTabRef,
+            notes: notesTabRef,
+            task: taskTabRef,
+            document: documentTabRef,
+            chat: { current: null },
+        };
+
+        const currentRef = refs[activeTab as TabKey];
+        if (currentRef?.current) {
+            currentRef.current.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    };
 
     return (
         <div className="rounded-xl border p-3 shadow-sm h-[calc(100vh-50px)] flex flex-col">
@@ -2109,6 +2134,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
+                                                setTimeout(() => scrollActiveTabToTop(), 50);
                                             }
                                         }}
                                         disabled={(activeTab === 'call' && contactData?.dnd_call) ||
@@ -2216,7 +2242,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     )}
                 </div>
 
-                <div className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{
+                <div className="overflow-y-auto pr-1 space-y-4 max-h-full" ref={callTabRef} style={{
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
                 }}>
@@ -2272,7 +2298,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     </div>
                 </TabsContent>
 
-                <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" ref={emailTabRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <EmailHistory
                         groupedEmails={emailLogsData}
                         onDelete={(id: any) => setDeleteMailId(id)}
@@ -2287,7 +2313,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                 </TabsContent>
 
-                <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="notes" className="flex flex-col h-full overflow-y-auto pr-1" ref={notesTabRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     {showCreationModel && (
                         <CreationModel
                             mode={activeTab}
@@ -2339,7 +2365,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     }} />
                 </TabsContent>
 
-                <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" ref={taskTabRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1">
                         {showCreationModel ? (
                             <CreationModel
@@ -2393,7 +2419,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                     }} />
                 </TabsContent>
 
-                <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" ref={documentTabRef} style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1">
                         {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
 
