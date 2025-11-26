@@ -96,18 +96,22 @@ class GoogleDriveController extends Controller
          $search = $request->input('search', '');
          $sortBy = $request->input('sort_by', 'name'); // name, date, size
          $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
+            // Map frontend sort options to Google Drive fields
+            $sortMap = [
+                'name' => 'name',
+                'date' => 'modifiedTime',
+                'size' => 'quotaBytesUsed', // files only, folders usually ignore
+            ];
 
+            $orderBy = $sortMap[$sortBy] ?? 'name';
+            $orderBy .= " $sortDirection";
 
-        $query = "'{$folderId}' in parents and trashed = false";
-        if ($search) {
-            $query .= " and name contains '{$search}'";
-        }
-        
-        $params = [
-            'q' => $query,
-            'pageSize' => 1000,
-            'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
-        ];
+            $params = [
+                'q' => $query,
+                'pageSize' => 200,
+                'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
+                'orderBy' => $orderBy, // <-- add this
+            ];
         if ($pageToken) $params['pageToken'] = $pageToken;
 
         $result = $drive->files->listFiles($params);
