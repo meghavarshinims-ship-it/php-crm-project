@@ -57,7 +57,7 @@ class WhatsAppWebhookController extends Controller
         // echo "Use this signature in x-hub-signature-256 header:\n";
         // echo $signature;exit;
         
-        Log::info('WhatsApp webhook received', ['payload' => $body]);
+        Log::info('WhatsApp webhook received Livessss', ['payload' => $body]);
 
         // Verify the request is from Meta
         if (!$this->verifyWebhookSignature($request)) {
@@ -283,7 +283,7 @@ class WhatsAppWebhookController extends Controller
     {
         $signature = $request->header('x-hub-signature-256');
         $appSecret = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'app_secret');
-
+        Log::warning($signature.' app Secret '.$appSecret);
         if (!$signature || !$appSecret) {
             return false;
         }

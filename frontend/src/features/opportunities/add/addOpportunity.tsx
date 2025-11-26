@@ -267,6 +267,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       resetForm()
       navigate({ to: `/${identifier}/opportunities` })
       queryClient.invalidateQueries({ queryKey: ['opportunities'] });
+      queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Error creating opportunity:', err)

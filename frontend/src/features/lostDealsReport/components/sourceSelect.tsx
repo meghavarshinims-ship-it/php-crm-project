@@ -66,15 +66,19 @@ export function SourceSelect({
     const filteredSources = localSources.filter((src) =>
         src.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
+    const allSelected =
+value.length === localSources.length && localSources.length > 0;
 
     // ✅ Determine selected labels
-    const selectedLabels = localSources
-        .filter((src) => value.includes(src.id))
-        .map((src) => src.name)
-        .join(", ");
+    const selectedLabels = allSelected
+    ? "All"
+    : localSources
+          .filter((src) => value.includes(src.id))
+          .map((src) => src.name)
+          .join(", ");
 
     // ⚡ NEW: Check if all options are selected
-    const allSelected = value.length === localSources.length && localSources.length > 0;
+    // const allSelected = value.length === localSources.length && localSources.length > 0;
 
     return (
         <div className="space-y-2">

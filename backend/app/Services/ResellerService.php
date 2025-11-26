@@ -278,9 +278,7 @@ public function createReseller(Request $request): array
         throw new Exception('Reseller creation failed: ' . $e->getMessage());
     }
 }
-    // ... keep other methods the same ...
 
-    // ... keep other methods the same ...
 
 
     /** ✅ List all resellers with company count */

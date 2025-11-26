@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { CalendarIcon, Search, XCircle } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
@@ -11,6 +11,7 @@ import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
+import axios from "axios";
 
 interface LeadConversionToolbarProps {
     onDataFetched: (rows: any[], total: number, lastPage: number) => void;
@@ -18,6 +19,8 @@ interface LeadConversionToolbarProps {
     page: number;
     perPage: number;
     searchSignal: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
@@ -26,6 +29,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     page,
     perPage,
     searchSignal,
+    sort_by,
+    sort_order
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -34,13 +39,15 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     });
 
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
-    const [sourceIds, setSourceIds] = useState<number[]>([]);  // FIXED
+    const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
     const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
+    const [exporting, setExporting] = useState(false);
+     const [exportMenuOpen, setExportMenuOpen] = useState(false);
+      const menuRef = useRef<HTMLDivElement | null>(null);
 
-    // ⭐ Load defaults
     useEffect(() => {
         const loadDefaults = async () => {
             const from = startOfMonth(new Date());
@@ -53,9 +60,9 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             } catch {}
 
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
-                setSourceIds([]); // ❌ FIXED (previously selected all)
+                setSourceIds(res?.map((s: any) => s.id) || []);
             } catch {}
 
             setTimeout(() => setInitialLoaded(true), 0);
@@ -64,12 +71,9 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         loadDefaults();
     }, []);
 
-    // ⭐ Auto search after defaults are ready
     useEffect(() => {
-        if (initialLoaded) {
-            handleSearch();
-        }
-    }, [initialLoaded, searchSignal]);
+        if (initialLoaded) handleSearch();
+    }, [initialLoaded, sort_by, sort_order, searchSignal]);
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) return;
@@ -82,12 +86,12 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length ? ownerIds : undefined,
-                sourceIds: sourceIds.length ? sourceIds : undefined, // works now
+                sourceIds: sourceIds.length ? sourceIds : undefined,
                 page,
                 limit: perPage,
+                sort_by: sort_by || "Source",
+                sort_order: sort_order || "asc",
             };
-
-            console.log("Filters sent:", filters);
 
             const res = await getLeadConversionReport(filters);
 
@@ -108,17 +112,79 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
-        setSourceIds([]);  // FIXED
+        setSourceIds([]);
         onDataFetched([], 0, 1);
         onSearchTriggered(false);
         setFiltersApplied(false);
     };
+     const handleExport = async () => {
+    if (!dateRange?.from || !dateRange?.to) {
+        toast.warning("Please select a date range.");
+        return;
+    }
+
+    try {
+        setExporting(true);
+
+        const filters = {
+            from: format(dateRange.from, "yyyy-MM-dd"),
+            to: format(dateRange.to, "yyyy-MM-dd"),
+            ownerIds,
+            sort_by,
+            sort_order,
+            export: "excel",
+        };
+
+        const response = await axios.post(
+            "/reports/contacts-opportunities",
+            filters,
+            {
+                responseType: "blob",
+                headers: {
+                    Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                },
+            }
+        );
+        console.log("response=======",response)
+
+        // 🛑 Check content type
+        if (response.data.type === "application/json") {
+            const reader = new FileReader();
+            reader.onload = () => {
+                console.error("Server returned JSON instead of Excel:", reader.result);
+            };
+            reader.readAsText(response.data);
+
+            toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+            return;
+        }
+
+        // Download
+        const blob = new Blob([response.data], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        });
+
+        const url = window.URL.createObjectURL(blob);
+        console.log("url====",url)
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Sales_Performance_Report.xlsx";
+        a.click();
+        window.URL.revokeObjectURL(url);
+
+        toast.success("Excel downloaded!");
+    } catch (err) {
+        toast.error("Failed to export Excel.");
+    } finally {
+        setExporting(false);
+        setExportMenuOpen(false);
+    }
+};
 
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
             <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
 
-                {/* DATE RANGE */}
                 <Popover>
                     <PopoverTrigger asChild>
                         <Button variant="outline" className="w-[240px] justify-start">
@@ -142,12 +208,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
 
-                {/* TEAM MULTISELECT */}
                 <div className="w-[220px]">
                     <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
                 </div>
 
-                {/* SOURCE SELECT */}
                 <div className="w-[220px]">
                     <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>
@@ -165,7 +229,26 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                     )}
                 </div>
             </div>
+            <div className="relative" ref={menuRef}>
+                <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
+                    <FileDown className="w-4 h-4" />
+                    {exporting ? "Exporting..." : "Export"}
+                    <ChevronDown className="w-4 h-4" />
+                </Button>
+
+                {exportMenuOpen && (
+                    <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
+                        <div
+                            className="px-4 py-2 cursor-pointer hover:bg-gray-50"
+                            onClick={handleExport}
+                        >
+                            Excel
+                        </div>
+                    </div>
+                )}
+            </div>
         </div>
+        
     );
 };
 
