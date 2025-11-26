@@ -151,18 +151,6 @@ class GoogleDriveController extends Controller
             ];
         }
 
-        // Pagination meta
-       /* $totalItems = count($formattedFolders);
-        $lastPage = (int) ceil($totalItems / $pageSize);
-
-        $meta = [
-            'total' => $totalItems,
-            'per_page' => $pageSize,
-            'current_page' => $page,
-            'last_page' => $lastPage,
-            'next_page_token' => $result->getNextPageToken(),
-        ];*/
-
         return response()->json([
             'folders' => $formattedFolders,
          //   'meta' => $meta,
@@ -191,13 +179,25 @@ public function listFiles(Request $request)
         $pageToken = $request->input('pageToken');
         $page = (int) $request->input('page', 1);
 
-        $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+            $search = trim($request->input('search', ''));
+            $sortBy = $request->input('sort_by', 'name');        // name|date|size
+            $sortDirection = strtolower($request->input('sort_direction', 'asc')); // asc|desc
 
-        $params = [
-            'q' => $query,
-            'pageSize' => $pageSize,
-            'fields' => 'files(id, name, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
-        ];
+            // Google Drive query — only FILES (not folders)
+            $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+
+            // Search filter
+            if ($search) {
+                $search = str_replace("'", "\\'", $search);
+                $query .= " and name contains '{$search}'";
+            }
+
+            $params = [
+                'q' => $query,
+                'pageSize' => 1000, // fetch all then paginate manually
+                'fields' => 'files(id, name, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
+            ];
+
         if ($pageToken) $params['pageToken'] = $pageToken;
 
         $result = $drive->files->listFiles($params);
