@@ -11,7 +11,7 @@ export const MediaStorageHeader = ({
   isLoading?: boolean
   storageDrive: string
 }) => (
- <header className="flex flex-col md:flex-row md:items-end md:justify-end gap-4">
+ <header className="flex flex-col md:flex-row md:items-end md:justify-end gap-4 mb-4">
 
 
 
