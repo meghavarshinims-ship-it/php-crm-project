@@ -104,7 +104,7 @@ export const FolderCard = ({
     <div className="flex flex-col items-start w-full">
       {/* Folder Card */}
       <Card
-        className="relative w-full h-32 cursor-pointer rounded-xl border border-gray-200 bg-gray-50 
+        className="relative w-full h-32 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 
                    flex items-center justify-center hover:shadow transition"
         onClick={() =>
           navigate({
@@ -175,12 +175,12 @@ export const FolderCard = ({
         </div>
 
         {/* Folder Icon */}
-        <FolderIcon className="w-24 h-24 text-primary" />
+        <FolderIcon className="w-24 h-24 text-primary fill-[#444ce7]" />
       </Card>
 
       {/* Title + Info BELOW card */}
       <div className="mt-2 pl-1 w-full">
-        <p className="font-medium truncate">{folder.name}</p>
+        <p className="text-[14px] lg:text-[15px] xl:text-[16px] truncate">{folder.name}</p>
 
       </div>
 

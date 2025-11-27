@@ -89,7 +89,7 @@ export default function SequenceTableList() {
       setLoading(true);
 
       const sortField = sorting[0]?.id; // name OR created_at
-      let sortOrder = "asc";
+      let sortOrder = "desc";
       if (sorting[0]) {
         sortOrder = sorting[0].desc ? "desc" : "asc";
       }

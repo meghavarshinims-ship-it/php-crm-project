@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card"
-import { DollarSign, Wallet, CircleDollarSign, ArrowLeft, ArrowRight } from "lucide-react"
+import { DollarSign, Wallet, CircleDollarSign, ArrowLeft } from "lucide-react"
 //import { InvoiceSummaryProps } from "../api/invoice";
 
 
@@ -38,7 +38,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
       icon: (
         <div className="flex items-center">
           <DollarSign className="w-5 h-5 text-blue-600" />
-          <ArrowRight className="w-4 h-4 text-blue-600 ml-[-5px]" />
+          <ArrowLeft className="w-4 h-4 text-blue-600 ml-[-5px]" />
         </div>
       ),
       color: "text-blue-600",

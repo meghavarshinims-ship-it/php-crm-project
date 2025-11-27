@@ -44,10 +44,10 @@ export const MediaStorageControls = ({
 
 
    return (
-    <div className='flex flex-col md:flex-row md:items-center md:justify-between'>
+    <div className='flex flex-col lg:flex-row items-start lg:item-center lg:justify-between mb-3 gap-3 lg:gap-0'>
       {/* Left side: Search and Sort */}
-      <div className='flex items-center gap-4'>
-        <div className='relative flex-1 md:w-80'>
+      <div className='flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4'>
+        <div className='relative flex-1 w-full md:w-60 xl:w-72'>
           <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
           <Input
             placeholder='Search'
@@ -58,7 +58,7 @@ export const MediaStorageControls = ({
         </div>
 
         <Select value={sortBy} onValueChange={onSort} >
-          <SelectTrigger className='md:w-48'>
+          <SelectTrigger className='w-full md:w-36'>
             <SelectValue placeholder='Sort by' />
           </SelectTrigger>
           <SelectContent>
@@ -69,11 +69,11 @@ export const MediaStorageControls = ({
       </div>
 
       {/* Right side: Add File, Add Folder, Trash, etc. */}
-      <div className='flex items-center gap-4'>
+      <div className='flex items-center flex-wrap md:flex-nowrap ml-auto ml-0 gap-2 md:gap-0'>
         {/* Add File and Folder Controls */}
         {!isTrashEnabled && (
           <>
-            <input
+            <Input
               type='file'
               className='hidden'
               ref={fileRef}
@@ -82,19 +82,19 @@ export const MediaStorageControls = ({
             />
             <Button
               onClick={() => fileRef?.current?.click()}
-              className='bg-primary'
+              className='bg-primary ml-0 md:ml-3'
               disabled={isLoading}
             >
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />
               ) : (
-                <Plus className='mr-2 h-4 w-4' />
+                <Plus className='h-4 w-4' />
               )}
               Add File
             </Button>
 
-            <Button variant='outline' onClick={onAddFolder}>
-              <FolderPlus className='mr-2 h-4 w-4' />
+            <Button variant='outline' onClick={onAddFolder} className='ml-0 md:ml-3'>
+              <FolderPlus className='h-4 w-4' />
               Add Folder
             </Button>
           </>
@@ -103,22 +103,23 @@ export const MediaStorageControls = ({
         {/* Trash Button */}
         <Button
           variant='outline'
+          className='ml-0 md:ml-3'
           onClick={() => navigate({ to: `/${identifier}/media-storage/${storage}/trash` })}
         >
-          <Trash2 className='mr-2 h-4 w-4' />
+          <Trash2 className='h-4 w-4' />
           Trash
         </Button>
-
+        
    
 
         {/* Disconnect button (Google Drive) */}
         <div className='flex items-center space-x-2'>
           {storageProvider?.provider === 'GOOGLE_DRIVE' && (
-            <Button onClick={handleDisconnectDrive} variant='outline' disabled={disconnecting}>
+            <Button className='ml-0 md:ml-3' onClick={handleDisconnectDrive} variant='outline' disabled={disconnecting}>
               {disconnecting ? (
-                <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                <LoaderCircle className="h-4 w-4 animate-spin" />
               ) : (
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut className="h-4 w-4" />
               )}
               Disconnect
             </Button>
