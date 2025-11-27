@@ -301,7 +301,7 @@ export default function AddSequence({
     // If the template passed is the currently loaded templateData, ensure it's set
     if (template) {
       setTemplateData(template);
-      setFormData((prev) => ({ ...prev, subject: template.subject }));
+      setFormData((prev) => ({ ...prev }));
     }
   };
 
@@ -356,7 +356,7 @@ export default function AddSequence({
         const data = await getTempletById(templateId);
         if (data) {
           setTemplateData(data);
-          setFormData((prev) => ({ ...prev, subject: data.subject }));
+          setFormData((prev) => ({ ...prev }));
         }
       } catch (err) {
         console.error("❌ Error fetching template by ID:", err);
@@ -447,7 +447,7 @@ export default function AddSequence({
         }
       } else {
         setTemplateData(null);
-        setFormData((prev) => ({ ...prev, subject: "" }));
+        setFormData((prev) => ({ ...prev, templates: "" }));
       }
     }
   };
