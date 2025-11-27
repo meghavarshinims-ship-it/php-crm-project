@@ -27,7 +27,7 @@ interface OpportunityConversionToolbarProps {
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
-     page,
+    page,
     perPage,
     sort_by,
     sort_order
@@ -53,6 +53,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [ownersReady, setOwnersReady] = useState(false);
     const [sourcesReady, setSourcesReady] = useState(false);
     const [statusReady, setStatusReady] = useState(false);
+    const canAutoSearch = useRef(false);
+
 
     // DEFAULT DATE RANGE
     useEffect(() => {
@@ -63,9 +65,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         setDatesReady(true);
     }, []);
 
-     useEffect(() => {
-            handleSearch();
-    }, [ sort_by, sort_order, page]);
+    useEffect(() => {
+        if (!canAutoSearch.current) return;
+        handleSearch();
+    }, [sort_by, sort_order, page]);
 
     useEffect(() => {
         const fetchTeamMembers = async () => {
@@ -107,11 +110,14 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     // AUTO FETCH WHEN READY
     useEffect(() => {
         if (datesReady && ownersReady && sourcesReady && statusReady) {
+            canAutoSearch.current = true;
             handleSearch();
         }
     }, [datesReady, ownersReady, sourcesReady, statusReady]);
 
+
     const handleSearch = async () => {
+        console.log("dateRange=====", dateRange?.from, dateRange?.to)
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.");
             return;
@@ -137,10 +143,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
             const result = await getOpportunityConversionReport(filters);
 
             onDataFetched(
-    result.rows,
-    result.total,
-    result.lastPage
-);
+                result.rows,
+                result.total,
+                result.lastPage
+            );
         } catch (error) {
             console.error("❌ API Error:", error);
             toast.error("Failed to fetch opportunity conversion data.");
@@ -176,7 +182,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                 sort_by: sort_by || "Contact_Name",
+                sort_by: sort_by || "Contact_Name",
                 sort_order: sort_order || "dsc",
             };
 
