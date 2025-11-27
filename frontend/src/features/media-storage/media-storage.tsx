@@ -186,7 +186,7 @@ export default function MediaStorage() {
     }))
 
   return (
-    <div className='min-h-screen bg-white p-4 md:p-6'>
+    <div className='min-h-screen bg-white px-2 md:px-3'>
       <div className='mx-auto space-y-6'>
      
          <MediaStorageCommonHeader
