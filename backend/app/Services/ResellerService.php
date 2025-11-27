@@ -68,6 +68,11 @@ public function registerReseller(Request $request): array
             $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
         }
 
+       if ($request->hasFile('favicon')) {
+           $data['favicon'] = $request->file('favicon')->store('company-favicons', 'public');
+        } 
+
+     
         // Generate sequential employee_id
         $lastReseller = Reseller::orderByDesc('id')->first();
         $nextNumber = $lastReseller ? ((int) substr($lastReseller->employee_id, 2) + 1) : 1;
@@ -103,6 +108,9 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
     // Prepare company data for tenant creation
     $companyName = $request->name;
     $identifier = $this->generateCompanyIdentifier($request->name);
+
+
+ 
     
     $companyData = [
         'name' => $companyName,
@@ -117,7 +125,8 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
         'reseller_id' => $reseller->id,
         'is_reseller' => 1,
         'password' => $request->password,
-        'logo' => $reseller->reseller_logo // This copies the same logo path
+        'logo' => $reseller->reseller_logo,
+        'favicon' =>  $reseller->favicon,
 
 
     ];
@@ -154,6 +163,9 @@ private function createTenantForReseller(Request $request, Reseller $reseller): 
     // Also update logo if it exists
     if ($reseller->reseller_logo) {
         $updateData['logo'] = $reseller->reseller_logo;
+    }
+     if ($reseller->favicon) {
+        $updateData['favicon'] = $reseller->favicon;
     }
     
     $tenantResult['company']->update($updateData);
@@ -328,6 +340,7 @@ public function showReseller($id)
         'phone_number' => $reseller->phone_number,
         'company_count' => $reseller->companies_count ?? 0,
         'reseller_logo' => $reseller->reseller_logo_url,
+         'favicon' => $this->formatFaviconUrl($reseller->favicon),
         'employee_id' => $reseller->employee_id,
         'business_name' => $reseller->business_name,
         'business_phone' => $reseller->business_phone,
@@ -341,6 +354,34 @@ public function showReseller($id)
     ];
 }
 
+
+private function formatFaviconUrl($logoValue): ?string
+{
+    if (empty($logoValue)) {
+        \Log::debug('formatLogoUrl: Empty logo value, returning null');
+        return null;
+    }
+    
+    \Log::debug('formatLogoUrl: Processing', ['input' => $logoValue]);
+    
+    // If it's already a full URL, return as-is (this might happen with old data)
+    if (filter_var($logoValue, FILTER_VALIDATE_URL)) {
+        \Log::debug('formatLogoUrl: Already URL, returning as-is');
+        return $logoValue;
+    }
+    
+    // If it contains 'company-logos/', it's a storage path that needs conversion
+    if (strpos($logoValue, 'company-favicons/') !== false) {
+        $logoUrl = asset('storage/' . $logoValue);
+        \Log::debug('formatLogoUrl: Converted storage path to URL', ['path' => $logoValue, 'url' => $logoUrl]);
+        return $logoUrl;
+    }
+    
+    // For any other string, assume it's a storage path
+    $logoUrl = asset('storage/' . $logoValue);
+    \Log::debug('formatLogoUrl: Default conversion', ['path' => $logoValue, 'url' => $logoUrl]);
+    return $logoUrl;
+}
     /** ✅ Update reseller */
    public function updateReseller(Request $request, $id): array
 {
@@ -396,6 +437,17 @@ public function showReseller($id)
         $this->syncResellerLogoWithCompany($reseller, $data['reseller_logo']);
     }
 
+     if ($request->hasFile('favicon')) {
+        if ($reseller->favicon) {
+            Storage::disk('public')->delete($reseller->favicon);
+        }
+
+        $data['favicon'] = $request->file('favicon')->store('company-favicons', 'public');
+
+        // Sync updated logo with linked company
+       $this->syncResellerFaviconWithCompany($reseller, $data['favicon']);
+    }
+
     // Save updates
     $reseller->update($data);
 
@@ -432,6 +484,22 @@ public function showReseller($id)
         $company->update(['logo' => $logoPath]);
     }
 }
+
+    private function syncResellerFaviconWithCompany(Reseller $reseller, string $logoPath): void
+{
+    if ($reseller->companies()->exists()) {
+        $company = $reseller->companies()->first();
+        
+        // Delete old company logo if exists
+        if ($company->logo) {
+            Storage::disk('public')->delete($company->favicon);
+        }
+        
+        // Update company with same logo
+        $company->update(['favicon' => $logoPath]);
+    }
+}
+
 
 
     /** ✅ Delete reseller */
