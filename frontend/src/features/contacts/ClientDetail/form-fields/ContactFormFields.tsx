@@ -220,7 +220,7 @@ export const FormMultiSelect: React.FC<FormMultiSelectProps> = ({
             control={control}
             name={name}
             render={({ field }) => {
-                const selectedValues: string[] = Array.isArray(field.value) ? field.value : [];
+                const selectedValues: any[] = Array.isArray(field.value) ? field.value : [];
 
                 const toggleValue = (val: string) => {
                     let newValues;
