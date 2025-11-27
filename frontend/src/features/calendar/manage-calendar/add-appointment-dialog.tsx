@@ -6,6 +6,7 @@ import { getUserLocation } from '@/api/Employee'
 import { getAllCalendarsList } from '../api/get-calendar'
 import { getAppointmentAvailability } from '../api/get-calendar-availability'
 import AddScheduleModal from '@/features/calendar-event-v2/components/AddScheduleModal'
+import { useInvalidateContactQueries } from '@/hooks/queries/useContactQueries'
 
 export function BookAppointmentDialog({
   open,
@@ -42,6 +43,8 @@ export function BookAppointmentDialog({
   contactId?: string
 }) {
   const [date, setDate] = useState<Date | undefined>()
+  const invalidateContactQueries = useInvalidateContactQueries()
+  const normalizedContactId = contactId ? Number(contactId) : undefined
 
   const [formData, setFormData] = useState({
     calendar: '',
@@ -91,10 +94,10 @@ export function BookAppointmentDialog({
   }, [data])
 
   useEffect(() => {
-    if (contactId) {
-      setFormData((p) => ({ ...p, contact: contactId }))
+    if (normalizedContactId) {
+      setFormData((p) => ({ ...p, contact: String(normalizedContactId) }))
     }
-  }, [contactId])
+  }, [normalizedContactId])
 
   const fetchInitialData = async () => {
     try {
@@ -193,6 +196,12 @@ export function BookAppointmentDialog({
       editData={data}            // pass existing data for edit
       appointmentId={data?.id}   // only for edit mode
       appointmentSource="Contact Source"
-      contactId={contactId} />
+      contactId={normalizedContactId ? String(normalizedContactId) : undefined}
+      contactInvalidateQueries={
+        normalizedContactId
+          ? () => invalidateContactQueries(normalizedContactId)
+          : undefined
+      }
+    />
   )
 }

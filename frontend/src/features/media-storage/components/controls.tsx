@@ -1,8 +1,6 @@
 import { useRef } from 'react'
-import clsx from 'clsx'
-import { FolderPlus, Grid3X3, List, LoaderCircle, Plus,LogOut } from 'lucide-react'
+import { FolderPlus, LoaderCircle, Plus,LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import {
   Select,
   SelectContent,
@@ -10,127 +8,123 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMediaStorage } from '../context/media-storage-context'
-
+import { Search } from 'lucide-react'
+import { Input } from '@/components/ui/input'
+import { Trash2 } from 'lucide-react'
+import { useParams,useNavigate } from '@tanstack/react-router'
 
 export const MediaStorageControls = ({
   sortBy,
   onSort,
-  viewMode,
-  onViewModeChange,
+
   onAddFile,
   onAddFolder,
   isLoading,
+    searchQuery,
+  onSearch,
 }: {
   sortBy: string
   onSort: (value: string) => void
-  viewMode: 'grid' | 'list'
-  onViewModeChange: (mode: 'grid' | 'list') => void
   onAddFile?: (files: FileList) => void
   onAddFolder?: () => void
   onTrashClick?: () => void
   isLoading?: boolean
+    searchQuery: string
+  onSearch: (query: string) => void
+   isTrashEnabled?: boolean
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
-  const { isTrashEnabled, handleTrashView, storageProvider,handleDisconnectDrive,disconnecting } = useMediaStorage()
-  return (
-    <div className='flex flex-col gap-4 md:flex-row md:items-center md:justify-between'>
-      <Select value={sortBy} onValueChange={onSort}>
-        <SelectTrigger className='w-full md:w-48'>
-          <SelectValue placeholder='Sort by' />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value='name-asc'>Name: A to Z</SelectItem>
-          <SelectItem value='name-desc'>Name: Z to A</SelectItem>
-          {/* <SelectItem value='timestamp-asc'>Date: Newest</SelectItem>
-          <SelectItem value='timestamp-desc'>Date: Oldest</SelectItem>
-          <SelectItem value='size-desc'>Size: Largest</SelectItem>
-          <SelectItem value='size-asc'>Size: Smallest</SelectItem> */}
-        </SelectContent>
-      </Select>
+  const { isTrashEnabled, storageProvider,handleDisconnectDrive,disconnecting } = useMediaStorage()
 
-      <div className='flex flex-wrap items-center gap-2'>
-        <input
-          type='file'
-          className='hidden'
-          ref={fileRef}
-          onChange={(e) =>
-            e.target?.files ? onAddFile?.(e.target.files) : null
-          }
-        />
-        <Button
-          onClick={() => {
-            fileRef?.current?.click()
-          }}
-          className='bg-primary'
-          disabled={isLoading}
-        >
-          {isLoading ? (
-            <LoaderCircle className='h-4 w-4 animate-spin' />
-          ) : (
-            <Plus className='mr-2 h-4 w-4' />
-          )}
-          Add File
-        </Button>
+    const navigate = useNavigate()
+  const { identifier, storage } = useParams({
+    from: "/$identifier/_authenticated/media-storage/$storage/$folderId/",
+  })
 
-        <Button variant='outline' onClick={onAddFolder}>
-          <FolderPlus className='mr-2 h-4 w-4' />
-          Add Folder
-        </Button>
-        {/* <Button variant='outline' onClick={onTrashClick}>
-          <Trash2 className='mr-2 h-4 w-4' />
-          Trash
-        </Button> */}
 
-        <div className='bg-white'>
-          <ToggleGroup
-            type='single'
-            value={viewMode}
-            onValueChange={(value) =>
-              value && onViewModeChange(value as 'grid' | 'list')
-            }
-            className='overflow-hidden rounded-2xl shadow-sm'
-          >
-            <ToggleGroupItem
-              value='list'
-              aria-label='List view'
-              className={clsx('px-4 py-2', viewMode === 'list' && 'bg-primary')}
-            >
-              <List className='h-4 w-4' />
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value='grid'
-              aria-label='Grid view'
-              className={clsx('px-4 py-2', viewMode === 'grid' && 'bg-primary')}
-            >
-              <Grid3X3 className='h-4 w-4' />
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </div>
-
-        <div className='flex items-center space-x-2'>
-          <Label htmlFor='airplane-mode'>View Trash</Label>
-          <Switch
-            id='airplane-mode'
-            checked={isTrashEnabled}
-            onCheckedChange={handleTrashView}
+   return (
+    <div className='flex flex-col lg:flex-row items-start lg:item-center lg:justify-between mb-3 gap-3 lg:gap-0'>
+      {/* Left side: Search and Sort */}
+      <div className='flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4'>
+        <div className='relative flex-1 w-full md:w-60 xl:w-72'>
+          <Search className='text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2' />
+          <Input
+            placeholder='Search'
+            value={searchQuery}
+            onChange={(e) => onSearch(e.target.value)}
+            className='pl-10'
           />
         </div>
-           <div className='flex items-center space-x-2'>
-          { storageProvider?.provider === 'GOOGLE_DRIVE' && 
-           <Button
-              onClick={handleDisconnectDrive}
-             variant='outline'
-              disabled={disconnecting}
-            >
-              {disconnecting ? <LoaderCircle className="mr-2 h-4 w-4 animate-spin" /> :   <LogOut className="mr-2 h-4 w-4" />}
-               Disconnect
-            </Button>
-        }
-        </div>
 
+        <Select value={sortBy} onValueChange={onSort} >
+          <SelectTrigger className='w-full md:w-36'>
+            <SelectValue placeholder='Sort by' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='name-asc'>Name: A to Z</SelectItem>
+            <SelectItem value='name-desc'>Name: Z to A</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Right side: Add File, Add Folder, Trash, etc. */}
+      <div className='flex items-center flex-wrap md:flex-nowrap ml-auto ml-0 gap-2 md:gap-0'>
+        {/* Add File and Folder Controls */}
+        {!isTrashEnabled && (
+          <>
+            <Input
+              type='file'
+              className='hidden'
+              ref={fileRef}
+              multiple
+              onChange={(e) => e.target?.files ? onAddFile?.(e.target.files) : null}
+            />
+            <Button
+              onClick={() => fileRef?.current?.click()}
+              className='bg-primary ml-0 md:ml-3'
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <LoaderCircle className='h-4 w-4 animate-spin' />
+              ) : (
+                <Plus className='h-4 w-4' />
+              )}
+              Add File
+            </Button>
+
+            <Button variant='outline' onClick={onAddFolder} className='ml-0 md:ml-3'>
+              <FolderPlus className='h-4 w-4' />
+              Add Folder
+            </Button>
+          </>
+        )}
+
+        {/* Trash Button */}
+        <Button
+          variant='outline'
+          className='ml-0 md:ml-3'
+          onClick={() => navigate({ to: `/${identifier}/media-storage/${storage}/trash` })}
+        >
+          <Trash2 className='h-4 w-4' />
+          Trash
+        </Button>
+        
+   
+
+        {/* Disconnect button (Google Drive) */}
+        <div className='flex items-center space-x-2'>
+          {storageProvider?.provider === 'GOOGLE_DRIVE' && (
+            <Button className='ml-0 md:ml-3' onClick={handleDisconnectDrive} variant='outline' disabled={disconnecting}>
+              {disconnecting ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : (
+                <LogOut className="h-4 w-4" />
+              )}
+              Disconnect
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )

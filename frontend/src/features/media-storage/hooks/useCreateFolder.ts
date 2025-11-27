@@ -11,7 +11,7 @@ export function useCreateFolder() {
       createFolder(storage, name, parentId),
     onSuccess: () => {
       // ✅ refresh the list after folder creation
-      queryClient.invalidateQueries({ queryKey: ['list-files'] })
+      queryClient.invalidateQueries({ queryKey: ['list-folders'] })
     },
   })
 }

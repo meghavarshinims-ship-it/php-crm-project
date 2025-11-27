@@ -23,6 +23,23 @@ export const getAvailableNumbers = async (id: any) => {
   }
 }
 
+export const getAvailableNumbersByState = async (country_id: any, state_id: any) => {
+  try {
+    const response = await axios.get("/get-available-number", {
+      params: { 
+        country_id: country_id || "",
+        region: state_id || ""
+      },
+    });
+
+    console.log("State wise listed:", response)
+    return response.data?.data || [];
+  } catch (error) {
+    console.error("Error fetching available numbers by state", error);
+    throw error;
+  }
+};
+
 //export async function getAvailableNumbers(query: string): Promise<AvailableNumber[]> {
 export const getOrganisationNumbers = async () => {
   try {

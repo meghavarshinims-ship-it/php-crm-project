@@ -945,6 +945,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
+         Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
@@ -986,7 +987,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
         Route::post("filesentry-login", [FilesEntryController::class, "login"]);
-        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get("/filesentry-files-list", [FilesEntryController::class, "listFilesOnly"]);
+          Route::get("/filesentry-files-list-folder", [FilesEntryController::class, "listFolders"]);
         Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
         Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
         Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);
