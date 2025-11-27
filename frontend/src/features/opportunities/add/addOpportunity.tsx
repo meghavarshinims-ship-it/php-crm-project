@@ -420,12 +420,13 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Primary Email</Label>
+                <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
                 <Input
                   placeholder='Enter Primary Email'
                   value={formData.email}
                   readOnly={true}
                   onChange={(e) => handleChange('email', e.target.value)}
+                  className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                 />
                 {errors.email && (
                   <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
@@ -462,9 +463,10 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   onChange={(e) =>
                     handleChange('opportunity_name', e.target.value)
                   }
+                  className={errors.opportunity_name ? 'border-destructive' : ''}
                 />
                 {errors.opportunity_name && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.opportunity_name}
                   </p>
@@ -486,7 +488,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       : selectedPipeline.toString() || ''
                   }
                 >
-                  <SelectTrigger className='w-full'>
+                  <SelectTrigger className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}>
                     <SelectValue placeholder='Select Pipeline' />
                   </SelectTrigger>
                   <SelectContent>
@@ -509,7 +511,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   </SelectContent>
                 </Select>
                 {errors.pipline_id && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.pipline_id}
                   </p>
@@ -524,7 +526,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   }
                   value={formData.opportunity_stage_id || ''}
                 >
-                  <SelectTrigger className='w-full'>
+                  <SelectTrigger className={`w-full ${errors.opportunity_stage_id ? 'border-destructive' : ''}`}>
                     <SelectValue placeholder='Select Stage' />
                   </SelectTrigger>
                   <SelectContent>
@@ -542,7 +544,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   </SelectContent>
                 </Select>
                 {errors.opportunity_stage_id && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                  <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.opportunity_stage_id}
                   </p>
@@ -579,11 +581,11 @@ export function AddOpportunity({ pipeline, stageId }: any) {
               </div>
 
               <div className='space-y-2'>
-                <Label>Value</Label>
+                <Label>Opportunity Amount</Label>
                 <Input
                   type='number'
                   step='0.01'
-                  placeholder='Enter Opportunity Value'
+                  placeholder='Enter Opportunity Amount'
                   value={formData.opportunity_value}
                   onChange={(e) => {
                     const val = e.target.value
@@ -605,13 +607,14 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   value={formData.owner_id}
                   onValueChange={(val) => handleChange('owner_id', val)}
                   placeholder='Select Owner'
+                  errorMessage={errors.owner_id}
                 />
-                {errors.owner_id && (
-                  <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
+                {/* {errors.owner_id && (
+                  <p className='text-destructive flex items-center gap-1 text-xs'>
                     <AlertCircle className='h-4 w-4' />
                     {errors.owner_id}
                   </p>
-                )}
+                )} */}
               </div>
 
               <div className='space-y-2'>

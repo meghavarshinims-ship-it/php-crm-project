@@ -9,6 +9,7 @@ import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { SearchableMultiSelect } from '@/components/ui/searchable-dropdown'
+import { AlertCircle } from 'lucide-react'
 
 type Props = {
   value: any;
@@ -131,7 +132,10 @@ export const TeamMemberSearch = ({
       />
 
       {errorMessage && (
-        <p className='text-destructive mt-1 text-sm'>{errorMessage}</p>
+        <div className='flex items-center gap-1 text-destructive mt-1'>
+          <AlertCircle className='h-4 w-4' />
+          <p className='text-xs'>{errorMessage}</p>
+        </div>
       )}
     </>
   )

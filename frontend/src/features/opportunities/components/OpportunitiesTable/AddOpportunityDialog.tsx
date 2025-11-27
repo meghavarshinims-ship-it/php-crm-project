@@ -248,7 +248,7 @@ export function AddOpportunityDialog({
 
     if (field === 'email') {
       if (!value.trim()) {
-        error = 'Primary Email is required.'
+        error = 'Primary email is required.'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         error = 'Enter a valid email.'
       }
@@ -620,12 +620,13 @@ export function AddOpportunityDialog({
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Primary Email</Label>
+                  <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
                   <Input
                     placeholder='Enter Primary Email'
                     value={formData.email}
                     readOnly={true}
                     onChange={(e) => handleChange('email', e.target.value)}
+                    className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                   />
                   {!formData.email && errors.email && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -666,6 +667,7 @@ export function AddOpportunityDialog({
                     onChange={(e) =>
                       handleChange('opportunity_name', e.target.value)
                     }
+                    className={errors.opportunity_name ? 'border-destructive' : ''}
                   />
                   {errors.opportunity_name && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
@@ -691,7 +693,7 @@ export function AddOpportunityDialog({
                     //  value={selectedPipeline?.toString() || ""}
                     value={formData?.pipline_id?.toString() || ''}
                   >
-                    <SelectTrigger className='w-full'>
+                    <SelectTrigger className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}>
                       <SelectValue placeholder='Select Pipeline' />
                     </SelectTrigger>
                     <SelectContent >
@@ -733,7 +735,7 @@ export function AddOpportunityDialog({
                       }
                       value={formData.opportunity_stage_id || ''}
                     >
-                      <SelectTrigger className='w-full'>
+                      <SelectTrigger className={`w-full ${errors.opportunity_stage_id ? 'border-destructive' : ''}`}>
                         <SelectValue placeholder='Select Stage' />
                       </SelectTrigger>
                       <SelectContent>
@@ -799,11 +801,11 @@ export function AddOpportunityDialog({
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Value</Label>
+                  <Label>Opportunity Amount</Label>
                   <Input
                     type='number'
                     step='0.01'
-                    placeholder='Enter Value'
+                    placeholder='Enter Opportunity Amount'
                     value={formData.opportunity_value}
                     // onChange={(e) => handleChange("opportunity_value", e.target.value)}
                     onChange={(e) => {
@@ -833,6 +835,12 @@ export function AddOpportunityDialog({
                     errorMessage={!formData.owner_id ? errors.owner_id : ''}
                     placeholder='Select Owner'
                   />
+                  {/* {errors.owner_id && (
+                    <p className='text-destructive flex items-center gap-1 text-sm'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.owner_id}
+                    </p>
+                  )} */}
                 </div>
 
                 <div className='space-y-2'>
@@ -840,9 +848,9 @@ export function AddOpportunityDialog({
                     label="Follower"
                     value={formData.followers ?? []}
                     onValueChange={(val) => setFormData((prev) => ({
-                        ...prev,
-                        followers: val,
-                      }))}
+                      ...prev,
+                      followers: val,
+                    }))}
                     className="bg-white"
                     placeholder='Select Followers'
                   />

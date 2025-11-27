@@ -303,3 +303,14 @@ export const getOpportunitiesByStage = async (params: GetOpportunitiesParams) =>
   });
   return data.data;
 };
+
+export const checkPipelineNameExists = async (name: string) => {
+  try {
+    const response = await axios.get('/piplines', { params: { name } });
+    const exactName = response.data.data.filter((pipeline: any) => pipeline.name === name);
+    return exactName.length > 0; // Assumes API returns { exists: boolean }
+  } catch (error) {
+    console.error('Error checking pipeline name:', error);
+    return false;
+  }
+};

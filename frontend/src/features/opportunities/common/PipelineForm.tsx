@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
 
 export interface Stage {
     id: number;
@@ -46,6 +46,50 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const [stageError, setStageError] = useState<string | null>(null);
     const [draggedStage, setDraggedStage] = useState<Stage | null>(null);
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
+    const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
+    const [checkingName, setCheckingName] = useState(false);
+
+    const validatePipelineName = async (name: string) => {
+        if (!name.trim()) {
+            setDuplicateNameError(null);
+            return true;
+        }
+
+        setCheckingName(true);
+        try {
+            // Pass current pipeline ID when editing to exclude it from the check
+            const exists = await checkPipelineNameExists(
+                name.trim(),
+            );
+
+            if (exists) {
+                setDuplicateNameError("A pipeline with this name already exists.");
+                return false;
+            } else {
+                setDuplicateNameError(null);
+                return true;
+            }
+        } catch (error) {
+            console.error('Error validating pipeline name:', error);
+            return true; // Allow submission on validation error
+        } finally {
+            setCheckingName(false);
+        }
+    };
+
+    // 5. Add debounce logic using useEffect
+    useEffect(() => {
+        if (!pipelineName.trim()) {
+            setDuplicateNameError(null);
+            return;
+        }
+
+        const timeoutId = setTimeout(() => {
+            validatePipelineName(pipelineName);
+        }, 500); // Wait 500ms after user stops typing
+
+        return () => clearTimeout(timeoutId);
+    }, [pipelineName, isEdit, editData?.id]);
 
     useEffect(() => {
         const fetchPipelineData = async () => {
@@ -187,6 +231,13 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             setNameError(null);
         }
 
+        if (pipelineName.trim()) {
+            const isValid = await validatePipelineName(pipelineName);
+            if (!isValid) {
+                hasError = true;
+            }
+        }
+
         const validStages = stages.filter((stage) => stage.name.trim() !== "");
 
         if (validStages.length === 0) {
@@ -282,7 +333,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         placeholder="Enter Pipeline Name"
                         value={pipelineName}
                         maxLength={150}
-                        className="break-words"
+                        className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
                         onChange={(e) => {
                             setPipelineName(e.target.value);
                             setNameError(null);
@@ -292,6 +343,17 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                             <AlertCircle className="w-4 h-4" />
                             {nameError}
+                        </p>
+                    )}
+                    {duplicateNameError && (
+                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                            <AlertCircle className="w-4 h-4" />
+                            {duplicateNameError}
+                        </p>
+                    )}
+                    {checkingName && (
+                        <p className="text-xs text-gray-500 mt-1">
+                            Checking availability...
                         </p>
                     )}
                 </div>

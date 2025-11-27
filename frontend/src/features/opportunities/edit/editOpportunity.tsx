@@ -4,6 +4,7 @@ import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
+  AlertCircle,
   Check,
   CheckCheck,
   // Edit,
@@ -1547,7 +1548,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -2777,9 +2778,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     disabled={true}
                   />
                   {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.message}
-                    </p>
+                    <div className='flex items-center gap-1 text-destructive mt-1'>
+                      <AlertCircle className='h-4 w-4' />
+                      <p className='text-xs'>
+                        {fieldState.error.message}
+                      </p>
+                    </div>
                   )}
                 </div>
               )}
@@ -2947,9 +2951,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     className={fieldState.error ? 'border-red-500' : ''}
                   />
                   {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.message}
-                    </p>
+                    <div className='flex items-center gap-1 mt-1 text-destructive'>
+                      <AlertCircle className='h-4 w-4' />
+                      <p className='text-xs'>
+                        {fieldState.error.message}
+                      </p>
+                    </div>
                   )}
                 </div>
               )}
@@ -3427,8 +3434,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
               Created By:{' '}
-              <span className='text-[#455DE4]'>
-                {data?.contact?.first_name + ' ' + data?.contact?.last_name ||
+              <span className='text-[#455DE4] capitalize'>
+                {data?.contact?.owner.username ||
                   'N/A'}
               </span>
             </p>
