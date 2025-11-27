@@ -173,13 +173,19 @@ export const TeamMemberMultiSelect = ({
 
   // Fetch missing team members
   useEffect(() => {
-    if (!value || value.length === 0) {
+    // Ensure value is an array
+    const valueArray = Array.isArray(value) ? value : []
+
+    if (valueArray.length === 0) {
       return
     }
 
+    // Convert values to strings for consistent comparison
+    const stringValues = valueArray.map(v => String(v))
+
     // Find which selected values need to be fetched
-    const missingValues = value.filter(
-      (val: any) =>
+    const missingValues = stringValues.filter(
+      (val) =>
         !searchOptions.some((opt) => opt.value === val) &&
         !cachedMembers.has(val) &&
         !fetchingRef.current.has(val)
@@ -190,11 +196,11 @@ export const TeamMemberMultiSelect = ({
     }
 
     // Mark as fetching
-    missingValues.forEach((val: any) => fetchingRef.current.add(val))
+    missingValues.forEach((val) => fetchingRef.current.add(val))
 
     // Fetch missing team members
     Promise.all(
-      missingValues.map((val: any) =>
+      missingValues.map((val) =>
         getTeamMemberById(val)
           .then((response) => ({
             label: `${response?.data?.first_name ?? 'Unknown'} ${response?.data?.last_name ?? ''}`,
@@ -217,15 +223,19 @@ export const TeamMemberMultiSelect = ({
       })
 
       // Remove from fetching set
-      missingValues.forEach((val: any) => fetchingRef.current.delete(val))
+      missingValues.forEach((val) => fetchingRef.current.delete(val))
     })
   }, [value, searchOptions, cachedMembers])
 
   const mergedOptions = useMemo(() => {
+    // Ensure value is an array
+    const valueArray = Array.isArray(value) ? value : []
+    const stringValues = valueArray.map(v => String(v))
+
     // Get cached members that are currently selected but not in search results
     const missingSelected: { label: string; value: string }[] = []
-    
-    value.forEach((val: any) => {
+
+    stringValues.forEach((val) => {
       if (!searchOptions.some((opt) => opt.value === val)) {
         const cached = cachedMembers.get(val)
         if (cached) {
@@ -236,6 +246,12 @@ export const TeamMemberMultiSelect = ({
 
     return [...missingSelected, ...searchOptions]
   }, [value, cachedMembers, searchOptions])
+
+  // Normalize the value before passing to SearchableMultiSelect
+  const normalizedValue = useMemo(() => {
+    const valueArray = Array.isArray(value) ? value : []
+    return valueArray.map(v => String(v))
+  }, [value])
 
   return (
     <div className="space-y-2">
@@ -250,7 +266,7 @@ export const TeamMemberMultiSelect = ({
         ))}
 
       <SearchableMultiSelect
-        value={value}
+        value={normalizedValue}
         onValueChange={onValueChange}
         placeholder={placeholder}
         searchPlaceholder="Search..."
