@@ -86,14 +86,14 @@ export const FileCard = ({
         )}
       </div>
       <div className='p-3'>
-        <div className='flex items-start justify-between'>
-          <div className='min-w-0 flex-1'>
+        <div className='flex flex-col xl:flex-row items-start justify-between w-full'>
+          <div className='min-w-0 flex-1 w-full'>
             <p className='truncate text-[14px] lg:text-[15px] xl:text-[16px]'>{file.name}</p>
-            <p className='text-sm text-gray-500'>
+            <p className='text-xs xl:text-sm text-gray-500'>
               {file.format} • {file.size}
             </p>
           </div>
-          <span className='ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151]'>
+          <span className='ml-2 rounded-xl bg-gray-100 px-3 py-2 text-xs font-medium text-[#374151] hidden xl:block'>
             {file.type}
           </span>
         </div>

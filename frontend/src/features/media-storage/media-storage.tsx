@@ -94,7 +94,7 @@ export default function MediaStorage() {
         </div>
 
         {/* Folder Grid Skeleton */}
-        <div className='my-6 grid grid-cols-4 gap-4'>
+        <div className='my-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
           {Array.from({ length: 5 }).map((_, idx) => (
             <Card key={idx} className='p-4'>
               <CardContent className='flex flex-col items-center space-y-2'>
@@ -107,7 +107,7 @@ export default function MediaStorage() {
         </div>
 
         {/* Files Grid Skeleton */}
-        <div className='my-6 grid grid-cols-2 gap-4'>
+        <div className='my-6 grid grid-cols-1 md:grid-cols-2 gap-4'>
           {Array.from({ length: 2 }).map((_, idx) => (
             <Card key={idx}>
               <Skeleton className='h-48 w-full rounded-t' />
