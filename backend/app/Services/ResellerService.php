@@ -304,7 +304,7 @@ public function createReseller(Request $request): array
                 'name' => $reseller->name,
                 'no_of_companies' => $reseller->companies_count ?? 0,
                 'email' => $reseller->email,
-                'phone_number' => $reseller->phone_number,
+                'phone_number' => $reseller->phone_number ? '+' . $reseller->phone_number : null,
                 'contact_person' => $reseller->contact_person,
                 'reseller_logo' => $reseller->reseller_logo_url,
                 'employee_id' => $reseller->employee_id,
@@ -335,8 +335,8 @@ public function showReseller($id)
         'zip' => $reseller->zip,
         'business_niche' => $reseller->business_niche,
          'country_id' => $reseller->country_id,   // ✅ must be present
-    'state_id' => $reseller->state_id,       // ✅ must be present
-    'city_id' => $reseller->city_id, 
+        'state_id' => $reseller->state_id,       // ✅ must be present
+        'city_id' => $reseller->city_id, 
        
     ];
 }
