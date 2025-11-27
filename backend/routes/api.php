@@ -945,6 +945,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
+         Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);

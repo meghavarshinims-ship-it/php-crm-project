@@ -303,7 +303,7 @@ private function fetchFolders($token, $parentId = "root",$request)
         $folderName = trim($request->name);
 
   
-        $url = config("services.filesentry.url") . "/api/createFolder";
+        $url = config("services.filesentry.url") . "/api/crm/create-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -316,8 +316,10 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
+
         if ($response->successful()) {
             $data = $response->json();
+
 
             return response()->json([
                 'message'   => 'Folder created',
@@ -343,7 +345,7 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $newName = trim($request->name);
 
-        // Get current folder detail to compare name and find parent
+      /*  // Get current folder detail to compare name and find parent
         $detailUrl = rtrim(config("services.filesentry.url"), "/") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
         $detailResp = $this->httpWithSystemHeaders()->get($detailUrl);
         $currentName = null;
@@ -364,8 +366,8 @@ private function fetchFolders($token, $parentId = "root",$request)
                 'name'      => $currentName,
             ], 200);
         }
-
-        $url = config("services.filesentry.url") . "/api/createFolder";
+*/
+        $url = config("services.filesentry.url") . "/api/crm/rename-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,

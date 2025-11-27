@@ -39,7 +39,7 @@ import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
 import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
-import { MultiSelectField } from '../form/Multiselect'
+// import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
@@ -171,7 +171,7 @@ function AddContact(): React.ReactElement {
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   // const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
   // const [states, setStates] = useState([]);
@@ -638,12 +638,12 @@ function AddContact(): React.ReactElement {
     }
   }
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(
-    (emp) => ({
-      label: `${emp.username}`,
-      value: emp.id.toString(),
-    })
-  )
+  // const employeeOptions: { label: string; value: string }[] = employees.map(
+  //   (emp) => ({
+  //     label: `${emp.username}`,
+  //     value: emp.id.toString(),
+  //   })
+  // )
 
   const CustomFormMessage = ({
     error,
@@ -960,51 +960,55 @@ function AddContact(): React.ReactElement {
                   }}
                 />
 
-                <Controller
-                  control={form.control}
-                  name="owner_id"
-                  rules={{ required: "Owner is required" }}
-                  render={({ field, fieldState }) => (
-                    <div className="space-y-2">
-                      <TeamMemberSearch
-                        label={
-                          <Label>
-                            Owner<span className="text-red-500">*</span>
-                          </Label>
-                        }
-                        value={field.value}
-                        onValueChange={(val) => field.onChange(val)}
-                        placeholder="Select Owner"
-                      />
+                {permission && permission === 'homeBuilder' && (
+                  <>
 
-                      {fieldState.error && (
-                        <p className="text-destructive flex items-center gap-1 text-sm">
-                          <AlertCircle className="h-4 w-4" />
-                          {fieldState.error.message}
-                        </p>
+                    <Controller
+                      control={form.control}
+                      name="owner_id"
+                      rules={{ required: "Owner is required" }}
+                      render={({ field, fieldState }) => (
+                        <div className="space-y-2">
+                          <TeamMemberSearch
+                            label={
+                              <Label>
+                                Owner (Assign To)
+                              </Label>
+                            }
+                            value={field.value}
+                            onValueChange={(val) => field.onChange(val)}
+                            placeholder="Select Owner"
+                          />
+
+                          {fieldState.error && (
+                            <p className="text-destructive flex items-center gap-1 text-sm">
+                              <AlertCircle className="h-4 w-4" />
+                              {fieldState.error.message}
+                            </p>
+                          )}
+                        </div>
                       )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  control={form.control}
-                  name="followers"
-                  render={({ field }) => (
-                    <TeamMemberMultiSelect
-                      label="Follower"
-                      value={field.value ?? []}
-                      onValueChange={(val) => {
-                        const ownerId = form.getValues("owner_id");
-                        const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
-                        const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
-                        field.onChange(uniqueValues);
-                      }}
-                      className="bg-white"
-                      placeholder="Select Followers"
                     />
-                  )}
-                />
+
+                    <Controller
+                      control={form.control}
+                      name="followers"
+                      render={({ field }) => (
+                        <TeamMemberMultiSelect
+                          label="Follower"
+                          value={field.value ?? []}
+                          onValueChange={(val) => {
+                            const ownerId = form.getValues("owner_id");
+                            const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
+                            const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
+                            field.onChange(uniqueValues);
+                          }}
+                          className="bg-white"
+                          placeholder="Select Followers"
+                        />
+                      )}
+                    />
+                  </>)}
 
                 {/* <InputField
                   name="password"
@@ -1273,30 +1277,6 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 /> */}
-
-                {permission && permission === 'homeBuilder' && (
-                  <SelectField
-                    name='owner_id'
-                    label='Owner (Assign To)'
-                    placeholder='Select Owner'
-                    options={employeeOptions}
-                    form={form}
-                  />
-                )}
-
-                {permission && permission === 'homeBuilder' && (
-                  <MultiSelectField
-                    name='followers'
-                    label='Followers'
-                    placeholder='Select Followers'
-                    options={employeeOptions}
-                    form={form}
-                    openDropdown={openDropdown}
-                    setOpenDropdown={setOpenDropdown}
-                  />
-                )}
-
-
               </div>
             </section>
 

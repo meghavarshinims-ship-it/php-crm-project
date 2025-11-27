@@ -32,6 +32,7 @@ const ConfirmDeleteDocument = ({ open, setOpen, deleteDocumentId, contactId }: P
         try {
             await deleteDocument(contactId, { "media_id": Number(deleteDocumentId) })
             queryClient.invalidateQueries({ queryKey: contactKeys.detail(contactId) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.activities(contactId) });
             toast.success('Document deleted successfully', {
                 duration: 3000
             })

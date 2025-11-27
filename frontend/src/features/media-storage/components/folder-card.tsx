@@ -54,9 +54,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await rename({ id: folder.id, name: newName });
-      toast.success("Folder renamed successfully!");
+      toast.success("Folder renamed successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to rename folder. Please try again.");
+      toast.error("Failed to rename folder. Please try again.",{duration:3000});
     } finally {
       setLoading(false);
       setIsRenameOpen(false);
@@ -68,9 +68,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await deleteFile(folder.id);
-      toast.success("Folder moved to trash successfully!");
+      toast.success("Folder moved to trash successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to move folder to trash.");
+      toast.error("Failed to move folder to trash.",{duration:3000});
     } finally {
       setLoading(false);
       setActionsOpen(false);
@@ -80,9 +80,9 @@ export const FolderCard = ({
   const handleRestore = async () => {
     try {
       await restore(folder.id);
-      toast.success("Folder restored successfully!");
+      toast.success("Folder restored successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to restore folder.");
+      toast.error("Failed to restore folder.",{duration:3000});
     } finally {
       setActionsOpen(false);
     }
@@ -91,9 +91,9 @@ export const FolderCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(folder.id);
-      toast.success("Folder deleted permanently!");
+      toast.success("Folder deleted permanently!",{duration:3000});;
     } catch {
-      toast.error("Failed to delete permanently.");
+      toast.error("Failed to delete permanently.",{duration:3000});
     } finally {
       setActionsOpen(false);
       setConfirmDeleteDialog(false);
