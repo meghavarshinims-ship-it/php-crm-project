@@ -17,6 +17,7 @@ export interface FileItem {
   mimetype?: string
   date_formatted?: string
   timestamp?: string
+    fromType:string | undefined | null
 }
 
 export interface FileManagerProps {
@@ -55,6 +56,7 @@ export interface DriveItem {
   webViewLink: string | null
   thumbnailLink: string | null
   asset_count?: number
+  fromType:string | undefined | null
 }
 
 

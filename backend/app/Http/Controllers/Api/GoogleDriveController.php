@@ -228,6 +228,7 @@ public function listFiles(Request $request)
                 'webViewLink' => $file->getWebViewLink(),
                 'webContentLink' => $file->getWebContentLink(),
                 'thumbnailLink' => $file->getThumbnailLink(),
+                 'fromType'      => 'GDRIVE',
             ];
         }
 
