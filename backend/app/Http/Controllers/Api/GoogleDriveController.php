@@ -251,10 +251,13 @@ public function listFiles(Request $request)
         // ---------------------------------------------
         $formatted = [];
         foreach ($allFiles as $file) {
+
+            $mimeType = $file->getMimeType(); // e.g., "image/png"
+            $shortType = explode('/', $mimeType)[1] ?? null; // returns "png" 
             $formatted[] = [
                 'id' => $file->getId(),
                 'name' => $file->getName(),
-                'mimetype'       => $file->getMimeType(),
+                'mimetype'       => $shortType,
                 'size' => $file->getSize() ? (int)$file->getSize() : 0,
                 'size_formatted' => $this->formatFileSize($file->getSize()),
                 'timestamp' => $file->getModifiedTime(),
