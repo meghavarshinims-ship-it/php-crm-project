@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { createSource } from "@/api/Opportunity"
 import { Loader2 } from "lucide-react"
-
+import { useTranslation } from "react-i18next";
 export function formatSourceResponse(res: any): any {
+    
     return {
         id: res.id,
         source: res.name,
@@ -24,11 +25,12 @@ export function formatSourceResponse(res: any): any {
 }
 
 export function AddSourceDialog({ setLeadData }: any) {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false)
     const [newSource, setNewSource] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState("");
-
+    
     const handleAddSource = async () => {
         // if (!newSource.trim()) {
         //     toast.error("Enter the Source", {duration:300})
@@ -58,7 +60,7 @@ export function AddSourceDialog({ setLeadData }: any) {
             setLoading(false)
         }
     }
-
+    
     return (
         <>
             {/* 👉 Button to open the dialog */}
@@ -67,7 +69,7 @@ export function AddSourceDialog({ setLeadData }: any) {
                 onClick={() => setOpen(true)}
                 className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] hover:text-white"
             >
-                + Add new
+                 {t("dashboard.addNew")}
             </Button>
 
             {/* 👉 Dialog */}
@@ -81,15 +83,15 @@ export function AddSourceDialog({ setLeadData }: any) {
 
 
                     <DialogHeader>
-                        <DialogTitle>Add New Source</DialogTitle>
+                        <DialogTitle>{t("dashboard.addNewSource")}</DialogTitle>
                         {/*<DialogDescription>Search or create a new source</DialogDescription>*/}
                     </DialogHeader>
 
                     <div className="flex flex-col space-y-0">
-                        <Label htmlFor="newSource" className="mb-2">Source<span className='text-destructive'>*</span></Label>
+                        <Label htmlFor="newSource" className="mb-2">{t("dashboard.table.source")}<span className='text-destructive'>*</span></Label>
                         <Input
                             id="newSource"
-                            placeholder="Enter new source"
+                            placeholder={t("dashboard.enterSource")}
                             value={newSource}
                             onChange={(e) => {
                                 setNewSource(e.target.value);
@@ -104,7 +106,7 @@ export function AddSourceDialog({ setLeadData }: any) {
 
                     <DialogFooter>
                         <DialogClose asChild>
-                            <Button variant="outline">Cancel</Button>
+                            <Button variant="outline">{t("dashboard.cancelButton")}</Button>
                         </DialogClose>
                         <Button
                             onClick={handleAddSource}
@@ -114,10 +116,10 @@ export function AddSourceDialog({ setLeadData }: any) {
                             {loading ? (
                             <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
+                            {t("dashboard.addingButton")}
                             </>
                             ) : (
-                            'Add'
+                             <>{t("dashboard.addButton")}</>
                             )}
 
                         </Button>
