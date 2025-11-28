@@ -1,5 +1,7 @@
 // src/main.tsx
 import { StrictMode } from 'react'
+import "./i18n";  // ✅ initialization runs here
+
 import ReactDOM from 'react-dom/client'
 import { AxiosError } from 'axios'
 import {
@@ -95,7 +97,7 @@ if (!rootElement.innerHTML) {
         <AuthProvider>
           <ThemeProvider defaultTheme='light' storageKey='vite-ui-theme'>
             <FontProvider>
-              <RouterProvider router={router} />
+                <RouterProvider router={router} />
             </FontProvider>
           </ThemeProvider>
         </AuthProvider>
