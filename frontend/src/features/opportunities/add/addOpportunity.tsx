@@ -8,7 +8,6 @@ import {
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
-  getSources,
   getStatuses,
 } from '@/api/Opportunity'
 import { getContactById, getTags } from '@/api/contact'
@@ -28,10 +27,10 @@ import {
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { useQueryClient } from '@tanstack/react-query'
-import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import { FormProvider, useForm } from 'react-hook-form'
 import PhoneInput from 'react-phone-input-2'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 type Pipeline = {
   id: number
@@ -68,7 +67,6 @@ export const processTags = (tags: Tag[]) =>
 export function AddOpportunity({ pipeline, stageId }: any) {
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
-  const [sources, setSources] = useState<any[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
   const form = useForm({
     defaultValues: {
@@ -290,21 +288,21 @@ export function AddOpportunity({ pipeline, stageId }: any) {
   }
 
   const safeFetch = async <T,>(
-      fn: () => Promise<T>,
-      setter: React.Dispatch<React.SetStateAction<T>>
-    ): Promise<void> => {
-      try {
-        const res = await fn()
-        if (fn.name === "getTags") {
-          const formattedData = processTags(res as any)
-          setTags(formattedData as any)
-        } else {
-          setter(res)
-        }
-      } catch (error) {
-        console.error(`Failed to fetch ${fn.name}:`, error)
+    fn: () => Promise<T>,
+    setter: React.Dispatch<React.SetStateAction<T>>
+  ): Promise<void> => {
+    try {
+      const res = await fn()
+      if (fn.name === "getTags") {
+        const formattedData = processTags(res as any)
+        setTags(formattedData as any)
+      } else {
+        setter(res)
       }
+    } catch (error) {
+      console.error(`Failed to fetch ${fn.name}:`, error)
     }
+  }
 
   const fetchStagesForPipeline = async (pipelineId: number) => {
     try {
@@ -321,7 +319,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       safeFetch(getStatuses, setStatuses),
       safeFetch(getTags, setTags),
       // safeFetch(getContact, setContact),
-      safeFetch(getSources, setSources),
+      // safeFetch(getSources, setSources),
       safeFetch(getIndustryTypes, setIndustryTypes),
     ])
 
@@ -636,17 +634,18 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 </div>
 
                 <div className='space-y-2'>
-                  <SourceSelect
-                    onChange={(e) => handleChange('opportunity_source', e)}
-                    sources={sources}
-                    value={formData.opportunity_source}
-                    setValue={(val: any) =>
-                      handleChange('opportunity_source', val)
-                    }
-                    onSourceAdd={() => {
-                      safeFetch(getSources, setSources)
-                    }}
-                  />
+                  <SourceSearch
+                      label={
+                        <Label className='mb-2'>
+                          Source
+                        </Label>
+                      }
+                      value={formData.opportunity_source}
+                      onValueChange={(value) => {
+                        setValue('opportunity_source', value)
+                      }}
+                      errorMessage={!formData.opportunity_source ? errors?.opportunity_source : ''}
+                    />
                 </div>
 
                 <div className='space-y-2'>

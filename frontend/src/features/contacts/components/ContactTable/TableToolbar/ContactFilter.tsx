@@ -9,7 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { usePermissionStore } from '@/stores/permissionStore'
 import { handleSearchContact } from '../TableToolbar'
 import { Input } from "@/components/ui/input"
-
+import { useTranslation } from "react-i18next";
 const getFilledFields = (obj: Record<string, any>) => {
   return Object.fromEntries(
     Object.entries(obj).filter(
@@ -62,7 +62,7 @@ export function FilterBlock() {
   const advancedFilter = useContactStore((state) => state.advancedFilters)
   const setAdvancedFilters = useContactStore((state) => state.setAdvancedFilters)
   const industryType = usePermissionStore((state) => state.industryType)
-
+  const { t } = useTranslation();
   return (
     <>
       {/* Filter Toggle Button */}
@@ -75,7 +75,7 @@ export function FilterBlock() {
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          <p>Filters</p>
+          <p> {t("contact.filters")}</p>
         </TooltipContent>
       </Tooltip>
 
@@ -94,7 +94,7 @@ export function FilterBlock() {
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold">Advanced Filter</h2>
+          <h2 className="text-lg font-semibold">{t("contact.advanced_filters")}</h2>
           <button onClick={() => {
             handleResetFilter(setAdvancedFilters)
             setIsOpen(false)
@@ -106,37 +106,37 @@ export function FilterBlock() {
         {/* Content */}
         <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-100px)] pb-32">
           <div>
-            <label className="text-sm font-medium">First Name</label>
+            <label className="text-sm font-medium">{t("contact.first_name")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter First Name"
+              placeholder={t("contact.placeholder_first_name")}
               value={advancedFilter.first_name}
               onChange={(e) => { setAdvancedFilters({ ...advancedFilter, first_name: e.target.value }) }}
             />
           </div>
           <div>
-            <label className="text-sm font-medium">Last Name</label>
+            <label className="text-sm font-medium">{t("contact.last_name")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter Last Name"
+              placeholder={t("contact.placeholder_last_name")}
               value={advancedFilter.last_name}
               onChange={(e) => { setAdvancedFilters({ ...advancedFilter, last_name: e.target.value }) }}
             />
           </div>
           <div>
-            <label className="text-sm font-medium">Email Address</label>
+            <label className="text-sm font-medium">{t("contact.email_addr")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter Email Address"
+              placeholder={t("contact.placeholder_email_addr")}
               value={advancedFilter.email}
               onChange={(e) => { setAdvancedFilters({ ...advancedFilter, email: e.target.value }) }}
             />
           </div>
           <div>
-            <label className="text-sm font-medium">Phone No</label>
+            <label className="text-sm font-medium">{t("contact.phone_no")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter Phone No"
+              placeholder={t("contact.placeholder_phone_no")}
               value={advancedFilter.phone_no}
               onChange={(e) => { 
                 const onlyNumbers = e.target.value.replace(/[^0-9]/g, '').slice(0, 15);
@@ -144,21 +144,22 @@ export function FilterBlock() {
               }}
             />
           </div>
+          
           <div>
-            <label className="text-sm font-medium">Logs/ Notes</label>
+            <label className="text-sm font-medium">{t("contact.logs")}</label>
             <Input
               className="w-full mt-1 border rounded px-3 py-2 text-sm"
-              placeholder="Enter Logs/ Notes"
+              placeholder={t("contact.placeholder_logs")}
               value={advancedFilter.logNotes}
               onChange={(e) => { setAdvancedFilters({ ...advancedFilter, logNotes: e.target.value }) }}
             />
           </div>
           {industryType === 'homeBuilder' && (
             <div>
-              <label className="text-sm font-medium">Realtor</label>
+              <label className="text-sm font-medium">{t("contact.realtor")}</label>
               <Input
                 className="w-full mt-1 border rounded px-3 py-2 text-sm"
-                placeholder="Enter Realtor"
+                placeholder={t("contact.placeholder_realtor")}
                 value={advancedFilter.realtor}
                 onChange={(e) => { setAdvancedFilters({ ...advancedFilter, realtor: e.target.value }) }}
               />
@@ -166,11 +167,10 @@ export function FilterBlock() {
           )}
           {/* Add other fields here as needed */}
         </div>
-
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[44px] w-[144px] text-sm'>Reset</Button>
-          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>Apply</Button>
+          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[44px] w-[144px] text-sm'>{t("contact.reset")}</Button>
+          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button>
         </div>
       </div>
     </>
