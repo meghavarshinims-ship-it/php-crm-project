@@ -22,12 +22,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import {
   Popover,
@@ -61,6 +55,7 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
   const [imageUrl, setImageUrl] = useState('')
   const [selectedColor, setSelectedColor] = useState<string>('')
   const [savedSelection, setSavedSelection] = useState<Range | null>(null)
+  const [showAlignment, setShowAlignment] = useState(false)
 
   const handleInsert = () => {
     if (imageUrl.trim()) {
@@ -466,53 +461,59 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
           </Popover>
 
           {/* Alignment Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant='ghost' size='icon' disabled={disabled}>
-                    <img src={AlignIcon} alt='Align' className='h-4 w-4' />
+          <Popover open={showAlignment} onOpenChange={setShowAlignment}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="icon" disabled={disabled} onClick={(e) => {
+                    e.stopPropagation();
+                    setShowAlignment(!showAlignment)
+                  }}>
+                    <img src={AlignIcon} alt="Align" className="h-4 w-4" />
                   </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Text Alignment</p>
-                </TooltipContent>
-              </Tooltip>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Text Alignment</p>
+              </TooltipContent>
+            </Tooltip>
 
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className='flex flex-col items-start'>
-              <DropdownMenuItem
+            <PopoverContent className="flex flex-col items-start p-2 w-40">
+              <button
+                className="flex items-center w-full px-2 py-1.5 text-sm hover:bg-accent rounded cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation()
-                  exec('justifyLeft')
+                  exec("justifyLeft")
                 }}
-                className='cursor-pointer'
               >
-                <AlignLeftIcon className='mr-2 h-4 w-4' />
+                <AlignLeftIcon className="mr-2 h-4 w-4" />
                 Align Left
-              </DropdownMenuItem>
-              <DropdownMenuItem
+              </button>
+
+              <button
+                className="flex items-center w-full px-2 py-1.5 text-sm hover:bg-accent rounded cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation()
-                  exec('justifyCenter')
+                  exec("justifyCenter")
                 }}
-                className='cursor-pointer'
               >
-                <AlignCenterIcon className='mr-2 h-4 w-4' />
+                <AlignCenterIcon className="mr-2 h-4 w-4" />
                 Center
-              </DropdownMenuItem>
-              <DropdownMenuItem
+              </button>
+
+              <button
+                className="flex items-center w-full px-2 py-1.5 text-sm hover:bg-accent rounded cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation()
-                  exec('justifyRight')
+                  exec("justifyRight")
                 }}
-                className='cursor-pointer'
               >
-                <AlignRightIcon className='mr-2 h-4 w-4' />
+                <AlignRightIcon className="mr-2 h-4 w-4" />
                 Align Right
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </button>
+            </PopoverContent>
+          </Popover>
+
 
           {/* Link */}
           <Tooltip>
@@ -636,42 +637,54 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
         </div>
 
         {/* Enhanced Link Dialog */}
-        <Dialog open={showLinkDialog} onOpenChange={setShowLinkDialog}>
-          <DialogContent>
+        <Dialog
+          open={showLinkDialog}
+          onOpenChange={(isOpen) => {
+            setShowLinkDialog(isOpen);
+
+            // when dialog is closing, reset fields
+            if (!isOpen) {
+              setLinkUrl('');
+              setLinkDisplayText('');
+            }
+          }}
+        >
+          <DialogContent className='bg-white'>
             <DialogHeader>
               <DialogTitle>Insert Link</DialogTitle>
             </DialogHeader>
-            <div className='space-y-4'>
+
+            <div className="space-y-4">
               <div>
-                <label className='block text-sm font-medium text-gray-700 mb-2'>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Display as
                 </label>
-                <input
-                  type='text'
+                <Input
+                  type="text"
                   value={linkDisplayText}
                   onChange={(e) => setLinkDisplayText(e.target.value)}
-                  placeholder='Text to display'
-                  className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+                  placeholder="Text to display"
+                  className="w-full rounded-md border p-3"
                 />
               </div>
 
               <div>
-                <label className='block text-sm font-medium text-gray-700 mb-2'>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
                   Web address (URL)
                 </label>
                 <input
-                  type='url'
+                  type="url"
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
-                  placeholder='https://example.com'
-                  className='w-full rounded-md border border-gray-300 p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none'
+                  placeholder="https://example.com"
+                  className="w-full rounded-md border p-3"
                   autoFocus
                 />
               </div>
 
-              <div className='flex justify-end gap-2'>
+              <div className="flex justify-end gap-2">
                 <Button
-                  variant='secondary'
+                  variant="secondary"
                   onClick={(e) => {
                     e.stopPropagation()
                     setShowLinkDialog(false)
@@ -681,17 +694,16 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
                 >
                   Cancel
                 </Button>
-                <Button
-                  onClick={handleInsertLink}
-                  disabled={!linkUrl.trim()}
-                >
+
+                <Button onClick={handleInsertLink} disabled={!linkUrl.trim()}>
                   OK
                 </Button>
               </div>
             </div>
           </DialogContent>
         </Dialog>
+
       </div>
-    </TooltipProvider>
+    </TooltipProvider >
   )
 }
