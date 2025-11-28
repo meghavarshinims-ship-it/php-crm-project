@@ -353,6 +353,7 @@ public function createCompanyOnly(array $companyData): array
                 "timezone_id" => $companyData['timezone_id'] ?? null,
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
                  'logo' => $companyData['logo'] ?? null,
+                 'favicon' => $companyData['favicon'] ?? null,
 
             ]);
 
@@ -576,6 +577,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                 "phone" => $company->phone,
                 "address" => $company->address,
                 "logo"  => $company->getRawOriginal('logo'), // Use raw database value                "country_code" => $company->country_code,
+                 "favicon"  => $company->getRawOriginal('favicon'), 
                 'created_at' => now(),
                 'updated_at' => now(),
                 "gotincite_company_id" => $company->gotincite_company_id,

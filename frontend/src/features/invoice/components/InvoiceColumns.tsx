@@ -132,27 +132,36 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
   },
   {
     accessorKey: "total_amount",
-    header: () => <div className="w-15 font-semibold">Total Paid</div>,
+    header: () => <div className="w-15 font-semibold">Total Cost</div>,
       cell: ({ row }) => {
       // Convert string to numbers
       const total = Number(row.original.total_amount);
       return (
         <div className="font-semibold">
-          ${total.toFixed(2)}
+          ${total.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
         </div>
       );
     },
 
   },
-  {
-    accessorKey: "paid",
-    header: () => <div className="w-15 font-semibold">Paid</div>,
-    cell: ({ row }) => { 
-      
-      return (
-      <div className="font-semibold text-green-600">${row.original.paid_amount}</div>
-    )} ,
+{
+  accessorKey: "paid",
+  header: () => <div className="w-15 font-semibold">Paid</div>,
+  cell: ({ row }) => {
+    const paidAmount = Number(row.original.paid_amount || 0);
+
+    return (
+      <div className="font-semibold text-green-600">
+        $
+        {paidAmount.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}
+      </div>
+    );
   },
+},
+
   {
     accessorKey: "due",
     header: () => <div className="w-15 font-semibold">Due</div>,
@@ -165,7 +174,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div className="font-semibold">
-          ${dueAmount.toFixed(2)}
+          ${dueAmount.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
         </div>
       );
     },
@@ -211,10 +220,10 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div
-          className={`flex items-center justify-center capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
+          className={`flex items-center justify-center max-w-[100px] capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
         >
-          <span className={`w-2 h-2 rounded-full ${colors.dot}`} />
-          {uiStatus}
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
+          <div className="truncate">{uiStatus}</div>
         </div>
       )
     },

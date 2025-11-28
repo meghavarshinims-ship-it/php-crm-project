@@ -121,6 +121,8 @@ const AddBillingForm: React.FC = () => {
     billing_frequency_options: [],
     billing_type_options: [],
     months: [],
+    month_dates: {},
+ 
   })
   const [costText, setCostText] = useState('')
   const [employeeCount, setEmployeeCount] = useState(0)
@@ -239,8 +241,14 @@ const AddBillingForm: React.FC = () => {
       }
     }
   }
+  const selectedMonth = form.watch("billing_month");
+  const billingDateOptions = React.useMemo(() => {
+    if (!selectedMonth) return [];
+    const monthNumber = Number(selectedMonth);
+    const totalDays = formData.month_dates[monthNumber];
+    return Array.from({ length: totalDays }, (_, i) => i + 1);
+  }, [selectedMonth, formData.month_dates]); 
 
-  const billingDateOptions = Array.from({ length: 30 }, (_, i) => i + 1)
   const watchBillingFrequency = form.watch("billing_frequency")
   const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")

@@ -29,7 +29,7 @@ class Company extends Model
     protected $guarded = [];
 
     protected $appends = [
-        'logo',
+        'logo','favicon'
     ];
 
     public function resolveRouteBinding($value, $field = null)
@@ -91,6 +91,12 @@ class Company extends Model
 
         return $logo ? url("storage/{$logo}") : null;
     }
+    public function getFaviconAttribute()
+{
+    $favicon = $this->attributes['favicon'] ?? null;
+    return $favicon ? url("storage/{$favicon}") : null;
+}
+
     public function employees()
 {
     return $this->hasMany(Employee::class, 'company_id', 'id');

@@ -16,6 +16,7 @@ class Invoice extends Model
 
     protected $fillable = [
         'company_id',
+         'billing_id',
         'total_amount',
         'paid_amount',
         'created_date',
@@ -118,4 +119,9 @@ class Invoice extends Model
     // {
     //     return $query->where('status', 'succeeded');
     // }
+      public function billing()
+    {
+        return $this->belongsTo(Billing::class);
+    }
+
 }
