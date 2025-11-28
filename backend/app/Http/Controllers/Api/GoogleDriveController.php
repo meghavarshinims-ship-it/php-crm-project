@@ -77,7 +77,6 @@ class GoogleDriveController extends Controller
         ]);
     }
 
-
     public function listFolders(Request $request)
 {
     $status = $this->resolver->status();
@@ -117,7 +116,7 @@ class GoogleDriveController extends Controller
 
             $params = [
                 'q' => $query,
-                'pageSize' => 200,
+                'pageSize' => 50,
                 'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
                 'orderBy' => $orderBy, // <-- add this
             ];
@@ -134,13 +133,14 @@ class GoogleDriveController extends Controller
                 $countResult = $drive->files->listFiles([
                     'q' => "'{$folder->getId()}' in parents and trashed = false",
                     'fields' => 'files(id)',
-                    'pageSize' => 1000
+                    'pageSize' => 50
                 ]);
-                $assetCount = count(iterator_to_array($countResult->getFiles()));
+              //  $assetCount = count(iterator_to_array($countResult->getFiles()));
+           
             } catch (\Exception $e) {
                 $assetCount = 0;
             }
-
+               $assetCount=0;
             $formattedFolders[] = [
                 'id' => $folder->getId(),
                 'name' => $folder->getName(),
@@ -150,10 +150,14 @@ class GoogleDriveController extends Controller
                 'asset_count' => $assetCount,
             ];
         }
+        
+     $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId);
+
+
 
         return response()->json([
             'folders' => $formattedFolders,
-         //   'meta' => $meta,
+            'breadcrumbs' => $breadcrumbs,
         ]);
     } catch (\Exception $e) {
         return response()->json([
@@ -162,6 +166,34 @@ class GoogleDriveController extends Controller
             'action' => 'Please reconnect your Google Drive account.'
         ], 403);
     }
+}
+protected function getFolderBreadcrumbs($drive, $folderId)
+{
+    $breadcrumbs = [];
+
+    while ($folderId && $folderId !== 'root') {
+        $folder = $drive->files->get($folderId, ['fields' => 'id, name, parents']);
+        if (!$folder) break;
+
+        array_unshift($breadcrumbs, [
+            'id' => $folder->getId(),
+            'name' => $folder->getName(),
+        ]);
+
+        $parents = $folder->getParents();
+        $folderId = $parents[0] ?? null;
+    }
+    
+        if ($folderId== 'root') {
+        array_unshift($breadcrumbs, [
+            'id' => 'home',
+            'name' => 'My Drive',
+        ]);
+    }
+
+
+
+    return $breadcrumbs;
 }
 
 public function listFiles(Request $request)

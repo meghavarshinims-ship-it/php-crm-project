@@ -468,8 +468,12 @@ public function upload(Request $request)
         'X-Tenant'        => $request->header('X-Tenant'),
     ]);
 
+
+
+
     if ($response->successful()) {
         $json = $response->json();
+         
         $uploadedFile = $json['data'][0];
 
         return response()->json([
@@ -497,9 +501,12 @@ public function upload(Request $request)
 
         if ($response->successful()) {
             $json = $response->json();
+      
             $downloadUrl = $json['data'][0]['shared_path'];
 
-            $fileResponse = Http::get($downloadUrl);
+          $fileResponse = Http::withOptions([
+                'verify' => false
+            ])->get($downloadUrl);
 
             if (!$fileResponse->ok()) {
                 return response()->json([
@@ -508,7 +515,10 @@ public function upload(Request $request)
                 ], 400);
             }
 
+            
+
             $filename = "downloaded_file_" . $path;
+        
 
             return response($fileResponse->body(), 200)
                 ->header('Content-Type', $fileResponse->header('Content-Type') ?? 'application/octet-stream')
@@ -600,6 +610,7 @@ public function upload(Request $request)
 
 
         $data = $response->json();
+
 
    
 

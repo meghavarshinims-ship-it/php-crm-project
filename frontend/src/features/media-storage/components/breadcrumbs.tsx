@@ -21,6 +21,10 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ data }) => {
     navigate({ to: `/${identifier}/media-storage/${storage}/${id}` })
   }
 
+  if(breadcrumbs?.length === 0) {
+    return <></>
+  }
+
   return (
     
       <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-4 py-3 rounded-[5px] mb-3">

@@ -74,13 +74,17 @@ export const MediaStorageControls = ({
         {!isTrashEnabled && (
           <>
             <Input
-              type='file'
-              className='hidden'
-              ref={fileRef}
-              multiple
-              onChange={(e) => e.target?.files ? onAddFile?.(e.target.files) : null}
-               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
-            />
+                type='file'
+                className='hidden'
+                ref={fileRef}
+                multiple
+                onChange={(e) => {
+                  if (e.target.files) {
+                    onAddFile?.(e.target.files)
+                  //  e.target.value = "" // IMPORTANT: allow selecting same file again
+                  }
+                }}
+              />
             <Button
               onClick={() => fileRef?.current?.click()}
               className='bg-primary ml-0 md:ml-3'
