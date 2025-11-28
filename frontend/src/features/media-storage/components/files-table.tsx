@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import {
+  Copy,
   Download,
   File,
   FileImage,
@@ -39,7 +40,7 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { useRestoreFile } from '../hooks/useRestoreFile'
-import { FileItem } from '../types'
+import { FileItem, fileIcons } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
@@ -52,9 +53,15 @@ type Props = {
 const FileIcon = ({
   type,
   thumbnail,
+  format,
+  fromType,
+  url,
 }: {
   type: string
   thumbnail?: string
+  format?: string
+  fromType?: "FENTRY" | "GDRIVE" | null
+  url?: string
 }) => {
   const [isError, setIsError] = useState(false)
 
@@ -62,56 +69,89 @@ const FileIcon = ({
     setIsError(true)
   }
 
-  if (isError || !thumbnail) {
+  const previewFentryTypes = ["jpg", "jpeg", "png", "gif"]
+  const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"]
+
+  const ext = format?.toLowerCase() || "";
+  let imageSrc =
+    fileIcons[ext] ||
+    "https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image"
+
+  let isValidImage = false
+
+  // FENTRY
+  if (fromType === "FENTRY") {
+    if (previewFentryTypes.includes(ext!) && url) {
+      imageSrc = url
+      isValidImage = true
+    }
+  }
+
+  // GDRIVE
+  else if (fromType === "GDRIVE") {
+    if (previewGdriveTypes.includes(ext!) && thumbnail) {
+      imageSrc = thumbnail
+      isValidImage = true
+    }
+  }
+
+  if (isError) {
     switch (type) {
       case 'Video':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-            <FileVideo className='h-5 w-5 text-white' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1] ' />
           </div>
         )
       case 'Image':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-            <FileImage className='h-5 w-5 text-blue-600' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
       default:
         return (
           <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-            <File className='h-5 w-5 text-gray-600' />
+            <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
     }
   }
-  if (thumbnail) {
+  if (thumbnail || !isValidImage) {
     return (
-      <img
-        src={thumbnail || '/placeholder.svg'}
-        alt='File thumbnail'
-        className='h-10 w-10 rounded object-cover'
-        onError={onError}
-      />
+      <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <img
+            src={imageSrc}
+            alt="File preview"
+            onError={onError}
+            className={`${
+              isValidImage
+                ? "h-10 w-10 rounded object-cover"
+                : "h-8 w-8 rounded object-cover"
+            }`}
+          />
+      </div>
+      
     )
   }
 
   switch (type) {
     case 'video':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-          <FileVideo className='h-5 w-5 text-white' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     case 'image':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-          <FileImage className='h-5 w-5 text-blue-600' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     default:
       return (
         <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-          <File className='h-5 w-5 text-gray-600' />
+          <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
   }
@@ -286,7 +326,13 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                     handleSelectFile(file.id, checked as boolean)
                   }
                 />
-                <FileIcon type={file.type} thumbnail={file.thumbnail} />
+                <FileIcon
+                  type={file.type}
+                  thumbnail={file.thumbnail}
+                  format={file.format}
+                  fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+                  url={file.url}
+                />
                 <div className='min-w-0 flex-1'>
                   <h3 className='truncate font-medium text-gray-900'>
                     {file.name}
@@ -396,7 +442,14 @@ export function FileRow({
       <TableCell>
         <div className='flex items-center gap-3'>
           {/* Assuming FileIcon is typed properly elsewhere */}
-          <FileIcon type={file.type} thumbnail={file.thumbnail} />
+          {/* <FileIcon type={file.type} thumbnail={file.thumbnail} /> */}
+          <FileIcon
+            type={file.type}
+            thumbnail={file.thumbnail}
+            format={file.format}
+            fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+            url={file.url}
+          />
           <button
             onClick={() => handleFilePreview(file)}
             className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
@@ -455,6 +508,12 @@ export function FileRow({
                 >
                   <PencilLine className='h-4 w-4' />
                   Rename
+                </button>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                >
+                  <Copy className='h-4 w-4' />
+                  Copy URL
                 </button>
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'

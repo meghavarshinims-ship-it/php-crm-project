@@ -61,7 +61,7 @@ export const FilesSection = ({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {files.map((file) => (
-            <FileCard key={file.id} file={file} onSelect={onFileSelect} />
+            <FileCard key={file.id} file={file} onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
           ))}
         </div>
       ))}
