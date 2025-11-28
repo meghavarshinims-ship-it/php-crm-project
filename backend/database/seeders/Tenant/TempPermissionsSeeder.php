@@ -86,52 +86,52 @@ class TempPermissionsSeeder extends Seeder
             'name'   => DB::raw("REPLACE(name, 'settings.sites.', 'sites.')")
         ]);
 
-        $allPermissions = Permission::all();
+        // $allPermissions = Permission::all();
 
-        $roles = [
-            'super_admin' => 'Super Admin',
-            'general_user'    => 'General User',
-            'administrator' => 'Administrator',
-        ];
+        // $roles = [
+        //     'super_admin' => 'Super Admin',
+        //     'general_user'    => 'General User',
+        //     'administrator' => 'Administrator',
+        // ];
 
-        foreach ($roles as $slug => $name) {
-            $role = Role::firstOrCreate(
-                ['slug' => $slug],
-                ['name' => $name]
-            );
+        // foreach ($roles as $slug => $name) {
+        //     $role = Role::firstOrCreate(
+        //         ['slug' => $slug],
+        //         ['name' => $name]
+        //     );
 
-            // Protect all roles
-            $role->is_protected = true;
-            $role->save();
-        }
+        //     // Protect all roles
+        //     $role->is_protected = true;
+        //     $role->save();
+        // }
 
-        // Assign all permissions to Super Admin
-        $superAdminRole = Role::where('slug', 'super_admin')->first();
-        $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
-        // Define the Home Builder modules
-        $homeBuilderModules = [
-            'home_builders.community',
-            'home_builders.home_designs',
-            'home_builders.model_homes',
-            'home_builders.qmi_brochure',
-            'home_builders.settings',
-        ];
-        // $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
-        $adminPermissions = $allPermissions
-            ->whereNotIn('module', $homeBuilderModules)
-            ->pluck('id')
-            ->toArray();
-        $adminRole = Role::where('slug', 'administrator')->first();
-        $adminRole->permissions()->sync($adminPermissions);
+        // // Assign all permissions to Super Admin
+        // $superAdminRole = Role::where('slug', 'super_admin')->first();
+        // $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
+        // // Define the Home Builder modules
+        // $homeBuilderModules = [
+        //     'home_builders.community',
+        //     'home_builders.home_designs',
+        //     'home_builders.model_homes',
+        //     'home_builders.qmi_brochure',
+        //     'home_builders.settings',
+        // ];
+        // // $adminPermissions = $allPermissions->whereNotIn('module', ['settings'])->pluck('id');
+        // $adminPermissions = $allPermissions
+        //     ->whereNotIn('module', $homeBuilderModules)
+        //     ->pluck('id')
+        //     ->toArray();
+        // $adminRole = Role::where('slug', 'administrator')->first();
+        // $adminRole->permissions()->sync($adminPermissions);
 
-        $employeePermissions = $allPermissions
-            ->whereNotIn('module', array_merge(['employees'], $homeBuilderModules))
-            ->pluck('id')
-            ->toArray();
-        foreach (['general_user'] as $slug) {
-            $role = Role::where('slug', $slug)->first();
-            $role->permissions()->sync($employeePermissions);
-        }
+        // $employeePermissions = $allPermissions
+        //     ->whereNotIn('module', array_merge(['employees'], $homeBuilderModules))
+        //     ->pluck('id')
+        //     ->toArray();
+        // foreach (['general_user'] as $slug) {
+        //     $role = Role::where('slug', $slug)->first();
+        //     $role->permissions()->sync($employeePermissions);
+        // }
 
 
 
