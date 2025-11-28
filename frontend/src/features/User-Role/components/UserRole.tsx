@@ -3,10 +3,10 @@
 import { useEffect, useState } from 'react'
 import {
   Search,
-  MoreHorizontal,
   Plus,
   ChevronLeft,
   ChevronRight,
+  MoreVertical,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -584,7 +584,7 @@ function UserRoleTableContentSkeleton() {
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant='ghost' size='sm'>
-                              <MoreHorizontal className='h-4 w-4' />
+                              <MoreVertical className='h-4 w-4' />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align='end'>

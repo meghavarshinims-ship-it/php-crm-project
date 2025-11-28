@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Image, Video, File, FileAudio, Play } from "lucide-react"
+import {  Video, File, FileAudio, Play, FileImage } from "lucide-react"
 import { FileItem } from '../types'
 import aviFilesentryIcon from "@/assets/filesentry/avi.svg"
 import bmpFilesentryIcon from "@/assets/filesentry/bmp.svg"
@@ -112,7 +112,7 @@ const ErrorFallback = ({
       return (
         <div className='absolute inset-0 flex items-center justify-center'>
           <div className='rounded-full p-2'>
-            <Image className='h-16 w-16 text-[var(--crm-btn-color)]' />
+            <FileImage className='h-16 w-16 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         </div>
       )
@@ -121,7 +121,7 @@ const ErrorFallback = ({
       return (
         <div className='absolute inset-0 flex items-center justify-center'>
           <div className='rounded-full  p-2'>
-            <Video className='h-16 w-16 text-[var(--crm-btn-color)]' />
+            <Video className='h-16 w-16 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         </div>
       )
@@ -130,7 +130,7 @@ const ErrorFallback = ({
       return (
         <div className='absolute inset-0 flex items-center justify-center'>
           <div className='rounded-full  p-2'>
-            <File className='h-16 w-16 text-[var(--crm-btn-color)]' />
+            <File className='h-16 w-16 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         </div>
       )
@@ -139,7 +139,7 @@ const ErrorFallback = ({
       return (
         <div className='absolute inset-0 flex items-center justify-center'>
           <div className='rounded-full  p-2'>
-            <FileAudio className='h-16 w-16 text-[var(--crm-btn-color)]' />
+            <FileAudio className='h-16 w-16 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         </div>
       )

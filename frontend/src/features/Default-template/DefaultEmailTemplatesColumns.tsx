@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
-import { MoreHorizontal, Eye, Pencil, Trash2 } from "lucide-react"
+import { Eye, Pencil, Trash2, MoreVertical } from "lucide-react"
 
 export interface DefaultTemplateItem {
   id: number
@@ -45,7 +45,7 @@ export const getDefaultTemplateColumns = (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
-                <MoreHorizontal className="h-4 w-4" />
+                <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
 

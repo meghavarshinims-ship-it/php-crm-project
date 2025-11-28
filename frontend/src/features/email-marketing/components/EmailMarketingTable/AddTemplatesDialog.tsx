@@ -39,6 +39,7 @@ import { useCreateEmailTemplate } from "../../hooks/useEmailTemplates"
 import { useEmailFolders } from "../../hooks/useEmailTemplates"
 import EmailTemplateCard from "./EmailTemplateCard"
 import { DefaultEmailTemplate, getDefaultEmailTemplates } from "@/api/defaultEmailTemplatesApi"
+import { toast } from "@/lib/toast-utils"
 
 interface AddTemplatesDialogProps {
   folderId?: number;
@@ -208,7 +209,10 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
       setOpenNew(false)
     } catch (error) {
       console.error("❌ Failed to create template:", error)
-      alert("Failed to save template. Please try again.")
+      //alert("Failed to save template. Please try again.")
+      toast.error("Template already exists. Failed to save. Please try again.", {
+        duration: 4000, // 4 seconds
+      })
     }
   }
 
@@ -581,9 +585,9 @@ export default function AddTemplatesDialog({ folderId }: AddTemplatesDialogProps
                 <Button variant="outline" onClick={() => setOpenTemplate(false)}>
                   Cancel
                 </Button>
-                <Button variant="default" onClick={handleSave}>
+                {/* <Button variant="default" onClick={handleSave}>
                   Save
-                </Button>
+                </Button> */}
               </DialogFooter>
             </div>
           </div>
