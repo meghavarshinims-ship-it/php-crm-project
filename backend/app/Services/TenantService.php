@@ -675,6 +675,57 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
         throw new Exception('Failed to setup tenant database: ' . $e->getMessage());
     }
 }
+public function setupTenantDatabaseForCompanyUpdate($company): void
+{
+
+    // Setup config for tenant DB
+    $this->configureTenantConnection($company);
+
+
+    try {
+
+
+        $tenantConnection = $this->createFreshTenantConnection($company);
+        DB::purge('tenant');
+        app('db')->extend('tenant', function () use ($tenantConnection) {
+            return $tenantConnection;
+        });
+
+        DB::reconnect('tenant');
+
+        $affected = DB::connection('tenant')->table('companies')
+            ->where('company_id', $company->id)
+            ->update([
+                'name'          => $company->name,
+                'email'         => $company->email,
+                'phone'         => $company->phone,
+                'address'       => $company->address,
+                'country_code'  => $company->country_code,
+                'crm_type'      => $company->crm_type,
+                'timezone_id'   => $company->timezone_id,
+                'logo'          => $company->getRawOriginal('logo'),
+                'favicon'       => $company->getRawOriginal('favicon'),
+            ]);
+
+
+        DB::disconnect('tenant');
+
+       
+
+    } catch (\Exception $e) {
+
+        \Log::error("❌ Tenant company update failed", [
+            'tenant'      => $company->database_name,
+            'company_id'  => $company->id,
+            'error'       => $e->getMessage(),
+            'file'        => $e->getFile(),
+            'line'        => $e->getLine(),
+            'trace'       => $e->getTraceAsString()
+        ]);
+    }
+}
+
+
 
 /**
  * ✅ Update existing company

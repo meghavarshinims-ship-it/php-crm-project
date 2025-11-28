@@ -40,7 +40,6 @@ import {
   ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
-import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 import { type SidebarData } from '../types'
 
 //import { permission } from 'process'

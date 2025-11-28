@@ -23,12 +23,14 @@ import GoBuildFavIcon from '/images/goBuildFav.png';
 // import { getSubdomainIcons } from '@/features/auth/auth-layout';
 import { getBusinessLogo } from '@/api/businessProfile';
 import { getDomainLogoBySubdomain } from '@/api/Dashboard';
+import { useAuth } from '@/context/AuthContext';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
 }
 
 export const useGetLogo = () => {
+  
   const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
@@ -52,6 +54,7 @@ export default function BusinessLogo({
   businessLogo?: string;
   state: "collapsed" | "expanded";
 }) {
+  
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const subdomain = useSubdomain();
@@ -114,13 +117,23 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const subdomain = useSubdomain();
   const [businessLogo, setBusinessLogo] = useState<any>('');
 
+  const { company } = useAuth()
+
   useEffect(() => {
+
     const fetchBusinessLogo = async () => {
+        if (company?.crm_type == "admin") {
+      setBusinessLogo(fallbackLogo);
+      return;
+    }
+
+
       try {
         const res = await getBusinessLogo();
-
         if (res?.logo) {
           setBusinessLogo(res.logo);
+        //  console.log(res.favicon)
+          setFavicon(res.favicon);
         } else {
           try {
             const company = await getDomainLogoBySubdomain(subdomain || '');
@@ -134,6 +147,10 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
         console.error("Failed to fetch business logo:", error);
         setBusinessLogo(fallbackLogo);
       }
+      if(fallbackLogo ==''){
+         setBusinessLogo(fallbackLogo);
+      }
+       
     };
 
     fetchBusinessLogo();
