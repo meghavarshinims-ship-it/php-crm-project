@@ -295,4 +295,10 @@ class EmployeeController extends Controller
             return $this->employeeService->listEmployeesWithPipeline($request);
         });
     }
+
+    public function saveLanguage(Request $request){
+        $language = isset($request->params)?json_decode($request->params)->language:'en';
+        $user_id = auth()->user()->id;
+        Employee::where('id',$user_id)->update(['preferred_language'=>$language]);
+    }
 }

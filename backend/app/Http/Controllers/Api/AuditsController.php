@@ -14,6 +14,7 @@ use App\Models\Tenant\MessageLog;
 use App\Models\Tenant\Opportunity;
 use Illuminate\Http\Request;
 use OwenIt\Auditing\Models\Audit;
+
 use App\Models\Tenant\EmailSequencesScheduled;
 
 class AuditsController extends Controller
@@ -116,7 +117,7 @@ class AuditsController extends Controller
         $audits = $audits->sortByDesc('id')->values();
 
         $audits = DashboardAuditResource::collection($audits);
-
+        
         return apiResponse(200, "Activities retrieved successfully", $audits);
     }
 }
