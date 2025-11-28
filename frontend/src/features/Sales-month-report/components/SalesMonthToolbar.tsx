@@ -19,6 +19,8 @@ interface SalesMonthToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+     setLoading: (v: boolean) => void;
+     loading?:Boolean
 }
 
 const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
@@ -27,10 +29,13 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     page,
     perPage,
     sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
+   
 }) => {
 
-    const [loading, setLoading] = useState(false);
+  
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
 
@@ -91,6 +96,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
     /** SEARCH */
     const handleSearch = async () => {
+
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range.");
             return;

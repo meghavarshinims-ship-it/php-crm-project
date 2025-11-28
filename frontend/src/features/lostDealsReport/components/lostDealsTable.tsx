@@ -10,6 +10,7 @@ import LostDealsTableToolbar from "./lostDealsTableToolbar";
 import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
+import SpinnerRow from "@/components/ui/spinloader";
 
 
 
@@ -39,9 +40,11 @@ const LostDealsTable: React.FC = () => {
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
     const [sorting, setSorting] = useState<SortingState>([]);
+    const [loading, setLoading] = useState(false);
 
-   const sort_by = sorting[0]?.id || undefined;
+    const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
+    console.log("sort_by==========", sort_by)
 
     const handleDataFetched = (rows: any[], totalCount: number, lastPageNo: number) => {
         console.log("📌 Incoming rows:", rows);
@@ -81,6 +84,8 @@ const LostDealsTable: React.FC = () => {
                         perPage={perPage}
                         sort_order={sort_order}
                         sort_by={sort_by}
+                        setLoading={setLoading}
+                        loading={loading}
                     />
 
                     <div className="overflow-x-auto mt-3">
@@ -105,17 +110,19 @@ const LostDealsTable: React.FC = () => {
                             </thead>
 
                             <tbody>
-                                {table.getRowModel().rows.map((row) => (
-                                    <tr key={row.id} className="border">
-                                        {row.getVisibleCells().map((cell) => (
-                                            <td key={cell.id} className="px-4 py-2 border">
-                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                            </td>
-                                        ))}
-                                    </tr>
-                                ))}
+                                {loading && <SpinnerRow colSpan={columns.length} />}
+                                {!loading &&
+                                    table.getRowModel().rows.map((row) => (
+                                        <tr key={row.id} className="border">
+                                            {row.getVisibleCells().map((cell) => (
+                                                <td key={cell.id} className="px-4 py-2 border">
+                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                                </td>
+                                            ))}
+                                        </tr>
+                                    ))}
 
-                                {tableData.length === 0 && (
+                                {!loading && tableData.length === 0 && (
                                     <tr>
                                         <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                             {searchTriggered
