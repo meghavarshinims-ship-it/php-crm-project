@@ -34,7 +34,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
         (state) => state.setIsAnyThingChangedInOpportunities
     );
-    // const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
 
     const [pipelineName, setPipelineName] = useState("");
     const [pipeline_id, setPipeline_id] = useState("");
@@ -50,6 +50,9 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const [checkingName, setCheckingName] = useState(false);
 
     const validatePipelineName = async (name: string) => {
+        if (isEdit) {
+            return true;
+        }
         if (!name.trim()) {
             setDuplicateNameError(null);
             return true;
@@ -89,7 +92,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         }, 500); // Wait 500ms after user stops typing
 
         return () => clearTimeout(timeoutId);
-    }, [pipelineName, isEdit, editData?.id]);
+    }, [pipelineName]);
 
     useEffect(() => {
         const fetchPipelineData = async () => {
@@ -231,7 +234,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             setNameError(null);
         }
 
-        if (pipelineName.trim()) {
+        if (pipelineName.trim() && !isEdit) {
             const isValid = await validatePipelineName(pipelineName);
             if (!isValid) {
                 hasError = true;
@@ -278,6 +281,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                 if (response)
                     await updatePipelineStages(reorderPayload);
                 toast.success("Pipeline updated successfully", { duration: 3000 });
+                setSelectedPipeline(editData.id)
             } else {
                 await CreatePiplines(payload)
                 toast.success("Pipeline added successfully", { duration: 3000 });

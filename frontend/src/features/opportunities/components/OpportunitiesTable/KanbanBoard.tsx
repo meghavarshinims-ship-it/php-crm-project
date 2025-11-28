@@ -31,6 +31,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { buildApiParams } from "./FiltersPanel"
 
 type Deal = {
     id: string
@@ -483,6 +484,8 @@ export default function KanbanBoard() {
 
     const queryClient = useQueryClient();
 
+    const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
+
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
         queryKey: ['opportunity-stages', selectedPipeline],
@@ -495,22 +498,24 @@ export default function KanbanBoard() {
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
-            const params: any = {
-                tenantname: identifier,
-                page: 1,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier,
+                1
+            );
 
-            const response = await getOpportunitiesByStage(params);
+            const response = await getOpportunitiesByStage(params as any);
             return response;
         },
         enabled: !!selectedPipeline && !!identifier,
-        staleTime: 30000, // 30 seconds
+        staleTime: 30000,
         refetchOnWindowFocus: false,
     });
 
@@ -574,7 +579,6 @@ export default function KanbanBoard() {
 
         const nextPage = column.currentPage + 1;
 
-        // Set loading state
         setColumns(prev => prev.map(col =>
             col.title === stageName
                 ? { ...col, isLoadingMore: true }
@@ -582,14 +586,16 @@ export default function KanbanBoard() {
         ));
 
         try {
-            const params: any = {
-                tenantname: identifier,
-                page: nextPage,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier as string,
+                nextPage
+            );
 
-            const response = await getOpportunitiesByStage(params);
+            const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
 
             if (newStageData) {
@@ -614,7 +620,6 @@ export default function KanbanBoard() {
                     return col;
                 }));
             } else {
-                // No more data
                 setColumns(prev => prev.map(col =>
                     col.title === stageName
                         ? { ...col, hasMore: false, isLoadingMore: false }
@@ -625,14 +630,13 @@ export default function KanbanBoard() {
             console.error("Error loading more opportunities:", error);
             toast.error("Failed to load more opportunities");
 
-            // Reset loading state on error
             setColumns(prev => prev.map(col =>
                 col.title === stageName
                     ? { ...col, isLoadingMore: false }
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier]);
+    }, [columns, selectedPipeline, identifier, activeFilters]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
