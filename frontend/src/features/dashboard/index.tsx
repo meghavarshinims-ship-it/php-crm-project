@@ -610,7 +610,7 @@ const handleSelectToSales = (date: Date | undefined) => {
           <div className='mb-5 flex items-start justify-between'>
             <div className='flex flex-col'>
               <p className='text-slate-500'>{t("dashboard.welcome")}</p>
-              <LanguageSwitcher />
+              {/* <LanguageSwitcher /> */}
               <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
             </div>
 
