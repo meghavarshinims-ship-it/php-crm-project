@@ -46,6 +46,7 @@ import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 interface PhoneInputFieldProps {
   name: string
@@ -958,6 +959,22 @@ function AddContact(): React.ReactElement {
                   setValue={(value: any) => {
                     form.setValue('source_id', value)
                   }}
+                />
+                <Controller
+                  control={form.control}
+                  name='contactSource'
+                  render={({ field }) => (
+                    <SourceSearch
+                      value={field.value || ''}
+                      onValueChange={field.onChange}
+                      label={
+                        <Label className='mb-2'>
+                          Opportunity Source
+                          <span className='text-red-500 translate-x-[-6px]'>*</span>
+                        </Label>
+                      }
+                    />
+                  )}
                 />
 
                 {permission && permission === 'homeBuilder' && (
