@@ -22,6 +22,8 @@ interface OpportunityConversionToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+     setLoading: (v: boolean) => void;
+     loading?:Boolean;
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
@@ -30,7 +32,9 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     page,
     perPage,
     sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -43,7 +47,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
     const [status, setStatus] = useState<any>([]);
 
-    const [loading, setLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -117,7 +120,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
 
     const handleSearch = async () => {
-        console.log("dateRange=====", dateRange?.from, dateRange?.to)
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range before searching.");
             return;
@@ -136,9 +138,10 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 status,
                 page,
                 limit: perPage,
-                sort_by,
+                sort_by : sort_by ||"Contact_Name",
                 sort_order,
             };
+            console.log("filters=====",filters)
 
             const result = await getOpportunityConversionReport(filters);
 
@@ -182,7 +185,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                sort_by: sort_by || "Contact_Name",
+                sort_by: sort_by || "Opportunity",
                 sort_order: sort_order || "dsc",
             };
 
@@ -297,7 +300,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
-                        disabled={loading || exporting}
+                        
                     >
                         <Search className="w-4 h-4" />
                         {loading ? "Searching..." : "Search"}
@@ -322,7 +325,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     variant="outline"
                     className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
-                    disabled={loading || exporting}
+                    
                 >
                     <FileDown className="w-4 h-4" />
                     {exporting ? "Exporting..." : "Export"}
