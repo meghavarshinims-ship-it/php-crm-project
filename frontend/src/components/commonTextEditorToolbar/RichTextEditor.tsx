@@ -126,16 +126,41 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
 
     targetRef.current.focus()
 
-    // Restore selection if saved
+    // Restore selection if saved and validate it's within targetRef
     if (savedSelection) {
       const selection = window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(savedSelection)
+
+      // Check if the saved selection is within the targetRef
+      const isWithinEditor = targetRef.current.contains(savedSelection.commonAncestorContainer)
+
+      if (isWithinEditor) {
+        selection?.removeAllRanges()
+        selection?.addRange(savedSelection)
+      } else {
+        // If selection is not within editor, create a new range at the end
+        const newRange = document.createRange()
+        newRange.selectNodeContents(targetRef.current)
+        newRange.collapse(false) // Collapse to end
+        selection?.removeAllRanges()
+        selection?.addRange(newRange)
+      }
     }
 
     const selection = window.getSelection()
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0)
+
+      // Double-check that the current range is within the editor
+      if (!targetRef.current.contains(range.commonAncestorContainer)) {
+        // Create a new range at the end of the editor
+        const newRange = document.createRange()
+        newRange.selectNodeContents(targetRef.current)
+        newRange.collapse(false)
+        selection.removeAllRanges()
+        selection.addRange(newRange)
+      }
+
+      const currentRange = selection.getRangeAt(0)
 
       // Create the link element
       const link = document.createElement('a')
@@ -147,17 +172,17 @@ export const TextEditorToolbar: React.FC<ToolbarProps> = ({
       link.rel = 'noopener noreferrer'
 
       // Delete current selection and insert the link
-      range.deleteContents()
-      range.insertNode(link)
+      currentRange.deleteContents()
+      currentRange.insertNode(link)
 
       // Add a space after the link
       const space = document.createTextNode('\u00A0')
-      range.setStartAfter(link)
-      range.insertNode(space)
-      range.setStartAfter(space)
-      range.setEndAfter(space)
+      currentRange.setStartAfter(link)
+      currentRange.insertNode(space)
+      currentRange.setStartAfter(space)
+      currentRange.setEndAfter(space)
       selection.removeAllRanges()
-      selection.addRange(range)
+      selection.addRange(currentRange)
     }
 
     onContentChange?.()
