@@ -15,7 +15,7 @@ import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
 import { ColumnDef } from '@tanstack/react-table'
-import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
+
 import { useTranslation } from "react-i18next";
 import {
   LineChart,
