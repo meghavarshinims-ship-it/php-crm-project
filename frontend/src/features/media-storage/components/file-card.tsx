@@ -52,30 +52,50 @@ export const FileCard = ({
 }) => {
   const [isError, setError] = useState(false)
 
-  // console.log("File type",file.format)
+const previewFentryTypes = ["jpg", "jpeg", "png", "gif"];
+const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"];
+
+const ext = file.format?.toLowerCase();
+
+// Default → icon or placeholder
+let imageSrc =
+  fileIcons[ext] ||
+  "https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image";
+
+
+if (file.fromType === "FENTRY") {
+  if (previewFentryTypes.includes(ext) && file.url) {
+    imageSrc = file.url;
+  }
+}
+
+
+else if (file.fromType === "GDRIVE") {
+  if (previewGdriveTypes.includes(ext) && file.thumbnail) {
+    imageSrc = file.thumbnail; // Only allowed types
+  }
+}
+
+
+
   return (
     <div
       className='cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md'
       onClick={() => onSelect?.(file)}
     >
+      
       <div className='relative aspect-video'>
         {isError ? (
           <span><ErrorFallback type={file.type} /></span>
         ) : (
+          
+        <img
+          src={imageSrc}
+          alt={file.name}
+          onError={() => setError(true)}
+          className="h-full w-full object-cover"
+        />
 
-          <img
-            src={
-              file.thumbnail ||
-              fileIcons[file.format?.toLowerCase()] || // <-- NEW: icon based on extension
-              'https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image'
-            }
-            alt={file.name}
-            onError={() => {
-              setError(true);
-              //console.log("Image load failed, error set to true");
-            }}
-            className='h-full w-full object-cover'
-          />
         )}
         {!isError && file.type === 'Video' && (
           <div className='absolute inset-0 flex items-center justify-center'>

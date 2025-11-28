@@ -169,6 +169,7 @@ private function fetchFilesOnly($token, $parentId = "root", $page = 1, $perPage 
                 'webViewLink'    => $file['file_path'] ?? null,
                 'thumbnailLink'  => $file['thumbnail_path'] ?? null,
                 'is_folder'      => null,
+                 'fromType'      => 'FENTRY',
         ];
     }
 
@@ -449,22 +450,22 @@ public function upload(Request $request)
 
     // Loop files
     foreach ($request->file('file') as $file) {
-
-        $originalName = $file->getClientOriginalName();
-        $uploadName = $originalName;
-
         $multipart[] = [
             'name'     => 'hexa_file[]',
             'contents' => fopen($file->getRealPath(), 'r'),
-            'filename' => $uploadName,
+            'filename' => $file->getClientOriginalName(),
         ];
     }
 
-    // 👇 Correct way to send multipart via Laravel Http client
-    $response = Http::withOptions([
-        'verify' => false,
-    ])->send('POST', $url, [
+    // Send with system headers + verify=false
+    $response = $this->httpWithSystemHeaders()->send('POST', $url, [
         'multipart' => $multipart
+    ]);
+
+    // Debug headers
+    Log::info('Upload request headers', [
+        'X-Source-System' => $request->header('X-Source-System'),
+        'X-Tenant'        => $request->header('X-Tenant'),
     ]);
 
     if ($response->successful()) {
@@ -474,7 +475,7 @@ public function upload(Request $request)
         return response()->json([
             'message' => 'Uploaded',
             'id'      => $uploadedFile['key'],
-            'name'    => $uploadedFile['title_of_assest'] ?? $uploadName,
+            'name'    => $uploadedFile['title_of_assest'] ?? $uploadedFile['key'],
             'url'     => $uploadedFile['file_path'],
         ]);
     }
@@ -485,6 +486,7 @@ public function upload(Request $request)
         'message' => $response->body(),
     ], $response->status());
 }
+
     public function download(Request $request, $path)
     {
         $filesEntry = Filesentry::where('user_id', auth()->id())->first();
@@ -622,6 +624,7 @@ public function upload(Request $request)
                 'webViewLink'    => null,
                 'thumbnailLink'  => null,
                 'is_folder'      => $isFolder,
+                  'fromType'      => 'FENTRY',
             ];
 
             $results[] = $fileData;

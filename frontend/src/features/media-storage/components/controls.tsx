@@ -79,6 +79,7 @@ export const MediaStorageControls = ({
               ref={fileRef}
               multiple
               onChange={(e) => e.target?.files ? onAddFile?.(e.target.files) : null}
+               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
             />
             <Button
               onClick={() => fileRef?.current?.click()}
