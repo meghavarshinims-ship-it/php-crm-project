@@ -225,7 +225,7 @@ public function listFiles(Request $request)
         $params = [
             'q' => $query,
             'pageSize' => 1000,
-            'fields' => 'files(id, name, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
+            'fields' => 'files(id, name,mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
         ];
 
         // ---------------------------------------------
@@ -254,6 +254,7 @@ public function listFiles(Request $request)
             $formatted[] = [
                 'id' => $file->getId(),
                 'name' => $file->getName(),
+                'mimetype'       => $file->getMimeType(),
                 'size' => $file->getSize() ? (int)$file->getSize() : 0,
                 'size_formatted' => $this->formatFileSize($file->getSize()),
                 'timestamp' => $file->getModifiedTime(),
