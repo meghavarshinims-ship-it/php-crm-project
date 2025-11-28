@@ -415,7 +415,7 @@ export function FileRow({
   index,
  // selectedFiles,
  // handleSelectFile,
-  handleFilePreview,
+ // handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
   handleDownloadFile,
@@ -427,6 +427,16 @@ export function FileRow({
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(file.url as string)
+      toast.success('Link copied to clipboard', { duration: 2000 })
+    } catch (err) {
+      console.error('Failed to copy link:', err)
+      toast.error('Failed to copy link', { duration: 2000 })
+    }
+  }
 
 
   return (
@@ -451,8 +461,8 @@ export function FileRow({
             url={file.url}
           />
           <button
-            onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+           // onClick={() => handleFilePreview(file)}
+            className='w-full truncate text-left font-medium text-gray-900'
           >
             {file.name}
           </button>
@@ -510,6 +520,7 @@ export function FileRow({
                   Rename
                 </button>
                 <button
+                  onClick={handleCopyLink}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                 >
                   <Copy className='h-4 w-4' />
