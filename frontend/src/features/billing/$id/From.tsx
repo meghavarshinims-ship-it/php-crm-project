@@ -73,7 +73,7 @@ const billingSchema = z.object({
   .refine((val) => Number(val) > 0, {
     message: "Cost must be greater than 0",
   }),
-  billing_month: z.string().nonempty("Billing month is required"),
+  billing_month: z.string().optional(),
   billing_date: z.string().nonempty("Billing day is required"),
   billing_due_days: z
   .string()
@@ -98,10 +98,19 @@ const billingSchema = z.object({
   }),
   invoice_notes: z.string().optional(),
   total: z.string().optional(),
-})
+}).refine(
+  (data) => {
+    if (data.billing_frequency === "monthly") return true;
+    return !!data.billing_month;
+  },
+  {
+    message: "Billing month is required",
+    path: ["billing_month"],
+  }
+)
 
 type BillingFormValues = z.infer<typeof billingSchema>
-export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
   if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
   if ((value?.length ?? 0) === 0 && e.key === " ") {
     e.preventDefault();
@@ -150,7 +159,6 @@ const AddBillingForm: React.FC = () => {
   const { mutateAsync: createBill, isPending: creating } = useCreateBill();
   const { mutateAsync: updateBill, isPending: updating } = useUpdateBill();
 
-  const loading = loadingDropdowns || loadingBilling || creating || updating;
   useEffect(() => {
     const fetchData = async () => {
        setLoadingDropdowns(true)
@@ -201,7 +209,7 @@ const AddBillingForm: React.FC = () => {
       billing_frequency: data.billing_frequency,
       billing_type: data.billing_type,
       cost: Number(data.cost),
-      billing_month: Number(data.billing_month),
+      billing_month: data.billing_frequency === "monthly" ? null : Number(data.billing_month),
       billing_date: Number(data.billing_date),
       billing_due_days: Number(data.billing_due_days),
       tax_percentage: Number(data.tax_percentage),
@@ -242,12 +250,15 @@ const AddBillingForm: React.FC = () => {
     }
   }
   const selectedMonth = form.watch("billing_month");
-  const billingDateOptions = React.useMemo(() => {
-    if (!selectedMonth) return [];
+    const billingDateOptions = React.useMemo(() => {
     const monthNumber = Number(selectedMonth);
+    if (!selectedMonth) {
+      return Array.from({ length: 31 }, (_, i) => i + 1);
+    }
     const totalDays = formData.month_dates[monthNumber];
     return Array.from({ length: totalDays }, (_, i) => i + 1);
-  }, [selectedMonth, formData.month_dates]); 
+  }, [selectedMonth, formData.month_dates]);
+
 
   const watchBillingFrequency = form.watch("billing_frequency")
   const watchType = form.watch("type")
@@ -333,7 +344,7 @@ useEffect(() => {
       </PageHeader>
       
           <Main className="bg-white px-4 py-6">
-            {loading ? (
+            {loadingDropdowns || loadingBilling ? (
                 <AddBillingSkeleton />
               ) : (
               <Form {...form}>
@@ -454,7 +465,11 @@ useEffect(() => {
                       label: "Billing Month",
                       options: formData.months,
                     },
-                  ].map(({ name, label, options }) => (
+                  ].map(({ name, label, options }) => {
+                     if (name === "billing_month" && watchBillingFrequency === "monthly") {
+                      return null;
+                    }
+                   return (
                     <div key={name} className="col-span-12 sm:col-span-4">
                       <FormField
                         control={form.control}
@@ -467,7 +482,7 @@ useEffect(() => {
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
-                              <Select value={field.value} onValueChange={field.onChange}>
+                              <Select value={field.value ?? ''} onValueChange={field.onChange}>
                                 <SelectTrigger className="w-full">
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
@@ -497,7 +512,7 @@ useEffect(() => {
                         )}}
                       />
                     </div>
-                  ))}
+                  )})}
 
                   
 
@@ -591,7 +606,7 @@ useEffect(() => {
                                 type="number"
                                 placeholder={`Enter ${label}`}
                                 {...field}
-                                onKeyDown={preventLeadingSpace(field.value)}
+                                onKeyDown={preventLeadingSpace(field.value ?? '')}
                               />
                             </FormControl>
                              {fieldError && (

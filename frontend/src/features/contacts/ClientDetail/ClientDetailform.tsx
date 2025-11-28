@@ -670,7 +670,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     // Fetch source details to get the name
                                     try {
                                         const source = await getSourcesById(Number(value))
-                                        debugger
                                         form.setValue("source", source.name || '')
                                     } catch (error) {
                                         console.error('Failed to fetch source:', error)
