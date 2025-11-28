@@ -143,7 +143,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const handleDownloadFile = async (id: string, fileName: string) => {
     try {
-      toast.success(`Downloading "${fileName}"...`)
+      toast.success(`Downloading "${fileName}"...`,{duration:3000})
       await download({ id, name: fileName })
       toast.success(`Download completed!`, {duration:3000})
     } catch {
