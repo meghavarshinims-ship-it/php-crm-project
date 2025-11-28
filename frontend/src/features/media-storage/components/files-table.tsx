@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import {
+  Copy,
   Download,
   File,
   FileImage,
@@ -39,51 +40,10 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { useRestoreFile } from '../hooks/useRestoreFile'
-import { FileItem } from '../types'
+import { FileItem, fileIcons } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
-import aviFilesentryIcon from "@/assets/filesentry/avi.svg"
-import bmpFilesentryIcon from "@/assets/filesentry/bmp.svg"
-import docFilesentryIcon from "@/assets/filesentry/doc.svg"
-import flvFilesentryIcon from "@/assets/filesentry/flv.svg"
-import gifFilesentryIcon from "@/assets/filesentry/gif.svg"
-import jpegFilesentryIcon from "@/assets/filesentry/jpeg.svg"
-import jpgFilesentryIcon from "@/assets/filesentry/jpg.svg"
-import movFilesentryIcon from "@/assets/filesentry/mov.svg"
-import mp3FilesentryIcon from "@/assets/filesentry/mp3.svg"
-import mp4FilesentryIcon from "@/assets/filesentry/mp4.svg"
-import pdfFilesentryIcon from "@/assets/filesentry/pdf.svg"
-import pngFilesentryIcon from "@/assets/filesentry/png.svg"
-import pptFilesentryIcon from "@/assets/filesentry/ppt.svg"
-import pptxFilesentryIcon from "@/assets/filesentry/pptx.svg"
-import rarFilesentryIcon from "@/assets/filesentry/rar.svg"
-import txtFilesentryIcon from "@/assets/filesentry/txt.svg"
-import wavFilesentryIcon from "@/assets/filesentry/wav.svg"
-import xlsFilesentryIcon from "@/assets/filesentry/xls.svg"
-import zipFilesentryIcon from "@/assets/filesentry/zip.svg"
-
-const fileIcons: Record<string, string> = {
-  avi: aviFilesentryIcon,
-  bmp: bmpFilesentryIcon,
-  doc: docFilesentryIcon,
-  flv: flvFilesentryIcon,
-  gif: gifFilesentryIcon,
-  jpeg: jpegFilesentryIcon,
-  jpg: jpgFilesentryIcon,
-  mov: movFilesentryIcon,
-  mp3: mp3FilesentryIcon,
-  mp4: mp4FilesentryIcon,
-  pdf: pdfFilesentryIcon,
-  png: pngFilesentryIcon,
-  ppt: pptFilesentryIcon,
-  pptx: pptxFilesentryIcon,
-  rar: rarFilesentryIcon,
-  txt: txtFilesentryIcon,
-  wav: wavFilesentryIcon,
-  xls: xlsFilesentryIcon,
-  zip: zipFilesentryIcon,
-}
 
 type Props = {
   files: FileItem[]
@@ -94,10 +54,14 @@ const FileIcon = ({
   type,
   thumbnail,
   format,
+  fromType,
+  url,
 }: {
   type: string
   thumbnail?: string
   format?: string
+  fromType?: "FENTRY" | "GDRIVE" | null
+  url?: string
 }) => {
   const [isError, setIsError] = useState(false)
 
@@ -105,7 +69,33 @@ const FileIcon = ({
     setIsError(true)
   }
 
-  if (isError || !thumbnail) {
+  const previewFentryTypes = ["jpg", "jpeg", "png", "gif"]
+  const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"]
+
+  const ext = format?.toLowerCase() || "";
+  let imageSrc =
+    fileIcons[ext] ||
+    "https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image"
+
+  let isValidImage = false
+
+  // FENTRY
+  if (fromType === "FENTRY") {
+    if (previewFentryTypes.includes(ext!) && url) {
+      imageSrc = url
+      isValidImage = true
+    }
+  }
+
+  // GDRIVE
+  else if (fromType === "GDRIVE") {
+    if (previewGdriveTypes.includes(ext!) && thumbnail) {
+      imageSrc = thumbnail
+      isValidImage = true
+    }
+  }
+
+  if (isError) {
     switch (type) {
       case 'Video':
         return (
@@ -127,18 +117,21 @@ const FileIcon = ({
         )
     }
   }
-  if (thumbnail) {
+  if (thumbnail || !isValidImage) {
     return (
-      <img
-        src={thumbnail || fileIcons[format?.toLowerCase() || ''] || '/placeholder.svg'}
-        alt='File thumbnail'
-        className='h-10 w-10 rounded object-cover'
-        //onError={onError}
-        onError={() => {
-          //console.log("Thumbnail load failed, error set to true");
-          onError();
-        }}
-      />
+      <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <img
+            src={imageSrc}
+            alt="File preview"
+            onError={onError}
+            className={`${
+              isValidImage
+                ? "h-10 w-10 rounded object-cover"
+                : "h-8 w-8 rounded object-cover"
+            }`}
+          />
+      </div>
+      
     )
   }
 
@@ -333,7 +326,13 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                     handleSelectFile(file.id, checked as boolean)
                   }
                 />
-                <FileIcon type={file.type} thumbnail={file.thumbnail} />
+                <FileIcon
+                  type={file.type}
+                  thumbnail={file.thumbnail}
+                  format={file.format}
+                  fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+                  url={file.url}
+                />
                 <div className='min-w-0 flex-1'>
                   <h3 className='truncate font-medium text-gray-900'>
                     {file.name}
@@ -443,7 +442,14 @@ export function FileRow({
       <TableCell>
         <div className='flex items-center gap-3'>
           {/* Assuming FileIcon is typed properly elsewhere */}
-          <FileIcon type={file.type} thumbnail={file.thumbnail} />
+          {/* <FileIcon type={file.type} thumbnail={file.thumbnail} /> */}
+          <FileIcon
+            type={file.type}
+            thumbnail={file.thumbnail}
+            format={file.format}
+            fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+            url={file.url}
+          />
           <button
             onClick={() => handleFilePreview(file)}
             className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
@@ -502,6 +508,12 @@ export function FileRow({
                 >
                   <PencilLine className='h-4 w-4' />
                   Rename
+                </button>
+                <button
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                >
+                  <Copy className='h-4 w-4' />
+                  Copy URL
                 </button>
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
