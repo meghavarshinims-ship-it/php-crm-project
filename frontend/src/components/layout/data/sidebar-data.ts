@@ -40,7 +40,6 @@ import {
   ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
-import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 import { type SidebarData } from '../types'
 import { useTranslation } from "react-i18next"
 //import { permission } from 'process'
@@ -52,17 +51,21 @@ export function getSidebarData(identifier: any): SidebarData {
   const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
   const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
 
-  let provider 
-  if(company?.crm_type !=='admin') {
-  const { data } = useDriveStatus()
-    provider = 
-    data?.connected && data?.provider === STORAGE_PROVIDERS.GOOGLE_DRIVE
-      ? STORAGE_PROVIDERS.GOOGLE_DRIVE.toLowerCase().replace('_', '-')
-      : STORAGE_PROVIDERS.FILESENTRY.toLowerCase()
-      console.log('@sidebar-provider:', provider)
+    let provider: any = '';
+  if (company?.crm_type !== 'admin') {
+    const { data } = useDriveStatus();
+    const normalized = data?.provider
+      ?.toLowerCase()
+      .replace(/_/g, '-');
+
+    provider = data?.connected && normalized !== 'none'
+      ? normalized           
+      : 'none';             
   } else {
-    provider =''
+    provider = 'none';
   }
+
+
 
   // ✅ Helper to check permission
   const hasPermission = (perm?: string) => {

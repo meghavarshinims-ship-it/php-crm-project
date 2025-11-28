@@ -114,7 +114,7 @@ const ShowAllTagsAddNewTags = ({ open, setOpen, tagsData }: Props) => {
     }
     return (
         <Dialog open={open} onOpenChange={setOpen}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] bg-white">
                 <DialogHeader>
                     <DialogTitle>Tags</DialogTitle>
                     <DialogDescription>

@@ -1,6 +1,6 @@
 // src/components/contact/ClientDetailForm.tsx (PART 1 - Hooks & State Setup)
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useForm, Controller } from "react-hook-form";
 import { Loader2, CircleCheckBig } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -47,6 +47,8 @@ import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 import { ContactFormValues, SelectOption, Tag } from './types/ContactFormTypes';
 import { handleVerifyEmail } from './utils/contactFormUtils';
 import { useQueryClient } from '@tanstack/react-query';
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
+import { Label } from '@/components/ui/label';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -180,7 +182,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             dnd_all: 0, phone_number_country_code: '', home_phone_number_country_code: '',
             is_business_email_verified: 0, is_email_verified: 0,
             secondary_contacts: { first_name: '', relationship: '', email: '', mobile_no: '' },
-            social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: ''
+            social_reference: '', country_id: '', state_id: '', city_id: '', source: '', source_id: '',
+            owner_id: 0, followers: []
         }
     });
 
@@ -271,12 +274,6 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setProfileData({ name: fullName, profileUrl });
         }
 
-        // Set contact tags
-        if (contact.tags?.length) {
-            setContactTags(contact.tags);
-            form.setValue('tags', contact.tags.map((t: any) => String(t.id)));
-        }
-
         // Populate all form fields
         form.setValue('username', `${contact.first_name || ''} ${contact.last_name || ''}`.trim());
         form.setValue('first_name', contact.first_name || '');
@@ -316,6 +313,8 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
         form.setValue('currentlyRenting', contact.currently_renting === 1 ? 'Yes' : 'No');
         form.setValue('howManyChildren', contact.no_of_children ? String(contact.no_of_children) : '');
         form.setValue('comment', contact.additional_information || '');
+        form.setValue('followers', contact.followers?.map((f: any) => f.id) ?? []);
+        form.setValue('owner_id', contact.owner_id || '');
 
         // Home requirements
         if (contact.homeRequirements?.length) {
@@ -366,6 +365,31 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             setSelectedStateId(contact.state_id);
         }
     }, [contact]);
+
+    // Separate effect to ensure tags update when contact.tags changes
+    // Use useMemo to create a stable dependency that detects tag changes
+    const tagsKey = useMemo(() => {
+        if (!contact) return '';
+        return JSON.stringify(contact.tags?.map((t: any) => `${t.id}-${t.name}`) || []);
+    }, [contact?.tags, contact?.id]);
+
+    useEffect(() => {
+        if (!contact) {
+            setContactTags([]);
+            return;
+        }
+
+        // Always sync tags with contact data
+        const tags = contact.tags || [];
+        setContactTags(tags);
+
+        // Also update form value
+        if (tags.length > 0) {
+            form.setValue('tags', tags.map((t: any) => String(t.id)));
+        } else {
+            form.setValue('tags', []);
+        }
+    }, [tagsKey, contact?.id]); // Watch tags key (stringified) and contact id
 
     // Continue in Part 3...
     // src/components/contact/ClientDetailForm.tsx (PART 3 - Handlers & DND Logic)
@@ -497,6 +521,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                 (value === "" || (Array.isArray(value) && value.length === 0)) ? null : value,
             ])
         );
+
+        if (cleanedPayload.followers === null) {
+            cleanedPayload.followers = [];
+        }
 
         // Use TanStack Query mutation
         updateContactMutation.mutate(
@@ -641,6 +669,54 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                 onChange={(val) => form.setValue("source", val)}
                                 setValue={(id: any) => form.setValue("source_id", id)}
                                 onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
+                            />
+                            <TeamMemberSearch
+                                label={
+                                    <Label>
+                                        Owner
+                                    </Label>
+                                }
+                                value={form.watch("owner_id")}
+                                onValueChange={(val) => form.setValue('owner_id', val)}
+                                placeholder='Select Owner'
+                            />
+                            <TeamMemberMultiSelect
+                                label={
+                                    <Label>
+                                        Follower
+                                    </Label>
+                                }
+                                value={form.watch("followers") ?? []}
+                                onValueChange={(newValue) => {
+                                    // Get the current owner ID
+                                    const ownerId = form.getValues("owner_id");
+
+                                    // Ensure newValue is an array and convert to numbers
+                                    const valueArray = Array.isArray(newValue) ? newValue : [];
+
+                                    // Filter out the owner and any non-numeric values
+                                    const filtered = valueArray
+                                        .map((v: any) => {
+                                            const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
+                                            return Number.isNaN(num) ? null : num;
+                                        })
+                                        .filter((v): v is number => v !== null && v !== Number(ownerId));
+
+                                    // Remove duplicates using Set
+                                    const uniqueValues = Array.from(new Set(filtered));
+
+                                    // Convert back to strings for consistency with the component
+                                    const finalValues = uniqueValues.map(v => Number(v));
+
+                                    // Update the form value
+                                    form.setValue('followers', finalValues, {
+                                        shouldValidate: false,
+                                        shouldDirty: true,
+                                        shouldTouch: false
+                                    });
+                                }}
+                                placeholder='Select Followers'
+                                className="bg-white"
                             />
 
                             {/* Continue with rest of fields in Part 4... */}

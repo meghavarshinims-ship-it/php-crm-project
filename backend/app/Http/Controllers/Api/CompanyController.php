@@ -329,6 +329,34 @@ private function formatLogoUrl($logoValue): ?string
     \Log::debug('formatLogoUrl: Default conversion', ['path' => $logoValue, 'url' => $logoUrl]);
     return $logoUrl;
 }
+
+private function formatFaviconUrl($logoValue): ?string
+{
+    if (empty($logoValue)) {
+        \Log::debug('formatLogoUrl: Empty logo value, returning null');
+        return null;
+    }
+    
+    \Log::debug('formatLogoUrl: Processing', ['input' => $logoValue]);
+    
+    // If it's already a full URL, return as-is (this might happen with old data)
+    if (filter_var($logoValue, FILTER_VALIDATE_URL)) {
+        \Log::debug('formatLogoUrl: Already URL, returning as-is');
+        return $logoValue;
+    }
+    
+    // If it contains 'company-logos/', it's a storage path that needs conversion
+    if (strpos($logoValue, 'company-favicons/') !== false) {
+        $logoUrl = asset('storage/' . $logoValue);
+        \Log::debug('formatLogoUrl: Converted storage path to URL', ['path' => $logoValue, 'url' => $logoUrl]);
+        return $logoUrl;
+    }
+    
+    // For any other string, assume it's a storage path
+    $logoUrl = asset('storage/' . $logoValue);
+    \Log::debug('formatLogoUrl: Default conversion', ['path' => $logoValue, 'url' => $logoUrl]);
+    return $logoUrl;
+}
 /**
  * ✅ Create company record only (without tenant setup)
  */
@@ -355,7 +383,8 @@ public function createCompany(Request $request): JsonResponse
             'reseller_id' => 'nullable|integer|exists:resellers,id',
             'is_reseller' => 'nullable|boolean',
             'password' => 'required|string',
-            'logo' => 'nullable|image'
+            'logo' => 'nullable|image',
+             'favicon' => 'nullable|image'
         ]);
  
         if ($validator->fails()) {
@@ -377,6 +406,15 @@ public function createCompany(Request $request): JsonResponse
  
         // Add logo PATH (not URL) to validated data
         $validated['logo'] = $logoPath;
+
+        $faviconPath = null;
+        if ($request->hasFile('favicon') && $request->file('favicon')->isValid()) {
+            $faviconFile = $request->file('favicon');
+            $faviconPath = $faviconFile->store('company-favicons', 'public');
+        }
+
+        // Add favicon path (not URL) to validated data
+        $validated['favicon'] = $faviconPath;
  
         // 🌍 Get location details from IP (optional)
         $ip = $request->ip();
@@ -425,6 +463,12 @@ public function createCompany(Request $request): JsonResponse
             // If it's a path, convert to full URL
             $companyLogo = asset('storage/' . $companyLogo);
         }
+
+        $companyFavicon = $result['company']->favicon;
+        if (!empty($companyFavicon) && !str_contains($companyFavicon, 'http')) {
+    // If it's a path, convert to full URL
+           $companyFavicon = asset('storage/' . $companyFavicon);
+        }
  
         return response()->json([
             'success' => true,
@@ -443,6 +487,7 @@ public function createCompany(Request $request): JsonResponse
                     'reseller_id' => $result['company']->reseller_id,
                     'is_reseller' => $result['company']->is_reseller,
                     'logo' => $companyLogo, // Full URL for response
+                     'favicon' => $companyFavicon,
                     'external_services' => $result['external_services'],
                     'created_at' => $result['company']->created_at,
                 ],
@@ -539,7 +584,8 @@ public function updateCompany(Request $request, $id): JsonResponse
             'contact_person' => 'nullable|string|max:255',
             'status' => 'nullable|string|in:active,inactive,suspended',
             'timezone_id' => 'nullable|integer',
-            'logo' => 'nullable|image',
+             'logo' => 'nullable|image',
+             'favicon' => 'nullable|image',
             'remove_logo' => 'nullable|boolean'
         ]);
 
@@ -602,6 +648,36 @@ public function updateCompany(Request $request, $id): JsonResponse
             $logoPath = $request->file('logo')->store('company-logos', 'public');
             $data['logo'] = $logoPath;
         }
+
+        if ($request->has('remove_favicon') && $request->boolean('remove_favicon')) {
+
+            // Delete old favicon
+            if ($company->favicon) {
+                $faviconPath = $this->extractLogoPath($company->favicon);
+                if (Storage::disk('public')->exists($faviconPath)) {
+                    Storage::disk('public')->delete($faviconPath);
+                }
+            }
+
+            $data['favicon'] = null;
+
+        } 
+        
+        if ($request->hasFile('favicon') && $request->file('favicon')->isValid()) {
+
+            // Delete old favicon
+            if ($company->favicon) {
+                $oldFaviconPath = $this->extractLogoPath($company->favicon);
+                if (Storage::disk('public')->exists($oldFaviconPath)) {
+                    Storage::disk('public')->delete($oldFaviconPath);
+                }
+            }
+
+            // Store new favicon
+            $faviconPath = $request->file('favicon')->store('company-favicons', 'public');
+
+            $data['favicon'] = $faviconPath;
+        }
         // If no logo changes, logo field won't be in $data, so it preserves current value
 
         // SIMPLE UPDATE - just like reseller
@@ -609,6 +685,8 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         // Get fresh instance
         $updatedCompany = $company->fresh();
+        $this->tenantService->setupTenantDatabaseForCompanyUpdate($updatedCompany);
+
 
         // Format logo URL for response
         $logoUrl = $this->formatLogoUrl($updatedCompany->logo);
@@ -705,6 +783,7 @@ public function show($id): JsonResponse
         }
 
              $logoUrl = $this->formatLogoUrl($company->logo);
+             $favUrl = $this->formatFaviconUrl($company->favicon);
 
  
         return response()->json([
@@ -728,6 +807,7 @@ public function show($id): JsonResponse
                     'gotincite_company_id' => $company->gotincite_company_id,
                     'ninja_support_company_id' => $company->ninja_support_company_id,
                     'logo' => $logoUrl, // Add logo URL here
+                    'favicon' => $favUrl, 
                     'created_at' => $company->created_at,
                     'updated_at' => $company->updated_at
                 ]

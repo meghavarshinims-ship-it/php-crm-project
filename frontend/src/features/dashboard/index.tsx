@@ -339,6 +339,11 @@ const columns: ColumnDef<HomeModel>[] = [
     ),
   },
 ];
+const handleFilterChange = async (val: string) => {
+  setFilterType(val);
+  await fetchLeadReports();     // 🔥 force-refetch immediately
+};
+
 const handleSelectToTR = (date: Date | undefined) => {
   if (!date) return; // ignore empty clicks
   setTRToDate(date);
@@ -1169,7 +1174,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
           <div className="grid gap-4 sm:grid-cols-12">
             <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
-              <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} setLeadData={setLeadData} />
+              <LeadSourceReportView columns={columns} data={leadData} onFilterChange={handleFilterChange} setLeadData={setLeadData} />
             </Card>
           </div>
         </Main>

@@ -48,7 +48,8 @@ class BusinessProfileController extends Controller
         $tenantCompany = Company::first();
 
         $data = [
-            "logo" => $tenantCompany->logo
+            "logo" => $tenantCompany->logo,
+            "favicon" => $tenantCompany->favicon
         ];
 
         return apiResponse(200, "Logo retrived successfully", $data);

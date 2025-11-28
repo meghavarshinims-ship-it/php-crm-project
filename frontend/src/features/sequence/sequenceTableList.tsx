@@ -89,7 +89,7 @@ export default function SequenceTableList() {
       setLoading(true);
 
       const sortField = sorting[0]?.id; // name OR created_at
-      let sortOrder = "asc";
+      let sortOrder = "desc";
       if (sorting[0]) {
         sortOrder = sorting[0].desc ? "desc" : "asc";
       }
@@ -191,7 +191,7 @@ export default function SequenceTableList() {
 
             <span
               data-title-text
-              className="font-semibold cursor-pointer"
+              className="font-semibold cursor-pointer truncate"
               onClick={() =>
                 navigate({
                   to: SwitchTabsRoute.to,
@@ -239,7 +239,7 @@ export default function SequenceTableList() {
       accessorKey: "toggle",
       header: "Enabled / Disabled",
       cell: ({ row }) => (
-        <Switch
+        <Switch className="mx-auto !block"
           data-no-nav
           checked={!!row.original.record_status}
           onCheckedChange={(checked) =>
@@ -256,11 +256,11 @@ export default function SequenceTableList() {
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger data-no-nav>
-            <MoreVertical className="w-4 h-4" />
+            <MoreVertical className="w-4 h-4 ml-4" />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent>
-            <DropdownMenuItem
+            <DropdownMenuItem className="cursor-pointer"
               data-no-nav
               onClick={() =>
                 navigate({
@@ -275,7 +275,7 @@ export default function SequenceTableList() {
 
             <DropdownMenuItem
               data-no-nav
-              className="text-red-600"
+              className="text-red-600 cursor-pointer"
               onClick={() => setDeleteTarget(row.original)}
             >
               <Trash2 className="mr-2" /> Delete
@@ -344,7 +344,7 @@ export default function SequenceTableList() {
               }}
             >
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-5">
+                <td key={cell.id} className="py-2 px-5 truncate">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}

@@ -21,7 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { createTemplete, getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
+import {getSequenceById, PushToLive, sendSequence, sequenceSteps, updateEmailSequenceStep, updateEmailTable, updateSetting } from "@/api/sequenceApi";
 import { toast } from "@/lib/toast-utils";
 import { Switch } from "@/components/ui/switch";
 import { Toggle } from "@/components/ui/toggle";
@@ -30,6 +30,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { format } from "date-fns";
 import React from "react";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
 // import SequenceTableList from "../../sequenceTableList";
 
 interface SequenceFormData {
@@ -69,6 +70,7 @@ interface Sequence {
     content_tags?: string | null;
     test_email?: string | null;
     step_order?: number;
+    
 
 }
 
@@ -76,7 +78,7 @@ interface Trigger {
     id: number;
     name: string;
     sequences: Sequence[];
-    trigger_model:string
+    trigger_model: string
 }
 
 interface TimePickerProps {
@@ -476,9 +478,9 @@ const WorkflowSettings = ({
             try {
                 const res = await updateSetting(sequenceId, payload);
                 setSequenceData(res)
-                toast.success("Workflow settings updated successfully!",{duration:1000});
+                toast.success("Workflow settings updated successfully!", { duration: 1000 });
             } catch (err) {
-                toast.error("Failed to update workflow settings!",{duration:1000});
+                toast.error("Failed to update workflow settings!", { duration: 1000 });
                 console.error(err);
             }
         };
@@ -764,26 +766,26 @@ const WorkflowSettings = ({
 
                 {/* Apply Button */}
                 <div className="flex justify-end items-center mb-6 mr-10">
-  <div className="flex items-center justify-between gap-3">
-    
-    {/* Cancel Button */}
-    <Button
-      onClick={() => setActiveTab("overview")}
-      className="bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 px-5 py-2 rounded-md"
-    >
-      Cancel
-    </Button>
+                    <div className="flex items-center justify-between gap-3">
 
-    {/* Apply Button */}
-    <Button
-      onClick={handleApply}
-      className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
-    >
-      Apply
-    </Button>
+                        {/* Cancel Button */}
+                        <Button
+                            onClick={() => setActiveTab("overview")}
+                            className="bg-gray-200 text-gray-800 hover:bg-gray-300 border border-gray-300 px-5 py-2 rounded-md"
+                        >
+                            Cancel
+                        </Button>
 
-  </div>
-</div>
+                        {/* Apply Button */}
+                        <Button
+                            onClick={handleApply}
+                            className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
+                        >
+                            Apply
+                        </Button>
+
+                    </div>
+                </div>
 
             </section>
         </div>
@@ -860,9 +862,9 @@ export default function SwitchTabs() {
 
     const handleCancel = () => {
         navigate({
-        to: `/${identifier}/sequence/`, // ✅ explicitly go to sequence list page
-        replace: true, // optional: prevents going back to this page
-    });
+            to: `/${identifier}/sequence/`, // ✅ explicitly go to sequence list page
+            replace: true, // optional: prevents going back to this page
+        });
 
     };
 
@@ -891,32 +893,32 @@ export default function SwitchTabs() {
 
     // ✅ Add or Update Trigger
     const handleAddTrigger = (triggerData: { trigger_model: string; name: string }) => {
-    if (selectedIndex !== null) {
-        // Update existing trigger
-        setTriggers((prev) =>
-            prev.map((t, i) =>
-                i === selectedIndex
-                    ? { ...t, name: triggerData.name, trigger_model: triggerData.trigger_model }
-                    : t
-            )
-        );
-    } else {
-        // Add new trigger
-        setTriggers((prev) => [
-            ...prev,
-            {
-                id: Date.now(),
-                name: triggerData.name,
-                trigger_model: triggerData.trigger_model,
-                sequences: [],
-            },
-        ]);
-    }
+        if (selectedIndex !== null) {
+            // Update existing trigger
+            setTriggers((prev) =>
+                prev.map((t, i) =>
+                    i === selectedIndex
+                        ? { ...t, name: triggerData.name, trigger_model: triggerData.trigger_model }
+                        : t
+                )
+            );
+        } else {
+            // Add new trigger
+            setTriggers((prev) => [
+                ...prev,
+                {
+                    id: Date.now(),
+                    name: triggerData.name,
+                    trigger_model: triggerData.trigger_model,
+                    sequences: [],
+                },
+            ]);
+        }
 
-    setTriggerModalOpen(false);
-    setSelectedTrigger(null);
-    setSelectedIndex(null);
-};
+        setTriggerModalOpen(false);
+        setSelectedTrigger(null);
+        setSelectedIndex(null);
+    };
 
 
     const handlePushLive = async () => {
@@ -927,168 +929,201 @@ export default function SwitchTabs() {
 
             if (!idToUse) {
                 // Create workflow first
-                idToUse = await handleSaveWorkflow( 1,1);
+                idToUse = await handleSaveWorkflow(1, 1);
                 // setSequenceId(idToUse);
-            } 
+            }
 
             if (idToUse) {
-                await PushToLive({ publish_at:1,record_status:1 }, idToUse);
-                toast.success("Workflow pushed live successfully!",{duration:1000});
+                await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
+                toast.success("Workflow pushed live successfully!", { duration: 1000 });
                 handleCancel()
             } else {
-                toast.error("Unable to retrieve sequence ID.",{duration:1000});
+                toast.error("Unable to retrieve sequence ID.", { duration: 1000 });
             }
 
         } catch (error: any) {
             console.error("Push live failed:", error);
-            toast.error("Failed to push live. Please try again.",{duration:1000});
+            toast.error("Failed to push live. Please try again.", { duration: 1000 });
         } finally {
             setIsSaving(false);
         }
     };
-    const handleSaveWorkflow = async (publish_at:any,record_status:any): Promise<number | null> => {
-    if (isSaving) return null;
-    setIsSaving(true);
+    const handleSaveWorkflow = async (publish_at: any, record_status: any): Promise<number | null> => {
+        if (isSaving) return null;
+        setIsSaving(true);
 
-    // Validation
-    if (!sequenceTitle?.trim()) {
-        setTitleError("Sequence title is required");
-        setIsSaving(false);
-        return null;
-    } else {
-        setTitleError("");
-    }
-
-    if (!triggers?.length) {
-        toast.error("Trigger required!", { duration: 1000 });
-        setIsSaving(false);
-        return null;
-    }
-
-    const allSequences = triggers.flatMap((t) => t.sequences || []);
-    if (!allSequences.length) {
-        toast.error("Sequence required!", { duration: 1000 });
-        setIsSaving(false);
-        return null;
-    }
-
-    try {
-        const defaultSequenceData = {
-            name: null,
-            status: sequenceData?.status??"Deactive",
-            trigger_event: "lead contacted",
-            total_enrolled: sequenceData?.totalEnrolled ?? 0,
-            active_enrolled: sequenceData?.activeEnrolled ?? 0,
-            emails_delivered: sequenceData?.delivered ?? 0,
-            emails_opened: sequenceData?.Opened ?? 0,
-            emails_clicked: sequenceData?.Clicked ?? 0,
-            emails_replied: sequenceData?.Replied ?? 0,
-            emails_bounced: sequenceData?.bounced ?? 0,
-            allow_reentry: sequenceData?.allow_reentry ?? false,
-            allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
-            stop_on_response: sequenceData?.stop_on_response ?? false,
-            timezone_id: sequenceData?.timezone_id ?? 1,
-            specific_time: sequenceData?.specific_time ?? false,
-            start_time: sequenceData?.start_time?.slice(0, 5) ?? "09:00",
-            end_time: sequenceData?.end_time?.slice(0, 5) ?? "18:00",
-            include_sunday: sequenceData?.include_sunday ?? false,
-            include_monday: sequenceData?.include_monday ?? true,
-            include_tuesday: sequenceData?.include_tuesday ?? true,
-            include_wednesday: sequenceData?.include_wednesday ?? true,
-            include_thursday: sequenceData?.include_thursday ?? true,
-            include_friday: sequenceData?.include_friday ?? true,
-            include_saturday: sequenceData?.include_saturday ?? false,
-            from_name: sequenceData?.from_name ?? null,
-            from_email: sequenceData?.from_email ?? null,
-            from_number: sequenceData?.from_number ?? null,
-            mark_as_read: sequenceData?.mark_as_read ?? false,
-            publish_at: sequenceData?.publish_at ?? publish_at,
-            record_status:sequenceData?.record_status??record_status,
-            trigger_model:sequenceData?.trigger_model??"Contacts"
-        };
-
-        const finalData = {
-            ...defaultSequenceData,
-            name: sequenceTitle,
-            trigger_event: triggers[0].name,
-            trigger_model:triggers[0]?.trigger_model
-        };
-
-        let newSequenceId = sequenceId;
-
-        // ✅ Create or update workflow
-        if (sequenceId) {
-            await updateEmailTable(sequenceId, finalData);
+        // Validation
+        if (!sequenceTitle?.trim()) {
+            setTitleError("Sequence title is required");
+            setIsSaving(false);
+            return null;
         } else {
-            const response = await sendSequence(finalData);
-            newSequenceId = response.id; // Capture the new workflow ID
-            setSequenceId(newSequenceId);
+            setTitleError("");
         }
 
-        // ✅ Map sequences with valid sequence_id
-        const updatedSequences = allSequences.map((seq) => ({
-            id: seq.id ?? null,
-            system_type: seq.system_type || "Automated",
-            content_type: seq.content_type || "Email",
-            template_type: seq.template_type || "New Template",
-            template_id: seq.template_id ?? null,
-            sequences_id: newSequenceId, 
-            action_name: seq.action_name || null,
-            from_name: seq.fromName || null,
-            from_email: seq.fromEmail || null,
-            cc: seq.cc || null,
-            bcc: seq.bcc || null,
-            subject: seq.subject || null,
-            content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
-            step_type: seq.step_type || null,
-            wait_for: seq.wait_for || "days",
-            wait_for_duration: seq.wait_for_duration || 1,
-            execution_time: seq.execution_time || null,
-            customContent: seq.customContent || "",
-            step_order: seq.step_order || null,
-        }));
+        if (!triggers?.length) {
+            toast.error("Trigger required!", { duration: 1000 });
+            setIsSaving(false);
+            return null;
+        }
 
-        // ✅ Enrich sequences with templates
-        const enrichedSequences = await Promise.all(
-            updatedSequences.map(async (seq) => {
-                if (!seq.template_id) {
-                    try {
-                        const newTemplate = await createTemplete({
-                            template_name: seq.action_name,
-                            subject: seq.subject || "No Subject",
-                            content: seq.customContent || "",
-                            folder: "Public Template",
-                        });
-                        return { ...seq, template_id: newTemplate.id };
-                    } catch (err) {
-                        console.error("❌ Failed to create template:", err);
-                        return seq;
+        const allSequences = triggers.flatMap((t) => t.sequences || []);
+        if (!allSequences.length) {
+            toast.error("Sequence required!", { duration: 1000 });
+            setIsSaving(false);
+            return null;
+        }
+
+        try {
+            const defaultSequenceData = {
+                name: null,
+                status: sequenceData?.status ?? "Deactive",
+                trigger_event: "lead contacted",
+                total_enrolled: sequenceData?.totalEnrolled ?? 0,
+                active_enrolled: sequenceData?.activeEnrolled ?? 0,
+                emails_delivered: sequenceData?.delivered ?? 0,
+                emails_opened: sequenceData?.Opened ?? 0,
+                emails_clicked: sequenceData?.Clicked ?? 0,
+                emails_replied: sequenceData?.Replied ?? 0,
+                emails_bounced: sequenceData?.bounced ?? 0,
+                allow_reentry: sequenceData?.allow_reentry ?? false,
+                allow_multiple_opportunities: sequenceData?.allow_multiple_opportunities ?? false,
+                stop_on_response: sequenceData?.stop_on_response ?? false,
+                timezone_id: sequenceData?.timezone_id ?? 1,
+                specific_time: sequenceData?.specific_time ?? false,
+                start_time: sequenceData?.start_time?.slice(0, 5) ?? "09:00",
+                end_time: sequenceData?.end_time?.slice(0, 5) ?? "18:00",
+                include_sunday: sequenceData?.include_sunday ?? false,
+                include_monday: sequenceData?.include_monday ?? true,
+                include_tuesday: sequenceData?.include_tuesday ?? true,
+                include_wednesday: sequenceData?.include_wednesday ?? true,
+                include_thursday: sequenceData?.include_thursday ?? true,
+                include_friday: sequenceData?.include_friday ?? true,
+                include_saturday: sequenceData?.include_saturday ?? false,
+                from_name: sequenceData?.from_name ?? null,
+                from_email: sequenceData?.from_email ?? null,
+                from_number: sequenceData?.from_number ?? null,
+                mark_as_read: sequenceData?.mark_as_read ?? false,
+                publish_at: sequenceData?.publish_at ?? publish_at,
+                record_status: sequenceData?.record_status ?? record_status,
+                trigger_model: sequenceData?.trigger_model ?? "Contacts"
+            };
+
+            const finalData = {
+                ...defaultSequenceData,
+                name: sequenceTitle,
+                trigger_event: triggers[0].name,
+                trigger_model: triggers[0]?.trigger_model
+            };
+
+            let newSequenceId = sequenceId;
+
+            // ✅ Create or update workflow
+            if (sequenceId) {
+                await updateEmailTable(sequenceId, finalData);
+            } else {
+                const response = await sendSequence(finalData);
+                newSequenceId = response.id; // Capture the new workflow ID
+                setSequenceId(newSequenceId);
+            }
+            console.log("allSequences===============", allSequences)
+
+            // ✅ Map sequences with valid sequence_id
+            const updatedSequences = allSequences.map((seq) => ({
+                id: seq.id ?? null,
+                system_type: seq.system_type || "Automated",
+                content_type: seq.content_type || "Email",
+                template_type: seq.template_type || "New Template",
+                template_id: seq.template_id ?? null,
+                sequences_id: newSequenceId,
+                action_name: seq.action_name || null,
+                from_name: seq.fromName || null,
+                from_email: seq.fromEmail || null,
+                cc: seq.cc || null,
+                bcc: seq.bcc || null,
+                subject: seq.subject || null,
+                content_tags: seq.content_tags || "{first_name}, {company_name}, {email}",
+                step_type: seq.step_type || null,
+                wait_for: seq.wait_for || "days",
+                wait_for_duration: seq.wait_for_duration || 1,
+                execution_time: seq.execution_time || null,
+                customContent: seq.customContent || "",
+                step_order: seq.step_order || null,
+                templates:seq?.template
+            }));
+
+            // ✅ Enrich sequences with templates
+            const enrichedSequences = await Promise.all(
+                updatedSequences.map(async (seq) => {
+                    // Only create template if missing
+                    if (!seq.template_id) {
+                        try {
+                            // 1️⃣ Fetch email folders
+                            const emailFoldersRes = await getEmailFolders();
+                            const folders = emailFoldersRes?.data || [];
+
+                            // 2️⃣ Find or create "email sequence" folder
+                            let sequenceFolder = folders.find(
+                                (f: any) => f.name?.toLowerCase() === "email sequence"
+                            );
+
+                            if (!sequenceFolder) {
+                                sequenceFolder = await createEmailFolder({
+                                    name: "email sequence",
+                                });
+                            }
+
+                            // 3️⃣ Create email template
+                            const newTemplate = await createEmailTemplate({
+                                name: seq.templates || "HTML Template",
+                                subject: seq.subject || "HTML Template",
+                                html_content: seq.customContent || "",
+                                email_template_folder_id: String(sequenceFolder.id),
+                            });
+
+                            console.log("✅ newTemplate =", newTemplate);
+                            const newTemplateRes = newTemplate as any;
+
+                            return {
+                                ...seq,
+                                template_id: newTemplateRes.data.id,
+
+                            };
+                        } catch (err) {
+                            console.error("❌ Failed to create template:", err);
+                            return seq;
+                        }
                     }
-                }
-                return seq;
-            })
-        );
 
-        const updateArray = enrichedSequences.filter(seq => seq.id && !(seq.id > 9999));
-        const createArray = enrichedSequences.filter(seq => !seq.id || seq.id > 9999).map(({ id, ...rest }) => rest);
+                    return seq;
+                })
+            );
 
-        if (updateArray.length) await updateEmailSequenceStep(updateArray);
-        if (createArray.length) await sequenceSteps(createArray);
+            // ✅ LOG FINAL RESULT
+            console.log("✅ enrichedSequences =", enrichedSequences);
 
-        toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
-        handleCancel()
-        
 
-        return newSequenceId; // ✅ return the correct sequenceId for Push Live
 
-    } catch (error) {
-        console.error("❌ Error saving workflow:", error);
-        toast.error("Failed to save workflow!", { duration: 2000 });
-        return null;
-    } finally {
-        setIsSaving(false);
-    }
-};
+            const updateArray = updatedSequences.filter(seq => seq.id && !(seq.id > 9999));
+            const createArray = updatedSequences.filter(seq => !seq.id || seq.id > 9999).map(({ id, ...rest }) => rest);
+
+            if (updateArray.length) await updateEmailSequenceStep(updateArray);
+            if (createArray.length) await sequenceSteps(createArray);
+
+            toast.success(`Workflow ${sequenceId ? "updated" : "created"} successfully!`, { duration: 1000 });
+            handleCancel()
+
+
+            return newSequenceId; // ✅ return the correct sequenceId for Push Live
+
+        } catch (error) {
+            console.error("❌ Error saving workflow:", error);
+            toast.error("Failed to save workflow!", { duration: 2000 });
+            return null;
+        } finally {
+            setIsSaving(false);
+        }
+    };
 
 
 
@@ -1143,7 +1178,7 @@ export default function SwitchTabs() {
                         {
                             id: response.id,
                             name: response.trigger_event || "Default Trigger",
-                            trigger_model:response.trigger_model,
+                            trigger_model: response.trigger_model,
                             sequences: (response.sequencesstep || []).map((step: any, index: number) => {
                                 const formattedExecutionTime = step.execution_time
                                     ? step.execution_time.slice(0, 5)
@@ -1262,7 +1297,7 @@ export default function SwitchTabs() {
     ) => {
         // console.log("🔹 handleSaveSequence called with:");
         // console.log("triggerId:", triggerId);
-        // console.log("data:", data);
+        console.log("data:", data);
         // console.log("insertIndex:", insertIndex);
         // console.log("editSequenceId:", editSequenceId);
 
@@ -1528,7 +1563,7 @@ export default function SwitchTabs() {
                         <Button
                             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-md"
                             disabled={isSaving}
-                            onClick={() => handleSaveWorkflow(0,0)}
+                            onClick={() => handleSaveWorkflow(0, 0)}
                         >
                             {isSaving ? 'Saving...' : sequenceId ? 'Update Workflow' : 'Save Workflow'}
                         </Button>

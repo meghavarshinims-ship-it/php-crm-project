@@ -86,8 +86,10 @@ import {
     useCanSendCustomMessage,
     useSendMessage,
     useUpdateEmailLog,
-    useInvalidateContactQueries
+    useInvalidateContactQueries,
+    contactKeys
 } from "@/hooks/queries/useContactQueries";
+import { useQueryClient } from "@tanstack/react-query"
 
 type CallRecord = {
     id: number;
@@ -557,7 +559,7 @@ interface ChatSectionProps {
     isWhatsApp: boolean;
     initialMessages: any[];
     contactId: number;
-    canSendCustomMessage: {can_send_custom: boolean, whatsapp_from_number: string};
+    canSendCustomMessage: { can_send_custom: boolean, whatsapp_from_number: string };
     contactData: any
 }
 
@@ -934,113 +936,125 @@ function ChatSection({ isWhatsApp, initialMessages, contactId, canSendCustomMess
                 <>
                     {!isWhatsApp || (canSendCustomMessage.can_send_custom && isWhatsApp && contactData?.dnd_whatsapp !== 1) ? (
                         contactData?.dnd_sms === 1 ? (<div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>) :
-                            twilioStatus ? (
-                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                    <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
-                                        <PopoverTrigger asChild>
-                                            <div data-popover-trigger>
-                                                <Button variant="ghost" size="icon">
-                                                    <Smile className="w-5 h-5" />
-                                                </Button>
-                                            </div>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
-                                            <div className="grid grid-cols-5 gap-2 p-2">
-                                                {emojis.map(emoji => (
-                                                    <Button
-                                                        key={emoji}
-                                                        className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
-                                                        variant="ghost"
-                                                        onClick={() => {
-                                                            handleEmojiClick(emoji);
-                                                        }}
-                                                    >
-                                                        {emoji}
-                                                    </Button>
-                                                ))}
-                                            </div>
-                                        </PopoverContent>
-                                    </Popover>
+                            twilioStatus ?
+                                (!contactData?.phone_no) ? (
+                                    <div className='text-center text-sm text-gray-500'>
+                                        Please add a phone number to send messages.
+                                    </div>
+                                ) :
+                                    (
+                                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                            <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
+                                                <PopoverTrigger asChild>
+                                                    <div data-popover-trigger>
+                                                        <Button variant="ghost" size="icon">
+                                                            <Smile className="w-5 h-5" />
+                                                        </Button>
+                                                    </div>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-full max-h-[345px] overflow-y-scroll">
+                                                    <div className="grid grid-cols-5 gap-2 p-2">
+                                                        {emojis.map(emoji => (
+                                                            <Button
+                                                                key={emoji}
+                                                                className="p-2 hover:bg-gray-100 rounded text-lg transition-colors"
+                                                                variant="ghost"
+                                                                onClick={() => {
+                                                                    handleEmojiClick(emoji);
+                                                                }}
+                                                            >
+                                                                {emoji}
+                                                            </Button>
+                                                        ))}
+                                                    </div>
+                                                </PopoverContent>
+                                            </Popover>
 
-                                    <input
-                                        value={input}
-                                        onChange={(e) => setInput(e.target.value)}
-                                        onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
-                                        className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
-                                        placeholder="Start typing..."
-                                    />
-
-                                    {isWhatsApp && <Popover>
-                                        <PopoverTrigger asChild>
-                                            <img
-                                                src="/images/ClientInfoIcons/linkIcon1.svg"
-                                                alt="linkIcon"
-                                                className="w-4 h-4 cursor-pointer"
+                                            <input
+                                                value={input}
+                                                onChange={(e) => setInput(e.target.value)}
+                                                onKeyDown={(e) => e.key === 'Enter' && handleSend(isWhatsApp ? sanitizedPhone : plusPhone)}
+                                                className="flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto"
+                                                placeholder="Start typing..."
                                             />
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0" side="top" align="end">
-                                            <div className="flex flex-col gap-2">
-                                                <div
-                                                    className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] hover:rounded-lg h-full py-4 px-4"
-                                                    onClick={handleDeviceUploadClick}
-                                                >
-                                                    <img src={uploadFromDeviceIcon} alt="Upload From Device" />
-                                                    <span className="text-xs font-semibold">Upload from Device</span>
-                                                </div>
 
-                                                <input
-                                                    type="file"
-                                                    ref={fileInputFromDeviceRef}
-                                                    className="hidden"
-                                                    onChange={handleFileChange}
-                                                    accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
-                                                />
-                                            </div>
-                                        </PopoverContent>
-                                    </Popover>}
+                                            {isWhatsApp && <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <img
+                                                        src="/images/ClientInfoIcons/linkIcon1.svg"
+                                                        alt="linkIcon"
+                                                        className="w-4 h-4 cursor-pointer"
+                                                    />
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" side="top" align="end">
+                                                    <div className="flex flex-col gap-2">
+                                                        <div
+                                                            className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] hover:rounded-lg h-full py-4 px-4"
+                                                            onClick={handleDeviceUploadClick}
+                                                        >
+                                                            <img src={uploadFromDeviceIcon} alt="Upload From Device" />
+                                                            <span className="text-xs font-semibold">Upload from Device</span>
+                                                        </div>
 
-                                    <button onClick={() => handleSend(plusPhone)} disabled={input === ''}>
-                                        {loading ? (
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        ) : (
-                                            <>
-                                                {input.trim() === '' ? (
-                                                    <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                                        <input
+                                                            type="file"
+                                                            ref={fileInputFromDeviceRef}
+                                                            className="hidden"
+                                                            onChange={handleFileChange}
+                                                            accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4"
+                                                        />
+                                                    </div>
+                                                </PopoverContent>
+                                            </Popover>}
+
+                                            <button onClick={() => handleSend(plusPhone)} disabled={input === ''}>
+                                                {loading ? (
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                                 ) : (
-                                                    <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                                    <>
+                                                        {input.trim() === '' ? (
+                                                            <img src="/images/ClientInfoIcons/send.svg" alt="send" className="w-4 h-4" />
+                                                        ) : (
+                                                            <img src="/images/ClientInfoIcons/papersend.svg" alt="send" className="w-4 h-4" />
+                                                        )}
+                                                    </>
                                                 )}
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
-                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
-                                    >
-                                        Connect Twillio
-                                    </Button>
-                                </div>
-                            )
+                                            </button>
+                                        </div>
+                                    ) : (
+                                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                        <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md w-[155px]"
+                                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                        >
+                                            Connect Twillio
+                                        </Button>
+                                    </div>
+                                )
                     ) : (
                         contactData?.dnd_whatsapp === 1 ? (
                             <div className="text-center text-gray-500 text-sm">You are on Do Not Disturb mode. You can't send messages.</div>)
-                            : contactData?.dnd_whatsapp === 0 && whatsAppStatus ? (
-                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
-                                    <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
-                                        <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
-                                        <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                            : contactData?.dnd_whatsapp === 0 && whatsAppStatus ?
+                                (!contactData?.phone_no) ? (
+                                    <div className='text-center text-sm text-gray-500'>
+                                        Please add a phone number to send messages.
                                     </div>
-                                </div>
-                            ) : (
-                                <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
-                                    <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
-                                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
-                                    >
-                                        Connect WhatsApp
-                                    </Button>
-                                </div>
-                            ))}
+                                ) :
+                                    (
+                                        <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                                            <div className="flex items-center justify-between w-full" onClick={() => setOpenStartWithTemplate(true)}>
+                                                <p className="font-semibold text-xs">Please make sure to use the template before starting a chat.</p>
+                                                <p className="text-xs text-[var(--crm-btn-color)] cursor-pointer font-semibold">Use Template</p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                    <div className="sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2 justify-center">
+                                        <Button variant='default' className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white rounded-md "
+                                            onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                                        >
+                                            Connect WhatsApp
+                                        </Button>
+                                    </div>
+                                ))}
                 </>
             }
 
@@ -1083,6 +1097,7 @@ type EmailHistoryProps = {
     searchValues: any
     emails: any
     setShowCreationModel: any
+    contactId: number
 }
 
 const normalizeFileUrl = (url: string) => {
@@ -1111,7 +1126,7 @@ function formatEmail(email: any) {
             bcc: Array.isArray(email.bcc) ? email.bcc.join(", ") : email.bcc
         },
         email: email?.contact?.email,
-        contactId: email?.contact?.id,
+        contactId: email?.contact?.id ? Number(email?.contact?.id) : null,
         attachments: email.attachments || [],
         replies: email.replies.map((reply: any) => formatEmail(reply)),
         employee: email?.employee,
@@ -1146,18 +1161,35 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     setOpenConfirmDelete,
     searchValues,
     emails,
-    setShowCreationModel
+    setShowCreationModel,
+    contactId
 }) => {
     // Use TanStack Query mutation for email updates
     const { mutate: updateEmailLogMutation } = useUpdateEmailLog();
     const invalidateContactQueries = useInvalidateContactQueries();
 
-    const handleStar = async (id: any, isStarred: boolean | number, contactId: number) => {
+    const resolveContactId = (emailContactId?: number) => {
+        const normalizedPropId = Number(emailContactId ?? contactId);
+        if (Number.isFinite(normalizedPropId) && normalizedPropId > 0) {
+            return normalizedPropId;
+        }
+
+        const fallback = Number(emails?.[0]?.contactId);
+        return Number.isFinite(fallback) && fallback > 0 ? fallback : null;
+    };
+
+    const handleStar = async (id: any, isStarred: boolean | number, emailContactId?: number) => {
+        const normalizedContactId = resolveContactId(emailContactId);
+        if (!normalizedContactId) {
+            toast.error('Unable to identify contact for this email.', { duration: 3000 });
+            return;
+        }
+
         try {
-            await updateEmailLogMutation({ 
-                id, 
-                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 }, 
-                contactId: contactId 
+            await updateEmailLogMutation({
+                id,
+                data: { is_favorite: isStarred ? 1 : 0, is_read: 1 },
+                contactId: normalizedContactId
             });
             toast.success(`Email marked as ${isStarred ? 'favorite' : 'normal'}.`, { duration: 3000 })
         } catch (error) {
@@ -1166,7 +1198,10 @@ export const EmailHistory: React.FC<EmailHistoryProps> = ({
     }
 
     const handleRefresh = () => {
-        invalidateContactQueries(emails[0]?.contactId);
+        const normalizedContactId = resolveContactId();
+        if (normalizedContactId) {
+            invalidateContactQueries(normalizedContactId);
+        }
     }
 
     const isEmpty =
@@ -1791,8 +1826,11 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const twilioStatus = useConnectionStatusStore((state) => state.twilioConnectionStatus);
 
     const { makeCall, hangUp, toggleMute } = useTwilioClient(setOpenDialPopover);
-    
+
     const searchParams = useSearch({ strict: false }) as { type?: string; id?: string };
+
+    const queryClient = useQueryClient();
+    const normalizedContactId = Number(contactId);
 
     // Use TanStack Query hooks
     const { data: contactData, isLoading: contactLoading } = useContactDetail(contactId);
@@ -1977,12 +2015,23 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         setChatsLoading(showWhatsAppChat ? whatsappLoading : smsLoading);
     }, [showWhatsAppChat, smsLoading, whatsappLoading, setChatsLoading]);
 
-    const isLoading = contactLoading || callLogsLoading || emailLogsLoading || 
-                     notesLoading || tasksLoading;
+    const isLoading = contactLoading || callLogsLoading || emailLogsLoading ||
+        notesLoading || tasksLoading;
 
     if (isLoading) {
         return <ClientAdditionalInfoSkeleton />
     }
+
+    const scrollActiveTabToTop = () => {
+        const activeTabContent = document.querySelector('[data-state="active"][role="tabpanel"]');
+        if (activeTabContent) {
+            // Scroll the content to top
+            activeTabContent.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    };
 
     return (
         <div className="rounded-xl border p-3 shadow-sm h-[calc(100vh-50px)] flex flex-col">
@@ -2083,6 +2132,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                 setOpenDialPopover(true)
                                             } else {
                                                 setShowCreationModel(true)
+                                                setTimeout(() => scrollActiveTabToTop(), 50);
                                             }
                                         }}
                                         disabled={(activeTab === 'call' && contactData?.dnd_call) ||
@@ -2129,7 +2179,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     }
                                                     setOpenNumberListPopover(true);
                                                 }}
-                                                disabled={contactData?.dnd_call || contactData?.dnd_all}
+                                                disabled={contactData?.dnd_call || contactData?.dnd_all || !contactData?.phone_no}
                                             >
                                                 {rightButton.type === "image" ? (
                                                     <img
@@ -2141,7 +2191,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                                                     rightButton.icon
                                                 )}
                                                 {contactData?.dnd_call || contactData?.dnd_all ? 'DND' :
-                                                    !twilioStatus ? 'Connect Twillio' : rightButton.text}
+                                                    !twilioStatus ? 'Connect Twillio' : (!contactData?.phone_no) ? 'No Number' : rightButton.text}
                                             </Button>
                                         </PopoverTrigger>
                                         <PopoverContent className="w-auto p-0" side="bottom" align="end">
@@ -2247,7 +2297,17 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                 </TabsContent>
 
                 <TabsContent value="email" className="overflow-y-auto pr-1 space-y-4 max-h-full" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                    <EmailHistory groupedEmails={emailLogsData} onDelete={(id: any) => setDeleteMailId(id)} activeTab={activeTab} showCreationModel={showCreationModel} setOpenConfirmDelete={setOpenConfirmDelete} searchValues={searchValues} emails={emails} setShowCreationModel={setShowCreationModel} />
+                    <EmailHistory
+                        groupedEmails={emailLogsData}
+                        onDelete={(id: any) => setDeleteMailId(id)}
+                        activeTab={activeTab}
+                        showCreationModel={showCreationModel}
+                        setOpenConfirmDelete={setOpenConfirmDelete}
+                        searchValues={searchValues}
+                        emails={emails}
+                        setShowCreationModel={setShowCreationModel}
+                        contactId={contactId}
+                    />
                     <ConfirmDeleteMailLog open={openConfirmDelete} setOpen={setOpenConfirmDelete} deleteMailId={deleteMailId} refreshData={refreshData} />
                 </TabsContent>
 
@@ -2297,7 +2357,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             )}
                         />
                     </div>
-                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={refreshData} />
+                    <ConfirmDeleteNotes open={openConfirmDeleteNotes} setOpen={setOpenConfirmDeleteNotes} deleteNotesId={deleteNotesId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="task" className="flex flex-col h-full overflow-y-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
@@ -2348,7 +2411,10 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
                             />
                         )}
                     </div>
-                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={refreshData} />
+                    <ConfirmDeleteTask open={openConfirmDeleteTask} setOpen={setOpenConfirmDeleteTask} deleteTaskId={deleteTaskId} refreshData={() => {
+                        queryClient.invalidateQueries({ queryKey: contactKeys.tasks(normalizedContactId) })
+                        queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) })
+                    }} />
                 </TabsContent>
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>

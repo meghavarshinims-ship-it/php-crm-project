@@ -54,9 +54,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await rename({ id: folder.id, name: newName });
-      toast.success("Folder renamed successfully!");
+      toast.success("Folder renamed successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to rename folder. Please try again.");
+      toast.error("Failed to rename folder. Please try again.",{duration:3000});
     } finally {
       setLoading(false);
       setIsRenameOpen(false);
@@ -68,9 +68,9 @@ export const FolderCard = ({
     try {
       setLoading(true);
       await deleteFile(folder.id);
-      toast.success("Folder moved to trash successfully!");
+      toast.success("Folder moved to trash successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to move folder to trash.");
+      toast.error("Failed to move folder to trash.",{duration:3000});
     } finally {
       setLoading(false);
       setActionsOpen(false);
@@ -80,9 +80,9 @@ export const FolderCard = ({
   const handleRestore = async () => {
     try {
       await restore(folder.id);
-      toast.success("Folder restored successfully!");
+      toast.success("Folder restored successfully!",{duration:3000});
     } catch {
-      toast.error("Failed to restore folder.");
+      toast.error("Failed to restore folder.",{duration:3000});
     } finally {
       setActionsOpen(false);
     }
@@ -91,9 +91,9 @@ export const FolderCard = ({
   const handleDeletePermanent = async () => {
     try {
       await deletePermanent(folder.id);
-      toast.success("Folder deleted permanently!");
+      toast.success("Folder deleted permanently!",{duration:3000});;
     } catch {
-      toast.error("Failed to delete permanently.");
+      toast.error("Failed to delete permanently.",{duration:3000});
     } finally {
       setActionsOpen(false);
       setConfirmDeleteDialog(false);
@@ -104,7 +104,7 @@ export const FolderCard = ({
     <div className="flex flex-col items-start w-full">
       {/* Folder Card */}
       <Card
-        className="relative w-full h-32 cursor-pointer rounded-xl border border-gray-200 bg-gray-50 
+        className="relative w-full h-32 cursor-pointer rounded-lg border border-gray-200 bg-gray-50 
                    flex items-center justify-center hover:shadow transition"
         onClick={() =>
           navigate({
@@ -124,7 +124,7 @@ export const FolderCard = ({
               </button>
             </PopoverTrigger>
 
-            <PopoverContent className="w-40 p-1" align="end">
+            <PopoverContent className="w-40 p-1" align="end" onClick={(e) => e.stopPropagation()} >
               {!isTrashEnabled ? (
                 <>
                   <button
@@ -175,18 +175,13 @@ export const FolderCard = ({
         </div>
 
         {/* Folder Icon */}
-        <FolderIcon className="w-24 h-24 text-primary" />
+        <FolderIcon className="w-24 h-24 text-primary fill-[#444ce7]" />
       </Card>
 
       {/* Title + Info BELOW card */}
       <div className="mt-2 pl-1 w-full">
-        <p className="font-medium truncate">{folder.name}</p>
-        <p className="text-sm text-gray-500">
-          {folder.assetCount} Files {/*• {folder.size || "—"}*/}
-        </p>
-        {/*folder.date && (
-          <p className="text-xs text-gray-400">{folder.date}</p>
-        )*/}
+        <p className="text-[14px] lg:text-[15px] xl:text-[16px] truncate">{folder.name}</p>
+
       </div>
 
       {/* Dialogs */}

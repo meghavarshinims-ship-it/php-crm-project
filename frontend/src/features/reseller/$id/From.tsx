@@ -138,12 +138,13 @@ export const resellerSchema = z
     .nonempty('ZIP code is required'),
     password: z
     .string()
-    .nonempty("Password is required")
+    .max(50, "Password cannot exceed 50 characters")
+    .optional()
     .refine(
       (val) => !val || passwordRegex.test(val),
       'Password must contain at least one uppercase letter and one special character'
     ),
-    confirmPassword: z.string().nonempty("Confirm password is required"),
+    confirmPassword: z.string().optional(),
     reseller_logo: z
     .any()
     .optional()
@@ -163,6 +164,29 @@ export const resellerSchema = z
       },
       { message: "Logo size must not exceed 2MB" }
     ),
+      favicon: z.any()
+      .optional()
+      .refine(
+        (file) => {
+          if (!file || typeof file === "string") return true; // allow URL
+        const allowedTypes = [
+          "image/png",
+          "image/jpeg",
+          "image/jpg",
+          "image/x-icon",
+          "image/vnd.microsoft.icon"
+        ];
+          return allowedTypes.includes(file.type);
+        },
+        { message: "Favicon must be a PNG or ICO file" }
+      )
+      .refine(
+        (file) => {
+          if (!file || typeof file === "string") return true;
+          return file.size <= 512 * 1024; // 512KB max
+        },
+        { message: "Favicon size must not exceed 512KB" }
+      ),
   })
   .refine((data) => !data.password || data.password === data.confirmPassword, {
     message: 'Passwords do not match',
@@ -207,6 +231,7 @@ const AddResellerForm: React.FC = () => {
       password: '',
       confirmPassword: '',
       reseller_logo: null,
+      favicon: null,
       business_name: '',
       business_niche: '',
       business_phone: '',
@@ -274,6 +299,7 @@ const AddResellerForm: React.FC = () => {
           phone_number: resellerData.phone_number || '',
           email: resellerData.email || '',
           reseller_logo: resellerData.reseller_logo || null,
+           favicon: resellerData.favicon || null,
           business_name: resellerData.business_name || '',
           business_niche: resellerData.business_niche || '',
           business_phone: resellerData.business_phone || '',
@@ -379,6 +405,10 @@ const AddResellerForm: React.FC = () => {
     if (data.reseller_logo instanceof File) {
       formData.append('reseller_logo', data.reseller_logo)
     }
+     if (data.favicon instanceof File) {
+      formData.append('favicon', data.favicon)
+    }
+
 
     try {
       if (resellerId) {
@@ -497,6 +527,85 @@ const AddResellerForm: React.FC = () => {
                           </div>
                           <p className="text-xs text-gray-500 mt-1">
                             We support PNG, JPG, GIF under 2MB.
+                          </p>
+                        </div>
+                      </FormItem>
+                        {fieldError && (
+                          <div className="flex items-center gap-1 text-red-500 mt-1">
+                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                            <FormMessage className="text-xs"/>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }}
+                />
+              </div>
+
+
+                   <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="favicon"
+                  render={({ field,formState }) => {
+                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                    const isFile = field.value instanceof File;
+                    const fieldError = formState.errors[field.name]
+                    // Generate preview for uploaded file and cleanup object URL
+                    React.useEffect(() => {
+                      if (isFile) {
+                        const url = URL.createObjectURL(field.value);
+                        setFilePreview(url);
+
+                        return () => URL.revokeObjectURL(url); // cleanup
+                      } else {
+                        setFilePreview(null);
+                      }
+                    }, [field.value, isFile]);
+
+                    // Final image source: uploaded file > existing URL > placeholder
+                    const imageSrc = filePreview || field.value || userPlaceholder;
+
+                    return (
+                      <div>
+                      <FormItem className="flex items-center gap-4">
+                        {/* Image Preview */}
+                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                          <img src={imageSrc} alt="Reseller Logo" className="object-cover w-full h-full" />
+                        </div>
+
+                        <div className="flex flex-col w-full">
+                          <FormLabel className="text-sm font-medium text-gray-800">
+                            Reseller Favicon
+                          </FormLabel>
+
+                          {/* Upload + Remove */}
+                          <div className="flex items-center gap-2 mt-1 w-full">
+                            {/* Upload Button */}
+                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                              <Upload className="h-4 w-4" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {/* Remove Button */}
+                            {field.value && (
+                              <button
+                                type="button"
+                                onClick={() => field.onChange(null)}
+                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            We support PNG, JPG under 512KB.
                           </p>
                         </div>
                       </FormItem>
