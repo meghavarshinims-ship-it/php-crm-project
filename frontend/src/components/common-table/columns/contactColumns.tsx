@@ -4,10 +4,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { MoreVertical, Trash2 } from 'lucide-react'
+import { MoreVertical, PencilLine, Trash2 } from 'lucide-react'
 import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
+// import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { useTranslation } from "react-i18next";
@@ -310,8 +310,9 @@ export const getContactColumns = ({
                           navigate(`/${identifier}/contacts/edit/${contact.id}`);
                         }}
                       >
-                        <img src={EditIcon} alt="" className="w-5 h-5" />
-                        <span className="text-sm font-bold text-muted-foreground text-start">{t("contact.edit")}</span>
+                        {/* <img src={EditIcon} alt="" className="w-5 h-5" /> */}
+                        <PencilLine className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground font-medium text-start">{t("contact.edit")}</span>
                       </div>
                     )}
 
@@ -325,8 +326,8 @@ export const getContactColumns = ({
                           useContactStore.getState().setDeleteSingleRow(contact.id);
                         }}
                       >
-                        <Trash2 className="w-5 h-5" />
-                        <span className="text-sm text-muted-foreground font-bold text-start">{t("contact.delete")}</span>
+                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground font-medium text-start">{t("contact.delete")}</span>
                       </div>
                     )}
                   </div>

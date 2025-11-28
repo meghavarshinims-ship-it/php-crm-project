@@ -21,6 +21,8 @@ interface LeadConversionToolbarProps {
     searchSignal: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+     setLoading:(status: boolean) => void;
+    loading?:boolean
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
@@ -30,7 +32,9 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     perPage,
     searchSignal,
     sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -41,7 +45,6 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
     const [exporting, setExporting] = useState(false);

@@ -10,6 +10,7 @@ import LeadConversionToolbar from "./LeadConversionToolbar";
 import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
+import SpinnerRow from "@/components/ui/spinloader";
 
 interface LeadConversionRow {
     Source: string | null;
@@ -49,6 +50,7 @@ const LeadConversionTable: React.FC = () => {
     const [sorting, setSorting] = useState<SortingState>([]);
     const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
+    const [loading,setLoading]=useState(false)
 
     const table = useReactTable({
         data,
@@ -78,6 +80,8 @@ const LeadConversionTable: React.FC = () => {
                         searchSignal={searchSignal}
                         sort_order={sort_order}
                         sort_by={sort_by}
+                        setLoading={setLoading}
+                        loading={loading}
                     />
 
                     <div className="overflow-x-auto mt-3">
@@ -102,7 +106,9 @@ const LeadConversionTable: React.FC = () => {
                             </thead>
 
                             <tbody>
-                                {table.getRowModel().rows.map((row) => (
+                                  {loading && <SpinnerRow colSpan={columns.length} />}
+                                {!loading &&
+                                table.getRowModel().rows.map((row) => (
                                     <tr key={row.id} className="hover:bg-gray-50 border border-gray-200">
                                         {row.getVisibleCells().map((cell) => (
                                             <td key={cell.id} className="px-4 py-2 border">
@@ -112,7 +118,7 @@ const LeadConversionTable: React.FC = () => {
                                     </tr>
                                 ))}
 
-                                {data.length === 0 && (
+                                {!loading && data.length === 0 && (
                                     <tr>
                                         <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                             {searchTriggered
