@@ -12,7 +12,6 @@ import {
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
-  getSources,
   getStatuses,
 } from '@/api/Opportunity'
 import { getTags } from '@/api/contact'
@@ -40,10 +39,10 @@ import {
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 // import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import { SourceSelect } from './SourceSelect'
 import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 type Pipeline = {
   id: number
@@ -225,7 +224,7 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const [sources, setSources] = useState<any[]>([])
+  // const [sources, setSources] = useState<any[]>([])
   // const [employees, setEmployees] = useState<any[]>([])
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -442,7 +441,7 @@ export function AddOpportunityDialog({
         safeFetch(getTags, setTags),
         safeFetch(getIndustryTypes, setIndustryTypes),
         // safeFetch(getEmployees, setEmployees),
-        safeFetch(getSources, setSources),
+        // safeFetch(getSources, setSources),
       ])
     }
 
@@ -890,22 +889,17 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    {/* <Label>Source</Label>
-                                    <Input
-                                        placeholder="Enter Source"
-                                        value={formData.opportunity_source}
-                                        onChange={(e) => handleChange("opportunity_source", e.target.value)}
-                                    /> */}
-                    <SourceSelect
-                      onChange={(e) => handleChange('opportunity_source', e)}
-                      sources={sources}
-                      value={formData.opportunity_source}
-                      setValue={(val: any) =>
-                        handleChange('opportunity_source', val)
+                    <SourceSearch
+                      label={
+                        <Label className='mb-2'>
+                          Source
+                        </Label>
                       }
-                      onSourceAdd={() => {
-                        safeFetch(getSources, setSources)
+                      value={formData.source_id}
+                      onValueChange={(value) => {
+                        setValue('source_id', value)
                       }}
+                      errorMessage={!formData.source_id ? errors?.source_id : ''}
                     />
                   </div>
 
