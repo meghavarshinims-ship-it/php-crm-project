@@ -43,6 +43,47 @@ import { FileItem } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
+import aviFilesentryIcon from "@/assets/filesentry/avi.svg"
+import bmpFilesentryIcon from "@/assets/filesentry/bmp.svg"
+import docFilesentryIcon from "@/assets/filesentry/doc.svg"
+import flvFilesentryIcon from "@/assets/filesentry/flv.svg"
+import gifFilesentryIcon from "@/assets/filesentry/gif.svg"
+import jpegFilesentryIcon from "@/assets/filesentry/jpeg.svg"
+import jpgFilesentryIcon from "@/assets/filesentry/jpg.svg"
+import movFilesentryIcon from "@/assets/filesentry/mov.svg"
+import mp3FilesentryIcon from "@/assets/filesentry/mp3.svg"
+import mp4FilesentryIcon from "@/assets/filesentry/mp4.svg"
+import pdfFilesentryIcon from "@/assets/filesentry/pdf.svg"
+import pngFilesentryIcon from "@/assets/filesentry/png.svg"
+import pptFilesentryIcon from "@/assets/filesentry/ppt.svg"
+import pptxFilesentryIcon from "@/assets/filesentry/pptx.svg"
+import rarFilesentryIcon from "@/assets/filesentry/rar.svg"
+import txtFilesentryIcon from "@/assets/filesentry/txt.svg"
+import wavFilesentryIcon from "@/assets/filesentry/wav.svg"
+import xlsFilesentryIcon from "@/assets/filesentry/xls.svg"
+import zipFilesentryIcon from "@/assets/filesentry/zip.svg"
+
+const fileIcons: Record<string, string> = {
+  avi: aviFilesentryIcon,
+  bmp: bmpFilesentryIcon,
+  doc: docFilesentryIcon,
+  flv: flvFilesentryIcon,
+  gif: gifFilesentryIcon,
+  jpeg: jpegFilesentryIcon,
+  jpg: jpgFilesentryIcon,
+  mov: movFilesentryIcon,
+  mp3: mp3FilesentryIcon,
+  mp4: mp4FilesentryIcon,
+  pdf: pdfFilesentryIcon,
+  png: pngFilesentryIcon,
+  ppt: pptFilesentryIcon,
+  pptx: pptxFilesentryIcon,
+  rar: rarFilesentryIcon,
+  txt: txtFilesentryIcon,
+  wav: wavFilesentryIcon,
+  xls: xlsFilesentryIcon,
+  zip: zipFilesentryIcon,
+}
 
 type Props = {
   files: FileItem[]
@@ -52,9 +93,11 @@ type Props = {
 const FileIcon = ({
   type,
   thumbnail,
+  format,
 }: {
   type: string
   thumbnail?: string
+  format?: string
 }) => {
   const [isError, setIsError] = useState(false)
 
@@ -66,20 +109,20 @@ const FileIcon = ({
     switch (type) {
       case 'Video':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-            <FileVideo className='h-5 w-5 text-white' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1] ' />
           </div>
         )
       case 'Image':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-            <FileImage className='h-5 w-5 text-blue-600' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
       default:
         return (
           <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-            <File className='h-5 w-5 text-gray-600' />
+            <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
     }
@@ -87,10 +130,14 @@ const FileIcon = ({
   if (thumbnail) {
     return (
       <img
-        src={thumbnail || '/placeholder.svg'}
+        src={thumbnail || fileIcons[format?.toLowerCase() || ''] || '/placeholder.svg'}
         alt='File thumbnail'
         className='h-10 w-10 rounded object-cover'
-        onError={onError}
+        //onError={onError}
+        onError={() => {
+          //console.log("Thumbnail load failed, error set to true");
+          onError();
+        }}
       />
     )
   }
@@ -98,20 +145,20 @@ const FileIcon = ({
   switch (type) {
     case 'video':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-          <FileVideo className='h-5 w-5 text-white' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     case 'image':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-          <FileImage className='h-5 w-5 text-blue-600' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     default:
       return (
         <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-          <File className='h-5 w-5 text-gray-600' />
+          <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
   }

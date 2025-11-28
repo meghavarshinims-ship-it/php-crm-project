@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
 import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
-
+import { useTranslation } from "react-i18next";
 type TaskItem = {
   title: string;
   description: string;
@@ -14,7 +14,7 @@ type TaskItem = {
 
 
 export function OpenTasks() {
-
+    const { t } = useTranslation();
     const [tasks, setTasks] = useState<TaskItem[]>([]); 
 
       useEffect(() => {
@@ -49,7 +49,7 @@ export function OpenTasks() {
         // <p>No Tasks found.</p>
         <EmptyCardState
             imageSrc={showEmptyIconTask}
-            title="No Tasks found"
+            title={t("dashboard.noTasksFound")}
         />
       ) : (
 

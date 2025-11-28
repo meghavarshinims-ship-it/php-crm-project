@@ -8,6 +8,7 @@ export interface Reseller {
   phone_number: string
   created_at: string
   reseller_logo: string
+  favicon:string | null
   business_name: string
   business_niche: string
   business_phone: string
