@@ -2,24 +2,26 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 interface OpportunitiesState {
-    opportunities: any[]
-    pipelineData: any[]
-    selectedPipeline: any
-    isAnyThingChangedInOpportunities: boolean
-    searchedValue: any
-    reorderedOpportunitiesTableHeaders: any
-    viewValue: string
-    tabsValue: string
-    editOpportunityActiveTab: string
-    setEditOpportunityActiveTab: (value: string) => void
-    setTabsValue: (value: string) => void
-    setViewValue: (value: string) => void
-    setReorderedOpportunitiesTableHeaders: (value: any) => void
-    setSearchedValue: (value: any) => void
-    setSelectedPipeline: (pipeline: any) => void
-    setOpportunities: (opportunities: any[]) => void
-    setPipelineData: (pipelineData: any[]) => void
-    setIsAnyThingChangedInOpportunities: (value: boolean) => void
+  opportunities: any[]
+  pipelineData: any[]
+  selectedPipeline: any
+  isAnyThingChangedInOpportunities: boolean
+  searchedValue: any
+  reorderedOpportunitiesTableHeaders: any
+  viewValue: string
+  tabsValue: string
+  editOpportunityActiveTab: string
+  setEditOpportunityActiveTab: (value: string) => void
+  setTabsValue: (value: string) => void
+  setViewValue: (value: string) => void
+  setReorderedOpportunitiesTableHeaders: (value: any) => void
+  setSearchedValue: (value: any) => void
+  setSelectedPipeline: (pipeline: any) => void
+  setOpportunities: (opportunities: any[]) => void
+  setPipelineData: (pipelineData: any[]) => void
+  setIsAnyThingChangedInOpportunities: (value: boolean) => void
+  activeFilters: { [key: string]: string[] }  // ⭐ ADD THIS
+  setActiveFilters: (filters: { [key: string]: string[] }) => void
 }
 
 export const useOpportunitiesStore = create<OpportunitiesState>()(
@@ -45,6 +47,8 @@ export const useOpportunitiesStore = create<OpportunitiesState>()(
       setPipelineData: (pipelineData: any[]) => set({ pipelineData }),
       setIsAnyThingChangedInOpportunities: (value: boolean) =>
         set({ isAnyThingChangedInOpportunities: value }),
+      activeFilters: {},
+      setActiveFilters: (filters) => set({ activeFilters: filters }),
     }),
     {
       name: 'opportunities-storage', // key in localStorage

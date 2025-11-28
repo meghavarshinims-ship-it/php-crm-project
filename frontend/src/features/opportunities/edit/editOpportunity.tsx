@@ -37,7 +37,6 @@ import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
   getContact,
-  getEmployees,
   getFollowUps,
   getIndustries,
   // getIndustryTypes,
@@ -2553,7 +2552,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ] = await Promise.all([
         getPipelines(),
         getStatuses(),
-        getEmployees(),
+        // getEmployees(),
         getContact(),
         getTags(),
         // getIndustryTypes(),
@@ -3099,7 +3098,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 translate-y-2 text-sm'>
                     Opportunity Value
                   </Label>
-                  <Input {...field} type='number' step='0.01' />
+                  <Input
+                    {...field}
+                    type="number"
+                    step="0.01"
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
                 </div>
               )}
             />
