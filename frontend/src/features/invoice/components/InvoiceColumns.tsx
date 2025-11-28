@@ -220,7 +220,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div
-          className={`flex items-center justify-center max-w-[100px] capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
+          className={`flex items-center justify-center max-w-[120px] capitalize gap-2 px-2 py-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
         >
           <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
           <div className="truncate">{uiStatus}</div>

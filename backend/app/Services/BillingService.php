@@ -153,6 +153,10 @@ public function createBilling(Request $request)
                 Log::info("Company selected, using company ID: {$actualCompanyId} for invoice");
             }
 
+            $billingMonth = ($data['billing_frequency'] ?? '') === 'monthly'
+                ? null
+                : ($data['billing_month'] ?? 1);
+
             // ✅ Simple billing users calculation
             $billingUsers = $company->reseller_id 
                 ? Company::where('reseller_id', $company->reseller_id)->count()
@@ -164,7 +168,7 @@ public function createBilling(Request $request)
                 'billing_frequency' => $data['billing_frequency'] ?? null,
                 'billing_type' => $data['billing_type'] ?? null,
                 'cost' => $data['cost'] ?? 0.00,
-                'billing_month' => $data['billing_month'] ?? 1,
+                'billing_month' => $billingMonth,
                 'billing_date' => $data['billing_date'] ?? 1,
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
