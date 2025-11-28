@@ -39,6 +39,7 @@
   "menu": {
   "dashboard": "Tableau de bord",
   "contact": "Contacts",
+  "buyer": "Acheteur",
   "opportunity": "Opportunités",
   "calendar": "Calendrier",
   "assets": "Actifs",
@@ -63,7 +64,58 @@
   "whatsapp": "WhatsApp",
   "help": "Aide",
   "billing": "Facturation",
-  "bug": "Signaler un bug"
+  "bug": "Signaler un bug",
+  "home_builder":"Constructeurs de maisons",
+  "community":"Communauté",
+  "home_designs":"Conceptions de maisons",
+  "qni":"Brochure QMI",
+  "builder_options":"Options du constructeur"
+},
+"contact": {
+  "last_contacted": "Dernier contact",
+  "phone_no": "Numéro de téléphone",
+  "name": "Nom",
+  "created_by": "Créé par",
+  "tags": "Tags",
+  "date": "Date",
+  "action": "Action",
+  "delete": "Supprimer",
+  "email": "Email",
+  "clear_filter": "Effacer le filtre",
+  "search": "Rechercher",
+  "add_contact": "Ajouter un contact",
+  "add_tags": "Ajouter des étiquettes",
+  "remove_tags": "Supprimer des étiquettes",
+  "import": "Importer des contacts",
+  "export": "Exporter des contacts",
+  "filters": "Filtres",
+  "advanced_filters": "Filtre avancé",
+  "first_name": "Prénom",
+  "placeholder_first_name": "Entrez le prénom",
+  "last_name": "Nom de famille",
+  "placeholder_last_name": "Entrez le nom de famille",
+  "email_addr": "Adresse e-mail",
+  "placeholder_email_addr": "Entrez l'adresse e-mail",
+  "placeholder_phone_no": "Entrez le numéro de téléphone",
+  "logs": "Journaux / Notes",
+  "placeholder_logs": "Entrez les journaux / notes",
+  "realtor": "Agent immobilier",
+  "placeholder_realtor": "Entrez l'agent immobilier",
+  "reset": "Réinitialiser",
+  "apply": "Appliquer",
+  "contacts_page_title": "Contact",
+  "buyer_page_title": "Acheteur",
+  "delete_confirmation": {
+    "title": "Supprimer le contact",
+    "msg": "Êtes-vous sûr de vouloir supprimer ce contact ?",
+    "multiple_delete": "Êtes-vous sûr de vouloir supprimer",
+    "single_contact": "contact",
+    "multiple_contact": "contacts",
+    "cancelButton": "Annuler",
+    "deleteButton": "Supprimer"
+  }
+
 }
+
 
 }

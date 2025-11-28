@@ -13,7 +13,7 @@ import { deleteContacts } from "@/api/contact"
 import { toast } from "sonner"
 import { useState } from "react"
 import clearSvg from '@/assets/clearFilter.svg'
-
+import { useTranslation } from "react-i18next";
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
@@ -52,7 +52,7 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
             useContactStore.getState().setDeleteSingleRow(null)
         }
     }
-
+    const { t } = useTranslation();
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="sm:max-w-[425px] [&>button.absolute.top-4.right-4]:hidden">
@@ -71,16 +71,16 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                 <DialogHeader>
                     {deleteSingleRow ?
                         <>
-                            <DialogTitle>Delete Contact</DialogTitle>
+                            <DialogTitle>{ t("contact.delete_confirmation.title") }</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete this contact?
+                                { t("contact.delete_confirmation.msg") }
                             </DialogDescription>
                         </>
                         :
                         <>
-                            <DialogTitle>Delete Contact{selectedContacts.length > 1 ? "s" : ""}</DialogTitle>
+                            <DialogTitle>{ t("contact.delete_confirmation.title") }{selectedContacts.length > 1 ? "s" : ""}</DialogTitle>
                             <DialogDescription>
-                                Are you sure you want to delete {selectedContacts.length > 1 ? selectedContacts.length : "this"} contact{selectedContacts.length > 1 ? "s" : ""}?
+                                { t("contact.delete_confirmation.multiple_delete") } {selectedContacts.length > 1 ? selectedContacts.length : "this"} {selectedContacts.length > 1 ? t("contact.delete_confirmation.multiple_contact") : t("contact.delete_confirmation.single_contact")}?
                             </DialogDescription>
                         </>
                     }
@@ -89,7 +89,7 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                 {loading ? (
                     <div className="text-center py-6">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900 mx-auto"></div>
-                        <p className="mt-2 text-gray-600 text-sm">Deleting contact{selectedContacts.length > 1 ? "s" : ""}...</p>
+                        <p className="mt-2 text-gray-600 text-sm">{selectedContacts.length > 1 ?  t("contact.delete_confirmation.deleting_multiple_contacts") : t("contact.delete_confirmation.deleting_single_contacts")}...</p>
                     </div>
                 ) : (
                     <DialogFooter>
@@ -97,10 +97,10 @@ const DeleteConfirmDialog = ({ open, setOpen }: Props) => {
                             <Button variant="outline" onClick={() => {
                                 useContactStore.getState().setDeleteSingleRow(null)
                                 setOpen(false)
-                            }}>Cancel</Button>
+                            }}>{t("contact.delete_confirmation.cancelButton")}</Button>
                         </DialogClose>
                         <Button onClick={handleDelete} variant="destructive">
-                            Delete
+                            {t("contact.delete_confirmation.deleteButton")}
                         </Button>
                     </DialogFooter>
                 )}
