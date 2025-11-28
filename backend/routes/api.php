@@ -117,6 +117,8 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+
+    
 //temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
@@ -283,6 +285,7 @@ Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
         Route::prefix('reports')->group(function () {
@@ -661,7 +664,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
-       
+        
         // Appointments
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
@@ -673,6 +676,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Add Note Attachments
         //----------------------------------
         Route::post("note-attachments/{note}", [NoteAttachmentsController::class, "addAttachments"]);
+        Route::post('/save-language', [\App\Http\Controllers\Api\EmployeeController::class, 'saveLanguage']);
 
         // Delete Note Documents
         //----------------------------------

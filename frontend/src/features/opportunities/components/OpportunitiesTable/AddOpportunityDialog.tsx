@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AxiosError } from 'axios'
-import { AlertCircle, ChevronDown, CirclePlus } from 'lucide-react'
+import { AlertCircle, CirclePlus } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import { toast } from 'sonner'
@@ -12,14 +12,12 @@ import {
   getIndustryTypes,
   getOpportunityStages,
   getPipelines,
-  getSources,
   getStatuses,
 } from '@/api/Opportunity'
 import { getTags } from '@/api/contact'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { usePermissionStore } from '@/stores/permissionStore'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogClose,
@@ -31,11 +29,6 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
-import {
   Select,
   SelectContent,
   SelectGroup,
@@ -46,8 +39,10 @@ import {
 import { ContactSearch } from '@/components/searchable-dropdowns/contact-search'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 // import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import { SourceSelect } from './SourceSelect'
 import { useQueryClient } from '@tanstack/react-query'
+import { FormProvider, useForm } from 'react-hook-form'
+import { TagMultiSelectField } from '@/components/TagMultiSelect'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 type Pipeline = {
   id: number
@@ -131,6 +126,12 @@ export function CustomPhoneInput({
   )
 }
 
+export const processTags = (tags: any[]) =>
+  tags.map((tag) => ({
+    label: tag.name,
+    value: tag.id,
+  }))
+
 export function AddOpportunityDialog({
   type,
   pipeline,
@@ -138,28 +139,51 @@ export function AddOpportunityDialog({
   open,
   onOpenChange,
 }: any) {
-  const [formData, setFormData] = useState({
-    contact_name: '',
-    email: '',
-    phone_no: '',
-    opportunity_name: '',
-    pipline_id: '',
-    contact_id: '',
-    opportunity_stage_id: '',
-    opportunity_status_id: '',
-    opportunity_value: '',
-    owner_id: '',
-    follower_id: '',
-    followers: [] as number[],
-    business_name: '',
-    opportunity_source: '',
-    tags: [] as number[],
-    industry_type_id: '',
-    source_id: '',
-  })
+  // const [formData, setFormData] = useState({
+  //   contact_name: '',
+  //   email: '',
+  //   phone_no: '',
+  //   opportunity_name: '',
+  //   pipline_id: '',
+  //   contact_id: '',
+  //   opportunity_stage_id: '',
+  //   opportunity_status_id: '',
+  //   opportunity_value: '',
+  //   owner_id: '',
+  //   follower_id: '',
+  //   followers: [] as number[],
+  //   business_name: '',
+  //   opportunity_source: '',
+  //   tags: [] as number[],
+  //   industry_type_id: '',
+  //   source_id: '',
+  // })
 
-  const resetForm = () => {
-    setFormData({
+  // const resetForm = () => {
+  //   setFormData({
+  //     contact_name: '',
+  //     email: '',
+  //     phone_no: '',
+  //     opportunity_name: '',
+  //     pipline_id: '',
+  //     contact_id: '',
+  //     opportunity_stage_id: '',
+  //     opportunity_status_id: '',
+  //     opportunity_value: '',
+  //     owner_id: '',
+  //     follower_id: '',
+  //     followers: [],
+  //     business_name: '',
+  //     opportunity_source: '',
+  //     tags: [] as number[],
+  //     industry_type_id: '',
+  //     source_id: '',
+  //   })
+  //   setErrors({})
+  // }
+
+  const form = useForm({
+    defaultValues: {
       contact_name: '',
       email: '',
       phone_no: '',
@@ -171,14 +195,27 @@ export function AddOpportunityDialog({
       opportunity_value: '',
       owner_id: '',
       follower_id: '',
-      followers: [],
+      followers: [] as number[],
       business_name: '',
       opportunity_source: '',
       tags: [] as number[],
       industry_type_id: '',
       source_id: '',
-    })
+    }
+  })
+
+  const { watch, setValue, reset } = form
+  const formData = watch()
+
+  const resetForm = () => {
+    reset()
     setErrors({})
+  }
+
+  const fetchTags = async () => {
+    const data = await getTags()
+    const formattedData = processTags(data)
+    setTags(formattedData as any)
   }
 
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
@@ -187,7 +224,7 @@ export function AddOpportunityDialog({
   const [statuses, setStatuses] = useState<Status[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
-  const [sources, setSources] = useState<any[]>([])
+  // const [sources, setSources] = useState<any[]>([])
   // const [employees, setEmployees] = useState<any[]>([])
 
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
@@ -221,22 +258,20 @@ export function AddOpportunityDialog({
 
     return formatted
   }
-  const validate = (field: string, value: string) => {
-    let error = ''
-    if (field === 'phone_no') {
-      if (!value) error = 'Phone number is required.'
-      // else if (value.length < 10) error = "Phone number is too short.";
-    }
-    setErrors((prev) => ({ ...prev, [field]: error }))
-    return error === ''
-  }
+  // const validate = (field: string, value: string) => {
+  //   let error = ''
+  //   if (field === 'phone_no') {
+  //     if (!value) error = 'Phone number is required.'
+  //     // else if (value.length < 10) error = "Phone number is too short.";
+  //   }
+  //   setErrors((prev) => ({ ...prev, [field]: error }))
+  //   return error === ''
+  // }
 
   const handlePhoneChange = (value: string) => {
-    // const formatted = formatPhoneNumber(value);
-    setFormData((prev) => ({ ...prev, phone_no: value }))
+    setValue('phone_no', value)
     const digits = value.replace(/\D/g, '')
     validateField('phone_no', digits)
-    validate('phone_no', digits)
   }
 
   const validateField = (field: string, value: string) => {
@@ -248,7 +283,7 @@ export function AddOpportunityDialog({
 
     if (field === 'email') {
       if (!value.trim()) {
-        error = 'Primary Email is required.'
+        error = 'Primary email is required.'
       } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
         error = 'Enter a valid email.'
       }
@@ -289,10 +324,13 @@ export function AddOpportunityDialog({
   }
 
   const handleChange = (field: string, value: string) => {
-    const cleanValue = handleInputTrim(value)
-
-    setFormData((prev) => ({ ...prev, [field]: value }))
-    validateField(field, cleanValue)
+    if (Array.isArray(value)) {
+      setValue(field as any, value)
+    } else {
+      const cleanValue = handleInputTrim(value)
+      setValue(field as any, value)
+      validateField(field, cleanValue)
+    }
   }
 
   const handleSubmit = async () => {
@@ -340,18 +378,15 @@ export function AddOpportunityDialog({
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Error creating opportunity:', err)
-
       const responseMessage =
         err.response?.data?.message ||
         'Something went wrong while submitting the form.'
-
       const fieldErrors = err.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
         const messages = Object.values(fieldErrors)
           .flat()
           .filter((msg): msg is string => typeof msg === 'string')
-
         if (messages.length > 0) {
           messages.forEach((msg) => toast.error(msg))
         } else {
@@ -367,22 +402,18 @@ export function AddOpportunityDialog({
 
   console.log(errors)
 
-  // const safeFetch = async <T,>(fn: () => Promise<T>, setter: React.Dispatch<React.SetStateAction<T>>) => {
-  //     try {
-  //         const res = await fn();
-  //         setter(res);
-  //         // console.log(fn.name, res);
-  //     } catch (error) {
-  //         console.error(`Failed to fetch ${fn.name}:`, error);
-  //     }
-  // };
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
     setter: React.Dispatch<React.SetStateAction<T>>
   ): Promise<void> => {
     try {
       const res = await fn()
-      setter(res)
+      if (fn.name === "getTags") {
+        const formattedData = processTags(res as any)
+        setTags(formattedData as any)
+      } else {
+        setter(res)
+      }
     } catch (error) {
       console.error(`Failed to fetch ${fn.name}:`, error)
     }
@@ -410,7 +441,7 @@ export function AddOpportunityDialog({
         safeFetch(getTags, setTags),
         safeFetch(getIndustryTypes, setIndustryTypes),
         // safeFetch(getEmployees, setEmployees),
-        safeFetch(getSources, setSources),
+        // safeFetch(getSources, setSources),
       ])
     }
 
@@ -428,18 +459,15 @@ export function AddOpportunityDialog({
 
   useEffect(() => {
     if (stageId) {
-      setFormData((prev) => ({ ...prev, opportunity_stage_id: stageId }))
+      setValue('opportunity_stage_id', stageId)
     }
     ; (async function () {
       if (pipeline && pipeline.id !== 0) {
         await fetchStagesForPipeline(pipeline.id)
-        setFormData((prev) => ({ ...prev, pipline_id: pipeline.id }))
+        setValue('pipline_id', pipeline.id)
       } else if (selectedPipeline) {
         await fetchStagesForPipeline(selectedPipeline)
-        setFormData((prev) => ({
-          ...prev,
-          pipline_id: selectedPipeline.toString(),
-        }))
+        setValue('pipline_id', selectedPipeline.toString())
       }
     })()
   }, [stageId, pipeline, open])
@@ -473,66 +501,55 @@ export function AddOpportunityDialog({
       )}
 
       <DialogContent className='w-[95vw] overflow-hidden rounded-2xl p-0 sm:w-[600px] md:w-[720px] lg:w-[960px] xl:w-[1040px] bg-white'>
-        <div className='grid h-[95vh] grid-rows-[auto,1fr,auto]'>
-          <div className='px-6 pt-6 pb-2'>
-            <DialogHeader className='items-start'>
-              <DialogTitle className='text-base font-semibold sm:text-lg md:text-xl lg:text-2xl'>
-                Add Opportunity
-              </DialogTitle>
-            </DialogHeader>
-          </div>
-          {loading && (
-            <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
-              <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
-              <p className='mt-2 text-sm text-gray-600'>
-                Submitting Opportunity data...
-              </p>
+        <FormProvider {...form}>
+          <div className='grid h-[95vh] grid-rows-[auto,1fr,auto]'>
+            <div className='px-6 pt-6 pb-2'>
+              <DialogHeader className='items-start'>
+                <DialogTitle className='text-base font-semibold sm:text-lg md:text-xl lg:text-2xl'>
+                  Add Opportunity
+                </DialogTitle>
+              </DialogHeader>
             </div>
-          )}
-          <div className='overflow-y-auto px-6'>
-            <section className='py-2'>
-              <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-                {industryType === 'homeBuilder'
-                  ? 'Buyer Details'
-                  : 'Contact Details'}
-              </h3>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <div className='space-y-2'>
-                  <ContactSearch
-                    label={
-                      <Label className='mb-2'>
-                        Primary Contact Name
-                        <span className='text-red-500 translate-x-[-6px]'>*</span>
-                      </Label>
-                    }
-                    value={formData.contact_id}
-                    onValueChange={async (value) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        contact_id: value,
-                      }))
-
-                      try {
-                        const contact = await getContactById(
-                          parseInt(value, 10)
-                        )
-                        setFormData((prev) => ({
-                          ...prev,
-                          email: contact.email || '',
-                          phone_no: contact.phone_no || '',
-                        }))
-                      } catch (error) {
-                        setFormData((prev) => ({
-                          ...prev,
-                          email: '',
-                          phone_no: '',
-                        }))
+            {loading && (
+              <div className='bg-opacity-60 fixed inset-0 z-50 flex flex-col items-center justify-center rounded-2xl bg-white'>
+                <div className='h-6 w-6 animate-spin rounded-full border-b-2 border-gray-900'></div>
+                <p className='mt-2 text-sm text-gray-600'>
+                  Submitting Opportunity data...
+                </p>
+              </div>
+            )}
+            <div className='overflow-y-auto px-6'>
+              <section className='py-2'>
+                <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+                  {industryType === 'homeBuilder'
+                    ? 'Buyer Details'
+                    : 'Contact Details'}
+                </h3>
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                  <div className='space-y-2'>
+                    <ContactSearch
+                      label={
+                        <Label className='mb-2'>
+                          Primary {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'} Name
+                          <span className='text-red-500 translate-x-[-6px]'>*</span>
+                        </Label>
                       }
-                    }}
-                    errorMessage={!formData.contact_id ? errors?.contact_id : ''}
-                  />
+                      value={formData.contact_id}
+                      onValueChange={async (value) => {
+                        setValue('contact_id', value)
+                        try {
+                          const contact = await getContactById(parseInt(value, 10))
+                          setValue('email', contact.email || '')
+                          setValue('phone_no', contact.phone_no || '')
+                        } catch (error) {
+                          setValue('email', '')
+                          setValue('phone_no', '')
+                        }
+                      }}
+                      errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                    />
 
-                  {/* <div className='relative'>
+                    {/* <div className='relative'>
                     <Input
                       ref={contactInputRef}
                       placeholder='Search contact'
@@ -566,7 +583,7 @@ export function AddOpportunityDialog({
                     </div>
                   </div> */}
 
-                  {/* {isContactDropdownOpen && (
+                    {/* {isContactDropdownOpen && (
                     <div className='absolute z-50 max-h-40 w-full overflow-y-auto rounded border border-gray-300 bg-white shadow-lg'>
                       {contactSuggestions.length > 0 ? (
                         <>
@@ -611,144 +628,192 @@ export function AddOpportunityDialog({
                     </div>
                   )} */}
 
-                  {errors.contact_name && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.contact_name}
-                    </p>
-                  )}
-                </div>
+                    {errors.contact_name && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.contact_name}
+                      </p>
+                    )}
+                  </div>
 
-                <div className='space-y-2'>
-                  <Label>Primary Email</Label>
-                  <Input
-                    placeholder='Enter Primary Email'
-                    value={formData.email}
-                    readOnly={true}
-                    onChange={(e) => handleChange('email', e.target.value)}
-                  />
-                  {!formData.email && errors.email && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.email}
-                    </p>
-                  )}
+                  <div className='space-y-2'>
+                    <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                    <Input
+                      placeholder='Enter Primary Email'
+                      value={formData.email}
+                      readOnly={true}
+                      onChange={(e) => handleChange('email', e.target.value)}
+                      className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
+                    />
+                    {!formData.email && errors.email && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.email}
+                      </p>
+                    )}
+                  </div>
+                  <div className='space-y-2'>
+                    <Label>Primary Phone No</Label>
+                    <PhoneInput
+                      country='in'
+                      placeholder='Enter Primary Phone No'
+                      enableSearch
+                      value={formData.phone_no}
+                      onChange={(val) => handlePhoneChange(val)}
+                      inputClass='flex items-center border-2 border-gray-400 ring-[0.7px] ring-gray-400 rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                      buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
+                      dropdownClass='overflow-auto top-8'
+                      containerClass='flex-1'
+                      buttonStyle={{ border: 'none', background: 'transparent' }}
+                      disabled={true}
+                    />
+                    {errors.phone_no && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.phone_no}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <CustomPhoneInput
-                  label='Primary Phone No'
-                  placeholder='Enter Primary Phone No'
-                  value={formData.phone_no}
-                  readOnly={true}
-                  onChange={handlePhoneChange}
-                  onCountryCodeChange={(code: string) =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      phone_country_code: code,
-                    }))
-                  }
-                  error={errors.phone_no}
-                />
-              </div>
-            </section>
+              </section>
 
-            <section className='py-6'>
-              <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
-                Opportunity Details
-              </h3>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <div className='space-y-2'>
-                  <Label>
-                    Opportunity Name<span className='text-red-500 translate-x-[-6px]'>*</span>
-                  </Label>
-                  <Input
-                    placeholder='Enter Opportunity Name'
-                    value={formData.opportunity_name}
-                    onChange={(e) =>
-                      handleChange('opportunity_name', e.target.value)
-                    }
-                  />
-                  {errors.opportunity_name && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.opportunity_name}
-                    </p>
-                  )}
-                </div>
-
-                <div className='space-y-2 text-wrap'>
-                  <Label>
-                    Pipeline<span className='text-red-500 translate-x-[-6px]'>*</span>
-                  </Label>
-                  <Select
-                    onValueChange={(val) => {
-                      handleChange('pipline_id', val)
-                      if (val) {
-                        fetchStagesForPipeline(Number(val))
-                        // setFormData((prev) => ({ ...prev, stage: "" }));
-                      }
-                      // fetchStagesForPipeline(Number(val));
-                    }}
-                    //  value={selectedPipeline?.toString() || ""}
-                    value={formData?.pipline_id?.toString() || ''}
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Pipeline' />
-                    </SelectTrigger>
-                    <SelectContent >
-                      <SelectGroup>
-                        {pipelines.length > 0 ? (
-                          pipelines.map((pipeline) => (
-                            <SelectItem
-                              key={pipeline.id}
-                              value={pipeline.id.toString()}
-                              className="truncate max-w-[200px]"
-                            >
-                              {pipeline.name}
-                            </SelectItem>
-                          ))
-                        ) : (
-                          <div className='text-muted-foreground px-4 py-2 text-sm'>
-                            No data found
-                          </div>
-                        )}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {errors.pipline_id && (
-                    <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                      <AlertCircle className='h-4 w-4' />
-                      {errors.pipline_id}
-                    </p>
-                  )}
-                </div>
-
-                <div className='space-y-2'>
-                  <>
+              <section className='py-6'>
+                <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+                  Opportunity Details
+                </h3>
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+                  <div className='space-y-2'>
                     <Label>
-                      Stage<span className='text-red-500 translate-x-[-6px]'>*</span>
+                      Opportunity Name<span className='text-red-500 translate-x-[-6px]'>*</span>
+                    </Label>
+                    <Input
+                      placeholder='Enter Opportunity Name'
+                      value={formData.opportunity_name}
+                      onChange={(e) =>
+                        handleChange('opportunity_name', e.target.value)
+                      }
+                      className={errors.opportunity_name ? 'border-destructive' : ''}
+                    />
+                    {errors.opportunity_name && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.opportunity_name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className='space-y-2 text-wrap'>
+                    <Label>
+                      Pipeline<span className='text-red-500 translate-x-[-6px]'>*</span>
                     </Label>
                     <Select
-                      onValueChange={(val) =>
-                        handleChange('opportunity_stage_id', val)
-                      }
-                      value={formData.opportunity_stage_id || ''}
+                      onValueChange={(val) => {
+                        handleChange('pipline_id', val)
+                        if (val) {
+                          fetchStagesForPipeline(Number(val))
+                          // setFormData((prev) => ({ ...prev, stage: "" }));
+                        }
+                        // fetchStagesForPipeline(Number(val));
+                      }}
+                      //  value={selectedPipeline?.toString() || ""}
+                      value={formData?.pipline_id?.toString() || ''}
+                    >
+                      <SelectTrigger className={`w-full ${errors.pipline_id ? 'border-destructive' : ''}`}>
+                        <SelectValue placeholder='Select Pipeline' />
+                      </SelectTrigger>
+                      <SelectContent >
+                        <SelectGroup>
+                          {pipelines.length > 0 ? (
+                            pipelines.map((pipeline) => (
+                              <SelectItem
+                                key={pipeline.id}
+                                value={pipeline.id.toString()}
+                                className="truncate max-w-[200px]"
+                              >
+                                {pipeline.name}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <div className='text-muted-foreground px-4 py-2 text-sm'>
+                              No data found
+                            </div>
+                          )}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {errors.pipline_id && (
+                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                        <AlertCircle className='h-4 w-4' />
+                        {errors.pipline_id}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className='space-y-2'>
+                    <>
+                      <Label>
+                        Stage<span className='text-red-500 translate-x-[-6px]'>*</span>
+                      </Label>
+                      <Select
+                        onValueChange={(val) =>
+                          handleChange('opportunity_stage_id', val)
+                        }
+                        value={formData.opportunity_stage_id || ''}
+                      >
+                        <SelectTrigger className={`w-full ${errors.opportunity_stage_id ? 'border-destructive' : ''}`}>
+                          <SelectValue placeholder='Select Stage' />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {isStagesLoading ? (
+                            <div className='text-muted-foreground flex items-center justify-center px-4 py-2 text-sm'>
+                              <div className='mr-2 h-5 w-5 animate-spin rounded-full border-b-2 border-gray-900'></div>
+                              Loading stages...
+                            </div>
+                          ) : stages.length > 0 ? (
+                            stages.map((stage) => (
+                              <SelectItem
+                                key={stage.id}
+                                value={stage.id.toString()}
+                              >
+                                {stage.name}
+                              </SelectItem>
+                            ))
+                          ) : (
+                            <div className='text-muted-foreground px-4 py-2 text-sm'>
+                              No data found
+                            </div>
+                          )}
+                        </SelectContent>
+                      </Select>
+                      {errors.opportunity_stage_id && (
+                        <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
+                          <AlertCircle className='h-4 w-4' />
+                          {errors.opportunity_stage_id}
+                        </p>
+                      )}
+                    </>
+                  </div>
+
+                  <div className='space-y-2'>
+                    <Label>Status</Label>
+                    <Select
+                      value={selectedStatus}
+                      onValueChange={(val) => {
+                        setSelectedStatus(val)
+                        handleChange('opportunity_status_id', val)
+                      }}
                     >
                       <SelectTrigger className='w-full'>
-                        <SelectValue placeholder='Select Stage' />
+                        <SelectValue placeholder='Select Status' />
                       </SelectTrigger>
                       <SelectContent>
-                        {isStagesLoading ? (
-                          <div className='text-muted-foreground flex items-center justify-center px-4 py-2 text-sm'>
-                            <div className='mr-2 h-5 w-5 animate-spin rounded-full border-b-2 border-gray-900'></div>
-                            Loading stages...
-                          </div>
-                        ) : stages.length > 0 ? (
-                          stages.map((stage) => (
+                        {statuses.length > 0 ? (
+                          statuses.map((status) => (
                             <SelectItem
-                              key={stage.id}
-                              value={stage.id.toString()}
+                              key={status.id}
+                              value={status.id.toString()}
                             >
-                              {stage.name}
+                              {status.status}
                             </SelectItem>
                           ))
                         ) : (
@@ -758,242 +823,147 @@ export function AddOpportunityDialog({
                         )}
                       </SelectContent>
                     </Select>
-                    {errors.opportunity_stage_id && (
-                      <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
-                        <AlertCircle className='h-4 w-4' />
-                        {errors.opportunity_stage_id}
-                      </p>
-                    )}
-                  </>
-                </div>
+                  </div>
 
-                <div className='space-y-2'>
-                  <Label>Status</Label>
-                  <Select
-                    value={selectedStatus}
-                    onValueChange={(val) => {
-                      setSelectedStatus(val)
-                      handleChange('opportunity_status_id', val)
-                    }}
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Status' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {statuses.length > 0 ? (
-                        statuses.map((status) => (
-                          <SelectItem
-                            key={status.id}
-                            value={status.id.toString()}
-                          >
-                            {status.status}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No data found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
+                  <div className='space-y-2'>
+                    <Label>Opportunity Amount</Label>
+                    <Input
+                      type='number'
+                      step='0.01'
+                      placeholder='Enter Opportunity Amount'
+                      value={formData.opportunity_value}
+                      // onChange={(e) => handleChange("opportunity_value", e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value
+                        handleChange(
+                          'opportunity_value',
+                          val === '' ? '' : String(Number(val))
+                        )
+                      }}
+                    />
+                  </div>
 
-                <div className='space-y-2'>
-                  <Label>Value</Label>
-                  <Input
-                    type='number'
-                    step='0.01'
-                    placeholder='Enter Value'
-                    value={formData.opportunity_value}
-                    // onChange={(e) => handleChange("opportunity_value", e.target.value)}
-                    onChange={(e) => {
-                      const val = e.target.value
-                      handleChange(
-                        'opportunity_value',
-                        val === '' ? '' : String(Number(val))
-                      )
-                    }}
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <TeamMemberSearch
+                      label={
+                        <Label>
+                          Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
+                        </Label>
+                      }
+                      value={formData.owner_id}
+                      onValueChange={(value) => {
+                        handleChange('owner_id', value)
+                      }}
+                      errorMessage={!formData.owner_id ? errors.owner_id : ''}
+                      placeholder='Select Owner'
+                    />
+                    {/* {errors.owner_id && (
+                    <p className='text-destructive flex items-center gap-1 text-sm'>
+                      <AlertCircle className='h-4 w-4' />
+                      {errors.owner_id}
+                    </p>
+                  )} */}
+                  </div>
 
-                <div className='space-y-2'>
-                  <TeamMemberSearch
-                    label={
-                      <Label>
-                        Owner<span className='text-red-500 translate-x-[-6px]'>*</span>
-                      </Label>
-                    }
-                    value={formData.owner_id}
-                    onValueChange={(value) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        owner_id: value,
-                      }))
-                    }}
-                    errorMessage={!formData.owner_id ? errors.owner_id : ''}
-                    placeholder='Select Owner'
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <TeamMemberMultiSelect
+                      label="Follower"
+                      value={formData.followers ?? []}
+                      onValueChange={(val) => {
+                        handleChange('followers', val)
+                      }}
+                      className="bg-white"
+                      placeholder='Select Followers'
+                    />
+                  </div>
 
-                <div className='space-y-2'>
-                  <TeamMemberMultiSelect
-                    label="Follower"
-                    value={formData.followers ?? []}
-                    onValueChange={(val) => setFormData((prev) => ({
-                        ...prev,
-                        followers: val,
-                      }))}
-                    className="bg-white"
-                    placeholder='Select Followers'
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <Label>Business Name</Label>
+                    <Input
+                      placeholder='Enter Business Name'
+                      value={formData.business_name}
+                      onChange={(e) =>
+                        handleChange('business_name', e.target.value)
+                      }
+                    />
+                  </div>
 
-                <div className='space-y-2'>
-                  <Label>Business Name</Label>
-                  <Input
-                    placeholder='Enter Business Name'
-                    value={formData.business_name}
-                    onChange={(e) =>
-                      handleChange('business_name', e.target.value)
-                    }
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <SourceSearch
+                      label={
+                        <Label className='mb-2'>
+                          Source
+                        </Label>
+                      }
+                      value={formData.source_id}
+                      onValueChange={(value) => {
+                        setValue('source_id', value)
+                      }}
+                      errorMessage={!formData.source_id ? errors?.source_id : ''}
+                    />
+                  </div>
 
-                <div className='space-y-2'>
-                  {/* <Label>Source</Label>
-                                    <Input
-                                        placeholder="Enter Source"
-                                        value={formData.opportunity_source}
-                                        onChange={(e) => handleChange("opportunity_source", e.target.value)}
-                                    /> */}
-                  <SourceSelect
-                    onChange={(e) => handleChange('opportunity_source', e)}
-                    sources={sources}
-                    value={formData.opportunity_source}
-                    setValue={(val: any) =>
-                      setFormData((prev) => ({ ...prev, source_id: val }))
-                    }
-                    onSourceAdd={() => {
-                      safeFetch(getSources, setSources)
-                    }}
-                  />
-                </div>
+                  <div className='space-y-2'>
+                    <TagMultiSelectField
+                      form={form}
+                      tags={tags as any}
+                      fetchTags={fetchTags}
+                      mode='opportunity'
+                    />
+                  </div>
 
-                <div className='space-y-2 translate-y-[6px]'>
-                  <Label>Tags</Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        type='button'
-                        variant='outline'
-                        className='w-full justify-between bg-white border-gray-300'
-                      >
-                        {formData.tags.length === 0 ? (
-                          <span className='text-slate-500'>Select Tags</span>
-                        ) : formData.tags.length === 1 ? (
-                          tags.find((tag) => tag.id === formData.tags[0])?.name
-                        ) : (
-                          `${formData.tags.length} selected`
-                        )}
-                        <ChevronDown className='ml-2 h-4 w-4 shrink-0 opacity-50' />
-                      </Button>
-                    </PopoverTrigger>
-
-                    <PopoverContent
-                      align='start'
-                      sideOffset={4}
-                      style={{ width: 'var(--radix-popover-trigger-width)' }}
-                      className='max-h-[200px] overflow-y-auto'
-                      onWheel={(e) => e.stopPropagation()}
+                  <div className='space-y-2'>
+                    <Label>Industry Type</Label>
+                    <Select
+                      onValueChange={(val) =>
+                        handleChange('industry_type_id', val)
+                      }
                     >
-                      {tags.length === 0 ? (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No tags found
-                        </div>
-                      ) : (
-                        <div className='flex flex-col gap-2'>
-                          {tags.map((tag) => {
-                            const isSelected = formData.tags.includes(tag.id)
+                      <SelectTrigger className='w-full'>
+                        <SelectValue placeholder='Select Industry Type' />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {industryTypes.length > 0 ? (
+                          industryTypes.map((industry) => (
+                            <SelectItem
+                              key={industry.id}
+                              value={industry.id.toString()}
+                            >
+                              {industry.name}
+                            </SelectItem>
+                          ))
+                        ) : (
+                          <div className='text-muted-foreground px-4 py-2 text-sm'>
+                            No industry type found
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                            const toggleTag = () => {
-                              setFormData((prev) => ({
-                                ...prev,
-                                tags: isSelected
-                                  ? prev.tags.filter((id) => id !== tag.id)
-                                  : [...prev.tags, tag.id],
-                              }))
-                            }
-
-                            return (
-                              <label
-                                key={tag.id}
-                                className='flex cursor-pointer items-center space-x-2'
-                              >
-                                <Checkbox
-                                  checked={isSelected}
-                                  onCheckedChange={toggleTag}
-                                  className='h-5 w-5 border border-gray-300'
-                                />
-                                <span className='text-sm'>{tag.name}</span>
-                              </label>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </PopoverContent>
-                  </Popover>
                 </div>
+              </section>
+            </div>
 
-                <div className='space-y-2'>
-                  <Label>Industry Type</Label>
-                  <Select
-                    onValueChange={(val) =>
-                      handleChange('industry_type_id', val)
-                    }
-                  >
-                    <SelectTrigger className='w-full'>
-                      <SelectValue placeholder='Select Industry Type' />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {industryTypes.length > 0 ? (
-                        industryTypes.map((industry) => (
-                          <SelectItem
-                            key={industry.id}
-                            value={industry.id.toString()}
-                          >
-                            {industry.name}
-                          </SelectItem>
-                        ))
-                      ) : (
-                        <div className='text-muted-foreground px-4 py-2 text-sm'>
-                          No industry type found
-                        </div>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
-            <DialogClose asChild>
+            <div className='bg-white flex w-full flex-col justify-end gap-2 px-6 py-2 sm:flex-row'>
+              <DialogClose asChild>
+                <Button
+                  variant='outline'
+                  className=''
+                  onClick={resetForm}
+                >
+                  Cancel
+                </Button>
+              </DialogClose>
               <Button
-                variant='outline'
-                className=''
-                onClick={resetForm}
+                className=' bg-[var(--crm-btn-color)]'
+                onClick={handleSubmit}
               >
-                Cancel
+                Submit
               </Button>
-            </DialogClose>
-            <Button
-              className=' bg-[var(--crm-btn-color)]'
-              onClick={handleSubmit}
-            >
-              Submit
-            </Button>
+            </div>
           </div>
-        </div>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   )
