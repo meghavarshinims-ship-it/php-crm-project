@@ -94,7 +94,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
     const { identifier } = useParams({ strict: false });
     const [isDragging, setIsDragging] = useState(false);
     const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
-    
+
     const colorClasses = [
         'bg-[#027A48] text-white',
         'bg-[#175CD3] text-white',
@@ -185,7 +185,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={OpportunityAmount} alt="amt" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Amount: <span className="font-semibold text-black">{deal.value}</span>
+                                Opportunity Amount: <span className="font-semibold text-black">$ {formatAmount(Number(deal?.value?.split("$")[1] ?? 0))}</span>
                             </p>
                         </div>
 
@@ -286,6 +286,14 @@ function DraggableCard({ deal }: { deal: Deal }) {
     )
 }
 
+function formatAmount(value: number) {
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(value);
+}
+
+
 function Column({
     column,
     onDrop,
@@ -379,7 +387,7 @@ function Column({
                                     <div className="flex items-center gap-2 text-xs">
                                         <p className="flex items-center gap-2">
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
-                                            <span className="text-black font-semibold">${column.totalAmount.toFixed(2)}</span>
+                                            <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
                                         <span className="text-[#64748B]">{column.count} Leads</span>
                                     </div>
@@ -930,7 +938,7 @@ export default function KanbanBoard() {
                         <Column
                             key={col.id}
                             column={col}
-                           onDrop={(e) => {
+                            onDrop={(e) => {
                                 e.stopPropagation();
                                 handleDrop(e, col.title, index);
                             }}

@@ -522,6 +522,10 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             ])
         );
 
+        if (cleanedPayload.followers === null) {
+            cleanedPayload.followers = [];
+        }
+
         // Use TanStack Query mutation
         updateContactMutation.mutate(
             { data: cleanedPayload, contactId },
@@ -683,16 +687,32 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     </Label>
                                 }
                                 value={form.watch("followers") ?? []}
-                                onValueChange={(val) => {
+                                onValueChange={(newValue) => {
+                                    // Get the current owner ID
                                     const ownerId = form.getValues("owner_id");
-                                    const filtered = val.filter((v: any) => Number(v) !== Number(ownerId));
-                                    const uniqueValues: any = Array.from(new Set(filtered));
 
-                                    // Use shouldValidate and shouldDirty options
-                                    form.setValue('followers', uniqueValues, {
-                                        shouldValidate: true,
+                                    // Ensure newValue is an array and convert to numbers
+                                    const valueArray = Array.isArray(newValue) ? newValue : [];
+
+                                    // Filter out the owner and any non-numeric values
+                                    const filtered = valueArray
+                                        .map((v: any) => {
+                                            const num = typeof v === 'string' ? parseInt(v, 10) : Number(v);
+                                            return Number.isNaN(num) ? null : num;
+                                        })
+                                        .filter((v): v is number => v !== null && v !== Number(ownerId));
+
+                                    // Remove duplicates using Set
+                                    const uniqueValues = Array.from(new Set(filtered));
+
+                                    // Convert back to strings for consistency with the component
+                                    const finalValues = uniqueValues.map(v => Number(v));
+
+                                    // Update the form value
+                                    form.setValue('followers', finalValues, {
+                                        shouldValidate: false,
                                         shouldDirty: true,
-                                        shouldTouch: true
+                                        shouldTouch: false
                                     });
                                 }}
                                 placeholder='Select Followers'
