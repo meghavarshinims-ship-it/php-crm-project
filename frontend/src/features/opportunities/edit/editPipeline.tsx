@@ -11,7 +11,7 @@ const EditPipeline = ({refreshData}: AddPipelineProps) => {
   // const { id, contact_id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
   const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
   return (
-    <PipelineForm isEdit={true} editData={selectedPipeline} refreshData={refreshData} />
+    <PipelineForm isEdit={true} editDataId={selectedPipeline} refreshData={refreshData} />
   )
 }
 
