@@ -53,7 +53,8 @@ export default function MediaStorage() {
     driveStatus: { data: storage, isLoading, ...storageStatus },
     files,
     folders,
-    isLoading: loadingCreation,
+    isLoading: loadingCreation ,
+    isfolderLoading,
     updatingStorageProvider,
     isTrashEnabled,
     handleChangeDrive,
@@ -207,6 +208,7 @@ export default function MediaStorage() {
           onAddFile={handleUploadFiles}
           onAddFolder={() => setCreateFolderOpen(true)}
           isLoading={loadingCreation}
+          isfolderLoading={isfolderLoading}
           
         />
 
