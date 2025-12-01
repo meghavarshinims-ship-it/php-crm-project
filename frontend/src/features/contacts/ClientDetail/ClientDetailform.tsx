@@ -10,7 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/lib/toast-utils';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { getUserLocation } from '@/api/Employee';
-import { getSources } from '@/api/Opportunity';
+import { getSourcesById } from '@/api/Opportunity';
 
 // Import TanStack Query Hooks
 import {
@@ -40,7 +40,6 @@ import {
     FormTextarea,
 } from './form-fields/ContactFormFields';
 import { SelectField } from '../form/SelectField';
-import { SourceSelect } from './sourceSelect';
 import ShowAllTagsAddNewTags from './dialogs/ShowAllTagsAddNewTags';
 
 // Import types
@@ -49,6 +48,7 @@ import { handleVerifyEmail } from './utils/contactFormUtils';
 import { useQueryClient } from '@tanstack/react-query';
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 import { Label } from '@/components/ui/label';
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -141,7 +141,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
-    const [sourceOptions, setSourceOptions] = useState<any[]>([]);
+    // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
 
     // ==================== STORES ====================
@@ -249,11 +249,11 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     // ==================== EFFECTS ====================
 
     // Load sources on mount
-    useEffect(() => {
-        getSources().then((res) => {
-            setSourceOptions(res);
-        });
-    }, []);
+    // useEffect(() => {
+    //     getSources().then((res) => {
+    //         setSourceOptions(res);
+    //     });
+    // }, []);
 
     // Load user location on mount
     useEffect(() => {
@@ -662,13 +662,19 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                                     )
                                 )}
                             </div>
+                            <SourceSearch
+                                value={form.watch("source_id") || ''}
+                                onValueChange={async (value) => {
+                                    form.setValue("source_id", value)
 
-                            <SourceSelect
-                                value={form.watch("source")}
-                                sources={sourceOptions}
-                                onChange={(val) => form.setValue("source", val)}
-                                setValue={(id: any) => form.setValue("source_id", id)}
-                                onSourceAdd={() => getSources().then(res => setSourceOptions(res))}
+                                    // Fetch source details to get the name
+                                    try {
+                                        const source = await getSourcesById(Number(value))
+                                        form.setValue("source", source.name || '')
+                                    } catch (error) {
+                                        console.error('Failed to fetch source:', error)
+                                    }
+                                }}
                             />
                             <TeamMemberSearch
                                 label={

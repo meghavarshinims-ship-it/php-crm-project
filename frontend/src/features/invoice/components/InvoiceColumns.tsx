@@ -183,6 +183,55 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     },
   },
   {
+    accessorKey: "status",
+    header: () => <div className="w-15 font-semibold">Status</div>,
+    cell: ({ row }) => {
+  const status = row.original.status; // 'paid', 'unpaid', etc.
+
+
+     const statusLabelMap: Record<string, keyof typeof colorMap> = {
+        paid: "Paid",
+        unpaid: "Pending",
+        partially_paid: "Partially Paid", // ✅
+        overdue: "Overdue",
+      };
+
+      const colorMap = {
+        Paid: {
+          bg: "bg-green-100",
+          text: "text-green-700",
+          dot: "bg-green-500",
+        },
+        Pending: {
+          bg: "bg-yellow-100",
+          text: "text-yellow-700",
+          dot: "bg-yellow-500",
+        },
+        "Partially Paid": { // ✅ Added
+          bg: "bg-blue-100",
+          text: "text-blue-700",
+          dot: "bg-blue-500",
+        },
+        Overdue: {
+          bg: "bg-red-100",
+          text: "text-red-700",
+          dot: "bg-red-500",
+        },
+      };
+      const uiStatus = statusLabelMap[status] ?? "Pending";
+      const colors = colorMap[uiStatus] ?? colorMap["Pending"];
+
+      return (
+        <div
+          className={`flex items-center justify-center max-w-[120px] capitalize gap-2 px-2 py-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
+        >
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
+          <div className="truncate">{uiStatus}</div>
+        </div>
+      )
+    },
+  },
+  {
     accessorKey: "payment_date",
     header: ({column}) =>
        (

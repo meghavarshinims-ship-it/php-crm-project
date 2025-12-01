@@ -46,6 +46,7 @@ import {
 
 import axios from "axios";
 import Pagination from "@/components/pagination/pagination";
+import SpinnerRow from "@/components/ui/spinloader";
 
 export const getSortIcon = (sort: any) => {
   if (sort === "asc") return <ArrowUp className="ml-1 w-4 h-4" />;
@@ -295,8 +296,6 @@ export default function SequenceTableList() {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  if (loading) return <div className="p-4 text-center">Loading...</div>;
-
   return (
     <div className="w-full overflow-x-auto">
       <table className="min-w-full border border-gray-200 text-sm">
@@ -327,7 +326,9 @@ export default function SequenceTableList() {
         </thead>
 
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {loading && <SpinnerRow colSpan={columns.length} />}
+          { !loading &&
+          table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
               className="border-b hover:bg-[#E7EBF5] cursor-pointer"

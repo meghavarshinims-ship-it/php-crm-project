@@ -18,12 +18,12 @@ export interface Stage {
 }
 
 interface PipelineFormProps {
-    editData?: { id: number; name?: string; stages?: Stage[] } | null;
+    editDataId?: number | null;
     isEdit?: boolean;
     refreshData?: () => void;
 }
 
-export function PipelineForm({ editData = null, isEdit = false, refreshData }: PipelineFormProps) {
+export function PipelineForm({ editDataId = null, isEdit = false, refreshData }: PipelineFormProps) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const stagesEndRef = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
         (state) => state.setIsAnyThingChangedInOpportunities
     );
-    // const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
 
     const [pipelineName, setPipelineName] = useState("");
     const [pipeline_id, setPipeline_id] = useState("");
@@ -50,6 +50,9 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const [checkingName, setCheckingName] = useState(false);
 
     const validatePipelineName = async (name: string) => {
+        if (isEdit) {
+            return true;
+        }
         if (!name.trim()) {
             setDuplicateNameError(null);
             return true;
@@ -89,14 +92,14 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         }, 500); // Wait 500ms after user stops typing
 
         return () => clearTimeout(timeoutId);
-    }, [pipelineName, isEdit, editData?.id]);
+    }, [pipelineName]);
 
     useEffect(() => {
         const fetchPipelineData = async () => {
-            if (isEdit && editData) {
+            if (isEdit && editDataId) {
                 try {
                     setLoading(true);
-                    const data = await getByIdPipelines(editData.id);
+                    const data = await getByIdPipelines(editDataId);
                     setPipelineName(data.name || "");
                     setPipeline_id(data.id || '')
                     const formattedStages =
@@ -118,7 +121,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             }
         };
         fetchPipelineData();
-    }, [isEdit, editData]);
+    }, [isEdit, editDataId]);
 
     useEffect(() => {
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -231,7 +234,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             setNameError(null);
         }
 
-        if (pipelineName.trim()) {
+        if (pipelineName.trim() && !isEdit) {
             const isValid = await validatePipelineName(pipelineName);
             if (!isValid) {
                 hasError = true;
@@ -271,13 +274,14 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         setLoading(true);
 
         try {
-            if (isEdit && editData) {
+            if (isEdit && editDataId) {
 
-                const response = await updatePipeline(editData.id, payload)
+                const response = await updatePipeline(editDataId, payload)
 
                 if (response)
                     await updatePipelineStages(reorderPayload);
                 toast.success("Pipeline updated successfully", { duration: 3000 });
+                setSelectedPipeline(editDataId)
             } else {
                 await CreatePiplines(payload)
                 toast.success("Pipeline added successfully", { duration: 3000 });

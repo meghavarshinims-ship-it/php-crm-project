@@ -17,6 +17,7 @@ import { toast } from '@/lib/toast-utils'
 import { Search } from 'lucide-react'
 import { transformContactData } from './table'
 import { FormattedContact, RawContact } from '@/types/contact'
+import { useTranslation } from "react-i18next";
 import {
     Tooltip,
     TooltipContent,
@@ -195,14 +196,14 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
         handleSearchContact('')
     }, [clearAllFilters])
 
-
+    const { t } = useTranslation();
     return (
         <div className='pt-1'>
             <div className="relative mr-3 md:mr-0">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4" />
                 <Input
                     type="text"
-                    placeholder="Search"
+                    placeholder={ t("contact.search") }
                     value={searchInput}
                     // onChange={e => setSearchInput(e.target.value)}
                     onChange={(e) => setSearchInput(e.target.value)}
@@ -220,7 +221,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
 
                         {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
                         {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
-                        <MultiSelectDropdown label="Tags" options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
+                        <MultiSelectDropdown label={ t("contact.tags") } options={tagsOption} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} />
                         {/* <SingleSelectDropdown placeholder="Select" options={realtors} label="Realtor" clearAllFiltersObj={clearAllFiltersObj}/> */}
                         {/* <SingleSelectDropdown placeholder="Select" options={smaOptions} label="Smart Move Advantage" clearAllFiltersObj={clearAllFiltersObj} /> */}
                         <Button
@@ -229,7 +230,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                             onClick={() => { setClearAllFilters(true) }}
                         >
                             <img src={clearSvg} alt="" className='w-4 h-4 mr-1' />
-                            Clear Filter
+                            { t("contact.clear_filter") }
                         </Button>
 
                     </div>
@@ -265,7 +266,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Add Contact</p>
+                                        <p>{ t("contact.add_contact") }</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -280,7 +281,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Add Tags</p>
+                                    <p>{ t("contact.add_tags") }</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -302,7 +303,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Remove Tags</p>
+                                    <p>{ t("contact.remove_tags") }</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -318,7 +319,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
-                                        <p>Delete Contact</p>
+                                        <p>{ t("contact.delete_confirmation.title") }</p>
                                     </TooltipContent>
                                 </Tooltip>
                             }
@@ -333,7 +334,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Import Contacts</p>
+                                    <p>{ t("contact.import") }</p>
                                 </TooltipContent>
                             </Tooltip>
 
@@ -348,7 +349,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                                     </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                    <p>Export Contacts</p>
+                                    <p>{ t("contact.export") }</p>
                                 </TooltipContent>
                             </Tooltip>
                         </div>

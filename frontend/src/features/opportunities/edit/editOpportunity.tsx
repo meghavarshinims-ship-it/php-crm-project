@@ -37,7 +37,6 @@ import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
   getContact,
-  getEmployees,
   getFollowUps,
   getIndustries,
   // getIndustryTypes,
@@ -116,7 +115,6 @@ import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
 // import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
-import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
@@ -1816,6 +1814,7 @@ import {
 } from '@/components/EmailThreadComponent'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 type Email = {
   id: string
@@ -2553,7 +2552,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ] = await Promise.all([
         getPipelines(),
         getStatuses(),
-        getEmployees(),
+        // getEmployees(),
         getContact(),
         getTags(),
         // getIndustryTypes(),
@@ -3099,7 +3098,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 translate-y-2 text-sm'>
                     Opportunity Value
                   </Label>
-                  <Input {...field} type='number' step='0.01' />
+                  <Input
+                    {...field}
+                    type="number"
+                    step="0.01"
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
                 </div>
               )}
             />
@@ -3173,15 +3181,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               control={control}
               name='opportunitySource'
               render={({ field }) => (
-                <div>
-                  {/* <Label className="text-sm mb-2">Opportunity Source</Label>
-                                    <Input {...field} /> */}
-                  <SourceSelect
-                    {...field}
-                    sources={sources}
-                    setValue={setValue}
-                  />
-                </div>
+                <SourceSearch
+                  value={field.value || ''}
+                  onValueChange={field.onChange}
+                  label={
+                    <Label className='mb-2'>
+                      Opportunity Source
+                    </Label>
+                  }
+                />
               )}
             />
           </div>
