@@ -12,6 +12,7 @@ return new class extends Migration {
         $table->string('billing_frequency', 20)->nullable();
         $table->string('billing_type', 20)->nullable();
         $table->decimal('cost', 10, 2)->default(0.00);
+        $table->tinyInteger('billing_month')->default(1);
         $table->tinyInteger('billing_date')->default(1);
         $table->tinyInteger('billing_due_days')->default(1);
         $table->decimal('tax_percentage', 5, 2);
