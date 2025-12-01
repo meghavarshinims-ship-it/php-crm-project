@@ -103,7 +103,10 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
 
     // ✅ Track if this is initial load
     const isInitialLoad = useRef(true);
-    const previousFilters = useRef({ searchedValue, selectedPipeline });
+    const previousFilters = useRef({
+        searchedValue: JSON.stringify(searchedValue),
+        selectedPipeline
+    });
 
     // ✅ Memoize filters to prevent unnecessary re-renders
     const oppFilters = useMemo(() => ({
@@ -138,16 +141,28 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         });
     };
 
-    // ✅ Memoize buildParams function
+    // ✅ Improved buildParams functions with proper search handling
     const buildOpportunityParams = useCallback((currentFilters: any) => {
         let params: any = {};
 
+        // Handle pipeline filter
         if (currentFilters?.selectedPipeline) {
             params.pipline_id = currentFilters.selectedPipeline;
         }
 
-        if (currentFilters?.search?.opportunity_name) {
-            params.opportunity_name = currentFilters.search.opportunity_name;
+        // Handle search - check if search is an object with properties
+        if (currentFilters?.search) {
+            if (typeof currentFilters.search === 'object') {
+                // If it's an object, spread all its properties into params
+                Object.entries(currentFilters.search).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params[key] = value;
+                    }
+                });
+            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
+                // If it's a string, use it as opportunity_name
+                params.opportunity_name = currentFilters.search;
+            }
         }
 
         return params;
@@ -156,14 +171,24 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const buildPipelineParams = useCallback((currentFilters: any) => {
         let params: any = {};
 
+        // Handle pipeline filter
         if (currentFilters?.selectedPipeline) {
             params.pipline_id = currentFilters.selectedPipeline;
         }
 
-        if (currentFilters?.search?.name) {
-            params.name = currentFilters.search.name;
-        } else if (currentFilters?.search?.opportunity_name) {
-            params.opportunity_name = currentFilters.search.opportunity_name;
+        // Handle search - check if search is an object with properties
+        if (currentFilters?.search) {
+            if (typeof currentFilters.search === 'object') {
+                // If it's an object, spread all its properties into params
+                Object.entries(currentFilters.search).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params[key] = value;
+                    }
+                });
+            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
+                // If it's a string, use it as name for pipeline
+                params.name = currentFilters.search;
+            }
         }
 
         return params;
@@ -201,13 +226,17 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         // Skip on initial load
         if (isInitialLoad.current) return;
 
-        // Check if filters actually changed
+        // Check if filters actually changed (stringify for deep comparison)
+        const currentSearchString = JSON.stringify(searchedValue);
         const filtersChanged =
-            previousFilters.current.searchedValue !== searchedValue ||
+            previousFilters.current.searchedValue !== currentSearchString ||
             previousFilters.current.selectedPipeline !== selectedPipeline;
 
         if (filtersChanged) {
-            previousFilters.current = { searchedValue, selectedPipeline };
+            previousFilters.current = {
+                searchedValue: currentSearchString,
+                selectedPipeline
+            };
             setPage(1);
             queryClient.invalidateQueries({
                 queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]

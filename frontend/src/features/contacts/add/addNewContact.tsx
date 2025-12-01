@@ -37,7 +37,6 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
-import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
@@ -946,20 +945,6 @@ function AddContact(): React.ReactElement {
                   fetchTags={fetchTags}
                   mode='contact'
                 />
-
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
-                />
                 <Controller
                   control={form.control}
                   name='contactSource'
@@ -969,8 +954,7 @@ function AddContact(): React.ReactElement {
                       onValueChange={field.onChange}
                       label={
                         <Label className='mb-2'>
-                          Opportunity Source
-                          <span className='text-red-500 translate-x-[-6px]'>*</span>
+                          Source
                         </Label>
                       }
                     />
