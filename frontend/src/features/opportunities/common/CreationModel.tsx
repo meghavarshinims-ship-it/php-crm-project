@@ -237,6 +237,15 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             toast.error("Please assign to an employee", { duration: 3000 })
             return
         }
+        if (!taskReq.slot.start_time) {
+            toast.error("Please select start time", { duration: 3000 });
+            return;
+        }
+        if (!taskReq.slot.end_time) {
+            toast.error("Please select end time", { duration: 3000 });
+            return;
+        }
+
         // if (!taskReq.slot.start_time || !taskReq.slot.end_time) {
         //     toast.error("Please select time slot", { duration: 3000 })
         //     return
@@ -293,7 +302,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
                 const formattedStart = to24HourFormat(taskReq.due_date, taskReq.slot.start_time);
-                formData.append('appointment_start_time', formattedStart)
+                const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
+
+                formData.append("appointment_start_time", formattedStart);
+                formData.append("appointment_end_time", formattedEnd);
             }
             if (taskReq.slot.end_time.length > 0) {
                 const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
@@ -418,10 +430,34 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             </div>
             <div className="flex items-center w-full gap-2">
                 <TaskDatePicker taskReq={taskReq} setTaskReq={setTaskReq} />
+                {/* Start Time */}
                 <TimePicker
                     label="Start Time"
-                    // value={taskReq.slot.start_time}
-                    onChange={(e) => { setTaskReq((prev) => ({ ...prev, slot: { start_time: e, end_time: e } })) }}
+                    value={taskReq.slot.start_time}
+                    onChange={(e) => {
+                        setTaskReq((prev) => ({
+                            ...prev,
+                            slot: {
+                                ...prev.slot,
+                                start_time: e,
+                                end_time: "" // reset end time when new start time is selected
+                            }
+                        }))
+                    }}
+                />
+
+                {/* End Time */}
+                <TimePicker
+                    label="End Time"
+                    value={taskReq.slot.end_time}                   // <─ ADD
+                    disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
+                    startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
+                    onChange={(e) => {
+                        setTaskReq((prev) => ({
+                            ...prev,
+                            slot: { ...prev.slot, end_time: e }
+                        }))
+                    }}
                 />
             </div>
             {/* <div>
