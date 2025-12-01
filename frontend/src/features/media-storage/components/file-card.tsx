@@ -13,7 +13,7 @@ import { RenameDialog } from './rename-dialog'
 
 export const FileCard = ({
   file,
-  onSelect,
+ // onSelect,
   isTrashEnabled,
   onCopyLink
 }: {
@@ -64,8 +64,7 @@ export const FileCard = ({
       await rename({ id: file.id, name: newName })
       setIsRenameOpen(false)
       toast.success('File renamed successfully!', { duration: 3000 })
-    } catch (error) {
-      console.log('Rename error:', error)
+    } catch (_) {
       toast.error('Failed to rename file. Please try again.', {
         duration: 3000,
       })
@@ -78,8 +77,7 @@ export const FileCard = ({
     try {
       await deleteFile(file.id)
       toast.success('File moved to trash', { duration: 3000 })
-    } catch (err) {
-      console.error(err)
+    } catch (_) {
       toast.error('Failed to move file to trash', { duration: 3000 })
     } finally {
       setActionsOpen(false)
@@ -90,8 +88,7 @@ export const FileCard = ({
     try {
       await restore(file.id)
       toast.success('File restored successfully!', { duration: 3000 })
-    } catch (error) {
-      console.log(error)
+    } catch (_) {
       toast.error('Failed to restore file. Please try again.', {
         duration: 3000,
       })
@@ -107,8 +104,7 @@ export const FileCard = ({
       toast.success(`File ${file?.name} deleted permanently!`, {
         duration: 3000,
       })
-    } catch (error) {
-      console.error(`Error while deleting folder`, error)
+    } catch (_) {
       toast.error('Failed to delete folder permanently. Please try again.', {
         duration: 3000,
       })
