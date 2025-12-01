@@ -62,8 +62,8 @@ export function TagMultiSelectField({
             <div className={`${mode === "contact" ? "translate-y-[-3.5px]" : ""}`}>
             <MultiSelectField
                 name={mode === "contact" ? "tag" : "tags"}
-                label="Tag"
-                placeholder="Select Tag"
+                label="Tags"
+                placeholder="Select Tags"
                 options={localTags.map((t: any) => ({ label: t.label, value: t.value }))}
                 form={form}
                 openDropdown={openDropdown}

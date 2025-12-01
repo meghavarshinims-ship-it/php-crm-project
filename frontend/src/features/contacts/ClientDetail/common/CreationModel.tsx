@@ -348,6 +348,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 textRef.current.innerHTML = noteData.note;
             }
             setBodyText(noteData.note);
+            setAttachedFileData(noteData.attachments);
         } catch (err) {
             toast.error("Failed to load note");
             console.log(err);
@@ -411,12 +412,18 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 return;
             }
 
-            const payload = {
-                note: note,
-                contact_id: normalizedContactId,
-            };
+              const formData = new FormData();
+            formData.append("note", note);
+            formData.append("contact_id", normalizedContactId.toString());
 
-            await axios.put(`/notes/${noteId}`, payload);
+            if (attachedFileData?.length > 0) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                });
+            }
+
+
+            await axios.put(`/notes/${noteId}`, formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
             toast.success("Note updated successfully", { duration: 3000 });

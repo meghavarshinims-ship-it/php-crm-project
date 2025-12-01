@@ -689,7 +689,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
                             <TeamMemberMultiSelect
                                 label={
                                     <Label>
-                                        Follower
+                                        Followers
                                     </Label>
                                 }
                                 value={form.watch("followers") ?? []}

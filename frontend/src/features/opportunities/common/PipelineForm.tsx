@@ -43,7 +43,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     ]);
     const [loading, setLoading] = useState(false);
     const [nameError, setNameError] = useState<string | null>(null);
-    const [stageError, setStageError] = useState<string | null>(null);
+    const [stageErrors, setStageErrors] = useState<Record<number, string>>({});
     const [draggedStage, setDraggedStage] = useState<Stage | null>(null);
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
     const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
@@ -60,10 +60,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         setCheckingName(true);
         try {
-            // Pass current pipeline ID when editing to exclude it from the check
-            const exists = await checkPipelineNameExists(
-                name.trim(),
-            );
+            const exists = await checkPipelineNameExists(name.trim());
 
             if (exists) {
                 setDuplicateNameError("A pipeline with this name already exists.");
@@ -74,13 +71,12 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             }
         } catch (error) {
             console.error('Error validating pipeline name:', error);
-            return true; // Allow submission on validation error
+            return true;
         } finally {
             setCheckingName(false);
         }
     };
 
-    // 5. Add debounce logic using useEffect
     useEffect(() => {
         if (!pipelineName.trim()) {
             setDuplicateNameError(null);
@@ -89,7 +85,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         const timeoutId = setTimeout(() => {
             validatePipelineName(pipelineName);
-        }, 500); // Wait 500ms after user stops typing
+        }, 500);
 
         return () => clearTimeout(timeoutId);
     }, [pipelineName]);
@@ -127,12 +123,11 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [stages]);
 
-
     const resetForm = () => {
         setPipelineName("");
         setStages([{ id: 1, name: "", hidePie: false, hideFunnel: false, isInitial: true }]);
         setNameError(null);
-        setStageError(null);
+        setStageErrors({});
     };
 
     const handleAddStage = () => {
@@ -165,12 +160,18 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
         }
 
         const updatedStages = stages.filter((stage) => stage.id !== id);
-        // Ensure first stage remains as initial
         const finalStages = updatedStages.map((stage, index) => ({
             ...stage,
             isInitial: index === 0
         }));
         setStages(finalStages);
+        
+        // Remove error for deleted stage
+        setStageErrors(prev => {
+            const newErrors = { ...prev };
+            delete newErrors[id];
+            return newErrors;
+        });
     };
 
     // Drag and drop handlers
@@ -227,6 +228,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
     const handleSubmit = async () => {
         let hasError = false;
 
+        // Validate pipeline name
         if (!pipelineName.trim()) {
             setNameError("Pipeline name is required.");
             hasError = true;
@@ -241,16 +243,19 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             }
         }
 
-        const validStages = stages.filter((stage) => stage.name.trim() !== "");
-
-        if (validStages.length === 0) {
-            setStageError("Stage name is required.");
-            hasError = true;
-        } else {
-            setStageError(null);
-        }
+        // Validate each stage name
+        const newStageErrors: Record<number, string> = {};
+        stages.forEach(stage => {
+            if (!stage.name.trim()) {
+                newStageErrors[stage.id] = "Stage name is required.";
+                hasError = true;
+            }
+        });
+        setStageErrors(newStageErrors);
 
         if (hasError) return;
+
+        const validStages = stages.filter((stage) => stage.name.trim() !== "");
 
         const payload = isEdit ? {
             name: pipelineName.trim(),
@@ -275,7 +280,6 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
 
         try {
             if (isEdit && editDataId) {
-
                 const response = await updatePipeline(editDataId, payload)
 
                 if (response)
@@ -318,6 +322,7 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
             setLoading(false);
         }
     };
+
     return (
         <div className="space-y-4 max-h-[90vh] px-3">
             {loading && (
@@ -395,19 +400,27 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                                         value={stage.name}
                                         maxLength={150}
                                         required
+                                        className={stageErrors[stage.id] ? "border-destructive" : ""}
                                         onChange={(e) => {
                                             setStages(
                                                 stages.map((s) =>
                                                     s.id === stage.id ? { ...s, name: e.target.value } : s
                                                 )
                                             );
-                                            setStageError(null);
+                                            // Clear error when user starts typing
+                                            if (stageErrors[stage.id]) {
+                                                setStageErrors(prev => {
+                                                    const newErrors = { ...prev };
+                                                    delete newErrors[stage.id];
+                                                    return newErrors;
+                                                });
+                                            }
                                         }}
                                     />
-                                    {stageError && index === 0 && (
+                                    {stageErrors[stage.id] && (
                                         <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                                             <AlertCircle className="w-4 h-4" />
-                                            {stageError}
+                                            {stageErrors[stage.id]}
                                         </p>
                                     )}
                                 </div>
@@ -450,7 +463,6 @@ export function PipelineForm({ editDataId = null, isEdit = false, refreshData }:
                     onClick={() => {
                         resetForm();
                         navigate({ to: `/${identifier}/opportunities` });
-                        // setSelectedPipeline(0);
                     }}
                     className=""
                 >

@@ -295,7 +295,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
       const res = await fn()
       if (fn.name === "getTags") {
         const formattedData = processTags(res as any)
-        setTags(formattedData as any)
+        setter(formattedData as any)
       } else {
         setter(res)
       }
@@ -612,7 +612,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   placeholder='Select Followers'
                 /> */}
                   <TeamMemberMultiSelect
-                    label="Follower"
+                    label="Followers"
                     value={formData.followers ?? []}
                     onValueChange={(val) => {
                       handleChange('followers', val)

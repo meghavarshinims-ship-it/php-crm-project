@@ -240,7 +240,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 />
 
                 <TeamMemberMultiSelect
-                    label="Follower"
+                    label="Followers"
                     value={selectedFilters.Followers ?? []}
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
