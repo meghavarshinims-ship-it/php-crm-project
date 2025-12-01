@@ -65,6 +65,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline);
     const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
     const permission = usePermissionStore((state) => state.permissions);
+    const viewValue = useOpportunitiesStore((state) => state.viewValue);
 
     // if (isLoading) {
     //     return (
@@ -369,7 +370,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
         return (
             <div className="flex justify-between items-center w-full flex-col lg:flex-row lg:gap-0">
                 <div className="flex items-center justify-between w-full gap-3">
-                    <Select
+                    {viewValue === "grid" && (<Select
                         value={selectedPipeline?.toString() || ""}
                         onValueChange={(value) => {
                             // setSelectedPipeline(value); // keep state in sync
@@ -394,7 +395,7 @@ const TableToolbar = ({ selectedRowsData, type, hasData = true, setViewValue }: 
                                 )}
                             </SelectGroup>
                         </SelectContent>
-                    </Select>
+                    </Select>)}
 
                     <div className="flex gap-2 items-center">
                         {/* <AddOpportunityDialog type={type} /> */}
