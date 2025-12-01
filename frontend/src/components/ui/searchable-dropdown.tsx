@@ -227,50 +227,68 @@ export function SearchableMultiSelect({
   const displayOptions = onSearch ? searchResults : options
   const showLoading = isLoading || internalLoading
 
-  // ✅ Find currently selected options from display or cache
-  const selectedOptions = React.useMemo(() => {
-    const found = displayOptions.filter((opt) => value.includes(opt.value))
-    const cached = selectedOptionsCache.filter((opt) =>
-      value.includes(opt.value)
-    )
-
-    // Merge unique values (cache ensures previously selected stay visible)
-    const merged = [...cached]
-    for (const f of found) {
-      if (!merged.some((m) => m.value === f.value)) {
-        merged.push(f)
-      }
-    }
-    return merged
-  }, [value, displayOptions, selectedOptionsCache])
-
-  // ✅ Update cache only when new options are found (prevent infinite loop)
+  // ✅ Update cache when display options change or value changes
   React.useEffect(() => {
-    const newOptions = displayOptions.filter((opt) => 
-      value.includes(opt.value) && 
-      !selectedOptionsCache.some((cached) => cached.value === opt.value)
-    )
-    
-    if (newOptions.length > 0) {
-      setSelectedOptionsCache((prev) => [...prev, ...newOptions])
-    }
-  }, [displayOptions, value]) // Removed selectedOptionsCache from dependencies
+    setSelectedOptionsCache((prevCache) => {
+      // Get currently selected values as a Set for quick lookup
+      const selectedSet = new Set(value || [])
+
+      // Start with items from displayOptions that are selected
+      const newCache = new Map<string, { label: string; value: string }>()
+
+      // Add all currently selected items from displayOptions
+      displayOptions.forEach(opt => {
+        if (selectedSet.has(opt.value)) {
+          newCache.set(opt.value, opt)
+        }
+      })
+
+      // Keep items from previous cache that are still selected but not in displayOptions
+      prevCache.forEach(item => {
+        if (selectedSet.has(item.value) && !newCache.has(item.value)) {
+          newCache.set(item.value, item)
+        }
+      })
+
+      // Convert Map back to array
+      const newCacheArray = Array.from(newCache.values())
+
+      // Only update if something actually changed
+      if (newCacheArray.length !== prevCache.length ||
+        !newCacheArray.every((item, idx) =>
+          prevCache[idx] && prevCache[idx].value === item.value
+        )) {
+        return newCacheArray
+      }
+
+      return prevCache
+    })
+  }, [displayOptions, value])
+
+  // ✅ Find currently selected options from cache
+  const selectedOptions = React.useMemo(() => {
+    const valueSet = new Set(value || [])
+    return selectedOptionsCache.filter(opt => valueSet.has(opt.value))
+  }, [value, selectedOptionsCache])
 
   // ✅ Merge selected options with current display list for consistent rendering
   const finalDisplayOptions = React.useMemo(() => {
+    const displayMap = new Map(displayOptions.map(opt => [opt.value, opt]))
     const missingSelected = selectedOptions.filter(
-      (sel) => !displayOptions.some((opt) => opt.value === sel.value)
+      (sel) => !displayMap.has(sel.value)
     )
     return [...missingSelected, ...displayOptions]
   }, [displayOptions, selectedOptions])
 
-  const handleSelect = (optionValue: string) => {
-    const alreadySelected = value.includes(optionValue)
+  const handleSelect = React.useCallback((optionValue: string) => {
+    const currentValue = value || []
+    const alreadySelected = currentValue.includes(optionValue)
     const newValues = alreadySelected
-      ? value.filter((v) => v !== optionValue)
-      : [...value, optionValue]
+      ? currentValue.filter((v) => v !== optionValue)
+      : [...currentValue, optionValue]
+
     onValueChange?.(newValues)
-  }
+  }, [value, onValueChange])
 
   // Clear search when closing
   React.useEffect(() => {
@@ -289,7 +307,7 @@ export function SearchableMultiSelect({
           className={cn(
             'w-full justify-between bg-white border border-gray-300 shadow-sm',
             className,
-            value.length === 0 && 'text-muted-foreground font-normal'
+            (value?.length || 0) === 0 && 'text-muted-foreground font-normal'
           )}
         >
           {selectedOptions.length > 0
@@ -322,23 +340,24 @@ export function SearchableMultiSelect({
               <>
                 <CommandEmpty>{emptyMessage}</CommandEmpty>
                 <CommandGroup>
-                  {finalDisplayOptions.map((option) => (
-                    <CommandItem
-                      key={option.value}
-                      value={option.label}
-                      onSelect={() => handleSelect(option.value)}
-                    >
-                      <Check
-                        className={cn(
-                          'mr-2 h-4 w-4',
-                          value.includes(option.value)
-                            ? 'opacity-100'
-                            : 'opacity-0'
-                        )}
-                      />
-                      {option.label}
-                    </CommandItem>
-                  ))}
+                  {finalDisplayOptions.map((option) => {
+                    const isSelected = (value || []).includes(option.value)
+                    return (
+                      <CommandItem
+                        key={option.value}
+                        value={option.label}
+                        onSelect={() => handleSelect(option.value)}
+                      >
+                        <Check
+                          className={cn(
+                            'mr-2 h-4 w-4',
+                            isSelected ? 'opacity-100' : 'opacity-0'
+                          )}
+                        />
+                        {option.label}
+                      </CommandItem>
+                    )
+                  })}
                 </CommandGroup>
               </>
             )}

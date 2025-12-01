@@ -1,4 +1,3 @@
-import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Check, EllipsisVertical, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -32,8 +31,8 @@ export interface Employee {
 
 
 export const getEmployeeColumns = ({
-    selectedRows,
-    toggleRow,
+    // selectedRows,
+    // toggleRow,
     onStatusChangeSuccess,
     // firstRecord
 }: any): ColumnDef<Employee, any>[] => [
@@ -55,14 +54,14 @@ export const getEmployeeColumns = ({
                 return (
                     <div className="flex items-center gap-4 pl-2">
                         {/* ✅ Checkbox moved here */}
-                        <Checkbox
+                        {/* <Checkbox
                             checked={!!selectedRows[emp.id]}
                             onClick={(e) => {
                                 e.stopPropagation()
                                 toggleRow(e, emp)
                             }}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-                        />
+                        /> */}
 
                         {/* ✅ Name + Email section */}
                         <div className="flex items-center gap-3">
@@ -323,7 +322,7 @@ export const getEmployeeColumns = ({
                         onStatusChangeSuccess?.(emp.id, newStatus);
                         toast.success(
                             newStatus === "Inactive"
-                                ? "Employee terminated successfully!"
+                                ? "Employee inactivate successfully!"
                                 : "Employee activated successfully!",
                             { duration: 3000 }
                         );
@@ -361,7 +360,7 @@ export const getEmployeeColumns = ({
                                 </PopoverTrigger>
 
                                 <PopoverContent className="w-[155px] p-0 right-0 absolute" align="end">
-                                    <div className="flex flex-col gap-2 w-full">
+                                    <div className="flex flex-col w-full">
                                         {canEdit && (
                                             <button
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
@@ -382,7 +381,7 @@ export const getEmployeeColumns = ({
                                                 ) : (
                                                     <Check className="w-4 h-4" />
                                                 )}
-                                                {status === "active" ? "Deactivate" : "Activate"}
+                                                {status === "active" ? "Inactivate" : "Activate"}
                                             </button>
                                         )}
 
@@ -390,11 +389,11 @@ export const getEmployeeColumns = ({
                                             <DialogContent className="sm:max-w-[425px]">
                                                 <DialogHeader>
                                                     <DialogTitle>
-                                                        {status === "active" ? "Deactivate" : "Activate"} Employee
+                                                        {status === "active" ? "Inactivate" : "Activate"} Employee
                                                     </DialogTitle>
                                                     <DialogDescription>
                                                         Are you sure you want to{" "}
-                                                        {status === "active" ? "deactivate" : "activate"}{" "}
+                                                        {status === "active" ? "Inactivate" : "activate"}{" "}
                                                         {emp.first_name} {emp.last_name}?
                                                     </DialogDescription>
                                                 </DialogHeader>
@@ -412,10 +411,10 @@ export const getEmployeeColumns = ({
                                                         {loading ? (
                                                             <>
                                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                {status === "active" ? "Deactivating..." : "Activating..."}
+                                                                {status === "active" ? "Inactivating..." : "Activating..."}
                                                             </>
                                                         ) : (
-                                                            status === "active" ? "Deactivate" : "Activate"
+                                                            status === "active" ? "Inactivate" : "Activate"
                                                         )}
                                                     </Button>
                                                 </DialogFooter>

@@ -220,7 +220,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     is_signature_enabled: '',
     is_signature_quoted: '',
     is_sales_agent: "0",
-    phone_no:''
+    phone_no: ''
   })
 
 
@@ -258,8 +258,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   )
 
   const [removeProfile, setRemoveProfile] = useState(false)
-   const [timezoneSearchTerm, setTimeZoneSearchTerm] = useState('')
-     const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
+  const [timezoneSearchTerm, setTimeZoneSearchTerm] = useState('')
+  const [timezoneSelectOpen, setTimezoneSelectOpen] = useState(false)
   const [countrySearchTerm, setCountrySearchTerm] = useState('')
   const [phoneSearchTerm, setPhoneSearchTerm] = useState('')
   const [stateSearchTerm, setStateSearchTerm] = useState('')
@@ -349,7 +349,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     fetchStaticOptions()
   }, [])
 
-    useEffect(() => {
+  useEffect(() => {
     const fetchPhoneOptions = async () => {
       try {
         const phoneRes = await getAllocatedPhones()
@@ -368,22 +368,22 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     fetchPhoneOptions()
   }, [])
 
-   const fetchPhoneOptionsbySearch = async (val: string) => {
-      try {
-        const phoneRes = await getAllocatedPhones(val)
-        setAllocatePhone(
-          phoneRes.map((c: { friendly_name: string }) => ({
-            label: c.friendly_name,
-            value: String(c.friendly_name),
-          }))
-        )
-      } catch (err) {
-        toast.error('Failed to load phone nos.', { duration: 3000 })
-      } finally {
-        setloadingPhone(false)
-      }
+  const fetchPhoneOptionsbySearch = async (val: string) => {
+    try {
+      const phoneRes = await getAllocatedPhones(val)
+      setAllocatePhone(
+        phoneRes.map((c: { friendly_name: string }) => ({
+          label: c.friendly_name,
+          value: String(c.friendly_name),
+        }))
+      )
+    } catch (err) {
+      toast.error('Failed to load phone nos.', { duration: 3000 })
+    } finally {
+      setloadingPhone(false)
     }
- 
+  }
+
 
   // Filtered arrays for options
   const filteredStates = states.filter((s) =>
@@ -404,7 +404,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     c.name.toLowerCase().includes(timezoneSearchTerm.toLowerCase())
   )
 
-      useEffect(() => {
+  useEffect(() => {
     if (!currentEmployeeId) return
 
     const loadEmployeeAndCascadeData = async () => {
@@ -569,13 +569,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       !selectedStateId
     ) {
       setSelectedStateId(formData.state)
-   
+
     }
   }, [states, formData.state, currentEmployeeId, selectedStateId])
 
   useEffect(() => {
     if (currentEmployeeId && cities.length > 0 && formData.city) {
-       cities.some((city) => city.value === formData.city)
+      cities.some((city) => city.value === formData.city)
 
     }
   }, [cities, formData.city, currentEmployeeId])
@@ -598,7 +598,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     const fetchStates = async () => {
       try {
-     
+
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: { id: number; name: string }) => ({
           label: s.name,
@@ -638,7 +638,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     const fetchCities = async () => {
       try {
-     
+
         const res = await getCitiesByState(Number(selectedStateId))
         const citiesData = res.map((c: { id: number; name: string }) => ({
           label: c.name,
@@ -672,7 +672,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
 
   const { errors, validateForm, handleChange } =
-  useEmployeeFormValidator(formData, setFormData, employeeId,phoneCountryCodeMobile,phoneCountryCodeWork);
+    useEmployeeFormValidator(formData, setFormData, employeeId, phoneCountryCodeMobile, phoneCountryCodeWork);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -709,7 +709,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
     try {
       if (employeeId) {
- 
+
         const allFields: Record<string, any> = {
           username: formData.username,
           first_name: formData.first_name,
@@ -763,12 +763,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           }
         })
 
-  
+
         await updateEmployee(employeeId, allFields)
 
         // Handle profile picture separately if needed
         if (profileFile || removeProfile) {
-    
+
           const profilePayload = new FormData()
 
           profilePayload.append('employee_id', String(employeeId))
@@ -782,11 +782,11 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           await updateEmployeeProfile(profilePayload)
         }
 
-        toast.success('Employee updated successfully!', { duration: 3000 })
+        toast.success('Employee updated successfully', { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       } else {
         // ADD MODE
-    
+
 
         const formDataPayload = new FormData()
 
@@ -797,18 +797,18 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             value !== undefined &&
             key !== 'profile_picture'
           ) {
-        
+
             formDataPayload.append(key, String(value))
           }
         })
 
         // Add location IDs
         if (formData.country) {
-         
+
           formDataPayload.append('country_id', formData.country)
         }
         if (formData.state) {
-      
+
           formDataPayload.append('state_id', formData.state)
         }
         if (formData.city) {
@@ -819,12 +819,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           formDataPayload.append('profile_picture', profileFile)
         }
 
-  
 
-         await createEmployee(formDataPayload)
-     
 
-        toast.success('Employee created successfully!', { duration: 3000 })
+        await createEmployee(formDataPayload)
+
+
+        toast.success('Employee created successfully', { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       }
     } catch (err: any) {
@@ -836,7 +836,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       const fieldErrors = error.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
-     
+
         const messages = Object.values(fieldErrors)
           .flat()
           .filter((msg): msg is string => typeof msg === 'string')
@@ -853,8 +853,11 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       setLoading(false)
     }
   }
+
   const submitButtonLabel = loading
-    ? 'Saving...'
+    ? currentEmployeeId
+      ? 'Updating...'
+      : 'Saving...'
     : currentEmployeeId
       ? 'Update'
       : 'Submit'
@@ -919,10 +922,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   if (val.includes(' ')) return
 
                   handleChange('password', val)
-                  setPasswordTouched(true) 
+                  setPasswordTouched(true)
 
-        
-           
+
+
                 }}
                 onKeyDown={(e) => {
                   if (e.key === ' ') e.preventDefault() // block spacebar
@@ -995,8 +998,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </button>
             </div>
 
-            <div className='text-center md:text-left'>
-              <p className='text-sm font-medium'>
+            <div className='text-center md:text-left overflow-hidden'>
+              <p className='text-sm font-medium truncate'>
                 {formData.first_name || formData.last_name
                   ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
                   : 'Full Name'}
@@ -1054,7 +1057,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   aria-invalid={!!errors[field]}
                   aria-describedby={`${field}-error`}
                 //  maxLength={50}
-                 // minLength={5}
+                // minLength={5}
                 />
               )}
               {errors[field] && (
@@ -1068,7 +1071,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               )}
             </div>
           ))}
-            <div className='space-y-2'>
+          <div className='space-y-2'>
             <Label>
               Country<span className='text-destructive'></span>
             </Label>
@@ -1188,17 +1191,17 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   />
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                    {filteredStates.length > 0 ? (
-                      filteredStates.map((s) => (
-                        <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                          {s.label}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <div className='text-muted-foreground px-4 py-2 text-sm'>
-                        No data found
-                      </div>
-                    )}
+                  {filteredStates.length > 0 ? (
+                    filteredStates.map((s) => (
+                      <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                        {s.label}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
                 </div>
               </SelectContent>
             </Select>
@@ -1254,17 +1257,17 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   />
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                    {filteredCities.length > 0 ? (
-                      filteredCities.map((c) => (
-                        <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                          {c.label}
-                        </SelectItem>
-                      ))
-                    ) : (
-                      <div className='text-muted-foreground px-4 py-2 text-sm'>
-                        No data found
-                      </div>
-                    )}
+                  {filteredCities.length > 0 ? (
+                    filteredCities.map((c) => (
+                      <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                        {c.label}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <div className='text-muted-foreground px-4 py-2 text-sm'>
+                      No data found
+                    </div>
+                  )}
                 </div>
               </SelectContent>
             </Select>
@@ -1305,7 +1308,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Label>Timezone</Label>
             <Select
               value={formData.timezone_id}
-    
+
               open={timezoneSelectOpen}
               onOpenChange={(open) => {
                 setTimezoneSelectOpen(open)
@@ -1330,8 +1333,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   )
                 } />
               </SelectTrigger>
-           
-                <SelectContent side='bottom'>
+
+              <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
@@ -1351,12 +1354,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     onFocus={(e) => e.stopPropagation()}
                     autoFocus={false}
                   />
-                </div> 
+                </div>
                 {/* Scrollable List */}
                 <div className='max-h-64 overflow-y-auto'>
                   {filteredUserTimezone.length > 0 ? (
                     filteredUserTimezone.map((time) => (
-                      <SelectItem key={time.id} value={time.id.toString()}  className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
+                      <SelectItem key={time.id} value={time.id.toString()} className='text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer'>
                         {time.name}
                       </SelectItem>
                     ))
@@ -1433,7 +1436,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
-              // required
+            // required
             >
               <SelectTrigger className='w-full'>
                 <SelectValue placeholder='Choose Employee Role' />
@@ -1454,9 +1457,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <AlertCircle className='h-4 w-4' />
                 {errors.role_id}
               </p>
-            )} 
+            )}
           </div>
-          
+
           <div className='space-y-2'>
             <Label>
               Allocated Phone<span className='text-destructive'></span>
@@ -1472,7 +1475,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               }}
               onValueChange={(val) => {
                 handleChange('phone_no', val)
-                setSelectedPhoneId(val) 
+                setSelectedPhoneId(val)
                 setPhoneSearchTerm('')
                 setPhoneSelectOpen(false)
               }}
@@ -1595,7 +1598,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <PhoneInput
                   // preserve existing emergency number in edit mode by not forcing country when a value exists
                   country={formData[field as keyof typeof formData] ? undefined : defaultCountry}
-                   // Force country even when an emergency number exists
+                  // Force country even when an emergency number exists
                   //country={defaultCountry}
                   value={formData[field as keyof typeof formData] || ''}
                   onChange={(phone: string, data: any) => {

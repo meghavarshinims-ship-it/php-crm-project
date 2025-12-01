@@ -42,11 +42,11 @@ export function SearchableSelect({ tagsData, mode }: SearchableSelectProps) {
   return (
     <Popover open={open} onOpenChange={setOpen} >
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-start min-w-[375px]">
+        <Button variant="outline" className="justify-start min-w-[375px] bg-white">
           {selectedTags.length > 0 ? selectedTags.map((tag) => tag.name).join(", ") : "Create or Search tags"}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="p-0 min-w-[375px] w-auto">
+      <PopoverContent className="p-0 min-w-[375px] w-auto" onWheel={(e)=>e.stopPropagation()}>
         <Command>
           <CommandInput placeholder="Search tags..." value={typedValue} onChangeCapture={(e) => seTypedValue((e.target as HTMLInputElement).value)} />
           <CommandList>

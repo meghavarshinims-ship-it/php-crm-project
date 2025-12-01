@@ -39,6 +39,7 @@ public function register(Request $request)
             'password' => 'required|string|min:8|confirmed',
             'contact_person' => 'required|string|max:100',
             'reseller_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'favicon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'business_name' => 'required|string|max:255',
             'business_phone' => 'required|string|max:20',
             'address' => 'required|string|max:500',
@@ -72,6 +73,8 @@ public function register(Request $request)
                     'contact_person' => $result['reseller']->contact_person,
                     'employee_id' => $result['reseller']->employee_id,
                     'reseller_logo' => $result['reseller']->getRawOriginal('reseller_logo') ? '/' . $result['reseller']->getRawOriginal('reseller_logo') : null,
+                    
+                    'favicon' => $result['reseller']->getRawOriginal('favicon') ? '/' . $result['reseller']->getRawOriginal('reseller_logo') : null,
                     // Include new fields in response
                     'business_name' => $result['reseller']->business_name,
                     'business_niche' => $result['reseller']->business_niche,
@@ -81,6 +84,7 @@ public function register(Request $request)
                     'state' => $result['reseller']->state,
                     'country' => $result['reseller']->country,
                     'zip' => $result['reseller']->zip,
+                    
                 ],
                 
                 'company' => [
@@ -93,6 +97,7 @@ public function register(Request $request)
                     'database_name' => $result['company']->database_name,
                     'reseller_id' => $result['company']->reseller_id,
                     'logo' => $result['company']->getRawOriginal('logo') ? '/' . $result['company']->getRawOriginal('logo') : null,
+                    'favicon' => $result['company']->getRawOriginal('favicon') ? '/' . $result['company']->getRawOriginal('favicon') : null,
                 ],
                 'employee' => $result['employee']
             ]
@@ -342,7 +347,9 @@ public function update(ResellerRequest $request, $id)
             $freshReseller = $result['reseller']->fresh();
             $result['reseller'] = $freshReseller;
             $result['reseller']['reseller_logo'] = $freshReseller->getRawOriginal('reseller_logo') ? '/' . $freshReseller->getRawOriginal('reseller_logo') : null;
+            $result['reseller']['favicon'] = $freshReseller->getRawOriginal('favicon') ? '/' . $freshReseller->getRawOriginal('favicon') : null;
         }
+        
         
         return response()->json([
             'success' => true,

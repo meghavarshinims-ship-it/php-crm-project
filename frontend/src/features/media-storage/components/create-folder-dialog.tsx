@@ -43,7 +43,7 @@ export function CreateFolderDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className='sm:max-w-md' hideClose>
-        <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-4'>
+        <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
           <DialogTitle className='text-xl font-semibold'>
             Create Folder
           </DialogTitle>
@@ -58,18 +58,18 @@ export function CreateFolderDialog({
         </DialogHeader>
 
         <div className='space-y-4'>
-          <div className='space-y-2'>
+          <div className='mb-2'>
             <Label
               htmlFor='folderName'
-              className='text-muted-foreground text-sm font-medium'
+              className='text-muted-foreground text-sm font-medium mb-1'
             >
-              Folder Name<span className='text-red-500'>*</span>
+              Folder Name<span className='text-red-500 -ml-2'>*</span>
             </Label>
             <Input
               id='folderName'
               value={folderName}
               onChange={(e) => setFolderName(e.target.value)}
-              placeholder='e.g. folder name'
+              placeholder='Enter folder name'
               className='border-gray-200'
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
@@ -85,7 +85,7 @@ export function CreateFolderDialog({
               onClick={handleCancel}
               className='flex items-center gap-2 bg-transparent'
             >
-              <X className='h-4 w-4' />
+              <X className='h-4 w-4 hidden' />
               Cancel
             </Button>
             <Button
@@ -96,7 +96,7 @@ export function CreateFolderDialog({
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />
               ) : (
-                <Plus className='h-4 w-4' />
+                <Plus className='h-4 w-4 hidden' />
               )}
               Create
             </Button>

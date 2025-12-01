@@ -149,7 +149,7 @@ class GoogleConnectController extends Controller
                 ]);
             }
             
-            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage/google-drive";
+            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage/google-drive/home";
             
             return redirect($url);
         } catch (\Exception $e) {

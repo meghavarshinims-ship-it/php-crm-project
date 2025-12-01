@@ -23,6 +23,23 @@ export const getAvailableNumbers = async (id: any) => {
   }
 }
 
+export const getAvailableNumbersByState = async (country_id: any, state_id: any) => {
+  try {
+    const response = await axios.get("/get-available-number", {
+      params: { 
+        country_id: country_id || "",
+        region: state_id || ""
+      },
+    });
+
+    console.log("State wise listed:", response)
+    return response.data?.data || [];
+  } catch (error) {
+    console.error("Error fetching available numbers by state", error);
+    throw error;
+  }
+};
+
 //export async function getAvailableNumbers(query: string): Promise<AvailableNumber[]> {
 export const getOrganisationNumbers = async () => {
   try {
@@ -48,7 +65,7 @@ export const getOrganisationNumbers = async () => {
     }
     const formattedData = Object.entries(rawData).map(([number, info]:any) => ({
       id: number.startsWith('+') ? number : `+${number}`, // normalize
-      flagUrl: info.flagUrl,
+      flagUrl: `https://flagcdn.com/w40/${info.country_code.toLowerCase()}.png`,
       friendly_name: info.friendly_name.startsWith('+') ? info.friendly_name : `+${info.friendly_name}`,
       country: info.country,
       name: info.friendlyName,

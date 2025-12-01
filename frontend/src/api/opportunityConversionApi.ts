@@ -5,20 +5,31 @@ export interface OpportunityConversionFilters {
     to?: string;
     ownerIds?: number[];
     sourceIds?: number[];
-    status?: string;
-    export?: string; // ✅ added for backend Excel export
+    status?: string[];
+    export?: string;
+    page?: number;
+    limit?: number;
+    sort_by?:string;
+    sort_order?:string
 }
 
 export const getOpportunityConversionReport = async (filters: OpportunityConversionFilters = {}) => {
-    const payload = {
-        from: filters.from || null,
-        to: filters.to || null,
-        ownerIds: filters.ownerIds || null,
-        sourceIds: filters.sourceIds || null,
-        status: filters.status || null,
-        export: filters.export || null, // ✅ include when needed
-    };
+    try {
+        const { data } = await axios.post(`/reports/contact-conversion`, filters);
 
-    const { data } = await axios.post(`/reports/contact-conversion`, payload);
-    return data.data; // return only report data array
+        if (!data?.status) return { rows: [], total: 0, lastPage: 1 };
+
+        const rows = data.data?.data || [];
+        const pagination = data.data?.pagination || {};
+
+        return {
+            rows,
+            total: pagination.total || 0,
+            lastPage: pagination.last_page || 1,
+        };
+    } catch (error) {
+        console.error("❌ Opportunity Conversion API Error:", error);
+        return { rows: [], total: 0, lastPage: 1 };
+    }
 };
+

@@ -1,3 +1,7 @@
+// ===============================
+// OpportunityConversionTable.tsx
+// ===============================
+
 import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -7,6 +11,18 @@ import {
   ColumnDef,
 } from "@tanstack/react-table";
 import OpportunityConversionToolbar from "./opportunityConversionToolbar";
+import Pagination from "@/components/pagination/pagination";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { SortingState } from "@tanstack/react-table";
+import SpinnerRow from "@/components/ui/spinloader";
+
+
+
+export const getSortIcon = (sort: any) => {
+  if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
+  if (sort === "desc") return <ArrowDown className="ml-2 w-4 h-4" />;
+  return <ArrowUpDown className="ml-2 w-4 h-4" />;
+};
 
 interface OpportunityConversionRow {
   Contact_Name: string;
@@ -28,78 +44,122 @@ const columns: ColumnDef<OpportunityConversionRow>[] = [
 
 const OpportunityConversionTable: React.FC = () => {
   const [tableData, setTableData] = useState<OpportunityConversionRow[]>([]);
-  const [searchTriggered, setSearchTriggered] = useState(false); // ✅ Track search status
+  const [searchTriggered, setSearchTriggered] = useState(false);
+  const [page, setPage] = useState(1);
+  const [perPage] = useState(10);
+  const [total, setTotal] = useState(0);
+  const [lastPage, setLastPage] = useState(1);
+   const [sorting, setSorting] = useState<SortingState>([]);
+    const sort_by = sorting[0]?.id || undefined;
+    const sort_order = sorting[0]?.desc ? "desc" : "asc";
+    const [loading, setLoading] = useState(false);
 
-  const table = useReactTable<OpportunityConversionRow>({
-    data: tableData,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
+
+  // 🔥 Receive data from the toolbar
+  const handleDataFetched = (rows: any[], totalRows: number, lastPageNo: number) => {
+    setTableData(Array.isArray(rows) ? rows : []);
+    setTotal(totalRows || 0);
+    setLastPage(lastPageNo || 1);
+  };
+
+  
+  const table = useReactTable({
+          data:tableData,
+          columns,
+          state: { sorting },
+          onSortingChange: setSorting,
+          getCoreRowModel: getCoreRowModel(),
+          // getSortedRowModel: getSortedRowModel(),
+      });
 
   return (
-    <Card className="w-full rounded-xl shadow-sm bg-white p-3">
-      <CardContent className="p-0">
-        <OpportunityConversionToolbar
-          onDataFetched={setTableData}
-          onSearchTriggered={setSearchTriggered}
-          tableData={tableData}
-        />
+    <div className="w-full space-y-4">
+      <Card className="w-full rounded-xl shadow-sm bg-white p-3">
+        <CardContent className="p-0">
+          <OpportunityConversionToolbar
+            onDataFetched={handleDataFetched}
+            tableData={tableData}
+            page={page}
+            perPage={perPage}
+            onSearchTriggered={setSearchTriggered}
+            sort_order={sort_order}
+            sort_by={sort_by}
+             setLoading={setLoading} 
+            loading={loading}
+          />
 
-        <div className="overflow-x-auto mt-3">
-          <table className="min-w-full text-sm text-left border-collapse">
-            <thead className="bg-gray-100 text-gray-700">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id}>
-                  {headerGroup.headers.map((header) => (
-                    <th
-                      key={header.id}
-                      className="px-4 py-2 font-semibold border border-gray-200 text-left"
-                    >
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody>
-              {table.getRowModel().rows.map((row) => (
-                <tr
-                  key={row.id}
-                  className="border border-gray-200 hover:bg-gray-50 transition-colors"
-                >
-                  {row.getVisibleCells().map((cell) => (
+          <div className="overflow-x-auto mt-3">
+            <table className="min-w-full text-sm text-left border-collapse">
+              <thead className="bg-gray-100 text-gray-700">
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <tr key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <th
+                        key={header.id}
+                        className="px-4 py-2 text-left border-b border-gray-200 font-medium cursor-pointer select-none"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        <div className="flex items-center">
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {getSortIcon(header.column.getIsSorted())}
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                ))}
+              </thead>
+
+              <tbody>
+                 {loading && <SpinnerRow colSpan={columns.length} />}
+                { !loading &&
+                table.getRowModel().rows.map((row) => (
+                  <tr key={row.id} className="border border-gray-200 hover:bg-gray-50">
+                    {row.getVisibleCells().map((cell) => (
+                      <td
+                        key={cell.id}
+                        className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
+                            ? cell.getValue() === "Converted"
+                              ? "text-green-600 font-medium"
+                              : "text-red-600 font-medium"
+                            : ""
+                          }`}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+
+                {!loading && tableData.length === 0 && (
+                  <tr>
                     <td
-                      key={cell.id}
-                      className={`px-4 py-2 border border-gray-200 ${cell.column.id === "Conversion_Status"
-                          ? cell.getValue() === "Converted"
-                            ? "text-green-600 font-medium"
-                            : "text-red-600 font-medium"
-                          : ""
-                        }`}
+                      colSpan={columns.length}
+                      className="text-center text-gray-500 py-6"
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {searchTriggered
+                        ? "No data available"
+                        : "Click the filters above to view data."}
                     </td>
-                  ))}
-                </tr>
-              ))}
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
-              {tableData.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={columns.length}
-                    className="text-center text-gray-500 py-6"
-                  >
-                    {searchTriggered
-                      ? "No data available"
-                      : "Click the filters above to view data."}
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+      {total >= 0 && (
+        <div className="pb-4 pt-4">
+          <Pagination
+            page={page}
+            total={total}
+            pageSize={perPage}
+            lastSize={lastPage}
+            onPageChange={setPage}
+          />
         </div>
-      </CardContent>
-    </Card>
+      )}
+    </div>
   );
 };
 

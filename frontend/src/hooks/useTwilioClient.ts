@@ -51,6 +51,7 @@ export function useTwilioClient(setOpen?: any) {
 
         connection.on("accept", () => {
             console.log("Call connected ✅");
+            refreshData?.()
         });
 
         connection.on("disconnect", () => {

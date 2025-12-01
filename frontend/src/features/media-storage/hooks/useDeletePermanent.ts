@@ -9,8 +9,8 @@ export function useDeletePermanent() {
   return useMutation({
     mutationFn: (id: string) => deletePermanent(storage, id),
     onSuccess: () => {
-      // ✅ refresh related queries
       queryClient.invalidateQueries({ queryKey: ['list-files'] })
+       queryClient.invalidateQueries({ queryKey: ['list-folders'] })
     },
     onError: (error) => {
       console.error('Failed to delete permanently:', error)

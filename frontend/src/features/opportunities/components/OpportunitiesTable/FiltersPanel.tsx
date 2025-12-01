@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils"
 // import { getOpportunity } from "@/api/Opportunity"
 // import { toast } from "sonner"
 import { useFiltersData } from "@/hooks/useOpportunityFiltersData"
-import { getOpportunity } from "@/api/Opportunity"
+import { getOpportunity, getOpportunitiesByStage } from "@/api/Opportunity"
 import { toast } from "sonner"
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 import {
@@ -27,6 +27,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { TeamMemberMultiSelect } from "@/components/searchable-dropdowns/team-member-search"
+import { useParams } from "@tanstack/react-router"
 
 // label → API key
 const apiKeyMap: Record<string, string> = {
@@ -43,8 +44,18 @@ const apiKeyMap: Record<string, string> = {
     // "Updated On": "updated_at",
 }
 
-export const buildApiParams = (filters: { [key: string]: string[] }) => {
-    const params: Record<string, string | string[]> = {}
+export const buildApiParams = (
+    filters: { [key: string]: string[] },
+    pipelineId: string,
+    view: string,
+    identifier: string,
+    page: number = 1
+) => {
+    const params: Record<string, string | string[] | number> = {}
+    params['pipeline_id'] = pipelineId;
+    params['view'] = view;
+    params['tenantname'] = identifier;
+    params['page'] = page;
 
     Object.entries(filters).forEach(([label, values]) => {
         if (values.length > 0) {
@@ -58,11 +69,34 @@ export const buildApiParams = (filters: { [key: string]: string[] }) => {
     return params
 }
 
-export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any) => {
-    const params = buildApiParams(filters)
+export const handleFilterChange = async (filters: { [key: string]: string[] }, setOpportunitiesData: any, viewValue: any, pipelineId: any, identifier: any) => {
+
+    const params = buildApiParams(filters, pipelineId, viewValue, identifier)
+    //const { identifier } = useParams({ strict: false });
+
     try {
-        const data = await getOpportunity(params)
-        setOpportunitiesData(data)
+        if (viewValue == 'list') {
+            var data = await getOpportunity(params);
+            setOpportunitiesData(data)
+        } else {
+            const params: any = {
+                tenantname: identifier,
+                page: 1,
+                view: 'grid',
+                pipeline_id: pipelineId,
+
+            };
+            Object.entries(filters).forEach(([label, values]) => {
+                if (values.length > 0) {
+                    const apiKey = apiKeyMap[label]
+                    if (apiKey) {
+                        params[apiKey] = values
+                    }
+                }
+            })
+            var data = await getOpportunitiesByStage(params);
+            setOpportunitiesData(data)
+        }
         // toast.success('Filter applied successfully', { duration: 3000 })
     } catch (error) {
         toast.error(`Failed to apply filter (${error})`, { duration: 3000 })
@@ -163,27 +197,32 @@ export function MultiSelect({
 
 export function PannelContent({ isOpen, setIsOpen, data }: any) {
     const [selectedFilters, setSelectedFilters] = useState<{ [key: string]: string[] }>({})
+
+    const setActiveFilters = useOpportunitiesStore((state) => state.setActiveFilters)
+    const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
+    const viewValue = useOpportunitiesStore((state) => state.viewValue)
     const setOpportunitiesData = useOpportunitiesStore((state) => state.setOpportunities)
+    const pipelineId = useOpportunitiesStore((state) => state.selectedPipeline)
+    const { identifier } = useParams({strict: false})
+
     const { owners, statuses, sources } = useFiltersData()
+
     const filterConfig: Record<string, (item: any) => string | null | undefined> = {
-        // Owner: (d) => d.owner,
-        // Followers: (d) => d.follower,
-        // Status: (d) => d.opportunityStatus,
-        // "Opportunity Source": (d) => d.opportunity_source,
         "Opportunity Value": (d) => d.opportunity_value,
-        // "Last Stage Change Date": (d) => d.last_stage_changed_at_formatted_date,
-        // "Last Status Change Date": (d) => d.last_status_changed_at_formatted_date,
-        // "Opportunity Won On": (d) => d.won_at,
-        // "Opportunity Lost On": (d) => d.lost_at,
-        // "Created On": (d) => d.created_at,
-        // "Updated On": (d) => d.updated_at,
     }
+
+    useEffect(() => {
+        if (isOpen && Object.keys(activeFilters).length > 0) {
+            setSelectedFilters(activeFilters)
+        }
+    }, [isOpen, activeFilters])
+
     return (
         <div
             className={`fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 z-[100] 
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
         >
-            {/* Header */}
+            {/* Header - NO CHANGES */}
             <div className="flex items-center justify-between p-4 border-b">
                 <h2 className="text-lg font-semibold">Filters</h2>
                 <button onClick={() => setIsOpen(false)}>
@@ -191,7 +230,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                 </button>
             </div>
 
-            {/* Scrollable Content */}
+            {/* Scrollable Content - NO CHANGES */}
             <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
                 <TeamMemberMultiSelect
                     label="Owner"
@@ -206,6 +245,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     onValueChange={(val) => setSelectedFilters((p) => ({ ...p, Followers: val }))}
                     className="bg-white"
                 />
+
                 <MultiSelect
                     label="Status"
                     options={statuses}
@@ -213,6 +253,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, Status: val }))}
                     className="bg-white"
                 />
+
                 <MultiSelect
                     label="Opportunity Source"
                     options={sources}
@@ -220,6 +261,7 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     onChange={(val) => setSelectedFilters((p) => ({ ...p, ['Opportunity Source']: val }))}
                     className="bg-white"
                 />
+
                 {Object.entries(filterConfig).map(([label, accessor]) => {
                     let allValues: string[] = []
 
@@ -245,28 +287,29 @@ export function PannelContent({ isOpen, setIsOpen, data }: any) {
                     )
                 })}
             </div>
-            <div className="p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] pb-20">
-            </div>
 
-            {/* Footer */}
             <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end gap-2">
                 <Button
                     variant="outline"
                     onClick={() => {
-                        handleFilterChange({}, setOpportunitiesData)
+                        setActiveFilters({}) 
                         setSelectedFilters({})
                     }}
-                    className=""
                 >
                     Reset
                 </Button>
                 <Button
                     onClick={() => {
-                        handleFilterChange(selectedFilters, setOpportunitiesData)
-                        setIsOpen(false)
+                        if (viewValue == 'list') {
+                            handleFilterChange(selectedFilters, setOpportunitiesData, viewValue, pipelineId, identifier)
+                            setIsOpen(false)
+                        } else {
+                            setActiveFilters(selectedFilters)
+                            setIsOpen(false)
+                        }
                     }}
                     disabled={Object.keys(selectedFilters).length === 0}
-                    className=" bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]"
                 >
                     Apply
                 </Button>

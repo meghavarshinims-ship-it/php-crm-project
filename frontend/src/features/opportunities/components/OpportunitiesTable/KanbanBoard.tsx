@@ -31,6 +31,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { buildApiParams } from "./FiltersPanel"
 
 type Deal = {
     id: string
@@ -185,7 +186,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={OpportunityAmount} alt="amt" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Amount: <span className="font-semibold text-black">{deal.value}</span>
+                                Opportunity Amount: <span className="font-semibold text-black">$ {formatAmount(Number(deal?.value?.split("$")[1] ?? 0))}</span>
                             </p>
                         </div>
 
@@ -286,6 +287,14 @@ function DraggableCard({ deal }: { deal: Deal }) {
     )
 }
 
+function formatAmount(value: number) {
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(value);
+}
+
+
 function Column({
     column,
     onDrop,
@@ -379,7 +388,7 @@ function Column({
                                     <div className="flex items-center gap-2 text-xs">
                                         <p className="flex items-center gap-2">
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
-                                            <span className="text-black font-semibold">${column.totalAmount.toFixed(2)}</span>
+                                            <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
                                         <span className="text-[#64748B]">{column.count} Leads</span>
                                     </div>
@@ -475,6 +484,8 @@ export default function KanbanBoard() {
 
     const queryClient = useQueryClient();
 
+    const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
+
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
         queryKey: ['opportunity-stages', selectedPipeline],
@@ -487,22 +498,24 @@ export default function KanbanBoard() {
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
 
-            const params: any = {
-                tenantname: identifier,
-                page: 1,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier,
+                1
+            );
 
-            const response = await getOpportunitiesByStage(params);
+            const response = await getOpportunitiesByStage(params as any);
             return response;
         },
         enabled: !!selectedPipeline && !!identifier,
-        staleTime: 30000, // 30 seconds
+        staleTime: 30000,
         refetchOnWindowFocus: false,
     });
 
@@ -566,7 +579,6 @@ export default function KanbanBoard() {
 
         const nextPage = column.currentPage + 1;
 
-        // Set loading state
         setColumns(prev => prev.map(col =>
             col.title === stageName
                 ? { ...col, isLoadingMore: true }
@@ -574,14 +586,16 @@ export default function KanbanBoard() {
         ));
 
         try {
-            const params: any = {
-                tenantname: identifier,
-                page: nextPage,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier as string,
+                nextPage
+            );
 
-            const response = await getOpportunitiesByStage(params);
+            const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
 
             if (newStageData) {
@@ -606,7 +620,6 @@ export default function KanbanBoard() {
                     return col;
                 }));
             } else {
-                // No more data
                 setColumns(prev => prev.map(col =>
                     col.title === stageName
                         ? { ...col, hasMore: false, isLoadingMore: false }
@@ -617,14 +630,13 @@ export default function KanbanBoard() {
             console.error("Error loading more opportunities:", error);
             toast.error("Failed to load more opportunities");
 
-            // Reset loading state on error
             setColumns(prev => prev.map(col =>
                 col.title === stageName
                     ? { ...col, isLoadingMore: false }
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier]);
+    }, [columns, selectedPipeline, identifier, activeFilters]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -930,7 +942,7 @@ export default function KanbanBoard() {
                         <Column
                             key={col.id}
                             column={col}
-                           onDrop={(e) => {
+                            onDrop={(e) => {
                                 e.stopPropagation();
                                 handleDrop(e, col.title, index);
                             }}

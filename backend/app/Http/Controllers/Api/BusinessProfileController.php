@@ -48,7 +48,8 @@ class BusinessProfileController extends Controller
         $tenantCompany = Company::first();
 
         $data = [
-            "logo" => $tenantCompany->logo
+            "logo" => $tenantCompany->logo,
+            "favicon" => $tenantCompany->favicon
         ];
 
         return apiResponse(200, "Logo retrived successfully", $data);
@@ -59,10 +60,10 @@ class BusinessProfileController extends Controller
         $tenantCompany = Company::first();
         $employee = Employee::first();
         $masterCompany = MasterCompany::find($tenantCompany->company_id);
-
+       
         if ($request->get("email")) {
             $masterUser = User::where("email", $masterCompany->email)->first();
-
+             Log::error(User::where("email", $masterCompany->email)->toSql());
             $masterUser->update([
                 "email" => $request->email
             ]);

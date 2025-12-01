@@ -116,6 +116,8 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+
+    
 //temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
@@ -282,6 +284,7 @@ Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
         Route::prefix('reports')->group(function () {
@@ -660,7 +663,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
-       
+        
         // Appointments
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
@@ -672,6 +675,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Add Note Attachments
         //----------------------------------
         Route::post("note-attachments/{note}", [NoteAttachmentsController::class, "addAttachments"]);
+        Route::post('/save-language', [\App\Http\Controllers\Api\EmployeeController::class, 'saveLanguage']);
 
         // Delete Note Documents
         //----------------------------------
@@ -944,6 +948,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
+         Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
@@ -985,7 +990,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
         Route::post("filesentry-login", [FilesEntryController::class, "login"]);
-        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get("/filesentry-files-list", [FilesEntryController::class, "listFilesOnly"]);
+          Route::get("/filesentry-files-list-folder", [FilesEntryController::class, "listFolders"]);
         Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
         Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
         Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);

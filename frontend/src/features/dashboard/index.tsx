@@ -15,6 +15,8 @@ import { RecentActivity } from './components/recent-activity'
 import { OpenTasks } from './components/open-tasks'
 import { LeadSourceReportView } from './components/lead-source-report'
 import { ColumnDef } from '@tanstack/react-table'
+
+import { useTranslation } from "react-i18next";
 import {
   LineChart,
   Line,
@@ -83,22 +85,7 @@ type HomeModel = {
   win: string;
 };
 
-const columns: ColumnDef<HomeModel>[] = [
-  { accessorKey: "source", header: "Source" },
-  { accessorKey: "totalleads", header: "Total Leads" },
-  { accessorKey: "totalValues", header: "Total Values" },
-  { accessorKey: "open", header: "Open" },
-  { accessorKey: "won", header: "Won" },
-  { accessorKey: "lost", header: "Lost" },
-  { accessorKey: "abandoned", header: "Abandoned" },
-  {
-    accessorKey: "win",
-    header: "Win%",
-    cell: ({ getValue }) => (
-      <span style={{ color: "#04A804" }}>{getValue<string>()}</span>
-    ),
-  },
-];
+
 
 
 
@@ -122,7 +109,7 @@ const WaveBar = (props: any) => {
     Q${x + width / 4},${y - waveHeight} ${x + width / 2},${y}
     Q${x + (3 * width) / 4},${y + waveHeight} ${x + width},${y}
   `;
-
+  
   return (
     <g>
       {/* Filled bar */}
@@ -282,7 +269,7 @@ const checkWhatsAppStatus = async () => {
 
 export default function Dashboard() {
 
-
+  const { t } = useTranslation();
   const { user } = useAuth()
   const [loading, setLoading] = useState(false);
 
@@ -336,6 +323,26 @@ export default function Dashboard() {
     },
   });
 
+const columns: ColumnDef<HomeModel>[] = [
+  { accessorKey: "source", header: t("dashboard.table.source") },
+  { accessorKey: "totalleads", header: t("dashboard.table.totalLeads") },
+  { accessorKey: "totalValues", header: t("dashboard.table.totalValues") },
+  { accessorKey: "open", header: t("dashboard.table.open") },
+  { accessorKey: "won", header: t("dashboard.table.won") },
+  { accessorKey: "lost", header: t("dashboard.table.lost") },
+  { accessorKey: "abandoned", header: t("dashboard.table.abandoned") },
+  {
+    accessorKey: "win",
+    header: t("dashboard.table.winPercentage"),
+    cell: ({ getValue }) => (
+      <span style={{ color: "#04A804" }}>{getValue<string>()}</span>
+    ),
+  },
+];
+const handleFilterChange = async (val: string) => {
+  setFilterType(val);
+  await fetchLeadReports();     // 🔥 force-refetch immediately
+};
 
 const handleSelectToTR = (date: Date | undefined) => {
   if (!date) return; // ignore empty clicks
@@ -478,6 +485,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     fetchMatrix();
     fetchRevenueTask(fromDateSales, toDateSales);
   }, []);
+  
 
   useEffect(() => {
 
@@ -601,7 +609,8 @@ const handleSelectToSales = (date: Date | undefined) => {
         <Main className='bg-white pl-4'>
           <div className='mb-5 flex items-start justify-between'>
             <div className='flex flex-col'>
-              <p className='text-slate-500'>Welcome</p>
+              <p className='text-slate-500'>{t("dashboard.welcome")}</p>
+              {/* <LanguageSwitcher /> */}
               <h1 className='text-2xl font-bold tracking-tight text-[#444CE7]'>{user?.name ?? ''}</h1>
             </div>
 
@@ -610,7 +619,7 @@ const handleSelectToSales = (date: Date | undefined) => {
           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-5'>
                    <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#EEFEF0]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
-                <CardTitle className='text-sm font-medium text-[#111322]'>Pipeline Value</CardTitle>
+                <CardTitle className='text-sm font-medium text-[#111322]'>{t("dashboard.pipelineValue")}</CardTitle>
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#D3FDD6]">
 
             <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -629,9 +638,9 @@ const handleSelectToSales = (date: Date | undefined) => {
                { !loading ? (<> <div className='pb-1 text-[24px] truncate'>${metrics?.pipeline_status?.this_month_revenue}</div>
               
                    <p  className="text-[#64748B] text-xs">
-                  {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% vs previous month`}
-                  {metrics?.pipeline_status?.trend === 'decrease' && `${metrics?.pipeline_status?.percentage_change}% vs previous month`}
-                  {metrics?.pipeline_status?.trend === 'no change' && `0% no change vs previous month`}
+                  {metrics?.pipeline_status?.trend === 'increase' && `+${metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.pipeline_status?.trend === 'decrease' && `${metrics?.pipeline_status?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.pipeline_status?.trend === 'no change' && `0% ${t("dashboard.piplinepercentage")}`}
                 </p></> ) : <div className='pb-1 text-[24px]'>$0</div> }
                
               </CardContent>
@@ -641,7 +650,7 @@ const handleSelectToSales = (date: Date | undefined) => {
             <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#ECF6FE]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
-                  Conversion Rate
+                  {t("dashboard.conversionRate")}
                 </CardTitle>
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#CCE7FD]">
 
@@ -659,9 +668,9 @@ const handleSelectToSales = (date: Date | undefined) => {
               { !loading ? (<> <div className='pb-1 text-[24px] truncate'>{metrics?.conversion_rate?.this_month_conversion_rate}%</div>
                 <p  className="text-[#64748B] text-xs">
 
-                  {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% vs previous month`}
-                  {metrics?.conversion_rate?.trend === 'decrease' && `${metrics?.conversion_rate?.percentage_change}% vs previous month`}
-                  {metrics?.conversion_rate?.trend === 'no change' && `0% no change vs previous month`}
+                  {metrics?.conversion_rate?.trend === 'increase' && `+${metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.conversion_rate?.trend === 'decrease' && `${metrics?.conversion_rate?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.conversion_rate?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
                 </p> </> ) : <div className='pb-1 text-[24px]'>0%</div>}
               </CardContent>
             </Card>
@@ -669,7 +678,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                         <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FFFED9]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
                <CardTitle className='text-sm font-medium text-[#111322]'>
-                  Revenue Closed
+                  {t("dashboard.revenvueClosed")}
                 </CardTitle>
 
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#EAE89A]">
@@ -684,9 +693,9 @@ const handleSelectToSales = (date: Date | undefined) => {
               <CardContent>
                 { !loading ? (<><div className='pb-1 text-[24px] truncate'>${metrics?.revenue_closed?.this_month_revenue}</div>
                    <p  className="text-[#64748B] text-xs">
-                  {metrics?.revenue_closed?.trend === 'increase' && `+${metrics?.revenue_closed?.percentage_change}% vs previous month`}
-                  {metrics?.revenue_closed?.trend === 'decrease' && `${metrics?.revenue_closed?.percentage_change}% vs previous month`}
-                  {metrics?.revenue_closed?.trend === 'no change' && `0% no change vs previous month`}
+                  {metrics?.revenue_closed?.trend === 'increase' && `+${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.revenue_closed?.trend === 'decrease' && `${metrics?.revenue_closed?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.revenue_closed?.trend === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
                 </p></> ) :<div className='pb-1 text-[24px]'>$0</div>  }
               </CardContent>
             </Card>
@@ -697,7 +706,7 @@ const handleSelectToSales = (date: Date | undefined) => {
           <Card className='py-2 gap-0 h-[109px] shadow-none rounded-[8px] relative border-0 bg-[#FDF6EB]'>
               <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-1'>
                 <CardTitle className='text-sm font-medium text-[#111322]'>
-                  New Leads
+                  {t("dashboard.newLeads")}
                 </CardTitle>
 
                 <div className="absolute top-2 right-2 flex items-center justify-center w-10 h-10 rounded-full bg-[#FBE6CA]">
@@ -709,11 +718,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                 <path d="M5.521 4.57812C3.49548 4.57812 1.84766 6.22595 1.84766 8.25147C1.84766 10.277 3.49548 11.9248 5.521 11.9248C6.0348 11.9248 6.52406 11.8184 6.96851 11.6271C7.73694 11.2962 8.37054 10.7106 8.76261 9.97704C9.0378 9.4622 9.19435 8.87485 9.19435 8.25147C9.19435 6.226 7.54652 4.57812 5.521 4.57812Z" fill="#B48A52"/>
                 <path d="M22.771 4.57812C20.7455 4.57812 19.0977 6.22595 19.0977 8.25147C19.0977 8.8749 19.2542 9.46225 19.5294 9.97704C19.9215 10.7107 20.5551 11.2963 21.3235 11.6271C21.7679 11.8184 22.2572 11.9248 22.771 11.9248C24.7965 11.9248 26.4443 10.277 26.4443 8.25147C26.4443 6.22595 24.7965 4.57812 22.771 4.57812Z" fill="#B48A52"/>
                 </svg>
-
-
-
-
-                </div>
+              </div>
 
               </CardHeader>
               <CardContent>
@@ -721,9 +726,9 @@ const handleSelectToSales = (date: Date | undefined) => {
 
                   <p  className="text-[#64748B] text-xs">
 
-                  {metrics?.new_leads?.status === 'increase' && `+${metrics?.new_leads?.percentage_change}% vs previous month`}
-                  {metrics?.new_leads?.status === 'decrease' && `${metrics?.new_leads?.percentage_change}% vs previous month`}
-                  {metrics?.new_leads?.status === 'no change' && `0% no change vs previous month`}
+                  {metrics?.new_leads?.status === 'increase' && `+${metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.new_leads?.status === 'decrease' && `${metrics?.new_leads?.percentage_change}% ${t("dashboard.previousMonth")}`}
+                  {metrics?.new_leads?.status === 'no change' && `0% ${t("dashboard.noChange")} ${t("dashboard.previousMonth")}`}
 
                 </p></> ) : <div className='pb-1 text-[24px]'>0</div> }
               </CardContent>
@@ -738,7 +743,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                 <div className="grid grid-cols-12 w-full gap-4">
 
                   <div className="col-span-12 md:col-span-5">
-                    <CardTitle>Total Revenue</CardTitle>
+                    <CardTitle>{t("dashboard.totalRevenue")}</CardTitle>
                     <CardDescription className="text-[18px] truncate text-gray-800">
                      
 
@@ -875,7 +880,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                 <div className="flex flex-row justify-between w-full gap-1 flex-wrap">
                     
                     <div className="col-span-12 md:col-span-3">
-                      <CardTitle>Sales Pipeline</CardTitle>
+                      <CardTitle>{t("dashboard.salesPipeline")}</CardTitle>
                       <TooltipProvider>
                         <ShadTooltip>
                           <TooltipTrigger asChild>
@@ -1062,7 +1067,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                     //  <p>No Sales Pipleline found.</p>
                       <EmptyCardState
                           imageSrc={showEmptyIconPipeline}
-                          title="No Sales Pipleline found"
+                          title={t("dashboard.noSalesPipeline")}
                       />
                      }
 
@@ -1076,7 +1081,7 @@ const handleSelectToSales = (date: Date | undefined) => {
             {/* Card 1 */}
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader>
-                <CardTitle className='text-slate-500'>Open Tasks</CardTitle>
+                <CardTitle className='text-slate-500'>{t("dashboard.openTasks")}</CardTitle>
 
               </CardHeader>
               <CardContent className="max-h-[350px] overflow-y-auto" >
@@ -1087,14 +1092,13 @@ const handleSelectToSales = (date: Date | undefined) => {
             {/* Card 2 */}
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader>
-                <CardTitle className='text-slate-500'>Lead Source</CardTitle>
-
+                <CardTitle className='text-slate-500'>{t("dashboard.leadSource")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {leadChart.length === 0 ? (
                     <EmptyCardState
                         imageSrc={showEmptyIconLeadSource}
-                        title="No data found"
+                        title={t("dashboard.noDataFound")}
                     />
                 ) : (
                 <div style={{ width: '100%', height: 350 }} className="outline-none focus:outline-none">
@@ -1156,7 +1160,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
             <Card className='shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader>
-                <CardTitle className='text-slate-500'>Recent Activity</CardTitle>
+                <CardTitle className='text-slate-500'>{t("dashboard.recentActivity")}</CardTitle>
               </CardHeader>
               <CardContent className="max-h-[350px] overflow-y-auto" >
                 <RecentActivity />
@@ -1170,7 +1174,7 @@ const handleSelectToSales = (date: Date | undefined) => {
 
           <div className="grid gap-4 sm:grid-cols-12">
             <Card className="overflow-x-auto max-w-full shadow-none rounded-[8px] col-span-12 px-6 border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]">
-              <LeadSourceReportView columns={columns} data={leadData} onFilterChange={setFilterType} setLeadData={setLeadData} />
+              <LeadSourceReportView columns={columns} data={leadData} onFilterChange={handleFilterChange} setLeadData={setLeadData} />
             </Card>
           </div>
         </Main>

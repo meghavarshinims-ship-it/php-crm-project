@@ -16,6 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { createEditedtemplate, getEmailTemplates, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor";
+import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
 
 export interface SequenceFormData {
   system_type?: string;
@@ -143,51 +144,51 @@ function EditTemplateDialog({
     };
   }, [templateId]);
 
-  
 
-const saveTemplate = async () => {
-  if (!template) return;
 
-  const payload: any = {
-    id: undefined,
-    name: template.name + " edited",
-    subject: template.subject,
-    html_content: html,
-    text_content: template.text_content || "",
-    variables: template.variables || {},
-    category: template.category || "Email Sequences",
-    is_active: template.is_active ?? true,
-    header_id: template.header_id || 1,
-    email_template_folder_id: template.email_template_folder_id || 1,
-    use_default_header: template.use_default_header ?? true,
-    use_default_footer: template.use_default_footer ?? true,
+  const saveTemplate = async () => {
+    if (!template) return;
+
+    const payload: any = {
+      id: undefined,
+      name: template.name + " edited",
+      subject: template.subject,
+      html_content: html,
+      text_content: template.text_content || "",
+      variables: template.variables || {},
+      category: template.category || "Email Sequences",
+      is_active: template.is_active ?? true,
+      header_id: template.header_id || 1,
+      email_template_folder_id: template.email_template_folder_id || 1,
+      use_default_header: template.use_default_header ?? true,
+      use_default_footer: template.use_default_footer ?? true,
+    };
+
+    try {
+      let updatedTemplate;
+
+      // create or update
+      if (!template.category || template.category !== "Email Sequences") {
+        updatedTemplate = await createEditedtemplate(payload);
+      } else {
+        payload.id = template.id;
+        payload.name = template.name
+        updatedTemplate = await updateExistingtemplate(payload, template.id);
+      }
+
+      // refresh parent list
+      await fetchTemplates();
+
+      // 🔥 CALL onSave so parent gets updated template
+      if (onSave && updatedTemplate) {
+        onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("Error saving template:", error);
+    }
   };
-
-  try {
-    let updatedTemplate;
-
-    // create or update
-    if (!template.category || template.category !== "Email Sequences") {
-      updatedTemplate = await createEditedtemplate(payload);
-    } else {
-      payload.id = template.id; 
-      payload.name= template.name
-      updatedTemplate = await updateExistingtemplate(payload, template.id);
-    }
-
-    // refresh parent list
-    await fetchTemplates();
-
-    // 🔥 CALL onSave so parent gets updated template
-    if (onSave && updatedTemplate) {
-      onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
-    }
-
-    onClose();
-  } catch (error) {
-    console.error("Error saving template:", error);
-  }
-};
 
 
 
@@ -213,14 +214,14 @@ const saveTemplate = async () => {
                   Editing: <span className="font-medium">{template.name}</span>
                 </p>
                 <Label className="text-xs">HTML Content</Label>
-               <div className="h-[400px] overflow-y-auto">
-                 <RichTextEditor 
-                  value={html}
-                  onChange={(val) => setHtml(val)}
-                  placeholder="Enter Description"
-                  error={false}
-                />
-               </div>
+                <div className="h-[400px] overflow-y-auto">
+                  <RichTextEditor
+                    value={html}
+                    onChange={(val) => setHtml(val)}
+                    placeholder="Enter Description"
+                    error={false}
+                  />
+                </div>
 
                 <div className="flex justify-end gap-2 mt-3">
                   <Button variant="outline" onClick={onClose}>Cancel</Button>
@@ -274,10 +275,11 @@ export default function AddSequence({
     templates: "",
   });
 
- const fetchTemplates = async () => {
+  const fetchTemplates = async () => {
     try {
       setLoadingTemplates(true);
       const templatesList = await getEmailTemplates();
+      console.log("templatesList=====",templatesList)
       setTemplates(templatesList);
     } catch (error) {
       console.error("❌ Error fetching templates:", error);
@@ -299,29 +301,30 @@ export default function AddSequence({
     // If the template passed is the currently loaded templateData, ensure it's set
     if (template) {
       setTemplateData(template);
-      setFormData((prev) => ({ ...prev, subject: template.subject }));
+      setFormData((prev) => ({ ...prev }));
     }
   };
 
   // open the small EditTemplateDialog when mode/edit + templateData + selectedId present
   useEffect(() => {
-    if (mode === "edit" && selectedId) {
-      // ensure templateData corresponds; if not, try fetch
-      if (!templateData || templateData.id !== selectedId) {
-        // fetch template
-        getTempletById(selectedId)
-          .then((d) => {
-            setTemplateData(d);
-            setOpenEditDialog(true);
-          })
-          .catch(() => {
-            setTemplateData(null);
-          });
-      } else {
-        setOpenEditDialog(true);
-      }
-    }
-  }, [mode, selectedId]); // note: templateData not required as dependency here
+  if (mode !== "edit" || !selectedId) return;
+
+  // ✅ If template already loaded
+  if (templateData?.id === selectedId) {
+    setOpenEditDialog(true);
+    return;
+  }
+  
+  getTempletById(selectedId)
+    .then((d) => {
+      setTemplateData(d);
+      setOpenEditDialog(true);
+    })
+    .catch(() => {
+      setTemplateData(null);
+    });
+}, [mode, selectedId, templateData]);
+
 
   const handleEmailChange = (e: any) => {
     let value = e.target.value;
@@ -340,20 +343,20 @@ export default function AddSequence({
   // Fetch templates list on mount
   // 1️⃣ Move this OUTSIDE useEffect so saveTemplate can call it
 
-useEffect(() => {
-  fetchTemplates();   // calls initially
-}, []);
+  useEffect(() => {
+    fetchTemplates();   // calls initially
+  }, []);
 
 
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
-    // console.log("AddSequence useEffect", { editData, open, index });
+      fetchTemplates();
     const fetchTemplate = async (templateId: number) => {
       try {
         const data = await getTempletById(templateId);
         if (data) {
           setTemplateData(data);
-          setFormData((prev) => ({ ...prev, subject: data.subject }));
+          setFormData((prev) => ({ ...prev }));
         }
       } catch (err) {
         console.error("❌ Error fetching template by ID:", err);
@@ -444,7 +447,7 @@ useEffect(() => {
         }
       } else {
         setTemplateData(null);
-        setFormData((prev) => ({ ...prev, subject: "" }));
+        setFormData((prev) => ({ ...prev, templates: "" }));
       }
     }
   };
@@ -458,62 +461,116 @@ useEffect(() => {
     // if (!formData.template) newErrors.template = "template is required";
     return newErrors;
   };
+const extractData = <T,>(res: any): T => {
+  return res?.data ?? res;
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors = validate();
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+  
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  const newErrors = validate();
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  }
+
+  let templateIdToUse: number | null = null;
+
+  try {
+    // ✅ CASE 1: Existing template
+    if (formData.template) {
+      templateIdToUse = Number(formData.template);
     }
 
-    const finalContent = formData.template && formData.template !== "none"
-      ? templateData?.html_content || ""
-      : formData.customContent;
+    // ✅ CASE 2: Template = NONE → create template
+    if (!formData.template) {
+      // 1️⃣ Get folders
+      const emailFoldersRes = await getEmailFolders();
+      const folders = extractData<any[]>(emailFoldersRes) || [];
 
+      // 2️⃣ Find "email sequence" folder
+      let sequenceFolder = folders.find(
+        (f) => f?.name?.toLowerCase() === "email sequence"
+      );
+
+      // 3️⃣ Create folder if missing
+      if (!sequenceFolder) {
+        const createdFolderRes = await createEmailFolder({
+          name: "email sequence",
+        });
+
+        sequenceFolder = extractData<any>(createdFolderRes);
+        console.log("sequenceFolder====",sequenceFolder)
+      }
+
+      // ✅ Always valid now
+      const sequenceFolderId = String(sequenceFolder.id);
+
+      // 4️⃣ Create template
+      const newTemplateRes = await createEmailTemplate({
+        name: formData.templates || "HTML Template",
+        subject: formData.subject || "HTML Template",
+        html_content: formData.customContent || "",
+        email_template_folder_id: sequenceFolderId,
+      });
+
+      const createdTemplate = extractData<any>(newTemplateRes);
+      templateIdToUse = createdTemplate.id;
+      console.log("templateIdToUse========",templateIdToUse)
+
+    }
+
+    // ✅ Final email content
+    const finalContent =
+      templateIdToUse && templateData
+        ? templateData.html_content
+        : formData.customContent;
+
+    // ✅ FINAL PAYLOAD
     const fullData: FullSequenceData = {
       ...formData,
       system_type: "Automated",
-      step_order: formData.step_order ?? 1,
       content_type: "Email",
-      template_type: formData.template ? "Manage Templates" : "New from Existing",
-      template_id: formData.template ? Number(formData.template) : null,
+      template_type: templateIdToUse
+        ? "Manage Templates"
+        : "New from Existing",
+      template_id: templateIdToUse,
       sequences_id: formData.sequences_id ?? null,
       action_name: formData.actionName,
       from_name: formData.fromName,
       from_email: formData.fromEmail,
       content_tags: "{first_name}, {company_name}, {email}",
+      step_order: formData.step_order ?? 1,
       id: formData.id ?? Date.now(),
       finalText: finalContent,
       customContent: formData.customContent,
     };
 
-    console.log("🧩 Full Submitted Email Drawer Object:", fullData);
-    if (onSave) onSave(fullData);
+    console.log("🧩 Final Saved Payload:", fullData);
 
-    setFormData({
-      actionName: "",
-      fromName: "",
-      fromEmail: "",
-      subject: "",
-      cc: "",
-      bcc: "",
-      template: "",
-      customContent: "",
-      wait_for: "",
-      wait_for_duration: "",
-      execution_time: "",
-      step_type: "",
-      step_order: (formData.step_order ?? 0) + 1,
-      templates: "",
-    });
-    setTemplateData(null);
+    if (onSave) onSave(fullData);
     onClose(false);
-  };
+
+  } catch (err) {
+    console.error("❌ Failed to save sequence:", err);
+  }
+};
+
+
+
 
   const filteredTemplates = templates.filter((tpl) =>
     tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
   );
+  useEffect(() => {
+    if (!templateData && textRef.current) {
+      textRef.current.innerHTML =
+        formData.customContent && formData.customContent.trim() !== ""
+          ? formData.customContent
+          : "&nbsp;";
+    }
+  }, [templateData]);
 
   return (
     <>
@@ -706,10 +763,10 @@ useEffect(() => {
 
                       <div className="max-h-[200px] overflow-y-auto">
                         <SelectGroup>
+                          <SelectItem value="none">None</SelectItem>
                           {!loadingTemplates && filteredTemplates.map((tpl) => (
                             <SelectItem key={tpl.id} value={String(tpl.id)}>{tpl.name}</SelectItem>
                           ))}
-                          <SelectItem value="none">None</SelectItem>
                           {!loadingTemplates && filteredTemplates.length === 0 && <SelectItem value="no-results" disabled>No results found</SelectItem>}
                         </SelectGroup>
                       </div>
@@ -718,6 +775,28 @@ useEffect(() => {
 
                   {errors.template && <p className="text-red-500 text-xs mt-1">{errors.template}</p>}
                 </div>
+
+                {/* Show Template Name ONLY when template is NONE */}
+                {!formData.template && (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">
+                      Template Name <span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      type="text"
+                      placeholder="Enter Template Name"
+                      value={formData.templates || ""}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          templates: e.target.value,
+                        }))
+                      }
+                      className="w-full bg-white"
+                    />
+                  </div>
+                )}
+
 
                 {/* Subject */}
                 <div>
@@ -732,6 +811,7 @@ useEffect(() => {
                   {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
                 </div>
 
+                {/* Template Preview / Custom Content */}
                 {/* Template Preview / Custom Content */}
                 {formData.template && templateData ? (
                   <div className="border rounded-md p-4 bg-gray-50">
@@ -780,21 +860,21 @@ useEffect(() => {
 
       {/* Edit Template Dialog */}
       <EditTemplateDialog
-  open={openEditDialog}
-  onClose={() => {
-    setOpenEditDialog(false);
-    setSelectedId(null);
-    setMode(null);
-  }}
-  templateId={selectedId}
-  fetchTemplates={fetchTemplates}   //  <-- ✔ pass it here
-  onSave={(updated) => {
-    setTemplates((prev) =>
-      prev.map((t) => (t.id === updated.id ? updated : t))
-    );
-    if (templateData?.id === updated.id) setTemplateData(updated);
-  }}
-/>
+        open={openEditDialog}
+        onClose={() => {
+          setOpenEditDialog(false);
+          setSelectedId(null);
+          setMode(null);
+        }}
+        templateId={selectedId}
+        fetchTemplates={fetchTemplates}   //  <-- ✔ pass it here
+        onSave={(updated) => {
+          setTemplates((prev) =>
+            prev.map((t) => (t.id === updated.id ? updated : t))
+          );
+          if (templateData?.id === updated.id) setTemplateData(updated);
+        }}
+      />
 
     </>
   );
