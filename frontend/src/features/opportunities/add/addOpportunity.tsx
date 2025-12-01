@@ -612,7 +612,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                   placeholder='Select Followers'
                 /> */}
                   <TeamMemberMultiSelect
-                    label="Follower"
+                    label="Followers"
                     value={formData.followers ?? []}
                     onValueChange={(val) => {
                       handleChange('followers', val)

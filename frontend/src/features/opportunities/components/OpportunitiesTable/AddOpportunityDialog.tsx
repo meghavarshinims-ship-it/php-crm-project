@@ -867,7 +867,7 @@ export function AddOpportunityDialog({
 
                   <div className='space-y-2'>
                     <TeamMemberMultiSelect
-                      label="Follower"
+                      label="Followers"
                       value={formData.followers ?? []}
                       onValueChange={(val) => {
                         handleChange('followers', val)
