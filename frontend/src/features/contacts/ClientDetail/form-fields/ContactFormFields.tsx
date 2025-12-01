@@ -47,7 +47,7 @@ export const FormInput: React.FC<FormInputProps> = ({
         }}
         render={({ field, fieldState: { error } }) => (
             <FormItem className="relative">
-                <FormLabel>{label}</FormLabel>
+                <FormLabel>{label}{label === "First Name" && <span className="text-destructive">*</span>}</FormLabel>
                 <FormControl>
                     <Input
                         type={type}

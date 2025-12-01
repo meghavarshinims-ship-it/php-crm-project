@@ -37,7 +37,6 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
-import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
@@ -46,6 +45,7 @@ import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 interface PhoneInputFieldProps {
   name: string
@@ -945,19 +945,20 @@ function AddContact(): React.ReactElement {
                   fetchTags={fetchTags}
                   mode='contact'
                 />
-
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
+                <Controller
+                  control={form.control}
+                  name='contactSource'
+                  render={({ field }) => (
+                    <SourceSearch
+                      value={field.value || ''}
+                      onValueChange={field.onChange}
+                      label={
+                        <Label className='mb-2'>
+                          Source
+                        </Label>
+                      }
+                    />
+                  )}
                 />
 
                 {permission && permission === 'homeBuilder' && (

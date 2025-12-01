@@ -40,14 +40,13 @@ import {
   ProductHubIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
-import { STORAGE_PROVIDERS } from '@/features/media-storage/types'
 import { type SidebarData } from '../types'
-
+import { useTranslation } from "react-i18next"
 //import { permission } from 'process'
 
 export function getSidebarData(identifier: any): SidebarData {
   const { user, company } = useAuth()
-
+  const { t } = useTranslation();
   
   const surveyURL = company?.crm_type ==='admin' ? "" : useSurveyURL()
   const ticketsURL =  company?.crm_type ==='admin' ? "" : useTicketsURL()
@@ -148,7 +147,7 @@ export function getSidebarData(identifier: any): SidebarData {
         title: 'MAIN MENU',
         items: [
           {
-            title: 'Dashboard',
+            title: t("menu.dashboard"),
             url: `/${identifier}`,
             icon: DashboardIcon,
             permission: 'dashboard.view',
@@ -165,54 +164,54 @@ export function getSidebarData(identifier: any): SidebarData {
             : []),
            
           {
-            title: company?.crm_type === 'homeBuilder' ? 'Buyer' : 'Contact',
+            title: company?.crm_type === 'homeBuilder' ? t("menu.buyer") : t("menu.contact"),
             url: `/${identifier}/contacts`,
             icon: ContactNewIcon,
             permission: 'contacts.view',
           },
           {
-            title: 'Opportunity',
+            title: t("menu.opportunity"),
             url: `/${identifier}/opportunities`,
             icon: OpportunityNewIcon,
             permission: 'opportunities.view',
           },
           {
-            title: 'Calendar',
+            title: t("menu.calendar"),
             url: `/${identifier}/calendar-view`,
             icon: CalendarIcon,
             permission: 'calendar.view',
           },
           {
-            title: 'Assets',
+            title: t("menu.assets"),
             url: `/${identifier}/media-storage/${provider}/home`,
             icon: MediaStorageIcon,
             permission: 'media_storage.view',
           },
           {
-            title: 'Employee',
+            title: t("menu.employee"),
             url: `/${identifier}/employees`,
             icon: EmployeeSideBarIcon,
             permission: 'employees.view',
           },
           {
-            title: 'Survey',
+            title: t("menu.survey"),
             url: surveyURL || `/${identifier}/coming-soon?page=survey`,
             icon: SurveyLinkIcon,
             permission: 'survey.view',
           },
           {
-            title: 'Inbox',
+            title: t("menu.inbox"),
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',
           },
           {
-            title: 'Products',
+            title: t("menu.products"),
             url: `/${identifier}/products`,
             icon: ProductHubIcon,
           },
           {
-            title: 'Sites',
+            title: t("menu.sites"),
             url: `/${identifier}/Sites`,
             icon: SitesNewsidebarIcon,
             permission: 'settings.sites.view',
@@ -224,17 +223,17 @@ export function getSidebarData(identifier: any): SidebarData {
           //   permission: 'employees.view',
           // },
           {
-            title: 'Automation',
+            title: t("menu.automation"),
             icon: AutomationsidebarIcon,
             items: [
               {
-                title: 'Sequence',
+                title: t("menu.sequence"),
                 url: `/${identifier}/sequence`,
                 icon: SequencesidebarIcon,
                 permission: 'employees.view',
               },
               {
-                title: 'Email Templates',
+                title: t("menu.emailtemplates"),
                 url: `/${identifier}/email-marketing`,
                 icon: Emailsidebaricon,
               },
@@ -247,29 +246,29 @@ export function getSidebarData(identifier: any): SidebarData {
           // permission: 'tickets.view',
           // },
           {
-            title: 'Reports',
+            title: t("menu.reports"),
             icon: Reportssidebaricon,
             items: [
               {
-                title: 'Lead Conversion',
+                title: t("menu.leadconversion"),
                 url: `/${identifier}/lead-conversion-report`,
                 icon: LeadConversionsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'Sales Month Report',
+                title: t("menu.salesmonthreport"),
                 url: `/${identifier}/sales-month-report`,
                 icon: SalesmonthreportsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'Lost Deals Report',
+                title: t("menu.lostdealsreport"),
                 url: `/${identifier}/lostDealsReport`,
                 icon: LostDealsReportsidebarIcon,
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'Contact to Opportunity Conversion Report',
+                title: t("menu.convertionreport"),
                 url: `/${identifier}/opportunity-conversion-report`,
                 icon: SalesmonthreportsidebarIcon,
                 permission: 'settings.business_profile.view',
@@ -277,7 +276,7 @@ export function getSidebarData(identifier: any): SidebarData {
             ],
           },
           {
-            title: 'Settings',
+            title: t("menu.settings"),
             icon: SettingsIcon,
             items: [
               // ...(user?.role === 'super_admin' || user?.role?.name === "Super Admin"||
@@ -293,44 +292,44 @@ export function getSidebarData(identifier: any): SidebarData {
               //   : []),
 
               {
-                title: 'Company',
+                title: t("menu.company"),
                 url: `/${identifier}/company-profile`,
                 icon: BusinessProfileIcon,
                 permission: 'settings.business_profile.view',
               },
               {
-                title: 'Roles & Permissions',
+                title: t("menu.roles&permission"),
                 // url: `/${identifier}/User-Role`,
                 url: `/${identifier}/user-role`,
                 icon: UserRoleIcon,
                 permission: 'settings.user_role.view',
               },
               {
-                title: 'Integrations',
+                title: t("menu.integration"),
                 url: `/${identifier}/integrations`,
                 icon: SoftwareIcon,
                 permission: 'settings.software_integration.view',
               },
               {
-                title: 'Phone',
+                title: t("menu.phone"),
                 url: `/${identifier}/phone`,
                 icon: PhonesidebarIcon,
               },
               {
-                title: 'WhatsApp',
+                title: t("menu.whatsapp"),
                 url: `/${identifier}/whatsapp-setup`,
                 icon: WhatsAppBusinessIcon,
                 permission: 'settings.whatsapp_setup.view',
               },
               
               {
-                title: 'Calendar',
+                title: t("menu.calendar"),
                 url: `/${identifier}/calendar`,
                 icon: CalendarIcon,
                 permission: 'settings.calendar_master.view',
               },
               {
-                title: 'Billing',
+                title: t("menu.billing"),
                 url: `/${identifier}/billingAccount`,
                 icon: DollorIcon,
                 permission: 'settings.calendar_master.view',
@@ -338,11 +337,11 @@ export function getSidebarData(identifier: any): SidebarData {
             ],
           },
           {
-            title: 'Help',
+            title: t("menu.help"),
             icon: Helpicon,
             items: [
               {
-                title: 'Report a Bug',
+                title: t("menu.bug"),
                 url: ticketsURL || `/${identifier}/coming-soon?page=tickets`,
                 icon: TicketIcon,
                 permission: 'help.bug_reporting.view',

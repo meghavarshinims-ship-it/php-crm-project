@@ -661,7 +661,9 @@ public function updateCompany(Request $request, $id): JsonResponse
 
             $data['favicon'] = null;
 
-        } elseif ($request->hasFile('favicon') && $request->file('favicon')->isValid()) {
+        } 
+        
+        if ($request->hasFile('favicon') && $request->file('favicon')->isValid()) {
 
             // Delete old favicon
             if ($company->favicon) {
@@ -683,6 +685,8 @@ public function updateCompany(Request $request, $id): JsonResponse
 
         // Get fresh instance
         $updatedCompany = $company->fresh();
+        $this->tenantService->setupTenantDatabaseForCompanyUpdate($updatedCompany);
+
 
         // Format logo URL for response
         $logoUrl = $this->formatLogoUrl($updatedCompany->logo);

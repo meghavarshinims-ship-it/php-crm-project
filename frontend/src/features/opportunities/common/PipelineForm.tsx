@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AxiosError } from "axios";
 import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
+import { checkPipelineNameExists, CreatePiplines, deleteStages, getByIdPipelines, updatePipeline, updatePipelineStages } from "@/api/Opportunity";
 
 export interface Stage {
     id: number;
@@ -18,12 +18,12 @@ export interface Stage {
 }
 
 interface PipelineFormProps {
-    editData?: { id: number; name?: string; stages?: Stage[] } | null;
+    editDataId?: number | null;
     isEdit?: boolean;
     refreshData?: () => void;
 }
 
-export function PipelineForm({ editData = null, isEdit = false, refreshData }: PipelineFormProps) {
+export function PipelineForm({ editDataId = null, isEdit = false, refreshData }: PipelineFormProps) {
     const navigate = useNavigate();
     const { identifier } = useParams({ strict: false });
     const stagesEndRef = useRef<HTMLDivElement>(null);
@@ -34,7 +34,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const setIsAnyThingChangedInOpportunities = useOpportunitiesStore(
         (state) => state.setIsAnyThingChangedInOpportunities
     );
-    // const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
+    const setSelectedPipeline = useOpportunitiesStore((state) => state.setSelectedPipeline);
 
     const [pipelineName, setPipelineName] = useState("");
     const [pipeline_id, setPipeline_id] = useState("");
@@ -46,13 +46,60 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
     const [stageError, setStageError] = useState<string | null>(null);
     const [draggedStage, setDraggedStage] = useState<Stage | null>(null);
     const [stageDeleteLoading, setStageDeleteLoading] = useState<{ stageId: number, loading: boolean }>({ stageId: 0, loading: false });
+    const [duplicateNameError, setDuplicateNameError] = useState<string | null>(null);
+    const [checkingName, setCheckingName] = useState(false);
+
+    const validatePipelineName = async (name: string) => {
+        if (isEdit) {
+            return true;
+        }
+        if (!name.trim()) {
+            setDuplicateNameError(null);
+            return true;
+        }
+
+        setCheckingName(true);
+        try {
+            // Pass current pipeline ID when editing to exclude it from the check
+            const exists = await checkPipelineNameExists(
+                name.trim(),
+            );
+
+            if (exists) {
+                setDuplicateNameError("A pipeline with this name already exists.");
+                return false;
+            } else {
+                setDuplicateNameError(null);
+                return true;
+            }
+        } catch (error) {
+            console.error('Error validating pipeline name:', error);
+            return true; // Allow submission on validation error
+        } finally {
+            setCheckingName(false);
+        }
+    };
+
+    // 5. Add debounce logic using useEffect
+    useEffect(() => {
+        if (!pipelineName.trim()) {
+            setDuplicateNameError(null);
+            return;
+        }
+
+        const timeoutId = setTimeout(() => {
+            validatePipelineName(pipelineName);
+        }, 500); // Wait 500ms after user stops typing
+
+        return () => clearTimeout(timeoutId);
+    }, [pipelineName]);
 
     useEffect(() => {
         const fetchPipelineData = async () => {
-            if (isEdit && editData) {
+            if (isEdit && editDataId) {
                 try {
                     setLoading(true);
-                    const data = await getByIdPipelines(editData.id);
+                    const data = await getByIdPipelines(editDataId);
                     setPipelineName(data.name || "");
                     setPipeline_id(data.id || '')
                     const formattedStages =
@@ -74,7 +121,7 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             }
         };
         fetchPipelineData();
-    }, [isEdit, editData]);
+    }, [isEdit, editDataId]);
 
     useEffect(() => {
         stagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -187,6 +234,13 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             setNameError(null);
         }
 
+        if (pipelineName.trim() && !isEdit) {
+            const isValid = await validatePipelineName(pipelineName);
+            if (!isValid) {
+                hasError = true;
+            }
+        }
+
         const validStages = stages.filter((stage) => stage.name.trim() !== "");
 
         if (validStages.length === 0) {
@@ -220,13 +274,14 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
         setLoading(true);
 
         try {
-            if (isEdit && editData) {
+            if (isEdit && editDataId) {
 
-                const response = await updatePipeline(editData.id, payload)
+                const response = await updatePipeline(editDataId, payload)
 
                 if (response)
                     await updatePipelineStages(reorderPayload);
                 toast.success("Pipeline updated successfully", { duration: 3000 });
+                setSelectedPipeline(editDataId)
             } else {
                 await CreatePiplines(payload)
                 toast.success("Pipeline added successfully", { duration: 3000 });
@@ -277,12 +332,12 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
             <div className="space-y-4 overflow-y-auto max-h-[70vh] p-2">
                 {/* Pipeline Name */}
                 <div className="space-y-2">
-                    <Label>Pipeline Name <span className="text-red-600">*</span></Label>
+                    <Label>Pipeline Name<span className="text-red-600 ml-[-6px]">*</span></Label>
                     <Input
                         placeholder="Enter Pipeline Name"
                         value={pipelineName}
                         maxLength={150}
-                        className="break-words"
+                        className={`break-words ${nameError || duplicateNameError ? "border-destructive" : ""}`}
                         onChange={(e) => {
                             setPipelineName(e.target.value);
                             setNameError(null);
@@ -292,6 +347,17 @@ export function PipelineForm({ editData = null, isEdit = false, refreshData }: P
                         <p className="flex items-center gap-1 text-xs text-destructive mt-1">
                             <AlertCircle className="w-4 h-4" />
                             {nameError}
+                        </p>
+                    )}
+                    {duplicateNameError && (
+                        <p className="flex items-center gap-1 text-xs text-destructive mt-1">
+                            <AlertCircle className="w-4 h-4" />
+                            {duplicateNameError}
+                        </p>
+                    )}
+                    {checkingName && (
+                        <p className="text-xs text-gray-500 mt-1">
+                            Checking availability...
                         </p>
                     )}
                 </div>

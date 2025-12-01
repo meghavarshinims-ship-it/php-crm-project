@@ -65,9 +65,12 @@ class ProcessImportContactCommand extends Command
             DB::reconnect('tenant');
 
             try {
-                $import = new ContactImport($job);
+                // $import = new ContactImport($job);
                 
-                Excel::import($import, Storage::disk('public')->path($job->file_name));
+                // Excel::import($import, Storage::disk('public')->path($job->file_name));
+                
+                $importer = new \App\Imports\ContactImport($job);
+                $importer->import(Storage::disk('public')->path($job->file_name));
 
                 // Handle failures using extracted method
                 $this->handleImportFailures($import, $job, $masterCompany);

@@ -7,6 +7,7 @@ export const addRoles = async () => {
 
 export const addRolesPermission = async () => {
     const { data } = await axios.get(`/roles-permissions/permissions`);
+    console.log("Permissions:", data)
     return data.data;
 };
 

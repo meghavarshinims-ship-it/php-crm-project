@@ -1,4 +1,4 @@
-//import { useEffect, useState } from 'react'
+
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import fallbackLogo from '/images/logo-img.png'
@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sidebar,
   SidebarContent,
-  // SidebarFooter,
   SidebarHeader,
   SidebarRail,
   SidebarTrigger,
@@ -15,20 +14,19 @@ import {
 } from '@/components/ui/sidebar'
 import { NavGroup } from '@/components/layout/nav-group'
 import { getSidebarData } from './data/sidebar-data'
-// import { ProfileDropdown } from '../profile-dropdown';
 import { setFavicon } from '@/utils/setFavicon';
 import { useSubdomain } from '@/hooks/useSubdomain';
-// import GoBuildSiteLogo from '/images/goBuildIcon.png';
 import GoBuildFavIcon from '/images/goBuildFav.png';
-// import { getSubdomainIcons } from '@/features/auth/auth-layout';
 import { getBusinessLogo } from '@/api/businessProfile';
 import { getDomainLogoBySubdomain } from '@/api/Dashboard';
+import { useAuth } from '@/context/AuthContext';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   business?: any
 }
 
 export const useGetLogo = () => {
+  
   const { identifier }: any = useParams({ strict: false })
 
   return useQuery({
@@ -52,21 +50,20 @@ export default function BusinessLogo({
   businessLogo?: string;
   state: "collapsed" | "expanded";
 }) {
+  
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const subdomain = useSubdomain();
+
 
   const sizeClass =
     state === "collapsed"
       ? "max-h-[40px]"
       : "max-h-[60px] max-w-full w-[130px]";
 
-  // 🔄 Reset state when new image URL is received
   useEffect(() => {
     if (businessLogo) {
       setIsImageLoaded(false);
       setHasError(false);
-      setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : businessLogo);
     }
   }, [businessLogo]);
 
@@ -113,27 +110,39 @@ export function AppSidebar({ business, ...props }: AppSidebarProps) {
   const { state } = useSidebar()
   const subdomain = useSubdomain();
   const [businessLogo, setBusinessLogo] = useState<any>('');
+   
+  const { company } = useAuth()
 
   useEffect(() => {
+
     const fetchBusinessLogo = async () => {
+        if (company?.crm_type == "admin") {
+      setBusinessLogo(fallbackLogo);
+      return;
+    }
+
+
       try {
         const res = await getBusinessLogo();
-
         if (res?.logo) {
           setBusinessLogo(res.logo);
+          setFavicon(res.favicon);
         } else {
           try {
             const company = await getDomainLogoBySubdomain(subdomain || '');
             setBusinessLogo(company?.logo || fallbackLogo);
-          } catch (error) {
-            console.error("Failed to fetch company domain logo:", error);
+            setFavicon(subdomain === 'gobuild' ? GoBuildFavIcon : fallbackLogo);
+          } catch (_) {
             setBusinessLogo(fallbackLogo);
           }
         }
-      } catch (error) {
-        console.error("Failed to fetch business logo:", error);
+      } catch (_) {
         setBusinessLogo(fallbackLogo);
       }
+      if(fallbackLogo ==''){
+         setBusinessLogo(fallbackLogo);
+      }
+       
     };
 
     fetchBusinessLogo();
