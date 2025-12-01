@@ -15,13 +15,38 @@ import { useListTeamMembers } from "@/features/calendar/hooks/useListTeamMember"
 import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import axios from "axios";
 
 
-const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: number, refreshData: () => void, opportunityId: number }) => {
+const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contact_id: number, refreshData: () => void, opportunityId: number, noteId?: number }) => {
     const textRef = useRef<HTMLDivElement | null>(null)
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
+
+    // 🔹 Load note data when editing
+    useEffect(() => {
+        if (noteId) {
+            getNoteById(noteId);
+        }
+    }, [noteId]);
+
+    const getNoteById = async (id: number) => {
+        try {
+            const res = await axios.get(`/notes/${id}`);
+            const noteData = res.data.data;
+
+            if (textRef.current) {
+                textRef.current.innerHTML = noteData.note;
+            }
+            setBodyText(noteData.note);
+            setAttachedFileData(noteData.attachments);
+        } catch (err) {
+            toast.error("Failed to load note");
+            console.log(err);
+        }
+    };
+
     const handleAddNote = async () => {
         const note = textRef.current?.innerHTML || ''
         setLoading(true)
@@ -50,6 +75,51 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             setLoading(false)
         }
     }
+
+    const clearForm = () => {
+        if (textRef.current) {
+            textRef.current.innerHTML = "";
+        }
+        setBodyText("");
+        setAttachedFileData([]);
+    };
+
+    // 🔹 Update
+    const handleUpdateNote = async () => {
+        const note = textRef.current?.innerHTML || "";
+        setLoading(true);
+
+        try {
+            const normalizedContactId = Number(contact_id);
+            if (!Number.isFinite(normalizedContactId)) {
+                toast.error("Invalid contact ID", { duration: 3000 });
+                setLoading(false);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("note", note);
+            formData.append("contact_id", normalizedContactId.toString());
+
+            if (attachedFileData?.length > 0) {
+                attachedFileData.forEach((file: any) => {
+                    formData.append("attachments[]", file);
+                });
+            }
+
+
+            await axios.put(`/notes/${noteId}`, formData);
+            refreshData();
+            toast.success("Note updated successfully", { duration: 3000 });
+
+            clearForm();
+        } catch (error) {
+            toast.error("Failed to update note", { duration: 3000 });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="p-4 flex flex-col gap-4">
             <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
@@ -72,9 +142,9 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
                             className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                         >
                             <span className="truncate max-w-[150px]">{file.name}</span>
-                            <span className="text-gray-500 text-xs">
+                            {/* <span className="text-gray-500 text-xs">
                                 ({Math.round(file.size / 1024)} KB)
-                            </span>
+                            </span> */}
                             <button
                                 onClick={() =>
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
@@ -91,14 +161,18 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
             </div>
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
-                <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading || !bodyText} onClick={handleAddNote}>
+                <Button
+                    className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] text-white flex items-center gap-2 px-8"
+                    disabled={loading || !bodyText}
+                    onClick={noteId ? handleUpdateNote : handleAddNote}
+                >
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Adding...
+                            {noteId ? "Updating..." : "Adding..."}
                         </>
                     ) : (
-                        'Add Note'
+                        noteId ? "Update Note" : "Add Note"
                     )}
                 </Button>
             </div>
@@ -787,12 +861,12 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
     )
 }
 
-const CreationModel = ({ mode, profileData, refreshData }: any) => {
+const CreationModel = ({ mode, profileData, refreshData, selectedNoteId }: any) => {
 
     const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
         <Card>
-            {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} noteId={selectedNoteId} />}
             {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
             {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} profileData={profileData} />}
         </Card>

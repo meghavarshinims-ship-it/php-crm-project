@@ -961,8 +961,8 @@ function AddContact(): React.ReactElement {
                   )}
                 />
 
-                {permission && permission === 'homeBuilder' && (
-                  <>
+                {/* {permission && permission === 'homeBuilder' && (
+                  <> */}
 
                     <Controller
                       control={form.control}
@@ -996,7 +996,7 @@ function AddContact(): React.ReactElement {
                       name="followers"
                       render={({ field }) => (
                         <TeamMemberMultiSelect
-                          label="Follower"
+                          label="Followers"
                           value={field.value ?? []}
                           onValueChange={(val) => {
                             const ownerId = form.getValues("owner_id");
@@ -1009,7 +1009,7 @@ function AddContact(): React.ReactElement {
                         />
                       )}
                     />
-                  </>)}
+                  {/* </>)} */}
 
                 {/* <InputField
                   name="password"

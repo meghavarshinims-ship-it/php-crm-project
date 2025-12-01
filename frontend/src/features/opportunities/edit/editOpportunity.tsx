@@ -12,6 +12,7 @@ import {
   Loader2,
   Mail,
   MessageSquareMore,
+  Pencil,
   PhoneIcon,
   Search,
   Smile,
@@ -547,6 +548,7 @@ function transformNotes(rawData: any[]) {
 
 type NoteCardProps = Note & {
   onDelete?: () => void
+  onEdit?: () => void
 }
 
 function NoteCard({
@@ -555,6 +557,7 @@ function NoteCard({
   content,
   date,
   onDelete,
+  onEdit,
   attachments,
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
@@ -661,7 +664,10 @@ function NoteCard({
           )}
         </div>
 
-        <div className='mt-1 flex justify-end sm:mt-0 sm:items-start sm:justify-center'>
+        <div className='flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-3'>
+          <button onClick={onEdit} className="text-gray-400 hover:text-blue-500">
+            <Pencil className="w-4 h-4" />
+          </button>
           <button
             onClick={onDelete}
             className='text-gray-400 hover:text-red-500'
@@ -3146,7 +3152,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name="followers"
               render={({ field }) => (
                 <TeamMemberMultiSelect
-                  label="Follower"
+                  label="Followers"
                   value={field.value ?? []}
                   onValueChange={(val) => {
                     const ownerId = form.getValues("ownerId");
@@ -3513,6 +3519,7 @@ const EditOpportunities = ({ }) => {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
+  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
@@ -3900,6 +3907,7 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  selectedNoteId={selectedNoteId}
                 />
               )}
 
@@ -3928,6 +3936,10 @@ const EditOpportunities = ({ }) => {
                       onDelete={() => {
                         setDeleteNotesId(note.id)
                         setOpenConfirmDeleteNotes(true)
+                      }}
+                      onEdit={() => {
+                        setSelectedNoteId(note.id)
+                        setShowCreationModel(true)
                       }}
                     />
                   )}
