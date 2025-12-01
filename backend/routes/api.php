@@ -106,8 +106,7 @@ use App\Http\Controllers\Api\DefaultEmailTemplateController;
 use Illuminate\Support\Facades\Artisan;
 use App\Http\Controllers\Api\AiMailController;
 use App\Http\Controllers\Api\CompanySubDomainLogController;
-
-
+use App\Http\Controllers\Api\LeadWebhookController;
 
 
 Route::get('/test', function (Request $request) {
@@ -1169,7 +1168,7 @@ Route::prefix('facebook')->group(function () {
    // Route::get('/integration', [FacebookController::class, 'getFacebookIntegration']);
    // Route::delete('/integration', [FacebookController::class, 'deleteFacebookIntegration']);
 });
-
+Route::post('lead-webhooks/{source}', [LeadWebhookController::class, 'handle']);
 Route::get('/communities', [DropdownController::class, 'communities']);
 Route::get('/designs', [DropdownController::class, 'homeDesigns']);
 Route::get('/stories-options', [DropdownController::class, 'storiesOptions']);
