@@ -2,6 +2,8 @@ import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Bell, PlusCircle, MoreVertical, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import dayjs from "dayjs";
+
 // import { Checkbox } from "@/components/ui/checkbox"
 import {
   Popover,
@@ -33,6 +35,7 @@ export interface Invoice {
   status: string
   payment_date: string
   paid_amount:string
+  due_date:string
 }
 
 export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
@@ -180,55 +183,6 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     },
   },
   {
-    accessorKey: "status",
-    header: () => <div className="w-15 font-semibold">Status</div>,
-    cell: ({ row }) => {
-  const status = row.original.status; // 'paid', 'unpaid', etc.
-
-
-     const statusLabelMap: Record<string, keyof typeof colorMap> = {
-        paid: "Paid",
-        unpaid: "Pending",
-        partially_paid: "Partially Paid", // ✅
-        overdue: "Overdue",
-      };
-
-      const colorMap = {
-        Paid: {
-          bg: "bg-green-100",
-          text: "text-green-700",
-          dot: "bg-green-500",
-        },
-        Pending: {
-          bg: "bg-yellow-100",
-          text: "text-yellow-700",
-          dot: "bg-yellow-500",
-        },
-        "Partially Paid": { // ✅ Added
-          bg: "bg-blue-100",
-          text: "text-blue-700",
-          dot: "bg-blue-500",
-        },
-        Overdue: {
-          bg: "bg-red-100",
-          text: "text-red-700",
-          dot: "bg-red-500",
-        },
-      };
-      const uiStatus = statusLabelMap[status] ?? "Pending";
-      const colors = colorMap[uiStatus] ?? colorMap["Pending"];
-
-      return (
-        <div
-          className={`flex items-center justify-center max-w-[100px] capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
-        >
-          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
-          <div className="truncate">{uiStatus}</div>
-        </div>
-      )
-    },
-  },
-  {
     accessorKey: "payment_date",
     header: ({column}) =>
        (
@@ -248,6 +202,30 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       <div className="text-gray-600">{row.original.payment_date}</div>
     ),
   },
+  {
+    accessorKey: "due_date",
+    header: ({column}) =>
+       (
+       <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Due Date
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+
+    ),
+ cell: ({ row }) => (
+  <div className="text-gray-600">
+    {dayjs(row.original.due_date).format("MM/DD/YYYY")}
+  </div>
+),
+
+  },
+  
   {
     id: "action",
     header: () => <div className="text-center font-semibold">Action</div>,

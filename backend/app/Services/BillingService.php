@@ -1457,7 +1457,7 @@ public function fetchInvoiceDetails(Request $request)
                 'company_phone' => $invoice->company->phone ?? null,
                 'company_address' => $invoice->company->address ?? null,
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
-                'due_date' => Carbon::parse($invoice->due_date)->format('j M Y'),
+                'due_date' => Carbon::parse($invoice->due_date)->format('m/d/Y'),
                 'billing_type' => $invoice->billing_type,
                 'billing_frequency' => $invoice->billing_frequency,
                 'subtotal' => floatval($invoice->total_amount),
