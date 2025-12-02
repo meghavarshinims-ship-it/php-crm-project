@@ -110,6 +110,10 @@
     "multiple_contact": "contatos",
     "cancelButton": "Cancelar",
     "deleteButton": "Excluir"
+  },
+  "details": {
+    "page_title": "Detalhes do contato",
+    "invalid_contact": "ID de contato inválido"
   }
 }
 }

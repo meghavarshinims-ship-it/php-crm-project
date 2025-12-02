@@ -8,7 +8,8 @@ export const useDeleteCalendar = () => {
     mutationKey: ['delete-calendar'],
     mutationFn: (id: string) => deleteCalendar(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['list-calendars'] })
+      queryClient.invalidateQueries({ queryKey: ['calendars'], refetchType: 'active' })
+      queryClient.invalidateQueries({ queryKey: ['list-calendars'], refetchType: 'active' })
       toast.success('Calendar deleted successfully', { duration: 3000 })
     },
     onError: () => {

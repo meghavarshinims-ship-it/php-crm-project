@@ -14,7 +14,7 @@ import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
-
+import { useTranslation } from "react-i18next";
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
 function ClientDetail() {
@@ -51,19 +51,19 @@ function ClientDetail() {
     }
     fetchContactById()
   }, [contactId, isValidContactId, setSelectedRowsState]);
-
+  const { t } = useTranslation();
   if (!isValidContactId) {
     return (
       <>
         <Header fixed>
-          <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
+          <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
           <div className='ml-auto flex items-center space-x-4'>
             <ProfileDropdown />
           </div>
         </Header>
         <Main className='pt-0 pb-0 bg-white pl-5'>
           <div className="flex items-center justify-center h-full py-20">
-            <p className="text-muted-foreground">Invalid contact id</p>
+            <p className="text-muted-foreground">{t("contact.details.invalid_contact")}</p>
           </div>
         </Main>
       </>
@@ -73,7 +73,7 @@ function ClientDetail() {
   return (
     <>
       <Header fixed>
-      <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
+      <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
       <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
         </div>

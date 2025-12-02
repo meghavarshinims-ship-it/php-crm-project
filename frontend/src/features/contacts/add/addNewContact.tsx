@@ -14,7 +14,7 @@ import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees, getSources } from '@/api/Opportunity'
+import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
 
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -37,7 +37,6 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
-import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
 // import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
@@ -299,6 +298,7 @@ function AddContact(): React.ReactElement {
       followers: [],
       contactSource: '',
       source_id: '',
+      source: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -562,9 +562,9 @@ function AddContact(): React.ReactElement {
           data.secondaryRelationship
         )
 
-      if (data.contactSource.length > 0) {
-        formData.append('source', data.contactSource)
-        formData.append('source_id', data.source_id)
+      if (data.contactSource) {
+        formData.append('source', data.source)
+        formData.append('source_id', data.contactSource)
       }
 
       // Realtor Info
@@ -946,86 +946,82 @@ function AddContact(): React.ReactElement {
                   fetchTags={fetchTags}
                   mode='contact'
                 />
-
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
-                />
                 <Controller
                   control={form.control}
-                  name='contactSource'
+                  name="contactSource"
                   render={({ field }) => (
                     <SourceSearch
-                      value={field.value || ''}
-                      onValueChange={field.onChange}
-                      label={
-                        <Label className='mb-2'>
-                          Opportunity Source
-                          <span className='text-red-500 translate-x-[-6px]'>*</span>
-                        </Label>
-                      }
+                      value={field.value || ""}
+                      label={<Label className="mb-2">Source</Label>}
+                      onValueChange={async (value) => {
+                        // update the main field
+                        field.onChange(value);
+
+                        // also update hidden field in form
+                        form.setValue("contactSource", value);
+
+                        // Fetch source details to get the name
+                        try {
+                          const source = await getSourcesById(Number(value));
+                          form.setValue("source", source?.name || "");
+                        } catch (error) {
+                          console.error("Failed to fetch source:", error);
+                        }
+                      }}
                     />
                   )}
                 />
 
-                {permission && permission === 'homeBuilder' && (
-                  <>
 
-                    <Controller
-                      control={form.control}
-                      name="owner_id"
-                      rules={{ required: "Owner is required" }}
-                      render={({ field, fieldState }) => (
-                        <div className="space-y-2">
-                          <TeamMemberSearch
-                            label={
-                              <Label>
-                                Owner (Assign To)
-                              </Label>
-                            }
-                            value={field.value}
-                            onValueChange={(val) => field.onChange(val)}
-                            placeholder="Select Owner"
-                          />
+                {/* {permission && permission === 'homeBuilder' && (
+                  <> */}
 
-                          {fieldState.error && (
-                            <p className="text-destructive flex items-center gap-1 text-sm">
-                              <AlertCircle className="h-4 w-4" />
-                              {fieldState.error.message}
-                            </p>
-                          )}
-                        </div>
+                <Controller
+                  control={form.control}
+                  name="owner_id"
+                  rules={{ required: "Owner is required" }}
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-2">
+                      <TeamMemberSearch
+                        label={
+                          <Label>
+                            Owner (Assign To)
+                          </Label>
+                        }
+                        value={field.value}
+                        onValueChange={(val) => field.onChange(val)}
+                        placeholder="Select Owner"
+                      />
+
+                      {fieldState.error && (
+                        <p className="text-destructive flex items-center gap-1 text-sm">
+                          <AlertCircle className="h-4 w-4" />
+                          {fieldState.error.message}
+                        </p>
                       )}
-                    />
+                    </div>
+                  )}
+                />
 
-                    <Controller
-                      control={form.control}
-                      name="followers"
-                      render={({ field }) => (
-                        <TeamMemberMultiSelect
-                          label="Follower"
-                          value={field.value ?? []}
-                          onValueChange={(val) => {
-                            const ownerId = form.getValues("owner_id");
-                            const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
-                            const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
-                            field.onChange(uniqueValues);
-                          }}
-                          className="bg-white"
-                          placeholder="Select Followers"
-                        />
-                      )}
+                <Controller
+                  control={form.control}
+                  name="followers"
+                  render={({ field }) => (
+                    <TeamMemberMultiSelect
+                      label="Followers"
+                      value={field.value ?? []}
+                      onValueChange={(val) => {
+                        const ownerId = form.getValues("owner_id");
+                        const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
+                        const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
+                        field.onChange(uniqueValues);
+                      }}
+                      className="bg-white"
+                      placeholder="Select Followers"
                     />
-                  </>)}
+                  )}
+                />
+                {/* </>)} */}
 
                 {/* <InputField
                   name="password"

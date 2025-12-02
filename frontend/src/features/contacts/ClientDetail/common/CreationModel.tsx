@@ -331,6 +331,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
     const queryClient = useQueryClient();
     const [bodyText, setBodyText] = useState("");
     const [attachedFileData, setAttachedFileData] = useState([]);
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
 
     // 🔹 Load note data when editing
     useEffect(() => {
@@ -348,6 +349,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 textRef.current.innerHTML = noteData.note;
             }
             setBodyText(noteData.note);
+            setAttachedFileData(noteData.attachments);
         } catch (err) {
             toast.error("Failed to load note");
             console.log(err);
@@ -411,12 +413,26 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 return;
             }
 
-            const payload = {
-                note: note,
-                contact_id: normalizedContactId,
-            };
+            const formData = new FormData();
+            formData.append("note", note);
+            formData.append("contact_id", normalizedContactId.toString());
 
-            await axios.put(`/notes/${noteId}`, payload);
+            if (attachedFileData?.length > 0) {
+                attachedFileData.forEach((file: any) => {
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
+                });
+            }
+
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
+                });
+            }
+
+            await axios.post(`/notes/${noteId}`, formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
             toast.success("Note updated successfully", { duration: 3000 });
@@ -450,7 +466,10 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                             <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
                                 <span className="truncate max-w-[150px]">{file.name}</span>
                                 <button
-                                    onClick={() => setAttachedFileData((prev) => prev.filter((_, i) => i !== index))}
+                                    onClick={() => {
+                                        setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                        setRemovedFileData((prev: any) => [...prev, file.id])
+                                    }}
                                     className="ml-1 text-gray-500 hover:text-red-500"
                                 >
                                     ✕
@@ -511,7 +530,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     return (
         <div className="flex items-center gap-4 w-1/2">
             <div className="w-full">
-                <p className="mb-2 font-medium text-sm rounded-lg">Start Date<span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Date<span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
@@ -557,12 +576,16 @@ type TimePickerProps = {
     label?: string
     value?: string // Format: "HH:MM" (24-hour)
     onChange?: (time: string) => void
+    disabled?: boolean        // ⬅ add this
+    startTimeForValidation?: string;
 }
 
 export function TimePicker({
     label = "Time",
-    // value,
-    onChange
+    value,
+    onChange,
+    disabled,
+    startTimeForValidation
 }: TimePickerProps) {
     const [open, setOpen] = useState(false)
     const [selectedHour, setSelectedHour] = useState("00")
@@ -589,6 +612,14 @@ export function TimePicker({
             return () => document.removeEventListener('mousedown', handleClickOutside)
         }
     }, [open])
+
+    useEffect(() => {
+        if (value) {
+            const [hh, mm] = value.split(":");
+            setSelectedHour(hh);
+            setSelectedMinute(mm);
+        }
+    }, [value]);
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
@@ -633,6 +664,22 @@ export function TimePicker({
         }
     }, [open]);
 
+    useEffect(() => {
+        if (!startTimeForValidation) return;
+
+        const [sh, sm] = startTimeForValidation.split(":");
+
+        // If selected hour < start hour → jump to start hour
+        if (Number(selectedHour) < Number(sh)) {
+            setSelectedHour(sh);
+            setSelectedMinute(sm);
+        }
+
+        // If same hour but minute < start minute → jump to start minute
+        if (Number(selectedHour) === Number(sh) && Number(selectedMinute) < Number(sm)) {
+            setSelectedMinute(sm);
+        }
+    }, [startTimeForValidation]);
 
 
     return (
@@ -643,9 +690,12 @@ export function TimePicker({
 
             <button
                 ref={buttonRef}
-                onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-gray-300 ring-gray-400"
+                disabled={disabled}
+                onClick={() => !disabled && setOpen(!open)}
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 text-sm rounded-md border border-gray-300 ring-gray-400
+        ${disabled ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""}`}
             >
+
                 <div className="flex items-center gap-2 text-gray-600">
                     <Clock className="h-4 w-4" />
                     <span>{displayTime}</span>
@@ -666,18 +716,28 @@ export function TimePicker({
                             <div className="flex-1">
                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Hour</div>
                                 <div ref={hourRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
-                                    {hours.map((hour) => (
-                                        <button
-                                            key={hour}
-                                            onClick={() => setSelectedHour(hour)}
-                                            className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedHour === hour
-                                                ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
-                                                : 'text-gray-700'
-                                                }`}
-                                        >
-                                            {hour}
-                                        </button>
-                                    ))}
+                                    {hours.map((hour) => {
+                                        const isDisabledHour =
+                                            !!startTimeForValidation &&
+                                            Number(hour) < Number(startTimeForValidation.split(":")[0]);
+
+                                        return (
+                                            <button
+                                                key={hour}
+                                                disabled={isDisabledHour}
+                                                onClick={() => !isDisabledHour && setSelectedHour(hour)}
+                                                className={`w-full px-3 py-2 text-sm text-center transition-colors
+        ${isDisabledHour
+                                                        ? "cursor-not-allowed bg-gray-100 text-gray-300"
+                                                        : selectedHour === hour
+                                                            ? "bg-blue-500 text-white font-semibold hover:bg-blue-600"
+                                                            : "text-gray-700 hover:bg-blue-50"
+                                                    }`}
+                                            >
+                                                {hour}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
 
@@ -685,23 +745,40 @@ export function TimePicker({
                             <div className="flex-1">
                                 <div className="text-xs font-medium text-gray-600 mb-2 text-center">Minute</div>
                                 <div ref={minuteRef} className="border border-gray-200 rounded-md h-48 overflow-y-auto">
-                                    {minutes.map((minute) => (
-                                        <button
-                                            key={minute}
-                                            onClick={() => {
-                                                setSelectedMinute(minute)
-                                                if (selectedHour && minute) {
-                                                    setOpen(false)
-                                                }
-                                            }}
-                                            className={`w-full px-3 py-2 text-sm text-center hover:bg-blue-50 transition-colors ${selectedMinute === minute
-                                                ? 'bg-blue-500 text-white font-semibold hover:bg-blue-600'
-                                                : 'text-gray-700'
-                                                }`}
-                                        >
-                                            {minute}
-                                        </button>
-                                    ))}
+                                    {minutes.map((minute) => {
+                                        let isDisabledMinute = false;
+
+                                        if (startTimeForValidation) {
+                                            const [startHour, startMinute] = startTimeForValidation.split(":").map(Number);
+                                            const currentHour = Number(selectedHour);
+
+                                            if (currentHour === startHour && Number(minute) < startMinute) {
+                                                isDisabledMinute = true;
+                                            }
+                                        }
+
+                                        return (
+                                            <button
+                                                key={minute}
+                                                disabled={isDisabledMinute}
+                                                onClick={() => {
+                                                    if (!isDisabledMinute) {
+                                                        setSelectedMinute(minute);
+                                                        setOpen(false);
+                                                    }
+                                                }}
+                                                className={`w-full px-3 py-2 text-sm text-center transition-colors
+        ${isDisabledMinute
+                                                        ? "cursor-not-allowed bg-gray-100 text-gray-300"
+                                                        : selectedMinute === minute
+                                                            ? "bg-blue-500 text-white font-semibold hover:bg-blue-600"
+                                                            : "text-gray-700 hover:bg-blue-50"
+                                                    }`}
+                                            >
+                                                {minute}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             </div>
                         </div>
@@ -738,6 +815,7 @@ const TaskModel = ({
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
 
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
@@ -786,6 +864,9 @@ const TaskModel = ({
             if (textRef.current) {
                 textRef.current.innerHTML = taskData.description ?? "";
             }
+            if (taskData.attachments.length > 0) {
+                setAttachedFileData(taskData.attachments);
+            }
         }
     }, [editMode, taskData]);
 
@@ -811,13 +892,35 @@ const TaskModel = ({
                 priority: taskReq.priority,
                 start_date: formattedDate,
                 due_date: formattedDate,
-                appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
-                appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
+                // appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
+                // appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
+                start_time: taskReq.slot.start_time,
+                end_time: taskReq.slot.end_time,
                 timezone: taskReq.timezone,
+            };
+
+            const formData = new FormData();
+
+            Object.entries(payload).forEach(([key, value]) => {
+                formData.append(key, value != null ? value.toString() : "");
+            });
+
+             if (attachedFileData?.length > 0) {
+                attachedFileData.forEach((file: any) => {
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
+                });
+            }
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
+                });
             }
 
             if (editMode) {
-                await axios.put(`/tasks/${taskData.id}`, payload)
+                await axios.post(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
@@ -830,7 +933,7 @@ const TaskModel = ({
             }
             else {
                 // 🆕 CREATE (POST)
-                await addTask(payload)
+                await addTask(formData)
                 toast.success("Task added successfully", { duration: 3000 })
 
                 setTaskReq({
@@ -974,15 +1077,40 @@ const TaskModel = ({
                 <TimePicker
                     label="Start Time"
                     value={taskReq.slot.start_time}
+                    onChange={(time) => {
+                        const [h, m] = time.split(":").map(Number);
+                        const start = new Date();
+                        start.setHours(h, m);
+
+                        // ⬅ auto add 30 minutes
+                        const end = new Date(start.getTime() + 30 * 60000);
+                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
+
+                        setTaskReq(prev => ({
+                            ...prev,
+                            slot: {
+                                ...prev.slot,
+                                start_time: time,
+                                end_time: endTime   // ⬅ autopatch 30 mins add
+                            }
+                        }))
+                    }}
+                />
+
+                <TimePicker
+                    label="End Time"
+                    value={taskReq.slot.end_time}
                     onChange={(time) =>
                         setTaskReq(prev => ({
                             ...prev,
                             slot: {
-                                start_time: time,
-                                end_time: time      // 🔥 auto patch end_time = start_time
+                                ...prev.slot,
+                                end_time: time,
                             }
                         }))
                     }
+                    disabled={!taskReq.slot.start_time}
+                    startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
@@ -1059,13 +1187,14 @@ const TaskModel = ({
                                 className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                             >
                                 <span className="truncate max-w-[150px]">{file.name}</span>
-                                <span className="text-gray-500 text-xs">
+                                {/* <span className="text-gray-500 text-xs">
                                     ({Math.round(file.size / 1024)} KB)
-                                </span>
+                                </span> */}
                                 <button
-                                    onClick={() =>
+                                    onClick={() =>{
                                         setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                    }
+                                        setRemovedFileData((prev: any) => [...prev, file.id])
+                                    }}
                                     className="ml-1 text-gray-500 hover:text-red-500"
                                 >
                                     ✕
@@ -1116,11 +1245,12 @@ export const getFileIcons = (file: string) => {
         return csvIcon
     }
 }
-const DocumentModel = ({ contact_id }: { contact_id: number }) => {
+const DocumentModel = ({ contact_id, onCloseDocument }: { contact_id: number, onCloseDocument: () => void }) => {
     const fileRef = useRef<HTMLInputElement | null>(null)
     const [files, setFiles] = useState<File[]>([])
     const [isDragging, setIsDragging] = useState(false)
     const [loading, setLoading] = useState(false)
+    const [showUploadSection, setShowUploadSection] = useState(true);
 
     // local progress simulation
     const [progress, setProgress] = useState<number>(0)
@@ -1292,12 +1422,19 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
 
             await addDocument(formData, contact_id)
 
+            // refresh the document list in UI
             queryClient.invalidateQueries({ queryKey: contactKeys.detail(contact_id) })
+
             toast.success("Documents added successfully", { duration: 3000 })
 
             if (fileRef.current) fileRef.current.value = ""
             setFiles([])
             setProgress(0)
+
+            // finally close the upload section
+            setShowUploadSection(false)
+            // CLOSE Upload modal in parent
+            onCloseDocument?.()
         } catch (error) {
             toast.error("Failed to add documents", { duration: 3000 })
             console.error(error)
@@ -1309,107 +1446,109 @@ const DocumentModel = ({ contact_id }: { contact_id: number }) => {
     return (
         <div className="flex flex-col gap-4">
             {/* Upload Box */}
-            <div className="rounded-md p-2">
-                <p className="font-semibold text-sm pb-2">Media Upload</p>
-                <label
-                    htmlFor="fileInput"
-                    onDragOver={(e) => {
-                        e.preventDefault()
-                        setIsDragging(true)
-                    }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={handleDrop}
-                    className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${isDragging ? "border-indigo-500 bg-blue-100" : "border-[var(--crm-btn-color)] bg-white"
-                        }`}
-                >
-                    <div className="p-2 bg-white rounded-lg mb-2">
-                        <img src={uploadIcon} alt="upload" className="w-16 h-16" />
-                    </div>
-                    <p className="text-black font-semibold">Drag your file(s) to start uploading</p>
-                    <p className="text-muted-foreground font-semibold text-xs">(You can upload up to 10 files with a size limit of 250 MB)</p>
-                    <div className="flex items-center gap-2">
-                        <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
-                        <p className="text-gray-500 text-sm">OR</p>
-                        <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
-                    </div>
-
-                    <Button
-                        type="button"
-                        variant="outline"
-                        className="border border-gray-300"
-                        onClick={() => fileRef.current?.click()}
+            {showUploadSection && (
+                <div className="rounded-md p-2">
+                    <p className="font-semibold text-sm pb-2">Media Upload</p>
+                    <label
+                        htmlFor="fileInput"
+                        onDragOver={(e) => {
+                            e.preventDefault()
+                            setIsDragging(true)
+                        }}
+                        onDragLeave={() => setIsDragging(false)}
+                        onDrop={handleDrop}
+                        className={`flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer text-center text-sm space-y-2 transition ${isDragging ? "border-indigo-500 bg-blue-100" : "border-[var(--crm-btn-color)] bg-white"
+                            }`}
                     >
-                        Browse files
-                    </Button>
-                    <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
-                        Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
-                    </p>
-                    <input
-                        id="fileInput"
-                        type="file"
-                        accept=".jpg,.png,.svg,.zip,.pdf,.doc,.docx"
-                        className="hidden"
-                        onChange={handleFileChange}
-                        ref={fileRef}
-                        multiple
-                    />
-                </label>
+                        <div className="p-2 bg-white rounded-lg mb-2">
+                            <img src={uploadIcon} alt="upload" className="w-16 h-16" />
+                        </div>
+                        <p className="text-black font-semibold">Drag your file(s) to start uploading</p>
+                        <p className="text-muted-foreground font-semibold text-xs">(You can upload up to 10 files with a size limit of 250 MB)</p>
+                        <div className="flex items-center gap-2">
+                            <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
+                            <p className="text-gray-500 text-sm">OR</p>
+                            <div className="flex-1 border-1 w-[80px] border-t border-gray-100"></div>
+                        </div>
 
-                {/* File Upload Progress or Preview */}
-                {files.length > 0 && (
-                    <div className="mt-4 space-y-2">
-                        {isSimulating ? (
-                            <div className="p-3 border rounded-lg bg-white shadow-sm">
-                                <p className="text-sm text-gray-600 mb-1">
-                                    Uploading... {progress}% • {timeRemaining}
-                                </p>
-                                <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
-                                    <div
-                                        className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] h-2 rounded-full transition-all"
-                                        style={{ width: `${progress}%` }}
-                                    />
-                                </div>
-                            </div>
-                        ) : (
-                            files.map((file: any) => (
-                                <div
-                                    key={file.name + file.size}
-                                    className={`flex items-center justify-between p-3 border rounded-lg shadow-sm ${file.invalid ? 'bg-red-50 border-red-400' : 'bg-white'
-                                        }`}
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
-                                        <div>
-                                            <p
-                                                className={`font-medium text-sm ${file.invalid ? 'text-red-600' : ''
-                                                    }`}
-                                            >
-                                                {file.name}
-                                            </p>
-                                            <p
-                                                className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
-                                                    }`}
-                                            >
-                                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                                                {file.invalid && (file.size / 1024 / 1024) > 250 && ' — exceeds 250 MB limit'}
-                                                {file.invalid && ' — file formate is not supported'}
-                                            </p>
-                                        </div>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="border border-gray-300"
+                            onClick={() => fileRef.current?.click()}
+                        >
+                            Browse files
+                        </Button>
+                        <p className="text-[var(--crm-btn-color)] text-sm font-semibold">
+                            Only support .jpg, .png, .svg, .pdf, .doc, .docx, .csv and .zip files
+                        </p>
+                        <input
+                            id="fileInput"
+                            type="file"
+                            accept=".jpg,.png,.svg,.zip,.pdf,.doc,.docx"
+                            className="hidden"
+                            onChange={handleFileChange}
+                            ref={fileRef}
+                            multiple
+                        />
+                    </label>
+
+                    {/* File Upload Progress or Preview */}
+                    {files.length > 0 && (
+                        <div className="mt-4 space-y-2">
+                            {isSimulating ? (
+                                <div className="p-3 border rounded-lg bg-white shadow-sm">
+                                    <p className="text-sm text-gray-600 mb-1">
+                                        Uploading... {progress}% • {timeRemaining}
+                                    </p>
+                                    <div className="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                                        <div
+                                            className="bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] h-2 rounded-full transition-all"
+                                            style={{ width: `${progress}%` }}
+                                        />
                                     </div>
-                                    <button
-                                        onClick={() => {
-                                            handleRemoveFile(file)
-                                        }}
-                                        className="text-gray-400 hover:text-red-500"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </button>
                                 </div>
-                            ))
-                        )}
-                    </div>
-                )}
-            </div>
+                            ) : (
+                                files.map((file: any) => (
+                                    <div
+                                        key={file.name + file.size}
+                                        className={`flex items-center justify-between p-3 border rounded-lg shadow-sm ${file.invalid ? 'bg-red-50 border-red-400' : 'bg-white'
+                                            }`}
+                                    >
+                                        <div className="flex items-center gap-3">
+                                            <img src={getFileIcons(file.name)} alt="" className="w-8 h-8" />
+                                            <div>
+                                                <p
+                                                    className={`font-medium text-sm ${file.invalid ? 'text-red-600' : ''
+                                                        }`}
+                                                >
+                                                    {file.name}
+                                                </p>
+                                                <p
+                                                    className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
+                                                        }`}
+                                                >
+                                                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                                                    {file.invalid && (file.size / 1024 / 1024) > 250 && ' — exceeds 250 MB limit'}
+                                                    {file.invalid && ' — file formate is not supported'}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                handleRemoveFile(file)
+                                            }}
+                                            className="text-gray-400 hover:text-red-500"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    )}
+                </div>
+            )}
 
             <div className="flex justify-end">
                 <Button
@@ -1439,7 +1578,8 @@ const CreationModel = ({ mode,
     setSelectedTask,
     setShowCreationModel,
     selectedNoteId,
-    onClose
+    onClose,
+    onCloseDocument
 }: any) => {
     const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
     const normalizedContactId = Number(id);
@@ -1462,7 +1602,7 @@ const CreationModel = ({ mode,
                     setShowCreationModel={setShowCreationModel}
                 />
             )}
-            {mode === "document" && <DocumentModel contact_id={normalizedContactId} />}
+            {mode === "document" && <DocumentModel contact_id={normalizedContactId} onCloseDocument={onCloseDocument} />}
         </Card>
     )
 }

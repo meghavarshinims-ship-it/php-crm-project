@@ -48,6 +48,7 @@ import { RenameDialog } from './rename-dialog'
 type Props = {
   files: FileItem[]
   isTrashEnabled?: boolean
+  onCopyLink: (file: string) => void;
 }
 
 const FileIcon = ({
@@ -157,7 +158,7 @@ const FileIcon = ({
   }
 }
 
-export function FilesTable({ files, isTrashEnabled }: Props) {
+export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
   const { handleDownloadFile } = useMediaStorage()
 
 
@@ -286,6 +287,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                 key={file.id}
                 file={file}
                 index={index}
+                onCopyLink={onCopyLink}
                 selectedFiles={selectedFiles}
                 handleSelectFile={handleSelectFile}
                 handleFilePreview={handleFilePreview}
@@ -406,16 +408,17 @@ interface FileRowProps {
   isTrashView?: boolean
   handleRestore?: (file: FileItem) => Promise<void>
   handleDelete?: () => void
-
+      onCopyLink: (file: string) => void;
   isLoadingRestore?: boolean
 }
 
 export function FileRow({
   file,
   index,
+  onCopyLink,
  // selectedFiles,
  // handleSelectFile,
-  handleFilePreview,
+ // handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
   handleDownloadFile,
@@ -426,6 +429,7 @@ export function FileRow({
   handleDelete,
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
+
 
 
 
@@ -451,8 +455,8 @@ export function FileRow({
             url={file.url}
           />
           <button
-            onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+           // onClick={() => handleFilePreview(file)}
+            className='w-full truncate text-left font-medium text-gray-900'
           >
             {file.name}
           </button>
@@ -510,6 +514,7 @@ export function FileRow({
                   Rename
                 </button>
                 <button
+                  onClick={() => onCopyLink(file.url ?? '')}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                 >
                   <Copy className='h-4 w-4' />

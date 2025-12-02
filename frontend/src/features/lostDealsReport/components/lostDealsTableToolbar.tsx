@@ -54,6 +54,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
     /** Load Sources **/
     useEffect(() => {
+        setLoading(true)
         const fetchSources = async () => {
             try {
                 const res = await listSources({ page: 1, limit: 500 });
@@ -159,11 +160,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     /** Load Default Filters **/
     useEffect(() => {
         const loadDefaults = async () => {
-            const today = new Date();
-            const first = new Date(today.getFullYear(), today.getMonth(), 1);
-            const last = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-
-            setDateRange({ from: first, to: last });
+             const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            setDateRange({ from: firstDay, to: lastDay });
 
             const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));

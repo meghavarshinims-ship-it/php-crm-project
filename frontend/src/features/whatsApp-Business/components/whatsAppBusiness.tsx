@@ -177,7 +177,9 @@ export const PhoneNumberListView = () => {
             const apiData = await getWhatsappPhoneNumbers();
             setData(mapApiToRows(apiData));
         } catch (error) {
-            toast.error("Failed to load phone numbers");
+            toast.error("Failed to load phone numbers", {
+                duration: 3000,
+            });
         } finally {
             setLoading(false);
         }
@@ -397,7 +399,9 @@ export const WhatsAppBusiness = () => {
                 setTemplates(Array.isArray(data) ? data : []);
             } catch (error: any) {
                 console.error('Error loading templates:', error);
-                toast.error("Failed to load templates. Please refresh the page.");
+                toast.error("Failed to load templates. Please refresh the page.", {
+                    duration: 3000, // duration in ms (4 seconds)
+                });
                 setTemplates([]);
             } finally {
                 setTemplatesLoading(false);

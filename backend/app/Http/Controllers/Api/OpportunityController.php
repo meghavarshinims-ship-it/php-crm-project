@@ -35,6 +35,7 @@ class OpportunityController extends Controller
         $stage_id = $request->stage_id;
         $owner_id = $request->owner_id;
         $opportunity_source = $request->has('opportunity_source') ? $request->opportunity_source : [];
+        $opportunity_name = $request->has('opportunity_name') ? $request->opportunity_name : '';
         $opportunity_status_id = $request->has('opportunity_status_id') ? $request->opportunity_status_id : [];
         if(in_array(1,$opportunity_status_id)){
             $opportunity_status_id[] = null;
@@ -73,6 +74,9 @@ class OpportunityController extends Controller
             })
             ->when(!empty($opportunity_source), function ($q) use ($opportunity_source) {
                 $q->whereIn('source_id', $opportunity_source);
+            })
+            ->when(!empty($opportunity_name), function ($q) use ($opportunity_name) {
+                $q->where('opportunity_name', 'LIKE', '%' . $opportunity_name . '%');
             })
             ->when(!empty($opportunity_value), function ($q) use ($opportunity_value) {
                 $q->whereIn('opportunity_value', $opportunity_value);

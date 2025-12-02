@@ -21,6 +21,7 @@ export const MediaStorageControls = ({
   onAddFile,
   onAddFolder,
   isLoading,
+  isfolderLoading,
     searchQuery,
   onSearch,
 }: {
@@ -29,8 +30,9 @@ export const MediaStorageControls = ({
   onAddFile?: (files: FileList) => void
   onAddFolder?: () => void
   onTrashClick?: () => void
-  isLoading?: boolean
-    searchQuery: string
+  isLoading?: boolean,
+  isfolderLoading?: boolean,
+  searchQuery: string
   onSearch: (query: string) => void
    isTrashEnabled?: boolean
 }) => {
@@ -98,8 +100,16 @@ export const MediaStorageControls = ({
               Add File
             </Button>
 
-            <Button variant='outline' onClick={onAddFolder} className='ml-0 md:ml-3'>
-              <FolderPlus className='h-4 w-4' />
+            <Button variant='outline' 
+            onClick={onAddFolder} className='ml-0 md:ml-3'
+              disabled={isfolderLoading}
+            >
+                {isfolderLoading ? (
+                <LoaderCircle className='h-4 w-4 animate-spin' />
+              ) : (
+                 <FolderPlus className='h-4 w-4' />
+              )}
+            
               Add Folder
             </Button>
           </>

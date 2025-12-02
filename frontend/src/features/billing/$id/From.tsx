@@ -526,7 +526,7 @@ useEffect(() => {
                         return (
                         <FormItem>
                           <FormLabel className="gap-1">
-                            Billing Days <span className="text-red-500">*</span>
+                            Billing Generation Date <span className="text-red-500">*</span>
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>

@@ -113,9 +113,11 @@
     "multiple_contact": "contacts",
     "cancelButton": "Annuler",
     "deleteButton": "Supprimer"
+  },
+  "details": {
+    "page_title": "Détails du contact",
+    "invalid_contact": "ID de contact invalide"
   }
-
 }
-
 
 }
