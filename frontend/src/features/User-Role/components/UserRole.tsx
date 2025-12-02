@@ -50,15 +50,28 @@ import {
 } from '@/components/ui/tooltip'
 import {
   CalendarIcon,
-  // ContactIcon,
   ContactNewIcon,
   DashboardIcon,
   HomeSvgIcon,
   MediaStorageIcon,
   EmployeeSideBarIcon,
   OpportunityNewIcon,
-  SettingsIcon,
-  UserSettingIcon,
+  TicketIcon,
+  SurveyLinkIcon,
+  EmailMarketingsidebaricon,
+  ProductHubIcon,
+  SitesNewsidebarIcon,
+  SequencesidebarIcon,
+  Emailsidebaricon,
+  LeadConversionsidebarIcon,
+  SalesmonthreportsidebarIcon,
+  LostDealsReportsidebarIcon,
+  DollorIcon,
+  BusinessProfileIcon,
+  PhonesidebarIcon,
+  SoftwareIcon,
+  UserRoleIcon,
+  WhatsAppBusinessIcon,
 } from '@/components/icons/custom-icons'
 import { getPermissionsList } from '@/api/permissionsList'
 import { usePermissionStore } from '@/stores/permissionStore'
@@ -273,12 +286,26 @@ export default function UserRole() {
           media_storage: MediaStorageIcon,
           contacts: ContactNewIcon,
           employees: EmployeeSideBarIcon,
-          sites: SettingsIcon,
+          sites: SitesNewsidebarIcon,
           opportunities: OpportunityNewIcon,
           "model-homes": HomeSvgIcon,
-          settings: SettingsIcon,
-          integrations: UserSettingIcon,
-          whatsapp: UserSettingIcon,
+          "settings.billing": DollorIcon,
+          "settings.business_profile": BusinessProfileIcon,
+          "settings.calendar_master": CalendarIcon,
+          "settings.phone": PhonesidebarIcon,
+          "settings.software_integration": SoftwareIcon,
+          "settings.user_role": UserRoleIcon,
+          "settings.whatsapp_setup": WhatsAppBusinessIcon,
+          "help.bug_reporting": TicketIcon,
+          survey: SurveyLinkIcon,
+          email: EmailMarketingsidebaricon,
+          products: ProductHubIcon,
+          "automation.sequence": SequencesidebarIcon,
+          "automation.email_templates": Emailsidebaricon,
+          "reports.lead_conversion": LeadConversionsidebarIcon,
+          "reports.lost_deals": SalesmonthreportsidebarIcon,
+          "reports.opportunity_conversion": LostDealsReportsidebarIcon,
+          "reports.sales_month": SalesmonthreportsidebarIcon
         }
 
         const groups: Record<string, PermissionModule[]> = {}
@@ -529,7 +556,7 @@ function UserRoleTableContentSkeleton() {
                     )
                     setOpenDialog(true)
                     }}
-                    className="p-2 bg-blue-600 text-white hover:bg-blue-700 rounded-md shadow"
+                    className="p-2 bg-[var(--crm-btn-color)] text-white hover:bg-blue-700 rounded-md shadow"
                 >
                     <Plus className="w-5 h-5" />
                 </Button>

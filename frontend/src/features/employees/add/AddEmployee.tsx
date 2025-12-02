@@ -882,7 +882,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         <div className='grid gap-6 md:grid-cols-2'>
           <div className='space-y-2'>
             <Label>
-              User Name<span className='text-destructive'>*</span>
+              User Name<span className='text-destructive -ml-2'>*</span>
             </Label>
             <Input
               placeholder='Enter User Name'
@@ -906,7 +906,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <div className='flex items-center gap-1'>
               <Label>
                 Password
-                {type !== 'edit' && <span className='text-destructive'>*</span>}
+                {type !== 'edit' && <span className='text-destructive -ml-2'>*</span>}
               </Label>
             </div>
 
@@ -942,7 +942,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 className='absolute top-1/2 right-3 -translate-y-1/2 transform'
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                {showPassword ? <EyeIcon className='h-4 w-4 text-[#64748B]' /> : <EyeOffIcon className='h-4 w-4 text-[#64748B]'/>}
               </button>
             </div>
 
@@ -1024,7 +1024,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <div key={field} className={`space-y-2`}>
               <Label>
                 {label}
-                {required && <span className='text-destructive'>*</span>}
+                {required && <span className='text-destructive -ml-2'>*</span>}
               </Label>
               {field === 'mobile_no' || field === 'work_phone_no' ? (
                 <PhoneInput
@@ -1432,7 +1432,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role<span className='text-destructive'>*</span></Label>
+            <Label>Employee Role<span className='text-destructive -ml-2'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}

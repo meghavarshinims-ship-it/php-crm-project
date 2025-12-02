@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
@@ -7,6 +7,7 @@ import {
   AlertCircle,
   Check,
   CheckCheck,
+  Edit,
   // Edit,
   // Download,
   Loader2,
@@ -193,6 +194,7 @@ type TaskCardProps = {
   onDelete?: () => void
   description: string
   attachments: any[]
+  onEdit?: () => void
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -325,6 +327,7 @@ function TaskCard({
   onDelete,
   description,
   attachments,
+  onEdit,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   // const statusColor = {
@@ -415,14 +418,14 @@ function TaskCard({
           </div>
         </div>
 
-        {/* <button className="text-gray-400 self-end sm:self-auto"
+        <button className="text-gray-400 self-end sm:self-auto"
           onClick={(e) => {
             e.stopPropagation();
-            // onEdit();   // using parent callback
+            onEdit?.();
           }}
         >
           <Edit className="w-4 h-4" />
-        </button> */}
+        </button>
         <button
           className='self-end text-gray-400 hover:text-red-500 sm:self-auto'
           onClick={onDelete}
@@ -3520,6 +3523,8 @@ const EditOpportunities = ({ }) => {
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
   const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+  const [selectedTask, setSelectedTask] = useState<any>(null)
+  const [editMode, setEditMode] = useState(false)
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
@@ -3678,6 +3683,19 @@ const EditOpportunities = ({ }) => {
     setShowWhatsAppChat(true)
   }
 
+  const handleEditTask = async (task: any) => {
+    try {
+      setEditMode(true)
+      setShowCreationModel(true)
+
+      const res = await axios.get(`/tasks/${task.id}`)
+      setSelectedTask(res.data.data)
+    } catch (err) {
+      toast.error("Failed to fetch task details")
+      console.log(err)
+    }
+  }
+
   useEffect(() => {
     if (showTextChat) {
       fetchMessagesLogs('SMS')
@@ -3813,6 +3831,11 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  taskData={selectedTask}
+                  editMode={editMode}
+                  setEditMode={setEditMode}
+                  setSelectedTask={setSelectedTask}
+                  setShowCreationModel={setShowCreationModel}
                 />
               )}
 
@@ -3847,6 +3870,7 @@ const EditOpportunities = ({ }) => {
                       setDeleteTaskId(task.id)
                       setOpenConfirmDeleteTask(true)
                     }}
+                    onEdit={() => handleEditTask(task)}
                   />
                 )}
               />

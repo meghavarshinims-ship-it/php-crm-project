@@ -214,7 +214,7 @@ export function getSidebarData(identifier: any): SidebarData {
             title: t("menu.sites"),
             url: `/${identifier}/Sites`,
             icon: SitesNewsidebarIcon,
-            permission: 'settings.sites.view',
+            permission: 'sites.view',
           },
           // {
           //   title: 'Automation',
