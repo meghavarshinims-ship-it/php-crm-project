@@ -713,7 +713,7 @@ export const BusinessProfile = () => {
           </CardTitle>
         </div>
 
-        <CardContent className='grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4'>
+        <CardContent className='px-3 md:px-6 grid grid-cols-1 gap-8 lg:grid-cols-3 xl:grid-cols-4'>
           <div className='col-span-1 flex items-start justify-start'>
             {/* Crop Dialog */}
             <Dialog open={cropDialogOpen} onOpenChange={setCropDialogOpen}>
@@ -864,7 +864,7 @@ export const BusinessProfile = () => {
             </div>
           </div>
           {/* Right Column - Form Fields */}
-          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 lg:pl-6 xl:grid-cols-3'>
+          <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
               <Label className=' text-sm'>Company Name<span className='text-red-500'>*</span></Label>
               <Input
@@ -1011,7 +1011,7 @@ export const BusinessProfile = () => {
         </CardContent>
       </div>
       {/* Business Physical Address */}
-      <div className='w-full p-6'>
+      <div className='w-full py-6 px-3 md:px-6'>
         <Separator />
         <div className='space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
@@ -1305,7 +1305,7 @@ export const BusinessProfile = () => {
         </div>
       </div>
       {/* Authorized Representative */}
-      <div className='w-full p-6 pt-0'>
+      <div className='w-full py-6 px-3 md:px-6 pt-0'>
         <div className='translate-y-[-25px]'>
           <Separator />
         </div>
@@ -1419,7 +1419,7 @@ export const BusinessProfile = () => {
         </div>
       </div>
       {/* Business Information */}
-      <div className='w-full p-6 pt-0'>
+      <div className='w-full py-6 px-3 md:px-6 pt-0'>
         <div>
           <Separator />
         </div>
@@ -1522,11 +1522,11 @@ export const BusinessProfile = () => {
         </div> */}
       </div>
       {/* Update button with call */}
-      <div className='me-2 mt-6 flex justify-end'>
+      <div className='px-3 md:px-6 flex justify-end'>
         {(permission.includes('settings.business_profile.add') ||
           permission.includes('settings.business_profile.edit')) && (
             <Button
-              className=' rounded bg-[#5D5BD4] px-6 py-3 text-sm text-white'
+              className=' rounded bg-[var(--crm-btn-color)] px-6 py-3 text-sm text-white'
               onClick={handleUpdateProfile}
             >
               {loading ? (

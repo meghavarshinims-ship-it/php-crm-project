@@ -1339,7 +1339,7 @@ const MyProfile = () => {
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end pr-4 sm:pr-6">
-                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}>
+                <Button className="bg-[var(--crm-btn-color)] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />

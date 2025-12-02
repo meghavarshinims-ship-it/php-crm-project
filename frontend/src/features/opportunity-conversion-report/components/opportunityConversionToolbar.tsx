@@ -74,6 +74,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     }, [sort_by, sort_order, page]);
 
     useEffect(() => {
+        setLoading(true)
         const fetchTeamMembers = async () => {
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
