@@ -10,7 +10,7 @@ export default function Contacts() {
   return (
     <EmployeesProvider>
         <PageHeader>{industryType === 'homeBuilder' ? t("contact.buyer_page_title") : t("contact.contacts_page_title")}</PageHeader>
-        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white'>
+        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-screen'>
           <ContactTable/>
         </Main>
     </EmployeesProvider>

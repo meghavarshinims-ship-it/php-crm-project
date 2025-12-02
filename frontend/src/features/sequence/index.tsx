@@ -2,6 +2,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Main } from "@/components/layout/main";
 import SequenceTableList from "./sequenceTableList";
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
 
 // ✅ Import the route definition for navigation
 // import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
@@ -25,12 +26,12 @@ export default function SequenceList() {
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-semibold">Sequence List</h2>
 
-          <button
+          <Button
             onClick={handleCreateSequence}
             className="px-4 py-2 rounded-md text-white font-medium bg-blue-600 hover:bg-blue-700 transition-all"
           >
             Create Sequence
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 pl-2 pr-0 lg:pl-0 lg:pr-1 lg:flex-row lg:space-y-0 lg:space-x-12">

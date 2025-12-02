@@ -169,8 +169,8 @@ export function FilterBlock() {
         </div>
         {/* Fixed Footer at Bottom */}
         <div className="absolute bottom-0 w-full max-w-md bg-white border-t p-4 flex justify-end items-center gap-2">
-          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[44px] w-[144px] text-sm'>{t("contact.reset")}</Button>
-          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[44px] w-[144px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button>
+          <Button variant="outline" onClick={() => { handleResetFilter(setAdvancedFilters); handleApplyFilter(advancedFilter) }} className='h-[36px] text-sm'>{t("contact.reset")}</Button>
+          <Button onClick={() => handleApplyFilter(advancedFilter)} className='h-[36px] text-sm bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]' disabled={!checkAnyFieldFilled(advancedFilter)}>{t("contact.apply")}</Button>
         </div>
       </div>
     </>

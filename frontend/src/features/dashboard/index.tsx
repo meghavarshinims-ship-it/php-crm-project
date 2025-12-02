@@ -600,7 +600,7 @@ const handleSelectToSales = (date: Date | undefined) => {
     <>
       <div>
         <Header className="bg-white rounded-none border-b">
-          <h1 className='text-1xl font-bold tracking-tight'>Dashboard</h1>
+          <h1 className='text-1xl font-bold tracking-tight hidden sm:block'>Dashboard</h1>
           <div className='ml-auto flex items-center space-x-4'>
              <NotificationPopup />
             <ProfileDropdown />
@@ -762,7 +762,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                   </div>
                   <div className="col-span-12 md:col-span-7">
                     <div className="flex flex-col space-y-2 w-full items-end ">
-                      <ul className="flex border border-[#F4F3FF]  rounded-lg overflow-hidden w-full md:w-[200px] text-[14px]">
+                      <ul className="flex border border-[#F4F3FF]  rounded-md overflow-hidden w-full md:w-[200px] text-[14px]">
                         <li className="px-2 py-2 flex justify-center items-center">
                           <svg width="14" height="16" viewBox="0 0 14 16" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M3.69885 5.21427H10.2504M3.25176 1.5V2.61442M10.6115 1.5V2.61428M12.7782 5.61428L12.7782 11.5C12.7782 13.1569 11.4351 14.5 9.77821 14.5H4.22266C2.5658 14.5 1.22266 13.1569 1.22266 11.5V5.61428C1.22266 3.95743 2.56581 2.61428 4.22266 2.61428H9.77821C11.4351 2.61428 12.7782 3.95743 12.7782 5.61428Z" stroke="#111322" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
@@ -825,8 +825,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                 </div>
               </CardHeader>
               
-              <CardContent className='p-0 m-0 mt-5 mr-5'>
-                <CardContent className='p-0 m-0 mt-5 mr-5'>
+              <CardContent className='p-0 m-0 mt-5 mr-0 md:mr-3'>
                   <ResponsiveContainer width="100%" height={300}>
                     {revenueLoading ? (
                       <div className="flex justify-center items-center h-[300px]">
@@ -871,15 +870,14 @@ const handleSelectToSales = (date: Date | undefined) => {
                     }
                   </ResponsiveContainer>
                 </CardContent>
-              </CardContent>
             </Card>
 
 
             <Card className='py-6 gap-0  shadow-none rounded-[8px] border-[var(--Strokes---stroke-neutral-subtle-2,#F4F3FF)] bg-[var(--Surfaces---surface-background,#FFF)]'>
               <CardHeader>
-                <div className="flex flex-row justify-between w-full gap-1 flex-wrap">
+                <div className="flex flex-col md:flex-row justify-between w-full gap-1">
                     
-                    <div className="col-span-12 md:col-span-3">
+                    <div className="w-[140px]">
                       <CardTitle>{t("dashboard.salesPipeline")}</CardTitle>
                       <TooltipProvider>
                         <ShadTooltip>
@@ -893,7 +891,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                       </TooltipProvider>
                     </div>
                       
-                      <div className="flex gap-2 flex-wrap">
+                      <div className="flex gap-2 flex-wrap xl:flex-nowrap items-center justify-end ">
                         <div className="col-span-12 md:col-span-6 text-right ml-auto xl:ml-0">
                           <div className="flex flex-col space-y-2 w-full items-end">
                             <ul className="flex border border-[#F4F3FF] rounded-md overflow-hidden w-full md:w-[200px]  text-[14px] pr-2">
@@ -975,7 +973,7 @@ const handleSelectToSales = (date: Date | undefined) => {
                                       value={field.value}
                                     >
                                       <FormControl>
-                                        <SelectTrigger className="w-[200px]">
+                                        <SelectTrigger className="w-[150px] lg:w-[180px]">
                                           <SelectValue placeholder="All" />
                                         </SelectTrigger>
                                       </FormControl>
