@@ -9,7 +9,8 @@ export const useDuplicateCalendar = () => {
     onSuccess: () => {
       toast.success('Calendar duplicated successfully', { duration: 3000 })
       // Optionally, you can add success handling here
-      queryClient.invalidateQueries({ queryKey: ['list-calendars'] })
+      queryClient.invalidateQueries({ queryKey: ['calendars'], refetchType: 'active' })
+      queryClient.invalidateQueries({ queryKey: ['list-calendars'], refetchType: 'active' })
     },
     onError: () => {
       toast.error('Failed to duplicate calendar', { duration: 3000 })

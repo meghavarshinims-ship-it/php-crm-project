@@ -110,8 +110,11 @@
     "multiple_delete": "क्या आप वाकई हटाना चाहते हैं",
     "single_contact": "संपर्क",
     "multiple_contact": "संपर्क"
+  },
+  "details": {
+    "page_title": "संपर्क विवरण",
+    "invalid_contact": "अमान्य संपर्क आईडी"
   }
-
 }
 
 }
