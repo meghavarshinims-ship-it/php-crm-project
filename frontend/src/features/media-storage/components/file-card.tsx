@@ -10,6 +10,7 @@ import { LoaderCircle } from 'lucide-react'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 
 export const FileCard = ({
   file,
@@ -29,6 +30,7 @@ export const FileCard = ({
 
   const { handleDownloadFile } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
+    const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
     const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
     const { mutateAsync: deletePermanent, isPending: loadingDelete } =
@@ -234,7 +236,9 @@ export const FileCard = ({
 
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
-                  onClick={handleDeletePermanent}
+                  onClick={() => {
+                  setConfirmDeleteDialog(true)
+                }}
                   disabled={loadingDelete}
                 >
                   {loadingDelete ? (
@@ -259,7 +263,15 @@ export const FileCard = ({
           onRename={handleRename}
           isLoading={isLoading}
         />
-    
+      {isTrashEnabled && (
+              <DeleteConfirmDialog
+                open={confirmDeleteDialog}
+                onOpenChange={setConfirmDeleteDialog}
+                itemName={file?.name}
+                onConfirm={handleDeletePermanent}
+                isLoading={loadingDelete}
+              />
+      )}
 
     </div>
   )

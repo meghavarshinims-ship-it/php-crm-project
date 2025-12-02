@@ -68,6 +68,7 @@ export type DriveStatusResponse = {
 export interface DriveItem {
   type: 'dir' | 'file'
   path: string
+  id:string
   name: string
   size: number | null
   timestamp: string // ISO date string
