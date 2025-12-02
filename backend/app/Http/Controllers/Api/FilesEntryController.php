@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use App\Models\Tenant\Filesentry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FilesEntryController extends Controller
 {
@@ -168,6 +169,7 @@ private function fetchFilesOnly($token, $parentId = "root", $page = 1, $perPage 
                 'webViewLink'    => $file['file_path'] ?? null,
                 'thumbnailLink'  => $file['thumbnail_path'] ?? null,
                 'is_folder'      => null,
+                 'fromType'      => 'FENTRY',
         ];
     }
 
@@ -302,7 +304,7 @@ private function fetchFolders($token, $parentId = "root",$request)
         $folderName = trim($request->name);
 
   
-        $url = config("services.filesentry.url") . "/api/createFolder";
+        $url = config("services.filesentry.url") . "/api/crm/create-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -315,8 +317,10 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
+
         if ($response->successful()) {
             $data = $response->json();
+
 
             return response()->json([
                 'message'   => 'Folder created',
@@ -342,7 +346,7 @@ private function fetchFolders($token, $parentId = "root",$request)
 
         $newName = trim($request->name);
 
-        // Get current folder detail to compare name and find parent
+      /*  // Get current folder detail to compare name and find parent
         $detailUrl = rtrim(config("services.filesentry.url"), "/") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
         $detailResp = $this->httpWithSystemHeaders()->get($detailUrl);
         $currentName = null;
@@ -363,8 +367,8 @@ private function fetchFolders($token, $parentId = "root",$request)
                 'name'      => $currentName,
             ], 200);
         }
-
-        $url = config("services.filesentry.url") . "/api/createFolder";
+*/
+        $url = config("services.filesentry.url") . "/api/crm/rename-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -446,32 +450,36 @@ public function upload(Request $request)
 
     // Loop files
     foreach ($request->file('file') as $file) {
-
-        $originalName = $file->getClientOriginalName();
-        $uploadName = $originalName;
-
         $multipart[] = [
             'name'     => 'hexa_file[]',
             'contents' => fopen($file->getRealPath(), 'r'),
-            'filename' => $uploadName,
+            'filename' => $file->getClientOriginalName(),
         ];
     }
 
-    // 👇 Correct way to send multipart via Laravel Http client
-    $response = Http::withOptions([
-        'verify' => false,
-    ])->send('POST', $url, [
+    // Send with system headers + verify=false
+    $response = $this->httpWithSystemHeaders()->send('POST', $url, [
         'multipart' => $multipart
     ]);
 
+    // Debug headers
+    Log::info('Upload request headers', [
+        'X-Source-System' => $request->header('X-Source-System'),
+        'X-Tenant'        => $request->header('X-Tenant'),
+    ]);
+
+
+
+
     if ($response->successful()) {
         $json = $response->json();
+         
         $uploadedFile = $json['data'][0];
 
         return response()->json([
             'message' => 'Uploaded',
             'id'      => $uploadedFile['key'],
-            'name'    => $uploadedFile['title_of_assest'] ?? $uploadName,
+            'name'    => $uploadedFile['title_of_assest'] ?? $uploadedFile['key'],
             'url'     => $uploadedFile['file_path'],
         ]);
     }
@@ -482,6 +490,7 @@ public function upload(Request $request)
         'message' => $response->body(),
     ], $response->status());
 }
+
     public function download(Request $request, $path)
     {
         $filesEntry = Filesentry::where('user_id', auth()->id())->first();
@@ -492,9 +501,12 @@ public function upload(Request $request)
 
         if ($response->successful()) {
             $json = $response->json();
+      
             $downloadUrl = $json['data'][0]['shared_path'];
 
-            $fileResponse = Http::get($downloadUrl);
+          $fileResponse = Http::withOptions([
+                'verify' => false
+            ])->get($downloadUrl);
 
             if (!$fileResponse->ok()) {
                 return response()->json([
@@ -503,7 +515,10 @@ public function upload(Request $request)
                 ], 400);
             }
 
+            
+
             $filename = "downloaded_file_" . $path;
+        
 
             return response($fileResponse->body(), 200)
                 ->header('Content-Type', $fileResponse->header('Content-Type') ?? 'application/octet-stream')
@@ -580,7 +595,7 @@ public function upload(Request $request)
 
         $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
             "token" => $filesEntry->token,
-            "start" => $page,
+            "start" => $page-1,
             "end"   => $perPage,
         ]);
 
@@ -595,6 +610,7 @@ public function upload(Request $request)
 
 
         $data = $response->json();
+
 
    
 
@@ -619,6 +635,7 @@ public function upload(Request $request)
                 'webViewLink'    => null,
                 'thumbnailLink'  => null,
                 'is_folder'      => $isFolder,
+                  'fromType'      => 'FENTRY',
             ];
 
             $results[] = $fileData;

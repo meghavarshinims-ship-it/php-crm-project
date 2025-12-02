@@ -22,15 +22,19 @@ interface OpportunityConversionToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+     setLoading: (v: boolean) => void;
+     loading?:Boolean;
 }
 
 const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
-     page,
+    page,
     perPage,
     sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -43,7 +47,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [selectedSources, setSelectedSources] = useState<number[]>([]);
     const [status, setStatus] = useState<any>([]);
 
-    const [loading, setLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -53,6 +56,8 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [ownersReady, setOwnersReady] = useState(false);
     const [sourcesReady, setSourcesReady] = useState(false);
     const [statusReady, setStatusReady] = useState(false);
+    const canAutoSearch = useRef(false);
+
 
     // DEFAULT DATE RANGE
     useEffect(() => {
@@ -63,11 +68,13 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
         setDatesReady(true);
     }, []);
 
-     useEffect(() => {
-            handleSearch();
-    }, [ sort_by, sort_order, page]);
+    useEffect(() => {
+        if (!canAutoSearch.current) return;
+        handleSearch();
+    }, [sort_by, sort_order, page]);
 
     useEffect(() => {
+        setLoading(true)
         const fetchTeamMembers = async () => {
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
@@ -107,9 +114,11 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     // AUTO FETCH WHEN READY
     useEffect(() => {
         if (datesReady && ownersReady && sourcesReady && statusReady) {
+            canAutoSearch.current = true;
             handleSearch();
         }
     }, [datesReady, ownersReady, sourcesReady, statusReady]);
+
 
     const handleSearch = async () => {
         if (!dateRange?.from || !dateRange?.to) {
@@ -130,17 +139,18 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 status,
                 page,
                 limit: perPage,
-                sort_by,
+                sort_by : sort_by ||"Contact_Name",
                 sort_order,
             };
+            console.log("filters=====",filters)
 
             const result = await getOpportunityConversionReport(filters);
 
             onDataFetched(
-    result.rows,
-    result.total,
-    result.lastPage
-);
+                result.rows,
+                result.total,
+                result.lastPage
+            );
         } catch (error) {
             console.error("❌ API Error:", error);
             toast.error("Failed to fetch opportunity conversion data.");
@@ -176,7 +186,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                 sort_by: sort_by || "Contact_Name",
+                sort_by: sort_by || "Opportunity",
                 sort_order: sort_order || "dsc",
             };
 
@@ -291,7 +301,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <Button
                         className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
                         onClick={handleSearch}
-                        disabled={loading || exporting}
+                        
                     >
                         <Search className="w-4 h-4" />
                         {loading ? "Searching..." : "Search"}
@@ -316,7 +326,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     variant="outline"
                     className="flex items-center gap-2 h-[36px] text-sm relative z-10"
                     onClick={() => setExportMenuOpen((prev) => !prev)}
-                    disabled={loading || exporting}
+                    
                 >
                     <FileDown className="w-4 h-4" />
                     {exporting ? "Exporting..." : "Export"}

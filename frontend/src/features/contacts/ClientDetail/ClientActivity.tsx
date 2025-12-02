@@ -316,7 +316,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                       {item.start_time && (
                         <div className='flex items-center gap-1'>
                           <img src={timerIcon} alt='' className='h-4 w-4' />
-                          <p className='whitespace-nowrap'>
+                          <p className='whitespace-nowrap text-xs'>
                             {item.start_time} - {item.end_time}
                           </p>
                         </div>

@@ -14,6 +14,7 @@ import OpportunityConversionToolbar from "./opportunityConversionToolbar";
 import Pagination from "@/components/pagination/pagination";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { SortingState } from "@tanstack/react-table";
+import SpinnerRow from "@/components/ui/spinloader";
 
 
 
@@ -51,6 +52,7 @@ const OpportunityConversionTable: React.FC = () => {
    const [sorting, setSorting] = useState<SortingState>([]);
     const sort_by = sorting[0]?.id || undefined;
     const sort_order = sorting[0]?.desc ? "desc" : "asc";
+    const [loading, setLoading] = useState(false);
 
 
   // 🔥 Receive data from the toolbar
@@ -82,6 +84,8 @@ const OpportunityConversionTable: React.FC = () => {
             onSearchTriggered={setSearchTriggered}
             sort_order={sort_order}
             sort_by={sort_by}
+             setLoading={setLoading} 
+            loading={loading}
           />
 
           <div className="overflow-x-auto mt-3">
@@ -106,7 +110,9 @@ const OpportunityConversionTable: React.FC = () => {
               </thead>
 
               <tbody>
-                {table.getRowModel().rows.map((row) => (
+                 {loading && <SpinnerRow colSpan={columns.length} />}
+                { !loading &&
+                table.getRowModel().rows.map((row) => (
                   <tr key={row.id} className="border border-gray-200 hover:bg-gray-50">
                     {row.getVisibleCells().map((cell) => (
                       <td
@@ -124,7 +130,7 @@ const OpportunityConversionTable: React.FC = () => {
                   </tr>
                 ))}
 
-                {tableData.length === 0 && (
+                {!loading && tableData.length === 0 && (
                   <tr>
                     <td
                       colSpan={columns.length}

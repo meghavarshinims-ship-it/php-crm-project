@@ -74,6 +74,8 @@ export interface ContactFormValues {
     city_id: string;
     source: string;
     source_id: string;
+    followers: number[];
+    owner_id: number | null;
 }
 
 export interface SelectOption {

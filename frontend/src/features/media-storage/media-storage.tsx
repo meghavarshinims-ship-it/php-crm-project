@@ -53,7 +53,8 @@ export default function MediaStorage() {
     driveStatus: { data: storage, isLoading, ...storageStatus },
     files,
     folders,
-    isLoading: loadingCreation,
+    isLoading: loadingCreation ,
+    isfolderLoading,
     updatingStorageProvider,
     isTrashEnabled,
     handleChangeDrive,
@@ -94,7 +95,7 @@ export default function MediaStorage() {
         </div>
 
         {/* Folder Grid Skeleton */}
-        <div className='my-6 grid grid-cols-4 gap-4'>
+        <div className='my-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4'>
           {Array.from({ length: 5 }).map((_, idx) => (
             <Card key={idx} className='p-4'>
               <CardContent className='flex flex-col items-center space-y-2'>
@@ -107,7 +108,7 @@ export default function MediaStorage() {
         </div>
 
         {/* Files Grid Skeleton */}
-        <div className='my-6 grid grid-cols-2 gap-4'>
+        <div className='my-6 grid grid-cols-1 md:grid-cols-2 gap-4'>
           {Array.from({ length: 2 }).map((_, idx) => (
             <Card key={idx}>
               <Skeleton className='h-48 w-full rounded-t' />
@@ -181,12 +182,13 @@ export default function MediaStorage() {
       size: file.size ? `${(file.size / 1024).toFixed(2)} KB` : 'Unknown',
       thumbnail: file.thumbnailLink || '',
       updatedOn: new Date(file.timestamp).toLocaleDateString(),
-      url: file.webViewLink,
+      url: file.webViewLink || '',
       timestamp: file.timestamp,
+       fromType: file?.fromType || '',
     }))
 
   return (
-    <div className='min-h-screen bg-white p-4 md:p-6'>
+    <div className='min-h-screen bg-white px-2 md:px-3'>
       <div className='mx-auto space-y-6'>
      
          <MediaStorageCommonHeader
@@ -206,6 +208,7 @@ export default function MediaStorage() {
           onAddFile={handleUploadFiles}
           onAddFolder={() => setCreateFolderOpen(true)}
           isLoading={loadingCreation}
+          isfolderLoading={isfolderLoading}
           
         />
 

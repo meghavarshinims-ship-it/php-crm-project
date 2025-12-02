@@ -27,6 +27,7 @@ class Reseller extends Authenticatable
         'email',
         'password', 
         'reseller_logo',
+        'favicon',
          'employee_id',
         'status',
           'business_name',

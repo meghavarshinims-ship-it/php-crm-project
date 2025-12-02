@@ -1,0 +1,261 @@
+import { ReactNode, useEffect, useState } from 'react'
+import axios from 'axios'
+import { useQuery } from '@tanstack/react-query'
+import { createSource, getSourcesBySearch } from '@/api/Opportunity'
+import { cn } from '@/lib/utils'
+import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
+import { Label } from '../ui/label'
+import { SearchableSelect } from '../ui/searchable-dropdown'
+import { AlertCircle, PlusCircle } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+  DialogClose,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+
+type Props = {
+  value: string
+  onValueChange: (value: string) => void
+  errorMessage?: string
+  label?: string | ReactNode
+  required?: boolean
+  onSourceAdd?: () => void
+}
+
+const useListSources = (params: any) => {
+  return useQuery({
+    queryKey: ['sources', params],
+    queryFn: async () => getSourcesBySearch(params),
+  })
+}
+
+const getSourceById = async (id: string) => {
+  const { data } = await axios.get(`/sources/${id}`)
+  return data
+}
+
+export const SourceSearch = ({
+  value,
+  onValueChange,
+  errorMessage,
+  label,
+  required,
+  onSourceAdd,
+}: Props) => {
+  const [sourceSearch, setSourceSearch] = useState('')
+  const [selectedSource, setSelectedSource] = useState<{
+    label: string
+    value: string
+  } | null>(null)
+  const [open, setOpen] = useState(false)
+  const [newSource, setNewSource] = useState('')
+  const [error, setError] = useState('')
+
+  const debouncedSearchValue = useDebounce(sourceSearch, 500)
+
+  const { data: sourcesResponse, isLoading: sourcesLoading, refetch } =
+    useListSources({
+      search: debouncedSearchValue,
+      page: 1,
+      limit: 20,
+    })
+
+  const handleAddSource = async () => {
+    if (!newSource.trim()) {
+      setError('Source is required')
+      return
+    }
+
+    try {
+      setError('')
+      const response = await createSource({ name: newSource, status: 'active' })
+      
+      // Update selected source with newly created source
+      const newSourceId = response.id || response.name || newSource
+      onValueChange(newSourceId.toString())
+      
+      setNewSource('')
+      setOpen(false)
+      onSourceAdd?.()
+      refetch() // Refresh the sources list
+      toast.success('Source created successfully', { duration: 3000 })
+    } catch (error) {
+      console.error('Failed to create source:', error)
+      toast.error('Failed to create source')
+    }
+  }
+
+  // Fetch the selected source if it's not in the current list
+  useEffect(() => {
+    if (!value) {
+      setSelectedSource(null)
+      return
+    }
+
+    // Check if the selected value exists in current results
+    const existsInList = sourcesResponse?.find(
+      (el: any) => el.id?.toString() === value
+    )
+
+    if (existsInList) {
+      setSelectedSource({
+        label: existsInList.name ?? 'Unknown Source',
+        value: existsInList.id?.toString(),
+      })
+      return
+    }
+
+    // If not in list and we don't have it cached, fetch it
+    if (!selectedSource || selectedSource.value !== value) {
+      getSourceById(value)
+        .then((response) => {
+          setSelectedSource({
+            label: response?.data?.name ?? 'Unknown Source',
+            value: value,
+          })
+        })
+        .catch((error) => {
+          console.error('Failed to fetch source:', error)
+        })
+    }
+  }, [value, sourcesResponse])
+
+  // Merge selected source with search results to persist selection
+  const mergedOptions = () => {
+    const optionsMap = new Map<string, { label: string; value: string }>()
+
+    // Add selectedSource first (if present) so it stays at top
+    if (selectedSource?.value) {
+      optionsMap.set(selectedSource.value, selectedSource)
+    }
+
+    // Add search results, using id as the unique key
+    sourcesResponse?.forEach((el: any) => {
+      const id = el?.id?.toString()
+      if (!id) return
+      if (!optionsMap.has(id)) {
+        optionsMap.set(id, {
+          label: el.name ?? 'Unknown Source',
+          value: id,
+        })
+      }
+    })
+
+    return Array.from(optionsMap.values())
+  }
+
+  return (
+    <div>
+      <div className='flex items-center justify-between w-full mb-1'>
+        {label ? (
+          label
+        ) : (
+          <Label>
+            Source {required && <span className='text-destructive'>*</span>}
+          </Label>
+        )}
+        <PlusCircle
+          className='text-[var(--crm-btn-color)] h-5 w-5 cursor-pointer hover:text-[var(--crm-btnHover-color)]'
+          onClick={() => setOpen(true)}
+        />
+      </div>
+      
+      <SearchableSelect
+        value={value}
+        onValueChange={onValueChange}
+        placeholder={'Select Source'}
+        searchPlaceholder='Search sources...'
+        emptyMessage='No sources found.'
+        className={cn('w-full', errorMessage && 'border-destructive')}
+        onSearch={async (searchValue) => {
+          setSourceSearch(searchValue)
+          return []
+        }}
+        searchResults={mergedOptions()}
+        isLoading={sourcesLoading}
+        debounceMs={300}
+      />
+      
+      {errorMessage && (
+        <div className='flex items-center gap-1 mt-1'>
+          <AlertCircle className='h-4 w-4 text-destructive' />
+          <p className='text-destructive mt-1 text-xs'>{errorMessage}</p>
+        </div>
+      )}
+
+      {/* Add Source Dialog */}
+      <Dialog
+        open={open}
+        onOpenChange={(val) => {
+          setOpen(val)
+          if (!val) {
+            setNewSource('')
+            setError('')
+          }
+        }}
+      >
+        <DialogContent className='sm:max-w-[425px]'>
+          <DialogHeader>
+            <DialogTitle>Add New Source</DialogTitle>
+            <DialogDescription>Create a new source</DialogDescription>
+          </DialogHeader>
+
+          <div className='grid gap-4'>
+            <Label htmlFor='newSource' className='translate-y-2'>
+              Source <span className='text-red-500'>*</span>
+            </Label>
+            <Input
+              id='newSource'
+              placeholder='Enter new source'
+              value={newSource}
+              onChange={(e) => {
+                setNewSource(e.target.value)
+                setError('')
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  handleAddSource()
+                }
+              }}
+              className={`${
+                error
+                  ? 'border-red-500 focus-visible:ring-red-500'
+                  : 'focus-within:ring-2 focus-within:ring-ring/90'
+              }`}
+            />
+
+            {error && <p className='text-red-500 text-xs -mt-2'>{error}</p>}
+          </div>
+
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button
+                variant='outline'
+                onClick={() => {
+                  setNewSource('')
+                  setError('')
+                }}
+              >
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button
+              onClick={handleAddSource}
+              className='bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)]'
+            >
+              Add
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}

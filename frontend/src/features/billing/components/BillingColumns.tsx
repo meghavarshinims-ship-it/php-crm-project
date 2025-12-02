@@ -190,13 +190,13 @@ export const getBillingColumns = (
           column.toggleSorting(column.getIsSorted() === "asc")
         }
       >
-        Cost ($)
+        Cost
         <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
       </Button>
     ),
     enableSorting: true,
     cell: ({ getValue }) => (
-      <span>{Number(getValue() || 0).toFixed(2)}</span>
+      <span>${Number(getValue() || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})}</span>
     ),
   },
 
@@ -222,7 +222,8 @@ export const getBillingColumns = (
     ),
     enableSorting: true,
     cell: ({ getValue }) => (
-      <span>{Number(getValue() || 0).toFixed(2)}</span>
+      <span>${Number(getValue() || 0).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})
+ }</span>
     ),
   },
   // ✅ Billing Date (sortable)

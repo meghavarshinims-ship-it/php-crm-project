@@ -33,7 +33,7 @@ export interface Billing {
   billing_frequency: string
   billing_type: string
   cost: number
-  billing_month: number
+  billing_month?: number | null;
   billing_date: number
   billing_due_days: number
   tax_percentage: number
@@ -82,6 +82,7 @@ export interface BillingFormData {
   billing_frequency_options: OptionItem[]
   billing_type_options: OptionItem[]
   months: OptionItem[]
+  month_dates: {[key: number]: number;};
 }
 
 export const getBillingFormData = async (reseller_id:number): Promise<BillingFormData> => {
@@ -91,6 +92,7 @@ export const getBillingFormData = async (reseller_id:number): Promise<BillingFor
     billing_frequency_options: payload.billing_frequency_options || [],
     billing_type_options: payload.billing_type_options || [],
     months: payload.months || [],
+    month_dates: payload.month_dates || {},
   }
 }
 

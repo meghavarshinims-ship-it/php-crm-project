@@ -998,8 +998,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               </button>
             </div>
 
-            <div className='text-center md:text-left'>
-              <p className='text-sm font-medium'>
+            <div className='text-center md:text-left overflow-hidden'>
+              <p className='text-sm font-medium truncate'>
                 {formData.first_name || formData.last_name
                   ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
                   : 'Full Name'}

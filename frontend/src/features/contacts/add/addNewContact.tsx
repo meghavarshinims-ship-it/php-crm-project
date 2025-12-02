@@ -14,7 +14,7 @@ import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees, getSources } from '@/api/Opportunity'
+import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
 
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -37,15 +37,15 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
-import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
-import { MultiSelectField } from '../form/Multiselect'
+// import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import { Label } from '@/components/ui/label'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 interface PhoneInputFieldProps {
   name: string
@@ -171,7 +171,7 @@ function AddContact(): React.ReactElement {
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   // const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
   // const [states, setStates] = useState([]);
@@ -298,6 +298,7 @@ function AddContact(): React.ReactElement {
       followers: [],
       contactSource: '',
       source_id: '',
+      source: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -561,9 +562,9 @@ function AddContact(): React.ReactElement {
           data.secondaryRelationship
         )
 
-      if (data.contactSource.length > 0) {
-        formData.append('source', data.contactSource)
-        formData.append('source_id', data.source_id)
+      if (data.contactSource) {
+        formData.append('source', data.source)
+        formData.append('source_id', data.contactSource)
       }
 
       // Realtor Info
@@ -638,12 +639,12 @@ function AddContact(): React.ReactElement {
     }
   }
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(
-    (emp) => ({
-      label: `${emp.username}`,
-      value: emp.id.toString(),
-    })
-  )
+  // const employeeOptions: { label: string; value: string }[] = employees.map(
+  //   (emp) => ({
+  //     label: `${emp.username}`,
+  //     value: emp.id.toString(),
+  //   })
+  // )
 
   const CustomFormMessage = ({
     error,
@@ -945,20 +946,35 @@ function AddContact(): React.ReactElement {
                   fetchTags={fetchTags}
                   mode='contact'
                 />
+                <Controller
+                  control={form.control}
+                  name="contactSource"
+                  render={({ field }) => (
+                    <SourceSearch
+                      value={field.value || ""}
+                      label={<Label className="mb-2">Source</Label>}
+                      onValueChange={async (value) => {
+                        // update the main field
+                        field.onChange(value);
 
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
+                        // also update hidden field in form
+                        form.setValue("contactSource", value);
+
+                        // Fetch source details to get the name
+                        try {
+                          const source = await getSourcesById(Number(value));
+                          form.setValue("source", source?.name || "");
+                        } catch (error) {
+                          console.error("Failed to fetch source:", error);
+                        }
+                      }}
+                    />
+                  )}
                 />
+
+
+                {/* {permission && permission === 'homeBuilder' && (
+                  <> */}
 
                 <Controller
                   control={form.control}
@@ -969,7 +985,7 @@ function AddContact(): React.ReactElement {
                       <TeamMemberSearch
                         label={
                           <Label>
-                            Owner<span className="text-red-500">*</span>
+                            Owner (Assign To)
                           </Label>
                         }
                         value={field.value}
@@ -992,7 +1008,7 @@ function AddContact(): React.ReactElement {
                   name="followers"
                   render={({ field }) => (
                     <TeamMemberMultiSelect
-                      label="Follower"
+                      label="Followers"
                       value={field.value ?? []}
                       onValueChange={(val) => {
                         const ownerId = form.getValues("owner_id");
@@ -1005,6 +1021,7 @@ function AddContact(): React.ReactElement {
                     />
                   )}
                 />
+                {/* </>)} */}
 
                 {/* <InputField
                   name="password"
@@ -1273,30 +1290,6 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 /> */}
-
-                {permission && permission === 'homeBuilder' && (
-                  <SelectField
-                    name='owner_id'
-                    label='Owner (Assign To)'
-                    placeholder='Select Owner'
-                    options={employeeOptions}
-                    form={form}
-                  />
-                )}
-
-                {permission && permission === 'homeBuilder' && (
-                  <MultiSelectField
-                    name='followers'
-                    label='Followers'
-                    placeholder='Select Followers'
-                    options={employeeOptions}
-                    form={form}
-                    openDropdown={openDropdown}
-                    setOpenDropdown={setOpenDropdown}
-                  />
-                )}
-
-
               </div>
             </section>
 

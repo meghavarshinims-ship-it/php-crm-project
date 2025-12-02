@@ -21,6 +21,8 @@ interface LostDealsTableToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+    setLoading:(status: boolean) => void;
+    loading?:boolean
 }
 
 const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
@@ -29,7 +31,10 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     page,
     perPage,
      sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
+    
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -40,8 +45,6 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
-
-    const [loading, setLoading] = useState(false);
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
@@ -51,6 +54,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
     /** Load Sources **/
     useEffect(() => {
+        setLoading(true)
         const fetchSources = async () => {
             try {
                 const res = await listSources({ page: 1, limit: 500 });
@@ -122,7 +126,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 ownerIds: ownerIds.length ? ownerIds : undefined,
                 sourceIds: sourceIds.length ? sourceIds : undefined,
                 export: "excel",
-                sort_by: sort_by || "Total_Opportunities",
+                sort_by: sort_by || "Opportunity",
                 sort_order: sort_order || "dsc",
             };
 

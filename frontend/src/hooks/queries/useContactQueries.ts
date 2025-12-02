@@ -344,6 +344,9 @@ export const useUpdateEmailLog = () => {
             queryClient.invalidateQueries({ 
                 queryKey: contactKeys.emailLogs(variables.contactId) 
             });
+            queryClient.invalidateQueries({ 
+                queryKey: contactKeys.activities(variables.contactId) 
+            });
         },
     });
 };
@@ -370,6 +373,9 @@ export const useUpdateProfilePicture = () => {
             // Invalidate contact detail to refetch
             queryClient.invalidateQueries({ 
                 queryKey: contactKeys.detail(variables.contactId) 
+            });
+            queryClient.invalidateQueries({ 
+                queryKey: contactKeys.activities(variables.contactId) 
             });
         },
     });

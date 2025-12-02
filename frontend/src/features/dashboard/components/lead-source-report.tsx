@@ -1,6 +1,8 @@
 import { CommonTable } from '@/components/common-table/CommonTable'
 import { useForm, FormProvider } from 'react-hook-form';
 import { useEffect, useState } from 'react';
+
+import { useTranslation } from "react-i18next";
 import {
   Select,
   SelectContent,
@@ -41,7 +43,7 @@ type PipelineOption = {
 };
 
 export function LeadSourceReportView({ columns, data, onFilterChange, setLeadData }: LeadSourceReportViewProps) {
-
+  const { t } = useTranslation();
   const [leadsourceLoading, setLeadSourceLoading] = useState(false);
   const [pipelineData, setPipelineData] = useState<PipelineOption[]>([]);
 
@@ -84,12 +86,13 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
 
   }, [])
  const permission = usePermissionStore((state) => state.permissions);
+ 
   return (
     <>
  <div className='mb-0 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'>
   <div className='flex flex-col'>
     <div className='flex items-center gap-4 flex-wrap'>
-      <p className='text-[#111322]'>Lead Source Report</p>
+      <p className='text-[#111322]'>{t("dashboard.leadSourceReport")}</p>
       {permission.includes('dashboard.add') && <AddSourceDialog setLeadData={setLeadData} />}
     </div>
     <h1 className='text-2xl font-bold tracking-tight'>{data.length}</h1>
@@ -103,14 +106,17 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>All Pipelines</FormLabel>
+                    <FormLabel>{t("dashboard.allPipelines")}</FormLabel>
                     <Select
-                      onValueChange={(val) => {
-                        field.onChange(val);   
-                        onFilterChange?.(val); 
-                      }}
-                      value={field.value}
-                    >
+                        onValueChange={async (val) => {
+                          setLeadSourceLoading(true);     // 🔹 Start loader
+                          field.onChange(val);
+                          await onFilterChange?.(val);    // 🔹 Wait for API filter result
+                          setLeadSourceLoading(false);    // 🔹 Stop loader
+                        }}
+                        value={field.value}
+                      >
+
                       <FormControl>
                         <SelectTrigger style={{ width: '200px' }}>
                           <SelectValue placeholder="All" />
@@ -147,7 +153,7 @@ export function LeadSourceReportView({ columns, data, onFilterChange, setLeadDat
           {/* <p className="text-sm mt-2">No data found.</p> */}
           <EmptyCardState
               imageSrc={showEmptyIconLeadSource}
-              title="No data found"
+              title={t("dashboard.noDataFound")}
           />
 
         </div>
