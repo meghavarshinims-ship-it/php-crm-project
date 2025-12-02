@@ -1,6 +1,7 @@
 import React from 'react';
 import { FIELD_MAPPING_OPTIONS, UploadField } from '../types/types_constants';
 import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const FieldMappingStep: React.FC<{
     fields: UploadField[];
@@ -64,8 +65,8 @@ const FieldMappingStep: React.FC<{
                                 </td>
                                 <td className="px-4 py-3">
                                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${field.status === 'mapped'
-                                            ? 'bg-green-100 text-green-800'
-                                            : 'bg-gray-100 text-gray-800'
+                                        ? 'bg-green-100 text-green-800'
+                                        : 'bg-gray-100 text-gray-800'
                                         }`}>
                                         {field.status === 'mapped' && <CheckCircle className="w-3 h-3 mr-1" />}
                                         {field.status}
@@ -74,20 +75,25 @@ const FieldMappingStep: React.FC<{
                                 <td className="px-4 py-3 text-sm text-gray-900">
                                     {field.object}
                                 </td>
+
                                 <td className="px-4 py-3">
-                                    <select
+                                    <Select
                                         value={field.mappedTo || ''}
-                                        onChange={(e) => onMappingChange(index, e.target.value)}
-                                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                        onValueChange={(value) => onMappingChange(index, value)}
                                     >
-                                        <option value="">Please Select</option>
-                                        {FIELD_MAPPING_OPTIONS.map(option => (
-                                            <option key={option.value} value={option.value}>
-                                                {option.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        <SelectTrigger className="w-full text-sm">
+                                            <SelectValue placeholder="Please Select" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {FIELD_MAPPING_OPTIONS.map(option => (
+                                                <SelectItem key={option.value} value={option.value}>
+                                                    {option.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </td>
+
                             </tr>
                         ))}
                     </tbody>

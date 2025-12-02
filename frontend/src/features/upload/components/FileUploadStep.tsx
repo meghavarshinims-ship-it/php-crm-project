@@ -3,6 +3,8 @@
 import React, { useRef, useState } from 'react';
 import { Upload, X, FileText, AlertCircle } from 'lucide-react';
 import { uploadFile } from '../api/workingAPI';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface FileUploadStepProps {
     onFileSelect: (file: File) => void;
@@ -124,10 +126,10 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
             {/* File Upload Area */}
             <div
                 className={`relative bg-white border-2 border-dashed rounded-lg p-12 text-center transition-all ${dragActive
-                        ? 'border-blue-500 bg-blue-50'
-                        : fileError
-                            ? 'border-red-300 bg-red-50'
-                            : 'border-gray-300 hover:border-blue-400'
+                    ? 'border-blue-500 bg-blue-50'
+                    : fileError
+                        ? 'border-red-300 bg-red-50'
+                        : 'border-gray-300 hover:border-blue-400'
                     } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
@@ -195,25 +197,37 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
 
             {/* Import Mode Selection */}
             <div className="space-y-3">
-                <label className="block text-sm font-medium text-gray-700">
+                <Label className="text-sm font-medium text-gray-700">
                     Choose how to import contacts
-                </label>
-                <select
+                </Label>
+
+                <Select
                     value={importMode}
-                    onChange={(e) => onImportModeChange(e.target.value)}
+                    onValueChange={onImportModeChange}
                     disabled={isUploading}
-                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
                 >
-                    {IMPORT_MODES.map(mode => (
-                        <option key={mode.value} value={mode.value}>
-                            {mode.label}
-                        </option>
-                    ))}
-                </select>
+                    <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
+                        <SelectValue placeholder="Select import mode" />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                        {IMPORT_MODES.map((mode) => (
+                            <SelectItem key={mode.value} value={mode.value}>
+                                {mode.label}
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+
                 <p className="text-xs text-gray-500 mt-2">
-                    {importMode === 'create-update' && 'New contacts will be created and existing contacts will be updated based on email or phone number.'}
-                    {importMode === 'create' && 'Only new contacts will be created. Existing contacts will be skipped.'}
-                    {importMode === 'update' && 'Only existing contacts will be updated. New contacts will be skipped.'}
+                    {importMode === "create-update" &&
+                        "New contacts will be created and existing contacts will be updated based on email or phone number."}
+
+                    {importMode === "create" &&
+                        "Only new contacts will be created. Existing contacts will be skipped."}
+
+                    {importMode === "update" &&
+                        "Only existing contacts will be updated. New contacts will be skipped."}
                 </p>
             </div>
 
