@@ -54,6 +54,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
 
     /** Load Sources **/
     useEffect(() => {
+        setLoading(true)
         const fetchSources = async () => {
             try {
                 const res = await listSources({ page: 1, limit: 500 });
