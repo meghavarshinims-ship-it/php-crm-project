@@ -8,7 +8,6 @@ import { useUploadFileMutation } from '../hooks/useUploadFileMutation';
 import { FileUploadResponse } from '@/lib/api';
 
 interface FileUploadStepProps {
-    setUploadProgress: (progress: number) => void;
     setCurrentStep: (step: 'upload' | 'mapping' | 'progress') => void;
     setInitiatedResponse: (response: FileUploadResponse) => void
 }
@@ -23,7 +22,6 @@ const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
 const ALLOWED_EXTENSIONS = ['.csv'];
 
 export const FileUploadStep: React.FC<FileUploadStepProps> = ({
-    setUploadProgress,
     setCurrentStep,
     setInitiatedResponse
     // importMode,
@@ -67,7 +65,6 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                 file,
                 onProgress: (progress) => {
                     console.log(`Upload progress: ${progress}%`);
-                    setUploadProgress(progress);
                 }
             });
         }
@@ -128,7 +125,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
     useEffect(() => {
         if (initiatedResponse.success) {
             setCurrentStep('mapping');
-            setInitiatedResponse(initiatedResponse);
+            setInitiatedResponse(initiatedResponse.data);
         }
     }, [initiatedResponse, setCurrentStep, setInitiatedResponse]);
 
