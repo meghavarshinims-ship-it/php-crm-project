@@ -22,6 +22,7 @@ use App\Http\Controllers\Api\CommunityTypeController;
 use App\Http\Controllers\Api\ContactDocumentsController;
 use App\Http\Controllers\Api\ContactImportController;
 use App\Http\Controllers\Api\ContactsController;
+use App\Http\Controllers\Api\ContactUploadController;
 use App\Http\Controllers\Api\ContactsExportController;
 use App\Http\Controllers\Api\ContactTagsController;
 use App\Http\Controllers\Api\EmailLogController;
@@ -698,6 +699,11 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Contacts Routes
         //----------------------------------
         Route::apiResource("contacts", ContactsController::class)->except("destroy");
+
+         Route::get('/contacts-upload-files', [ContactUploadController::class, 'getUserUploads']);
+        Route::post('/contacts-upload-file', [ContactUploadController::class, 'store']);
+        Route::get('/contacts-upload-mapping/{upload_id}', [ContactUploadController::class, 'mapping']);
+        Route::post('/contacts-upload-mapping-save/{upload_id}', [ContactUploadController::class, 'savemapping']);
 
         // contact list api
         Route::get('/contacts-emails', [ContactsController::class, 'getContactEmailsForDropdown']);

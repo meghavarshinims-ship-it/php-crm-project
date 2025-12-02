@@ -304,40 +304,47 @@ export const BusinessProfile = () => {
     reader.readAsDataURL(file)
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
+const getCroppedImg = (
+  image: HTMLImageElement,
+  crop: PixelCrop
+): Promise<Blob> => {
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  if (!ctx) throw new Error('No 2d context')
 
-  const getCroppedImg = (
-    image: HTMLImageElement,
-    crop: PixelCrop
-  ): Promise<Blob> => {
-    const canvas = document.createElement('canvas')
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('No 2d context')
+  const scaleX = image.naturalWidth / image.width
+  const scaleY = image.naturalHeight / image.height
 
-    const scaleX = image.naturalWidth / image.width
-    const scaleY = image.naturalHeight / image.height
+  canvas.width = crop.width
+  canvas.height = crop.height
 
-    canvas.width = crop.width
-    canvas.height = crop.height
+  // IMPORTANT: Clear the canvas to keep transparency
+  ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-    ctx.drawImage(
-      image,
-      crop.x * scaleX,
-      crop.y * scaleY,
-      crop.width * scaleX,
-      crop.height * scaleY,
-      0,
-      0,
-      crop.width,
-      crop.height
-    )
+  ctx.drawImage(
+    image,
+    crop.x * scaleX,
+    crop.y * scaleY,
+    crop.width * scaleX,
+    crop.height * scaleY,
+    0,
+    0,
+    crop.width,
+    crop.height
+  )
 
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => {
+  return new Promise((resolve) => {
+    canvas.toBlob(
+      (blob) => {
         if (!blob) throw new Error('Canvas is empty')
         resolve(blob)
-      }, 'image/jpeg')
-    })
-  }
+      },
+      'image/png',   // PNG supports transparency (FIX)
+      1
+    )
+  })
+}
+
 
   const handleCropComplete = async () => {
     if (!imageReff.current) return
@@ -354,7 +361,7 @@ export const BusinessProfile = () => {
     try {
       const croppedBlob = await getCroppedImg(imageReff.current, cropToUse)
       const croppedFile = new File([croppedBlob], 'company-logo.jpg', {
-        type: 'image/jpeg',
+        type: 'image/png',
       })
       const previewUrl = URL.createObjectURL(croppedBlob)
 
@@ -863,6 +870,12 @@ export const BusinessProfile = () => {
               </div>
             </div>
           </div>
+
+
+
+
+
+
           {/* Right Column - Form Fields */}
           <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>

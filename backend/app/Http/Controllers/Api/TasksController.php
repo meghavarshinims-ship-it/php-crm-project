@@ -130,10 +130,24 @@ class TasksController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Task $task)
+   public function destroy(Task $task)
     {
-        $task->delete();
-
-        return apiResponse(200, "Task deleted successfully");
+        try {
+            // Delete related calendar appointment (if exists)
+            $appointment = CalendarAppointment::where('task_id', $task->id)->first();
+ 
+            if ($appointment) {
+                $appointment->delete();
+            }
+ 
+            // Delete the task
+            $task->delete();
+ 
+            return apiResponse(200, "Task and related appointment deleted successfully");
+ 
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete task: " . $e->getMessage());
+        }
+ 
     }
 }
