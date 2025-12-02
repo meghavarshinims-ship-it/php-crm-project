@@ -10,6 +10,8 @@ use App\Models\Tenant\ContactUpload;
 use Maatwebsite\Excel\Facades\Excel;
 use Maatwebsite\Excel\HeadingRowImport;
 use Illuminate\Support\Facades\Storage;
+use App\Constants\ContactMapping;
+
 
 
 class ContactUploadController extends Controller
@@ -86,24 +88,9 @@ class ContactUploadController extends Controller
     {
         $upload = ContactUpload::findOrFail($upload_id);
 
-        // Static DB mapping
-        $staticMapping = [
-             'first_name' => 'First Name',
-             'last_name'  => 'Last Name',
-             'gender'     => 'Gender',
-             'dob'  => 'Date Of Birth',
-             'email'      => 'Email',
-             'phone_no'   => 'Primary Number',
-             'home_phone_no' => 'Secondary Phone Number',
-             'tags' => 'Tags',
-             'source' => 'Source',
-             'followers' => 'Followers',
-             'country' => 'Country',
-             'state' => 'State',
-             'city' => 'City',
-             'zip_code' => 'Zip Code',
-             'address' => 'Address',
-        ];
+    
+         $staticMapping = ContactMapping::STATIC_FIELDS;
+
 
         $filePath = storage_path('app/' . $upload->file_path);
         $fileMapping = [];
