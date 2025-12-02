@@ -24,6 +24,7 @@ interface MediaStorageContextValue {
   sortBy: string
   viewMode: ViewMode
   isLoading?: boolean
+  isfolderLoading?: boolean
   disconnecting?: boolean
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
@@ -89,7 +90,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const debouncedSearchValue = useDebounce(search, 500)
   const driveStatus = useDriveStatus()
-  const { mutateAsync: createFolder, isPending: loadingCreateFolder } = useCreateFolder()
+  const { mutateAsync: createFolder, isPending: isfolderLoading } = useCreateFolder()
   const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
   const { mutateAsync: download, isPending: loadingDownload } = useDownloadFile()
   const { mutateAsync: setStorageProvider, isPending: updatingStorageProvider } = useSetStorageProvider()
@@ -143,7 +144,7 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const handleDownloadFile = async (id: string, fileName: string) => {
     try {
-      toast.success(`Downloading "${fileName}"...`)
+      toast.success(`Downloading "${fileName}"...`,{duration:3000})
       await download({ id, name: fileName })
       toast.success(`Download completed!`, {duration:3000})
     } catch {
@@ -180,7 +181,8 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
-    isLoading: loadingCreateFolder || uploadingFile || loadingDownload,
+    isLoading: uploadingFile || loadingDownload,
+    isfolderLoading,
     disconnecting,
     params,
     setParams,

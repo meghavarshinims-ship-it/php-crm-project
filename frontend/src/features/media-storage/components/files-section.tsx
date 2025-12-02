@@ -5,7 +5,7 @@ import { FilesTable } from './files-table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import clsx from 'clsx'
 import { Grid3X3, List } from 'lucide-react'
-
+import { toast } from '@/lib/toast-utils'
 export const FilesSection = ({
   files,
   onFileSelect,
@@ -19,6 +19,20 @@ export const FilesSection = ({
   viewMode: 'grid' | 'list'
   onViewModeChange: (mode: 'grid' | 'list') => void
 }) => {
+
+
+  const handleCopyLink = async (url:string) => {
+    try {
+      await navigator.clipboard.writeText(url as string)
+      toast.success('Link copied to clipboard', { duration: 2000 })
+    } catch (_) {
+      toast.error('Failed to copy link', { duration: 2000 })
+    }
+  }
+
+
+
+
   return (
     <section>
       {/* Header with title left and toggle right */}
@@ -57,11 +71,13 @@ export const FilesSection = ({
       {
       files.length > 0 && (
       viewMode === 'list' ? (
-        <FilesTable files={files} isTrashEnabled={isTrashEnabled} />
+        <FilesTable files={files} isTrashEnabled={isTrashEnabled}   onCopyLink={handleCopyLink} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {files.map((file) => (
-            <FileCard key={file.id} file={file} onSelect={onFileSelect} />
+            <FileCard key={file.id} file={file}
+            onCopyLink={handleCopyLink}
+            onSelect={onFileSelect} isTrashEnabled={isTrashEnabled} />
           ))}
         </div>
       ))}

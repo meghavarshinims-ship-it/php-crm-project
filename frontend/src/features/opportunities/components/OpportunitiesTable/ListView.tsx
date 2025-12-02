@@ -3,10 +3,9 @@ import { CommonTable } from '@/components/common-table/CommonTable'
 import { Opportunity, Pipeline } from '@/types/opportunities'
 import TableToolbar from './TableToolbar'
 import { getPipelineColumns } from '@/components/common-table/columns/opportunitiesColumns'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
-import { getCurrentEmployee, getOpportunity, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData, getPipelines } from '@/api/Opportunity'
-// import { toast } from '@/lib/toast-utils'
+import { getCurrentEmployee, getOpportunityByPage, getOpportunityMetaData, getPipelineByPage, getPipelineMetaData } from '@/api/Opportunity'
 import { getOpportunitiesColumnsFromConfig } from './ManageFieldsPanel'
 import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
@@ -87,16 +86,39 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     const setPipelineData = useOpportunitiesStore((state) => state.setPipelineData)
     const pipelineData = useOpportunitiesStore((state) => state.pipelineData)
     const selectedPipeline = useOpportunitiesStore((state) => state.selectedPipeline)
-    const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const searchedValue = useOpportunitiesStore((state) => state.searchedValue)
+
+    const allSelected = (tabsValue === "opportunities" ? opportunitiesData : pipelineData).every((d: any) => selectedRows[d.id])
     const [loading, setLoading] = useState(true);
     const [reloadFlag, setReloadFlag] = useState(0);
+
+    // Page and metadata state
     const [page, setPage] = useState(1);
     const [metaData, setMetaData] = useState<{
         meta: any;
         links: any;
     } | null>(null);
+
     const queryClient = useQueryClient();
+
+    // ✅ Track if this is initial load
+    const isInitialLoad = useRef(true);
+    const previousFilters = useRef({
+        searchedValue: JSON.stringify(searchedValue),
+        selectedPipeline
+    });
+
+    // ✅ Memoize filters to prevent unnecessary re-renders
+    const oppFilters = useMemo(() => ({
+        search: searchedValue,
+        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
+    }), [searchedValue, selectedPipeline]);
+
+    const pipFilters = useMemo(() => ({
+        search: searchedValue,
+        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
+    }), [searchedValue, selectedPipeline]);
+
     const toggleSelectAll = () => {
         const newState = allSelected
             ? {}
@@ -105,8 +127,8 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     }
 
     const refreshData = () => setReloadFlag((prev) => prev + 1);
+
     const toggleRow = (e: React.MouseEvent, row: Opportunity | Pipeline) => {
-        // Prevent the click from bubbling to parent elements
         e.stopPropagation();
         setSelectedRows((prev) => {
             const newRows = { ...prev };
@@ -117,63 +139,123 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
             }
             return newRows;
         });
-
     };
 
-    const fetchOpportunities = async () => {
-        setLoading(true);
-        // let req: any = selectedPipeline === 0 ? {} : { pipline_id: selectedPipeline };
-        // req = Object.keys(req).length === 0 && (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) ? searchedValue : req
-        let req: any = {};
-        if (selectedPipeline !== 0 && !searchedValue.hasOwnProperty("name") && !searchedValue.hasOwnProperty("opportunity_name")) {
-            req = { pipline_id: selectedPipeline };
-        } else if (searchedValue.hasOwnProperty("name") || searchedValue.hasOwnProperty("opportunity_name")) {
-            req = searchedValue;
+    // ✅ Improved buildParams functions with proper search handling
+    const buildOpportunityParams = useCallback((currentFilters: any) => {
+        let params: any = {};
+
+        // Handle pipeline filter
+        if (currentFilters?.selectedPipeline) {
+            params.pipline_id = currentFilters.selectedPipeline;
         }
 
-        try {
-            if (searchedValue.hasOwnProperty("name") || tabsValue !== "opportunities") {
-                const response = await getPipelines(req);
-                setPipelineData(response);
-                // toast.success('Pipelines fetched successfully!', { duration: 3000 })
-            } else {
-                const response = await getOpportunity(req);
-                setOpportunities(response);
-                // toast.success('Opportunities fetched successfully!', { duration: 3000 })
+        // Handle search - check if search is an object with properties
+        if (currentFilters?.search) {
+            if (typeof currentFilters.search === 'object') {
+                // If it's an object, spread all its properties into params
+                Object.entries(currentFilters.search).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params[key] = value;
+                    }
+                });
+            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
+                // If it's a string, use it as opportunity_name
+                params.opportunity_name = currentFilters.search;
             }
-        } catch (error) {
-            console.error('Failed to fetch opportunities:', error);
-        } finally {
-            setLoading(false);
         }
-    };
+
+        return params;
+    }, []);
+
+    const buildPipelineParams = useCallback((currentFilters: any) => {
+        let params: any = {};
+
+        // Handle pipeline filter
+        if (currentFilters?.selectedPipeline) {
+            params.pipline_id = currentFilters.selectedPipeline;
+        }
+
+        // Handle search - check if search is an object with properties
+        if (currentFilters?.search) {
+            if (typeof currentFilters.search === 'object') {
+                // If it's an object, spread all its properties into params
+                Object.entries(currentFilters.search).forEach(([key, value]) => {
+                    if (value !== undefined && value !== null && value !== '') {
+                        params[key] = value;
+                    }
+                });
+            } else if (typeof currentFilters.search === 'string' && currentFilters.search.trim() !== '') {
+                // If it's a string, use it as name for pipeline
+                params.name = currentFilters.search;
+            }
+        }
+
+        return params;
+    }, []);
+
     const fetchCurrentEmployeeDetails = async () => {
         try {
-            setLoading(true);
             const rawUserData = localStorage.getItem('user_data');
             const userData = rawUserData ? JSON.parse(rawUserData) : { id: 0 };
             const response = await getCurrentEmployee(userData.id);
             const formattedArray = filterFields(response?.opportunity_listing_settings?.listing)
             setReorderedOpportunitiesTableHeaders(formattedArray)
         } catch (error) {
-
-        } finally {
-            setLoading(false);
+            console.error('Failed to fetch employee details:', error);
         }
     }
+
+    // ✅ Only fetch on initial load
     useEffect(() => {
-        fetchOpportunities();
-    }, [searchedValue, selectedPipeline, reloadFlag])
+        const initializeData = async () => {
+            setLoading(true);
+            try {
+                await fetchCurrentEmployeeDetails();
+            } finally {
+                setLoading(false);
+                isInitialLoad.current = false;
+            }
+        };
 
+        initializeData();
+    }, []);
 
+    // ✅ Handle filter changes - reset to page 1 and invalidate queries
     useEffect(() => {
-        fetchOpportunities();
-        fetchCurrentEmployeeDetails();
-    }, [])
+        // Skip on initial load
+        if (isInitialLoad.current) return;
 
+        // Check if filters actually changed (stringify for deep comparison)
+        const currentSearchString = JSON.stringify(searchedValue);
+        const filtersChanged =
+            previousFilters.current.searchedValue !== currentSearchString ||
+            previousFilters.current.selectedPipeline !== selectedPipeline;
+
+        if (filtersChanged) {
+            previousFilters.current = {
+                searchedValue: currentSearchString,
+                selectedPipeline
+            };
+            setPage(1);
+            queryClient.invalidateQueries({
+                queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]
+            });
+        }
+    }, [searchedValue, selectedPipeline, queryClient, tabsValue]);
+
+    // ✅ Handle reload flag separately (for manual refresh)
+    useEffect(() => {
+        if (reloadFlag > 0 && !isInitialLoad.current) {
+            queryClient.invalidateQueries({
+                queryKey: tabsValue === "opportunities" ? ["opportunities"] : ["pipeline"]
+            });
+        }
+    }, [reloadFlag, queryClient, tabsValue]);
 
     const opportunitiesColumns = getOpportunitiesColumnsFromConfig({ selectedRows, toggleRow, allSelected, toggleSelectAll }, reorderedOpportunitiesTableHeaders)
     const pipelineColumns = getPipelineColumns({ selectedRows, toggleRow, allSelected, toggleSelectAll, refreshData })
+
     const oppTable = useReactTable({
         data: opportunitiesData,
         columns: opportunitiesColumns,
@@ -181,6 +263,7 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
         getSortedRowModel: getSortedRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
     })
+
     const pipTable = useReactTable({
         data: pipelineData,
         columns: pipelineColumns,
@@ -190,57 +273,48 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
     })
 
     if (loading) {
-        return (
-            <ListViewSkeleton />
-        )
+        return <ListViewSkeleton />
     }
-    const pipFilters = {
-        search: searchedValue,
-        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
-    };
-    const oppFilters = {
-        search: searchedValue,
-        selectedPipeline: selectedPipeline !== 0 ? selectedPipeline : undefined,
-    };
+
     return (
         <div className='relative pl-3 pr-3'>
-            {tabsValue === "opportunities" ?
-                (<>
+            {tabsValue === "opportunities" ? (
+                <>
                     <Card className="w-full rounded-none shadow-none border-none py-[-1px]">
                         <CardContent className="p-0">
                             <TableToolbar selectedRowsData={selectedRows} type="opportunity" setViewValue={setViewValue} />
-                            {opportunitiesData.length === 0 ? <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
-                                <p className="text-sm mt-2">No opportunities found.</p>
-                            </div> : <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />}
+                            {opportunitiesData.length === 0 ? (
+                                <div className="text-center text-muted-foreground h-[150px] flex items-center justify-center">
+                                    <p className="text-sm mt-2">No opportunities found.</p>
+                                </div>
+                            ) : (
+                                <CommonTable<Opportunity> columns={opportunitiesColumns} data={opportunitiesData} />
+                            )}
                         </CardContent>
-                        {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                        {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
                     </Card>
                     <DataTableNewPagination
                         table={oppTable}
                         page={page}
                         setPage={(p) => {
                             setPage(p);
+                            // ✅ Invalidate current page query
+                            queryClient.invalidateQueries({
+                                queryKey: ["opportunities", "page", p, oppFilters],
+                            });
+                            // ✅ Prefetch next page
                             const lastPage = metaData?.meta?.last_page ?? 1;
                             if (p < lastPage) {
                                 queryClient.prefetchQuery({
-                                    queryKey: ["opportunities", "page", p + 1, oppFilters], // ✅ Add oppFilters
-                                    queryFn: () => getOpportunityByPage(p + 1, oppFilters), // ✅ Pass filters
+                                    queryKey: ["opportunities", "page", p + 1, oppFilters],
+                                    queryFn: () => {
+                                        const params = buildOpportunityParams(oppFilters);
+                                        return getOpportunityByPage(p + 1, params);
+                                    },
                                 });
                             }
                         }}
                         fetchMeta={async (currentFilters) => {
-                            // ✅ Build params from currentFilters
-                            let params: any = {};
-
-                            if (currentFilters?.selectedPipeline) {
-                                params.pipline_id = currentFilters.selectedPipeline;
-                            }
-
-                            if (currentFilters?.search?.opportunity_name) {
-                                params.opportunity_name = currentFilters.search.opportunity_name;
-                            }
-
+                            const params = buildOpportunityParams(currentFilters);
                             const res = await getOpportunityMetaData(params);
                             if (res?.meta) {
                                 setMetaData({ meta: res.meta, links: res.links });
@@ -248,100 +322,82 @@ export const ListView = ({ tabsValue, setViewValue }: any) => {
                             return res as MetaShape;
                         }}
                         fetchPage={async (p: number, currentFilters) => {
-                            // ✅ Build params from currentFilters
-                            let params: any = { page: p };
-
-                            if (currentFilters?.selectedPipeline) {
-                                params.pipline_id = currentFilters.selectedPipeline;
+                            try {
+                                const params = buildOpportunityParams(currentFilters);
+                                const res = await getOpportunityByPage(p, params);
+                                setOpportunities(res);
+                                return res;
+                            } catch (error) {
+                                console.error('Error fetching opportunities page:', error);
+                                return [];
                             }
-
-                            if (currentFilters?.search?.opportunity_name) {
-                                params.opportunity_name = currentFilters.search.opportunity_name;
-                            }
-
-                            const res = await getOpportunityByPage(p, params);
-                            setOpportunities(res);
-                            return res;
                         }}
                         moduleKey="opportunities"
-                        filters={oppFilters} // ✅ Pass filters prop
+                        filters={oppFilters}
                     />
                 </>
-                ) :
-                (
-                    <>
-                        <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px] ">
-                            <CardContent className="p-0">
-                                <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
-                                {pipelineData.length === 0 ? <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
-                                    {/* <p className="text-sm mt-2">No pipeline found.</p> */}
-
+            ) : (
+                <>
+                    <Card className="w-full rounded-xl shadow-sm py-[-1px] mr-[30px]">
+                        <CardContent className="p-0">
+                            <TableToolbar selectedRowsData={selectedRows} type="pipeline" setViewValue={setViewValue} />
+                            {pipelineData.length === 0 ? (
+                                <div className="text-center text-muted-foreground h-[200px] flex items-center justify-center">
                                     <EmptyCardState
                                         imageSrc={showEmptyIconPipeline}
                                         title="No pipeline found"
                                     />
-
-                                </div> : <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />}
-                            </CardContent>
-                            {/* <ShowAllTagsDialog open={openShowAllTags} setOpen={setOpenShowAllTags} tagsData={tagsData} /> */}
-                            {/* <DeleteConfirmDialog open={openDelete} setOpen={setOpenDelete} /> */}
-                        </Card>
-                        <DataTableNewPagination 
-                            table={pipTable}
-                            page={page}
-                            setPage={(p) => {
-                                setPage(p);
-                                const lastPage = metaData?.meta?.last_page ?? 1;
-                                if (p < lastPage) {
-                                    queryClient.prefetchQuery({
-                                        queryKey: ["pipeline", "page", p + 1, pipFilters], // ✅ Add filters
-                                        queryFn: () => getPipelineByPage(p + 1, pipFilters), // ✅ Pass filters
-                                    });
-                                }
-                            }}
-                            fetchMeta={async (currentFilters) => {
-                                // ✅ Build params from currentFilters
-                                let params: any = {};
-
-                                if (currentFilters?.selectedPipeline) {
-                                    params.pipline_id = currentFilters.selectedPipeline;
-                                }
-
-                                if (currentFilters?.search?.name) {
-                                    params.name = currentFilters.search.name;
-                                } else if (currentFilters?.search?.opportunity_name) {
-                                    params.opportunity_name = currentFilters.search.opportunity_name;
-                                }
-
-                                const res = await getPipelineMetaData(params);
-                                if (res?.meta) {
-                                    setMetaData({ meta: res.meta, links: res.links });
-                                }
-                                return res as MetaShape;
-                            }}
-                            fetchPage={async (p: number, currentFilters) => {
-                                // ✅ Build params from currentFilters
-                                let params: any = { page: p };
-
-                                if (currentFilters?.selectedPipeline) {
-                                    params.pipline_id = currentFilters.selectedPipeline;
-                                }
-
-                                if (currentFilters?.search?.name) {
-                                    params.name = currentFilters.search.name;
-                                } else if (currentFilters?.search?.opportunity_name) {
-                                    params.opportunity_name = currentFilters.search.opportunity_name;
-                                }
-
+                                </div>
+                            ) : (
+                                <CommonTable<Pipeline> columns={pipelineColumns} data={pipelineData} />
+                            )}
+                        </CardContent>
+                    </Card>
+                    <DataTableNewPagination
+                        table={pipTable}
+                        page={page}
+                        setPage={(p) => {
+                            setPage(p);
+                            // ✅ Invalidate current page query
+                            queryClient.invalidateQueries({
+                                queryKey: ["pipeline", "page", p, pipFilters],
+                            });
+                            // ✅ Prefetch next page
+                            const lastPage = metaData?.meta?.last_page ?? 1;
+                            if (p < lastPage) {
+                                queryClient.prefetchQuery({
+                                    queryKey: ["pipeline", "page", p + 1, pipFilters],
+                                    queryFn: () => {
+                                        const params = buildPipelineParams(pipFilters);
+                                        return getPipelineByPage(p + 1, params);
+                                    },
+                                });
+                            }
+                        }}
+                        fetchMeta={async (currentFilters) => {
+                            const params = buildPipelineParams(currentFilters);
+                            const res = await getPipelineMetaData(params);
+                            if (res?.meta) {
+                                setMetaData({ meta: res.meta, links: res.links });
+                            }
+                            return res as MetaShape;
+                        }}
+                        fetchPage={async (p: number, currentFilters) => {
+                            try {
+                                const params = buildPipelineParams(currentFilters);
                                 const res = await getPipelineByPage(p, params);
                                 setPipelineData(res);
                                 return res;
-                            }}
-                            moduleKey="pipeline"
-                            filters={pipFilters} // ✅ Pass filters prop
-                        />
-                    </>
-                )}
+                            } catch (error) {
+                                console.error('Error fetching pipeline page:', error);
+                                return [];
+                            }
+                        }}
+                        moduleKey="pipeline"
+                        filters={pipFilters}
+                    />
+                </>
+            )}
         </div>
     )
 }

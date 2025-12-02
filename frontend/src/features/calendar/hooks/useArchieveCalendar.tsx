@@ -8,8 +8,11 @@ export const useArchieveCalendar = () => {
     mutationFn: (id: string) => archiveCalendar(id),
     onSuccess: () => {
       // Optionally, you can add success handling here
+      queryClient.invalidateQueries({
+        queryKey: ['list-calendars'],
+        refetchType: 'active',
+      })
       toast.success('Calendar archived successfully', { duration: 3000 })
-      queryClient.invalidateQueries({ queryKey: ['list-calendars'] })
     },
     onError: () => {
       toast.error('Failed to archive calendar', { duration: 3000 })

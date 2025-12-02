@@ -52,7 +52,7 @@ const InvoiceSummary: React.FC<InvoiceSummaryProps> = ({ summary }) => {
        lastUpdate: summary?.un_paid_date ?? '-',
     },
     {
-      title: "Upcoming Due (Next 7 Days)",
+      title: "Due in Next 7 Days",
        value: `$${summary?.due_in_7_days ?? 0}`,
       icon: <CircleDollarSign className="w-5 h-5 text-red-500" />,
       color: "text-red-500",
