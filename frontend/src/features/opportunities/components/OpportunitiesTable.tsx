@@ -144,29 +144,38 @@ export default function OpportunitiesTable() {
                 return
             }
 
-            // Convert JSON → CSV
-            const headers = Object.keys(data[0])
+            // Define only the columns you want to export
+            const columnsToExport = [
+                'Opportunity Name',
+                'Stage',
+                'Status',
+                'Opportunity Value',
+                'Opportunity Owner',
+                'Tags',
+                'Contact'
+            ]
+
             const csvRows = []
 
-            // Add header row
-            csvRows.push(headers.join(','))
+            // Add header row with only selected columns
+            csvRows.push(columnsToExport.join(','))
 
-            // Add data rows
+            // Add data rows with only selected columns
             for (const row of data) {
-                const values = headers.map((header) => {
+                const values = columnsToExport.map((header) => {
                     const val = row[header]
-                    // escape quotes and commas safely
+                    // escape quotes and commas safely 
                     if (typeof val === 'string') {
                         return `"${val.replace(/"/g, '""')}"`
                     }
-                    return val
+                    return val ?? '' // handle undefined/null values
                 })
                 csvRows.push(values.join(','))
             }
 
             const csvString = csvRows.join('\n')
 
-            // Create blob and trigger download
+            // Create blob and trigger download 
             const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' })
             const url = URL.createObjectURL(blob)
             const link = document.createElement('a')

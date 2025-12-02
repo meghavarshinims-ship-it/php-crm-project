@@ -46,31 +46,41 @@ public function listBillings(Request $request)
     ->orderBy('created_at', 'desc')
     ->paginate($request->per_page ?? 10);
 
-    // Transform and return the data
+    // Transform output
     $billings->getCollection()->transform(function ($billing) {
+
+        $originalBillingDay = $billing->billing_date; // raw billing_date (day)
         $formattedBillingDate = null;
-        if ($billing->billing_month && $billing->billing_date) {
+
+        // CASE 1: billing_month + billing_date exists → next occurrence logic
+        if ($billing->billing_month && $originalBillingDay) {
             $currentYear = date('Y');
-            $currentMonth = date('n');
-            $currentDay = date('j');
-            
-            // Create the proposed date for current year
             $monthName = \Carbon\Carbon::create()->month($billing->billing_month)->format('F');
-            $dateString = $monthName . ' ' . $billing->billing_date . ' ' . $currentYear;
+
+            $dateString = $monthName . ' ' . $originalBillingDay . ' ' . $currentYear;
             $proposedDate = \Carbon\Carbon::parse($dateString);
-            
-            // If the proposed date has already passed this year, use next year
+
             if ($proposedDate->isPast()) {
-                $dateString = $monthName . ' ' . $billing->billing_date . ' ' . ($currentYear + 1);
-                $formattedBillingDate = \Carbon\Carbon::parse($dateString)->format('m/d/Y');
-            } else {
-                $formattedBillingDate = $proposedDate->format('m/d/Y');
+                $proposedDate->addYear();
             }
+
+            $formattedBillingDate = $proposedDate->format('m/d/Y');
         }
-        
-        // Format created_at and updated_at
-        $createdAt = $billing->created_at ? $billing->created_at->format('m/d/Y') : null;
-        $updatedAt = $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null;
+
+        // CASE 2: billing_month is null, but billing_date exists → use current month
+        if (!$formattedBillingDate && $originalBillingDay) {
+            $formattedBillingDate =
+                now()->format('m') . '/' .
+                str_pad($originalBillingDay, 2, '0', STR_PAD_LEFT) . '/' .
+                now()->format('Y');
+        }
+
+        // CASE 3: No billing_day → fallback to created_at
+        if (!$formattedBillingDate) {
+            $formattedBillingDate = $billing->created_at
+                ? $billing->created_at->format('m/d/Y')
+                : null;
+        }
 
         return [
             'id' => $billing->id,
@@ -79,12 +89,12 @@ public function listBillings(Request $request)
             'billing_type' => $billing->billing_type,
             'cost' => $billing->cost,
             'billing_month' => $billing->billing_month,
-            'billing_date' => $formattedBillingDate, // This now shows the next occurrence
+            'billing_date' => $formattedBillingDate,
             'billing_due_days' => $billing->billing_due_days,
             'tax_percentage' => $billing->tax_percentage,
             'invoice_notes' => $billing->invoice_notes,
-            'created_at' => $createdAt,
-            'updated_at' => $updatedAt,
+            'created_at' => $billing->created_at ? $billing->created_at->format('m/d/Y') : null,
+            'updated_at' => $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null,
             'company_name' => $billing->company->name ?? 'N/A',
             'total' => $billing->total,
             'stop_generating_invoice' => $billing->stop_generating_invoice,
@@ -153,6 +163,10 @@ public function createBilling(Request $request)
                 Log::info("Company selected, using company ID: {$actualCompanyId} for invoice");
             }
 
+            $billingMonth = ($data['billing_frequency'] ?? '') === 'monthly'
+                ? null
+                : ($data['billing_month'] ?? 1);
+
             // ✅ Simple billing users calculation
             $billingUsers = $company->reseller_id 
                 ? Company::where('reseller_id', $company->reseller_id)->count()
@@ -164,7 +178,7 @@ public function createBilling(Request $request)
                 'billing_frequency' => $data['billing_frequency'] ?? null,
                 'billing_type' => $data['billing_type'] ?? null,
                 'cost' => $data['cost'] ?? 0.00,
-                'billing_month' => $data['billing_month'] ?? 1,
+                'billing_month' => $billingMonth,
                 'billing_date' => $data['billing_date'] ?? 1,
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
@@ -1457,7 +1471,7 @@ public function fetchInvoiceDetails(Request $request)
                 'company_phone' => $invoice->company->phone ?? null,
                 'company_address' => $invoice->company->address ?? null,
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
-                'due_date' => Carbon::parse($invoice->due_date)->format('j M Y'),
+                'due_date' => Carbon::parse($invoice->due_date)->format('m/d/Y'),
                 'billing_type' => $invoice->billing_type,
                 'billing_frequency' => $invoice->billing_frequency,
                 'subtotal' => floatval($invoice->total_amount),

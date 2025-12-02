@@ -38,6 +38,7 @@
  "menu": {
   "dashboard": "لوحة التحكم",
   "contact": "جهات الاتصال",
+  "buyer": "المُشتري",
   "opportunity": "الفرص",
   "calendar": "التقويم",
   "assets": "الأصول",
@@ -62,7 +63,61 @@
   "whatsapp": "واتساب",
   "help": "المساعدة",
   "billing": "الفوترة",
-  "bug": "الإبلاغ عن خطأ"
+  "bug": "الإبلاغ عن خطأ",
+  "home_builder":"بُنّاءو المنازل",
+  "community":"المجتمع",
+  "home_designs":"تصاميم المنازل",
+  "qni":"كتيّب QMI",
+  "builder_options":"خيارات البنّاء"
+},
+"contact": {
+  "last_contacted": "آخر تواصل",
+  "phone_no": "رقم الهاتف",
+  "name": "الاسم",
+  "created_by": "تم الإنشاء بواسطة",
+  "tags": "الوسوم",
+  "date": "التاريخ",
+  "action": "الإجراء",
+  "edit": "تعديل",
+  "delete": "حذف",
+  "clear_filter": "مسح الفلتر",
+  "search": "بحث",
+  "add_contact": "إضافة جهة اتصال",
+  "add_tags": "إضافة وسوم",
+  "remove_tags": "إزالة الوسوم",
+  "import": "استيراد جهات الاتصال",
+  "export": "تصدير جهات الاتصال",
+  "filters": "الفلاتر",
+  "advanced_filters": "الفلتر المتقدم",
+  "first_name": "الاسم الأول",
+  "placeholder_first_name": "أدخل الاسم الأول",
+  "last_name": "اسم العائلة",
+  "placeholder_last_name": "أدخل اسم العائلة",
+  "email_addr": "البريد الإلكتروني",
+  "placeholder_email_addr": "أدخل البريد الإلكتروني",
+  "placeholder_phone_no": "أدخل رقم الهاتف",
+  "logs": "السجلات / الملاحظات",
+  "placeholder_logs": "أدخل السجلات / الملاحظات",
+  "realtor": "سمسار عقارات",
+  "placeholder_realtor": "أدخل اسم السمسار",
+  "reset": "إعادة تعيين",
+  "apply": "تطبيق",
+  "contacts_page_title": "جهة اتصال",
+  "buyer_page_title": "المشتري",
+  "delete_confirmation": {
+    "title": "حذف جهة الاتصال",
+    "msg": "هل أنت متأكد أنك تريد حذف جهة الاتصال هذه؟",
+    "multiple_delete": "هل أنت متأكد أنك تريد حذف",
+    "single_contact": "جهة اتصال",
+    "multiple_contact": "جهات اتصال",
+    "cancelButton": "إلغاء",
+    "deleteButton": "حذف"
+  },
+  "details": {
+    "page_title": "تفاصيل جهة الاتصال",
+    "invalid_contact": "معرّف جهة الاتصال غير صالح"
+  }
 }
+
 
 }

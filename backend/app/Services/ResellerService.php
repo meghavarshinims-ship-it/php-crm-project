@@ -383,15 +383,15 @@ private function formatFaviconUrl($logoValue): ?string
     return $logoUrl;
 }
     /** ✅ Update reseller */
-   public function updateReseller(Request $request, $id): array
+ public function updateReseller(Request $request, $id): array
 {
     $reseller = Reseller::findOrFail($id);
-
+ 
     // Load related location models
     $country = $request->country_id ? Country::find($request->country_id) : null;
     $state = $request->state_id ? State::find($request->state_id) : null;
     $city = $request->city_id ? City::find($request->city_id) : null;
-
+ 
     $data = [
         'name' => $request->name,
         'contact_person' => $request->contact_person ?? $request->name,
@@ -403,72 +403,78 @@ private function formatFaviconUrl($logoValue): ?string
         'zip' => $request->zip,
         'business_niche' => $request->business_niche,
     ];
-
+ 
     // Handle location details if provided
     if ($country) {
         $data['country_id'] = $country->id;
         $data['country'] = $country->name;
     }
-
+ 
     if ($state) {
         $data['state_id'] = $state->id;
         $data['state'] = $state->name;
     }
-
+ 
     if ($city) {
         $data['city_id'] = $city->id;
         $data['city'] = $city->name;
     }
-
+ 
     // Update password if provided
     if ($request->filled('password')) {
         $data['password'] = Hash::make($request->password);
     }
-
+ 
     // Handle logo upload
     if ($request->hasFile('reseller_logo')) {
         if ($reseller->reseller_logo) {
             Storage::disk('public')->delete($reseller->reseller_logo);
         }
-
+ 
         $data['reseller_logo'] = $request->file('reseller_logo')->store('resellers/logos', 'public');
-
+ 
         // Sync updated logo with linked company
         $this->syncResellerLogoWithCompany($reseller, $data['reseller_logo']);
     }
-
-     if ($request->hasFile('favicon')) {
+ 
+    if ($request->hasFile('favicon')) {
         if ($reseller->favicon) {
             Storage::disk('public')->delete($reseller->favicon);
         }
-
+ 
         $data['favicon'] = $request->file('favicon')->store('company-favicons', 'public');
-
+ 
         // Sync updated logo with linked company
-       $this->syncResellerFaviconWithCompany($reseller, $data['favicon']);
+        $this->syncResellerFaviconWithCompany($reseller, $data['favicon']);
     }
-
+ 
     // Save updates
     $reseller->update($data);
-
-    // Optionally, also sync business info to the linked company
+ 
+    // Update linked company and sync to tenant database
     if ($reseller->companies()->exists()) {
         $company = $reseller->companies()->first();
-        $company->update([
+       
+        $companyData = [
             'name' => $reseller->business_name ?? $reseller->name,
             'address' => $reseller->address,
             'country_code' => $country?->code,
             'contact_person' => $reseller->contact_person,
             'logo' => $reseller->reseller_logo,
-        ]);
+        ];
+ 
+        // Update the company
+        $company->update($companyData);
+ 
+        // Sync updates to tenant database
+               $this->tenantService->setupTenantDatabaseForCompanyUpdate($company);
     }
-
+ 
     return [
         'reseller' => $reseller->fresh(),
         'message' => 'Reseller updated successfully'
     ];
 }
-
 
     private function syncResellerLogoWithCompany(Reseller $reseller, string $logoPath): void
 {

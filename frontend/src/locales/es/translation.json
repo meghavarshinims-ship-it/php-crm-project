@@ -39,6 +39,7 @@
   "menu": {
   "dashboard": "Panel",
   "contact": "Contactos",
+  "buyer": "Comprador",
   "opportunity": "Oportunidades",
   "calendar": "Calendario",
   "assets": "Activos",
@@ -63,7 +64,61 @@
   "whatsapp": "WhatsApp",
   "help": "Ayuda",
   "billing": "Facturación",
-  "bug": "Reportar un error"
+  "bug": "Reportar un error",
+  "home_builder":"Constructores de viviendas",
+  "community":"Comunidad",
+  "home_designs":"Diseños de casas",
+  "qni":"Folleto QMI",
+  "builder_options":"Opciones del constructor"
+},
+"contact": {
+  "last_contacted": "Último contacto",
+  "phone_no": "Número de teléfono",
+  "name": "Nombre",
+  "created_by": "Creado por",
+  "tags": "Etiquetas",
+  "date": "Fecha",
+  "action": "Acción",
+  "edit": "Editar",
+  "delete": "Eliminar",
+  "clear_filter": "Borrar filtro",
+  "search": "Buscar",
+  "add_contact": "Agregar contacto",
+  "add_tags": "Agregar etiquetas",
+  "remove_tags": "Eliminar etiquetas",
+  "import": "Importar contactos",
+  "export": "Exportar contactos",
+  "filters": "Filtros",
+  "advanced_filters": "Filtro avanzado",
+  "first_name": "Nombre",
+  "placeholder_first_name": "Ingrese el nombre",
+  "last_name": "Apellido",
+  "placeholder_last_name": "Ingrese el apellido",
+  "email_addr": "Correo electrónico",
+  "placeholder_email_addr": "Ingrese el correo electrónico",
+  "placeholder_phone_no": "Ingrese el número de teléfono",
+  "logs": "Registros / Notas",
+  "placeholder_logs": "Ingrese registros / notas",
+  "realtor": "Agente inmobiliario",
+  "placeholder_realtor": "Ingrese el agente inmobiliario",
+  "reset": "Restablecer",
+  "apply": "Aplicar",
+  "contacts_page_title": "Contacto",
+  "buyer_page_title": "Comprador",
+  "delete_confirmation": {
+    "title": "Eliminar contacto",
+    "msg": "¿Está seguro de que desea eliminar este contacto?",
+    "multiple_delete": "¿Está seguro de que desea eliminar",
+    "single_contact": "contacto",
+    "multiple_contact": "contactos",
+    "cancelButton": "Cancelar",
+    "deleteButton": "Eliminar"
+  },
+  "details": {
+    "page_title": "Detalles del contacto",
+    "invalid_contact": "ID de contacto no válido"
+  }
 }
+
 
 }

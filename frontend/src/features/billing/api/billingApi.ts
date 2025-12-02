@@ -33,7 +33,7 @@ export interface Billing {
   billing_frequency: string
   billing_type: string
   cost: number
-  billing_month: number
+  billing_month?: number | null;
   billing_date: number
   billing_due_days: number
   tax_percentage: number

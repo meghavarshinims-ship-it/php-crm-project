@@ -2419,7 +2419,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1">
-                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
+                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} onCloseDocument={() => setShowCreationModel(false)} />}
 
                         <GroupedListRenderer
                             data={documentsData as any}
