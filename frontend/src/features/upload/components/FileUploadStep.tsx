@@ -1,18 +1,16 @@
 // src/features/contacts/components/upload/FileUploadStep.tsx
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X, FileText, AlertCircle } from 'lucide-react';
-import { uploadFile } from '../api/workingAPI';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useUploadFileMutation } from '../hooks/useUploadFileMutation';
+import { FileUploadResponse } from '@/lib/api';
 
 interface FileUploadStepProps {
-    onFileSelect: (file: File) => void;
-    isUploading: boolean;
-    uploadProgress: number;
-    importMode: string;
-    onImportModeChange: (mode: string) => void;
-    error?: string | null;
+    setUploadProgress: (progress: number) => void;
+    setCurrentStep: (step: 'upload' | 'mapping' | 'progress') => void;
+    setInitiatedResponse: (response: FileUploadResponse) => void
 }
 
 const IMPORT_MODES = [
@@ -25,17 +23,18 @@ const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
 const ALLOWED_EXTENSIONS = ['.csv'];
 
 export const FileUploadStep: React.FC<FileUploadStepProps> = ({
-    onFileSelect,
-    isUploading,
-    uploadProgress,
-    importMode,
-    onImportModeChange,
-    error
+    setUploadProgress,
+    setCurrentStep,
+    setInitiatedResponse
+    // importMode,
 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [dragActive, setDragActive] = useState(false);
     const [fileError, setFileError] = useState<string | null>(null);
+    const { mutation, progress, initiatedResponse } = useUploadFileMutation();
+    const [importMode, setImportMode] = useState('create-update');
+
 
     const validateFile = (file: File): { valid: boolean; error?: string } => {
         // Check file size
@@ -64,7 +63,13 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         const file = e.target.files?.[0];
         if (file) {
             processFile(file);
-            uploadFile(file);
+            mutation.mutate({
+                file,
+                onProgress: (progress) => {
+                    console.log(`Upload progress: ${progress}%`);
+                    setUploadProgress(progress);
+                }
+            });
         }
     };
 
@@ -80,7 +85,6 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         }
 
         setSelectedFile(file);
-        onFileSelect(file);
     };
 
     const handleDrag = (e: React.DragEvent) => {
@@ -121,6 +125,13 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
     };
 
+    useEffect(() => {
+        if (initiatedResponse.success) {
+            setCurrentStep('mapping');
+            setInitiatedResponse(initiatedResponse);
+        }
+    }, [initiatedResponse, setCurrentStep, setInitiatedResponse]);
+
     return (
         <div className="space-y-6">
             {/* File Upload Area */}
@@ -130,7 +141,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     : fileError
                         ? 'border-red-300 bg-red-50'
                         : 'border-gray-300 hover:border-blue-400'
-                    } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
+                    } ${progress > 0 ? 'pointer-events-none opacity-60' : ''}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
@@ -141,7 +152,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     type="file"
                     accept=".csv"
                     onChange={handleFileChange}
-                    disabled={isUploading}
+                    disabled={progress > 0}
                     className="hidden"
                     id="file-upload"
                 />
@@ -171,7 +182,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                                 <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
                             </div>
                         </div>
-                        {!isUploading && (
+                        {progress < 1 && (
                             <button
                                 onClick={handleRemoveFile}
                                 className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -185,12 +196,12 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
             </div>
 
             {/* Error Display */}
-            {(fileError || error) && (
+            {(fileError) && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start">
                     <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
                         <p className="text-sm font-medium text-red-800">Upload Error</p>
-                        <p className="text-sm text-red-700 mt-1">{fileError || error}</p>
+                        <p className="text-sm text-red-700 mt-1">{fileError}</p>
                     </div>
                 </div>
             )}
@@ -203,8 +214,8 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
 
                 <Select
                     value={importMode}
-                    onValueChange={onImportModeChange}
-                    disabled={isUploading}
+                    onValueChange={(value) => setImportMode(value)}
+                    disabled={progress > 0}
                 >
                     <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
                         <SelectValue placeholder="Select import mode" />
@@ -232,16 +243,16 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
             </div>
 
             {/* Upload Progress */}
-            {isUploading && (
+            {progress > 0 && (
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-gray-700">Uploading file...</span>
-                        <span className="text-sm font-medium text-gray-700">{Math.round(uploadProgress)}%</span>
+                        <span className="text-sm font-medium text-gray-700">{Math.round(progress)}%</span>
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
                         <div
                             className="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
-                            style={{ width: `${uploadProgress}%` }}
+                            style={{ width: `${progress}%` }}
                         />
                     </div>
                 </div>

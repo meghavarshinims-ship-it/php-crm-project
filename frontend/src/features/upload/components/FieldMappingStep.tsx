@@ -8,9 +8,10 @@ const FieldMappingStep: React.FC<{
     onMappingChange: (index: number, mappedTo: string) => void;
     onContinue: () => void;
     onBack: () => void;
-}> = ({ fields, onMappingChange, onContinue, onBack }) => {
+    initiatedResponse: any;
+}> = ({ fields, onMappingChange, onContinue, onBack, initiatedResponse }) => {
     const pendingCount = fields.filter(f => f.status === 'pending').length;
-
+    console.log(initiatedResponse)
     return (
         <div className="space-y-6">
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

@@ -72,15 +72,14 @@ export interface UploadField {
 
 export interface FileUploadResponse {
   success: boolean;
-  data: {
-    fileId: string;
-    fileName: string;
-    fileSize: number;
-    rowCount: number;
-    fields: UploadField[];
-    previewRows: Record<string, any>[];
-  };
+  message: string;
+  upload_id?: number;
+  progress: number;
+  timestamp?: string;
+  file_size?: number;
+  data?: any
 }
+
 
 export interface ImportRequest {
   fileId: string;

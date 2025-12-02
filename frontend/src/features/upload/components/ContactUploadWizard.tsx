@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
-import { simulateFileUpload, simulateImport, UploadField, UploadProgress } from '../types/types_constants';
+import { UploadField, UploadProgress } from '../types/types_constants';
 import { CheckCircle } from 'lucide-react';
 import ImportProgressStep from './ProgressStep';
 import FieldMappingStep from './FieldMappingStep';
 import FileUploadStep from './FileUploadStep';
+import { FileUploadResponse } from '@/lib/api';
 
 
 const ContactUploadWizard: React.FC = () => {
   const [currentStep, setCurrentStep] = useState<'upload' | 'mapping' | 'progress'>('upload');
-  const [importMode, setImportMode] = useState('create-update');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [initiatedResponse, setInitiatedResponse] = useState<FileUploadResponse>({success: false, message: '', progress: 0});
+  // const [importMode, setImportMode] = useState('create-update');
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [isUploading, setIsUploading] = useState(false);
-  const [fileId, setFileId] = useState<string | null>(null);
   const [fields, setFields] = useState<UploadField[]>([]);
   const [importProgress, setImportProgress] = useState<UploadProgress>({
     stage: 'uploading',
@@ -20,69 +19,12 @@ const ContactUploadWizard: React.FC = () => {
     message: 'Preparing import...'
   });
 
-  const handleFileSelect = async (file: File) => {
-    setSelectedFile(file);
-    setIsUploading(true);
-    setUploadProgress(0);
-
-    // Simulate upload progress
-    const progressInterval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 90) {
-          clearInterval(progressInterval);
-          return prev;
-        }
-        return prev + 10;
-      });
-    }, 150);
-
-    try {
-      const result = await simulateFileUpload(file);
-      setUploadProgress(100);
-      setFileId(result.fileId);
-      setFields(result.fields);
-      
-      setTimeout(() => {
-        setIsUploading(false);
-        setCurrentStep('mapping');
-      }, 500);
-    } catch (error) {
-      console.error('Upload failed:', error);
-      setIsUploading(false);
-    }
-  };
-
   const handleMappingChange = (index: number, mappedTo: string) => {
     setFields(prev => prev.map((field, i) => 
       i === index 
         ? { ...field, mappedTo, status: mappedTo ? 'mapped' : 'pending' }
         : field
     ));
-  };
-
-  const handleImportStart = async () => {
-    setCurrentStep('progress');
-    
-    const mappings = fields.reduce((acc, field) => {
-      if (field.mappedTo) {
-        acc[field.columnHeader] = field.mappedTo;
-      }
-      return acc;
-    }, {} as Record<string, string>);
-
-    const stages: UploadProgress[] = [
-      { stage: 'parsing', percentage: 25, message: 'Parsing CSV file...' },
-      { stage: 'mapping', percentage: 50, message: 'Mapping fields...' },
-      { stage: 'importing', percentage: 75, message: 'Importing contacts...' },
-      { stage: 'complete', percentage: 100, message: 'Import completed successfully!' }
-    ];
-
-    for (const stage of stages) {
-      setImportProgress(stage);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    }
-
-    await simulateImport(fileId!, mappings, importMode);
   };
 
   return (
@@ -137,11 +79,10 @@ const ContactUploadWizard: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm p-6">
           {currentStep === 'upload' && (
             <FileUploadStep
-              onFileSelect={handleFileSelect}
-              isUploading={isUploading}
-              uploadProgress={uploadProgress}
-              importMode={importMode}
-              onImportModeChange={setImportMode}
+              setUploadProgress={setUploadProgress}
+              setCurrentStep={setCurrentStep}
+              setInitiatedResponse={setInitiatedResponse}
+              // importMode={importMode}
             />
           )}
 
@@ -149,8 +90,9 @@ const ContactUploadWizard: React.FC = () => {
             <FieldMappingStep
               fields={fields}
               onMappingChange={handleMappingChange}
-              onContinue={handleImportStart}
+              onContinue={() => setCurrentStep('progress')}
               onBack={() => setCurrentStep('upload')}
+              initiatedResponse={initiatedResponse}
             />
           )}
 
