@@ -233,8 +233,8 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                                 : "Select date range"}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent>
-                        <Calendar
+                    <PopoverContent className="w-full">
+                        <Calendar className="w-full"
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
