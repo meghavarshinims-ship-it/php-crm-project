@@ -1,10 +1,10 @@
 // src/components/contact/ContactHeader.tsx
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Pencil } from 'lucide-react';
 import { Tag } from '../types/ContactFormTypes';
-
+import ShowAllTagsDialog from '../../components/ContactTable/dialogs/ShowAllTagsDialog';
 interface ContactHeaderProps {
     contact: any;
     contactTags: Tag[];
@@ -26,6 +26,7 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
     setCollapsedAll,
     onProfileUpload,
 }) => {
+    const [showTagModal, setShowTagModal] = useState(false);
     return (
         <div className="flex items-center gap-4 px-4 py-4 bg-white lg:sticky lg:top-0 lg:z-10 lg:w-full lg:h-20">
             <div className="relative w-12 h-12 group">
@@ -57,7 +58,7 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
 
                 {contactTags.length > 0 && (
                     <div className="flex gap-1 text-[10px] mt-1 flex-wrap items-center overflow-auto h-[44px]">
-                        {contactTags.map((tag, i) => (
+                        {contactTags.slice(0,1).map((tag, i) => (
                             <span
                                 key={tag.name}
                                 className={`inline-flex items-center text-md rounded-md ${colorClasses[i % 3]} px-[15px]`}
@@ -66,9 +67,24 @@ export const ContactHeader: React.FC<ContactHeaderProps> = ({
                                 <span className="font-semibold text-xs">{tag.name}</span>
                             </span>
                         ))}
+
+                        {contactTags.length > 1 && (
+                            <button
+                                onClick={() => setShowTagModal(true)}
+                                className="font-semibold text-xs p-[3.5px] px-[12px] border-2 border-[#E2E4E9] text-md rounded-md cursor-pointer hover:bg-[#F3F4F8]"
+                            >
+                                +{contactTags.length - 1}
+                            </button>
+                        )}
+
                     </div>
                 )}
             </div>
+           <ShowAllTagsDialog
+            open={showTagModal}
+            setOpen={setShowTagModal}
+            tagsData={contactTags}
+            />
             <div>
                 <span
                     onClick={() => setCollapsedAll(!collapsedAll)}

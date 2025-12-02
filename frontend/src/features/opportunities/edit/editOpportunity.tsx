@@ -174,11 +174,11 @@ type TabKey =
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
-  { value: 'tasks', label: 'Tasks' },
-  { value: 'notes', label: 'Note' },
   { value: 'calls', label: 'Calls' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Task' },
 ]
 // type Props = {
 //     open: boolean;
@@ -2474,7 +2474,7 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
       </h3>
 
@@ -2490,7 +2490,7 @@ function FormSkeleton() {
         </div>
       </div>
 
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         Opportunity Details
       </h3>
 
@@ -2765,7 +2765,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   return (
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+        <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
           {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
         {/* {loading && (
@@ -2788,7 +2788,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2816,7 +2816,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Email
                   </Label>
                   <Input
@@ -2864,7 +2864,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='phone_no'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Phone No
                   </Label>
                   <PhoneInput
@@ -2891,7 +2891,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm'>
               Additional Contacts (Max:10)
             </Label>
             <Popover>
@@ -2944,7 +2944,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
         </div>
         <div className='translate-y-[-20px]'>
-          <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+          <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
             Opportunity Details
           </h3>
         </div>
@@ -2962,7 +2962,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2984,7 +2984,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3015,7 +3015,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm gap-0'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3068,7 +3068,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3104,7 +3104,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Opportunity Value
                   </Label>
                   <Input
@@ -3134,7 +3134,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <TeamMemberSearch
                   label={
-                    <Label className='mb-1'>
+                    <Label className='mb-2 gap-0'>
                       Owner<span className='text-red-500'>*</span>
                     </Label>
                   }
@@ -3179,7 +3179,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input className='translate-y-[-6.5px]' {...field} placeholder='Enter Business ' />
+                  <Input className='' {...field} placeholder='Enter Business ' />
                 </div>
               )}
             />
@@ -3424,7 +3424,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
             Add Attachment
           </Label>
           <Controller
@@ -3822,7 +3822,7 @@ const EditOpportunities = ({ }) => {
                 </Button>
               )}
             </div>
-            <div className='flex-1 pr-1'>
+            <div className='flex-1 mx-2'>
               {showCreationModel && (
                 <CreationModel
                   mode={editOpportunityActiveTab}
