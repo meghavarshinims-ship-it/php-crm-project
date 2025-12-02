@@ -419,10 +419,14 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
-            case 'Contact DND Mail':
-                //case 'Remove Contact Tag':    
-                $contact = Contact::with('tags')->find($module_id);
+            case 'Contact DND Mail':  
+                $contact = Contact::with(['tags','owner'])->find($module_id);
                 if ($contact) {
+                    if($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag'){
+                        $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
+                    }else{
+                        $contact->toemail_sequence = $contact->email;
+                    }    
                     $contact->toemail_sequence = $contact->email;
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
