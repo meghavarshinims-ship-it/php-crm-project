@@ -214,10 +214,10 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                     className="pl-10 pr-4 py-1.5 border border-gray-300 rounded-md w-full sm:w-72"
                 />
             </div>
-            <div className="flex justify-between items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
-                <div className='flex gap-2'>
+            <div className="flex justify-start items-start lg:justify-between lg:items-center w-full pt-3 pb-3 flex-col lg:flex-row gap-3 lg:gap-0">
+                <div className='flex gap-1 sm:gap-2'>
                     {/* Left: Search + Filters */}
-                    <div className="flex justify-center items-center w-full lg:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
+                    <div className="flex justify-center items-center w-full xl:w-1/2 xl:w-auto flex-wrap gap-2 lg:justify-start">
 
                         {/* <MultiSelectDropdown label="Priority" options={priorities} widthClass="w-auto" clearAllFiltersObj={clearAllFiltersObj} /> */}
                         {industryType === 'homeBuilder' && <MultiSelectDropdown label="Change Status" options={changeStatusOptions} widthClass="w-auto" selectedRows={selectedRows} clearAllFiltersObj={clearAllFiltersObj} setSelectedRows={setSelectedRows} />}
@@ -237,7 +237,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                 </div>
 
                 {/* Right: Icon Buttons */}
-                <div className="flex justify-center items-center gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end">
+                <div className="flex justify-end items-center gap-1.5 md:gap-3 rctlButtonSvgHeightWidth w-full lg:w-1/2 xl:w-auto flex-wrap lg:justify-end">
                     {/* <Button variant="default" size="icon" className='hover:bg-gray-400 hover:shadow bg-[var(--crm-btn-color)]' onClick={handleAddContact}>
                         <svg
                             width="14"
@@ -256,7 +256,7 @@ export default function TableToolbar({ selectedRowsData, setSelectedRows }: Tabl
                     </Button> */}
 
                     <TooltipProvider>
-                        <div className="flex gap-2">
+                        <div className="flex gap-1.5 md:gap-2">
                             {/* Add Contact */}
                             {permission.includes('contacts.add') &&
                                 <Tooltip>
