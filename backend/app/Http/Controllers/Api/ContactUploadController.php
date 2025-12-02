@@ -67,6 +67,7 @@ class ContactUploadController extends Controller
             return response()->json([
                 'message' => 'File uploaded successfully',
                 'upload_id' => $upload->id,
+                'data' => $this->getMappingArray($upload->id),
                 'progress' => 100
             ]);
         }
@@ -81,7 +82,7 @@ class ContactUploadController extends Controller
     /**
      * Get mapping: static DB fields + file headers
      */
-    public function mapping(Request $request, $upload_id)
+    public function getMappingArray($upload_id)
     {
         $upload = ContactUpload::findOrFail($upload_id);
 
@@ -96,6 +97,12 @@ class ContactUploadController extends Controller
              'home_phone_no' => 'Secondary Phone Number',
              'tags' => 'Tags',
              'source' => 'Source',
+             'followers' => 'Followers',
+             'country' => 'Country',
+             'state' => 'State',
+             'city' => 'City',
+             'zip_code' => 'Zip Code',
+             'address' => 'Address',
         ];
 
         $filePath = storage_path('app/' . $upload->file_path);
@@ -142,14 +149,14 @@ class ContactUploadController extends Controller
             ];
         }       
 
-        return response()->json([
+        return [
             'upload_id' => $upload->id,
             'file_name' => $upload->file_name,
             'type' => $upload->type,
             'static_mapping' => $staticMapping,
             'file_mapping' => $finalMapping,
            
-        ]);
+        ];
     }
 
     /**
