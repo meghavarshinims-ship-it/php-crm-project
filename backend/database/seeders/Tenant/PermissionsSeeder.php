@@ -337,21 +337,13 @@ class PermissionsSeeder extends Seeder
             ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
             ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
             ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
-            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],
-
-            ['name' => 'assets.access', 'display_name' => 'Assets', 'module' => 'assets', 'action' => 'access'],
-            ['name' => 'assets.add', 'display_name' => 'Create Asset', 'module' => 'assets', 'action' => 'add'],
-            ['name' => 'assets.edit', 'display_name' => 'Edit Asset', 'module' => 'assets', 'action' => 'edit'],
-            ['name' => 'assets.view', 'display_name' => 'View Asset', 'module' => 'assets', 'action' => 'view'],
-            ['name' => 'assets.delete', 'display_name' => 'Delete Asset', 'module' => 'assets', 'action' => 'delete'],
+            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
 
             ['name' => 'sites.access', 'display_name' => 'Sites', 'module' => 'sites', 'action' => 'access'],
             ['name' => 'sites.add', 'display_name' => 'Create Sites', 'module' => 'sites', 'action' => 'add'],
             ['name' => 'sites.edit', 'display_name' => 'Edit Sites', 'module' => 'sites', 'action' => 'edit'],
             ['name' => 'sites.view', 'display_name' => 'View Sites', 'module' => 'sites', 'action' => 'view'],
             ['name' => 'sites.delete', 'display_name' => 'Delete Sites', 'module' => 'sites', 'action' => 'delete'],
-
-
 
         ];
 

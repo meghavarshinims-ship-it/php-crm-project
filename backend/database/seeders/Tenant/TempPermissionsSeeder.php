@@ -12,7 +12,7 @@ class TempPermissionsSeeder extends Seeder
     public function run()
     {
         // -----------------------------------------------------
-        // PERMISSIONS TO INSERT OR UPDATE
+        // PERMISSIONS TO INSERT (NO UPDATE)
         // -----------------------------------------------------
 
         $permissions = [
@@ -57,33 +57,79 @@ class TempPermissionsSeeder extends Seeder
             ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
             ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
             ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],
-
-            ['name' => 'assets.access', 'display_name' => 'Assets', 'module' => 'assets', 'action' => 'access'],
-            ['name' => 'assets.add', 'display_name' => 'Create Asset', 'module' => 'assets', 'action' => 'add'],
-            ['name' => 'assets.edit', 'display_name' => 'Edit Asset', 'module' => 'assets', 'action' => 'edit'],
-            ['name' => 'assets.view', 'display_name' => 'View Asset', 'module' => 'assets', 'action' => 'view'],
-            ['name' => 'assets.delete', 'display_name' => 'Delete Asset', 'module' => 'assets', 'action' => 'delete'],
+            
         ];
 
         // -----------------------------------------------------
-        // INSERT / UPDATE PERMISSIONS
+        // INSERT PERMISSIONS (NO UPDATE)
         // -----------------------------------------------------
         foreach ($permissions as $permission) {
-            Permission::updateOrCreate(
-                ['name' => $permission['name']],   // match by name
-                $permission                        // update module, action, display_name
-            );
+            Permission::firstOrCreate($permission);
         }
 
         // -----------------------------------------------------
-        // FIX MODULE NAME FOR SITES (RENAMING)
+        // LOAD ONLY THESE PERMISSIONS
         // -----------------------------------------------------
-        Permission::where('module', 'settings.sites')
-            ->update([
-                'module' => 'sites',
-                'name'   => DB::raw("REPLACE(name, 'settings.sites.', 'sites.')")
-            ]);
+        $permissionNames = array_column($permissions, 'name');
 
-        $this->command->info('Temp permissions updated successfully.');
+        $allPermissions = Permission::whereIn('name', $permissionNames)->get();
+
+        // -----------------------------------------------------
+        // CREATE ROLES
+        // -----------------------------------------------------
+
+        $roles = [
+            'super_admin' => 'Super Admin',
+            'general_user' => 'General User',
+            'administrator' => 'Administrator',
+        ];
+
+        foreach ($roles as $slug => $name) {
+            $role = Role::firstOrCreate(['slug' => $slug], ['name' => $name]);
+
+            $role->is_protected = true;
+            $role->save();
+        }
+
+        // -----------------------------------------------------
+        // SUPER ADMIN → GETS ALL NEW PERMISSIONS
+        // -----------------------------------------------------
+        $superAdminRole = Role::where('slug', 'super_admin')->first();
+        $superAdminRole->permissions()->sync($allPermissions->pluck('id'));
+
+        // -----------------------------------------------------
+        // EXCLUSION LIST FOR ADMIN & USER
+        // -----------------------------------------------------
+        $homeBuilderModules = [
+            'home_builders.community',
+            'home_builders.home_designs',
+            'home_builders.model_homes',
+            'home_builders.qmi_brochure',
+            'home_builders.settings',
+        ];
+
+        // -----------------------------------------------------
+        // ADMIN PERMISSIONS (REMOVE HOME BUILDER MODULES)
+        // -----------------------------------------------------
+        $adminPermissions = $allPermissions
+            ->whereNotIn('module', $homeBuilderModules)
+            ->pluck('id')
+            ->toArray();
+
+        $adminRole = Role::where('slug', 'administrator')->first();
+        $adminRole->permissions()->sync($adminPermissions);
+
+        // -----------------------------------------------------
+        // GENERAL USER PERMISSIONS (NO EMPLOYEES + NO HOME BUILDER)
+        // -----------------------------------------------------
+        $generalUserPermissions = $allPermissions
+            ->whereNotIn('module', array_merge(['employees'], $homeBuilderModules))
+            ->pluck('id')
+            ->toArray();
+
+        $generalUser = Role::where('slug', 'general_user')->first();
+        $generalUser->permissions()->sync($generalUserPermissions);
+
+        $this->command->info('Permissions and roles seeded successfully.');
     }
 }
