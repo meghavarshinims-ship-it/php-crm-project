@@ -53,7 +53,8 @@ export default function MediaStorage() {
     driveStatus: { data: storage, isLoading, ...storageStatus },
     files,
     folders,
-    isLoading: loadingCreation,
+    isLoading: loadingCreation ,
+    isfolderLoading,
     updatingStorageProvider,
     isTrashEnabled,
     handleChangeDrive,
@@ -181,8 +182,9 @@ export default function MediaStorage() {
       size: file.size ? `${(file.size / 1024).toFixed(2)} KB` : 'Unknown',
       thumbnail: file.thumbnailLink || '',
       updatedOn: new Date(file.timestamp).toLocaleDateString(),
-      url: file.webViewLink,
+      url: file.webViewLink || '',
       timestamp: file.timestamp,
+       fromType: file?.fromType || '',
     }))
 
   return (
@@ -206,6 +208,7 @@ export default function MediaStorage() {
           onAddFile={handleUploadFiles}
           onAddFolder={() => setCreateFolderOpen(true)}
           isLoading={loadingCreation}
+          isfolderLoading={isfolderLoading}
           
         />
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
@@ -7,11 +7,13 @@ import {
   AlertCircle,
   Check,
   CheckCheck,
+  Edit,
   // Edit,
   // Download,
   Loader2,
   Mail,
   MessageSquareMore,
+  Pencil,
   PhoneIcon,
   Search,
   Smile,
@@ -37,7 +39,6 @@ import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
   getContact,
-  getEmployees,
   getFollowUps,
   getIndustries,
   // getIndustryTypes,
@@ -193,6 +194,7 @@ type TaskCardProps = {
   onDelete?: () => void
   description: string
   attachments: any[]
+  onEdit?: () => void
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -325,6 +327,7 @@ function TaskCard({
   onDelete,
   description,
   attachments,
+  onEdit,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   // const statusColor = {
@@ -415,14 +418,14 @@ function TaskCard({
           </div>
         </div>
 
-        {/* <button className="text-gray-400 self-end sm:self-auto"
+        <button className="text-gray-400 self-end sm:self-auto"
           onClick={(e) => {
             e.stopPropagation();
-            // onEdit();   // using parent callback
+            onEdit?.();
           }}
         >
           <Edit className="w-4 h-4" />
-        </button> */}
+        </button>
         <button
           className='self-end text-gray-400 hover:text-red-500 sm:self-auto'
           onClick={onDelete}
@@ -548,6 +551,7 @@ function transformNotes(rawData: any[]) {
 
 type NoteCardProps = Note & {
   onDelete?: () => void
+  onEdit?: () => void
 }
 
 function NoteCard({
@@ -556,6 +560,7 @@ function NoteCard({
   content,
   date,
   onDelete,
+  onEdit,
   attachments,
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
@@ -662,7 +667,10 @@ function NoteCard({
           )}
         </div>
 
-        <div className='mt-1 flex justify-end sm:mt-0 sm:items-start sm:justify-center'>
+        <div className='flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-3'>
+          <button onClick={onEdit} className="text-gray-400 hover:text-blue-500">
+            <Pencil className="w-4 h-4" />
+          </button>
           <button
             onClick={onDelete}
             className='text-gray-400 hover:text-red-500'
@@ -2553,7 +2561,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ] = await Promise.all([
         getPipelines(),
         getStatuses(),
-        getEmployees(),
+        // getEmployees(),
         getContact(),
         getTags(),
         // getIndustryTypes(),
@@ -3099,7 +3107,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 translate-y-2 text-sm'>
                     Opportunity Value
                   </Label>
-                  <Input {...field} type='number' step='0.01' />
+                  <Input
+                    {...field}
+                    type="number"
+                    step="0.01"
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
                 </div>
               )}
             />
@@ -3138,7 +3155,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name="followers"
               render={({ field }) => (
                 <TeamMemberMultiSelect
-                  label="Follower"
+                  label="Followers"
                   value={field.value ?? []}
                   onValueChange={(val) => {
                     const ownerId = form.getValues("ownerId");
@@ -3505,6 +3522,9 @@ const EditOpportunities = ({ }) => {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
+  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+  const [selectedTask, setSelectedTask] = useState<any>(null)
+  const [editMode, setEditMode] = useState(false)
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
@@ -3663,6 +3683,19 @@ const EditOpportunities = ({ }) => {
     setShowWhatsAppChat(true)
   }
 
+  const handleEditTask = async (task: any) => {
+    try {
+      setEditMode(true)
+      setShowCreationModel(true)
+
+      const res = await axios.get(`/tasks/${task.id}`)
+      setSelectedTask(res.data.data)
+    } catch (err) {
+      toast.error("Failed to fetch task details")
+      console.log(err)
+    }
+  }
+
   useEffect(() => {
     if (showTextChat) {
       fetchMessagesLogs('SMS')
@@ -3798,6 +3831,11 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  taskData={selectedTask}
+                  editMode={editMode}
+                  setEditMode={setEditMode}
+                  setSelectedTask={setSelectedTask}
+                  setShowCreationModel={setShowCreationModel}
                 />
               )}
 
@@ -3832,6 +3870,7 @@ const EditOpportunities = ({ }) => {
                       setDeleteTaskId(task.id)
                       setOpenConfirmDeleteTask(true)
                     }}
+                    onEdit={() => handleEditTask(task)}
                   />
                 )}
               />
@@ -3892,6 +3931,7 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  selectedNoteId={selectedNoteId}
                 />
               )}
 
@@ -3920,6 +3960,10 @@ const EditOpportunities = ({ }) => {
                       onDelete={() => {
                         setDeleteNotesId(note.id)
                         setOpenConfirmDeleteNotes(true)
+                      }}
+                      onEdit={() => {
+                        setSelectedNoteId(note.id)
+                        setShowCreationModel(true)
                       }}
                     />
                   )}

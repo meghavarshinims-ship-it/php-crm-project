@@ -1327,8 +1327,7 @@ function NoteCard({ author, avatar, content, date, onDelete, onEdit, attachments
         if (contentElement.current) {
             contentElement.current.innerHTML = content
         }
-    }, [content]);
-
+    }, [content]);   
     return (
         <div className="border rounded-xl p-4 flex flex-col gap-2 shadow-sm bg-white">
             <div className="flex flex-col sm:flex-row justify-between gap-4 w-full">
@@ -2419,7 +2418,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
                 <TabsContent value="document" className="flex flex-col h-full overflow-y-auto pr-1" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                     <div className="flex-1">
-                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} />}
+                        {showCreationModel && <CreationModel mode={activeTab} profileData={profileData} onCloseDocument={() => setShowCreationModel(false)} />}
 
                         <GroupedListRenderer
                             data={documentsData as any}

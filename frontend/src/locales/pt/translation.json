@@ -36,6 +36,7 @@
   "menu": {
   "dashboard": "Painel",
   "contact": "Contatos",
+  "buyer": "Comprador",
   "opportunity": "Oportunidades",
   "calendar": "Calendário",
   "assets": "Ativos",
@@ -60,6 +61,59 @@
   "whatsapp": "WhatsApp",
   "help": "Ajuda",
   "billing": "Cobrança",
-  "bug": "Reportar um erro"
+  "bug": "Reportar um erro",
+  "home_builder":"Construtores de casas",
+  "community":"Comunidade",
+  "home_designs":"Designs de casas",
+  "qni":"Folheto QMI",
+  "builder_options":"Opções do construtor"
+},
+"contact": {
+  "last_contacted": "Último contato",
+  "phone_no": "Número de telefone",
+  "name": "Nome",
+  "created_by": "Criado por",
+  "tags": "Etiquetas",
+  "date": "Data",
+  "action": "Ação",
+  "edit": "Editar",
+  "delete": "Excluir",
+  "clear_filter": "Limpar filtro",
+  "search": "Pesquisar",
+  "add_contact": "Adicionar contato",
+  "add_tags": "Adicionar etiquetas",
+  "remove_tags": "Remover etiquetas",
+  "import": "Importar contatos",
+  "export": "Exportar contatos",
+  "filters": "Filtros",
+  "advanced_filters": "Filtro avançado",
+  "first_name": "Primeiro nome",
+  "placeholder_first_name": "Insira o primeiro nome",
+  "last_name": "Sobrenome",
+  "placeholder_last_name": "Insira o sobrenome",
+  "email_addr": "Endereço de e-mail",
+  "placeholder_email_addr": "Insira o endereço de e-mail",
+  "placeholder_phone_no": "Insira o número de telefone",
+  "logs": "Registros / Notas",
+  "placeholder_logs": "Insira registros / notas",
+  "realtor": "Corretor",
+  "placeholder_realtor": "Insira o corretor",
+  "reset": "Redefinir",
+  "apply": "Aplicar",
+  "contacts_page_title": "Contato",
+  "buyer_page_title": "Comprador",
+  "delete_confirmation": {
+    "title": "Excluir Contato",
+    "msg": "Tem certeza de que deseja excluir este contato?",
+    "multiple_delete": "Tem certeza de que deseja excluir",
+    "single_contact": "contato",
+    "multiple_contact": "contatos",
+    "cancelButton": "Cancelar",
+    "deleteButton": "Excluir"
+  },
+  "details": {
+    "page_title": "Detalhes do contato",
+    "invalid_contact": "ID de contato inválido"
+  }
 }
 }
