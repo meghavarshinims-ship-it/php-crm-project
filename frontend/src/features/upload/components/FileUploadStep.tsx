@@ -1,0 +1,250 @@
+// src/features/contacts/components/upload/FileUploadStep.tsx
+
+import React, { useRef, useState } from 'react';
+import { Upload, X, FileText, AlertCircle } from 'lucide-react';
+import { uploadFile } from '../api/workingAPI';
+
+interface FileUploadStepProps {
+    onFileSelect: (file: File) => void;
+    isUploading: boolean;
+    uploadProgress: number;
+    importMode: string;
+    onImportModeChange: (mode: string) => void;
+    error?: string | null;
+}
+
+const IMPORT_MODES = [
+    { value: 'create-update', label: 'Create and update contacts' },
+    { value: 'create', label: 'Create contacts' },
+    { value: 'update', label: 'Update contacts' }
+];
+
+const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
+const ALLOWED_EXTENSIONS = ['.csv'];
+
+export const FileUploadStep: React.FC<FileUploadStepProps> = ({
+    onFileSelect,
+    isUploading,
+    uploadProgress,
+    importMode,
+    onImportModeChange,
+    error
+}) => {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [dragActive, setDragActive] = useState(false);
+    const [fileError, setFileError] = useState<string | null>(null);
+
+    const validateFile = (file: File): { valid: boolean; error?: string } => {
+        // Check file size
+        if (file.size > MAX_FILE_SIZE) {
+            return {
+                valid: false,
+                error: `File size exceeds 1GB limit. Current size: ${(file.size / 1024 / 1024 / 1024).toFixed(2)}GB`
+            };
+        }
+
+        // Check file extension
+        const fileName = file.name.toLowerCase();
+        const hasValidExtension = ALLOWED_EXTENSIONS.some(ext => fileName.endsWith(ext));
+
+        if (!hasValidExtension) {
+            return {
+                valid: false,
+                error: 'Invalid file type. Please upload a CSV file (.csv)'
+            };
+        }
+
+        return { valid: true };
+    };
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            processFile(file);
+            uploadFile(file);
+        }
+    };
+
+    const processFile = (file: File) => {
+        setFileError(null);
+
+        const validation = validateFile(file);
+
+        if (!validation.valid) {
+            setFileError(validation.error || 'Invalid file');
+            setSelectedFile(null);
+            return;
+        }
+
+        setSelectedFile(file);
+        onFileSelect(file);
+    };
+
+    const handleDrag = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (e.type === 'dragenter' || e.type === 'dragover') {
+            setDragActive(true);
+        } else if (e.type === 'dragleave') {
+            setDragActive(false);
+        }
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragActive(false);
+
+        const file = e.dataTransfer.files?.[0];
+        if (file) {
+            processFile(file);
+        }
+    };
+
+    const handleRemoveFile = () => {
+        setSelectedFile(null);
+        setFileError(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    const formatFileSize = (bytes: number): string => {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    };
+
+    return (
+        <div className="space-y-6">
+            {/* File Upload Area */}
+            <div
+                className={`relative bg-white border-2 border-dashed rounded-lg p-12 text-center transition-all ${dragActive
+                        ? 'border-blue-500 bg-blue-50'
+                        : fileError
+                            ? 'border-red-300 bg-red-50'
+                            : 'border-gray-300 hover:border-blue-400'
+                    } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
+                onDragEnter={handleDrag}
+                onDragLeave={handleDrag}
+                onDragOver={handleDrag}
+                onDrop={handleDrop}
+            >
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".csv"
+                    onChange={handleFileChange}
+                    disabled={isUploading}
+                    className="hidden"
+                    id="file-upload"
+                />
+
+                {!selectedFile ? (
+                    <>
+                        <Upload className={`mx-auto h-12 w-12 mb-4 ${dragActive ? 'text-blue-500' : 'text-gray-400'}`} />
+                        <div className="space-y-2">
+                            <p className="text-sm text-gray-600">
+                                Click to upload or drag and drop
+                            </p>
+                            <p className="text-xs text-gray-500">CSV (max size 1GB)</p>
+                        </div>
+                        <label
+                            htmlFor="file-upload"
+                            className="mt-4 inline-block px-6 py-2.5 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700 transition-colors font-medium"
+                        >
+                            Select File
+                        </label>
+                    </>
+                ) : (
+                    <div className="flex items-center justify-center space-x-4">
+                        <div className="flex items-center space-x-3 bg-gray-50 px-4 py-3 rounded-lg">
+                            <FileText className="h-8 w-8 text-blue-600" />
+                            <div className="text-left">
+                                <p className="text-sm font-medium text-gray-900">{selectedFile.name}</p>
+                                <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
+                            </div>
+                        </div>
+                        {!isUploading && (
+                            <button
+                                onClick={handleRemoveFile}
+                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                aria-label="Remove file"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {/* Error Display */}
+            {(fileError || error) && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start">
+                    <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
+                    <div className="flex-1">
+                        <p className="text-sm font-medium text-red-800">Upload Error</p>
+                        <p className="text-sm text-red-700 mt-1">{fileError || error}</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Import Mode Selection */}
+            <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                    Choose how to import contacts
+                </label>
+                <select
+                    value={importMode}
+                    onChange={(e) => onImportModeChange(e.target.value)}
+                    disabled={isUploading}
+                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+                >
+                    {IMPORT_MODES.map(mode => (
+                        <option key={mode.value} value={mode.value}>
+                            {mode.label}
+                        </option>
+                    ))}
+                </select>
+                <p className="text-xs text-gray-500 mt-2">
+                    {importMode === 'create-update' && 'New contacts will be created and existing contacts will be updated based on email or phone number.'}
+                    {importMode === 'create' && 'Only new contacts will be created. Existing contacts will be skipped.'}
+                    {importMode === 'update' && 'Only existing contacts will be updated. New contacts will be skipped.'}
+                </p>
+            </div>
+
+            {/* Upload Progress */}
+            {isUploading && (
+                <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                        <span className="text-sm font-medium text-gray-700">Uploading file...</span>
+                        <span className="text-sm font-medium text-gray-700">{Math.round(uploadProgress)}%</span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                        <div
+                            className="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out"
+                            style={{ width: `${uploadProgress}%` }}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {/* Info Box */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="text-sm font-medium text-blue-900 mb-2">Before uploading:</h4>
+                <ul className="text-sm text-blue-800 space-y-1">
+                    <li>• Ensure your CSV file has headers in the first row</li>
+                    <li>• Remove any special characters from column names</li>
+                    <li>• Make sure email addresses and phone numbers are properly formatted</li>
+                    <li>• Maximum file size is 1GB</li>
+                </ul>
+            </div>
+        </div>
+    );
+};
+
+export default FileUploadStep;
