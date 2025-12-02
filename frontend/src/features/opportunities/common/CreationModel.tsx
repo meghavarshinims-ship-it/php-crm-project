@@ -51,8 +51,8 @@ const NotesModel = ({ contact_id, refreshData, opportunityId }: { contact_id: nu
         }
     }
     return (
-        <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
+        <div className="p-4 flex flex-col gap-3">
+            <p className="font-semibold text-sm rounded-lg">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -311,7 +311,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
-                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Assigned To<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
                     onValueChange={(value) => {
@@ -381,7 +381,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Status</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">Status</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -403,7 +403,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Priority</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">Priority</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -424,11 +424,11 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                 </div>
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Title<span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg translate-y-4">Description <span className="text-red-500">*</span></p>
+                <p className="font-medium text-sm rounded-lg translate-y-1">Description<span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -791,7 +791,7 @@ const CreationModel = ({ mode, profileData, refreshData }: any) => {
 
     const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
-        <Card>
+        <Card className="py-0">
             {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
             {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
             {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} profileData={profileData} />}

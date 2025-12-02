@@ -118,7 +118,7 @@ export function SearchableSelect({
           role='combobox'
           aria-expanded={open}
           className={cn(
-            'w-full justify-between bg-white border  border-gray-300 shadow-sm',
+            'w-full justify-between bg-white border  border-gray-300',
             className,
             !selectedOption && 'text-muted-foreground font-normal'
           )}
