@@ -331,6 +331,7 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
     const queryClient = useQueryClient();
     const [bodyText, setBodyText] = useState("");
     const [attachedFileData, setAttachedFileData] = useState([]);
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
 
     // 🔹 Load note data when editing
     useEffect(() => {
@@ -412,18 +413,26 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                 return;
             }
 
-              const formData = new FormData();
+            const formData = new FormData();
             formData.append("note", note);
             formData.append("contact_id", normalizedContactId.toString());
 
             if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
-                    formData.append("attachments[]", file);
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
                 });
             }
 
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
+                });
+            }
 
-            await axios.put(`/notes/${noteId}`, formData);
+            await axios.post(`/notes/${noteId}`, formData);
             queryClient.invalidateQueries({ queryKey: contactKeys.notes(normalizedContactId) });
             queryClient.invalidateQueries({ queryKey: contactKeys.activities(normalizedContactId) });
             toast.success("Note updated successfully", { duration: 3000 });
@@ -457,7 +466,10 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
                             <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
                                 <span className="truncate max-w-[150px]">{file.name}</span>
                                 <button
-                                    onClick={() => setAttachedFileData((prev) => prev.filter((_, i) => i !== index))}
+                                    onClick={() => {
+                                        setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                        setRemovedFileData((prev: any) => [...prev, file.id])
+                                    }}
                                     className="ml-1 text-gray-500 hover:text-red-500"
                                 >
                                     ✕
@@ -745,6 +757,7 @@ const TaskModel = ({
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
 
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
@@ -793,6 +806,9 @@ const TaskModel = ({
             if (textRef.current) {
                 textRef.current.innerHTML = taskData.description ?? "";
             }
+            if (taskData.attachments.length > 0) {
+                setAttachedFileData(taskData.attachments);
+            }
         }
     }, [editMode, taskData]);
 
@@ -821,10 +837,30 @@ const TaskModel = ({
                 appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
                 appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
                 timezone: taskReq.timezone,
+            };
+
+            const formData = new FormData();
+
+            Object.entries(payload).forEach(([key, value]) => {
+                formData.append(key, value != null ? value.toString() : "");
+            });
+
+             if (attachedFileData?.length > 0) {
+                attachedFileData.forEach((file: any) => {
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
+                });
+            }
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
+                });
             }
 
             if (editMode) {
-                await axios.put(`/tasks/${taskData.id}`, payload)
+                await axios.post(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
@@ -837,7 +873,7 @@ const TaskModel = ({
             }
             else {
                 // 🆕 CREATE (POST)
-                await addTask(payload)
+                await addTask(formData)
                 toast.success("Task added successfully", { duration: 3000 })
 
                 setTaskReq({
@@ -1066,13 +1102,14 @@ const TaskModel = ({
                                 className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                             >
                                 <span className="truncate max-w-[150px]">{file.name}</span>
-                                <span className="text-gray-500 text-xs">
+                                {/* <span className="text-gray-500 text-xs">
                                     ({Math.round(file.size / 1024)} KB)
-                                </span>
+                                </span> */}
                                 <button
-                                    onClick={() =>
+                                    onClick={() =>{
                                         setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                    }
+                                        setRemovedFileData((prev: any) => [...prev, file.id])
+                                    }}
                                     className="ml-1 text-gray-500 hover:text-red-500"
                                 >
                                     ✕
