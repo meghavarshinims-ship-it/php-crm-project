@@ -75,11 +75,11 @@ class TempPermissionsSeeder extends Seeder
         // -----------------------------------------------------
         // UPDATE settings.sites → sites
         // -----------------------------------------------------
-        Permission::where('module', 'settings.sites')
+        Permission::where('module', 'sites')
             ->update([
                 'module' => 'sites',
                 'name'   => DB::raw("REPLACE(name, 'settings.sites.', 'sites.')")
-        ]);
+            ]);
 
         // -----------------------------------------------------
         // LOAD ONLY THESE PERMISSIONS
@@ -93,7 +93,7 @@ class TempPermissionsSeeder extends Seeder
         $roles = [
             'super_admin'  => 'Super Admin',
             'general_user' => 'General User',
-            'administrator'=> 'Administrator',
+            'administrator' => 'Administrator',
         ];
 
         foreach ($roles as $slug => $name) {

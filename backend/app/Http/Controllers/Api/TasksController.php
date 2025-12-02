@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Tenant\Task;
+use App\Models\Tenant\CalendarAppointment;
 use Illuminate\Http\Request;
 use App\Services\EmailSequenceService;
 
@@ -14,7 +15,8 @@ class TasksController extends Controller
 {
     protected EmailSequenceService $emailSequenceService;
 
-    public function __construct(EmailSequenceService $emailSequenceService) {        
+    public function __construct(EmailSequenceService $emailSequenceService)
+    {
         $this->emailSequenceService = $emailSequenceService;
     }
     public function index(Request $request)
@@ -60,17 +62,17 @@ class TasksController extends Controller
             $task = Task::createFromRequest($request);
             $taskResource = new TaskResource($task);
             try {
-                $this->emailSequenceService->triggerWelcomeEmails('Task Created','Task',$taskResource->id);
+                $this->emailSequenceService->triggerWelcomeEmails('Task Created', 'Task', $taskResource->id);
             } catch (\Exception $e) {
                 // Log the exception or handle it as needed
-                
+
             }
             if ($request->assigned_to) {
                 $appointmentResult = createCalendarAppointmentFromTask($task);
                 if (!$appointmentResult['success']) {
                     return apiResponse(
                         409,
-                        "Task created but appointment failed: ".$appointmentResult['message'],
+                        "Task created but appointment failed: " . $appointmentResult['message'],
                         $taskResource
                     );
                 }
@@ -84,9 +86,8 @@ class TasksController extends Controller
                 );
             }
             return apiResponse(200, "Task created successfully", ['task' => $taskResource]);
-
         } catch (\Exception $e) {
-            return apiResponse(500, "Failed to create task: ".$e->getMessage());
+            return apiResponse(500, "Failed to create task: " . $e->getMessage());
         }
     }
 
@@ -105,7 +106,7 @@ class TasksController extends Controller
      */
     public function update(TaskRequest $request, Task $task)
     {
-        
+
         $task->updateFromRequest($request);
 
         $appointmentResult = updateCalendarAppointmentFromTask($task);
@@ -132,8 +133,20 @@ class TasksController extends Controller
      */
     public function destroy(Task $task)
     {
-        $task->delete();
+        try {
+            // Delete related calendar appointment (if exists)
+            $appointment = CalendarAppointment::where('task_id', $task->id)->first();
 
-        return apiResponse(200, "Task deleted successfully");
+            if ($appointment) {
+                $appointment->delete();
+            }
+
+            // Delete the task
+            $task->delete();
+
+            return apiResponse(200, "Task and related appointment deleted successfully");
+        } catch (\Exception $e) {
+            return apiResponse(500, "Failed to delete task: " . $e->getMessage());
+        }
     }
 }
