@@ -16,6 +16,7 @@ import { SearchableSelect } from "@/components/ui/searchable-dropdown";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import axios from "axios";
+import { format } from "date-fns";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contact_id: number, refreshData: () => void, opportunityId: number, noteId?: number }) => {
@@ -23,6 +24,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [loading, setLoading] = useState(false)
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
 
     // 🔹 Load note data when editing
     useEffect(() => {
@@ -96,19 +98,35 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                 setLoading(false);
                 return;
             }
+            const normalizedOpportunityId = Number(opportunityId);
+            if (!Number.isFinite(normalizedOpportunityId)) {
+                toast.error("Invalid opportunity ID", { duration: 3000 });
+                setLoading(false);
+                return;
+            }
 
             const formData = new FormData();
             formData.append("note", note);
             formData.append("contact_id", normalizedContactId.toString());
+            formData.append("opportunity_id", normalizedOpportunityId.toString());
 
             if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
-                    formData.append("attachments[]", file);
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
+                });
+            }
+
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
                 });
             }
 
 
-            await axios.put(`/notes/${noteId}`, formData);
+            await axios.post(`/notes/${noteId}`, formData);
             refreshData();
             toast.success("Note updated successfully", { duration: 3000 });
 
@@ -146,9 +164,10 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
                                 ({Math.round(file.size / 1024)} KB)
                             </span> */}
                             <button
-                                onClick={() =>
+                                onClick={() => {
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                }
+                                    setRemovedFileData((prev: any) => [...prev, file.id])
+                                }}
                                 className="ml-1 text-gray-500 hover:text-red-500"
                             >
                                 ✕
@@ -185,6 +204,11 @@ type TaskModelProps = {
     profileData?: any;
     refreshData: () => void;
     opportunityId: any;
+    editMode?: boolean;
+    taskData?: any
+    setEditMode: (v: boolean) => void
+    setSelectedTask: (v: any) => void
+    setShowCreationModel: (v: boolean) => void
 }
 
 // type Slot = {
@@ -192,7 +216,7 @@ type TaskModelProps = {
 //     end_time: string
 // }
 
-const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) => {
+const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData, setEditMode, setSelectedTask, setShowCreationModel }: TaskModelProps) => {
     const textRef = useRef<HTMLDivElement | null>(null);
     const [taskReq, setTaskReq] = useState({
         title: '',
@@ -210,6 +234,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
+    const [removedFileData, setRemovedFileData] = useState<any>([]);
     // const [slots, setSlots] = useState<Slot[]>([])
     // const [slotLoading, setSlotLoading] = useState(false)
 
@@ -220,7 +245,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             limit: 10,
         })
 
-    const handleAddTask = async () => {
+    const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
             toast.error('Please enter title', { duration: 3000 })
             return
@@ -296,8 +321,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
 
             if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
-                    formData.append("attachments[]", file);
-                })
+                    // Only append if it's actually a File or Blob
+                    if (file instanceof File || file instanceof Blob) {
+                        formData.append("attachments[]", file);
+                    }
+                });
+            }
+            if (removedFileData?.length > 0) {
+                removedFileData.forEach((file: any) => {
+                    formData.append("attachments_to_delete[]", file);
+                });
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
@@ -325,8 +358,16 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
 
                 return `${formattedDate} ${hours}:${minutes}`; // final: Y-m-d H:i
             }
-            await addTask(formData)
-            toast.success('Task added successfully', { duration: 3000 })
+            if (editMode) {
+                await axios.post(`/tasks/${taskData.id}`, formData)
+                toast.success("Task updated successfully", { duration: 3000 })
+                setEditMode(false)
+                setSelectedTask(null)
+                setShowCreationModel(false)
+            } else {
+                await addTask(formData)
+                toast.success('Task added successfully', { duration: 3000 })
+            }
             if (textRef.current) {
                 textRef.current.textContent = "";
             }
@@ -353,6 +394,51 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             setLoading(false)
         }
     }
+
+    useEffect(() => {
+        if (editMode && taskData) {
+
+            // Convert backend ISO → MM/dd/yyyy
+            const formattedStart = taskData.start_date
+                ? format(new Date(taskData.start_date), "MM/dd/yyyy")
+                : "";
+
+            const formattedDue = taskData.due_date
+                ? format(new Date(taskData.due_date), "MM/dd/yyyy")
+                : "";
+
+            // Convert time if backend returns HH:mm:ss or HH:mm
+            const extractTime = (datetime?: string) => {
+                if (!datetime) return "";
+                return datetime.slice(11, 16); // takes "HH:mm"
+            };
+
+            setTaskReq({
+                title: taskData.title ?? "",
+                description: taskData.description ?? "",
+                start_date: formattedStart,
+                due_date: formattedDue,   // TaskDatePicker reads this
+                assigned_to: taskData.agent?.id ? String(taskData.agent.id) : "",
+                calendarId: taskData.calendar_id ?? "",
+
+                slot: {
+                    start_time: extractTime(taskData.appointment_start_time),
+                    end_time: extractTime(taskData.appointment_end_time),
+                },
+
+                timezone: taskData.timezone ?? "",
+                status: taskData.status ?? "",
+                priority: taskData.priority?.toLowerCase() ?? "",
+            });
+
+            if (textRef.current) {
+                textRef.current.innerHTML = taskData.description ?? "";
+            }
+            if (taskData.attachments.length > 0) {
+                setAttachedFileData(taskData.attachments);
+            }
+        }
+    }, [editMode, taskData]);
 
     // Fetch calendar when employee is assigned
     useEffect(() => {
@@ -559,13 +645,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
                             className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm"
                         >
                             <span className="truncate max-w-[150px]">{file.name}</span>
-                            <span className="text-gray-500 text-xs">
+                            {/* <span className="text-gray-500 text-xs">
                                 ({Math.round(file.size / 1024)} KB)
-                            </span>
+                            </span> */}
                             <button
-                                onClick={() =>
+                                onClick={() => {
                                     setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                }
+                                    setRemovedFileData((prev: any) => [...prev, file.id])
+                                }}
                                 className="ml-1 text-gray-500 hover:text-red-500"
                             >
                                 ✕
@@ -581,7 +668,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId }: TaskModelProps) =
             <div className="">
                 <div className="flex justify-end gap-3 mb-4">
                     <AiAssistanceButton body={bodyText} setBodyText={setBodyText} className="" textRef={textRef} label="Smart Assist" />
-                    <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={handleAddTask}>
+                    <Button className="bg-[#5D5BD4] text-white flex items-center gap-2 px-8" disabled={loading} onClick={() => handleAddTask(editMode)}>
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -897,13 +984,17 @@ const EmailModel = ({ contact_id, refreshData, opportunityId, profileData }: { c
     )
 }
 
-const CreationModel = ({ mode, profileData, refreshData, selectedNoteId }: any) => {
+const CreationModel = ({ mode, profileData, refreshData, selectedNoteId, taskData, editMode, setEditMode, setSelectedTask, setShowCreationModel }: any) => {
 
     const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
         <Card>
             {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} noteId={selectedNoteId} />}
-            {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} />}
+            {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} taskData={taskData}
+                editMode={editMode}
+                setEditMode={setEditMode}
+                setSelectedTask={setSelectedTask}
+                setShowCreationModel={setShowCreationModel} />}
             {mode === "email" && <EmailModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} profileData={profileData} />}
         </Card>
     )
