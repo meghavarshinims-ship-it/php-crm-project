@@ -669,9 +669,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
 
-        // Notes
-        //----------------------------------
-        Route::apiResource("notes", NotesController::class);
+        
+
+        Route::apiResource("notes", NotesController::class)->except(['update']);
+        Route::post("notes/{note}", [NotesController::class, "update"]);
 
         // Add Note Attachments
         //----------------------------------

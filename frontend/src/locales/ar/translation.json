@@ -112,8 +112,11 @@
     "multiple_contact": "جهات اتصال",
     "cancelButton": "إلغاء",
     "deleteButton": "حذف"
+  },
+  "details": {
+    "page_title": "تفاصيل جهة الاتصال",
+    "invalid_contact": "معرّف جهة الاتصال غير صالح"
   }
-
 }
 
 

@@ -1,0 +1,44 @@
+import { CheckCircle, FileText } from 'lucide-react';
+import React from 'react';
+import { UploadProgress } from '../types/types_constants';
+
+const ImportProgressStep: React.FC<{
+    progress: UploadProgress;
+}> = ({ progress }) => (
+    <div className="space-y-6">
+        <div className="text-center py-8">
+            {progress.stage === 'complete' ? (
+                <div className="space-y-4">
+                    <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-green-600" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900">Import Complete!</h3>
+                    <p className="text-gray-600">Your contacts have been successfully imported.</p>
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    <div className="mx-auto w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                        <FileText className="w-10 h-10 text-blue-600 animate-pulse" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900">Processing Import</h3>
+                    <p className="text-gray-600">{progress.message}</p>
+                </div>
+            )}
+        </div>
+
+        {/* <ProgressBar progress={progress.percentage} status={progress.stage} /> */}
+
+        {progress.stage === 'complete' && (
+            <div className="text-center pt-4">
+                <button
+                    onClick={() => window.location.reload()}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                    Done
+                </button>
+            </div>
+        )}
+    </div>
+);
+
+export default ImportProgressStep;

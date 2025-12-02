@@ -1,9 +1,7 @@
 import axios, { AxiosResponse } from 'axios'
 
 // API Configuration
-
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
-
 
 // Configure axios defaults
 axios.defaults.baseURL = API_BASE_URL
@@ -28,7 +26,7 @@ export interface Company {
   company_url: string,
   crm_type: string
   reseller_id: number
-  is_reseller?:boolean
+  is_reseller?: boolean
 }
 
 export interface LoginResponse {
@@ -58,6 +56,92 @@ export interface ApiErrorResponse {
   message: string
   error?: string
   errors?: Record<string, string[]>
+}
+
+// ============================================
+// NEW: Contact Upload Types
+// ============================================
+export interface UploadField {
+  columnHeader: string;
+  previewData: string[];
+  status: 'mapped' | 'pending';
+  mappedTo: string | null;
+  object: string;
+  updateEmptyValues: boolean;
+}
+
+export interface FileUploadResponse {
+  success: boolean;
+  data: {
+    fileId: string;
+    fileName: string;
+    fileSize: number;
+    rowCount: number;
+    fields: UploadField[];
+    previewRows: Record<string, any>[];
+  };
+}
+
+export interface ImportRequest {
+  fileId: string;
+  importMode: 'create-update' | 'create' | 'update';
+  mappings: Record<string, string>;
+  options: {
+    skipEmptyValues: boolean;
+    deduplicateBy?: string[];
+  };
+}
+
+export interface ImportResponse {
+  success: boolean;
+  data: {
+    jobId: string;
+    status: 'queued' | 'processing' | 'completed' | 'failed';
+    createdCount: number;
+    updatedCount: number;
+    failedCount: number;
+    errors?: Array<{
+      row: number;
+      field: string;
+      message: string;
+    }>;
+  };
+}
+
+export interface ImportProgress {
+  success: boolean;
+  data: {
+    stage: 'uploading' | 'parsing' | 'mapping' | 'importing' | 'complete' | 'error';
+    percentage: number;
+    message: string;
+    recordsProcessed?: number;
+    totalRecords?: number;
+  };
+}
+
+export interface BulkAction {
+  id: string;
+  action_label: string;
+  operation: string;
+  status: string;
+  user: string;
+  created_at: string;
+  completed_at: string;
+  statistics?: {
+    total: number;
+    processed: number;
+    failed: number;
+  };
+}
+
+export interface BulkActionsResponse {
+  success: boolean;
+  data: BulkAction[];
+  meta?: {
+    current_page: number;
+    total: number;
+    per_page: number;
+  };
 }
 
 // Helper function to get CSRF token from cookie
@@ -103,7 +187,6 @@ axios.interceptors.request.use(
       delete config.headers['Content-Type'];
     }
 
-
     return config
   },
   (error) => Promise.reject(error)
@@ -143,10 +226,10 @@ export const api = {
     register: (data: RegisterData): Promise<AxiosResponse<LoginResponse>> =>
       axios.post('/companies/register', data),
 
-     // Forgot password
+    // Forgot password
     forgotPassword: (data: { work_email: string }): Promise<AxiosResponse> =>
       axios.post('/forgot-password', data),
-    
+
     // Reset password
     resetPassword: (data: {
       token: string;
@@ -154,7 +237,7 @@ export const api = {
       password: string;
       password_confirmation: string;
     }): Promise<AxiosResponse> => axios.post('/reset-password', data),
-    
+
   },
 
   // Company endpoints
@@ -162,6 +245,94 @@ export const api = {
     // Check if subdomain is available
     checkIdentifier: (subdomain: string): Promise<AxiosResponse<{ available: boolean; subdomain: string }>> =>
       axios.get(`/companies/check-identifier/${subdomain}`),
+  },
+
+  // ============================================
+  // NEW: Contacts Upload & Import endpoints
+  // ============================================
+  contacts: {
+    // Upload CSV file and get field mapping preview
+    uploadFile: (
+      file: File,
+      onUploadProgress?: (progressEvent: any) => void
+    ): Promise<AxiosResponse<FileUploadResponse>> => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('type', 'contacts');
+
+      return axios.post('/contacts/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        onUploadProgress,
+      });
+    },
+
+    // Validate field mappings before import
+    validateMappings: (
+      fileId: string,
+      mappings: Record<string, string>
+    ): Promise<AxiosResponse<{ success: boolean; valid: boolean; errors: string[] }>> =>
+      axios.post('/contacts/validate-mappings', {
+        fileId,
+        mappings,
+      }),
+
+    // Start import process with mapped fields
+    startImport: (request: ImportRequest): Promise<AxiosResponse<ImportResponse>> =>
+      axios.post('/contacts/import', request),
+
+    // Get import progress for a specific job
+    getImportProgress: (jobId: string): Promise<AxiosResponse<ImportProgress>> =>
+      axios.get(`/contacts/import/${jobId}/progress`),
+
+    // Get final import results
+    getImportResults: (jobId: string): Promise<AxiosResponse<ImportResponse>> =>
+      axios.get(`/contacts/import/${jobId}/results`),
+
+    // Cancel ongoing import
+    cancelImport: (jobId: string): Promise<AxiosResponse<{ success: boolean; message: string }>> =>
+      axios.post(`/contacts/import/${jobId}/cancel`),
+
+    // Get available field mapping options
+    getFieldOptions: (): Promise<AxiosResponse<{
+      success: boolean;
+      data: Array<{
+        value: string;
+        label: string;
+        required: boolean;
+        objectType: 'Contact' | 'Company';
+      }>;
+    }>> =>
+      axios.get('/contacts/field-options'),
+
+    // Download sample CSV template
+    downloadTemplate: (): Promise<AxiosResponse<Blob>> =>
+      axios.get('/contacts/download-template', {
+        responseType: 'blob',
+      }),
+
+    // Get bulk actions history
+    getBulkActions: (params?: {
+      page?: number;
+      per_page?: number;
+      status?: string;
+      action?: string;
+      date_from?: string;
+      date_to?: string;
+    }): Promise<AxiosResponse<BulkActionsResponse>> =>
+      axios.get('/contacts/bulk-actions', { params }),
+
+    // Get specific bulk action details
+    getBulkActionDetails: (actionId: string): Promise<AxiosResponse<{
+      success: boolean;
+      data: BulkAction;
+    }>> =>
+      axios.get(`/contacts/bulk-actions/${actionId}`),
+
+    // Retry failed import
+    retryImport: (jobId: string): Promise<AxiosResponse<ImportResponse>> =>
+      axios.post(`/contacts/import/${jobId}/retry`),
   },
 
   // Generic API call helper
@@ -249,4 +420,57 @@ export function formatValidationErrors(error: any): Record<string, string> {
   }
 
   return errors
+}
+
+// ============================================
+// NEW: Helper functions for file operations
+// ============================================
+
+/**
+ * Helper to handle file download responses
+ */
+export function downloadFile(response: AxiosResponse<Blob>, filename: string): void {
+  const url = window.URL.createObjectURL(new Blob([response.data]));
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
+/**
+ * Format file size for display
+ */
+export function formatFileSize(bytes: number): string {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+/**
+ * Validate file before upload
+ */
+export function validateUploadFile(file: File): { valid: boolean; error?: string } {
+  const maxSize = 1024 * 1024 * 1024; // 1GB
+  const allowedTypes = ['text/csv', 'application/vnd.ms-excel'];
+
+  if (file.size > maxSize) {
+    return {
+      valid: false,
+      error: `File size exceeds 1GB limit. Current size: ${formatFileSize(file.size)}`,
+    };
+  }
+
+  if (!allowedTypes.includes(file.type) && !file.name.toLowerCase().endsWith('.csv')) {
+    return {
+      valid: false,
+      error: 'Invalid file type. Please upload a CSV file (.csv)',
+    };
+  }
+
+  return { valid: true };
 }
