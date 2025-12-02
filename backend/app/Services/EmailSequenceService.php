@@ -426,8 +426,7 @@ class EmailSequenceService
                         $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
                     }else{
                         $contact->toemail_sequence = $contact->email;
-                    }    
-                    $contact->toemail_sequence = $contact->email;
+                    }
                     $contact->ccemail_sequence = '';
                     $contact->bccemail_sequence = '';
                 }

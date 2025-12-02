@@ -52,6 +52,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
       const menuRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
+        setLoading(true)
         const loadDefaults = async () => {
             const from = startOfMonth(new Date());
             const to = endOfMonth(new Date());
@@ -148,7 +149,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 },
             }
         );
-        console.log("response=======",response)
+      
 
         // 🛑 Check content type
         if (response.data.type === "application/json") {
