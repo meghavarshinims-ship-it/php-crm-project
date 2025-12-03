@@ -47,21 +47,24 @@ class ReportController extends Controller
             ->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
             ->when(!empty($ownerIds), fn($q) => $q->whereIn('owner_id', $ownerIds))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('source_id', $sourceIds))
-            ->when(!empty($statusIds), fn($q) => $q->whereIn('opportunity_status_id', $statusIds)) // <-- added
+            ->when(!empty($statusIds), fn($q) => $q->whereIn('opportunity_status_id', $statusIds))
             ->get()
             ->groupBy(fn($opp) => $opp->owner?->username ?? 'Unknown')
             ->map(function ($group, $username) {
+
                 $total = $group->count();
                 $won = $group->where('opportunity_status_id', 3)->count();
                 $totalValue = $group->where('opportunity_status_id', 3)->sum('opportunity_value');
 
+                $winRate = $total > 0 ? round(($won / $total) * 100, 2) : 0;
+
                 return [
-                    'Salesperson' => $username,
-                    'Total_Opportunities' => $total??'0',
-                    'Deals_Won' => $won,
-                    'Total_Value' => $totalValue,
-                    'Average_Deal_Size' => $won > 0 ? round($totalValue / $won, 2) : "0",
-                    'Win_Rate' => $total > 0 ? round(($won / $total) * 100, 2) .' %' : '0 %',
+                    'Salesperson'          => $username,
+                    'Total_Opportunities'  => $total > 0 ? (string)$total : "0",
+                    'Deals_Won'            => $won > 0 ? (string)$won : "0",
+                    'Total_Value'          => $totalValue > 0 ? (string)$totalValue : "0",
+                    'Average_Deal_Size'    => $won > 0 ? (string)round($totalValue / $won, 2) : "0",
+                    'Win_Rate'             => (string)$winRate, // stored PURE number string
                 ];
             })
             ->values();
@@ -77,21 +80,21 @@ class ReportController extends Controller
         ];
         if (in_array($sortBy, $allowedSortColumns)) {
             $results = $results->sortBy(
-                fn($item) => $item[$sortBy],
+                fn($item) => is_numeric($item[$sortBy]) ? floatval($item[$sortBy]) : $item[$sortBy],
                 SORT_REGULAR,
                 $sortDir === 'desc'
             )->values();
         }
+        $results = $results->map(function ($row) {
+            foreach ($row as $key => $value) {
+                if (str_ends_with($key, '_Rate')) {
+                    $row[$key] = $value . ' %';
+                }
+            }
+            return $row;
+        });
         if ($request->export === 'excel') {
-            $filters = [
-                'From' => $from->format('Y-m-d'),
-                'To' => $to->format('Y-m-d'),
-                'Owner IDs' => !empty($ownerIds) ? implode(', ', $ownerIds) : 'All',
-                'Source IDs' => !empty($sourceIds) ? implode(', ', $sourceIds) : 'All',
-                'Status IDs' => !empty($statusIds) ? implode(', ', $statusIds) : 'All', // <-- added
-                'Sort By' => $sortBy,
-                'Sort Direction' => $sortDir,
-            ];
+
             return Excel::download(new GenericReportExport(
                 $results,
                 [
@@ -101,31 +104,29 @@ class ReportController extends Controller
                     'Total Value',
                     'Average Deal Size',
                     'Win Rate (%)'
-                ],
-                $filters
-            ), 'sales_performance_report.xlsx');
+                ]
+            ), 'lead_conversion_report.xlsx');
         }
         $offset = ($page - 1) * $limit;
-        $paginatedData = $results->slice($offset, $limit)->values();
-        $total = $results->count();
-        $pagination = [
-            'current_page' => $page,
-            'per_page' => $limit,
-            'total' => $total,
-            'last_page' => ceil($total / $limit),
-        ];
-        $data = [
-            'data' => $paginatedData,
-            'pagination' => $pagination,
-            'sorting' => [
-                'sort_by' => $sortBy,
-                'sort_order' => $sortDir
-            ]
-        ];
+        $paginated = $results->slice($offset, $limit)->values();
+
         return $this->emailSequenceService->jsonResponse([
-            'data' => $data,
+            'data' => [
+                'data' => $paginated,
+                'pagination' => [
+                    'current_page' => $page,
+                    'per_page' => $limit,
+                    'total' => $results->count(),
+                    'last_page' => ceil($results->count() / $limit),
+                ],
+                'sorting' => [
+                    'sort_by' => $sortBy,
+                    'sort_order' => $sortDir
+                ]
+            ]
         ], 'Sales performance report fetched successfully.', 'No data found.');
     }
+
 
     public function getLostOpportunities(Request $request)
     {
@@ -146,12 +147,8 @@ class ReportController extends Controller
         $sourceIds = $request->sourceIds ?? [];
         $limit = $request->limit ?? 1000;
         $page = $request->input('page', 1);
-
-        // Sorting values
         $sortBy = $request->sort_by ?? 'Lost_Date';
         $sortDir = $request->sort_order ?? 'desc';
-
-        // Allowed columns for sorting
         $allowedSortColumns = [
             'Opportunity',
             'Source',
@@ -276,7 +273,7 @@ class ReportController extends Controller
                 DB::raw('CAST(COUNT(DISTINCT opportunities.id) AS CHAR) as Opportunities'),
                 DB::raw('SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) as Deals_Won'),
                 DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-                DB::raw("CONCAT(ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2), ' %'  ) as Conversion_Rate")
+                DB::raw("ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate")
             )
             ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
@@ -286,11 +283,12 @@ class ReportController extends Controller
         if ($sortBy && isset($allowedSortColumns[$sortBy])) {
             $results->orderBy($allowedSortColumns[$sortBy], $sortDir);
         } else {
-            // Default sorting
             $results->orderBy('contacts.source', 'asc');
         }
-        $results = $results->get();
-
+        $results = $results->get()->map(function ($row) {
+            $row->Conversion_Rate = $row->Conversion_Rate . ' %';
+            return $row;
+        });
         if ($request->export === 'excel') {
             $filters = [
                 'From' => $from->format('Y-m-d'),
