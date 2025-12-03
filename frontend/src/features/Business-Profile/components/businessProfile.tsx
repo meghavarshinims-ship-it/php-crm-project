@@ -285,12 +285,12 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, and GIF files are allowed.', {duration: 3000})
+      toast.error('Only JPG, PNG, and GIF files are allowed.', { duration: 3000 })
       event.target.value = ''
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error(t("bussiness_profile.valid_email"), {duration: 3000})
+      toast.error(t("bussiness_profile.valid_email"), { duration: 3000 })
       event.target.value = ''
       return
     }
@@ -312,7 +312,7 @@ export const BusinessProfile = () => {
     crop: PixelCrop
   ): Promise<Blob> => {
     const canvas = document.createElement('canvas')
-    const ctx = canvas.getContext('2d')
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('No 2d context')
 
     const scaleX = image.naturalWidth / image.width
@@ -320,6 +320,9 @@ export const BusinessProfile = () => {
 
     canvas.width = crop.width
     canvas.height = crop.height
+
+    // IMPORTANT: Clear the canvas to keep transparency
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
 
     ctx.drawImage(
       image,
@@ -334,13 +337,16 @@ export const BusinessProfile = () => {
     )
 
     return new Promise((resolve) => {
-      canvas.toBlob((blob) => {
-        if (!blob) throw new Error('Canvas is empty')
-        resolve(blob)
-      }, 'image/jpeg')
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) throw new Error('Canvas is empty')
+          resolve(blob)
+        },
+        'image/png',   // PNG supports transparency (FIX)
+        1
+      )
     })
   }
-
   const handleCropComplete = async () => {
     if (!imageReff.current) return
 
@@ -447,7 +453,7 @@ export const BusinessProfile = () => {
     let firstErrorMessage = '' // store only the first error to show once
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    const phoneRegex = /^\+?[0-9\-()]{7,16}$/
+    // const phoneRegex = /^\+?[0-9\-()]{7,16}$/
     const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
 
     // ---- Legal name ----
@@ -463,33 +469,41 @@ export const BusinessProfile = () => {
     // ---- Email ----
     const email = business?.company?.email ?? ''
     if (!email.trim()) {
-     setEmailError(t("bussiness_profile.require_email"))
+      setEmailError(t("bussiness_profile.require_email"))
 
       if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_email")
       isValid = false
     } else if (!emailRegex.test(email)) {
       setEmailError(t("bussiness_profile.valid_email"))
       if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.valid_email")
-      
+
       isValid = false
     } else {
       setEmailError('')
     }
 
-    // ---- Company phone ----
     const phone = selectedPhone.replace(/\s+/g, '')
-    if (!phone.trim()) {
+
+    // Count ALL digits in the entire phone
+    const totalDigits = phone.replace(/[^\d]/g, '').length
+
+
+    let isValidPhone = false
+
+    if (phone.startsWith('+')) {
+      isValidPhone = totalDigits >= 11 && totalDigits <= 16
+    } else {
+      // No country code: need 10-15 digits total
+      isValidPhone = totalDigits >= 10 && totalDigits <= 15
+    }
+
+    if (!phone.trim() || !isValidPhone) {
       setPhoneError(t("bussiness_profile.require_phone"))
-      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
-      isValid = false
-    } else if (!phoneRegex.test(phone)) {
-      setPhoneError(t("bussiness_profile.require_phone"))
-      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.company_phone_required")
       isValid = false
     } else {
       setPhoneError('')
     }
-
     // ---- Work phone ----
     const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
     if (!workPhone.trim()) {
@@ -616,7 +630,7 @@ export const BusinessProfile = () => {
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(value)) {
-      setEmailError( t("bussiness_profile.valid_email"))
+      setEmailError(t("bussiness_profile.valid_email"))
     } else {
       setEmailError('')
     }
@@ -713,7 +727,7 @@ export const BusinessProfile = () => {
       <div className='mt-2 p-2'>
         <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
           <CardTitle className='text-md  ms-7 text-[#111322]'>
-           {t("bussiness_profile.label_logo")}
+            {t("bussiness_profile.label_logo")}
           </CardTitle>
         </div>
 
@@ -725,7 +739,7 @@ export const BusinessProfile = () => {
                 <div className='max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white p-6 shadow-lg'>
                   <DialogHeader className='mb-4'>
                     <DialogTitle className='text-xl font-semibold'>
-                       {t("bussiness_profile.label_crop_logo")}
+                      {t("bussiness_profile.label_crop_logo")}
                     </DialogTitle>
                     <p className='mt-2 text-sm text-gray-600'>
                       {t("bussiness_profile.label_crop_logo_desc")}
@@ -785,7 +799,7 @@ export const BusinessProfile = () => {
                       onClick={handleCropComplete}
                       className='min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90'
                     >
-                      {t("bussiness_profile.button_apply_crop")} 
+                      {t("bussiness_profile.button_apply_crop")}
                     </Button>
                   </DialogFooter>
                 </div>
@@ -828,7 +842,7 @@ export const BusinessProfile = () => {
                   Company Logo
                 </Label> */}
                 <p className=' text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
-                {t("bussiness_profile.logo_desc")}
+                  {t("bussiness_profile.logo_desc")}
                 </p>
                 {(permission.includes('settings.business_profile.add') ||
                   permission.includes('settings.business_profile.edit')) && (
@@ -942,7 +956,7 @@ export const BusinessProfile = () => {
 
             <div className='space-y-2'>
               <Label className=' text-sm text-nowrap'>
-               {t("bussiness_profile.label_company_phone")} <span className='text-red-500'>*</span>
+                {t("bussiness_profile.label_company_phone")} <span className='text-red-500'>*</span>
               </Label>
               <div>
                 <PhoneInput
@@ -960,7 +974,7 @@ export const BusinessProfile = () => {
                   containerStyle={{ width: '100%' }}
                   inputProps={{
                     name: 'work_phone',
-                     placeholder: t("bussiness_profile.placeholder_company_phone"),
+                    placeholder: t("bussiness_profile.placeholder_company_phone"),
                     autoFocus: false,
                   }}
                   enableSearch
@@ -983,7 +997,7 @@ export const BusinessProfile = () => {
               />
               {websiteError && (
                 <p className='mt-1 text-sm text-red-500'>
-                 {t("bussiness_profile.valid_website_url")} 
+                  {t("bussiness_profile.valid_website_url")}
                 </p>
               )}
             </div>
@@ -1018,7 +1032,7 @@ export const BusinessProfile = () => {
         <Separator />
         <div className='space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-               {t("bussiness_profile.label_company_physical_address")} 
+            {t("bussiness_profile.label_company_physical_address")}
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
@@ -1026,7 +1040,7 @@ export const BusinessProfile = () => {
               <Label className=' text-sm'>{t("bussiness_profile.label_address")}</Label>
               <Textarea
                 id='street'
-               placeholder={t("bussiness_profile.placeholder_address")} 
+                placeholder={t("bussiness_profile.placeholder_address")}
                 className=' min-h-9 rounded-md py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
@@ -1066,7 +1080,7 @@ export const BusinessProfile = () => {
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-              {t("bussiness_profile.label_country")}
+                {t("bussiness_profile.label_country")}
               </label>
 
               <div className='relative'>
@@ -1113,7 +1127,7 @@ export const BusinessProfile = () => {
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                       {t("bussiness_profile.no_result_found")} 
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1125,12 +1139,12 @@ export const BusinessProfile = () => {
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-                {t("bussiness_profile.label_state")} 
+                {t("bussiness_profile.label_state")}
               </label>
 
               <div className='relative'>
                 <Input
-                placeholder={t("bussiness_profile.placeholder_state")} 
+                  placeholder={t("bussiness_profile.placeholder_state")}
                   value={selectedStateName}
                   onChange={(e) => handleStateSearch(e.target.value)}
                   onFocus={handleStateFocus}
@@ -1169,7 +1183,7 @@ export const BusinessProfile = () => {
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                        {t("bussiness_profile.no_result_found")} 
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1180,13 +1194,13 @@ export const BusinessProfile = () => {
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-              {t("bussiness_profile.label_city")} 
+                {t("bussiness_profile.label_city")}
 
               </label>
 
               <div className='relative'>
                 <Input
-                   placeholder={t("bussiness_profile.placeholder_city")} 
+                  placeholder={t("bussiness_profile.placeholder_city")}
                   value={selectedCityName}
                   onChange={(e) => handleCitySearch(e.target.value)}
                   onFocus={handleCityFocus}
@@ -1225,7 +1239,7 @@ export const BusinessProfile = () => {
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                         {t("bussiness_profile.no_result_found")} 
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1239,7 +1253,7 @@ export const BusinessProfile = () => {
               <Label className=' text-sm'>{t("bussiness_profile.label_postal/zip_code")} </Label>
               <Input
                 id='postal'
-                  placeholder={t("bussiness_profile.placeholder_postal/zip_code")} 
+                placeholder={t("bussiness_profile.placeholder_postal/zip_code")}
                 className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.zip_code ?? ''}
                 onChange={(e) => {
@@ -1315,7 +1329,7 @@ export const BusinessProfile = () => {
         </div>
         <div className='translate-y-[-20px] space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-             {t("bussiness_profile.label_authorized_representative")} 
+            {t("bussiness_profile.label_authorized_representative")}
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
@@ -1323,7 +1337,7 @@ export const BusinessProfile = () => {
               <Label className=' text-sm'>{t("contact.first_name")}</Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                 placeholder={t("contact.placeholder_first_name")} 
+                placeholder={t("contact.placeholder_first_name")}
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
                 disabled={!hasAccess}
@@ -1334,7 +1348,7 @@ export const BusinessProfile = () => {
 
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                 placeholder={t("contact.placeholder_last_name")} 
+                placeholder={t("contact.placeholder_last_name")}
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
                 disabled={!hasAccess}
@@ -1342,11 +1356,11 @@ export const BusinessProfile = () => {
             </div>
             <div className='space-y-2'>
               <Label className=' text-sm'>
-               {t("bussiness_profile.label_representative_email")} 
+                {t("bussiness_profile.label_representative_email")}
               </Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-               placeholder={t("bussiness_profile.placeholder_representative_email")} 
+                placeholder={t("bussiness_profile.placeholder_representative_email")}
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
                 disabled={!hasAccess}
@@ -1356,7 +1370,7 @@ export const BusinessProfile = () => {
               <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-               placeholder={t("bussiness_profile.placeholder_job_position")} 
+                placeholder={t("bussiness_profile.placeholder_job_position")}
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
                 disabled={!hasAccess}
@@ -1367,7 +1381,7 @@ export const BusinessProfile = () => {
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
               <Label className=' text-sm text-nowrap'>
-                {t("bussiness_profile.label_phone_number")} 
+                {t("bussiness_profile.label_phone_number")}
               </Label>
               <div>
                 <PhoneInput
@@ -1387,7 +1401,7 @@ export const BusinessProfile = () => {
                   containerStyle={{ width: '100%' }}
                   inputProps={{
                     name: 'work_phone',
-                placeholder: t("bussiness_profile.placeholder_company_phone"),
+                    placeholder: t("bussiness_profile.placeholder_company_phone"),
 
                     autoFocus: false,
                   }}
@@ -1430,7 +1444,7 @@ export const BusinessProfile = () => {
         </div>
         <div className='space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-             {t("bussiness_profile.label_company_information")} 
+            {t("bussiness_profile.label_company_information")}
           </h3>
 
           {/* Row 1 */}
@@ -1445,7 +1459,7 @@ export const BusinessProfile = () => {
                 <SelectTrigger
                   className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
-                  <SelectValue  placeholder={t("bussiness_profile.placeholder_company_type")}  />
+                  <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {businessTypes.map((type) => (
@@ -1468,7 +1482,7 @@ export const BusinessProfile = () => {
                 <SelectTrigger
                   className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
-              <SelectValue  placeholder={t("bussiness_profile.placeholder_registration_id_type")}  />
+                  <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {businessReg.map((reg) => (
@@ -1481,12 +1495,12 @@ export const BusinessProfile = () => {
             </div>
             <div className='space-y-2'>
               <Label className=' text-sm'>
-              {t("bussiness_profile.label_company_registration_number")}
+                {t("bussiness_profile.label_company_registration_number")}
               </Label>
               <Input
                 id='country'
-                 placeholder={t("bussiness_profile.placeholder_company_registration_number")} 
-                 className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
+                placeholder={t("bussiness_profile.placeholder_company_registration_number")}
+                className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
                 disabled={!hasAccess}
@@ -1537,11 +1551,10 @@ export const BusinessProfile = () => {
               {loading ? (
                 <>
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  {t("bussiness_profile. label_loading")}
-                  Updating...
+                  {t("bussiness_profile.label_loading")}
                 </>
               ) : (
-               
+
                 t("bussiness_profile.button_update")
               )}
             </Button>

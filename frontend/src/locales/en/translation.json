@@ -232,7 +232,9 @@
     "require_email": " Email is required",
     "require_phone": "Phone is required",
     "company_profile_update": "Company Profile Updated",
-    "fail_company_profile_update": "Failed to Update Company Profile"
+    "fail_company_profile_update": "Failed to Update Company Profile",
+    "company_phone_required":"company phone is required"
+    
   },
   "product_list": {
     "label_product_name": "Product Name",
