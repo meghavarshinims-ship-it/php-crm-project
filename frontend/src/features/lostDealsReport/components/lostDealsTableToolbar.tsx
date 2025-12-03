@@ -203,7 +203,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                         </Button>
                     </PopoverTrigger>
 
-                    <PopoverContent>
+                    <PopoverContent className="w-full">
                         <Calendar
                             mode="range"
                             numberOfMonths={2}
