@@ -689,10 +689,9 @@ Route::apiResource('categories', CategoryController::class);
         //----------------------------------
         Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
 
-        // Tasks
-        //----------------------------------
-        Route::apiResource("tasks", TasksController::class);
-
+        
+        Route::apiResource("tasks", TasksController::class)->except(['update']);
+        Route::post("tasks/{note}", [TasksController::class, "update"]);
         
 
         // Add Task Attachments
