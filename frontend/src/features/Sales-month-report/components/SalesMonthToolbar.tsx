@@ -19,6 +19,8 @@ interface SalesMonthToolbarProps {
     perPage: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
+    setLoading: (v: boolean) => void;
+    loading?: Boolean
 }
 
 const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
@@ -27,10 +29,13 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     page,
     perPage,
     sort_by,
-    sort_order
+    sort_order,
+    setLoading,
+    loading
+
 }) => {
 
-    const [loading, setLoading] = useState(false);
+
     const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
 
@@ -44,6 +49,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     const menuRef = useRef<HTMLDivElement | null>(null);
 
     const [initialLoaded, setInitialLoaded] = useState(false);
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     /** Close Export Dropdown */
     useEffect(() => {
@@ -62,12 +68,14 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
     /** Load Defaults */
     useEffect(() => {
+        setLoading(true)
         const loadDefaults = async () => {
             const today = new Date();
-            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-
             setDateRange({ from: firstDay, to: lastDay });
+            setVisibleMonth(firstDay);
+
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
@@ -83,14 +91,15 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     }, []);
 
     /** Auto Search After Defaults Loaded */
- useEffect(() => {
-    if (initialLoaded) {
-        handleSearch();
-    }
-}, [initialLoaded, sort_by, sort_order, page]); 
+    useEffect(() => {
+        if (initialLoaded) {
+            handleSearch();
+        }
+    }, [initialLoaded, sort_by, sort_order, page]);
 
     /** SEARCH */
     const handleSearch = async () => {
+
         if (!dateRange?.from || !dateRange?.to) {
             toast.warning("Please select a date range.");
             return;
@@ -113,7 +122,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
             const result = await getSalesPerformanceReport(filters);
 
-           
+
 
             onDataFetched(
                 result?.data?.data || [],
@@ -142,69 +151,69 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
     };
 
     /** EXPORT */
- const handleExport = async () => {
-    if (!dateRange?.from || !dateRange?.to) {
-        toast.warning("Please select a date range.");
-        return;
-    }
-
-    try {
-        setExporting(true);
-
-        const filters = {
-            from: format(dateRange.from, "yyyy-MM-dd"),
-            to: format(dateRange.to, "yyyy-MM-dd"),
-            ownerIds,
-            sort_by,
-            sort_order,
-            export: "excel",
-        };
-
-        const response = await axios.post(
-            "/reports/sales-performance",
-            filters,
-            {
-                responseType: "blob",
-                headers: {
-                    Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                },
-            }
-        );
-        console.log("response=======",response)
-
-        // 🛑 Check content type
-        if (response.data.type === "application/json") {
-            const reader = new FileReader();
-            reader.onload = () => {
-                console.error("Server returned JSON instead of Excel:", reader.result);
-            };
-            reader.readAsText(response.data);
-
-            toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+    const handleExport = async () => {
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range.");
             return;
         }
 
-        // Download
-        const blob = new Blob([response.data], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        });
+        try {
+            setExporting(true);
 
-        const url = window.URL.createObjectURL(blob);
-        console.log("url====",url)
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Sales_Performance_Report.xlsx";
-        a.click();
-        window.URL.revokeObjectURL(url);
+            const filters = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sort_by: sort_by || "Salesperson",
+                sort_order: sort_order || "dsc",
+                export: "excel",
+            };
 
-        toast.success("Excel downloaded!");
-    } catch (err) {
-        toast.error("Failed to export Excel.");
-    } finally {
-        setExporting(false);
-        setExportMenuOpen(false);
-    }
-};
+            const response = await axios.post(
+                "/reports/sales-performance",
+                filters,
+                {
+                    responseType: "blob",
+                    headers: {
+                        Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    },
+                }
+            );
+            console.log("response=======", response)
+
+            // 🛑 Check content type
+            if (response.data.type === "application/json") {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    console.error("Server returned JSON instead of Excel:", reader.result);
+                };
+                reader.readAsText(response.data);
+
+                toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+                return;
+            }
+
+            // Download
+            const blob = new Blob([response.data], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            const url = window.URL.createObjectURL(blob);
+            console.log("url====", url)
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Sales_Performance_Report.xlsx";
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            toast.success("Excel downloaded!");
+        } catch (err) {
+            toast.error("Failed to export Excel.");
+        } finally {
+            setExporting(false);
+            setExportMenuOpen(false);
+        }
+    };
 
 
 
@@ -226,12 +235,15 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                                 : "Select date range"}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent>
-                        <Calendar
+                    <PopoverContent className="w-full">
+                        <Calendar className="w-full"
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={(range) => setDateRange(range)}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
+                            initialFocus
                         />
                     </PopoverContent>
                 </Popover>
@@ -241,7 +253,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select team members"
+                       placeholder="Select Employee"
                     />
                 </div>
 

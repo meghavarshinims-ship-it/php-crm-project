@@ -448,7 +448,9 @@ const EmailMessage: React.FC<{
                         </div>
 
                         {/* Email Content */}
-                        <div className="ml-13 mb-4">
+                        <div className="ml-13 mb-4" onClick={(e) => {
+                                                e.stopPropagation()
+                                            }}>
                             <div
                                 className="text-sm text-gray-800 leading-relaxed prose prose-sm max-w-none"
                                 dangerouslySetInnerHTML={{ __html: email.content }}
@@ -509,7 +511,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
     email,
     onDelete,
     onStar,
-    onRefresh,
+    // onRefresh,
     downloadFile,
     ReplyComponent,
     fallBackColorClasses,
@@ -552,7 +554,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
         if (onStar) {
             try {
                 await onStar(emailId, isStarred, contactId);
-                if (onRefresh) onRefresh();
+                // if (onRefresh) onRefresh();
             } catch (error) {
                 console.error('Failed to star email:', error);
             }

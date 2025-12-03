@@ -4,6 +4,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { X, PencilLine } from "lucide-react";
+import { useTranslation } from "react-i18next"
+
 import {
   Select,
   SelectContent,
@@ -16,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextEditorToolbar } from "@/components/commonTextEditorToolbar/RichTextEditor";
 import { createEditedtemplate, getEmailTemplates, getTempletById, updateExistingtemplate } from "@/api/sequenceApi";
 import RichTextEditor from "@/components/commonTextEditorToolbar/EmailMarketingRichTextEditor";
+import { createEmailFolder, createEmailTemplate, getEmailFolders } from "@/features/email-marketing/api/EmailTemplatesApi";
 
 export interface SequenceFormData {
   system_type?: string;
@@ -43,6 +46,7 @@ export interface SequenceFormData {
 }
 
 export interface EmailTemplate {
+  
   id?: number;
   name: string;
   subject: string;
@@ -143,51 +147,51 @@ function EditTemplateDialog({
     };
   }, [templateId]);
 
-  
 
-const saveTemplate = async () => {
-  if (!template) return;
 
-  const payload: any = {
-    id: undefined,
-    name: template.name + " edited",
-    subject: template.subject,
-    html_content: html,
-    text_content: template.text_content || "",
-    variables: template.variables || {},
-    category: template.category || "Email Sequences",
-    is_active: template.is_active ?? true,
-    header_id: template.header_id || 1,
-    email_template_folder_id: template.email_template_folder_id || 1,
-    use_default_header: template.use_default_header ?? true,
-    use_default_footer: template.use_default_footer ?? true,
+  const saveTemplate = async () => {
+    if (!template) return;
+
+    const payload: any = {
+      id: undefined,
+      name: template.name + " edited",
+      subject: template.subject,
+      html_content: html,
+      text_content: template.text_content || "",
+      variables: template.variables || {},
+      category: template.category || "Email Sequences",
+      is_active: template.is_active ?? true,
+      header_id: template.header_id || 1,
+      email_template_folder_id: template.email_template_folder_id || 1,
+      use_default_header: template.use_default_header ?? true,
+      use_default_footer: template.use_default_footer ?? true,
+    };
+
+    try {
+      let updatedTemplate;
+
+      // create or update
+      if (!template.category || template.category !== "Email Sequences") {
+        updatedTemplate = await createEditedtemplate(payload);
+      } else {
+        payload.id = template.id;
+        payload.name = template.name
+        updatedTemplate = await updateExistingtemplate(payload, template.id);
+      }
+
+      // refresh parent list
+      await fetchTemplates();
+
+      // 🔥 CALL onSave so parent gets updated template
+      if (onSave && updatedTemplate) {
+        onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
+      }
+
+      onClose();
+    } catch (error) {
+      console.error("Error saving template:", error);
+    }
   };
-
-  try {
-    let updatedTemplate;
-
-    // create or update
-    if (!template.category || template.category !== "Email Sequences") {
-      updatedTemplate = await createEditedtemplate(payload);
-    } else {
-      payload.id = template.id; 
-      payload.name= template.name
-      updatedTemplate = await updateExistingtemplate(payload, template.id);
-    }
-
-    // refresh parent list
-    await fetchTemplates();
-
-    // 🔥 CALL onSave so parent gets updated template
-    if (onSave && updatedTemplate) {
-      onSave(updatedTemplate);  // <--- THIS REMOVES THE WARNING
-    }
-
-    onClose();
-  } catch (error) {
-    console.error("Error saving template:", error);
-  }
-};
 
 
 
@@ -195,8 +199,8 @@ const saveTemplate = async () => {
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/30" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-50">
+        <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[999999]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-[999999]">
           <div className="flex justify-between items-center mb-2">
             <Dialog.Title className="text-lg font-semibold">Edit Template</Dialog.Title>
             <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
@@ -213,14 +217,14 @@ const saveTemplate = async () => {
                   Editing: <span className="font-medium">{template.name}</span>
                 </p>
                 <Label className="text-xs">HTML Content</Label>
-               <div className="h-[400px] overflow-y-auto">
-                 <RichTextEditor 
-                  value={html}
-                  onChange={(val) => setHtml(val)}
-                  placeholder="Enter Description"
-                  error={false}
-                />
-               </div>
+                <div className="h-[400px] overflow-y-auto">
+                  <RichTextEditor
+                    value={html}
+                    onChange={(val) => setHtml(val)}
+                    placeholder="Enter Description"
+                    error={false}
+                  />
+                </div>
 
                 <div className="flex justify-end gap-2 mt-3">
                   <Button variant="outline" onClick={onClose}>Cancel</Button>
@@ -254,6 +258,7 @@ export default function AddSequence({
   const [templateData, setTemplateData] = useState<EmailTemplate | null>(null);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+  const { t } = useTranslation();
   const [mode, setMode] = useState<"preview" | "edit" | null>(null);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -274,10 +279,11 @@ export default function AddSequence({
     templates: "",
   });
 
- const fetchTemplates = async () => {
+  const fetchTemplates = async () => {
     try {
       setLoadingTemplates(true);
       const templatesList = await getEmailTemplates();
+      console.log("templatesList=====",templatesList)
       setTemplates(templatesList);
     } catch (error) {
       console.error("❌ Error fetching templates:", error);
@@ -299,29 +305,30 @@ export default function AddSequence({
     // If the template passed is the currently loaded templateData, ensure it's set
     if (template) {
       setTemplateData(template);
-      setFormData((prev) => ({ ...prev, subject: template.subject }));
+      setFormData((prev) => ({ ...prev }));
     }
   };
 
   // open the small EditTemplateDialog when mode/edit + templateData + selectedId present
   useEffect(() => {
-    if (mode === "edit" && selectedId) {
-      // ensure templateData corresponds; if not, try fetch
-      if (!templateData || templateData.id !== selectedId) {
-        // fetch template
-        getTempletById(selectedId)
-          .then((d) => {
-            setTemplateData(d);
-            setOpenEditDialog(true);
-          })
-          .catch(() => {
-            setTemplateData(null);
-          });
-      } else {
-        setOpenEditDialog(true);
-      }
-    }
-  }, [mode, selectedId]); // note: templateData not required as dependency here
+  if (mode !== "edit" || !selectedId) return;
+
+  // ✅ If template already loaded
+  if (templateData?.id === selectedId) {
+    setOpenEditDialog(true);
+    return;
+  }
+  
+  getTempletById(selectedId)
+    .then((d) => {
+      setTemplateData(d);
+      setOpenEditDialog(true);
+    })
+    .catch(() => {
+      setTemplateData(null);
+    });
+}, [mode, selectedId, templateData]);
+
 
   const handleEmailChange = (e: any) => {
     let value = e.target.value;
@@ -340,20 +347,20 @@ export default function AddSequence({
   // Fetch templates list on mount
   // 1️⃣ Move this OUTSIDE useEffect so saveTemplate can call it
 
-useEffect(() => {
-  fetchTemplates();   // calls initially
-}, []);
+  useEffect(() => {
+    fetchTemplates();   // calls initially
+  }, []);
 
 
   // when editData changes (open editor to edit existing step)
   useEffect(() => {
-    // console.log("AddSequence useEffect", { editData, open, index });
+      fetchTemplates();
     const fetchTemplate = async (templateId: number) => {
       try {
         const data = await getTempletById(templateId);
         if (data) {
           setTemplateData(data);
-          setFormData((prev) => ({ ...prev, subject: data.subject }));
+          setFormData((prev) => ({ ...prev }));
         }
       } catch (err) {
         console.error("❌ Error fetching template by ID:", err);
@@ -444,76 +451,130 @@ useEffect(() => {
         }
       } else {
         setTemplateData(null);
-        setFormData((prev) => ({ ...prev, subject: "" }));
+        setFormData((prev) => ({ ...prev, templates: "" }));
       }
     }
   };
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.actionName.trim()) newErrors.actionName = "Action name is required";
-    if (!formData.wait_for) newErrors.wait_for = "Wait unit is required";
-    if (!formData.wait_for_duration) newErrors.wait_for_duration = "Wait Duration is required";
-    if (!formData.step_type) newErrors.step_type = "Step Type is required";
+    if (!formData.actionName.trim()) newErrors.actionName = t("sequence.action_name_valid");
+    if (!formData.wait_for) newErrors.wait_for = t("sequence.wait_unit_valid");
+    if (!formData.wait_for_duration) newErrors.wait_for_duration = t("sequence.step_type_valid");
+    if (!formData.step_type) newErrors.step_type = t("sequence.wait_duration_valid");
     // if (!formData.template) newErrors.template = "template is required";
     return newErrors;
   };
+const extractData = <T,>(res: any): T => {
+  return res?.data ?? res;
+};
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newErrors = validate();
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
+  
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  const newErrors = validate();
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  }
+
+  let templateIdToUse: number | null = null;
+
+  try {
+    // ✅ CASE 1: Existing template
+    if (formData.template) {
+      templateIdToUse = Number(formData.template);
     }
 
-    const finalContent = formData.template && formData.template !== "none"
-      ? templateData?.html_content || ""
-      : formData.customContent;
+    // ✅ CASE 2: Template = NONE → create template
+    if (!formData.template) {
+      // 1️⃣ Get folders
+      const emailFoldersRes = await getEmailFolders();
+      const folders = extractData<any[]>(emailFoldersRes) || [];
 
+      // 2️⃣ Find "email sequence" folder
+      let sequenceFolder = folders.find(
+        (f) => f?.name?.toLowerCase() === "email sequence"
+      );
+
+      // 3️⃣ Create folder if missing
+      if (!sequenceFolder) {
+        const createdFolderRes = await createEmailFolder({
+          name: "email sequence",
+        });
+
+        sequenceFolder = extractData<any>(createdFolderRes);
+        console.log("sequenceFolder====",sequenceFolder)
+      }
+
+      // ✅ Always valid now
+      const sequenceFolderId = String(sequenceFolder.id);
+
+      // 4️⃣ Create template
+      const newTemplateRes = await createEmailTemplate({
+        name: formData.templates || "HTML Template",
+        subject: formData.subject || "HTML Template",
+        html_content: formData.customContent || "",
+        email_template_folder_id: sequenceFolderId,
+      });
+
+      const createdTemplate = extractData<any>(newTemplateRes);
+      templateIdToUse = createdTemplate.id;
+      console.log("templateIdToUse========",templateIdToUse)
+
+    }
+
+    // ✅ Final email content
+    const finalContent =
+      templateIdToUse && templateData
+        ? templateData.html_content
+        : formData.customContent;
+
+    // ✅ FINAL PAYLOAD
     const fullData: FullSequenceData = {
       ...formData,
       system_type: "Automated",
-      step_order: formData.step_order ?? 1,
       content_type: "Email",
-      template_type: formData.template ? "Manage Templates" : "New from Existing",
-      template_id: formData.template ? Number(formData.template) : null,
+      template_type: templateIdToUse
+        ? "Manage Templates"
+        : "New from Existing",
+      template_id: templateIdToUse,
       sequences_id: formData.sequences_id ?? null,
       action_name: formData.actionName,
       from_name: formData.fromName,
       from_email: formData.fromEmail,
       content_tags: "{first_name}, {company_name}, {email}",
+      step_order: formData.step_order ?? 1,
       id: formData.id ?? Date.now(),
       finalText: finalContent,
       customContent: formData.customContent,
     };
 
-    console.log("🧩 Full Submitted Email Drawer Object:", fullData);
-    if (onSave) onSave(fullData);
+    console.log("🧩 Final Saved Payload:", fullData);
 
-    setFormData({
-      actionName: "",
-      fromName: "",
-      fromEmail: "",
-      subject: "",
-      cc: "",
-      bcc: "",
-      template: "",
-      customContent: "",
-      wait_for: "",
-      wait_for_duration: "",
-      execution_time: "",
-      step_type: "",
-      step_order: (formData.step_order ?? 0) + 1,
-      templates: "",
-    });
-    setTemplateData(null);
+    if (onSave) onSave(fullData);
     onClose(false);
-  };
+
+  } catch (err) {
+    console.error("❌ Failed to save sequence:", err);
+  }
+};
+
+
+
 
   const filteredTemplates = templates.filter((tpl) =>
     tpl.name?.toLowerCase().includes(search.trim().toLowerCase())
   );
+  useEffect(() => {
+    if (!templateData && textRef.current) {
+      textRef.current.innerHTML =
+        formData.customContent && formData.customContent.trim() !== ""
+          ? formData.customContent
+          : "&nbsp;";
+    }
+  }, [templateData]);
 
   return (
     <>
@@ -528,10 +589,11 @@ useEffect(() => {
             <div className="flex justify-between items-center mb-4 border-b pb-3">
               <div>
                 <Dialog.Title className="text-lg font-semibold leading-none">
-                  {editData ? "Edit Action" : "Action"}
+                  {editData ? t("sequence.button_edit_action") : t("sequence.label_action")
+}
                 </Dialog.Title>
                 <Dialog.Description className="text-xs text-gray-500 mb-0 mt-2">
-                  {editData ? "Modify the existing option for this step" : "pick an option for this step"}
+                  {editData ? t("sequence.action_desc_update") : t("sequence.action_desc_add")}
                 </Dialog.Description>
               </div>
               <button onClick={() => onClose(false)} className="p-1 rounded-full hover:bg-gray-100">
@@ -545,11 +607,11 @@ useEffect(() => {
                 {/* Action Name */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
-                    Action Name <span className="text-red-500">*</span>
+                   {t("sequence.label_action_name")} <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     type="text"
-                    placeholder="Action Name"
+                    placeholder= {t("sequence.placeholder_action_name")}
                     value={formData.actionName}
                     onChange={(e) => handleChange("actionName", e.target.value)}
                     className="w-full"
@@ -559,39 +621,39 @@ useEffect(() => {
 
                 {/* From Name */}
                 <div>
-                  <Label className="text-sm font-medium mb-1 block">From Name</Label>
-                  <Input type="text" placeholder="From Name" value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className="w-full" />
+                  <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_name")}</Label>
+                  <Input type="text" placeholder={t("sequence.placeholder_from_name")} value={formData.fromName} onChange={(e) => handleChange("fromName", e.target.value)} className="w-full" />
                 </div>
 
                 {/* From Email */}
                 <div>
-                  <Label className="text-sm font-medium mb-1 block">From Email</Label>
-                  <Input type="text" placeholder="From Email" value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                  <Label className="text-sm font-medium mb-1 block">{t("sequence.label_from_email")}</Label>
+                  <Input type="text" placeholder={t("sequence.placeholder_from_email")} value={formData.fromEmail} onChange={handleEmailChange} className={`w-full ${error ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
                   {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
                 </div>
 
                 {/* CC / BCC toggles */}
                 <div className="flex gap-2">
                   <Button type="button" variant="outline" onClick={() => setShowCc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showCc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
-                    Cc
+                   {t("sequence.cc")}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setShowBcc((prev) => !prev)} className={`border-gray-300 text-gray-700 hover:bg-gray-100 ${showBcc ? "bg-gray-200 border-blue-500 text-blue-600" : "bg-white"}`}>
-                    Bcc
+                   {t("sequence.bcc")}
                   </Button>
                 </div>
 
                 {showCc && (
                   <div className="transition-all">
-                    <Label className="text-sm font-medium mb-1 block">Cc</Label>
-                    <Input type="text" placeholder="Enter Cc emails (comma separated)" value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                    <Label className="text-sm font-medium mb-1 block"> {t("sequence.cc")}</Label>
+                    <Input type="text" placeholder={t("sequence.placeholder_cc")}  value={formData.cc} onChange={(e) => handleEmailListChange("cc", e.target.value)} className={`w-full ${errors.cc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
                     {errors.cc && <p className="text-red-500 text-xs mt-1">{errors.cc}</p>}
                   </div>
                 )}
 
                 {showBcc && (
                   <div className="transition-all">
-                    <Label className="text-sm font-medium mb-1 block">Bcc</Label>
-                    <Input type="text" placeholder="Enter Bcc emails (comma separated)" value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.bcc")}</Label>
+                    <Input type="text" placeholder={t("sequence.placeholder_bcc")}  value={formData.bcc} onChange={(e) => handleEmailListChange("bcc", e.target.value)} className={`w-full ${errors.bcc ? "border-red-500 focus-visible:ring-red-500" : ""}`} />
                     {errors.bcc && <p className="text-red-500 text-xs mt-1">{errors.bcc}</p>}
                   </div>
                 )}
@@ -599,15 +661,15 @@ useEffect(() => {
                 {/* Step Type */}
                 <div>
                   <Label className="text-sm font-medium mb-1 block">
-                    Step Type <span className="text-red-500">*</span>
+                    {t("sequence.step_type")} <span className="text-red-500">*</span>
                   </Label>
                   <Select value={formData.step_type || ""} onValueChange={(val) => handleChange("step_type", val)}>
                     <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder="Select Step Type" />
+                      <SelectValue placeholder= {t("sequence.placeholder_step_type")} />
                     </SelectTrigger>
                     <SelectContent className="z-111111">
                       <SelectGroup>
-                        <SelectItem value="Send Email">Send Email</SelectItem>
+                        <SelectItem value="Send Email"> {t("sequence.send_email")} </SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>
@@ -617,16 +679,16 @@ useEffect(() => {
                 {/* Wait For & Duration */}
                 <div className="flex flex-col gap-4 w-full max-w-md">
                   <div className="flex flex-col">
-                    <Label className="text-sm font-medium mb-1 block">Wait for <span className="text-red-500">*</span></Label>
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_for")} <span className="text-red-500">*</span></Label>
                     <Select value={formData.wait_for || ""} onValueChange={(val) => handleChange("wait_for", val)}>
                       <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
-                        <SelectValue placeholder="Select wait unit" />
+                        <SelectValue placeholder={t("sequence.placeholder_wait_for")} />
                       </SelectTrigger>
                       <SelectContent className="z-[111111]">
                         <SelectGroup>
-                          <SelectItem value="Minutes">Minutes</SelectItem>
-                          <SelectItem value="Hours">Hours</SelectItem>
-                          <SelectItem value="Days">Days</SelectItem>
+                          <SelectItem value="Minutes">{t("sequence.minutes")} </SelectItem>
+                          <SelectItem value="Hours">{t("sequence.hours")}</SelectItem>
+                          <SelectItem value="Days">{t("sequence.days")}</SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
@@ -634,10 +696,10 @@ useEffect(() => {
                   </div>
 
                   <div>
-                    <Label className="text-sm font-medium mb-1 block">Wait Duration <span className="text-red-500">*</span></Label>
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.wait_duration")} <span className="text-red-500">*</span></Label>
                     <Input
                       type="text"
-                      placeholder="Enter wait duration"
+                      placeholder={t("sequence.placeholder_wait_duration")}
                       inputMode="decimal"
                       value={formData.wait_for_duration ?? ""}
                       onChange={(e) => {
@@ -657,10 +719,10 @@ useEffect(() => {
 
                   {(formData.wait_for === "Days" || formData.wait_for === "Scheduled Days") && (
                     <div className="flex flex-col">
-                      <label className="text-sm font-medium mb-1">Execution time</label>
+                      <label className="text-sm font-medium mb-1">{t("sequence.execution_time")} </label>
                       <Select value={formData.execution_time || ""} onValueChange={(val) => handleChange("execution_time", val)}>
                         <SelectTrigger className="w-full shadow-none text-black border hover:bg-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none rounded-md px-2 py-1">
-                          <SelectValue placeholder="Select time" />
+                          <SelectValue placeholder={t("sequence.placeholder_execution_timer")}  />
                         </SelectTrigger>
                         <SelectContent className="z-[111111] max-h-[200px] overflow-y-auto">
                           <SelectGroup>
@@ -681,7 +743,7 @@ useEffect(() => {
 
                 {/* Template Selection */}
                 <div className="flex flex-col">
-                  <Label className="text-sm font-medium mb-1 block">Templates<span className="text-red-500">*</span></Label>
+                  <Label className="text-sm font-medium mb-1 block">{t("sequence.template")}<span className="text-red-500">*</span></Label>
 
                   <Select
                     onOpenChange={(open) => {
@@ -696,7 +758,7 @@ useEffect(() => {
                     value={formData.template ? String(formData.template) : "none"}
                   >
                     <SelectTrigger className="w-full bg-white">
-                      <SelectValue placeholder={loadingTemplates ? "Loading..." : "Select Template"} />
+                      <SelectValue placeholder={loadingTemplates ? t("sequence.loading") : t("sequence.placeholder_template")} />
                     </SelectTrigger>
 
                     <SelectContent position="popper" className="z-[111111] p-0" onCloseAutoFocus={(e) => e.preventDefault()}>
@@ -706,11 +768,11 @@ useEffect(() => {
 
                       <div className="max-h-[200px] overflow-y-auto">
                         <SelectGroup>
-                          <SelectItem value="none">None</SelectItem>
+                          <SelectItem value="none">{t("sequence.none")}</SelectItem>
                           {!loadingTemplates && filteredTemplates.map((tpl) => (
                             <SelectItem key={tpl.id} value={String(tpl.id)}>{tpl.name}</SelectItem>
                           ))}
-                          {!loadingTemplates && filteredTemplates.length === 0 && <SelectItem value="no-results" disabled>No results found</SelectItem>}
+                          {!loadingTemplates && filteredTemplates.length === 0 && <SelectItem value="no-results" disabled>{t("sequence.no_result_found")}</SelectItem>}
                         </SelectGroup>
                       </div>
                     </SelectContent>
@@ -719,12 +781,34 @@ useEffect(() => {
                   {errors.template && <p className="text-red-500 text-xs mt-1">{errors.template}</p>}
                 </div>
 
+                {/* Show Template Name ONLY when template is NONE */}
+                {!formData.template && (
+                  <div>
+                    <Label className="text-sm font-medium mb-1 block">
+                      {t("sequence.template_name")}<span className="text-red-500">*</span>
+                    </Label>
+                    <Input
+                      type="text"
+                      placeholder={t("sequence.placeholder_template_name")}
+                      value={formData.templates || ""}
+                      onChange={(e) =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          templates: e.target.value,
+                        }))
+                      }
+                      className="w-full bg-white"
+                    />
+                  </div>
+                )}
+
+
                 {/* Subject */}
                 <div>
-                  <Label className="text-sm font-medium mb-1 block">Subject</Label>
+                  <Label className="text-sm font-medium mb-1 block">{t("sequence.subject")}</Label>
                   <Input
                     type="text"
-                    placeholder="Subject"
+                    placeholder={t("sequence.placeholder_subject")}
                     value={formData.subject ? formData.subject : templateData?.subject ?? ""}
                     onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                     className="w-full bg-white"
@@ -732,6 +816,7 @@ useEffect(() => {
                   {errors.subject && <p className="text-red-500 text-xs mt-1">{errors.subject}</p>}
                 </div>
 
+                {/* Template Preview / Custom Content */}
                 {/* Template Preview / Custom Content */}
                 {formData.template && templateData ? (
                   <div className="border rounded-md p-4 bg-gray-50">
@@ -743,7 +828,7 @@ useEffect(() => {
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 backdrop-blur-[1px] scale-90 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.4,0.0,0.2,1)] group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto">
                         <Button type="button" variant="outline" className="flex items-center gap-2 text-left bg-white hover:bg-[#F3F4F8] py-2 px-4" onClick={(e) => handleEdit(e, templateData)}>
                           <PencilLine className="w-5 h-5 text-muted-foreground" />
-                          <span className="text-md text-muted-foreground font-medium">Edit</span>
+                          <span className="text-md text-muted-foreground font-medium">{t("sequence.button_edit")}</span>
                         </Button>
                       </div>
                     </div>
@@ -759,7 +844,7 @@ useEffect(() => {
                   </div>
                 ) : (
                   <div>
-                    <Label className="text-sm font-medium mb-1 block">Message</Label>
+                    <Label className="text-sm font-medium mb-1 block">{t("sequence.message")}</Label>
                     <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
                     <div ref={textRef} contentEditable dir="ltr" suppressContentEditableWarning onInput={(e) => handleChange("customContent", e.currentTarget.innerHTML)} style={{ border: "1px solid #ccc", padding: "10px", minHeight: "120px", fontSize: "14px" }} />
                   </div>
@@ -769,8 +854,8 @@ useEffect(() => {
               {/* Footer */}
               <div className="flex justify-end pt-4 border-t mt-3">
                 <div className="flex gap-2">
-                  <Button variant="outline" onClick={() => onClose(false)}>Cancel</Button>
-                  <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">{editData ? "Update Action" : "Save Action"}</Button>
+                  <Button variant="outline" onClick={() => onClose(false)}>{t("sequence.button_cancel")}</Button>
+                  <Button type="submit" className="bg-blue-600 text-white hover:bg-blue-700">{editData ? t("sequence.update_action") : t("sequence.save_action")}</Button>
                 </div>
               </div>
             </form>
@@ -780,21 +865,21 @@ useEffect(() => {
 
       {/* Edit Template Dialog */}
       <EditTemplateDialog
-  open={openEditDialog}
-  onClose={() => {
-    setOpenEditDialog(false);
-    setSelectedId(null);
-    setMode(null);
-  }}
-  templateId={selectedId}
-  fetchTemplates={fetchTemplates}   //  <-- ✔ pass it here
-  onSave={(updated) => {
-    setTemplates((prev) =>
-      prev.map((t) => (t.id === updated.id ? updated : t))
-    );
-    if (templateData?.id === updated.id) setTemplateData(updated);
-  }}
-/>
+        open={openEditDialog}
+        onClose={() => {
+          setOpenEditDialog(false);
+          setSelectedId(null);
+          setMode(null);
+        }}
+        templateId={selectedId}
+        fetchTemplates={fetchTemplates}   //  <-- ✔ pass it here
+        onSave={(updated) => {
+          setTemplates((prev) =>
+            prev.map((t) => (t.id === updated.id ? updated : t))
+          );
+          if (templateData?.id === updated.id) setTemplateData(updated);
+        }}
+      />
 
     </>
   );

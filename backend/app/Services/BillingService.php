@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 class BillingService
 {
     // Fetch and list the billing entries with associated companies
- public function listBillings(Request $request)
+public function listBillings(Request $request)
 {
     $billings = Billing::with(['company' => function ($query) {
         $query->select('id', 'name', 'email');
@@ -46,21 +46,56 @@ class BillingService
     ->orderBy('created_at', 'desc')
     ->paginate($request->per_page ?? 10);
 
-    // Transform and return the data
+    // Transform output
     $billings->getCollection()->transform(function ($billing) {
+
+        $originalBillingDay = $billing->billing_date; // raw billing_date (day)
         $formattedBillingDate = null;
-        if ($billing->billing_month && $billing->billing_date) {
-            $currentYear = date('Y');
-            
-            // Convert month number to month name first, then parse
-            $monthName = \Carbon\Carbon::create()->month($billing->billing_month)->format('F');
-            $dateString = $monthName . ' ' . $billing->billing_date . ' ' . $currentYear;
-            $formattedBillingDate = \Carbon\Carbon::parse($dateString)->format('m/d/Y');
+
+        // CASE 1 (UPDATED): billing_month + billing_date exists → correct next occurrence logic
+       if ($billing->billing_month && $originalBillingDay) {
+
+    $currentDate = Carbon::now()->startOfDay();
+
+    // Build proposed date for current year
+    try {
+        $proposedDate = Carbon::createFromDate($currentDate->year, (int)$billing->billing_month, (int)$originalBillingDay)->startOfDay();
+    } catch (\Exception $e) {
+        // invalid day/month combination (e.g., Feb 30). fallback to created_at later.
+        $proposedDate = null;
+    }
+
+    if ($proposedDate) {
+        // If selected billing day == today → keep today
+        if ($proposedDate->isSameDay($currentDate)) {
+            $formattedBillingDate = $currentDate->format('m/d/Y');
         }
-        
-        // Format created_at and updated_at
-        $createdAt = $billing->created_at ? $billing->created_at->format('m/d/Y') : null;
-        $updatedAt = $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null;
+        // If proposed date already passed → move to next year
+        elseif ($proposedDate->isPast()) {
+            $formattedBillingDate = $proposedDate->addYear()->format('m/d/Y');
+        }
+        // Future date this year
+        else {
+            $formattedBillingDate = $proposedDate->format('m/d/Y');
+        }
+    }
+}
+
+
+        // CASE 2: billing_month is null → use current month
+        if (!$formattedBillingDate && $originalBillingDay) {
+            $formattedBillingDate =
+                now()->format('m') . '/' .
+                str_pad($originalBillingDay, 2, '0', STR_PAD_LEFT) . '/' .
+                now()->format('Y');
+        }
+
+        // CASE 3: No billing_day → fallback to created_at
+        if (!$formattedBillingDate) {
+            $formattedBillingDate = $billing->created_at
+                ? $billing->created_at->format('m/d/Y')
+                : null;
+        }
 
         return [
             'id' => $billing->id,
@@ -69,12 +104,12 @@ class BillingService
             'billing_type' => $billing->billing_type,
             'cost' => $billing->cost,
             'billing_month' => $billing->billing_month,
-            'billing_date' => $formattedBillingDate, // This now shows the combined date
+            'billing_date' => $formattedBillingDate,
             'billing_due_days' => $billing->billing_due_days,
             'tax_percentage' => $billing->tax_percentage,
             'invoice_notes' => $billing->invoice_notes,
-            'created_at' => $createdAt,
-            'updated_at' => $updatedAt,
+            'created_at' => $billing->created_at ? $billing->created_at->format('m/d/Y') : null,
+            'updated_at' => $billing->updated_at ? $billing->updated_at->format('m/d/Y') : null,
             'company_name' => $billing->company->name ?? 'N/A',
             'total' => $billing->total,
             'stop_generating_invoice' => $billing->stop_generating_invoice,
@@ -83,6 +118,7 @@ class BillingService
 
     return $billings;
 }
+
 
     /**
      * Find an active billing record for a given company.
@@ -143,6 +179,13 @@ public function createBilling(Request $request)
                 Log::info("Company selected, using company ID: {$actualCompanyId} for invoice");
             }
 
+           // If frequency is monthly, billing_month should be null.
+// If billing_month is explicitly provided use it, otherwise keep NULL (no default to 1).
+$billingMonth = ($data['billing_frequency'] ?? '') === 'monthly'
+    ? null
+    : ($data['billing_month'] ?? null);
+
+
             // ✅ Simple billing users calculation
             $billingUsers = $company->reseller_id 
                 ? Company::where('reseller_id', $company->reseller_id)->count()
@@ -154,7 +197,7 @@ public function createBilling(Request $request)
                 'billing_frequency' => $data['billing_frequency'] ?? null,
                 'billing_type' => $data['billing_type'] ?? null,
                 'cost' => $data['cost'] ?? 0.00,
-                'billing_month' => $data['billing_month'] ?? 1,
+                'billing_month' => $billingMonth,
                 'billing_date' => $data['billing_date'] ?? 1,
                 'billing_due_days' => $data['billing_due_days'] ?? 1,
                 'tax_percentage' => $data['tax_percentage'] ?? 0.00,
@@ -178,12 +221,12 @@ public function createBilling(Request $request)
 
             Log::info('Billing created successfully:', ['id' => $billing->id]);
 
-            // ✅ Pass the ACTUAL company ID to createInvoice
+         // ✅ Pass the ACTUAL company ID AND billing_id to createInvoice
             $invoiceData = $data;
             $invoiceData['company_id'] = $actualCompanyId; // Override with actual company ID
-            
-            // Create invoice for new billing
-            $invoice = $this->createInvoice($invoiceData, $company);
+
+            // Create invoice for new billing with the billing_id
+            $invoice = $this->createInvoice($invoiceData, $company, $billing->id);
 
             // ✅ Generate Stripe payment link BEFORE sending email
             $stripeLink = null;
@@ -248,17 +291,25 @@ public function updateBilling(Request $request, $id)
 
         $data = $request->validated();
 
+        // Recalculate total based on cost and tax percentage
+        $cost = floatval($data['cost'] ?? 0.00);
+        $taxPercentage = floatval($data['tax_percentage'] ?? 0.00);
+        $taxAmount = $cost * ($taxPercentage / 100);
+        $total = $cost + $taxAmount;
+
         // Update billing data
         $updateData = [
             'company_id' => $data['company_id'],
             'billing_frequency' => $data['billing_frequency'] ?? null,
             'billing_type' => $data['billing_type'] ?? null,
-            'cost' => $data['cost'] ?? 0.00,
-            'billing_month' => $data['billing_month'] ?? 1,
-            'billing_date' => $data['billing_date'] ?? 1,
+            'cost' => $cost,
+            'billing_month' => $data['billing_month'] ?? null,
+            'billing_date' => $data['billing_date'] ?? 1, // keep default day 1 only if you want
+
             'billing_due_days' => $data['billing_due_days'] ?? 1,
-            'tax_percentage' => $data['tax_percentage'] ?? 0.00,
+            'tax_percentage' => $taxPercentage,
             'invoice_notes' => $data['invoice_notes'] ?? null,
+            'total' => $total, // ✅ Add the recalculated total
         ];
 
         $billing->update($updateData);
@@ -274,7 +325,7 @@ public function updateBilling(Request $request, $id)
         ) {
             $company = Company::find($data['company_id']);
             if ($company) {
-                $invoice = $this->createInvoice($data, $company);
+                $invoice = $this->createInvoice($data, $company, $billing->id);
                 
                 // ✅ Generate Stripe payment link for updated invoice
                 $stripeLink = null;
@@ -345,27 +396,47 @@ public function updateBilling(Request $request, $id)
         ];
 
         $months = [
-            ['value' => 1, 'label' => 'January'],
-            ['value' => 2, 'label' => 'February'],
-            ['value' => 3, 'label' => 'March'],
-            ['value' => 4, 'label' => 'April'],
-            ['value' => 5, 'label' => 'May'],
-            ['value' => 6, 'label' => 'June'],
-            ['value' => 7, 'label' => 'July'],
-            ['value' => 8, 'label' => 'August'],
-            ['value' => 9, 'label' => 'September'],
-            ['value' => 10, 'label' => 'October'],
-            ['value' => 11, 'label' => 'November'],
-            ['value' => 12, 'label' => 'December'],
-        ];
+        ['value' => 1, 'label' => 'January'],
+        ['value' => 2, 'label' => 'February'],
+        ['value' => 3, 'label' => 'March'],
+        ['value' => 4, 'label' => 'April'],
+        ['value' => 5, 'label' => 'May'],
+        ['value' => 6, 'label' => 'June'],
+        ['value' => 7, 'label' => 'July'],
+        ['value' => 8, 'label' => 'August'],
+        ['value' => 9, 'label' => 'September'],
+        ['value' => 10, 'label' => 'October'],
+        ['value' => 11, 'label' => 'November'],
+        ['value' => 12, 'label' => 'December'],
+    ];
 
-        return [
-            'companies' => $companies,
-            'billing_frequency_options' => $billingFrequencyOptions,
-            'billing_type_options' => $billingTypeOptions,
-            'months' => $months,
-        ];
+    // Generate dates for each month considering leap years
+    $monthDates = [];
+    $currentYear = date('Y');
+    
+    foreach ($months as $month) {
+        $monthValue = $month['value'];
+        $daysInMonth = 31;
+        
+        if ($monthValue === 2) { // February
+            // Check if leap year
+            $isLeapYear = ($currentYear % 4 === 0 && $currentYear % 100 !== 0) || ($currentYear % 400 === 0);
+            $daysInMonth = $isLeapYear ? 29 : 28;
+        } elseif (in_array($monthValue, [4, 6, 9, 11])) { // April, June, September, November
+            $daysInMonth = 30;
+        }
+        
+        $monthDates[$monthValue] = $daysInMonth;
     }
+
+    return [
+        'companies' => $companies,
+        'billing_frequency_options' => $billingFrequencyOptions,
+        'billing_type_options' => $billingTypeOptions,
+        'months' => $months,
+        'month_dates' => $monthDates, // Send month dates to frontend
+    ];
+}
     
 
 public function getCompanies()
@@ -528,27 +599,75 @@ public function getInvoiceWithPayments($invoiceId)
     }
 }
 
-    /** ✅ Create or update invoice based on billing data */
-  private function createInvoice($data, $company)
+private function createInvoice($data, $company, $billingId = null)
 {
-    $year = now()->year;
-    $month = now()->month;
     $billingDate = str_pad($data['billing_date'], 2, '0', STR_PAD_LEFT);
     $billingMonth = str_pad($data['billing_month'], 2, '0', STR_PAD_LEFT);
+    
+    // ✅ DEBUG: Log the input values
+    Log::info("📅 Invoice Date Creation Debug:", [
+        'billing_month_input' => $data['billing_month'],
+        'billing_date_input' => $data['billing_date'],
+        'billing_month_padded' => $billingMonth,
+        'billing_date_padded' => $billingDate,
+        'billing_frequency' => $data['billing_frequency'] ?? 'N/A'
+    ]);
+    
+    // ✅ Determine the year based on billing month
+    $currentYear = now()->year;
+    $currentMonth = now()->month;
+    
+    // If billing month is less than current month, use next year
+    $year = ((int)$billingMonth < $currentMonth) ? $currentYear + 1 : $currentYear;
 
     // Calculate created date based on billing frequency
-    $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$billingMonth-$billingDate");
-
     if ($data['billing_frequency'] === 'monthly') {
-        $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$month-$billingDate");
+        // For monthly, use current year and billing date with current month
+        $createdDate = Carbon::createFromFormat('Y-m-d', "$currentYear-$currentMonth-$billingDate");
+        
+        Log::info("📅 Monthly Billing Date Calculation:", [
+            'formula' => "$currentYear-$currentMonth-$billingDate",
+            'result' => $createdDate->toDateString()
+        ]);
+    } else {
+        // For other frequencies, use the calculated year and billing month/date
+        $createdDate = Carbon::createFromFormat('Y-m-d', "$year-$billingMonth-$billingDate");
+        
+        Log::info("📅 Non-Monthly Billing Date Calculation:", [
+            'formula' => "$year-$billingMonth-$billingDate",
+            'result' => $createdDate->toDateString(),
+            'billing_frequency' => $data['billing_frequency'] ?? 'N/A'
+        ]);
     }
 
-    $dueDate = (clone $createdDate)->addDays((int) $data['billing_due_days']);
+    // ✅ Validate the created date (ensure it's valid)
+    if (!$createdDate || !$createdDate->isValid()) {
+        Log::warning("❌ Invalid date created, falling back to current date");
+        $createdDate = now();
+    }
+
+    // ✅ Get billing record to calculate due date properly
+    $billingDays = $data['billing_days'] ?? 0;
+    $dueDays = $data['billing_due_days'] ?? 0;
+
+    // If billing_id is provided, fetch the billing record
+    if ($billingId) {
+        $billingRecord = Billing::find($billingId);
+        if ($billingRecord) {
+            $billingDays = $billingRecord->billing_days ?? $billingDays;
+            $dueDays = $billingRecord->due_days ?? $dueDays;
+        }
+    }
+
+    // ✅ Calculate due date: created_date + billing_days + due_days
+    $dueDate = (clone $createdDate)
+        ->addDays((int) $billingDays)
+        ->addDays((int) $dueDays);
 
     // ✅ Use the company object's ID instead of data['company_id']
     $employeeCount = 1;
     if ($data['billing_type'] === 'employee') {
-        $employeeCount = $this->getEmployeeCount($company->id); // ✅ Use $company->id
+        $employeeCount = $this->getEmployeeCount($company->id);
     }
 
     $baseCost = $data['cost'];
@@ -557,47 +676,19 @@ public function getInvoiceWithPayments($invoiceId)
         : $baseCost;
 
     // ✅ Check for existing invoice using ACTUAL company ID
-    $existingInvoice = Invoice::where('company_id', $company->id) // ✅ Use $company->id
+    $existingInvoice = Invoice::where('company_id', $company->id)
         ->whereMonth('created_date', $createdDate->month)
         ->whereYear('created_date', $createdDate->year)
         ->where('status', 'unpaid')
         ->first();
 
-    if ($existingInvoice) {
-        // Check if payment data is provided
-        $paymentData = $data['payment'] ?? null;
-        
-        if ($paymentData) {
-            // Process payment for existing invoice
-            return $this->processPayment($existingInvoice, $paymentData, $data);
-        } else {
-            // Update existing unpaid invoice without payment
-            $existingInvoice->update([
-                'due_date' => $dueDate->toDateString(),
-                'due_days' => (int) $data['billing_due_days'],
-                'total_amount' => $totalCost,
-                'tax_percentage' => $data['tax_percentage'] ?? 0,
-                'billing_frequency' => $data['billing_frequency'],
-                'billing_type' => $data['billing_type'],
-                'price_per_employee' => ($data['billing_type'] === 'employee') ? $baseCost : 0,
-                'number_of_employees' => ($data['billing_type'] === 'employee') ? $employeeCount : 0,
-                'invoice_notes' => $data['invoice_notes'],
-                'updated_at' => now(),
-            ]);
-
-            return $existingInvoice;
-        }
-    }
-
-    // Check if payment data is provided for new invoice
-    $paymentData = $data['payment'] ?? null;
-    
-    // ✅ Create new invoice with ACTUAL company ID
-    $invoice = Invoice::create([
-        'company_id' => $company->id, // ✅ Use $company->id (actual company ID)
+    $invoiceData = [
+        'company_id' => $company->id,
+        'billing_id' => $billingId,
         'created_date' => $createdDate->toDateString(),
         'due_date' => $dueDate->toDateString(),
-        'due_days' => (int) $data['billing_due_days'],
+        'due_days' => (int) $dueDays,
+        'billing_days' => (int) $billingDays,
         'total_amount' => $totalCost,
         'email_sent_at' => now(),
         'tax_percentage' => $data['tax_percentage'] ?? 0,
@@ -610,9 +701,37 @@ public function getInvoiceWithPayments($invoiceId)
         'payment_date' => null,
         'payment_method' => null,
         'status' => 'unpaid',
-        'created_at' => now(),
         'updated_at' => now(),
+        'created_at' => now(),
+    ];
+
+    // ✅ DEBUG: Log final invoice data
+    Log::info("📦 Final Invoice Data:", [
+        'created_date_final' => $invoiceData['created_date'],
+        'due_date_final' => $invoiceData['due_date'],
+        'company_id' => $company->id,
+        'billing_id' => $billingId
     ]);
+
+    if ($existingInvoice) {
+        // Check if payment data is provided
+        $paymentData = $data['payment'] ?? null;
+        
+        if ($paymentData) {
+            // Process payment for existing invoice
+            return $this->processPayment($existingInvoice, $paymentData, $data);
+        } else {
+            // Update existing unpaid invoice without payment
+            $existingInvoice->update($invoiceData);
+            return $existingInvoice;
+        }
+    }
+
+    // Check if payment data is provided for new invoice
+    $paymentData = $data['payment'] ?? null;
+    
+    // ✅ Create new invoice
+    $invoice = Invoice::create($invoiceData);
 
     // Process payment if provided for new invoice
     if ($paymentData) {
@@ -621,7 +740,6 @@ public function getInvoiceWithPayments($invoiceId)
 
     return $invoice;
 }
-
     /** ✅ Process payment for invoice */
     private function processPayment($invoice, $paymentData, $billingData)
     {
@@ -1373,7 +1491,7 @@ public function fetchInvoiceDetails(Request $request)
                 'company_phone' => $invoice->company->phone ?? null,
                 'company_address' => $invoice->company->address ?? null,
                 'created_date' => Carbon::parse($invoice->created_date)->format('j M Y'),
-                'due_date' => Carbon::parse($invoice->due_date)->format('j M Y'),
+                'due_date' => Carbon::parse($invoice->due_date)->format('m/d/Y'),
                 'billing_type' => $invoice->billing_type,
                 'billing_frequency' => $invoice->billing_frequency,
                 'subtotal' => floatval($invoice->total_amount),

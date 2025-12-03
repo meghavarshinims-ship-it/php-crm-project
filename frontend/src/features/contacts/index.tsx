@@ -3,13 +3,14 @@ import { Main } from '@/components/layout/main'
 import EmployeesProvider from '@/features/employees/context/employees-context'
 import ContactTable from './components/ContactTable'
 import { usePermissionStore } from '@/stores/permissionStore'
-
+import { useTranslation } from "react-i18next";
 export default function Contacts() {
+  const { t } = useTranslation();
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <EmployeesProvider>
-        <PageHeader>{industryType === 'homeBuilder' ? 'Buyer' : 'Contact'}</PageHeader>
-        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white'>
+        <PageHeader>{industryType === 'homeBuilder' ? t("contact.buyer_page_title") : t("contact.contacts_page_title")}</PageHeader>
+        <Main className='pt-3 pl-2 pr-1 lg:pl-0 lg:pr-2 bg-white h-screen'>
           <ContactTable/>
         </Main>
     </EmployeesProvider>

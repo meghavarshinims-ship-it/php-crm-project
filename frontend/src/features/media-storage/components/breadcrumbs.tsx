@@ -1,6 +1,14 @@
 import React from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { BreadcrumbItem } from '../types'
+import {
+  Breadcrumb,
+  BreadcrumbItem as BreadcrumbItemItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Folder, List } from 'lucide-react'
 
 interface BreadcrumbsProps {
   data?: BreadcrumbItem[]
@@ -19,28 +27,51 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ data }) => {
     navigate({ to: `/${identifier}/media-storage/${storage}/${id}` })
   }
 
-  return (
-    <nav className="flex items-center space-x-1 text-sm font-medium">
-      {breadcrumbs.map((crumb, idx) => {
-        const isLast = idx === breadcrumbs.length - 1
-        return (
-          <React.Fragment key={crumb.id}>
-            {idx !== 0 && <span className="text-gray-400">/</span>}
+  if(breadcrumbs?.length === 0) {
+    return <></>
+  }
 
-            {isLast ? (
-              <span className="text-gray-700">{crumb.name}</span>
-            ) : (
-              <button
-                onClick={() => handleClick(crumb.id)}
-                className="text-blue-600 hover:underline"
-              >
-                {crumb.name}
-              </button>
-            )}
-          </React.Fragment>
-        )
-      })}
-    </nav>
+  return (
+    <>
+      {breadcrumbs.length > 0 && (
+        <Breadcrumb className="bg-[#F0F1FE] px-3 lg:px-4 py-3 rounded-[5px] mb-3">
+          <BreadcrumbList className="flex-wrap">
+
+            {breadcrumbs.map((crumb, idx) => {
+              const isLast = idx === breadcrumbs.length - 1
+
+              return (
+                <React.Fragment key={crumb.id}>
+                  {idx > 0 && <BreadcrumbSeparator />}
+
+                  <BreadcrumbItemItem>
+                    {isLast ? (
+                      <div className="flex gap-2 items-center text-[var(--crm-btn-color)]">
+                        {idx === 0 && <Folder className="h-4 w-4" />}
+                        {idx !== 0 && <List className="h-4 w-4 hidden" />}
+                        {crumb.name}
+                      </div>
+                    ) : (
+                      <BreadcrumbLink
+                        className="cursor-pointer"
+                        onClick={() => handleClick(crumb.id)}
+                      >
+                        <div className="flex gap-2 items-center text-blue-600 hover:underline">
+                          {idx === 0 && <Folder className="h-4 w-4" />}
+                          {idx !== 0 && <List className="h-4 w-4 hidden" />}
+                          {crumb.name}
+                        </div>
+                      </BreadcrumbLink>
+                    )}
+                  </BreadcrumbItemItem>
+                </React.Fragment>
+              )
+            })}
+
+          </BreadcrumbList>
+        </Breadcrumb>
+      )}
+    </>
   )
 }
 

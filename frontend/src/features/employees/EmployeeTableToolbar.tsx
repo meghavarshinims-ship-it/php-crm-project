@@ -83,7 +83,7 @@ const EmployeeTableToolbar = React.memo(() => {
                     </Button>
 
                     {statusMenuOpen && (
-                        <div className="absolute mt-2 left-0 z-20 bg-white rounded-lg border w-36 shadow-lg">
+                        <div className="absolute mt-2 left-0 z-20 bg-white rounded-md border w-36 shadow-lg">
                             {statusList.map(status => (
                                 <div
                                     key={status}
@@ -122,8 +122,6 @@ const EmployeeTableToolbar = React.memo(() => {
                             </TooltipContent>
                         </Tooltip>
                     )}
-
- 
 
                     <Tooltip>
                         <TooltipTrigger asChild>
@@ -170,7 +168,6 @@ const EmployeeTableToolbar = React.memo(() => {
                             <p>Export Employees</p>
                         </TooltipContent>
                     </Tooltip>
-
                 </TooltipProvider>
             </div>
             <ExportImportDialog open={openImportExport} setOpen={setOpenImportExport} mode={"import"} moduleName="employees" />

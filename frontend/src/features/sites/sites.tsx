@@ -77,7 +77,7 @@ const permission = usePermissionStore((state) => state.permissions);
                             Build stunning, responsive websites in minutes no coding required. Customize layouts, choose from modern templates, and showcase your brand effortlessly.
                         </CardDescription>
                     </CardHeader>
-                    {permission.includes('settings.sites.add') && 
+                    {permission.includes('sites.add') && 
                     <CardContent className="mt-4 px-3">
                         <Button
                             className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"

@@ -17,6 +17,8 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
 
 import { Switch } from "@/components/ui/switch";
+import { useTranslation } from "react-i18next"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +48,7 @@ import {
 
 import axios from "axios";
 import Pagination from "@/components/pagination/pagination";
+import SpinnerRow from "@/components/ui/spinloader";
 
 export const getSortIcon = (sort: any) => {
   if (sort === "asc") return <ArrowUp className="ml-1 w-4 h-4" />;
@@ -56,6 +59,7 @@ export const getSortIcon = (sort: any) => {
 export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+        const { t } = useTranslation(); 
 
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
@@ -89,7 +93,7 @@ export default function SequenceTableList() {
       setLoading(true);
 
       const sortField = sorting[0]?.id; // name OR created_at
-      let sortOrder = "asc";
+      let sortOrder = "desc";
       if (sorting[0]) {
         sortOrder = sorting[0].desc ? "desc" : "asc";
       }
@@ -174,7 +178,7 @@ export default function SequenceTableList() {
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "name",
-      header: "Title",
+      header: t("sequence.label_title"),
       enableSorting: true,
       cell: ({ row }) => {
         const text = row.original.name;
@@ -191,7 +195,7 @@ export default function SequenceTableList() {
 
             <span
               data-title-text
-              className="font-semibold cursor-pointer"
+              className="font-semibold cursor-pointer truncate"
               onClick={() =>
                 navigate({
                   to: SwitchTabsRoute.to,
@@ -207,24 +211,24 @@ export default function SequenceTableList() {
       },
     },
 
-    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
-    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
-    { accessorKey: "delivered", header: "Delivered" },
-    { accessorKey: "Opened", header: "Opened" },
-    { accessorKey: "Clicked", header: "Clicked" },
-    { accessorKey: "Replied", header: "Replied" },
-    { accessorKey: "bounced", header: "Bounced" },
-    { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "totalEnrolled", header: t("sequence.label_total_enrolled") },
+    { accessorKey: "activeEnrolled", header: t("sequence.label_active_enrolled")},
+    { accessorKey: "delivered", header: t("sequence.label_delivered") },
+    { accessorKey: "Opened", header: t("sequence.label_opened") },
+    { accessorKey: "Clicked", header:t("sequence.label_clicked") },
+    { accessorKey: "Replied", header: t("sequence.label_replied") },
+    { accessorKey: "bounced", header:t("sequence.label_bounced") },
+    { accessorKey: "Owner", header: t("sequence.label_owner") },
 
     {
       accessorKey: "created_at",
-      header: "Created On",
+      header:t("sequence.label_created_on"),
       enableSorting: true,
     },
 
     {
       accessorKey: "record_status",
-      header: "Status",
+      header:t("sequence.label_status"),
       cell: ({ row }) => (
         <span
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
@@ -237,9 +241,9 @@ export default function SequenceTableList() {
 
     {
       accessorKey: "toggle",
-      header: "Enabled / Disabled",
+      header: t("sequence.label_enabled/disabled"),
       cell: ({ row }) => (
-        <Switch
+        <Switch className="mx-auto !block"
           data-no-nav
           checked={!!row.original.record_status}
           onCheckedChange={(checked) =>
@@ -251,16 +255,16 @@ export default function SequenceTableList() {
 
     {
       accessorKey: "actions",
-      header: "Actions",
+      header: t("sequence.label_actions"),
       enableSorting: false,
       cell: ({ row }) => (
         <DropdownMenu>
           <DropdownMenuTrigger data-no-nav>
-            <MoreVertical className="w-4 h-4" />
+            <MoreVertical className="w-4 h-4 ml-4" />
           </DropdownMenuTrigger>
 
           <DropdownMenuContent>
-            <DropdownMenuItem
+            <DropdownMenuItem className="cursor-pointer"
               data-no-nav
               onClick={() =>
                 navigate({
@@ -270,15 +274,15 @@ export default function SequenceTableList() {
                 })
               }
             >
-              <Pencil className="mr-2" /> Edit
+              <Pencil className="mr-2" /> {t("sequence.button_edit")}
             </DropdownMenuItem>
 
             <DropdownMenuItem
               data-no-nav
-              className="text-red-600"
+              className="text-red-600 cursor-pointer"
               onClick={() => setDeleteTarget(row.original)}
             >
-              <Trash2 className="mr-2" /> Delete
+              <Trash2 className="mr-2" />{t("sequence.button_delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -294,8 +298,6 @@ export default function SequenceTableList() {
     onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  if (loading) return <div className="p-4 text-center">Loading...</div>;
 
   return (
     <div className="w-full overflow-x-auto">
@@ -327,7 +329,9 @@ export default function SequenceTableList() {
         </thead>
 
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {loading && <SpinnerRow colSpan={columns.length} />}
+          { !loading &&
+          table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
               className="border-b hover:bg-[#E7EBF5] cursor-pointer"
@@ -344,7 +348,7 @@ export default function SequenceTableList() {
               }}
             >
               {row.getVisibleCells().map((cell) => (
-                <td key={cell.id} className="py-2 px-5">
+                <td key={cell.id} className="py-2 px-5 truncate">
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
               ))}
@@ -367,17 +371,17 @@ export default function SequenceTableList() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete sequence?</AlertDialogTitle>
-            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("sequence.button_delete_sequence")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("sequence.dialog_desc")}</AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600"
               onClick={() => deleteTarget && handleDeleteSequence(deleteTarget.id)}
             >
-              Delete
+              {t("sequence.button_delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

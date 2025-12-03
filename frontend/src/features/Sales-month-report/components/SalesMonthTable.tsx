@@ -11,6 +11,7 @@ import SalesMonthToolbar from "./SalesMonthToolbar";
 import Pagination from "@/components/pagination/pagination";
 import { ArrowUp, ArrowDown, ArrowUpDown } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
+import SpinnerRow from "@/components/ui/spinloader";
 
 export const getSortIcon = (sort: any) => {
     if (sort === "asc") return <ArrowUp className="ml-2 w-4 h-4" />;
@@ -34,6 +35,8 @@ const SalesMonthTable: React.FC = () => {
     const [perPage] = useState(10);
     const [total, setTotal] = useState(0);
     const [lastPage, setLastPage] = useState(1);
+    const [loading, setLoading] = useState(false);
+    
 
     // SORTING STATE
     const [sorting, setSorting] = useState<SortingState>([]);
@@ -48,12 +51,13 @@ const SalesMonthTable: React.FC = () => {
     };
 
     const columns: ColumnDef<SalesPerformanceRow>[] = [
-        { accessorKey: "Salesperson", header: "Team Member" },
+        { accessorKey: "Salesperson", header: "Employee" },
         { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
         { accessorKey: "Deals_Won", header: "Deals Won" },
         { accessorKey: "Total_Value", header: "Total Value" },
         { accessorKey: "Average_Deal_Size", header: "Average Deal Size" },
         { accessorKey: "Win_Rate", header: "Win Rate (%)" },
+
     ];
 
     const table = useReactTable({
@@ -76,6 +80,10 @@ const SalesMonthTable: React.FC = () => {
                     onSearchTriggered={setSearchTriggered}
                     sort_order={sort_order}
                     sort_by={sort_by}
+                     setLoading={setLoading} 
+                     loading={loading}
+                      
+                     
                 />
 
                 <CardContent className="p-0">
@@ -100,7 +108,9 @@ const SalesMonthTable: React.FC = () => {
                         </thead>
 
                         <tbody>
-                            {table.getRowModel().rows.map((row) => (
+                            {loading && <SpinnerRow colSpan={columns.length} />}
+                            {  !loading &&
+                            table.getRowModel().rows.map((row) => (
                                 <tr key={row.id} className="hover:bg-gray-50">
                                     {row.getVisibleCells().map((cell) => (
                                         <td key={cell.id} className="px-4 py-2 border-b border-gray-200">
@@ -110,7 +120,7 @@ const SalesMonthTable: React.FC = () => {
                                 </tr>
                             ))}
 
-                            {data.length === 0 && (
+                            {!loading && data.length === 0 && (
                                 <tr>
                                     <td colSpan={columns.length} className="text-center py-6 text-gray-500">
                                         {searchTriggered ? "No data available" : "Click the filters above to view data."}
@@ -131,6 +141,7 @@ const SalesMonthTable: React.FC = () => {
                         pageSize={perPage}
                         lastSize={lastPage}
                         onPageChange={setPage}
+
                     />
                 </div>
             )}

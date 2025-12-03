@@ -316,7 +316,7 @@ function AppointmentsCards({ contactId }: { contactId: number }) {
                       {item.start_time && (
                         <div className='flex items-center gap-1'>
                           <img src={timerIcon} alt='' className='h-4 w-4' />
-                          <p className='whitespace-nowrap'>
+                          <p className='whitespace-nowrap text-xs'>
                             {item.start_time} - {item.end_time}
                           </p>
                         </div>
@@ -369,7 +369,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
     >
       <CardContent className='p-0'>
         <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
-        <div className='sticky top-10 max-h-80 space-y-6 overflow-y-auto'>
+        <div className='sticky top-10 max-h-calc(100% - 350px) space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>
               <p className='mb-4 text-sm text-[#455DE4]'>{date}</p>

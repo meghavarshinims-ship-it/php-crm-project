@@ -197,6 +197,7 @@ class TenantService
                 'status' => 'active',
                 "country_code" => $companyData['country_code'] ?? null,
                 "crm_type" => $companyData['crm_type'] ?? null,
+                "category_id" => $companyData['category_id'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
             ]);
 
@@ -353,6 +354,7 @@ public function createCompanyOnly(array $companyData): array
                 "timezone_id" => $companyData['timezone_id'] ?? null,
                 'contact_person' => $companyData['contact_person'] ?? $companyData['name'],
                  'logo' => $companyData['logo'] ?? null,
+                 'favicon' => $companyData['favicon'] ?? null,
 
             ]);
 
@@ -576,6 +578,7 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
                 "phone" => $company->phone,
                 "address" => $company->address,
                 "logo"  => $company->getRawOriginal('logo'), // Use raw database value                "country_code" => $company->country_code,
+                 "favicon"  => $company->getRawOriginal('favicon'), 
                 'created_at' => now(),
                 'updated_at' => now(),
                 "gotincite_company_id" => $company->gotincite_company_id,
@@ -673,6 +676,57 @@ protected function setupTenantDatabaseForCompanyOnly(Company $company, $companyD
         throw new Exception('Failed to setup tenant database: ' . $e->getMessage());
     }
 }
+public function setupTenantDatabaseForCompanyUpdate($company): void
+{
+
+    // Setup config for tenant DB
+    $this->configureTenantConnection($company);
+
+
+    try {
+
+
+        $tenantConnection = $this->createFreshTenantConnection($company);
+        DB::purge('tenant');
+        app('db')->extend('tenant', function () use ($tenantConnection) {
+            return $tenantConnection;
+        });
+
+        DB::reconnect('tenant');
+
+        $affected = DB::connection('tenant')->table('companies')
+            ->where('company_id', $company->id)
+            ->update([
+                'name'          => $company->name,
+                'email'         => $company->email,
+                'phone'         => $company->phone,
+                'address'       => $company->address,
+                'country_code'  => $company->country_code,
+                'crm_type'      => $company->crm_type,
+                'timezone_id'   => $company->timezone_id,
+                'logo'          => $company->getRawOriginal('logo'),
+                'favicon'       => $company->getRawOriginal('favicon'),
+            ]);
+
+
+        DB::disconnect('tenant');
+
+       
+
+    } catch (\Exception $e) {
+
+        \Log::error("❌ Tenant company update failed", [
+            'tenant'      => $company->database_name,
+            'company_id'  => $company->id,
+            'error'       => $e->getMessage(),
+            'file'        => $e->getFile(),
+            'line'        => $e->getLine(),
+            'trace'       => $e->getTraceAsString()
+        ]);
+    }
+}
+
+
 
 /**
  * ✅ Update existing company
@@ -815,6 +869,7 @@ public function updateCompany(Company $company, array $companyData): array
                     "gotincite_username" => $company->gotincite_username,
                     "gotincite_email" => $company->gotincite_email,
                     "crm_type" => $company->crm_type,
+                    "category_id" => $company->category_id ?? null,
                     "timezone_id" => $company->timezone_id ?? null
                 ]);
 

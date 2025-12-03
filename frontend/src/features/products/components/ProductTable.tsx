@@ -6,6 +6,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import TableToolbar from './ProductTable/TableToolbar'
 import { DataTableNewPagination, MetaShape } from '@/components/common-table/pagination/DataTableNewPagination'
 import { getCoreRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table'
+import { useTranslation } from "react-i18next"
+
 
 // Static mock data matching the image
 const mockProducts: Product[] = [
@@ -53,6 +55,8 @@ const mockProducts: Product[] = [
 
 
 export default function ProductTable() {
+    const { t } = useTranslation(); 
+
   const [selectedRows, setSelectedRows] = useState<Record<number, boolean>>({})
   const [sorting, setSorting] = useState({
     sortBy: 'product_name',
@@ -96,9 +100,10 @@ export default function ProductTable() {
         allSelected,
         handleSort,
         sorting,
-        setSorting
+        setSorting,
+        t,
       }),
-    [sorting, selectedRows, allSelected]
+    [sorting, selectedRows, allSelected,t]
   )
 
   const table = useReactTable({

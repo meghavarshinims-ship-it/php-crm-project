@@ -48,68 +48,73 @@ class BusinessProfileController extends Controller
         $tenantCompany = Company::first();
 
         $data = [
-            "logo" => $tenantCompany->logo
+            "logo" => $tenantCompany->logo,
+            "favicon" => $tenantCompany->favicon
         ];
 
         return apiResponse(200, "Logo retrived successfully", $data);
     }
 
-    public function updateBusinessProfile(BusinessProfileRequest $request)
-    {
-        $tenantCompany = Company::first();
-        $employee = Employee::first();
-        $masterCompany = MasterCompany::find($tenantCompany->company_id);
-       
-        if ($request->get("email")) {
-            $masterUser = User::where("email", $masterCompany->email)->first();
-             Log::error(User::where("email", $masterCompany->email)->toSql());
+public function updateBusinessProfile(BusinessProfileRequest $request)
+{
+    $tenantCompany = Company::first();
+    $employee = Employee::first();
+    $masterCompany = MasterCompany::find($tenantCompany->company_id);
+   
+    if ($request->get("email")) {
+        $masterUser = User::where("email", $masterCompany->email)->first();
+        
+        // FIX: Add null check before calling update()
+        if ($masterUser) {
             $masterUser->update([
                 "email" => $request->email
             ]);
+        } else {
+            // Log a warning but don't break the flow
+            Log::warning("Master user not found for email: " . $masterCompany->email);
         }
+    }
 
-        $masterCompany->update($request->getCompanyPayload());
-        $masterCompany->businessRegions()->sync($request->business_regions);
-        $employee->update($request->getEmployeePayload());
-        $tenantCompany->update($request->getCompanyPayload());
+    $masterCompany->update($request->getCompanyPayload());
+    $masterCompany->businessRegions()->sync($request->business_regions);
+    $employee->update($request->getEmployeePayload());
+    $tenantCompany->update($request->getCompanyPayload());
 
-        // Sync to master database
-        try {
-            $this->masterSyncService->syncEmployeeToMaster($employee, 'update');
-        } catch (\Exception $e) {
-            Log::error('Failed to sync employee to master database on update', [
-                'employee_id' => $employee->id,
-                'error' => $e->getMessage()
-            ]);
-            // Don't fail the request, just log the error
-        }
+    // Sync to master database
+    try {
+        $this->masterSyncService->syncEmployeeToMaster($employee, 'update');
+    } catch (\Exception $e) {
+        Log::error('Failed to sync employee to master database on update', [
+            'employee_id' => $employee->id,
+            'error' => $e->getMessage()
+        ]);
+        // Don't fail the request, just log the error
+    }
 
-        // 🔥 Handle pivot manually because of UUID
-        // First, clear old regions
+    \DB::connection('tenant')
+        ->table('company_business_region')
+        ->where('company_id', $tenantCompany->id)
+        ->delete();
+
+    // Then, insert the new ones
+    foreach ($request->business_regions as $regionId) {
         \DB::connection('tenant')
             ->table('company_business_region')
-            ->where('company_id', $tenantCompany->id)
-            ->delete();
-
-        // Then, insert the new ones
-        foreach ($request->business_regions as $regionId) {
-            \DB::connection('tenant')
-                ->table('company_business_region')
-                ->insert([
-                    'company_id' => (string) $tenantCompany->id, // UUID stored as string
-                    'business_region_id' => $regionId,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-        }
-
-        $data = [
-            "company" => new TenantCompanyResource($tenantCompany),
-            "employee" => $employee ? new EmployeeResource($employee) : null
-        ];
-
-        return apiResponse(200, "Data retrived successfully", $data);
+            ->insert([
+                'company_id' => (string) $tenantCompany->id, // UUID stored as string
+                'business_region_id' => $regionId,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
     }
+
+    $data = [
+        "company" => new TenantCompanyResource($tenantCompany),
+        "employee" => $employee ? new EmployeeResource($employee) : null
+    ];
+
+    return apiResponse(200, "Data retrived successfully", $data);
+}
 
     public function uploadBusinessLogo(BusinessLogoRequest $request)
     {

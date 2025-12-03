@@ -65,20 +65,20 @@ export const companySchema = z
     address: z.string().nonempty("Company address is required").min(3, 'Company address must be at least 3 characters'),
     password: z
     .string()
-    .nonempty("Password is required")
     .max(50, "Password cannot exceed 50 characters")
     .optional()
     .refine(
       (val) => !val || passwordRegex.test(val),
       "Password must contain at least one uppercase letter, one lowercase letter, and one special character"
     ),
-    confirmPassword: z.string().nonempty("Confirm password is required"),
+    confirmPassword: z.string().optional(),
     reseller: z.string().optional(),
     reseller_id: z.number().optional(),
     crm_type: z.string().optional(),
     contact_person: z.string().nonempty("Contact person is required").min(3, 'Contact person must be at least 3 characters').max(50, "Contact person must be at most 50 characters"),
     status: z.string().optional(),
     timezone_id: z.number().optional(),
+    
     logo: z.any()
     .optional()
     .refine(
@@ -97,6 +97,30 @@ export const companySchema = z
       },
       { message: "Logo size must not exceed 2MB" }
     ),
+    favicon: z.any()
+      .optional()
+      .refine(
+        (file) => {
+          if (!file || typeof file === "string") return true; // allow URL
+        const allowedTypes = [
+          "image/png",
+          "image/jpeg",
+          "image/jpg",
+          "image/x-icon",
+          "image/vnd.microsoft.icon"
+        ];
+          return allowedTypes.includes(file.type);
+        },
+        { message: "Favicon must be a PNG or ICO file" }
+      )
+      .refine(
+        (file) => {
+          if (!file || typeof file === "string") return true;
+          return file.size <= 512 * 1024; // 512KB max
+        },
+        { message: "Favicon size must not exceed 512KB" }
+      ),
+  
   })
   .refine(
     (data) => !data.password || data.password === data.confirmPassword,
@@ -149,6 +173,7 @@ const AddCompanyForm: React.FC = () => {
       contact_person: "",
       crm_type: "default",
       logo: null,
+      favicon:null,
     },
   })
 
@@ -168,6 +193,7 @@ const AddCompanyForm: React.FC = () => {
       status: existingCompany.status || "active",
       timezone_id: existingCompany.timezone_id || 1,
       logo: existingCompany.logo || null,
+       favicon: existingCompany.favicon || null,
     });
   }
 }, [existingCompany, isEditMode, form]);
@@ -177,7 +203,7 @@ const AddCompanyForm: React.FC = () => {
   try {
     let payload: CompanyCreatePayload | FormData;
 
-    if (data.logo instanceof File) {
+   if (data.logo instanceof File || data.favicon instanceof File) {
       // Create FormData for file upload
       const formData = new FormData();
       formData.append("name", data.name);
@@ -191,7 +217,8 @@ const AddCompanyForm: React.FC = () => {
       formData.append("timezone_id", "1");
       formData.append("reseller_id", String(data.reseller ? Number(data.reseller) : company?.reseller_id));
       if (data.password) formData.append("password", data.password);
-      formData.append("logo", data.logo); // ✅ add file
+       if (data.logo instanceof File) formData.append("logo", data.logo);
+      if (data.favicon instanceof File) formData.append("favicon", data.favicon);
       payload = formData;
     } else {
       // Send as JSON when no file
@@ -323,6 +350,86 @@ const AddCompanyForm: React.FC = () => {
                   }}
                 />
               </div>
+
+               <div className="col-span-12 sm:col-span-4">
+                <FormField
+                  control={form.control}
+                  name="favicon"
+                  render={({ field, formState }) => {
+                    const [filePreview, setFilePreview] = React.useState<string | null>(null);
+                    const isFile = field.value instanceof File;
+                    const fieldError = formState.errors[field.name];
+                    // Generate preview for uploaded file and cleanup object URL
+                    React.useEffect(() => {
+                      if (isFile) {
+                        const url = URL.createObjectURL(field.value);
+                        setFilePreview(url);
+
+                        return () => URL.revokeObjectURL(url); // cleanup
+                      } else {
+                        setFilePreview(null);
+                      }
+                    }, [field.value, isFile]);
+
+                    // Final image source: uploaded file > existing URL > placeholder
+                    const imageSrc = filePreview || field.value || userPlaceholder;
+
+                    return (
+                      <div>
+                      <FormItem className="flex items-center gap-4">
+                        {/* Image Preview */}
+                        <div className="w-12 h-12 rounded-full overflow-hidden border flex items-center justify-center flex-shrink-0">
+                          <img src={imageSrc} alt="Company Logo" className="object-cover w-full h-full" />
+                        </div>
+
+                        <div className="flex flex-col w-full">
+                          <FormLabel className="text-sm font-medium text-gray-800">
+                            Company Favicon
+                          </FormLabel>
+
+                          {/* Upload + Remove */}
+                          <div className="flex items-center gap-2 mt-1 w-full">
+                            {/* Upload Button */}
+                            <label className="inline-flex items-center gap-1 px-3 py-1.5 border rounded-md cursor-pointer hover:bg-gray-50 transition text-sm w-full justify-start bg-[#F1F1F1]">
+                              <Upload className="h-4 w-4" />
+                              Upload
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={(e) => field.onChange(e.target.files?.[0])}
+                                className="hidden"
+                              />
+                            </label>
+
+                            {/* Remove Button */}
+                            {field.value && (
+                              <button
+                                type="button"
+                                onClick={() => field.onChange(null)}
+                                className="p-2 border rounded-md hover:bg-red-50 text-red-600 transition"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">
+                            Support PNG, JPG, GIF under 512KB.
+                          </p>
+                        </div>
+                      </FormItem>
+                       {fieldError && (
+                          <div className="flex items-center gap-1 text-red-500 mt-1">
+                            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                            <FormMessage className="text-xs" />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }}
+                />
+              </div>
+
+
               {/* Reseller */}
               {!company?.reseller_id && (
                 <div className="col-span-12 sm:col-span-4">

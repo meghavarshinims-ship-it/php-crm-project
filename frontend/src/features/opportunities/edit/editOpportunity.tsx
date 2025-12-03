@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 import { format, isToday, isYesterday } from 'date-fns'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import {
+  AlertCircle,
   Check,
   CheckCheck,
+  Edit,
   // Edit,
   // Download,
   Loader2,
   Mail,
   MessageSquareMore,
+  Pencil,
   PhoneIcon,
   Search,
   Smile,
@@ -36,7 +39,6 @@ import uploadFromDeviceIcon from '@/assets/uploadFromDeviceIcon.svg'
 // import ConfirmDeleteTask from "./ConfirmDeleteTask";
 import {
   getContact,
-  getEmployees,
   getFollowUps,
   getIndustries,
   // getIndustryTypes,
@@ -95,7 +97,7 @@ import { TagMultiSelectField } from '@/components/TagMultiSelect'
 // import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 // import ConfirmDeleteNotes from "./ConfirmDeleteNotes";
 // import CommonEmailCard from '@/components/commonEmailCard/CommonEmailCard'
-import { TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
 import {
   // downloadFile,
   MessageAttachments,
@@ -113,9 +115,8 @@ import { PhoneCallPopup } from '@/features/contacts/ClientDetail/dialogs/PhoneCa
 import StartWithTemplateModal from '@/features/contacts/ClientDetail/dialogs/StartWithTemplateModal'
 import { WhatsAppTemplatePopup } from '@/features/contacts/ClientDetail/dialogs/WhatsAppTemplatePopup'
 import { EmptyCardState } from '@/features/contacts/components/EmptyCard/EmptyState'
-import { MultiSelectField } from '@/features/contacts/form/Multiselect'
+// import { MultiSelectField } from '@/features/contacts/form/Multiselect'
 import CreationModel from '../common/CreationModel'
-import { SourceSelect } from '../components/OpportunitiesTable/SourceSelect'
 import ConfirmDeleteNotes from '../dialogs/ConfirmDeleteNotes'
 import ConfirmDeleteTask from '../dialogs/ConfirmDeleteTask'
 import AddAppointment from './addAppointment'
@@ -143,13 +144,13 @@ type Tag = {
   name: string
 }
 
-type Employee = {
-  id: number
-  username: string
-  employee_id: string
-  first_name?: string
-  last_name?: string
-}
+// type Employee = {
+//   id: number
+//   username: string
+//   employee_id: string
+//   first_name?: string
+//   last_name?: string
+// }
 
 // type IndustryType = {
 //   id: number
@@ -173,11 +174,11 @@ type TabKey =
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
-  { value: 'tasks', label: 'Tasks' },
-  { value: 'notes', label: 'Note' },
   { value: 'calls', label: 'Calls' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Task' },
 ]
 // type Props = {
 //     open: boolean;
@@ -193,6 +194,7 @@ type TaskCardProps = {
   onDelete?: () => void
   description: string
   attachments: any[]
+  onEdit?: () => void
 }
 
 function transformTasks(rawTasks: any[]) {
@@ -325,6 +327,7 @@ function TaskCard({
   onDelete,
   description,
   attachments,
+  onEdit,
 }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   // const statusColor = {
@@ -400,7 +403,7 @@ function TaskCard({
                 </div>
               )}
 
-              {date?.dueDate?.length > 0 && (
+              {/* {date?.dueDate?.length > 0 && (
                 <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                   <img
                     src='/images/ClientInfoIcons/calender.svg'
@@ -410,19 +413,19 @@ function TaskCard({
                   <span>Due Date:</span>
                   <span className='font-medium text-black'>{date.dueDate}</span>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>
 
-        {/* <button className="text-gray-400 self-end sm:self-auto"
+        <button className="text-gray-400 self-end sm:self-auto"
           onClick={(e) => {
             e.stopPropagation();
-            // onEdit();   // using parent callback
+            onEdit?.();
           }}
         >
           <Edit className="w-4 h-4" />
-        </button> */}
+        </button>
         <button
           className='self-end text-gray-400 hover:text-red-500 sm:self-auto'
           onClick={onDelete}
@@ -548,6 +551,7 @@ function transformNotes(rawData: any[]) {
 
 type NoteCardProps = Note & {
   onDelete?: () => void
+  onEdit?: () => void
 }
 
 function NoteCard({
@@ -556,6 +560,7 @@ function NoteCard({
   content,
   date,
   onDelete,
+  onEdit,
   attachments,
 }: NoteCardProps) {
   const [expanded, setExpanded] = useState(false)
@@ -662,7 +667,10 @@ function NoteCard({
           )}
         </div>
 
-        <div className='mt-1 flex justify-end sm:mt-0 sm:items-start sm:justify-center'>
+        <div className='flex sm:items-start justify-end sm:justify-center mt-1 sm:mt-0 gap-3'>
+          <button onClick={onEdit} className="text-gray-400 hover:text-blue-500">
+            <Pencil className="w-4 h-4" />
+          </button>
           <button
             onClick={onDelete}
             className='text-gray-400 hover:text-red-500'
@@ -1547,7 +1555,7 @@ function ChatSection({
                 <button className='flex w-30 flex-wrap items-center justify-between gap-1 hover:text-gray-700'>
                   <div className='flex items-center gap-1'>
                     <span>To: </span>
-                    <span className="font-medium text-gray-800">{isWhatsApp ? contactData?.phone_no?.replace(/\D/g, "") : '+' + contactData?.phone_no}</span>
+                    <span className="font-medium text-gray-800">{isWhatsApp ? (contactData?.phone_no?.replace(/\D/g, "") ?? 'N/A') : '+' + (contactData?.phone_no ?? 'N/A')}</span>
                   </div>
                 </button>
               </PopoverTrigger>
@@ -1606,86 +1614,92 @@ function ChatSection({
                     <div className='text-center text-sm text-gray-500'>
                       You are on Do Not Disturb mode. You can't send messages.
                     </div>
-                  ) : twilioStatus ? (
-                    <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
-                      <Popover
-                        open={showEmojiPicker}
-                        onOpenChange={setShowEmojiPicker}
-                      >
-                        <PopoverTrigger asChild>
-                          <div data-popover-trigger>
-                            <Button variant='ghost' size='icon'>
-                              <Smile className='h-5 w-5' />
-                            </Button>
-                          </div>
-                        </PopoverTrigger>
-                        <PopoverContent className='max-h-[345px] w-full overflow-y-scroll'>
-                          <div className='grid grid-cols-5 gap-2 p-2'>
-                            {emojis.map((emoji) => (
-                              <Button
-                                key={emoji}
-                                className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
-                                variant='ghost'
-                                onClick={() => {
-                                  handleEmojiClick(emoji)
-                                  // setShowEmojiPicker(false);
-                                }}
-                              >
-                                {emoji}
-                              </Button>
-                            ))}
-                          </div>
-                        </PopoverContent>
-                      </Popover>
-
-                      <input
-                        value={input}
-                        onChange={(e) => setInput(e.target.value)}
-                        onKeyDown={(e) =>
-                          e.key === 'Enter' &&
-                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
-                        }
-                        className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
-                        placeholder='Start typing...'
-                      />
-
-                      {isWhatsApp && (
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <img
-                              src='/images/ClientInfoIcons/linkIcon1.svg'
-                              alt='linkIcon'
-                              className='h-4 w-4 cursor-pointer'
-                            />
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className='w-auto p-0'
-                            side='top'
-                            align='end'
+                  ) : twilioStatus ?
+                    (!contactData?.phone_no) ? (
+                      <div className='text-center text-sm text-gray-500'>
+                        Please add a phone number to send messages.
+                      </div>
+                    ) :
+                      (
+                        <div className='sticky bottom-0 bg-white border-t p-3 flex flex-wrap sm:flex-nowrap items-center gap-2'>
+                          <Popover
+                            open={showEmojiPicker}
+                            onOpenChange={setShowEmojiPicker}
                           >
-                            <div className='flex flex-col gap-2'>
-                              <div
-                                className='flex h-full cursor-pointer items-center gap-2 px-4 py-4 hover:rounded-lg hover:bg-[#F3F4F8]'
-                                onClick={handleDeviceUploadClick}
-                              >
-                                <img
-                                  src={uploadFromDeviceIcon}
-                                  alt='Upload From Device'
-                                />
-                                <span className='text-xs font-semibold'>
-                                  Upload from Device
-                                </span>
+                            <PopoverTrigger asChild>
+                              <div data-popover-trigger>
+                                <Button variant='ghost' size='icon'>
+                                  <Smile className='h-5 w-5' />
+                                </Button>
                               </div>
+                            </PopoverTrigger>
+                            <PopoverContent className='max-h-[345px] w-full overflow-y-scroll'>
+                              <div className='grid grid-cols-5 gap-2 p-2'>
+                                {emojis.map((emoji) => (
+                                  <Button
+                                    key={emoji}
+                                    className='rounded p-2 text-lg transition-colors hover:bg-gray-100'
+                                    variant='ghost'
+                                    onClick={() => {
+                                      handleEmojiClick(emoji)
+                                      // setShowEmojiPicker(false);
+                                    }}
+                                  >
+                                    {emoji}
+                                  </Button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
 
-                              <input
-                                type='file'
-                                ref={fileInputFromDeviceRef}
-                                className='hidden'
-                                onChange={handleFileChange}
-                                accept='.jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4'
-                              />
+                          <input
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={(e) =>
+                              e.key === 'Enter' &&
+                              handleSend(contactData?.phone_no?.replace(/\D/g, ''))
+                            }
+                            className='flex-1 text-sm px-4 py-2 border border-gray-200 rounded-md focus:outline-none w-auto sm:w-auto'
+                            placeholder='Start typing...'
+                          />
 
-                              {/* <div
+                          {isWhatsApp && (
+                            <Popover>
+                              <PopoverTrigger asChild>
+                                <img
+                                  src='/images/ClientInfoIcons/linkIcon1.svg'
+                                  alt='linkIcon'
+                                  className='h-4 w-4 cursor-pointer'
+                                />
+                              </PopoverTrigger>
+                              <PopoverContent
+                                className='w-auto p-0'
+                                side='top'
+                                align='end'
+                              >
+                                <div className='flex flex-col gap-2'>
+                                  <div
+                                    className='flex h-full cursor-pointer items-center gap-2 px-4 py-4 hover:rounded-lg hover:bg-[#F3F4F8]'
+                                    onClick={handleDeviceUploadClick}
+                                  >
+                                    <img
+                                      src={uploadFromDeviceIcon}
+                                      alt='Upload From Device'
+                                    />
+                                    <span className='text-xs font-semibold'>
+                                      Upload from Device
+                                    </span>
+                                  </div>
+
+                                  <input
+                                    type='file'
+                                    ref={fileInputFromDeviceRef}
+                                    className='hidden'
+                                    onChange={handleFileChange}
+                                    accept='.jpg,.jpeg,.png,.pdf,.doc,.docx,.mp4'
+                                  />
+
+                                  {/* <div
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4"
                                                 onClick={() => {
                                                     console.log("Open media storage picker");
@@ -1694,80 +1708,86 @@ function ChatSection({
                                                 <img src={uploadFromMediaIcon} alt="Upload From Media" />
                                                 <span className="text-xs font-semibold">Upload from Media Storage</span>
                                             </div> */}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                      )}
+                                </div>
+                              </PopoverContent>
+                            </Popover>
+                          )}
 
-                      <button
-                        onClick={() =>
-                          handleSend(contactData?.phone_no?.replace(/\D/g, ''))
-                        }
-                        disabled={input === ''}
-                      >
-                        {loading ? (
-                          <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                        ) : (
-                          <>
-                            {input.trim() === '' ? (
-                              <img
-                                src='/images/ClientInfoIcons/send.svg'
-                                alt='send'
-                                className='h-4 w-4'
-                              />
+                          <button
+                            onClick={() =>
+                              handleSend(contactData?.phone_no?.replace(/\D/g, ''))
+                            }
+                            disabled={input === ''}
+                          >
+                            {loading ? (
+                              <Loader2 className='mr-2 h-4 w-4 animate-spin' />
                             ) : (
-                              <img
-                                src='/images/ClientInfoIcons/papersend.svg'
-                                alt='send'
-                                className='h-4 w-4'
-                              />
+                              <>
+                                {input.trim() === '' ? (
+                                  <img
+                                    src='/images/ClientInfoIcons/send.svg'
+                                    alt='send'
+                                    className='h-4 w-4'
+                                  />
+                                ) : (
+                                  <img
+                                    src='/images/ClientInfoIcons/papersend.svg'
+                                    alt='send'
+                                    className='h-4 w-4'
+                                  />
+                                )}
+                              </>
                             )}
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-                      <Button
-                        variant='default'
-                        className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                        onClick={() =>
-                          navigate({ to: `/${identifier}/integrations` })
-                        }
-                      >
-                        Connect Twillio
-                      </Button>
-                    </div>
-                  )
+                          </button>
+                        </div>
+                      ) : (
+                      <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                        <Button
+                          variant='default'
+                          className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                          onClick={() =>
+                            navigate({ to: `/${identifier}/integrations` })
+                          }
+                        >
+                          Connect Twillio
+                        </Button>
+                      </div>
+                    )
                 ) : contactData.dnd_whatsapp === 1 ? (
                   <div className='text-center text-sm text-gray-500'>
                     You are on Do Not Disturb mode. You can't send messages.
                   </div>
-                ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ? (
-                  <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-                    <div
-                      className='flex w-full items-center justify-between'
-                      onClick={() => setOpenStartWithTemplate(true)}
-                    >
-                      <p className='text-xs font-semibold'>
-                        Please make sure to use the template before starting a chat.
-                      </p>
-                      <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
-                        Use Template
-                      </p>
+                ) : contactData.dnd_whatsapp === 0 && whatsAppStatus ?
+                  (!contactData?.phone_no) ? (
+                    <div className='text-center text-sm text-gray-500'>
+                      Please add a phone number to send messages.
                     </div>
-                  </div>
-                ) : (
-                  <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
-                    <Button
-                      variant='default'
-                      className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
-                      onClick={() => navigate({ to: `/${identifier}/integrations` })}
-                    >
-                      Connect WhatsApp
-                    </Button>
-                  </div>
-                )}
+                  ) :
+                    (
+                      <div className='sticky bottom-0 flex flex-wrap items-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                        <div
+                          className='flex w-full items-center justify-between'
+                          onClick={() => setOpenStartWithTemplate(true)}
+                        >
+                          <p className='text-xs font-semibold'>
+                            Please make sure to use the template before starting a chat.
+                          </p>
+                          <p className='cursor-pointer text-xs font-semibold text-[var(--crm-btn-color)]'>
+                            Use Template
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                    <div className='sticky bottom-0 flex flex-wrap items-center justify-center gap-2 border-t bg-white p-3 sm:flex-nowrap'>
+                      <Button
+                        variant='default'
+                        className=' rounded-md bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)]'
+                        onClick={() => navigate({ to: `/${identifier}/integrations` })}
+                      >
+                        Connect WhatsApp
+                      </Button>
+                    </div>
+                  )}
               </>
             )}
           </div>
@@ -1803,6 +1823,7 @@ import {
 } from '@/components/EmailThreadComponent'
 import { useOpportunitiesStore } from '@/stores/opportunitiesStore'
 import { GroupedListRenderer } from '../common/GroupedListRenderer'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 type Email = {
   id: string
@@ -2095,6 +2116,7 @@ type FormValues = {
   attachments?: File[] | null
   source_id: number | null
   followers: number[]
+  phone_no: string
 }
 
 type OpportunityDetailProps = {
@@ -2130,6 +2152,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
       attachments: null,
       source_id: null,
       followers: [],
+      phone_no: '',
     }
   }
 
@@ -2137,8 +2160,8 @@ function normalizeOpportunityData(apiData: any): FormValues {
     primaryContactName: apiData?.contact
       ? `${apiData.contact.first_name || ''} ${apiData.contact.last_name || ''}`.trim()
       : '',
-    primaryEmail: apiData?.email ?? '',
-    primaryPhoneNo: apiData?.phone_no ?? '',
+    primaryEmail: apiData?.contact?.email ?? '',
+    primaryPhoneNo: apiData?.contact?.phone_no ?? apiData?.phone_no ?? '',
     additionalContacts:
       apiData?.additional_contacts?.map((c: any) => c.id) ?? [],
 
@@ -2184,10 +2207,11 @@ function normalizeOpportunityData(apiData: any): FormValues {
     notesModifiedDate: apiData?.notes_modified_date ?? null,
     attachments: null,
     source_id: apiData.source_id,
+    phone_no: apiData?.contact?.phone_no ?? '',
   }
 }
 
-const DocumentModel = ({ field }: { field: any }) => {
+const DocumentModel = ({ field, attachments }: { field: any, attachments: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
@@ -2195,6 +2219,7 @@ const DocumentModel = ({ field }: { field: any }) => {
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
   const [isSimulating, setIsSimulating] = useState(false)
+  // const [removedFileData, setRemovedFileData] = useState<any>([]);
 
   const simulateProgress = () => {
     setProgress(0)
@@ -2327,6 +2352,13 @@ const DocumentModel = ({ field }: { field: any }) => {
     })
   }
 
+  useEffect(() => {
+    if (attachments.length > 0) {
+      setFiles(attachments)
+    }
+  }, [attachments])
+  
+
   return (
     <div className='flex flex-col gap-4 p-2'>
       {/* Upload Box */}
@@ -2405,7 +2437,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                 >
                   <div className='flex items-center gap-3'>
                     <img
-                      src={getFileIcons(file.name)}
+                      src={getFileIcons(file.type || file.name)}
                       alt=''
                       className='h-8 w-8'
                     />
@@ -2420,7 +2452,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                         className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
                           }`}
                       >
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {file.size && (file.size / 1024 / 1024).toFixed(2) + 'MB' }
                         {file.invalid &&
                           file.invalidReason === 'size' &&
                           ` — exceeds ${MAX_FILE_SIZE_MB} MB limit`}
@@ -2450,7 +2482,7 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
       </h3>
 
@@ -2466,7 +2498,7 @@ function FormSkeleton() {
         </div>
       </div>
 
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         Opportunity Details
       </h3>
 
@@ -2499,7 +2531,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [pipelines, setPipelines] = useState<Pipeline[]>([])
   const [stages, setStages] = useState<Stage[]>([])
   const [statuses, setStatuses] = useState<Status[]>([])
-  const [employees, setEmployees] = useState<Employee[]>([])
+  // const [employees, setEmployees] = useState<Employee[]>([])
   const [contacts, setContacts] = useState<Contact[]>([])
   const [tags, setTags] = useState<any>([])
   // const [industryTypes, setIndustryTypes] = useState<IndustryType[]>([])
@@ -2509,16 +2541,16 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   const [sources, setSources] = useState<any[]>([])
   const [selectDataLoading, setSelectDataLoading] = useState(true)
   const industryType = usePermissionStore((state) => state.industryType)
-  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
   const navigate = useNavigate()
-  const {identifier} = useParams({strict: false})
+  const { identifier } = useParams({ strict: false })
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(
-    (emp) => ({
-      label: `${emp.username}`,
-      value: emp.id.toString(),
-    })
-  )
+  // const employeeOptions: { label: string; value: string }[] = employees.map(
+  //   (emp) => ({
+  //     label: `${emp.username}`,
+  //     value: emp.id.toString(),
+  //   })
+  // )
 
   const fetchSelectData = async () => {
     try {
@@ -2526,7 +2558,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       const [
         pipelinesRes,
         statusesRes,
-        employeesRes,
+        // employeesRes,
         contactsRes,
         tagsRes,
         // industryTypesRes,
@@ -2537,7 +2569,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ] = await Promise.all([
         getPipelines(),
         getStatuses(),
-        getEmployees(),
+        // getEmployees(),
         getContact(),
         getTags(),
         // getIndustryTypes(),
@@ -2548,7 +2580,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       ])
       setPipelines(pipelinesRes)
       setStatuses(statusesRes)
-      setEmployees(employeesRes)
+      // setEmployees(employeesRes)
       setContacts(contactsRes)
       const formattedTags = processTags(tagsRes)
       setTags(formattedTags)
@@ -2671,6 +2703,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       contact_id: data?.contact?.id,
       source_id: values.source_id,
       additional_contact_ids: values.additionalContacts,
+      followers: values.followers,
     }
 
     if (values.attachments) {
@@ -2704,8 +2737,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
-      // alert("Opportunity updated successfully ✅");
       toast.success('Opportunity updated successfully', { duration: 3000 })
+      navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -2740,7 +2773,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   return (
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+        <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
           {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
         {/* {loading && (
@@ -2763,18 +2796,22 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
                     {...field}
                     placeholder='Enter Primary Contact Name'
                     className={`border focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive ${fieldState.error ? 'border-red-500' : 'border-gray-300'}`}
+                    disabled={true}
                   />
                   {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.message}
-                    </p>
+                    <div className='flex items-center gap-1 text-destructive mt-1'>
+                      <AlertCircle className='h-4 w-4' />
+                      <p className='text-xs'>
+                        {fieldState.error.message}
+                      </p>
+                    </div>
                   )}
                 </div>
               )}
@@ -2787,13 +2824,14 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Email
                   </Label>
                   <Input
                     {...field}
                     placeholder='Enter Primary Email'
                     className='border-1'
+                    disabled={true}
                   />
                 </div>
               )}
@@ -2831,10 +2869,10 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           <div className=''>
             <Controller
               control={control}
-              name='primaryPhoneNo'
+              name='phone_no'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Phone No
                   </Label>
                   <PhoneInput
@@ -2847,20 +2885,21 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                       required: true,
                       autoFocus: false,
                     }}
-                    inputClass='flex items-center border-2 border-gray-300  rounded-md overflow-hidden bg-white focus-within:ring-2 focus-within:ring-ring/90'
+                    inputClass='opacity-50 flex items-center border-2 border-gray-300 rounded-md overflow-hidden bg-gray-600 focus-within:ring-2 focus-within:ring-ring/90'
                     buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                     dropdownClass='overflow-auto top-8'
                     // inputClass="w-full px-3 py-2 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none border-none"
                     enableAreaCodes={true}
                     disableDropdown={false}
                     enableSearch={true}
+                    disabled={true}
                   />
                 </div>
               )}
             />
           </div>
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm'>
               Additional Contacts (Max:10)
             </Label>
             <Popover>
@@ -2913,7 +2952,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
         </div>
         <div className='translate-y-[-20px]'>
-          <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+          <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
             Opportunity Details
           </h3>
         </div>
@@ -2931,7 +2970,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2940,9 +2979,12 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                     className={fieldState.error ? 'border-red-500' : ''}
                   />
                   {fieldState.error && (
-                    <p className='mt-1 text-xs text-red-500'>
-                      {fieldState.error.message}
-                    </p>
+                    <div className='flex items-center gap-1 mt-1 text-destructive'>
+                      <AlertCircle className='h-4 w-4' />
+                      <p className='text-xs'>
+                        {fieldState.error.message}
+                      </p>
+                    </div>
                   )}
                 </div>
               )}
@@ -2950,7 +2992,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -2981,7 +3023,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm gap-0'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3034,7 +3076,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3070,10 +3112,19 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Opportunity Value
                   </Label>
-                  <Input {...field} type='number' step='0.01' />
+                  <Input
+                    {...field}
+                    type="number"
+                    step="0.01"
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                        e.preventDefault();
+                      }
+                    }}
+                  />
                 </div>
               )}
             />
@@ -3091,7 +3142,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <TeamMemberSearch
                   label={
-                    <Label className='mb-1'>
+                    <Label className='mb-2 gap-0'>
                       Owner<span className='text-red-500'>*</span>
                     </Label>
                   }
@@ -3107,19 +3158,21 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            {/* <Label className='mb-2 text-sm translate-y-2'>Followers</Label> */}
             <Controller
-              control={control}
-              name='followerId'
-              render={() => (
-                <MultiSelectField
-                  name='followers'
-                  label='Followers'
-                  placeholder='Select Followers'
-                  options={employeeOptions}
-                  form={form as any}
-                  openDropdown={openDropdown as any}
-                  setOpenDropdown={setOpenDropdown as any}
+              control={form.control}
+              name="followers"
+              render={({ field }) => (
+                <TeamMemberMultiSelect
+                  label="Followers"
+                  value={field.value ?? []}
+                  onValueChange={(val) => {
+                    const ownerId = form.getValues("ownerId");
+                    const filtered = val.filter((v: number) => v !== ownerId); // remove if owner added
+                    const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
+                    field.onChange(uniqueValues);
+                  }}
+                  className="bg-white"
+                  placeholder="Select Followers"
                 />
               )}
             />
@@ -3134,7 +3187,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input className='translate-y-[-6.5px]' {...field} placeholder='Enter Business ' />
+                  <Input className='' {...field} placeholder='Enter Business ' />
                 </div>
               )}
             />
@@ -3145,15 +3198,15 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               control={control}
               name='opportunitySource'
               render={({ field }) => (
-                <div>
-                  {/* <Label className="text-sm mb-2">Opportunity Source</Label>
-                                    <Input {...field} /> */}
-                  <SourceSelect
-                    {...field}
-                    sources={sources}
-                    setValue={setValue}
-                  />
-                </div>
+                <SourceSearch
+                  value={field.value || ''}
+                  onValueChange={field.onChange}
+                  label={
+                    <Label className='mb-2'>
+                      Opportunity Source
+                    </Label>
+                  }
+                />
               )}
             />
           </div>
@@ -3379,7 +3432,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
             Add Attachment
           </Label>
           <Controller
@@ -3409,7 +3462,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               //     </p>
               //     <p className="text-xs">PNG, JPG (max. 800x400px) or PDF</p>
               // </div>
-              <DocumentModel field={field} />
+              <DocumentModel field={field} attachments={data?.attachments}/>
             )}
           />
         </div>
@@ -3418,8 +3471,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           <div className='text-muted-foreground flex flex-col gap-1 text-sm'>
             <p>
               Created By:{' '}
-              <span className='text-[#455DE4]'>
-                {data?.contact?.first_name + ' ' + data?.contact?.last_name ||
+              <span className='text-[#455DE4] capitalize'>
+                {data?.created_by ||
                   'N/A'}
               </span>
             </p>
@@ -3431,11 +3484,11 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             </p>
           </div>
           <div className='mt-4 flex gap-4 sm:mt-0'>
-            <Button className='' variant='outline' onClick={(e)=>{
+            <Button className='' variant='outline' onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()
               navigate({ to: `/${identifier}/opportunities/` })
-              }}>
+            }}>
               Cancel
             </Button>
             <Button
@@ -3477,6 +3530,9 @@ const EditOpportunities = ({ }) => {
   const [openConfirmDeleteTask, setOpenConfirmDeleteTask] = useState(false)
   const [deleteTaskId, setDeleteTaskId] = useState<string | number>(0)
   const [deleteNotesId, setDeleteNotesId] = useState<string | number>(0)
+  const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+  const [selectedTask, setSelectedTask] = useState<any>(null)
+  const [editMode, setEditMode] = useState(false)
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
@@ -3635,6 +3691,19 @@ const EditOpportunities = ({ }) => {
     setShowWhatsAppChat(true)
   }
 
+  const handleEditTask = async (task: any) => {
+    try {
+      setEditMode(true)
+      setShowCreationModel(true)
+
+      const res = await axios.get(`/tasks/${task.id}`)
+      setSelectedTask(res.data.data)
+    } catch (err) {
+      toast.error("Failed to fetch task details")
+      console.log(err)
+    }
+  }
+
   useEffect(() => {
     if (showTextChat) {
       fetchMessagesLogs('SMS')
@@ -3754,14 +3823,19 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {
+                    setShowCreationModel(false)
+                    setEditMode(false);
+                    setSelectedTask(null);
+                    setSelectedNoteId(null);
+                  }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}
             </div>
-            <div className='flex-1 pr-1'>
+            <div className='flex-1 mx-2'>
               {showCreationModel && (
                 <CreationModel
                   mode={editOpportunityActiveTab}
@@ -3770,6 +3844,11 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  taskData={selectedTask}
+                  editMode={editMode}
+                  setEditMode={setEditMode}
+                  setSelectedTask={setSelectedTask}
+                  setShowCreationModel={setShowCreationModel}
                 />
               )}
 
@@ -3804,6 +3883,7 @@ const EditOpportunities = ({ }) => {
                       setDeleteTaskId(task.id)
                       setOpenConfirmDeleteTask(true)
                     }}
+                    onEdit={() => handleEditTask(task)}
                   />
                 )}
               />
@@ -3864,6 +3944,7 @@ const EditOpportunities = ({ }) => {
                     profileUrl: opportunityData?.contact?.profile,
                   }}
                   refreshData={refreshData}
+                  selectedNoteId={selectedNoteId}
                 />
               )}
 
@@ -3892,6 +3973,10 @@ const EditOpportunities = ({ }) => {
                       onDelete={() => {
                         setDeleteNotesId(note.id)
                         setOpenConfirmDeleteNotes(true)
+                      }}
+                      onEdit={() => {
+                        setSelectedNoteId(note.id)
+                        setShowCreationModel(true)
                       }}
                     />
                   )}
@@ -3936,9 +4021,11 @@ const EditOpportunities = ({ }) => {
                         return;
                       }
                       setOpenNumberListPopover(true);
-                    }}>
+                    }}
+                    disabled={!opportunityData?.contact?.phone_no}
+                  >
                     <PhoneIcon className='h-5 w-5' />
-                    {twilioStatus ? 'Dial Now' : 'Connect Twilio'}
+                    {twilioStatus ? (!opportunityData?.contact?.phone_no) ? 'No Number' : 'Dial Now' : 'Connect Twilio'}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent

@@ -77,122 +77,239 @@ class GoogleDriveController extends Controller
         ]);
     }
 
-    public function listFiles(Request $request)
-    {
-        $status = $this->resolver->status();
+    public function listFolders(Request $request)
+{
+    $status = $this->resolver->status();
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json(['error' => 'Provider not supported'], 400);
+    }
 
-        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            return response()->json(['error' => 'Provider not supported'], 400);
+    try {
+        [$client, $drive] = $this->googleClientFromTenant();
+
+        $folderId = $request->input('folder', 'root');
+        $pageSize = (int) $request->input('per_page', 50);
+        $pageToken = $request->input('pageToken');
+        $page = (int) $request->input('page', 1);
+
+         $search = $request->input('search', '');
+         $sortBy = $request->input('sort_by', 'name'); // name, date, size
+         $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
+
+        $query = "'{$folderId}' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'";
+
+        if ($search) {
+            // Escape single quotes in search
+            $search = str_replace("'", "\\'", $search);
+            $query .= " and name contains '{$search}'";
         }
 
-        try {
-            [$client, $drive] = $this->googleClientFromTenant();
+                    // Map frontend sort options to Google Drive fields
+            $sortMap = [
+                'name' => 'name',
+                'date' => 'modifiedTime',
+                'size' => 'quotaBytesUsed', // files only, folders usually ignore
+            ];
 
-            $folderId = $request->input('folder', 'root');
-            $search = $request->input('search', '');
-            $pageSize = (int) $request->input('per_page', 50);
-            $pageToken = $request->input('pageToken');
-
-            // Sorting parameters
-            $sortBy = $request->input('sort_by', 'name'); // name, date, size
-            $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
-
-            // Build query for Google Drive
-            $query = "'{$folderId}' in parents and trashed = false";
-            if ($search) {
-                $query .= " and name contains '{$search}'";
-            }
+            $orderBy = $sortMap[$sortBy] ?? 'name';
+            $orderBy .= " $sortDirection";
 
             $params = [
                 'q' => $query,
-                'pageSize' => $pageSize,
-                'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+                'pageSize' => 50,
+                'fields' => 'files(id, name, modifiedTime, webViewLink, thumbnailLink), nextPageToken',
+                'orderBy' => $orderBy, // <-- add this
             ];
 
-            if ($pageToken) {
-                $params['pageToken'] = $pageToken;
+        if ($pageToken) $params['pageToken'] = $pageToken;
+
+        $result = $drive->files->listFiles($params);
+        $folders = iterator_to_array($result->getFiles());
+
+        $formattedFolders = [];
+        foreach ($folders as $folder) {
+            // Get asset count
+            try {
+                $countResult = $drive->files->listFiles([
+                    'q' => "'{$folder->getId()}' in parents and trashed = false",
+                    'fields' => 'files(id)',
+                    'pageSize' => 50
+                ]);
+              //  $assetCount = count(iterator_to_array($countResult->getFiles()));
+           
+            } catch (\Exception $e) {
+                $assetCount = 0;
             }
-
-            $result = $drive->files->listFiles($params);
-            $files = iterator_to_array($result->getFiles());
-
-            // Count files and folders
-            $totalFiles = 0;
-            $totalFolders = 0;
-            $formattedFiles = [];
-
-            foreach ($files as $file) {
-                $isFolder = strpos($file->getMimeType(), 'folder') !== false;
-
-                if ($isFolder) {
-                    $totalFolders++;
-                } else {
-                    $totalFiles++;
-                }
-
-                $fileData = [
-                    'type' => $isFolder ? 'dir' : 'file',
-                    'path' => $file->getId(),
-                    'name' => $file->getName(),
-                    'size' => $file->getSize() ? (int)$file->getSize() : 0,
-                    'size_formatted' => $this->formatFileSize($file->getSize()),
-                    'timestamp' => $file->getModifiedTime(),
-                    'date_formatted' => $this->formatDate($file->getModifiedTime()),
-                    'mimetype' => $file->getMimeType(),
-                    'url' => $file->getWebContentLink(),
-                    'webViewLink' => $file->getWebViewLink(),
-                    'thumbnailLink' => $file->getThumbnailLink(),
-                    'is_folder' => $isFolder
-                ];
-
-                // If it's a folder, get the asset count
-                if ($isFolder) {
-                    try {
-                        $countQuery = "'{$file->getId()}' in parents and trashed = false";
-                        $countResult = $drive->files->listFiles([
-                            'q' => $countQuery,
-                            'fields' => 'files(id)',
-                            'pageSize' => 1000
-                        ]);
-
-                        $assetCount = count(iterator_to_array($countResult->getFiles()));
-                        $fileData['asset_count'] = $assetCount;
-                        $fileData['assets_text'] = sprintf('%02d Assets', $assetCount);
-                    } catch (\Exception $e) {
-                        \Log::error('Error getting asset count for folder ' . $file->getName() . ': ' . $e->getMessage());
-                        $fileData['asset_count'] = 0;
-                        $fileData['assets_text'] = '00 Assets';
-                    }
-                }
-
-                $formattedFiles[] = $fileData;
-            }
-
-            // Apply custom sorting
-            $this->applySorting($formattedFiles, $sortBy, $sortDirection);
-
-            return response()->json([
-                'data' => $formattedFiles,
-                'total' => count($formattedFiles),
-                'total_files' => $totalFiles,
-                'total_folders' => $totalFolders,
-                'folder_counts' => [],
-                'nextPageToken' => $result->getNextPageToken(),
-                'page' => $request->input('page', 1),
-                'per_page' => $pageSize,
-                'sort_by' => $sortBy,
-                'sort_direction' => $sortDirection,
-                'current_folder' => $folderId
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'error' => 'google_token_invalid',
-                'message' => $e->getMessage(),
-                'action' => 'Please reconnect your Google Drive account.'
-            ], 403);
+               $assetCount=0;
+            $formattedFolders[] = [
+                'id' => $folder->getId(),
+                'name' => $folder->getName(),
+                'timestamp' => $folder->getModifiedTime(),
+                'webViewLink' => $folder->getWebViewLink(),
+                'thumbnailLink' => $folder->getThumbnailLink(),
+                'asset_count' => $assetCount,
+            ];
         }
+        
+     $breadcrumbs = $this->getFolderBreadcrumbs($drive, $folderId);
+
+
+
+        return response()->json([
+            'folders' => $formattedFolders,
+            'breadcrumbs' => $breadcrumbs,
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'google_token_invalid',
+            'message' => $e->getMessage(),
+            'action' => 'Please reconnect your Google Drive account.'
+        ], 403);
+    }
+}
+protected function getFolderBreadcrumbs($drive, $folderId)
+{
+    $breadcrumbs = [];
+
+    while ($folderId && $folderId !== 'root') {
+        $folder = $drive->files->get($folderId, ['fields' => 'id, name, parents']);
+        if (!$folder) break;
+
+        array_unshift($breadcrumbs, [
+            'id' => $folder->getId(),
+            'name' => $folder->getName(),
+        ]);
+
+        $parents = $folder->getParents();
+        $folderId = $parents[0] ?? null;
+    }
+    
+        if ($folderId== 'root') {
+        array_unshift($breadcrumbs, [
+            'id' => 'home',
+            'name' => 'My Drive',
+        ]);
     }
 
+
+
+    return $breadcrumbs;
+}
+
+public function listFiles(Request $request)
+{
+    $status = $this->resolver->status();
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json(['error' => 'Provider not supported'], 400);
+    }
+
+    try {
+        [$client, $drive] = $this->googleClientFromTenant();
+
+        $folderId = $request->input('folder', 'root');
+        $pageSize = (int) $request->input('per_page', 50);
+        $page = (int) $request->input('page', 1);
+
+        $search = trim($request->input('search', ''));
+        $sortBy = $request->input('sort_by', 'name');        
+        $sortDirection = strtolower($request->input('sort_direction', 'asc')); 
+
+        // Query only FILES
+        $query = "'{$folderId}' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'";
+
+        if ($search) {
+            $search = str_replace("'", "\\'", $search);
+            $query .= " and name contains '{$search}'";
+        }
+
+        $params = [
+            'q' => $query,
+            'pageSize' => 1000,
+            'fields' => 'files(id, name,mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken'
+        ];
+
+        // ---------------------------------------------
+        // 1) LOOP THROUGH ALL PAGES → BUILD FULL LIST
+        // ---------------------------------------------
+        $allFiles = [];
+        $pageToken = null;
+
+        do {
+            if ($pageToken) $params['pageToken'] = $pageToken;
+
+            $response = $drive->files->listFiles($params);
+            $allFiles = array_merge($allFiles, iterator_to_array($response->getFiles()));
+            $pageToken = $response->getNextPageToken();
+
+        } while ($pageToken);
+
+        // Now $allFiles contains ALL files in folder
+        $totalItems = count($allFiles);
+
+        // ---------------------------------------------
+        // 2) FORMAT FILES
+        // ---------------------------------------------
+        $formatted = [];
+        foreach ($allFiles as $file) {
+
+            $mimeType = $file->getMimeType(); // e.g., "image/png"
+            $shortType = explode('/', $mimeType)[1] ?? null; // returns "png" 
+            $formatted[] = [
+                'id' => $file->getId(),
+                'name' => $file->getName(),
+                'mimetype'       => $shortType,
+                'size' => $file->getSize() ? (int)$file->getSize() : 0,
+                'size_formatted' => $this->formatFileSize($file->getSize()),
+                'timestamp' => $file->getModifiedTime(),
+                'webViewLink' => $file->getWebViewLink(),
+                'webContentLink' => $file->getWebContentLink(),
+                'thumbnailLink' => $file->getThumbnailLink(),
+                 'fromType'      => 'GDRIVE',
+            ];
+        }
+
+        // ---------------------------------------------
+        // 3) SORTING
+        // ---------------------------------------------
+        usort($formatted, function ($a, $b) use ($sortBy, $sortDirection) {
+            $valueA = $a[$sortBy] ?? null;
+            $valueB = $b[$sortBy] ?? null;
+
+            if ($sortDirection === 'asc') {
+                return $valueA <=> $valueB;
+            } else {
+                return $valueB <=> $valueA;
+            }
+        });
+
+        // ---------------------------------------------
+        // 4) MANUAL PAGINATION
+        // ---------------------------------------------
+        $offset = ($page - 1) * $pageSize;
+        $pagedItems = array_slice($formatted, $offset, $pageSize);
+
+        $lastPage = ceil($totalItems / $pageSize);
+
+        return response()->json([
+            'data' => $pagedItems,
+            'meta' => [
+                'total' => $totalItems,            // ← TRUE TOTAL
+                'per_page' => $pageSize,
+                'current_page' => $page,
+                'last_page' => $lastPage,
+                'from' => $offset + 1,
+                'to' => $offset + count($pagedItems)
+            ]
+        ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'error' => 'google_token_invalid',
+            'message' => $e->getMessage(),
+            'action' => 'Please reconnect your Google Drive account.'
+        ], 403);
+    }
+}
 
     /**
      * Apply custom sorting to the files array
@@ -326,25 +443,36 @@ class GoogleDriveController extends Controller
         return response()->json(['message' => 'Folder created', 'path' => $path]);
     }
 
-    public function upload(Request $request)
-    {
-        $status = $this->resolver->status();
+  public function upload(Request $request)
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            // Google Drive specific implementation
-            $request->validate([
-                'file' => 'required|file|max:51200',
-                'parent_id' => 'nullable|string',
-            ]);
+    /**
+     * ---------------------------------------
+     * GOOGLE DRIVE MULTIPLE FILE UPLOAD
+     * ---------------------------------------
+     */
+    if ($status['provider'] === MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
 
-            [$client, $drive] = $this->googleClientFromTenant();
+        // Accept array: file[]
+        $request->validate([
+            'file.*' => 'required|file|max:51200',
+            'file'   => 'required',
+            'parent_id' => 'nullable|string',
+        ]);
 
-            $file = $request->file('file');
-            $parentId = $request->input('parent_id', 'root');
+        [$client, $drive] = $this->googleClientFromTenant();
+
+        $parentId = $request->input('parent_id', 'root');
+        $files = $request->file('file');
+
+        $uploadedList = [];
+
+        foreach ($files as $file) {
 
             $originalName = $file->getClientOriginalName();
 
-            // check if a file with same name exists in the parent; if yes, generate unique name
+            // Check if same name exists
             $existsQuery = sprintf(
                 "name = '%s' and '%s' in parents and trashed = false",
                 addslashes($originalName),
@@ -358,16 +486,19 @@ class GoogleDriveController extends Controller
             ]);
 
             $uploadName = $originalName;
+
             if (count($existing->getFiles()) > 0) {
                 $uploadName = $this->generateUniqueNameForDrive($drive, $parentId, $originalName, false);
             }
 
+            // Upload metadata
             $fileMetadata = new DriveFile([
                 'name' => $uploadName,
                 'parents' => [$parentId]
             ]);
 
             $content = file_get_contents($file->getRealPath());
+
             $uploadedFile = $drive->files->create($fileMetadata, [
                 'data' => $content,
                 'mimeType' => $file->getMimeType(),
@@ -375,13 +506,12 @@ class GoogleDriveController extends Controller
                 'fields' => 'id, name, mimeType, size, webContentLink'
             ]);
 
-            // ✅ Immediately make the file public (anyone-with-link read access)
+            // Make public
             try {
                 $permission = new \Google\Service\Drive\Permission([
                     'type' => 'anyone',
                     'role' => 'reader',
                 ]);
-
                 $drive->permissions->create($uploadedFile->getId(), $permission);
             } catch (\Exception $e) {
                 \Log::warning('Failed to make file public', [
@@ -390,31 +520,52 @@ class GoogleDriveController extends Controller
                 ]);
             }
 
-            // ✅ Re-fetch for links (since permissions may change webContentLink)
-            $file = $drive->files->get($uploadedFile->getId(), [
+            // Re-fetch the file details
+            $fileInfo = $drive->files->get($uploadedFile->getId(), [
                 'fields' => 'id, name, mimeType, webViewLink, webContentLink, thumbnailLink'
             ]);
 
-            return response()->json([
-                'message' => 'Uploaded',
-                'id' => $uploadedFile->getId(),
-                'name' => $uploadedFile->getName(),
-                'url' => $uploadedFile->getWebContentLink()
-            ]);
+            $uploadedList[] = [
+                'id' => $fileInfo->id,
+                'name' => $fileInfo->name,
+                'url' => $fileInfo->webContentLink,
+                'thumbnail' => $fileInfo->thumbnailLink,
+                'view_link' => $fileInfo->webViewLink,
+            ];
         }
 
-        // Default implementation for other providers
-        $request->validate([
-            'file' => 'required|file|max:51200',
-            'folder' => 'nullable|string',
+        return response()->json([
+            'message' => 'Uploaded',
+            'files' => $uploadedList
         ]);
-
-        $disk = $this->resolver->disk();
-        $folder = $request->input('folder', '');
-
-        $storedPath = $disk->putFile($folder, $request->file('file'));
-        return response()->json(['message' => 'Uploaded', 'path' => $storedPath]);
     }
+
+    /**
+     * ---------------------------------------
+     * LOCAL STORAGE MULTIPLE FILE UPLOAD
+     * ---------------------------------------
+     */
+    $request->validate([
+        'file' => 'required',
+        'file.*' => 'file|max:51200',
+        'folder' => 'nullable|string',
+    ]);
+
+    $disk = $this->resolver->disk();
+    $folder = $request->input('folder', '');
+
+    $uploadedLocal = [];
+
+    foreach ($request->file('file') as $file) {
+        $path = $disk->putFile($folder, $file);
+        $uploadedLocal[] = $path;
+    }
+
+    return response()->json([
+        'message' => 'Uploaded',
+        'paths' => $uploadedLocal
+    ]);
+}
 
     public function delete($id)
     {
@@ -527,104 +678,115 @@ class GoogleDriveController extends Controller
         ]);
     }
 
-    public function listTrash(Request $request)
-    {
-        $status = $this->resolver->status();
+   public function listTrash(Request $request)
+{
+    $status = $this->resolver->status();
 
-        if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
-            return response()->json(['data' => [], 'total' => 0]);
-        }
-
-        [$client, $drive] = $this->googleClientFromTenant();
-        $pageSize = (int) $request->input('per_page', 50);
-        $pageToken = $request->input('pageToken');
-
-        // Sorting
-        $sortBy = $request->input('sort_by', 'name'); // name, date, size
-        $sortDirection = $request->input('sort_direction', 'asc'); // asc, desc
-
-        $params = [
-            'q' => "trashed = true",
-            'pageSize' => $pageSize,
-            'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
-        ];
-
-        if ($pageToken) {
-            $params['pageToken'] = $pageToken;
-        }
-
-        $result = $drive->files->listFiles($params);
-        $files = iterator_to_array($result->getFiles());
-
-        $totalFiles = 0;
-        $totalFolders = 0;
-        $formattedFiles = [];
-
-        foreach ($files as $file) {
-            $isFolder = strpos($file->getMimeType(), 'folder') !== false;
-
-            if ($isFolder) {
-                $totalFolders++;
-            } else {
-                $totalFiles++;
-            }
-
-            $fileData = [
-                'type' => $isFolder ? 'dir' : 'file',
-                'path' => $file->getId(),
-                'name' => $file->getName(),
-                'size' => $file->getSize() ? (int)$file->getSize() : 0,
-                'size_formatted' => $this->formatFileSize($file->getSize()),
-                'timestamp' => $file->getModifiedTime(),
-                'date_formatted' => $this->formatDate($file->getModifiedTime()),
-                'mimetype' => $file->getMimeType(),
-                'url' => $file->getWebContentLink(),
-                'webViewLink' => $file->getWebViewLink(),
-                'thumbnailLink' => $file->getThumbnailLink(),
-                'is_folder' => $isFolder
-            ];
-
-            // asset_count only for folders
-            if ($isFolder) {
-                try {
-                    $countQuery = "'{$file->getId()}' in parents and trashed = true";
-                    $countResult = $drive->files->listFiles([
-                        'q' => $countQuery,
-                        'fields' => 'files(id)',
-                        'pageSize' => 1000
-                    ]);
-
-                    $assetCount = count(iterator_to_array($countResult->getFiles()));
-                    $fileData['asset_count'] = $assetCount;
-                    $fileData['assets_text'] = sprintf('%02d Assets', $assetCount);
-                } catch (\Exception $e) {
-                    \Log::error('Error getting asset count for trash folder ' . $file->getName() . ': ' . $e->getMessage());
-                    $fileData['asset_count'] = 0;
-                    $fileData['assets_text'] = '00 Assets';
-                }
-            }
-
-            $formattedFiles[] = $fileData;
-        }
-
-        // Apply same sorting
-        $this->applySorting($formattedFiles, $sortBy, $sortDirection);
-
-        return response()->json([
-            'data' => $formattedFiles,
-            'total' => count($formattedFiles),
-            'total_files' => $totalFiles,
-            'total_folders' => $totalFolders,
-            'folder_counts' => [], // same legacy field
-            'nextPageToken' => $result->getNextPageToken(),
-            'page' => $request->input('page', 1),
-            'per_page' => $pageSize,
-            'sort_by' => $sortBy,
-            'sort_direction' => $sortDirection,
-            'current_folder' => 'trash'
-        ]);
+    if ($status['provider'] !== MediaStorageSetting::PROVIDER_GOOGLE_DRIVE) {
+        return response()->json(['data' => [], 'meta' => []]);
     }
 
+    [$client, $drive] = $this->googleClientFromTenant();
+
+    // Inputs
+    $pageSize = (int) $request->input('per_page', 50);
+    $page = (int) $request->input('page', 1);
+    $search = trim($request->input('search', ''));
+    $sortBy = $request->input('sort_by', 'name');       // name|date|size
+    $sortDirection = strtolower($request->input('sort_direction', 'asc')); // asc|desc
+
+    // Build query
+    $query = "trashed = true";
+
+    if ($search !== '') {
+        $search = str_replace("'", "\\'", $search);
+        $query .= " and name contains '{$search}'";
+    }
+
+    // Fetch all trashed items once (Google pagination is slow)
+    $params = [
+        'q' => $query,
+        'pageSize' => 1000,
+        'fields' => 'files(id, name, mimeType, size, modifiedTime, webViewLink, webContentLink, thumbnailLink), nextPageToken',
+    ];
+
+    $result = $drive->files->listFiles($params);
+    $files = iterator_to_array($result->getFiles());
+
+    // Format items
+    $formatted = [];
+    $totalFolders = 0;
+    $totalFiles = 0;
+
+    foreach ($files as $file) {
+        $isFolder = strpos($file->getMimeType(), 'folder') !== false;
+
+        if ($isFolder) $totalFolders++;
+        else $totalFiles++;
+
+        $item = [
+            'type'          => $isFolder ? 'dir' : 'file',
+            'id'            => $file->getId(),
+            'name'          => $file->getName(),
+            'size'          => $file->getSize() ? (int)$file->getSize() : 0,
+            'size_formatted'=> $this->formatFileSize($file->getSize()),
+            'timestamp'     => $file->getModifiedTime(),
+            'date_formatted'=> $this->formatDate($file->getModifiedTime()),
+            'mimetype'      => $file->getMimeType(),
+            'webViewLink'   => $file->getWebViewLink(),
+            'webContentLink'=> $file->getWebContentLink(),
+            'thumbnailLink' => $file->getThumbnailLink(),
+            'is_folder'     => $isFolder,
+        ];
+
+        // Count children inside a trashed folder
+        if ($isFolder) {
+            try {
+                $countQuery = "'{$file->getId()}' in parents and trashed = true";
+                $countRes = $drive->files->listFiles([
+                    'q' => $countQuery,
+                    'fields' => 'files(id)',
+                    'pageSize' => 1000
+                ]);
+
+                $assetCount = count(iterator_to_array($countRes->getFiles()));
+            } catch (\Exception $e) {
+                $assetCount = 0;
+            }
+
+            $item['asset_count'] = $assetCount;
+            $item['assets_text'] = sprintf('%02d Assets', $assetCount);
+        }
+
+        $formatted[] = $item;
+    }
+
+    // Sorting
+    $this->applySorting($formatted, $sortBy, $sortDirection);
+
+    // Manual Pagination
+    $total = count($formatted);
+    $lastPage = max(1, (int) ceil($total / $pageSize));
+
+    $paginated = array_slice($formatted, ($page - 1) * $pageSize, $pageSize);
+
+    // Meta structure (same as listFiles)
+    $meta = [
+        'total' => $total,              // overall total
+        'total_files' => $totalFiles,
+        'total_folders' => $totalFolders,
+        'per_page' => $pageSize,
+        'current_page' => $page,
+        'last_page' => $lastPage,
+        'next_page_token' => $result->getNextPageToken(),
+    ];
+
+    return response()->json([
+        'data' => $paginated,
+        'meta' => $meta,
+        'current_folder' => 'trash'
+    ]);
+}
 
     public function restore($id)
     {

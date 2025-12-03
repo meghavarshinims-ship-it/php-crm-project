@@ -17,7 +17,7 @@ export function RecentActivity() {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
-    async function fetchActivities() {
+    const fetchActivities = async () => {
       try {
         const res = await getRecentActivity();
         const formatted: ActivityItem[] = res.map((item: any) => ({
@@ -36,11 +36,15 @@ export function RecentActivity() {
       }
     }
 
-    fetchActivities();
-  }, []);
+   fetchActivities();
+   const reload = () => {
+      fetchActivities();
+    };
+  window.addEventListener("languageChanged", reload);
+    return () => window.removeEventListener("languageChanged", reload);
+}, []);
 
-
-
+  
 
   return (
     <div className='space-y-8'>
@@ -55,7 +59,7 @@ export function RecentActivity() {
       ) : (
 <>
 {activities.map((activity) => {  
-
+ 
 
   const getIcon = (model: string) => {
     switch (model) {
