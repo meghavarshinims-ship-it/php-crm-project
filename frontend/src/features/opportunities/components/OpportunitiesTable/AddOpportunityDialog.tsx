@@ -404,18 +404,19 @@ export function AddOpportunityDialog({
 
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
-    setter: React.Dispatch<React.SetStateAction<T>>
+    setter: React.Dispatch<React.SetStateAction<T>>,
+    identifier?: string // Add an optional identifier
   ): Promise<void> => {
     try {
       const res = await fn()
-      if (fn.name === "getTags") {
+      if (identifier === "getTags") { // Use the identifier instead of fn.name
         const formattedData = processTags(res as any)
         setter(formattedData as any)
       } else {
         setter(res)
       }
     } catch (error) {
-      console.error(`Failed to fetch ${fn.name}:`, error)
+      console.error(`Failed to fetch ${identifier || 'data'}:`, error)
     }
   }
 
@@ -438,7 +439,7 @@ export function AddOpportunityDialog({
       await Promise.allSettled([
         safeFetch(getPipelines, setPipelines),
         safeFetch(getStatuses, setStatuses),
-        safeFetch(getTags, setTags),
+        safeFetch(getTags, setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),

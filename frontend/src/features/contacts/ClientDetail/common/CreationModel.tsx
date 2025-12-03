@@ -446,40 +446,59 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         }
     };
 
+    const [fetching, setFetching] = useState(false);
+
+    useEffect(() => {
+        if (noteId) {
+            setFetching(true);
+            getNoteById(noteId).finally(() => setFetching(false));
+        }
+    }, [noteId]);
+
     return (
         <div className="flex flex-col gap-4">
             <p className="font-semibold text-sm rounded-lg">Note</p>
-            <div className="border border-[#CBD5E1] rounded-md p-2">
-                <div
-                    ref={textRef}
-                    contentEditable
-                    onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
-                    suppressContentEditableWarning
-                    data-placeholder="Enter your note here..."
-                />
-                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+            {fetching ? (
+                <div className="border border-[#CBD5E1] rounded-md p-2 animate-pulse">
+                    <div className="h-[300px] bg-gray-200 rounded-md mb-3"></div>
 
-                {attachedFileData.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                        {attachedFileData.map((file: any, index: any) => (
-                            <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
-                                <span className="truncate max-w-[150px]">{file.name}</span>
-                                <button
-                                    onClick={() => {
-                                        setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                        setRemovedFileData((prev: any) => [...prev, file.id])
-                                    }}
-                                    className="ml-1 text-gray-500 hover:text-red-500"
-                                >
-                                    ✕
-                                </button>
-                            </div>
-                        ))}
+                    <div className="flex gap-2">
+                        <div className="h-8 w-20 bg-gray-200 rounded-md"></div>
+                        <div className="h-8 w-20 bg-gray-200 rounded-md"></div>
                     </div>
-                )}
-            </div>
+                </div>
+            ) : (
+                <div className="border border-[#CBD5E1] rounded-md p-2">
+                    <div
+                        ref={textRef}
+                        contentEditable
+                        onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
+                        suppressContentEditableWarning
+                        data-placeholder="Enter your note here..."
+                    />
+                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
+                    {attachedFileData.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {attachedFileData.map((file: any, index: any) => (
+                                <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
+                                    <span className="truncate max-w-[150px]">{file.name}</span>
+                                    <button
+                                        onClick={() => {
+                                            setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                            setRemovedFileData((prev: any) => [...prev, file.id])
+                                        }}
+                                        className="ml-1 text-gray-500 hover:text-red-500"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label="Smart Assist" />
 
@@ -530,7 +549,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     return (
         <div className="flex items-center gap-4 w-1/2">
             <div className="w-full">
-                <p className="font-semibold text-sm rounded-lg">Date <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Date<span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
@@ -684,8 +703,8 @@ export function TimePicker({
 
     return (
         <div className="w-1/2 relative">
-            <p className="font-semibold text-sm rounded-lg">
-                {label} <span className="text-red-500">*</span>
+            <p className="mb-2 font-medium text-sm rounded-lg">
+                {label}<span className="text-red-500">*</span>
             </p>
 
             <button
@@ -816,7 +835,7 @@ const TaskModel = ({
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
-
+    const [fetching, setFetching] = useState(false);
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -824,6 +843,21 @@ const TaskModel = ({
             q: debouncedSearchValue,
             limit: 10,
         })
+
+    // useEffect(() => {
+    //     if (editMode) {
+    //         setFetching(true);
+
+    //         // Simulate async load (your API already loads externally)
+    //         setTimeout(() => {
+    //             if (taskData) {
+    //                 // existing code that sets taskReq...
+    //             }
+    //             setFetching(false);
+    //         }, 0);
+    //     }
+    // }, [editMode, taskData]);
+
 
     useEffect(() => {
         if (editMode && taskData) {
@@ -838,10 +872,10 @@ const TaskModel = ({
                 : "";
 
             // Convert time if backend returns HH:mm:ss or HH:mm
-            const extractTime = (datetime?: string) => {
-                if (!datetime) return "";
-                return datetime.slice(11, 16); // takes "HH:mm"
-            };
+            // const extractTime = (datetime?: string) => {
+            //     if (!datetime) return "";
+            //     return datetime.slice(11, 16); // takes "HH:mm"
+            // };
 
             setTaskReq({
                 title: taskData.title ?? "",
@@ -852,9 +886,13 @@ const TaskModel = ({
                 calendarId: taskData.calendar_id ?? "",
 
                 slot: {
-                    start_time: extractTime(taskData.appointment_start_time),
-                    end_time: extractTime(taskData.appointment_end_time),
+                    start_time: taskData.start_time || '',
+                    end_time: taskData.end_time || '',
                 },
+                // slot: {
+                //     start_time: extractTime(taskData.appointment_start_time),
+                //     end_time: extractTime(taskData.appointment_end_time),
+                // },
 
                 timezone: taskData.timezone ?? "",
                 status: taskData.status ?? "",
@@ -905,7 +943,7 @@ const TaskModel = ({
                 formData.append(key, value != null ? value.toString() : "");
             });
 
-             if (attachedFileData?.length > 0) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     // Only append if it's actually a File or Blob
                     if (file instanceof File || file instanceof Blob) {
@@ -920,7 +958,9 @@ const TaskModel = ({
             }
 
             if (editMode) {
-                await axios.post(`/tasks/${taskData.id}`, formData)
+                console.log("🔵 PUT API CALL → /tasks/" + taskData.id);
+                console.log("Form Data Values:", Object.fromEntries(formData.entries()));
+                await axios.put(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
@@ -1042,6 +1082,29 @@ const TaskModel = ({
         }
     }, [editMode]);
 
+    if (fetching) {
+        return (
+            <div className="animate-pulse flex flex-col gap-4">
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="h-[200px] w-full bg-gray-200 rounded"></div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
             <div>
@@ -1083,13 +1146,12 @@ const TaskModel = ({
                         start.setHours(h, m);
 
                         // ⬅ auto add 30 minutes
-                        const end = new Date(start.getTime() + 30 * 60000);
-                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
-
+                        // const end = new Date(start.getTime() + 30 * 60000);
+                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
+                        const endTime = taskReq.slot.end_time;
                         setTaskReq(prev => ({
                             ...prev,
                             slot: {
-                                ...prev.slot,
                                 start_time: time,
                                 end_time: endTime   // ⬅ autopatch 30 mins add
                             }
@@ -1110,7 +1172,7 @@ const TaskModel = ({
                         }))
                     }
                     disabled={!taskReq.slot.start_time}
-                    startTimeForValidation={taskReq.slot.start_time}
+                    // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
@@ -1191,7 +1253,7 @@ const TaskModel = ({
                                     ({Math.round(file.size / 1024)} KB)
                                 </span> */}
                                 <button
-                                    onClick={() =>{
+                                    onClick={() => {
                                         setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
                                         setRemovedFileData((prev: any) => [...prev, file.id])
                                     }}
@@ -1235,13 +1297,13 @@ const TaskModel = ({
 }
 
 export const getFileIcons = (file: string) => {
-    if (file.endsWith('.pdf')) {
+    if (file.endsWith('.pdf') || file.includes("application/pdf")) {
         return pdfIcon
-    } else if (file.endsWith('.png')) {
+    } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg')) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv')) {
+    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
         return csvIcon
     }
 }

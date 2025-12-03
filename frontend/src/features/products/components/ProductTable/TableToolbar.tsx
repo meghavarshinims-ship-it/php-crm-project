@@ -2,6 +2,8 @@ import { Search, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
+import { useTranslation } from "react-i18next"
+
 
 interface TableToolbarProps {
   selectedRowsData: Record<number, boolean>
@@ -9,6 +11,8 @@ interface TableToolbarProps {
 }
 
 export default function TableToolbar(_props: TableToolbarProps) {
+      const { t } = useTranslation();
+  
   const [searchInput, setSearchInput] = useState('')
   const navigate = useNavigate()
   const params = useParams({ strict: false })
@@ -38,7 +42,7 @@ export default function TableToolbar(_props: TableToolbarProps) {
             onClick={handleCreateProduct}
           >
               <Plus />
-            Add Product
+          {t("product_list.button_add_product")}
           </Button>
         </div>
       </div>

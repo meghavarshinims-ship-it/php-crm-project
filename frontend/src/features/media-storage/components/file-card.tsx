@@ -10,10 +10,11 @@ import { LoaderCircle } from 'lucide-react'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 
 export const FileCard = ({
   file,
- // onSelect,
+  onSelect,
   isTrashEnabled,
   onCopyLink
 }: {
@@ -29,6 +30,7 @@ export const FileCard = ({
 
   const { handleDownloadFile } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
+    const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
     const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
     const { mutateAsync: deletePermanent, isPending: loadingDelete } =
@@ -74,6 +76,7 @@ export const FileCard = ({
   }
 
   const handleDelete = async () => {
+      setLoading(true)
     try {
       await deleteFile(file.id)
       toast.success('File moved to trash', { duration: 3000 })
@@ -81,6 +84,7 @@ export const FileCard = ({
       toast.error('Failed to move file to trash', { duration: 3000 })
     } finally {
       setActionsOpen(false)
+      setLoading(false)
     }
   }
 
@@ -117,7 +121,11 @@ export const FileCard = ({
   return (
     <div
       className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
-    //  onClick={() => onSelect?.(file)}
+      onClick={() => {
+      if (ext !== 'unknown') {
+        onSelect?.(file)
+      }
+    }}
     >
       <div>
         <div className="relative aspect-video flex items-center justify-center">
@@ -208,8 +216,13 @@ export const FileCard = ({
                 <button
                   onClick={handleDelete}
                   className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                >
-                  <Trash2 className="h-4 w-4" />
+                      disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>
@@ -234,7 +247,9 @@ export const FileCard = ({
 
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
-                  onClick={handleDeletePermanent}
+                  onClick={() => {
+                  setConfirmDeleteDialog(true)
+                }}
                   disabled={loadingDelete}
                 >
                   {loadingDelete ? (
@@ -259,7 +274,15 @@ export const FileCard = ({
           onRename={handleRename}
           isLoading={isLoading}
         />
-    
+      {isTrashEnabled && (
+              <DeleteConfirmDialog
+                open={confirmDeleteDialog}
+                onOpenChange={setConfirmDeleteDialog}
+                itemName={file?.name}
+                onConfirm={handleDeletePermanent}
+                isLoading={loadingDelete}
+              />
+      )}
 
     </div>
   )

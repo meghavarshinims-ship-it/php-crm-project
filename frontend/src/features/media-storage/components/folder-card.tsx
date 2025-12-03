@@ -192,6 +192,7 @@ export const FolderCard = ({
           onRename={handleRename}
           onOpenChange={setIsRenameOpen}
           isLoading={isLoading}
+          isFolder
         />
       )}
 

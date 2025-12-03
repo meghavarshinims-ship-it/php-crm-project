@@ -83,7 +83,7 @@ const EmployeeTableToolbar = React.memo(() => {
                     </Button>
 
                     {statusMenuOpen && (
-                        <div className="absolute mt-2 left-0 z-20 bg-white rounded-lg border w-36 shadow-lg">
+                        <div className="absolute mt-2 left-0 z-20 bg-white rounded-md border w-36 shadow-lg">
                             {statusList.map(status => (
                                 <div
                                     key={status}
@@ -123,6 +123,22 @@ const EmployeeTableToolbar = React.memo(() => {
                         </Tooltip>
                     )}
 
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                onClick={() => {
+                                    setOpenImportExport(true)
+                                }}
+                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
+                                aria-label="Import employees"
+                            >
+                                <Download className="w-4 h-4" />
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top" align="center">
+                            <p>Import Employees</p>
+                        </TooltipContent>
+                    </Tooltip>
                     
                    <Tooltip>
                         <TooltipTrigger asChild>
@@ -150,24 +166,6 @@ const EmployeeTableToolbar = React.memo(() => {
                         </TooltipTrigger>
                         <TooltipContent side="top" align="center">
                             <p>Export Employees</p>
-                        </TooltipContent>
-                    </Tooltip>
-
-
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <button
-                                onClick={() => {
-                                    setOpenImportExport(true)
-                                }}
-                                className="p-2 border border-gray-300 rounded-md hover:bg-gray-50"
-                                aria-label="Import employees"
-                            >
-                                <Download className="w-4 h-4" />
-                            </button>
-                        </TooltipTrigger>
-                        <TooltipContent side="top" align="center">
-                            <p>Import Employees</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

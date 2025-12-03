@@ -340,7 +340,7 @@ class OpportunityController extends Controller
 
             // Trigger Status Change Email
 
-            if ($oldStatus != $request->opportunity_status_id) {
+            if ($oldStatus != $opportunityResource->opportunity_status_id) {
 
                 $this->emailSequenceService->triggerWelcomeEmails(
                     'Opportunity Status Changed',
@@ -350,7 +350,7 @@ class OpportunityController extends Controller
             }
 
             // Trigger Stage Change Email 
-            if ($oldStage != $request->opportunity_stage_id) {
+            if ($oldStage != $opportunityResource->opportunity_stage_id) {
 
                 $this->emailSequenceService->triggerWelcomeEmails(
                     'Opportunity Stage Changed',

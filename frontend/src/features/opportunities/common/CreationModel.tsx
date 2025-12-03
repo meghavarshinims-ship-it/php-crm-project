@@ -25,6 +25,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const [removedFileData, setRemovedFileData] = useState<any>([]);
+    const [fetching, setFetching] = useState(false);
 
     // 🔹 Load note data when editing
     useEffect(() => {
@@ -32,6 +33,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             getNoteById(noteId);
         }
     }, [noteId]);
+
+    useEffect(() => {
+        if (noteId) {
+            setFetching(true);
+            getNoteById(noteId).finally(() => setFetching(false));
+        }
+    }, [noteId]);
+
 
     const getNoteById = async (id: number) => {
         try {
@@ -138,9 +147,30 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
         }
     };
 
+    if (fetching) {
+        return (
+            <div className="p-4 animate-pulse flex flex-col gap-4">
+                <div className="h-5 w-32 bg-gray-200 rounded"></div>
+
+                <div className="border border-[#CBD5E1] rounded-md p-3">
+                    <div className="h-[250px] w-full bg-gray-200 rounded"></div>
+
+                    <div className="mt-3 flex gap-2">
+                        <div className="h-10 w-28 bg-gray-200 rounded"></div>
+                        <div className="h-10 w-28 bg-gray-200 rounded"></div>
+                    </div>
+                </div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <div className="p-4 flex flex-col gap-4">
-            <p className="font-semibold text-sm rounded-lg translate-y-4">Note</p>
+        <div className="p-4 flex flex-col gap-3">
+            <p className="font-semibold text-sm rounded-lg">Note</p>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
                     ref={textRef}
@@ -244,6 +274,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             q: debouncedSearchValue,
             limit: 10,
         })
+    const [fetching, setFetching] = useState(false);
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -396,6 +427,58 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     }
 
     useEffect(() => {
+        if (editMode) {
+            setFetching(true);
+
+            // Allow React to render the skeleton before filling form
+            setTimeout(() => {
+                if (taskData) {
+                    // ---- your existing prefill logic ----
+                    const formattedStart = taskData.start_date
+                        ? format(new Date(taskData.start_date), "MM/dd/yyyy")
+                        : "";
+
+                    const formattedDue = taskData.due_date
+                        ? format(new Date(taskData.due_date), "MM/dd/yyyy")
+                        : "";
+
+                    // const extractTime = (datetime?: string) => {
+                    //     if (!datetime) return "";
+                    //     return datetime.slice(11, 16);
+                    // };
+
+                    setTaskReq({
+                        title: taskData.title ?? "",
+                        description: taskData.description ?? "",
+                        start_date: formattedStart,
+                        due_date: formattedDue,
+                        assigned_to: taskData.agent?.id ? String(taskData.agent.id) : "",
+                        calendarId: taskData.calendar_id ?? "",
+                        slot: {
+                            start_time: taskData.start_time || '',
+                            end_time: taskData.end_time || '',
+                        },
+                        timezone: taskData.timezone ?? "",
+                        status: taskData.status ?? "",
+                        priority: taskData.priority?.toLowerCase() ?? "",
+                    });
+
+                    if (textRef.current) {
+                        textRef.current.innerHTML = taskData.description ?? "";
+                    }
+
+                    if (taskData.attachments.length > 0) {
+                        setAttachedFileData(taskData.attachments);
+                    }
+                }
+
+                setFetching(false);
+            }, 0);
+        }
+    }, [editMode, taskData]);
+
+
+    useEffect(() => {
         if (editMode && taskData) {
 
             // Convert backend ISO → MM/dd/yyyy
@@ -408,10 +491,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 : "";
 
             // Convert time if backend returns HH:mm:ss or HH:mm
-            const extractTime = (datetime?: string) => {
-                if (!datetime) return "";
-                return datetime.slice(11, 16); // takes "HH:mm"
-            };
+            // const extractTime = (datetime?: string) => {
+            //     if (!datetime) return "";
+            //     return datetime.slice(11, 16); // takes "HH:mm"
+            // };
 
             setTaskReq({
                 title: taskData.title ?? "",
@@ -422,8 +505,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 calendarId: taskData.calendar_id ?? "",
 
                 slot: {
-                    start_time: extractTime(taskData.appointment_start_time),
-                    end_time: extractTime(taskData.appointment_end_time),
+                    start_time: taskData.start_time || '',
+                    end_time: taskData.end_time || '',
                 },
 
                 timezone: taskData.timezone ?? "",
@@ -480,10 +563,41 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
         }
     }, [taskReq.assigned_to])
 
+    if (fetching) {
+        return (
+            <div className="p-4 animate-pulse flex flex-col gap-4">
+
+                <div className="h-5 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div>
+                    <div className="h-5 w-32 bg-gray-200 rounded mb-2"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="h-[220px] w-full bg-gray-200 rounded"></div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="p-4 flex flex-col gap-4">
             <div>
-                <p className="font-semibold text-sm rounded-lg">Assigned To <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Assigned To<span className="text-red-500">*</span></p>
                 <SearchableSelect
                     value={taskReq.assigned_to}
                     onValueChange={(value) => {
@@ -520,13 +634,20 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label="Start Time"
                     value={taskReq.slot.start_time}
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
+                    onChange={(time) => {
+                        const [h, m] = time.split(":").map(Number);
+                        const start = new Date();
+                        start.setHours(h, m);
+
+                        // ⬅ auto add 30 minutes
+                        // const end = new Date(start.getTime() + 30 * 60000);
+                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
+                        const endTime = taskReq.slot.end_time;
+                        setTaskReq(prev => ({
                             ...prev,
                             slot: {
-                                ...prev.slot,
-                                start_time: e,
-                                end_time: "" // reset end time when new start time is selected
+                                start_time: time,
+                                end_time: endTime   // ⬅ autopatch 30 mins add
                             }
                         }))
                     }}
@@ -537,7 +658,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     label="End Time"
                     value={taskReq.slot.end_time}                   // <─ ADD
                     disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
-                    startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
+                    // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
                     onChange={(e) => {
                         setTaskReq((prev) => ({
                             ...prev,
@@ -577,7 +698,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             <div className="flex items-center w-full gap-2">
                 {/* STATUS */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Status</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">Status</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.status}
@@ -599,7 +720,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
 
                 {/* PRIORITY */}
                 <div className="w-full">
-                    <p className="font-semibold text-sm rounded-lg mb-1">Priority</p>
+                    <p className="mb-2 font-medium text-sm rounded-lg">Priority</p>
                     <div className="w-full [&>button]:w-full [&_[data-slot=select-item]]:cursor-pointer">
                         <Select
                             value={taskReq.priority}
@@ -620,11 +741,11 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 </div>
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg">Title <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Title<span className="text-red-500">*</span></p>
                 <Input placeholder="Enter Title..." value={taskReq.title} onChange={(e) => setTaskReq({ ...taskReq, title: e.target.value })} />
             </div>
             <div>
-                <p className="font-semibold text-sm rounded-lg translate-y-4">Description <span className="text-red-500">*</span></p>
+                <p className="font-medium text-sm rounded-lg translate-y-1">Description<span className="text-red-500">*</span></p>
             </div>
             <div className="border border-[#CBD5E1] rounded-md p-2">
                 <div
@@ -988,7 +1109,7 @@ const CreationModel = ({ mode, profileData, refreshData, selectedNoteId, taskDat
 
     const { contact_id, id }: any = useSearch({ from: '/$identifier/_authenticated/opportunities/edit/opportunity' })
     return (
-        <Card>
+        <Card className="py-0">
             {mode === "notes" && <NotesModel contact_id={contact_id} refreshData={refreshData} opportunityId={id} noteId={selectedNoteId} />}
             {mode === "tasks" && <TaskModel profileData={profileData} contact_id={contact_id} refreshData={refreshData} opportunityId={id} taskData={taskData}
                 editMode={editMode}

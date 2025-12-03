@@ -153,10 +153,9 @@ class PermissionsSeeder extends Seeder
         // Disable foreign key checks to safely delete
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-        // Clear existing pivot table and permissions
-        DB::table('role_permissions')->delete();
-        Permission::query()->delete();
-        Role::query()->delete();
+        DB::table('role_permissions')->truncate();
+        Permission::query()->truncate();
+        Role::query()->truncate();
 
         // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -295,6 +294,7 @@ class PermissionsSeeder extends Seeder
             ['name' => 'settings.calendar_master.edit', 'display_name' => 'Edit Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'edit'],
             ['name' => 'settings.calendar_master.view', 'display_name' => 'View Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'view'],
             ['name' => 'settings.calendar_master.delete', 'display_name' => 'Delete Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'delete'],
+
 
             //newly added settings permissions
             ['name' => 'settings.phone.access', 'display_name' => 'Phone Settings', 'module' => 'settings.phone', 'action' => 'access'],

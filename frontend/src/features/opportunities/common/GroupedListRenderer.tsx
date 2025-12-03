@@ -49,7 +49,7 @@ export function GroupedListRenderer<T>({
     return (
         <>
             {filteredGroups.map(({ group, filteredItems }) => (
-                <div key={group} className="space-y-3 mt-2">
+                <div key={group} className="space-y-3 mt-4">
                     {renderGroupHeader(group)}
                     {filteredItems.map((item, i) => renderItem(item, i))}
                 </div>

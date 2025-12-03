@@ -58,7 +58,7 @@ export const API_MAPPING: Record<
   HARD_DELETE_FILE: {
     [STORAGE_PROVIDERS.GOOGLE_DRIVE]: (id: string) =>
       `/drive-hard-delete/${id}`,
-    [STORAGE_PROVIDERS.FILESENTRY]: (id: string) => `/filesentry-delete/${id}`,
+    [STORAGE_PROVIDERS.FILESENTRY]: (id: string) => `/filesentry-hard-delete/${id}`,
     [STORAGE_PROVIDERS.NONE]: '',
   },
   RESTORE_FILE: {

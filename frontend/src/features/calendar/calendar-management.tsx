@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/popover'
 import { SearchableSelect } from '@/components/ui/searchable-dropdown'
 import DataTableNewPagination, {
-  MetaShape,
+  
 } from '@/components/common-table/pagination/DataTableNewPagination'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import { useDebounce } from '../media-storage/hooks/useDebounce'

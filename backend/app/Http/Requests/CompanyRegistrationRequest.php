@@ -13,6 +13,7 @@ class CompanyRegistrationRequest extends FormRequest
             'email' => 'required|email|unique:companies,email',
             'phone' => 'required|string|max:20',
             'identifier' => 'required|string|unique:companies,identifier',
+            'category_id' => 'nullable|exists:categories,id',
             'password' => 'required|string|min:8',
             // 'crm_type' => 'required|in:sales,service,marketing,complete',
                                   'logo' => 'nullable|image',

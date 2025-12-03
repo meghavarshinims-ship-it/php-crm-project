@@ -161,12 +161,37 @@ const EmployeeListView = () => {
         });
     };
 
-    const onStatusChangeSuccess = (employeeId: number, newStatus: "Active" | "Inactive") => {
+    const fetchEmployees = async () => {
+        setLoading(true);
+        try {
+            const res = await getEmployeesByPage(page, {
+                q: filters?.search || undefined,
+                is_active:
+                    filters?.status === "Active"
+                        ? 1
+                        : filters?.status === "Inactive"
+                        ? 0
+                        : undefined,
+            });
+
+            setEmployeeData(res.map(mapEmployeeStatus));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const onStatusChangeSuccess = async (
+        employeeId: number,
+        newStatus: "Active" | "Inactive"
+    ) => {
         setEmployeeData(prev =>
             prev.map(emp =>
                 emp.id === employeeId ? { ...emp, status: newStatus } : emp
             )
         );
+
+        await fetchEmployees();
     };
 
     const firstRecord = employeeData.length > 0 && employeeData[employeeData.length - 1];
