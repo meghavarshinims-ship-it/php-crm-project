@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
@@ -686,6 +687,10 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Tasks
         //----------------------------------
         Route::apiResource("tasks", TasksController::class);
+
+        // Categories
+        //----------------------------------
+        Route::apiResource('categories', CategoryController::class);
 
         // Add Task Attachments
         //----------------------------------
