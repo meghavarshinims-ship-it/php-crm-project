@@ -2729,8 +2729,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
-      // alert("Opportunity updated successfully ✅");
       toast.success('Opportunity updated successfully', { duration: 3000 })
+      navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -3815,7 +3815,12 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {
+                    setShowCreationModel(false)
+                    setEditMode(false);
+                    setSelectedTask(null);
+                    setSelectedNoteId(null);
+                  }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   Discard
