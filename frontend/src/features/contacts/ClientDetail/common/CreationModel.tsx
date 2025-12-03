@@ -1235,13 +1235,13 @@ const TaskModel = ({
 }
 
 export const getFileIcons = (file: string) => {
-    if (file.endsWith('.pdf')) {
+    if (file.endsWith('.pdf') || file.includes("application/pdf")) {
         return pdfIcon
-    } else if (file.endsWith('.png')) {
+    } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg')) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv')) {
+    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
         return csvIcon
     }
 }
