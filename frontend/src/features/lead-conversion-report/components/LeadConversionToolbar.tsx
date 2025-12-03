@@ -224,7 +224,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 </Popover>
 
                 <div className="w-[220px]">
-                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
                 </div>
 
                 <div className="w-[220px]">

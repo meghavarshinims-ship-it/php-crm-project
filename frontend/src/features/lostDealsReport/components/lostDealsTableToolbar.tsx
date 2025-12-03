@@ -218,7 +218,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                     </PopoverContent>
                 </Popover>
 
-                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
+                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
                 <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
 
                 {/* SEARCH */}

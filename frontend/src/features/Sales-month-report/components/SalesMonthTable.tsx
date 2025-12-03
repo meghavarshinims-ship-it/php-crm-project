@@ -51,7 +51,7 @@ const SalesMonthTable: React.FC = () => {
     };
 
     const columns: ColumnDef<SalesPerformanceRow>[] = [
-        { accessorKey: "Salesperson", header: "Team Member" },
+        { accessorKey: "Salesperson", header: "Employee" },
         { accessorKey: "Total_Opportunities", header: "Total Opportunities" },
         { accessorKey: "Deals_Won", header: "Deals Won" },
         { accessorKey: "Total_Value", header: "Total Value" },

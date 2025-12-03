@@ -295,7 +295,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select team members"
+                        placeholder="Select Employee"
                     />
                 </div>
 

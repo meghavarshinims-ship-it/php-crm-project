@@ -253,7 +253,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select team members"
+                       placeholder="Select Employee"
                     />
                 </div>
 
