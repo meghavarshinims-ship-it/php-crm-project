@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Arr;
 use OwenIt\Auditing\Auditable;
 use Spatie\MediaLibrary\HasMedia;
+use App\Models\Tenant\CalendarAppointment;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 
@@ -72,6 +73,12 @@ class Task extends Model implements AuditableContract, HasMedia
     {
         return $this->belongsTo(Contact::class);
     }
+
+    public function appointment()
+    {
+        return $this->belongsTo(CalendarAppointment::class, 'appointment_id');
+    }
+
 
     public function opportunity()
     {
