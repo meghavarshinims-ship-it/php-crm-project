@@ -14,7 +14,7 @@ import { useDownloadFile } from '../hooks/useDownload'
 //import useStorageParam from '../hooks/useStorageParam'
 import { fileIcons } from '../types'
 import { Video, File, FileAudio, Play, FileImage} from 'lucide-react'
-import { useState,useEffect } from 'react'
+import { useState } from 'react'
 import { FileItem } from '../types'
 
 interface FilePreviewModalProps {
