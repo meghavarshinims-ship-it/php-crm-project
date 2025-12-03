@@ -13,7 +13,7 @@ export default function BusinessProfilePage() {
             <PageHeader>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-sm lg:text-xl tracking-tight mt-1">
+                        <h2 className="text-sm lg:text-xl tracking-tight mt-1 hidden md:block">
                             {t("bussiness_profile.company_profile_heading")}
                             
                         </h2>

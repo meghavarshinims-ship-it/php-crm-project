@@ -448,7 +448,9 @@ const EmailMessage: React.FC<{
                         </div>
 
                         {/* Email Content */}
-                        <div className="ml-13 mb-4">
+                        <div className="ml-13 mb-4" onClick={(e) => {
+                                                e.stopPropagation()
+                                            }}>
                             <div
                                 className="text-sm text-gray-800 leading-relaxed prose prose-sm max-w-none"
                                 dangerouslySetInnerHTML={{ __html: email.content }}

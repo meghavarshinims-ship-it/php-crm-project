@@ -67,12 +67,13 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
 
     /** Load Defaults */
     useEffect(() => {
+        setLoading(true)
         const loadDefaults = async () => {
             const today = new Date();
-            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-
             setDateRange({ from: firstDay, to: lastDay });
+
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
@@ -232,8 +233,8 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                                 : "Select date range"}
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent>
-                        <Calendar
+                    <PopoverContent className="w-full">
+                        <Calendar className="w-full"
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}

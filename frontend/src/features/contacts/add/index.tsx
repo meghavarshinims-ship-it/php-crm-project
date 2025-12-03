@@ -17,7 +17,7 @@ function Index(): React.ReactElement {
         <p className="text-lg font-semibold">Add New {industryType === 'homeBuilder' ? 'Buyer' : 'Contact'}</p>
       </PageHeader>
 
-      <Main className="pt-6 px-4 py-4 bg-gray-100">
+      <Main className="pt-6 px-4 py-4 bg-white">
         <AddContact />
       </Main>
     </EmployeesProvider>
