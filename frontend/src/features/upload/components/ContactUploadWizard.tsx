@@ -1,22 +1,102 @@
+// src/features/contacts/components/upload/ContactUploadWizard.tsx
+
 import React, { useState } from 'react';
-// import { UploadProgress } from '../types/types_constants';
 import { CheckCircle } from 'lucide-react';
-// import ImportProgressStep from './ProgressStep';
 import FileUploadStep from './FileUploadStep';
-import { ApiResponse, FieldMappingStep } from './FieldMappingStep';
+import { FieldMappingStep, ApiResponse } from './FieldMappingStep';
+// import ImportProgressStep from './ProgressStep';
 
+// ============================================
+// STEP INDICATOR COMPONENT
+// ============================================
+interface StepIndicatorProps {
+  currentStep: 'upload' | 'mapping' | 'progress';
+}
 
-const ContactUploadWizard: React.FC = () => {
-  const [currentStep, setCurrentStep] = useState<'upload' | 'mapping' | 'progress'>('upload');
-  const [initiatedResponse, setInitiatedResponse] = useState<ApiResponse>({ upload_id: 0, file_name: '', type: '', static_mapping: {}, file_mapping: [] });
-  // const [importProgress, setImportProgress] = useState<UploadProgress>({
-  //   stage: 'uploading',
-  //   percentage: 0,
-  //   message: 'Preparing import...'
-  // });
+const StepIndicator: React.FC<StepIndicatorProps> = ({ currentStep }) => {
+  const steps = [
+    { id: 'upload', label: 'Start', step: 1 },
+    { id: 'upload-complete', label: 'Upload', step: 2 },
+    { id: 'mapping', label: 'Map', step: 3 },
+    { id: 'progress', label: 'Verify', step: 4 },
+  ];
+
+  // Map step IDs to indices
+  const stepMapping = {
+    upload: 0, // Start step
+    mapping: 2, // Map step (skips upload-complete)
+    progress: 3, // Verify step
+  };
+
+  const currentStepIndex = stepMapping[currentStep];
+
+  const getStepStatus = (stepIndex: number): 'completed' | 'current' | 'upcoming' => {
+    if (stepIndex < currentStepIndex) return 'completed';
+    if (stepIndex === currentStepIndex) return 'current';
+    return 'upcoming';
+  };
 
   return (
-    <div className="bg-gray-50 py-8">
+    <div className="flex items-center mt-6">
+      {steps.map((step, index) => {
+        const status = getStepStatus(index);
+        const isCompleted = status === 'completed';
+        const isCurrent = status === 'current';
+        const isLast = index === steps.length - 1;
+
+        return (
+          <React.Fragment key={step.id}>
+            {/* Step Circle and Label */}
+            <div className="flex items-center">
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${isCompleted || isCurrent
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-gray-200 text-gray-500'
+                  }`}
+              >
+                {isCompleted ? (
+                  <CheckCircle className="w-5 h-5" />
+                ) : (
+                  <span className="text-sm font-medium">{step.step}</span>
+                )}
+              </div>
+              <span
+                className={`ml-2 font-medium transition-colors duration-300 ${isCompleted || isCurrent ? 'text-blue-600' : 'text-gray-400'
+                  }`}
+              >
+                {step.label}
+              </span>
+            </div>
+
+            {/* Connector Line */}
+            {!isLast && (
+              <div
+                className={`flex-1 h-1 mx-2 transition-all duration-300 rounded ${isCompleted ? 'bg-blue-600' : 'bg-gray-200'
+                  }`}
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+// ============================================
+// MAIN WIZARD COMPONENT
+// ============================================
+const ContactUploadWizard: React.FC = () => {
+  const [currentStep, setCurrentStep] = useState<'upload' | 'mapping' | 'progress'>('upload');
+  const [initiatedResponse, setInitiatedResponse] = useState<ApiResponse>({
+    upload_id: 0,
+    file_name: '',
+    type: '',
+    static_mapping: {},
+    file_mapping: [],
+  });
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
@@ -24,39 +104,7 @@ const ContactUploadWizard: React.FC = () => {
           <p className="text-gray-600">Import contacts and opportunities</p>
 
           {/* Progress Steps */}
-          <div className="flex items-center mt-6 space-x-4">
-            <div className={`flex items-center ${currentStep === 'upload' ? 'text-blue-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 'upload' ? 'bg-blue-600 text-white' : 'bg-gray-200'
-                }`}>
-                {currentStep !== 'upload' ? <CheckCircle className="w-5 h-5" /> : '1'}
-              </div>
-              <span className="ml-2 font-medium">Start</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200" />
-            <div className={`flex items-center ${currentStep === 'mapping' ? 'text-blue-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 'mapping' ? 'bg-blue-600 text-white' : 'bg-gray-200'
-                }`}>
-                {currentStep === 'progress' ? <CheckCircle className="w-5 h-5" /> : '2'}
-              </div>
-              <span className="ml-2 font-medium">Upload</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200" />
-            <div className={`flex items-center ${currentStep === 'mapping' ? 'text-blue-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 'mapping' ? 'bg-blue-600 text-white' : 'bg-gray-200'
-                }`}>
-                3
-              </div>
-              <span className="ml-2 font-medium">Map</span>
-            </div>
-            <div className="flex-1 h-1 bg-gray-200" />
-            <div className={`flex items-center ${currentStep === 'progress' ? 'text-blue-600' : 'text-gray-400'}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 'progress' ? 'bg-blue-600 text-white' : 'bg-gray-200'
-                }`}>
-                4
-              </div>
-              <span className="ml-2 font-medium">Verify</span>
-            </div>
-          </div>
+          <StepIndicator currentStep={currentStep} />
         </div>
 
         {/* Content */}
@@ -65,7 +113,6 @@ const ContactUploadWizard: React.FC = () => {
             <FileUploadStep
               setCurrentStep={setCurrentStep}
               setInitiatedResponse={setInitiatedResponse as any}
-            // importMode={importMode}
             />
           )}
 
@@ -78,7 +125,12 @@ const ContactUploadWizard: React.FC = () => {
           )}
 
           {/* {currentStep === 'progress' && (
-            <ImportProgressStep progress={importProgress} />
+            <ImportProgressStep
+              progress={importProgress}
+              onComplete={() => {
+                // Handle completion
+              }}
+            />
           )} */}
         </div>
       </div>

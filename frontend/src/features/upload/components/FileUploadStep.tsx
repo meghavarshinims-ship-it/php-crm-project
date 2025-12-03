@@ -4,72 +4,95 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X, FileText, AlertCircle } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useUploadFileMutation } from '../hooks/useUploadFileMutation';
-import { FileUploadResponse } from '@/lib/api';
+import { useUploadFileMutation, FileUploadResponse } from '../hooks/useUploadFileMutation';
 
+// ============================================
+// TYPES
+// ============================================
 interface FileUploadStepProps {
     setCurrentStep: (step: 'upload' | 'mapping' | 'progress') => void;
-    setInitiatedResponse: (response: FileUploadResponse) => void
+    setInitiatedResponse: (response: FileUploadResponse['data']) => void;
 }
 
+// ============================================
+// CONSTANTS
+// ============================================
 const IMPORT_MODES = [
-    { value: 'create-update', label: 'Create and update contacts' },
-    { value: 'create', label: 'Create contacts' },
-    { value: 'update', label: 'Update contacts' }
+    {
+        value: 'create-update',
+        label: 'Create and update contacts',
+        description: 'New contacts will be created and existing contacts will be updated based on email or phone number.',
+    },
+    {
+        value: 'create',
+        label: 'Create contacts',
+        description: 'Only new contacts will be created. Existing contacts will be skipped.',
+    },
+    {
+        value: 'update',
+        label: 'Update contacts',
+        description: 'Only existing contacts will be updated. New contacts will be skipped.',
+    },
 ];
 
 const MAX_FILE_SIZE = 1024 * 1024 * 1024; // 1GB
 const ALLOWED_EXTENSIONS = ['.csv'];
 
-export const FileUploadStep: React.FC<FileUploadStepProps> = ({
+// ============================================
+// UTILITY FUNCTIONS
+// ============================================
+const validateFile = (file: File): { valid: boolean; error?: string } => {
+    if (file.size > MAX_FILE_SIZE) {
+        return {
+            valid: false,
+            error: `File size exceeds 1GB limit. Current size: ${(file.size / 1024 / 1024 / 1024).toFixed(2)}GB`,
+        };
+    }
+
+    if (file.size === 0) {
+        return {
+            valid: false,
+            error: 'File is empty. Please upload a valid CSV file.',
+        };
+    }
+
+    const fileName = file.name.toLowerCase();
+    const hasValidExtension = ALLOWED_EXTENSIONS.some((ext) => fileName.endsWith(ext));
+
+    if (!hasValidExtension) {
+        return {
+            valid: false,
+            error: 'Invalid file type. Please upload a CSV file (.csv)',
+        };
+    }
+
+    return { valid: true };
+};
+
+const formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+};
+
+// ============================================
+// COMPONENT
+// ============================================
+const FileUploadStep: React.FC<FileUploadStepProps> = ({
     setCurrentStep,
-    setInitiatedResponse
-    // importMode,
+    setInitiatedResponse,
 }) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [dragActive, setDragActive] = useState(false);
     const [fileError, setFileError] = useState<string | null>(null);
-    const { mutation, progress, initiatedResponse } = useUploadFileMutation();
     const [importMode, setImportMode] = useState('create-update');
 
+    const { mutation, progress, initiatedResponse, isUploading } = useUploadFileMutation();
 
-    const validateFile = (file: File): { valid: boolean; error?: string } => {
-        // Check file size
-        if (file.size > MAX_FILE_SIZE) {
-            return {
-                valid: false,
-                error: `File size exceeds 1GB limit. Current size: ${(file.size / 1024 / 1024 / 1024).toFixed(2)}GB`
-            };
-        }
-
-        // Check file extension
-        const fileName = file.name.toLowerCase();
-        const hasValidExtension = ALLOWED_EXTENSIONS.some(ext => fileName.endsWith(ext));
-
-        if (!hasValidExtension) {
-            return {
-                valid: false,
-                error: 'Invalid file type. Please upload a CSV file (.csv)'
-            };
-        }
-
-        return { valid: true };
-    };
-
-    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            processFile(file);
-            mutation.mutate({
-                file,
-                onProgress: (progress) => {
-                    console.log(`Upload progress: ${progress}%`);
-                }
-            });
-        }
-    };
-
+    // Process file selection
     const processFile = (file: File) => {
         setFileError(null);
 
@@ -82,8 +105,26 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         }
 
         setSelectedFile(file);
+
+        // Start upload
+        mutation.mutate({
+            file,
+            importMode,
+            onProgress: (currentProgress) => {
+                console.log(`Upload progress: ${currentProgress}%`);
+            },
+        });
     };
 
+    // Handle file input change
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            processFile(file);
+        }
+    };
+
+    // Handle drag events
     const handleDrag = (e: React.DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
@@ -95,6 +136,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         }
     };
 
+    // Handle drop event
     const handleDrop = (e: React.DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
@@ -106,6 +148,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         }
     };
 
+    // Handle file removal
     const handleRemoveFile = () => {
         setSelectedFile(null);
         setFileError(null);
@@ -114,31 +157,35 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
         }
     };
 
-    const formatFileSize = (bytes: number): string => {
-        if (bytes === 0) return '0 Bytes';
-        const k = 1024;
-        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(bytes) / Math.log(k));
-        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
-    };
-
+    // Handle successful upload
     useEffect(() => {
-        if (initiatedResponse.success) {
+        if (initiatedResponse && initiatedResponse.success) {
             setCurrentStep('mapping');
             setInitiatedResponse(initiatedResponse.data);
         }
     }, [initiatedResponse, setCurrentStep, setInitiatedResponse]);
+
+    // Handle errors
+    useEffect(() => {
+        if (mutation.isError && mutation.error) {
+            setFileError(mutation.error.message || 'Upload failed. Please try again.');
+        }
+    }, [mutation.isError, mutation.error]);
+
+    // Get import mode description
+    const importModeDescription =
+        IMPORT_MODES.find((mode) => mode.value === importMode)?.description || '';
 
     return (
         <div className="space-y-6">
             {/* File Upload Area */}
             <div
                 className={`relative bg-white border-2 border-dashed rounded-lg p-12 text-center transition-all ${dragActive
-                    ? 'border-blue-500 bg-blue-50'
-                    : fileError
-                        ? 'border-red-300 bg-red-50'
-                        : 'border-gray-300 hover:border-blue-400'
-                    } ${progress > 0 ? 'pointer-events-none opacity-60' : ''}`}
+                        ? 'border-blue-500 bg-blue-50'
+                        : fileError
+                            ? 'border-red-300 bg-red-50'
+                            : 'border-gray-300 hover:border-blue-400'
+                    } ${isUploading ? 'pointer-events-none opacity-60' : ''}`}
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
@@ -149,18 +196,19 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     type="file"
                     accept=".csv"
                     onChange={handleFileChange}
-                    disabled={progress > 0}
+                    disabled={isUploading}
                     className="hidden"
                     id="file-upload"
                 />
 
                 {!selectedFile ? (
                     <>
-                        <Upload className={`mx-auto h-12 w-12 mb-4 ${dragActive ? 'text-blue-500' : 'text-gray-400'}`} />
+                        <Upload
+                            className={`mx-auto h-12 w-12 mb-4 ${dragActive ? 'text-blue-500' : 'text-gray-400'
+                                }`}
+                        />
                         <div className="space-y-2">
-                            <p className="text-sm text-gray-600">
-                                Click to upload or drag and drop
-                            </p>
+                            <p className="text-sm text-gray-600">Click to upload or drag and drop</p>
                             <p className="text-xs text-gray-500">CSV (max size 1GB)</p>
                         </div>
                         <label
@@ -179,7 +227,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                                 <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
                             </div>
                         </div>
-                        {progress < 1 && (
+                        {!isUploading && (
                             <button
                                 onClick={handleRemoveFile}
                                 className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -193,7 +241,7 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
             </div>
 
             {/* Error Display */}
-            {(fileError) && (
+            {fileError && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 flex items-start">
                     <AlertCircle className="w-5 h-5 text-red-600 mr-3 mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
@@ -209,15 +257,10 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     Choose how to import contacts
                 </Label>
 
-                <Select
-                    value={importMode}
-                    onValueChange={(value) => setImportMode(value)}
-                    disabled={progress > 0}
-                >
+                <Select value={importMode} onValueChange={setImportMode} disabled={isUploading}>
                     <SelectTrigger className="w-full disabled:cursor-not-allowed disabled:opacity-50">
                         <SelectValue placeholder="Select import mode" />
                     </SelectTrigger>
-
                     <SelectContent>
                         {IMPORT_MODES.map((mode) => (
                             <SelectItem key={mode.value} value={mode.value}>
@@ -227,20 +270,13 @@ export const FileUploadStep: React.FC<FileUploadStepProps> = ({
                     </SelectContent>
                 </Select>
 
-                <p className="text-xs text-gray-500 mt-2">
-                    {importMode === "create-update" &&
-                        "New contacts will be created and existing contacts will be updated based on email or phone number."}
-
-                    {importMode === "create" &&
-                        "Only new contacts will be created. Existing contacts will be skipped."}
-
-                    {importMode === "update" &&
-                        "Only existing contacts will be updated. New contacts will be skipped."}
-                </p>
+                {importModeDescription && (
+                    <p className="text-xs text-gray-500 mt-2">{importModeDescription}</p>
+                )}
             </div>
 
             {/* Upload Progress */}
-            {progress > 0 && (
+            {isUploading && progress > 0 && (
                 <div className="space-y-2">
                     <div className="flex justify-between items-center">
                         <span className="text-sm font-medium text-gray-700">Uploading file...</span>
