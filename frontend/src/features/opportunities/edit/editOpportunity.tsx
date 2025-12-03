@@ -2046,7 +2046,7 @@ const DatePickerInput = ({
                   <Button
                     variant='outline'
                     className={cn(
-                      'w-full pl-3 text-left font-normal border border-gray-500 bg-white',
+                      'w-full pl-3 text-left font-normal border border-gray-300 bg-white',
                       !dateValue && 'text-muted-foreground'
                     )}
                   >
@@ -3534,6 +3534,7 @@ const EditOpportunities = ({ }) => {
   const [selectedTask, setSelectedTask] = useState<any>(null)
   const [editMode, setEditMode] = useState(false)
   const editOpportunityActiveTab = useOpportunitiesStore((state) => state.editOpportunityActiveTab)
+  const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
   const setEditOpportunityActiveTab = useOpportunitiesStore((state) => state.setEditOpportunityActiveTab)
   const [searchTasks, setSearchTasks] = useState('')
   const [searchNotes, setSearchNotes] = useState('')
@@ -3693,6 +3694,7 @@ const EditOpportunities = ({ }) => {
 
   const handleEditTask = async (task: any) => {
     try {
+      setFetchingUpdatedTask(true)
       setEditMode(true)
       setShowCreationModel(true)
 
@@ -3701,6 +3703,8 @@ const EditOpportunities = ({ }) => {
     } catch (err) {
       toast.error("Failed to fetch task details")
       console.log(err)
+    } finally {
+      setFetchingUpdatedTask(false)
     }
   }
 
