@@ -188,7 +188,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                sort_by: sort_by || "Opportunity",
+                sort_by: sort_by || "Contact_Name",
                 sort_order: sort_order || "dsc",
             };
 
