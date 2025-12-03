@@ -1524,7 +1524,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
-                            {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {/* {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
                                     src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
@@ -1532,7 +1532,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                 />
                                 <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>}
+                            </div>} */}
                         </div>
                     </div>
                 </div>

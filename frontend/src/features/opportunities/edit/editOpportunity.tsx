@@ -403,7 +403,7 @@ function TaskCard({
                 </div>
               )}
 
-              {date?.dueDate?.length > 0 && (
+              {/* {date?.dueDate?.length > 0 && (
                 <div className='flex items-center gap-2 text-xs text-[#8E8E8E]'>
                   <img
                     src='/images/ClientInfoIcons/calender.svg'
@@ -413,7 +413,7 @@ function TaskCard({
                   <span>Due Date:</span>
                   <span className='font-medium text-black'>{date.dueDate}</span>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         </div>
