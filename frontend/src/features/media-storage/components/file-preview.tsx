@@ -14,7 +14,7 @@ import { useDownloadFile } from '../hooks/useDownload'
 //import useStorageParam from '../hooks/useStorageParam'
 import { fileIcons } from '../types'
 import { Video, File, FileAudio, Play, FileImage} from 'lucide-react'
-import { useState } from 'react'
+import { useState,useEffect } from 'react'
 import { FileItem } from '../types'
 
 interface FilePreviewModalProps {
@@ -29,11 +29,13 @@ export function FilePreviewModal({
   file,
 }: FilePreviewModalProps) {
   if (!file) return null
+  
 
   const [isError, setError] = useState(false)
 
   const { mutateAsync: downloadFile } = useDownloadFile()
   //const { storage } = useStorageParam()
+
 
   const handleDownload = () => {
     toast.success(`Downloading ${file.name}...`, { duration: 1000 })
@@ -63,6 +65,8 @@ export function FilePreviewModal({
     }
   }
 
+
+  
 
  /* const renderPreview = () => {
     if (!file) return null
@@ -179,11 +183,11 @@ export function FilePreviewModal({
   <div className='relative overflow-hidden rounded-lg bg-gray-50'>
 
     {isError ? (
-      <ErrorFallback type={file.type} />
+      <div className="h-full w-full object-cover"><ErrorFallback type={file.type} /></div>
     ) : (
 
       isValidImage ? (
-        // ✅ Normal images - full cover
+ 
         <img
           src={imageSrc}
           alt={file.name}
@@ -191,7 +195,7 @@ export function FilePreviewModal({
           className="h-full w-full object-cover"
         />
       ) : (
-        // ✅ Non-image previews - centered + padding
+       
         <div className="h-40 w-40 p-2 flex items-center justify-center mx-auto">
           <img
             src={imageSrc}
@@ -266,16 +270,16 @@ const ErrorFallback = ({
   switch (type) {
     case 'Image':
       return (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className=" inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileImage className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileImage className="h-40 w-40 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
 
     case 'Video':
       return (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className=" inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
             <Video className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
@@ -284,7 +288,7 @@ const ErrorFallback = ({
 
     case 'Document':
       return (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className=" inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
             <File className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
@@ -293,7 +297,7 @@ const ErrorFallback = ({
 
     case 'Audio':
       return (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className=" inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
             <FileAudio className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
