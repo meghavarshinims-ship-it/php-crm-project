@@ -57,11 +57,11 @@ class ReportController extends Controller
 
                 return [
                     'Salesperson' => $username,
-                    'Total_Opportunities' => $total,
+                    'Total_Opportunities' => $total??'0',
                     'Deals_Won' => $won,
                     'Total_Value' => $totalValue,
-                    'Average_Deal_Size' => $won > 0 ? round($totalValue / $won, 2) : 0,
-                    'Win_Rate' => $total > 0 ? round(($won / $total) * 100, 2) : 0,
+                    'Average_Deal_Size' => $won > 0 ? round($totalValue / $won, 2) : "0",
+                    'Win_Rate' => $total > 0 ? round(($won / $total) * 100, 2) .' %' : '0 %',
                 ];
             })
             ->values();
@@ -272,11 +272,11 @@ class ReportController extends Controller
         $results = Contact::Leftjoin('opportunities', 'opportunities.contact_id', '=', 'contacts.id')
             ->select(
                 'contacts.source as Source',
-                DB::raw('COUNT(DISTINCT contacts.id) as Total_Leads'),
-                DB::raw('COUNT(DISTINCT opportunities.id) as Opportunities'),
+                DB::raw('CAST(COUNT(DISTINCT contacts.id) AS CHAR) as Total_Leads'),
+                DB::raw('CAST(COUNT(DISTINCT opportunities.id) AS CHAR) as Opportunities'),
                 DB::raw('SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) as Deals_Won'),
                 DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-                DB::raw('ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate')
+                DB::raw("CONCAT(ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2), ' %'  ) as Conversion_Rate")
             )
             ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
@@ -303,8 +303,8 @@ class ReportController extends Controller
                 'Total Leads',
                 'Opportunities',
                 'Deals Won',
-                'Revenue',
-                'Conversion Rate (%)'
+                'Conversion Rate (%)',
+                'Revenue'
             ], $filters), 'contacts_opportunities_report.xlsx');
         }
 
@@ -366,7 +366,7 @@ class ReportController extends Controller
                 'contacts.first_name as Contact_Name',
                 'contacts.source as Source',
                 'contacts.created_at as Contact_Date',
-                DB::raw('COUNT(opportunities.id) as Opportunities'),
+                DB::raw('CAST(COUNT(opportunities.id) AS CHAR) as Opportunities'),
                 DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Total_Value'),
                 DB::raw("
                 CASE 

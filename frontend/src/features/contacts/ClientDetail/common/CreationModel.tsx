@@ -530,7 +530,7 @@ export function TaskDatePicker({ taskReq, setTaskReq }: any) {
     return (
         <div className="flex items-center gap-4 w-1/2">
             <div className="w-full">
-                <p className="font-semibold text-sm rounded-lg">Date <span className="text-red-500">*</span></p>
+                <p className="mb-2 font-medium text-sm rounded-lg">Date<span className="text-red-500">*</span></p>
                 <Popover open={dueOpen} onOpenChange={setDueOpen}>
                     <PopoverTrigger asChild>
                         <Button
@@ -684,8 +684,8 @@ export function TimePicker({
 
     return (
         <div className="w-1/2 relative">
-            <p className="font-semibold text-sm rounded-lg">
-                {label} <span className="text-red-500">*</span>
+            <p className="mb-2 font-medium text-sm rounded-lg">
+                {label}<span className="text-red-500">*</span>
             </p>
 
             <button
@@ -1235,13 +1235,13 @@ const TaskModel = ({
 }
 
 export const getFileIcons = (file: string) => {
-    if (file.endsWith('.pdf')) {
+    if (file.endsWith('.pdf') || file.includes("application/pdf")) {
         return pdfIcon
-    } else if (file.endsWith('.png')) {
+    } else if (file.endsWith('.png') || file.includes("image/png")) {
         return pngIcon
-    } else if (file.endsWith('.jpg')) {
+    } else if (file.endsWith('.jpg') || file.includes("image/jpeg")) {
         return jpgIcon
-    } else if (file.endsWith('.csv')) {
+    } else if (file.endsWith('.csv') || file.includes("text/csv")) {
         return csvIcon
     }
 }

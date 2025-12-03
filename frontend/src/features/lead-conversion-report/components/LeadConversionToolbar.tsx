@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
-import { format, startOfMonth, endOfMonth } from "date-fns";
+import { format } from "date-fns";
 import { getLeadConversionReport } from "../../../api/leadConversionApi";
 import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
@@ -21,8 +21,8 @@ interface LeadConversionToolbarProps {
     searchSignal: number;
     sort_by?: string;
     sort_order?: "asc" | "desc";
-     setLoading:(status: boolean) => void;
-    loading?:boolean
+    setLoading: (status: boolean) => void;
+    loading?: boolean
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
@@ -48,26 +48,32 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
     const [exporting, setExporting] = useState(false);
-     const [exportMenuOpen, setExportMenuOpen] = useState(false);
-      const menuRef = useRef<HTMLDivElement | null>(null);
+    const [exportMenuOpen, setExportMenuOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     useEffect(() => {
         setLoading(true)
         const loadDefaults = async () => {
-            const from = startOfMonth(new Date());
-            const to = endOfMonth(new Date());
-            setDateRange({ from, to });
+            // const from = startOfMonth(new Date());
+            // const to = endOfMonth(new Date());
+            // setDateRange({ from, to });
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            setDateRange({ from: firstDay, to: lastDay });
+            setVisibleMonth(firstDay);
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
                 setOwnerIds(res?.data?.map((m: any) => m.id) || []);
-            } catch {}
+            } catch { }
 
             try {
                 const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
                 setSourceIds(res?.map((s: any) => s.id) || []);
-            } catch {}
+            } catch { }
 
             setTimeout(() => setInitialLoaded(true), 0);
         };
@@ -121,69 +127,70 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
         onSearchTriggered(false);
         setFiltersApplied(false);
     };
-     const handleExport = async () => {
-    if (!dateRange?.from || !dateRange?.to) {
-        toast.warning("Please select a date range.");
-        return;
-    }
-
-    try {
-        setExporting(true);
-
-        const filters = {
-            from: format(dateRange.from, "yyyy-MM-dd"),
-            to: format(dateRange.to, "yyyy-MM-dd"),
-            ownerIds,
-            sort_by,
-            sort_order,
-            export: "excel",
-        };
-
-        const response = await axios.post(
-            "/reports/contacts-opportunities",
-            filters,
-            {
-                responseType: "blob",
-                headers: {
-                    Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                },
-            }
-        );
-      
-
-        // 🛑 Check content type
-        if (response.data.type === "application/json") {
-            const reader = new FileReader();
-            reader.onload = () => {
-                console.error("Server returned JSON instead of Excel:", reader.result);
-            };
-            reader.readAsText(response.data);
-
-            toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+    const handleExport = async () => {
+        if (!dateRange?.from || !dateRange?.to) {
+            toast.warning("Please select a date range.");
             return;
         }
 
-        // Download
-        const blob = new Blob([response.data], {
-            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        });
+        try {
+            setExporting(true);
 
-        const url = window.URL.createObjectURL(blob);
-        console.log("url====",url)
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "Sales_Performance_Report.xlsx";
-        a.click();
-        window.URL.revokeObjectURL(url);
+            const filters = {
+                from: format(dateRange.from, "yyyy-MM-dd"),
+                to: format(dateRange.to, "yyyy-MM-dd"),
+                ownerIds: ownerIds.length ? ownerIds : undefined,
+                sourceIds: sourceIds.length ? sourceIds : undefined,
+                sort_by: sort_by || "Source",
+                sort_order: sort_order || "asc",
+                export: "excel",
+            };
 
-        toast.success("Excel downloaded!");
-    } catch (err) {
-        toast.error("Failed to export Excel.");
-    } finally {
-        setExporting(false);
-        setExportMenuOpen(false);
-    }
-};
+            const response = await axios.post(
+                "/reports/contacts-opportunities",
+                filters,
+                {
+                    responseType: "blob",
+                    headers: {
+                        Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    },
+                }
+            );
+
+
+            // 🛑 Check content type
+            if (response.data.type === "application/json") {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    console.error("Server returned JSON instead of Excel:", reader.result);
+                };
+                reader.readAsText(response.data);
+
+                toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+                return;
+            }
+
+            // Download
+            const blob = new Blob([response.data], {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+
+            const url = window.URL.createObjectURL(blob);
+            console.log("url====", url)
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Sales_Performance_Report.xlsx";
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            toast.success("Excel downloaded!");
+        } catch (err) {
+            toast.error("Failed to export Excel.");
+        } finally {
+            setExporting(false);
+            setExportMenuOpen(false);
+        }
+    };
 
     return (
         <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
@@ -195,9 +202,9 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                             <CalendarIcon className="mr-2 h-4 w-4" />
                             {dateRange?.from
                                 ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
-                                      dateRange.to!,
-                                      "dd MMM yyyy"
-                                  )}`
+                                    dateRange.to!,
+                                    "dd MMM yyyy"
+                                )}`
                                 : "Select date range"}
                         </Button>
                     </PopoverTrigger>
@@ -207,7 +214,11 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}                
+                            onMonthChange={setVisibleMonth}     
+                            initialFocus
+
                         />
                     </PopoverContent>
                 </Popover>
@@ -252,7 +263,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 )}
             </div>
         </div>
-        
+
     );
 };
 

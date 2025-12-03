@@ -174,11 +174,11 @@ type TabKey =
 const tabs: { value: TabKey; label: string }[] = [
   { value: 'opportunity details', label: 'Opportunity Details' },
   { value: 'manage appointment', label: 'Manage Appointment' },
-  { value: 'tasks', label: 'Tasks' },
-  { value: 'notes', label: 'Note' },
   { value: 'calls', label: 'Calls' },
   { value: 'text', label: 'Text' },
   { value: 'email', label: 'Email' },
+  { value: 'notes', label: 'Notes' },
+  { value: 'tasks', label: 'Task' },
 ]
 // type Props = {
 //     open: boolean;
@@ -2211,7 +2211,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
   }
 }
 
-const DocumentModel = ({ field }: { field: any }) => {
+const DocumentModel = ({ field, attachments }: { field: any, attachments: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
@@ -2219,6 +2219,7 @@ const DocumentModel = ({ field }: { field: any }) => {
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
   const [isSimulating, setIsSimulating] = useState(false)
+  // const [removedFileData, setRemovedFileData] = useState<any>([]);
 
   const simulateProgress = () => {
     setProgress(0)
@@ -2351,6 +2352,13 @@ const DocumentModel = ({ field }: { field: any }) => {
     })
   }
 
+  useEffect(() => {
+    if (attachments.length > 0) {
+      setFiles(attachments)
+    }
+  }, [attachments])
+  
+
   return (
     <div className='flex flex-col gap-4 p-2'>
       {/* Upload Box */}
@@ -2429,7 +2437,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                 >
                   <div className='flex items-center gap-3'>
                     <img
-                      src={getFileIcons(file.name)}
+                      src={getFileIcons(file.type || file.name)}
                       alt=''
                       className='h-8 w-8'
                     />
@@ -2444,7 +2452,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                         className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
                           }`}
                       >
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {file.size && (file.size / 1024 / 1024).toFixed(2) + 'MB' }
                         {file.invalid &&
                           file.invalidReason === 'size' &&
                           ` — exceeds ${MAX_FILE_SIZE_MB} MB limit`}
@@ -2474,7 +2482,7 @@ function FormSkeleton() {
   const industryType = usePermissionStore((state) => state.industryType)
   return (
     <div className='space-y-8 p-4'>
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
       </h3>
 
@@ -2490,7 +2498,7 @@ function FormSkeleton() {
         </div>
       </div>
 
-      <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+      <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
         Opportunity Details
       </h3>
 
@@ -2729,8 +2737,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
-      // alert("Opportunity updated successfully ✅");
       toast.success('Opportunity updated successfully', { duration: 3000 })
+      navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -2765,7 +2773,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
   return (
     <FormProvider {...form}>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <h3 className='text-foreground mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+        <h3 className='text-foreground mb-4 border-b-1 p-2 font-semibold'>
           {industryType === 'homeBuilder' ? 'Buyer Details' : 'Contact Details'}
         </h3>
         {/* {loading && (
@@ -2788,7 +2796,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Primary Contact Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2816,7 +2824,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='primaryEmail'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Email
                   </Label>
                   <Input
@@ -2864,7 +2872,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='phone_no'
               render={({ field }) => (
                 <div className='space-y-2'>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Primary Phone No
                   </Label>
                   <PhoneInput
@@ -2891,7 +2899,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
             />
           </div>
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm'>
               Additional Contacts (Max:10)
             </Label>
             <Popover>
@@ -2944,7 +2952,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
         </div>
         <div className='translate-y-[-20px]'>
-          <h3 className='text-foreground mt-6 mb-4 border-b-2 border-gray-200 pb-1 font-semibold'>
+          <h3 className='text-foreground mt-6 mb-4 border-b-1 p-2 font-semibold'>
             Opportunity Details
           </h3>
         </div>
@@ -2962,7 +2970,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               }}
               render={({ field, fieldState }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm gap-0'>
                     Opportunity Name<span className='text-red-500'>*</span>
                   </Label>
                   <Input
@@ -2984,7 +2992,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Pipeline</Label>
+            <Label className='mb-2 text-sm'>Pipeline</Label>
             <Controller
               control={control}
               name='pipelineId'
@@ -3015,7 +3023,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>
+            <Label className='mb-2 text-sm gap-0'>
               Stage<span className='text-red-500'>*</span>
             </Label>
             <Controller
@@ -3068,7 +3076,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
           </div>
 
           <div>
-            <Label className='mb-2 translate-y-2 text-sm'>Status</Label>
+            <Label className='mb-2 text-sm'>Status</Label>
             <Controller
               control={control}
               name='statusId'
@@ -3104,7 +3112,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               name='opportunityValue'
               render={({ field }) => (
                 <div>
-                  <Label className='mb-2 translate-y-2 text-sm'>
+                  <Label className='mb-2 text-sm'>
                     Opportunity Value
                   </Label>
                   <Input
@@ -3134,7 +3142,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               render={({ field, fieldState }) => (
                 <TeamMemberSearch
                   label={
-                    <Label className='mb-1'>
+                    <Label className='mb-2 gap-0'>
                       Owner<span className='text-red-500'>*</span>
                     </Label>
                   }
@@ -3179,7 +3187,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
                   <Label className='mb-2 text-sm'>
                     Business Name
                   </Label>
-                  <Input className='translate-y-[-6.5px]' {...field} placeholder='Enter Business ' />
+                  <Input className='' {...field} placeholder='Enter Business ' />
                 </div>
               )}
             />
@@ -3424,7 +3432,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
         </div>
 
         <div className='col-span-2'>
-          <Label className='mb-2 ml-2 translate-y-4 text-sm'>
+          <Label className='mb-2 ml-2 translate-y-1 text-sm'>
             Add Attachment
           </Label>
           <Controller
@@ -3454,7 +3462,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               //     </p>
               //     <p className="text-xs">PNG, JPG (max. 800x400px) or PDF</p>
               // </div>
-              <DocumentModel field={field} />
+              <DocumentModel field={field} attachments={data?.attachments}/>
             )}
           />
         </div>
@@ -3815,14 +3823,19 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {
+                    setShowCreationModel(false)
+                    setEditMode(false);
+                    setSelectedTask(null);
+                    setSelectedNoteId(null);
+                  }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   Discard
                 </Button>
               )}
             </div>
-            <div className='flex-1 pr-1'>
+            <div className='flex-1 mx-2'>
               {showCreationModel && (
                 <CreationModel
                   mode={editOpportunityActiveTab}
