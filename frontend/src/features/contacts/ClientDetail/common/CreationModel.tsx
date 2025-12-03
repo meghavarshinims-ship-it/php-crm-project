@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { contactKeys } from "@/hooks/queries/useContactQueries";
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 
 function resetObj(prev: any) {
     return {
@@ -835,7 +836,7 @@ const TaskModel = ({
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
-    // const [fetching, setFetching] = useState(false);
+    const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -1080,28 +1081,28 @@ const TaskModel = ({
         }
     }, [editMode]);
 
-    // if (fetching) {
-    //     return (
-    //         <div className="animate-pulse flex flex-col gap-4">
-    //             <div className="h-6 w-40 bg-gray-200 rounded"></div>
-    //             <div className="h-10 w-full bg-gray-200 rounded"></div>
+    if (fetching) {
+        return (
+            <div className="animate-pulse flex flex-col gap-4">
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
 
-    //             <div className="h-6 w-40 bg-gray-200 rounded"></div>
-    //             <div className="h-10 w-full bg-gray-200 rounded"></div>
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
 
-    //             <div className="flex gap-2">
-    //                 <div className="h-10 w-full bg-gray-200 rounded"></div>
-    //                 <div className="h-10 w-full bg-gray-200 rounded"></div>
-    //             </div>
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
 
-    //             <div className="h-[200px] w-full bg-gray-200 rounded"></div>
+                <div className="h-[200px] w-full bg-gray-200 rounded"></div>
 
-    //             <div className="flex justify-end">
-    //                 <div className="h-10 w-32 bg-gray-200 rounded"></div>
-    //             </div>
-    //         </div>
-    //     );
-    // }
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">

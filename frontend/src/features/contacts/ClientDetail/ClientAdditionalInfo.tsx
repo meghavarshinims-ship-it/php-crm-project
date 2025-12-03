@@ -90,6 +90,7 @@ import {
     contactKeys
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 type CallRecord = {
     id: number;
@@ -1990,6 +1991,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [selectedTask, setSelectedTask] = useState<any>(null)
     const [editMode, setEditMode] = useState(false)
     const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+    const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
 
     const handleCloseNotesModal = () => {
         setShowCreationModel(false);
@@ -1998,6 +2000,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const handleEditTask = async (task: any) => {
         try {
+            setFetchingUpdatedTask(true)
             setEditMode(true)
             setShowCreationModel(true)
 
@@ -2006,6 +2009,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (err) {
             toast.error("Failed to fetch task details")
             console.log(err)
+        } finally {
+            setFetchingUpdatedTask(false)
         }
     }
 

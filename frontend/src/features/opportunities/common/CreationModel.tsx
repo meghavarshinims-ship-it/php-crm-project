@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import axios from "axios";
 import { format } from "date-fns";
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 
 
 const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contact_id: number, refreshData: () => void, opportunityId: number, noteId?: number }) => {
@@ -267,6 +268,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     // const [slots, setSlots] = useState<Slot[]>([])
     // const [slotLoading, setSlotLoading] = useState(false)
+    const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -274,7 +276,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             q: debouncedSearchValue,
             limit: 10,
         })
-    const [fetching, setFetching] = useState(false);
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -425,57 +426,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             setLoading(false)
         }
     }
-
-    useEffect(() => {
-        if (editMode) {
-            setFetching(true);
-
-            // Allow React to render the skeleton before filling form
-            setTimeout(() => {
-                if (taskData) {
-                    // ---- your existing prefill logic ----
-                    const formattedStart = taskData.start_date
-                        ? format(new Date(taskData.start_date), "MM/dd/yyyy")
-                        : "";
-
-                    const formattedDue = taskData.due_date
-                        ? format(new Date(taskData.due_date), "MM/dd/yyyy")
-                        : "";
-
-                    // const extractTime = (datetime?: string) => {
-                    //     if (!datetime) return "";
-                    //     return datetime.slice(11, 16);
-                    // };
-
-                    setTaskReq({
-                        title: taskData.title ?? "",
-                        description: taskData.description ?? "",
-                        start_date: formattedStart,
-                        due_date: formattedDue,
-                        assigned_to: taskData.agent?.id ? String(taskData.agent.id) : "",
-                        calendarId: taskData.calendar_id ?? "",
-                        slot: {
-                            start_time: taskData.start_time || '',
-                            end_time: taskData.end_time || '',
-                        },
-                        timezone: taskData.timezone ?? "",
-                        status: taskData.status ?? "",
-                        priority: taskData.priority?.toLowerCase() ?? "",
-                    });
-
-                    if (textRef.current) {
-                        textRef.current.innerHTML = taskData.description ?? "";
-                    }
-
-                    if (taskData.attachments.length > 0) {
-                        setAttachedFileData(taskData.attachments);
-                    }
-                }
-
-                setFetching(false);
-            }, 0);
-        }
-    }, [editMode, taskData]);
 
 
     useEffect(() => {
