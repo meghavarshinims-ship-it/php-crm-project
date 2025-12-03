@@ -1,6 +1,6 @@
 // src/features/contacts/components/upload/FieldMappingStep.tsx
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle } from 'lucide-react';
 import {
   Select,
@@ -59,7 +59,7 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       const transformedFields: UploadField[] = initiatedResponse.file_mapping.map((item) => ({
         columnHeader: item.label,
         previewData: item.preview,
-        status: 'pending',
+        status: 'pending' as const,
         object: initiatedResponse.type,
         mappedTo: '',
         key: item.key,
@@ -67,6 +67,20 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
       setFields(transformedFields);
     }
   }, [initiatedResponse]);
+
+  // Get all currently mapped values (excluding the current field's own mapping)
+  const getMappedValues = useMemo(() => {
+    return (currentIndex: number): Set<string> => {
+      const mappedValues = new Set<string>();
+      fields.forEach((field, index) => {
+        // Don't include the current field's mapping in the disabled list
+        if (index !== currentIndex && field.mappedTo) {
+          mappedValues.add(field.mappedTo);
+        }
+      });
+      return mappedValues;
+    };
+  }, [fields]);
 
   // Handle mapping changes
   const handleMappingChange = (index: number, value: string) => {
@@ -82,6 +96,17 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
   // Handle continue
   const handleContinue = () => {
     setIsSubmitting(true);
+    
+    // Prepare the mapping data to send to API
+    const mappingData = fields.reduce((acc, field) => {
+      if (field.mappedTo) {
+        acc[field.key] = field.mappedTo;
+      }
+      return acc;
+    }, {} as Record<string, string>);
+
+    console.log('Mappings to save:', mappingData);
+    
     // Add your API call here to save mappings
     // For now, just proceed to next step
     onContinue();
@@ -113,6 +138,10 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
         <p className="text-sm text-blue-700">
           Ensure all required fields are correctly mapped for a smooth import process. Validate
           and finalize your data before completing the import.
+        </p>
+        <p className="text-sm text-blue-700 mt-2">
+          <strong>Note:</strong> Each field can only be mapped once. Already mapped fields will be
+          disabled in other dropdowns.
         </p>
       </div>
 
@@ -153,48 +182,67 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {fields.map((field, index) => (
-                <tr key={field.key} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3 text-sm text-gray-900 font-medium">
-                    {field.columnHeader}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    <div className="max-w-xs truncate" title={field.previewData.join(', ')}>
-                      {field.previewData.join(', ')}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        field.status === 'mapped'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {field.status === 'mapped' && <CheckCircle className="w-3 h-3 mr-1" />}
-                      {field.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-gray-900 capitalize">{field.object}</td>
-                  <td className="px-4 py-3">
-                    <Select
-                      value={field.mappedTo || ''}
-                      onValueChange={(value) => handleMappingChange(index, value)}
-                    >
-                      <SelectTrigger className="w-full text-sm">
-                        <SelectValue placeholder="Please Select" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {fieldMappingOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </td>
-                </tr>
-              ))}
+              {fields.map((field, index) => {
+                // Get the set of already mapped values (excluding current field)
+                const mappedValues = getMappedValues(index);
+
+                return (
+                  <tr key={field.key} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-4 py-3 text-sm text-gray-900 font-medium">
+                      {field.columnHeader}
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-600">
+                      <div className="max-w-xs truncate" title={field.previewData.join(', ')}>
+                        {field.previewData.join(', ')}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                          field.status === 'mapped'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-gray-100 text-gray-800'
+                        }`}
+                      >
+                        {field.status === 'mapped' && <CheckCircle className="w-3 h-3 mr-1" />}
+                        {field.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-sm text-gray-900 capitalize">{field.object}</td>
+                    <td className="px-4 py-3">
+                      <Select
+                        value={field.mappedTo || ''}
+                        onValueChange={(value) => handleMappingChange(index, value)}
+                      >
+                        <SelectTrigger className="w-full text-sm">
+                          <SelectValue placeholder="Please Select" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {fieldMappingOptions.map((option) => {
+                            const isDisabled = mappedValues.has(option.value);
+                            
+                            return (
+                              <SelectItem
+                                key={option.value}
+                                value={option.value}
+                                disabled={isDisabled}
+                                className={isDisabled ? 'opacity-50 cursor-not-allowed' : ''}
+                              >
+                                <div className="flex items-center justify-between w-full">
+                                  <span>{option.label}</span>
+                                  {isDisabled && (
+                                    <span className="ml-2 text-xs text-gray-400">(already mapped)</span>
+                                  )}
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -207,6 +255,16 @@ export const FieldMappingStep: React.FC<FieldMappingStepProps> = ({
           <p className="text-sm text-yellow-800">
             You have {pendingCount} unmapped field{pendingCount > 1 ? 's' : ''}. Please map all
             fields before continuing.
+          </p>
+        </div>
+      )}
+
+      {/* Success message when all fields are mapped */}
+      {pendingCount === 0 && fields.length > 0 && (
+        <div className="bg-green-50 border border-green-200 rounded-lg p-4 flex items-start">
+          <CheckCircle className="w-5 h-5 text-green-600 mr-3 mt-0.5 flex-shrink-0" />
+          <p className="text-sm text-green-800">
+            All fields are mapped successfully! You can now proceed to the next step.
           </p>
         </div>
       )}
