@@ -1003,6 +1003,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::delete('/filesentry-hard-delete/{path}', [FilesEntryController::class, 'deleteHard']); 
         Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 

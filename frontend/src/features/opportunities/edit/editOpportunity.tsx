@@ -2211,7 +2211,7 @@ function normalizeOpportunityData(apiData: any): FormValues {
   }
 }
 
-const DocumentModel = ({ field }: { field: any }) => {
+const DocumentModel = ({ field, attachments }: { field: any, attachments: any }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [files, setFiles] = useState<File[]>([])
   const [isDragging, setIsDragging] = useState(false)
@@ -2219,6 +2219,7 @@ const DocumentModel = ({ field }: { field: any }) => {
   const [progress, setProgress] = useState<number>(0)
   const [timeRemaining, setTimeRemaining] = useState<string>('')
   const [isSimulating, setIsSimulating] = useState(false)
+  // const [removedFileData, setRemovedFileData] = useState<any>([]);
 
   const simulateProgress = () => {
     setProgress(0)
@@ -2351,6 +2352,13 @@ const DocumentModel = ({ field }: { field: any }) => {
     })
   }
 
+  useEffect(() => {
+    if (attachments.length > 0) {
+      setFiles(attachments)
+    }
+  }, [attachments])
+  
+
   return (
     <div className='flex flex-col gap-4 p-2'>
       {/* Upload Box */}
@@ -2429,7 +2437,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                 >
                   <div className='flex items-center gap-3'>
                     <img
-                      src={getFileIcons(file.name)}
+                      src={getFileIcons(file.type || file.name)}
                       alt=''
                       className='h-8 w-8'
                     />
@@ -2444,7 +2452,7 @@ const DocumentModel = ({ field }: { field: any }) => {
                         className={`text-xs ${file.invalid ? 'text-red-500' : 'text-gray-500'
                           }`}
                       >
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                        {file.size && (file.size / 1024 / 1024).toFixed(2) + 'MB' }
                         {file.invalid &&
                           file.invalidReason === 'size' &&
                           ` — exceeds ${MAX_FILE_SIZE_MB} MB limit`}
@@ -2729,8 +2737,8 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
       }
       const payload = mapFormToPayload(values)
       await updateOpportunity(data.id, payload)
-      // alert("Opportunity updated successfully ✅");
       toast.success('Opportunity updated successfully', { duration: 3000 })
+      navigate({ to: `/${identifier}/opportunities/` })
     } catch (error) {
       const err = error as AxiosError<any>
       console.error('Update failed:', err)
@@ -3454,7 +3462,7 @@ export function OpportunityDetail({ data }: OpportunityDetailProps) {
               //     </p>
               //     <p className="text-xs">PNG, JPG (max. 800x400px) or PDF</p>
               // </div>
-              <DocumentModel field={field} />
+              <DocumentModel field={field} attachments={data?.attachments}/>
             )}
           />
         </div>
@@ -3815,7 +3823,12 @@ const EditOpportunities = ({ }) => {
                 <Button
                   className='border-[1.5px] border-gray-400 px-6'
                   variant='outline'
-                  onClick={() => setShowCreationModel(false)}
+                  onClick={() => {
+                    setShowCreationModel(false)
+                    setEditMode(false);
+                    setSelectedTask(null);
+                    setSelectedNoteId(null);
+                  }}
                 >
                   <XCircle className='h-4 w-4 text-black-500' />
                   Discard
