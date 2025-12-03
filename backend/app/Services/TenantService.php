@@ -197,6 +197,7 @@ class TenantService
                 'status' => 'active',
                 "country_code" => $companyData['country_code'] ?? null,
                 "crm_type" => $companyData['crm_type'] ?? null,
+                "category_id" => $companyData['category_id'] ?? null,
                 "timezone_id" => $companyData['timezone_id'] ?? null,
             ]);
 
@@ -868,6 +869,7 @@ public function updateCompany(Company $company, array $companyData): array
                     "gotincite_username" => $company->gotincite_username,
                     "gotincite_email" => $company->gotincite_email,
                     "crm_type" => $company->crm_type,
+                    "category_id" => $company->category_id ?? null,
                     "timezone_id" => $company->timezone_id ?? null
                 ]);
 
