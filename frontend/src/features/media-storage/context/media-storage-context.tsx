@@ -58,7 +58,6 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
  const isTrashView = lastFolder === 'trash'
 
 
-
  
   // MAIN PARAM STATE
   const [params, setParams] = useState<ListFilesParams>({
@@ -82,12 +81,17 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     trashView: trash,
     page: 1,
   }))
+
+
 }, [rawFolderId])
 
   // Local UI State
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('name-asc')
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    return (localStorage.getItem("viewMode") as ViewMode) || "grid";
+  });
+
 
 
   const allowedExtensions = [
@@ -125,7 +129,13 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     setParams(prev => ({ ...prev, sort_by, sort_direction, page: 1, pageToken: null }))
   }
 
-  const handleChangeViewMode = (mode: ViewMode) => setViewMode(mode)
+    useEffect(() => {
+    localStorage.setItem("viewMode", viewMode);
+  }, [viewMode]);
+
+  const handleChangeViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+  };
 
   async function handleChangeDrive(value: STORAGE_PROVIDERS) {
     try {
