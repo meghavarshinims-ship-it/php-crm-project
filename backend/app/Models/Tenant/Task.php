@@ -123,6 +123,39 @@ class Task extends Model implements AuditableContract, HasMedia
 
     public function updateFromRequest(TaskRequest $request)
     {
-        return $this->update($request->getTaskPayload());
+        
+        $this->update($request->getTaskPayload());
+
+        if ($request->hasFile('attachments')) {
+            foreach ($request->attachments as $attachment) {
+                $this->addMedia($attachment)->toMediaCollection('attachments');
+            }
+        }
+
+        // -----------------------------------------------------
+        // IMPORTANT:
+        // Refresh media after uploading files so deletion works
+        // -----------------------------------------------------
+        $this->load('media');
+
+        // -----------------------------------------------------
+        // DELETE SELECTED ATTACHMENTS
+        // -----------------------------------------------------
+        if ($request->filled('attachments_to_delete') && is_array($request->attachments_to_delete)) {
+
+            foreach ($request->attachments_to_delete as $mediaId) {
+
+                $media = $this->getMedia('attachments')->where('id', $mediaId)->first();
+
+                if ($media) {
+                    $media->delete();
+                }
+            }
+        }
+
+        // Reload media again to return updated result to API
+        $this->load('media');
+
+        return $this;
     }
 }
