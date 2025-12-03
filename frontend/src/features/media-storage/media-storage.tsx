@@ -175,7 +175,7 @@ export default function MediaStorage() {
 
   const fileItems = files.data?.data
     .map((file) => ({
-      id: file.path,
+      id: file.path ?? file.id,
       name: file.name,
       type: getFileType((file.mimetype as string) || ''),
       format: file.mimetype || 'unknown',
