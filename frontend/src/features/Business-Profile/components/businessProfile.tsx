@@ -290,7 +290,7 @@ export const BusinessProfile = () => {
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('{t("bussiness_profile.valid_email")}', {duration: 3000})
+      toast.error(t("bussiness_profile.valid_email"), {duration: 3000})
       event.target.value = ''
       return
     }
@@ -367,10 +367,10 @@ export const BusinessProfile = () => {
       setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
       setCompletedCrop(null)
 
-      toast.success('{t("bussiness_profile.sucess_crop_logo")}', { duration: 2000 })
+      toast.success(t("bussiness_profile.sucess_crop_logo"), { duration: 2000 })
     } catch (err) {
       console.error(err)
-      toast.error('{t("bussiness_profile.fail_crop_logo")}', { duration: 3000 })
+      toast.error(t("bussiness_profile.sucess_crop_logo"), { duration: 3000 })
     }
   }
 
@@ -452,9 +452,9 @@ export const BusinessProfile = () => {
 
     // ---- Legal name ----
     if (!business?.company?.name?.trim()) {
-      setLegalNameError('{t("bussiness_profile.require_company_name")}')
+      setLegalNameError(t("bussiness_profile.require_company_name"))
       if (!firstErrorMessage)
-        firstErrorMessage = '{t("bussiness_profile.require_company_name")}'
+        firstErrorMessage = t("bussiness_profile.require_company_name")
       isValid = false
     } else {
       setLegalNameError('')
@@ -463,12 +463,13 @@ export const BusinessProfile = () => {
     // ---- Email ----
     const email = business?.company?.email ?? ''
     if (!email.trim()) {
-      setEmailError('{t("bussiness_profile.require_email")}')
-      if (!firstErrorMessage) firstErrorMessage = '{t("bussiness_profile.require_email")}'
+     setEmailError(t("bussiness_profile.require_email"))
+
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_email")
       isValid = false
     } else if (!emailRegex.test(email)) {
-      setEmailError('{t("bussiness_profile.valid_email")}')
-      if (!firstErrorMessage) firstErrorMessage = '{t("bussiness_profile.valid_email")}'
+      setEmailError(t("bussiness_profile.valid_email"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.valid_email")
       
       isValid = false
     } else {
@@ -478,12 +479,12 @@ export const BusinessProfile = () => {
     // ---- Company phone ----
     const phone = selectedPhone.replace(/\s+/g, '')
     if (!phone.trim()) {
-      setPhoneError('{t("bussiness_profile.require_phone")}')
-      if (!firstErrorMessage) firstErrorMessage = '{t("bussiness_profile.require_phone")}'
+      setPhoneError(t("bussiness_profile.require_phone"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
       isValid = false
     } else if (!phoneRegex.test(phone)) {
-      setPhoneError('Enter a valid phone number')
-      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid phone number'
+      setPhoneError(t("bussiness_profile.require_phone"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
       isValid = false
     } else {
       setPhoneError('')
@@ -492,13 +493,13 @@ export const BusinessProfile = () => {
     // ---- Work phone ----
     const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
     if (!workPhone.trim()) {
-      setError('{t("bussiness_profile.require_phone")}')
-      if (!firstErrorMessage) firstErrorMessage = '{t("bussiness_profile.require_phone")}'
+      setError(t("bussiness_profile.require_phone"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
       isValid = false
     } else if (!phoneCoRegex.test(workPhone)) {
-      setError('{t("bussiness_profile.valid_phone")}')
+      setError(t("bussiness_profile.valid_phone"))
       if (!firstErrorMessage)
-        firstErrorMessage = '{t("bussiness_profile.valid_phone")}'
+        firstErrorMessage = t("bussiness_profile.valid_phone")
       isValid = false
     } else {
       setError('')
@@ -589,7 +590,7 @@ export const BusinessProfile = () => {
       setSaveStatus(true)
       // const latest = await getSuperAdmindetils()
       setIsFetching(false)
-      toast.success('{t("bussiness_profile.company_profile_update")}', { duration: 3000 })
+      toast.success(t("bussiness_profile.company_profile_update"), { duration: 3000 })
       // setLatestBusiness(latest)
     } catch (err: any) {
       console.error(err)
@@ -598,7 +599,7 @@ export const BusinessProfile = () => {
         toast.error(errormessage, { duration: 3000 })
         setEmailError(errormessage)
       } else {
-        toast.error('{t("bussiness_profile.fail_company_profile_update")}', { duration: 3000 })
+        toast.error(t("bussiness_profile.fail_company_profile_update"), { duration: 3000 })
       }
     } finally {
       setLoading(false)
@@ -615,7 +616,7 @@ export const BusinessProfile = () => {
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(value)) {
-      setEmailError( '{t("bussiness_profile.valid_email")}')
+      setEmailError( t("bussiness_profile.valid_email"))
     } else {
       setEmailError('')
     }
