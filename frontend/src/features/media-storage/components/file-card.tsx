@@ -76,6 +76,7 @@ export const FileCard = ({
   }
 
   const handleDelete = async () => {
+      setLoading(true)
     try {
       await deleteFile(file.id)
       toast.success('File moved to trash', { duration: 3000 })
@@ -83,6 +84,7 @@ export const FileCard = ({
       toast.error('Failed to move file to trash', { duration: 3000 })
     } finally {
       setActionsOpen(false)
+      setLoading(false)
     }
   }
 
@@ -214,8 +216,13 @@ export const FileCard = ({
                 <button
                   onClick={handleDelete}
                   className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                >
-                  <Trash2 className="h-4 w-4" />
+                      disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>

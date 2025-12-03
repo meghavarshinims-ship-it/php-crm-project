@@ -68,6 +68,9 @@ class TaskRequest extends FormRequest
                 "date_format:Y-m-d H:i",
                 "after_or_equal:appointment_start_time"
             ],
+            'start_time' => ['nullable','date_format:H:i'],
+            'end_time' => ['nullable','date_format:H:i'],
+            'appointment_id' => ['nullable','integer'],
             "attachments.*" => [
                 "nullable",
                 'file',
