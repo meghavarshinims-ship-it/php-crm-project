@@ -92,7 +92,7 @@ useEffect(() => {
         <div className="w-full">
           <div className={`flex justify-between items-center ${!email.is_read ? "font-semibold" : "font-normal"}`}>
             <div className="flex items-center gap-2">
-              <span className="rounded flex items-center justify-center text-gray-700 font-semibold overflow-hidden w-10 h-10">
+              <span className="rounded-full flex items-center justify-center text-gray-700 font-semibold overflow-hidden w-10 h-10 border-gray-300 border">
                 {email?.contact?.profile ? (
                   // <img
                   //   src={email?.contact?.profile}
@@ -148,8 +148,8 @@ useEffect(() => {
       </div>
 
       {/* Subject and body */}
-      <div className="gap-2 items-center mt-1 px-[15px] overflow-hidden whitespace-nowrap">
-         <div className="flex">
+      <div className="gap-2 items-center mt-1 overflow-hidden whitespace-nowrap">
+         <div className="flex justify-between">
           <h3
             className="font-semibold text-gray-900 truncate mr-2"
             title={email.subject || "No Subject"}
