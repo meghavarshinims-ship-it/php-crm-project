@@ -7,14 +7,16 @@ import { usePermissionStore } from "@/stores/permissionStore";
 import { handleExport } from "./dialog/ExportDialog";
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip";
 import ExportImportDialog from "../contacts/components/ContactTable/dialogs/ExportImportDialog";
+import { useTranslation } from "react-i18next";
 
-const statusList = ["All", "Active", "Inactive"];
 
 // type Props = {
 //     onExportClick?: () => void;
 // };
 
 const EmployeeTableToolbar = React.memo(() => {
+     const { t } = useTranslation();
+     const statusList = [t('common.all'), t('common.active'), t('common.inactive')];
     const permission = usePermissionStore((state) => state.permissions);
 
     const { searchedValue, setSearchedValue, statusFilter, setStatusFilter } = useEmployeeStore();
@@ -54,7 +56,7 @@ const EmployeeTableToolbar = React.memo(() => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
                     <input
                         type="text"
-                        placeholder="Search Employee"
+                        placeholder={t('employee.search_employee')}
                         value={searchInput}
                         // onChange={e => {
                         //     const value = e.target.value;
@@ -78,7 +80,7 @@ const EmployeeTableToolbar = React.memo(() => {
                         className="h-10 w-full sm:w-auto flex items-center justify-between text-sm bg-white"
                         onClick={() => setStatusMenuOpen(prev => !prev)}
                     >
-                        {statusFilter === "" ? "Status" : statusFilter}
+                        {statusFilter === "" ? t('common.status') : statusFilter}
                         <ChevronDown className="h-4 w-4 ml-2" />
                     </Button>
 
@@ -118,7 +120,7 @@ const EmployeeTableToolbar = React.memo(() => {
                                 </Button>
                             </TooltipTrigger>
                             <TooltipContent side="top" align="center">
-                                <p>Add Employee</p>
+                                <p>{t('employee.add_employee')}</p>
                             </TooltipContent>
                         </Tooltip>
                     )}
@@ -149,7 +151,7 @@ const EmployeeTableToolbar = React.memo(() => {
                             </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" align="center">
-                            <p>Export Employees</p>
+                            <p>{t('employee.export_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
 
@@ -167,7 +169,7 @@ const EmployeeTableToolbar = React.memo(() => {
                             </button>
                         </TooltipTrigger>
                         <TooltipContent side="top" align="center">
-                            <p>Import Employees</p>
+                            <p>{t('employee.import_employees')}</p>
                         </TooltipContent>
                     </Tooltip>
                 </TooltipProvider>

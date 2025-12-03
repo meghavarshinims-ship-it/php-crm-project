@@ -47,6 +47,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEmployeeFormValidator } from './validators'
+import { useTranslation } from "react-i18next"
 
 interface DatePickerFieldProps {
   label: string
@@ -182,6 +183,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     employeeId = params.employeeId ? Number(params.employeeId) : null
   }
 
+  const { t } = useTranslation()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false }) // to build the path if needed
@@ -341,7 +343,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           }))
         )
       } catch (err) {
-        toast.error('Failed to load countries.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_countries'), { duration: 3000 })
       } finally {
         setLoadingStatic(false)
       }
@@ -360,7 +362,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           }))
         )
       } catch (err) {
-        toast.error('Failed to load phone nos.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_phone_nos'), { duration: 3000 })
       } finally {
         setloadingPhone(false)
       }
@@ -378,7 +380,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         }))
       )
     } catch (err) {
-      toast.error('Failed to load phone nos.', { duration: 3000 })
+      toast.error(t('common.failed_to_load_phone_nos'), { duration: 3000 })
     } finally {
       setloadingPhone(false)
     }
@@ -532,12 +534,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 setCities(citiesData)
               } catch (error) {
                 console.error('Error loading cities:', error)
-                toast.error('Failed to load cities.', { duration: 3000 })
+                toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
               }
             }
           } catch (error) {
             console.error('Error loading states:', error)
-            toast.error('Failed to load states.', { duration: 3000 })
+            toast.error(t('common.failed_to_load_states'), { duration: 3000 })
           }
         }
 
@@ -550,7 +552,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
       } catch (error) {
         console.error('Error loading employee:', error)
-        toast.error('Failed to load employee data.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_employee_data'), { duration: 3000 })
       } finally {
         setLoading(false)
       }
@@ -613,7 +615,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         }
       } catch (error) {
         console.error('Error in country change:', error)
-        toast.error('Failed to load states.', { duration: 3000 })
+        toast.error(t('common.failed_to_load_states'), { duration: 3000 })
       }
     }
 
@@ -651,8 +653,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           setFormData((prev) => ({ ...prev, city: '' }))
         }
       } catch (error) {
-        console.error('Error in state change:', error)
-        toast.error('Failed to load cities.', { duration: 3000 })
+        console.error(t('common.error_in_state_change'), error)
+        toast.error(t('common.failed_to_load_cities'), { duration: 3000 })
       }
     }
 
@@ -678,7 +680,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     const file = e.target.files?.[0]
     if (!file) return
     if (!['image/jpeg', 'image/png'].includes(file.type)) {
-      toast.error('Please upload a valid JPEG or PNG image', { duration: 3000 })
+      toast.error(t('common:invalid_image'), { duration: 3000 })
       return
     }
     setRemoveProfile(false)
@@ -782,7 +784,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           await updateEmployeeProfile(profilePayload)
         }
 
-        toast.success('Employee updated successfully', { duration: 3000 })
+        toast.success(t('employee.suceessfully_updated'), { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       } else {
         // ADD MODE
@@ -824,7 +826,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         await createEmployee(formDataPayload)
 
 
-        toast.success('Employee created successfully', { duration: 3000 })
+        toast.success(t('employee.successfully_created'), { duration: 3000 })
         navigate({ to: `/${identifier}/employees` })
       }
     } catch (err: any) {
@@ -832,7 +834,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
       const responseMessage =
         error.response?.data?.message ||
-        'Something went wrong while submitting the form.'
+        t('employee.something_went_wrong')
       const fieldErrors = error.response?.data?.errors
 
       if (fieldErrors && typeof fieldErrors === 'object') {
@@ -856,19 +858,19 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   const submitButtonLabel = loading
     ? currentEmployeeId
-      ? 'Updating...'
-      : 'Saving...'
+      ? t('common.updating')
+      : t('common.submitting')
     : currentEmployeeId
-      ? 'Update'
-      : 'Submit'
+      ? t('common.update')
+      : t('common.submit')
 
   const personalDetailsFields = [
-    { label: 'First Name', field: 'first_name', required: true },
-    { label: 'Last Name', field: 'last_name', required: false },
-    { label: 'Primary Email', field: 'work_email', required: true },
-    { label: 'Secondary Email', field: 'personal_email', required: false },
-    { label: 'Primary Number', field: 'mobile_no', required: true },
-    { label: 'Secondary Number', field: 'work_phone_no', required: false },
+    { label: t('employee.first_name'), field: 'first_name', required: true },
+    { label: t('employee.last_name'), field: 'last_name', required: false },
+    { label: t('employee.primary_email'), field: 'work_email', required: true },
+    { label: t('employee.secondary_email'), field: 'personal_email', required: false },
+    { label: t('employee.primary_number'), field: 'mobile_no', required: true },
+    { label: t('employee.secondary_number'), field: 'work_phone_no', required: false },
   ]
 
   if (loadingStatic) return <AddEmployeeSkeleton />
@@ -877,15 +879,15 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate>
       <section className='px-2'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Login Details
+          {t('employee.login_details')}
         </h2>
         <div className='grid gap-6 md:grid-cols-2'>
           <div className='space-y-2'>
             <Label>
-              User Name<span className='text-destructive'>*</span>
+              {t('employee.username')}<span className='text-destructive'>*</span>
             </Label>
             <Input
-              placeholder='Enter User Name'
+              placeholder={t('employee.enter_username')}
               value={formData.username}
               onChange={(e) => handleChange('username', e.target.value)}
               aria-invalid={!!errors.username}
@@ -905,7 +907,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           <div className='space-y-2'>
             <div className='flex items-center gap-1'>
               <Label>
-                Password
+                {t('employee.password')}
                 {type !== 'edit' && <span className='text-destructive'>*</span>}
               </Label>
             </div>
@@ -913,7 +915,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <div className='relative'>
               <Input
                 type={showPassword ? 'text' : 'password'}
-                placeholder='Enter Password'
+                placeholder={t('employee.enter_password')}
                 value={formData.password}
                 onChange={(e) => {
                   const val = e.target.value
@@ -963,7 +965,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
       <section className='px-2'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Personal Details
+          {t('employee.personal_details')}
         </h2>
         <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='col-span-1 col-start-1 flex flex-col items-center gap-4 md:flex-row md:items-start'>
@@ -1002,12 +1004,12 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               <p className='text-sm font-medium truncate'>
                 {formData.first_name || formData.last_name
                   ? `${formData.first_name || ''} ${formData.last_name || ''}`.trim()
-                  : 'Full Name'}
+                  : t('employee.first_name')}
               </p>
               <p className='text-muted-foreground text-xs'>
                 {formData.work_email ||
                   formData.personal_email ||
-                  'Email Address'}
+                  t('employee.email_address')}
               </p>
             </div>
 
@@ -1050,7 +1052,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 />
               ) : (
                 <Input
-                  placeholder={`Enter ${label}`}
+                  placeholder={`${t('common.enter')} ${label}`}
                   value={formData[field as keyof typeof formData] || ''}
                   onChange={(e) => handleChange(field, e.target.value)}
                   disabled={field === 'employee_id' && type === 'edit'}
@@ -1073,7 +1075,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           ))}
           <div className='space-y-2'>
             <Label>
-              Country<span className='text-destructive'></span>
+              {t('employee.country')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.country}
@@ -1096,7 +1098,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   userCountry ? (
                     <span className="text-black">{userCountry}</span>
                   ) : (
-                    'Select Country'
+                    t('employee.select_country')
                   )
                 }
                 />
@@ -1105,7 +1107,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={countrySearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1132,7 +1134,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     ))
                   ) : (
                     <div className="text-muted-foreground px-4 py-2 text-sm">
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -1148,7 +1150,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
           <div className='space-y-2'>
             <Label>
-              State<span className='text-destructive'></span>
+              {t('employee.state')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.state}
@@ -1167,13 +1169,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               }}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select State' />
+                <SelectValue placeholder={t('employee.select_state')} />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={stateSearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1199,7 +1201,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -1215,7 +1217,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
           <div className='space-y-2'>
             <Label>
-              City<span className='text-destructive'></span>
+              {t('employee.city')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.city}
@@ -1233,13 +1235,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               }}
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Select City' />
+                <SelectValue placeholder={t('employee.select_city')} />
               </SelectTrigger>
               <SelectContent side='bottom'>
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={citySearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1265,7 +1267,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -1283,10 +1285,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
           <div className='space-y-2'>
             <Label>
-              Address<span className='text-destructive'></span>
+              {t('employee.address')}<span className='text-destructive'></span>
             </Label>
             <Textarea
-              placeholder='Enter Address'
+              placeholder={t('employee.enter_address')}
               value={formData.address}
               onChange={(e) => handleChange('address', e.target.value)}
               className={`h-10 w-full resize-none px-3 py-2 text-sm leading-tight`}
@@ -1305,7 +1307,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Timezone</Label>
+            <Label>{t('employee.timezone')}</Label>
             <Select
               value={formData.timezone_id}
 
@@ -1329,7 +1331,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   userTimezone ? (
                     <span className="text-black">{userTimezone}</span>
                   ) : (
-                    'Select Timezone'
+                    t('employee.select_timezone')
                   )
                 } />
               </SelectTrigger>
@@ -1338,7 +1340,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.searching')}
                     value={timezoneSearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1365,7 +1367,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                     ))
                   ) : (
                     <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
+                      {t('common.no_data_found')}
                     </div>
                   )}
                 </div>
@@ -1386,7 +1388,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           {
             companyData?.crm_type === "homeBuilder" &&
             <div className='space-y-2'>
-              <Label>Sales Agent</Label>
+              <Label>{t('employee.sales_agent')}</Label>
               <Checkbox
                 className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                 checked={formData.is_sales_agent === "1"}
@@ -1407,15 +1409,15 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
       <section className='px-2'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
-          Work Details
+          {t('employee.work_details')}
         </h2>
         <div className='grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3'>
           <div className='space-y-2'>
             <Label>
-              Job Title<span className='text-destructive'></span>
+              {t('employee.job_title')}<span className='text-destructive'></span>
             </Label>
             <Input
-              placeholder='Enter Job Title'
+              placeholder={t('employee.enter_job_title')}
               value={formData.job_title}
               onChange={(e) => handleChange('job_title', e.target.value)}
               aria-invalid={!!errors.job_title}
@@ -1432,14 +1434,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             )}
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role<span className='text-destructive'>*</span></Label>
+            <Label>{t('employee.role')}<span className='text-destructive'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
             // required
             >
               <SelectTrigger className='w-full'>
-                <SelectValue placeholder='Choose Employee Role' />
+                <SelectValue placeholder={t('employee.select_role')} />
               </SelectTrigger>
               <SelectContent className='scrollbar-thin z-50 max-h-60 overflow-y-auto '>
                 {selectedRoleId.map((role) => (
@@ -1462,7 +1464,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
           <div className='space-y-2'>
             <Label>
-              Allocated Phone<span className='text-destructive'></span>
+              {t('employee.allocated_phone')}<span className='text-destructive'></span>
             </Label>
             <Select
               value={formData.phone_no}
@@ -1485,7 +1487,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   userPhoneNo ? (
                     <span className="text-black">{userPhoneNo}</span>
                   ) : (
-                    'Select Phone'
+                    t('employee.select_phone')
                   )
                 }
                 />
@@ -1494,7 +1496,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 <div className='sticky top-0 z-10 bg-white px-4 py-2'>
                   <input
                     className='w-full rounded border p-1 text-sm'
-                    placeholder='Search...'
+                    placeholder={t('common.search')}
                     value={phoneSearchTerm}
                     onChange={(e) => {
                       e.stopPropagation()
@@ -1520,7 +1522,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   ))
                 ) : (
                   <div className='text-muted-foreground px-4 py-2 text-sm'>
-                    No data found
+                    {t('common.no_data_found')}
                   </div>
                 )}
               </SelectContent>
@@ -1639,7 +1641,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
           onClick={resetForm}
           disabled={loading}
         >
-          Cancel
+          {t('common.cancel')}
         </Button>
         <Button
           type='submit'

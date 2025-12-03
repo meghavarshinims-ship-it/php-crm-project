@@ -124,7 +124,7 @@ export const TimezoneSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Timezone'}
+        placeholder={'Select Timezone1'}
         searchPlaceholder='Search timezones...'
         emptyMessage='No timezone found.'
         className={cn('w-full', errorMessage && 'border-destructive')}
