@@ -25,6 +25,7 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [bodyText, setBodyText] = useState("")
     const [attachedFileData, setAttachedFileData] = useState([])
     const [removedFileData, setRemovedFileData] = useState<any>([]);
+    const [fetching, setFetching] = useState(false);
 
     // 🔹 Load note data when editing
     useEffect(() => {
@@ -32,6 +33,14 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             getNoteById(noteId);
         }
     }, [noteId]);
+
+    useEffect(() => {
+        if (noteId) {
+            setFetching(true);
+            getNoteById(noteId).finally(() => setFetching(false));
+        }
+    }, [noteId]);
+
 
     const getNoteById = async (id: number) => {
         try {
@@ -137,6 +146,27 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
             setLoading(false);
         }
     };
+
+    if (fetching) {
+        return (
+            <div className="p-4 animate-pulse flex flex-col gap-4">
+                <div className="h-5 w-32 bg-gray-200 rounded"></div>
+
+                <div className="border border-[#CBD5E1] rounded-md p-3">
+                    <div className="h-[250px] w-full bg-gray-200 rounded"></div>
+
+                    <div className="mt-3 flex gap-2">
+                        <div className="h-10 w-28 bg-gray-200 rounded"></div>
+                        <div className="h-10 w-28 bg-gray-200 rounded"></div>
+                    </div>
+                </div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="p-4 flex flex-col gap-3">
@@ -244,6 +274,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             q: debouncedSearchValue,
             limit: 10,
         })
+    const [fetching, setFetching] = useState(false);
 
     const handleAddTask = async (editMode?: boolean) => {
         if (!taskReq.title || taskReq.title.trim() === '') {
@@ -396,6 +427,58 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
     }
 
     useEffect(() => {
+        if (editMode) {
+            setFetching(true);
+
+            // Allow React to render the skeleton before filling form
+            setTimeout(() => {
+                if (taskData) {
+                    // ---- your existing prefill logic ----
+                    const formattedStart = taskData.start_date
+                        ? format(new Date(taskData.start_date), "MM/dd/yyyy")
+                        : "";
+
+                    const formattedDue = taskData.due_date
+                        ? format(new Date(taskData.due_date), "MM/dd/yyyy")
+                        : "";
+
+                    const extractTime = (datetime?: string) => {
+                        if (!datetime) return "";
+                        return datetime.slice(11, 16);
+                    };
+
+                    setTaskReq({
+                        title: taskData.title ?? "",
+                        description: taskData.description ?? "",
+                        start_date: formattedStart,
+                        due_date: formattedDue,
+                        assigned_to: taskData.agent?.id ? String(taskData.agent.id) : "",
+                        calendarId: taskData.calendar_id ?? "",
+                        slot: {
+                            start_time: extractTime(taskData.appointment_start_time),
+                            end_time: extractTime(taskData.appointment_end_time),
+                        },
+                        timezone: taskData.timezone ?? "",
+                        status: taskData.status ?? "",
+                        priority: taskData.priority?.toLowerCase() ?? "",
+                    });
+
+                    if (textRef.current) {
+                        textRef.current.innerHTML = taskData.description ?? "";
+                    }
+
+                    if (taskData.attachments.length > 0) {
+                        setAttachedFileData(taskData.attachments);
+                    }
+                }
+
+                setFetching(false);
+            }, 0);
+        }
+    }, [editMode, taskData]);
+
+
+    useEffect(() => {
         if (editMode && taskData) {
 
             // Convert backend ISO → MM/dd/yyyy
@@ -479,6 +562,37 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             isMounted = false
         }
     }, [taskReq.assigned_to])
+
+    if (fetching) {
+        return (
+            <div className="p-4 animate-pulse flex flex-col gap-4">
+
+                <div className="h-5 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div>
+                    <div className="h-5 w-32 bg-gray-200 rounded mb-2"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="h-[220px] w-full bg-gray-200 rounded"></div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="p-4 flex flex-col gap-4">

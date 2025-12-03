@@ -412,11 +412,30 @@ private function fetchFolders($token, $parentId = "root",$request)
         ]);
     }
 
+    public function deleteHard(Request $request, $path)
+    {
+        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
+
+        $url = config("services.filesentry.url") . "/api/deleteFilesHard/" . $filesEntry->token . "/" . $path;
+
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url);
+
+        if ($response->successful()) {
+            return response()->json(['message' => 'File Deleted']);
+        }
+
+        return response()->json([
+            'error'   => true,
+            'status'  => $response->status(),
+            'message' => $response->body() ?? 'Not deleted',
+        ]);
+    }
+
 public function upload(Request $request)
 {
     $request->validate([
         'file'      => 'required',
-        'file.*'    => 'file|max:51200',
+        'file.*'    => 'file|max:1048576',
         'parent_id' => 'nullable',
     ]);
 
@@ -462,12 +481,6 @@ public function upload(Request $request)
         'multipart' => $multipart
     ]);
 
-    // Debug headers
-    Log::info('Upload request headers', [
-        'X-Source-System' => $request->header('X-Source-System'),
-        'X-Tenant'        => $request->header('X-Tenant'),
-    ]);
-
 
 
 
@@ -483,6 +496,7 @@ public function upload(Request $request)
             'url'     => $uploadedFile['file_path'],
         ]);
     }
+
 
     return response()->json([
         'error'   => true,
@@ -588,16 +602,38 @@ public function upload(Request $request)
             ], 403);
         }
 
-        $page    = max(1, (int) $request->input('page', 1));
+      $page    = max(1, (int) $request->input('page', 1));
         $perPage = max(1, (int) $request->input('per_page', 50));
+
+        $params = [
+            "token" => $filesEntry->token,
+            "start" => $page - 1,
+            "end"   => $perPage,
+        ];
+
+        // sorting
+        if ($request->input('sort_by') && $request->input('sort_direction')) {
+            $orderMap = [
+                'name' => "name:{$request->input('sort_direction')}",
+                'size' => "size:{$request->input('sort_direction')}",
+                'date' => "date:{$request->input('sort_direction')}",
+            ];
+
+            if (isset($orderMap[$request->input('sort_by')])) {
+                $params['order_by'] = $orderMap[$request->input('sort_by')];
+            }
+        }
+
+        // search
+        if ($request->filled('search')) {
+            $params['search_key'] = $request->input('search');
+        }
 
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/listAllTrash";
 
-        $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
-            "token" => $filesEntry->token,
-            "start" => $page-1,
-            "end"   => $perPage,
-        ]);
+        $response = $this->httpWithSystemHeaders()
+            ->asForm()
+            ->post($url, $params);
 
        
         if (!$response->successful()) {
@@ -632,8 +668,8 @@ public function upload(Request $request)
                 'date_formatted' => $this->formatDate($file['deleted_at'] ?? null),
                 'mimetype'       => $file['file_type'] ?? null,
                 'url'            => null,
-                'webViewLink'    => null,
-                'thumbnailLink'  => null,
+                 'webViewLink'    => $file['file_path'] ?? null,
+                'thumbnailLink'  => $file['thumbnail_path'] ?? null,
                 'is_folder'      => $isFolder,
                   'fromType'      => 'FENTRY',
             ];

@@ -196,8 +196,8 @@ function EditTemplateDialog({
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-black/30" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-50">
+        <Dialog.Overlay className="fixed inset-0 bg-black/30 z-[999999]" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white p-4 w-[720px] rounded shadow-lg z-[999999]">
           <div className="flex justify-between items-center mb-2">
             <Dialog.Title className="text-lg font-semibold">Edit Template</Dialog.Title>
             <button onClick={onClose} className="p-1 rounded hover:bg-gray-100">
