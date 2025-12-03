@@ -43,23 +43,26 @@ class ReportController extends Controller
         $limit = $request->limit ?? config('crm.limit');
         $page = $request->input('page', 1);
         $results = Opportunity::query()
-            ->with('owner:id,username')
+            ->with('owner:id,first_name,last_name,username')
             ->when($from && $to, fn($q) => $q->whereBetween('created_at', [$from, $to]))
             ->when(!empty($ownerIds), fn($q) => $q->whereIn('owner_id', $ownerIds))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('source_id', $sourceIds))
             ->when(!empty($statusIds), fn($q) => $q->whereIn('opportunity_status_id', $statusIds))
             ->get()
-            ->groupBy(fn($opp) => $opp->owner?->username ?? 'Unknown')
-            ->map(function ($group, $username) {
+            ->groupBy(function ($opp) {
+                $first = $opp->owner->first_name ?? '';
+                $last  = $opp->owner->last_name ?? '';
 
+                $fullName = trim($first . ' ' . $last);
+                return $fullName !== '' ? $fullName : 'Unknown';
+            })
+            ->map(function ($group, $name) {
                 $total = $group->count();
                 $won = $group->where('opportunity_status_id', 3)->count();
                 $totalValue = $group->where('opportunity_status_id', 3)->sum('opportunity_value');
-
                 $winRate = $total > 0 ? round(($won / $total) * 100, 2) : 0;
-
                 return [
-                    'Salesperson'          => $username,
+                    'Salesperson'          => $name,
                     'Total_Opportunities'  => $total > 0 ? (string)$total : "0",
                     'Deals_Won'            => $won > 0 ? (string)$won : "0",
                     'Total_Value'          => $totalValue > 0 ? (string)$totalValue : "0",
@@ -272,8 +275,8 @@ class ReportController extends Controller
                 DB::raw('CAST(COUNT(DISTINCT contacts.id) AS CHAR) as Total_Leads'),
                 DB::raw('CAST(COUNT(DISTINCT opportunities.id) AS CHAR) as Opportunities'),
                 DB::raw('SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) as Deals_Won'),
-                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue'),
-                DB::raw("ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate")
+                DB::raw("ROUND((SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT contacts.id), 0)) * 100, 2) as Conversion_Rate"),
+                DB::raw('COALESCE(SUM(CASE WHEN opportunities.opportunity_status_id = 3 THEN opportunities.opportunity_value ELSE 0 END), 0) as Revenue')
             )
             ->when($from && $to, fn($q) => $q->whereBetween('contacts.created_at', [$from, $to]))
             ->when(!empty($sourceIds), fn($q) => $q->whereIn('contacts.source_id', $sourceIds))
