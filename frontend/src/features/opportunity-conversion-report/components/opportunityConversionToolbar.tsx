@@ -242,7 +242,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                 {/* DATE RANGE PICKER */}
                 <Popover>
-                    <PopoverTrigger asChild>
+                    {/* <PopoverTrigger asChild>
                         <Button
                             id="date"
                             variant="outline"
@@ -262,7 +262,18 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                                 <span>Select date range</span>
                             )}
                         </Button>
-                    </PopoverTrigger>
+                    </PopoverTrigger> */}
+                    <PopoverTrigger asChild>
+                                            <Button variant="outline" className="w-[240px] justify-start">
+                                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                                {dateRange?.from
+                                                    ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                                        dateRange.to!,
+                                                        "dd MMM yyyy"
+                                                    )}`
+                                                    : "Select date range"}
+                                            </Button>
+                                        </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
                         <Calendar
@@ -270,6 +281,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(value) => setDateRange(value || undefined)} // FIXED
+                             month={dateRange?.from}
                             initialFocus
                         />
                     </PopoverContent>

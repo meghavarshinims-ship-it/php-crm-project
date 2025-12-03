@@ -85,7 +85,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
                 page,
                 limit: perPage,
-                sort_by: sort_by || "Total_Opportunities",
+                sort_by: sort_by || "Lost_Date",
                 sort_order: sort_order || "asc",
             };
 
@@ -209,6 +209,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={setDateRange}
+                             month={dateRange?.from}
                         />
                     </PopoverContent>
                 </Popover>

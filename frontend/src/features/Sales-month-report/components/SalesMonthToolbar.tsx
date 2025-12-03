@@ -239,6 +239,7 @@ const SalesMonthToolbar: React.FC<SalesMonthToolbarProps> = ({
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={(range) => setDateRange(range)}
+                             month={dateRange?.from}
                         />
                     </PopoverContent>
                 </Popover>

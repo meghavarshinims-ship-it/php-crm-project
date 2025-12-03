@@ -212,6 +212,8 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                             numberOfMonths={2}
                             selected={dateRange}
                             onSelect={setDateRange}
+                            month={dateRange?.from}   
+                            
                         />
                     </PopoverContent>
                 </Popover>
