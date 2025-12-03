@@ -17,6 +17,7 @@ import txtFilesentryIcon from "@/assets/filesentry/txt.svg"
 import wavFilesentryIcon from "@/assets/filesentry/wav.svg"
 import xlsFilesentryIcon from "@/assets/filesentry/xls.svg"
 import zipFilesentryIcon from "@/assets/filesentry/zip.svg"
+import csvFilesentryIcon from "@/assets/filesentry/csv.svg"
 
 export interface Folder {
   id: string
@@ -152,5 +153,6 @@ export const fileIcons: Record<string, string> = {
   txt: txtFilesentryIcon,
   wav: wavFilesentryIcon,
   xls: xlsFilesentryIcon,
+  csv: csvFilesentryIcon,
   zip: zipFilesentryIcon,
 }

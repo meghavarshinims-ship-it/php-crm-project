@@ -25,6 +25,7 @@ interface MediaStorageContextValue {
   viewMode: ViewMode
   isLoading?: boolean
   isfolderLoading?: boolean
+  isdownloadLoading?:boolean
   disconnecting?: boolean
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
@@ -181,7 +182,8 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
-    isLoading: uploadingFile || loadingDownload,
+    isLoading: uploadingFile,
+    isdownloadLoading:loadingDownload,
     isfolderLoading,
     disconnecting,
     params,

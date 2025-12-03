@@ -274,7 +274,7 @@ export default function MediaStorage() {
           open={createFolderOpen}
           onOpenChange={setCreateFolderOpen}
           onCreateFolder={handleCreateFolder}
-          isLoading={loadingCreation}
+          isLoading={isfolderLoading}
         />
 
         <FilePreviewModal

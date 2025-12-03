@@ -113,7 +113,8 @@ const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
             <Button
               onClick={handleSave}
               className='bg-primary flex items-center gap-2'
-              disabled={isLoading}
+             disabled={isLoading || !fileName.trim()}
+
             >
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />
