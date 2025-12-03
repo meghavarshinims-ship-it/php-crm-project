@@ -14,7 +14,7 @@ import { DeleteConfirmDialog } from './delete-confirm-dialog'
 
 export const FileCard = ({
   file,
- // onSelect,
+  onSelect,
   isTrashEnabled,
   onCopyLink
 }: {
@@ -119,7 +119,11 @@ export const FileCard = ({
   return (
     <div
       className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
-    //  onClick={() => onSelect?.(file)}
+      onClick={() => {
+      if (ext !== 'unknown') {
+        onSelect?.(file)
+      }
+    }}
     >
       <div>
         <div className="relative aspect-video flex items-center justify-center">
