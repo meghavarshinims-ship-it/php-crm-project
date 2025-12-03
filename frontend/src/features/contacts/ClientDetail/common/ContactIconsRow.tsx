@@ -94,7 +94,7 @@ export const IconsRow: React.FC<IconsRowProps> = ({
                                     )}
                                 </div>
                             </TooltipTrigger>
-                            <TooltipContent side="top">
+                            <TooltipContent side="top" sideOffset={-20}>
                                 <p>{label}</p>
                             </TooltipContent>
                         </Tooltip>
