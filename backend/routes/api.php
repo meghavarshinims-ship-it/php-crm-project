@@ -284,6 +284,11 @@ Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '
 Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
 Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
+
+// Categories
+//----------------------------------
+Route::apiResource('categories', CategoryController::class);
+
     // after login
     Route::middleware('auth:sanctum')->group(function () {
         
@@ -688,9 +693,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::apiResource("tasks", TasksController::class);
 
-        // Categories
-        //----------------------------------
-        Route::apiResource('categories', CategoryController::class);
+        
 
         // Add Task Attachments
         //----------------------------------
