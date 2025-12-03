@@ -835,7 +835,7 @@ const TaskModel = ({
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
-    const [fetching, setFetching] = useState(false);
+    // const [fetching, setFetching] = useState(false);
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -958,9 +958,7 @@ const TaskModel = ({
             }
 
             if (editMode) {
-                console.log("🔵 PUT API CALL → /tasks/" + taskData.id);
-                console.log("Form Data Values:", Object.fromEntries(formData.entries()));
-                await axios.put(`/tasks/${taskData.id}`, formData)
+                await axios.post(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
@@ -1082,28 +1080,28 @@ const TaskModel = ({
         }
     }, [editMode]);
 
-    if (fetching) {
-        return (
-            <div className="animate-pulse flex flex-col gap-4">
-                <div className="h-6 w-40 bg-gray-200 rounded"></div>
-                <div className="h-10 w-full bg-gray-200 rounded"></div>
+    // if (fetching) {
+    //     return (
+    //         <div className="animate-pulse flex flex-col gap-4">
+    //             <div className="h-6 w-40 bg-gray-200 rounded"></div>
+    //             <div className="h-10 w-full bg-gray-200 rounded"></div>
 
-                <div className="h-6 w-40 bg-gray-200 rounded"></div>
-                <div className="h-10 w-full bg-gray-200 rounded"></div>
+    //             <div className="h-6 w-40 bg-gray-200 rounded"></div>
+    //             <div className="h-10 w-full bg-gray-200 rounded"></div>
 
-                <div className="flex gap-2">
-                    <div className="h-10 w-full bg-gray-200 rounded"></div>
-                    <div className="h-10 w-full bg-gray-200 rounded"></div>
-                </div>
+    //             <div className="flex gap-2">
+    //                 <div className="h-10 w-full bg-gray-200 rounded"></div>
+    //                 <div className="h-10 w-full bg-gray-200 rounded"></div>
+    //             </div>
 
-                <div className="h-[200px] w-full bg-gray-200 rounded"></div>
+    //             <div className="h-[200px] w-full bg-gray-200 rounded"></div>
 
-                <div className="flex justify-end">
-                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
-                </div>
-            </div>
-        );
-    }
+    //             <div className="flex justify-end">
+    //                 <div className="h-10 w-32 bg-gray-200 rounded"></div>
+    //             </div>
+    //         </div>
+    //     );
+    // }
 
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
