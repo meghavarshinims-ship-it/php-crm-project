@@ -60,7 +60,8 @@ export default function MediaStorage() {
     handleChangeDrive,
     handleCreateFolder,
     handleUploadFiles,
-     params, setParams
+     params, setParams,
+     allowedExtensions
   } = useMediaStorage()
   const [createFolderOpen, setCreateFolderOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>()
@@ -202,14 +203,12 @@ export default function MediaStorage() {
           onSearch={onSearch}
           searchQuery={search}
           onSort={handleSort}
-      
           sortBy={sortBy}
-       
           onAddFile={handleUploadFiles}
           onAddFolder={() => setCreateFolderOpen(true)}
           isLoading={loadingCreation}
           isfolderLoading={isfolderLoading}
-          
+          allowedExtensions={allowedExtensions}
         />
 
         <Breadcrumbs data={ folders.data?.breadcrumbs}  />
