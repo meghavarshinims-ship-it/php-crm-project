@@ -7,19 +7,16 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithCustomStartCell;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Events\AfterSheet;
-use Illuminate\Support\Collection;
 
 class GenericReportExport implements FromCollection, WithHeadings, WithCustomStartCell, WithEvents
 {
     protected $data;
     protected $headings;
-    protected $filters;
 
-    public function __construct($data, $headings = [], $filters = [])
+    public function __construct($data, $headings = [])
     {
         $this->data = $data;
         $this->headings = $headings;
-        $this->filters = $filters;
     }
 
     public function collection()
@@ -32,10 +29,10 @@ class GenericReportExport implements FromCollection, WithHeadings, WithCustomSta
         return $this->headings ?: array_keys((array)($this->data[0] ?? []));
     }
 
-    // 🏁 Start after filter rows (we’ll use A6 for table headings)
+    // Start writing from A1 since filters removed
     public function startCell(): string
     {
-        return 'A6';
+        return 'A1';
     }
 
     public function registerEvents(): array
@@ -44,16 +41,11 @@ class GenericReportExport implements FromCollection, WithHeadings, WithCustomSta
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
 
-                // Add filters info above data
-                $row = 1;
-                foreach ($this->filters as $key => $value) {
-                    $displayValue = is_array($value) ? implode(', ', $value) : $value;
-                    $sheet->setCellValue('A' . $row, ucfirst($key) . ': ' . $displayValue);
-                    $row++;
-                }
-
-                // Bold filter section
-                $sheet->getStyle('A1:A' . ($row - 1))->getFont()->setBold(true);
+                // Optional: Make header row bold
+                $highestColumn = $sheet->getHighestColumn();
+                $sheet->getStyle('A1:' . $highestColumn . '1')
+                      ->getFont()
+                      ->setBold(true);
             },
         ];
     }
