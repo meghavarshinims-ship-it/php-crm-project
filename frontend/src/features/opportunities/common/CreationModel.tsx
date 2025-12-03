@@ -442,10 +442,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         ? format(new Date(taskData.due_date), "MM/dd/yyyy")
                         : "";
 
-                    const extractTime = (datetime?: string) => {
-                        if (!datetime) return "";
-                        return datetime.slice(11, 16);
-                    };
+                    // const extractTime = (datetime?: string) => {
+                    //     if (!datetime) return "";
+                    //     return datetime.slice(11, 16);
+                    // };
 
                     setTaskReq({
                         title: taskData.title ?? "",
@@ -455,8 +455,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         assigned_to: taskData.agent?.id ? String(taskData.agent.id) : "",
                         calendarId: taskData.calendar_id ?? "",
                         slot: {
-                            start_time: extractTime(taskData.appointment_start_time),
-                            end_time: extractTime(taskData.appointment_end_time),
+                            start_time: taskData.start_time || '',
+                            end_time: taskData.end_time || '',
                         },
                         timezone: taskData.timezone ?? "",
                         status: taskData.status ?? "",
@@ -491,10 +491,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 : "";
 
             // Convert time if backend returns HH:mm:ss or HH:mm
-            const extractTime = (datetime?: string) => {
-                if (!datetime) return "";
-                return datetime.slice(11, 16); // takes "HH:mm"
-            };
+            // const extractTime = (datetime?: string) => {
+            //     if (!datetime) return "";
+            //     return datetime.slice(11, 16); // takes "HH:mm"
+            // };
 
             setTaskReq({
                 title: taskData.title ?? "",
@@ -505,8 +505,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 calendarId: taskData.calendar_id ?? "",
 
                 slot: {
-                    start_time: extractTime(taskData.appointment_start_time),
-                    end_time: extractTime(taskData.appointment_end_time),
+                    start_time: taskData.start_time || '',
+                    end_time: taskData.end_time || '',
                 },
 
                 timezone: taskData.timezone ?? "",
@@ -634,13 +634,20 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                 <TimePicker
                     label="Start Time"
                     value={taskReq.slot.start_time}
-                    onChange={(e) => {
-                        setTaskReq((prev) => ({
+                    onChange={(time) => {
+                        const [h, m] = time.split(":").map(Number);
+                        const start = new Date();
+                        start.setHours(h, m);
+
+                        // ⬅ auto add 30 minutes
+                        // const end = new Date(start.getTime() + 30 * 60000);
+                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
+                        const endTime = taskReq.slot.end_time;
+                        setTaskReq(prev => ({
                             ...prev,
                             slot: {
-                                ...prev.slot,
-                                start_time: e,
-                                end_time: "" // reset end time when new start time is selected
+                                start_time: time,
+                                end_time: endTime   // ⬅ autopatch 30 mins add
                             }
                         }))
                     }}
@@ -651,7 +658,7 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                     label="End Time"
                     value={taskReq.slot.end_time}                   // <─ ADD
                     disabled={!taskReq.slot.start_time}                      // 🔥 disable until start time is chosen
-                    startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
+                    // startTimeForValidation={taskReq.slot.start_time}         // 🔥 prevent selecting earlier time
                     onChange={(e) => {
                         setTaskReq((prev) => ({
                             ...prev,

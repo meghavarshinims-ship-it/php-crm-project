@@ -844,19 +844,19 @@ const TaskModel = ({
             limit: 10,
         })
 
-    useEffect(() => {
-        if (editMode) {
-            setFetching(true);
+    // useEffect(() => {
+    //     if (editMode) {
+    //         setFetching(true);
 
-            // Simulate async load (your API already loads externally)
-            setTimeout(() => {
-                if (taskData) {
-                    // existing code that sets taskReq...
-                }
-                setFetching(false);
-            }, 0);
-        }
-    }, [editMode, taskData]);
+    //         // Simulate async load (your API already loads externally)
+    //         setTimeout(() => {
+    //             if (taskData) {
+    //                 // existing code that sets taskReq...
+    //             }
+    //             setFetching(false);
+    //         }, 0);
+    //     }
+    // }, [editMode, taskData]);
 
 
     useEffect(() => {
@@ -872,10 +872,10 @@ const TaskModel = ({
                 : "";
 
             // Convert time if backend returns HH:mm:ss or HH:mm
-            const extractTime = (datetime?: string) => {
-                if (!datetime) return "";
-                return datetime.slice(11, 16); // takes "HH:mm"
-            };
+            // const extractTime = (datetime?: string) => {
+            //     if (!datetime) return "";
+            //     return datetime.slice(11, 16); // takes "HH:mm"
+            // };
 
             setTaskReq({
                 title: taskData.title ?? "",
@@ -886,9 +886,13 @@ const TaskModel = ({
                 calendarId: taskData.calendar_id ?? "",
 
                 slot: {
-                    start_time: extractTime(taskData.appointment_start_time),
-                    end_time: extractTime(taskData.appointment_end_time),
+                    start_time: taskData.start_time || '',
+                    end_time: taskData.end_time || '',
                 },
+                // slot: {
+                //     start_time: extractTime(taskData.appointment_start_time),
+                //     end_time: extractTime(taskData.appointment_end_time),
+                // },
 
                 timezone: taskData.timezone ?? "",
                 status: taskData.status ?? "",
@@ -954,7 +958,9 @@ const TaskModel = ({
             }
 
             if (editMode) {
-                await axios.post(`/tasks/${taskData.id}`, formData)
+                console.log("🔵 PUT API CALL → /tasks/" + taskData.id);
+                console.log("Form Data Values:", Object.fromEntries(formData.entries()));
+                await axios.put(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
@@ -1140,13 +1146,12 @@ const TaskModel = ({
                         start.setHours(h, m);
 
                         // ⬅ auto add 30 minutes
-                        const end = new Date(start.getTime() + 30 * 60000);
-                        const endTime = `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}`;
-
+                        // const end = new Date(start.getTime() + 30 * 60000);
+                        // const endTime = taskReq.slot.end_time || `${end.getHours().toString().padStart(2, "0")}:${end.getMinutes().toString().padStart(2, "0")}:00`;
+                        const endTime = taskReq.slot.end_time;
                         setTaskReq(prev => ({
                             ...prev,
                             slot: {
-                                ...prev.slot,
                                 start_time: time,
                                 end_time: endTime   // ⬅ autopatch 30 mins add
                             }
@@ -1167,7 +1172,7 @@ const TaskModel = ({
                         }))
                     }
                     disabled={!taskReq.slot.start_time}
-                    startTimeForValidation={taskReq.slot.start_time}
+                    // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
