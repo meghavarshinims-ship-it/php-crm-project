@@ -691,7 +691,7 @@ Route::apiResource('categories', CategoryController::class);
 
         
         Route::apiResource("tasks", TasksController::class)->except(['update']);
-        Route::post("tasks/{note}", [TasksController::class, "update"]);
+        Route::post("tasks/{task}", [TasksController::class, "update"]);
         
 
         // Add Task Attachments
