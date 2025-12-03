@@ -418,7 +418,7 @@ export function FileRow({
   onCopyLink,
  // selectedFiles,
  // handleSelectFile,
- // handleFilePreview,
+  handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
   handleDownloadFile,
@@ -454,10 +454,14 @@ export function FileRow({
             fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
             url={file.url}
           />
-          <button
-           // onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900'
-          >
+            <button
+                onClick={() => {
+                  if (file.format?.toLowerCase() !== 'unknown') {
+                  handleFilePreview(file)
+                  }
+                }}
+              className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+            >
             {file.name}
           </button>
         </div>
