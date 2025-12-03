@@ -126,7 +126,7 @@ export const TeamMemberMultiSelect = ({
 
         <PopoverContent className="w-[240px] p-2" align="start">
           <Input
-            placeholder="Search team members..."
+            placeholder="Search Employee"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0"
