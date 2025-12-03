@@ -709,7 +709,7 @@ export function SignUpForm({ className, ...props }: SignUpFormProps) {
                 Creating Your Account...
               </>
             ) : (
-              'Create Company Account'
+              'Create Account'
             )}
           </Button>
         </div>
