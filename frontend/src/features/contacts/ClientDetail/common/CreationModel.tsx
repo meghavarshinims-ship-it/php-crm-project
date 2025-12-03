@@ -446,40 +446,59 @@ const NotesModel = ({ contact_id, noteId, onClose }: { contact_id: number, noteI
         }
     };
 
+    const [fetching, setFetching] = useState(false);
+
+    useEffect(() => {
+        if (noteId) {
+            setFetching(true);
+            getNoteById(noteId).finally(() => setFetching(false));
+        }
+    }, [noteId]);
+
     return (
         <div className="flex flex-col gap-4">
             <p className="font-semibold text-sm rounded-lg">Note</p>
-            <div className="border border-[#CBD5E1] rounded-md p-2">
-                <div
-                    ref={textRef}
-                    contentEditable
-                    onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
-                    className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
-                    suppressContentEditableWarning
-                    data-placeholder="Enter your note here..."
-                />
-                <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
+            {fetching ? (
+                <div className="border border-[#CBD5E1] rounded-md p-2 animate-pulse">
+                    <div className="h-[300px] bg-gray-200 rounded-md mb-3"></div>
 
-                {attachedFileData.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                        {attachedFileData.map((file: any, index: any) => (
-                            <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
-                                <span className="truncate max-w-[150px]">{file.name}</span>
-                                <button
-                                    onClick={() => {
-                                        setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
-                                        setRemovedFileData((prev: any) => [...prev, file.id])
-                                    }}
-                                    className="ml-1 text-gray-500 hover:text-red-500"
-                                >
-                                    ✕
-                                </button>
-                            </div>
-                        ))}
+                    <div className="flex gap-2">
+                        <div className="h-8 w-20 bg-gray-200 rounded-md"></div>
+                        <div className="h-8 w-20 bg-gray-200 rounded-md"></div>
                     </div>
-                )}
-            </div>
+                </div>
+            ) : (
+                <div className="border border-[#CBD5E1] rounded-md p-2">
+                    <div
+                        ref={textRef}
+                        contentEditable
+                        onInput={(e) => setBodyText(e.currentTarget.innerHTML || "")}
+                        className="empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground empty:before:pointer-events-none min-h-[300px] max-h-[400px] overflow-y-auto whitespace-pre-wrap break-words rounded-md p-2"
+                        suppressContentEditableWarning
+                        data-placeholder="Enter your note here..."
+                    />
+                    <TextEditorToolbar targetRef={textRef} setFile={setAttachedFileData} />
 
+                    {attachedFileData.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                            {attachedFileData.map((file: any, index: any) => (
+                                <div key={index} className="flex items-center gap-2 bg-gray-100 border rounded-md px-3 py-1 text-sm shadow-sm">
+                                    <span className="truncate max-w-[150px]">{file.name}</span>
+                                    <button
+                                        onClick={() => {
+                                            setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
+                                            setRemovedFileData((prev: any) => [...prev, file.id])
+                                        }}
+                                        className="ml-1 text-gray-500 hover:text-red-500"
+                                    >
+                                        ✕
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            )}
             <div className="flex justify-end gap-3">
                 <AiAssistanceButton body={bodyText} setBodyText={setBodyText} textRef={textRef} label="Smart Assist" />
 
@@ -816,7 +835,7 @@ const TaskModel = ({
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
-
+    const [fetching, setFetching] = useState(false);
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -824,6 +843,21 @@ const TaskModel = ({
             q: debouncedSearchValue,
             limit: 10,
         })
+
+    useEffect(() => {
+        if (editMode) {
+            setFetching(true);
+
+            // Simulate async load (your API already loads externally)
+            setTimeout(() => {
+                if (taskData) {
+                    // existing code that sets taskReq...
+                }
+                setFetching(false);
+            }, 0);
+        }
+    }, [editMode, taskData]);
+
 
     useEffect(() => {
         if (editMode && taskData) {
@@ -905,7 +939,7 @@ const TaskModel = ({
                 formData.append(key, value != null ? value.toString() : "");
             });
 
-             if (attachedFileData?.length > 0) {
+            if (attachedFileData?.length > 0) {
                 attachedFileData.forEach((file: any) => {
                     // Only append if it's actually a File or Blob
                     if (file instanceof File || file instanceof Blob) {
@@ -1041,6 +1075,29 @@ const TaskModel = ({
             setBodyText('');
         }
     }, [editMode]);
+
+    if (fetching) {
+        return (
+            <div className="animate-pulse flex flex-col gap-4">
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="h-6 w-40 bg-gray-200 rounded"></div>
+                <div className="h-10 w-full bg-gray-200 rounded"></div>
+
+                <div className="flex gap-2">
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                    <div className="h-10 w-full bg-gray-200 rounded"></div>
+                </div>
+
+                <div className="h-[200px] w-full bg-gray-200 rounded"></div>
+
+                <div className="flex justify-end">
+                    <div className="h-10 w-32 bg-gray-200 rounded"></div>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pt-0 pb-0 flex flex-col gap-4">
@@ -1191,7 +1248,7 @@ const TaskModel = ({
                                     ({Math.round(file.size / 1024)} KB)
                                 </span> */}
                                 <button
-                                    onClick={() =>{
+                                    onClick={() => {
                                         setAttachedFileData((prev) => prev.filter((_, i) => i !== index))
                                         setRemovedFileData((prev: any) => [...prev, file.id])
                                     }}
