@@ -643,12 +643,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
+        const timeString = `${selectedHour}:${selectedMinute}`
+        
+        if (timeString === "00:00") {
+            return
+        }
+
         if (isInitialMount.current) {
             isInitialMount.current = false
             return
         }
-
-        const timeString = `${selectedHour}:${selectedMinute}`
         onChange?.(timeString)
     }, [selectedHour, selectedMinute])
 
