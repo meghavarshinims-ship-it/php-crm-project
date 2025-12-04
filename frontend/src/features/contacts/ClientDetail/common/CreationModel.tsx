@@ -644,7 +644,7 @@ export function TimePicker({
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
         const timeString = `${selectedHour}:${selectedMinute}`
-        
+
         if (timeString === "00:00") {
             return
         }
@@ -813,6 +813,11 @@ export function TimePicker({
     )
 }
 
+export const extractTime = (datetime?: string) => {
+    if (!datetime) return "";
+    return datetime.slice(0, 5); // takes "HH:mm"
+};
+
 const TaskModel = ({
     contact_id,
     taskData,
@@ -937,8 +942,8 @@ const TaskModel = ({
                 due_date: formattedDate,
                 // appointment_start_time: `${formattedDate} ${taskReq.slot.start_time || '00:00'}`,
                 // appointment_end_time: `${formattedDate} ${taskReq.slot.end_time || '00:00'}`,
-                start_time: taskReq.slot.start_time,
-                end_time: taskReq.slot.end_time,
+                start_time: extractTime(taskReq.slot.start_time),
+                end_time: extractTime(taskReq.slot.end_time),
                 timezone: taskReq.timezone,
             };
 
@@ -1175,7 +1180,7 @@ const TaskModel = ({
                         }))
                     }
                     disabled={!taskReq.slot.start_time}
-                    // startTimeForValidation={taskReq.slot.start_time}
+                // startTimeForValidation={taskReq.slot.start_time}
                 />
             </div>
             <div className="flex items-center w-full gap-2">
