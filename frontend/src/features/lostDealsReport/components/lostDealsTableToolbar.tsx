@@ -49,6 +49,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
     const [filtersApplied, setFiltersApplied] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const [initialLoaded, setInitialLoaded] = useState(false);
+      const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -85,7 +86,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                 sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
                 page,
                 limit: perPage,
-                sort_by: sort_by || "Total_Opportunities",
+                sort_by: sort_by || "Lost_Date",
                 sort_order: sort_order || "asc",
             };
 
@@ -123,11 +124,11 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const payload = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds: ownerIds.length ? ownerIds : undefined,
-                sourceIds: sourceIds.length ? sourceIds : undefined,
+                ownerIds: ownerIds.length > 0 ? ownerIds : undefined,
+                sourceIds: sourceIds.length > 0 ? sourceIds : undefined,
+                sort_by: sort_by || "Lost_Date",
+                sort_order: sort_order || "asc",
                 export: "excel",
-                sort_by: sort_by || "Opportunity",
-                sort_order: sort_order || "dsc",
             };
 
             const response = await axios.post("/reports/lost-opportunities", payload, {
@@ -164,6 +165,7 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
             const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
             setDateRange({ from: firstDay, to: lastDay });
+            setVisibleMonth(firstDay);
 
             const members = (await listTeamMembers({ page: 1, limit: 500 }))?.data || [];
             setOwnerIds(members.map((m: any) => m.id));
@@ -203,17 +205,20 @@ const LostDealsTableToolbar: React.FC<LostDealsTableToolbarProps> = ({
                         </Button>
                     </PopoverTrigger>
 
-                    <PopoverContent>
+                    <PopoverContent className="w-full">
                         <Calendar
-                            mode="range"
+                           mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}
+                            onMonthChange={setVisibleMonth}
+                            initialFocus
                         />
                     </PopoverContent>
                 </Popover>
 
-                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
+                <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
                 <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
 
                 {/* SEARCH */}

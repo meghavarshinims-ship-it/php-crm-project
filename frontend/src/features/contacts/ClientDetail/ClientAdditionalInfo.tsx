@@ -90,6 +90,7 @@ import {
     contactKeys
 } from "@/hooks/queries/useContactQueries";
 import { useQueryClient } from "@tanstack/react-query"
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore"
 
 type CallRecord = {
     id: number;
@@ -1524,7 +1525,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                 <p className="text-xs text-[#535862]">{user}</p>
                             </div>
 
-                            {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
+                            {/* {date?.dueDate?.length > 0 && <div className="flex items-center gap-2 text-xs text-[#8E8E8E]">
                                 <img
                                     src="/images/ClientInfoIcons/calender.svg"
                                     alt="due date"
@@ -1532,7 +1533,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                                 />
                                 <span className="font-semibold">Due Date:</span>
                                 <span className="text-black font-medium">{date.dueDate}</span>
-                            </div>}
+                            </div>} */}
                         </div>
                     </div>
                 </div>
@@ -1990,6 +1991,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     const [selectedTask, setSelectedTask] = useState<any>(null)
     const [editMode, setEditMode] = useState(false)
     const [selectedNoteId, setSelectedNoteId] = useState<number | null>(null);
+    const setFetchingUpdatedTask = useOpportunitiesStore((state) => state.setFetchingUpdatedTask)
 
     const handleCloseNotesModal = () => {
         setShowCreationModel(false);
@@ -1998,6 +2000,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
 
     const handleEditTask = async (task: any) => {
         try {
+            setFetchingUpdatedTask(true)
             setEditMode(true)
             setShowCreationModel(true)
 
@@ -2006,6 +2009,8 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
         } catch (err) {
             toast.error("Failed to fetch task details")
             console.log(err)
+        } finally {
+            setFetchingUpdatedTask(false)
         }
     }
 
@@ -2033,7 +2038,7 @@ function ClientAdditionalInfo({ contactId, activeTab, setActiveTab, profileData 
     };
 
     return (
-        <div className="rounded-xl border p-3 shadow-sm h-[calc(100vh-50px)] flex flex-col">
+        <div className="rounded-xl border p-3 h-[calc(100vh-99px)] flex flex-col">
             <Tabs value={activeTab} onValueChange={(value) => {
                 setShowCreationModel(false);
                 setActiveTab(value.toLocaleLowerCase() as TabKey);

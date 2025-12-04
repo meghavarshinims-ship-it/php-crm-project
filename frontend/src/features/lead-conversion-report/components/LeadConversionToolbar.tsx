@@ -50,6 +50,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const [exporting, setExporting] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
     useEffect(() => {
         setLoading(true)
@@ -61,6 +62,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
             const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
             setDateRange({ from: firstDay, to: lastDay });
+            setVisibleMonth(firstDay);
 
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
@@ -137,9 +139,10 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
-                ownerIds,
-                sort_by,
-                sort_order,
+                ownerIds: ownerIds.length ? ownerIds : undefined,
+                sourceIds: sourceIds.length ? sourceIds : undefined,
+                sort_by: sort_by || "Source",
+                sort_order: sort_order || "asc",
                 export: "excel",
             };
 
@@ -176,7 +179,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
             console.log("url====", url)
             const a = document.createElement("a");
             a.href = url;
-            a.download = "Sales_Performance_Report.xlsx";
+            a.download = "Lead_Conversion_Report.xlsx";
             a.click();
             window.URL.revokeObjectURL(url);
 
@@ -211,13 +214,17 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}                
+                            onMonthChange={setVisibleMonth}     
+                            initialFocus
+
                         />
                     </PopoverContent>
                 </Popover>
 
                 <div className="w-[220px]">
-                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} />
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
                 </div>
 
                 <div className="w-[220px]">

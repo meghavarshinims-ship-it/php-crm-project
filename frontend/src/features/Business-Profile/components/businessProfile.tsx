@@ -8,6 +8,7 @@ import 'react-image-crop/dist/ReactCrop.css'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
 import fallbackLogo from '@/assets/user.png'
+import { useTranslation } from "react-i18next"
 import {
   getAllBusinessIndustry,
   getAllBusinessRegIdTypes,
@@ -43,6 +44,7 @@ import { TimezoneSearch } from '@/components/searchable-dropdowns/timezone-searc
 
 export const BusinessProfile = () => {
   const queryClient = useQueryClient()
+  const { t } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const imageReff = useRef<HTMLImageElement | null>(null)
   const [business, setBusiness] = useState<any | null>(null)
@@ -283,12 +285,12 @@ export const BusinessProfile = () => {
     if (!file) return
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif']
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Only JPG, PNG, and GIF files are allowed.', {duration: 3000})
+      toast.error('Only JPG, PNG, and GIF files are allowed.', { duration: 3000 })
       event.target.value = ''
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('File size must be under 2MB.', {duration: 3000})
+      toast.error(t("bussiness_profile.valid_email"), { duration: 3000 })
       event.target.value = ''
       return
     }
@@ -372,10 +374,10 @@ const getCroppedImg = (
       setCrop({ unit: '%', width: 50, height: 50, x: 25, y: 25 })
       setCompletedCrop(null)
 
-      toast.success('Image cropped successfully', { duration: 2000 })
+      toast.success(t("bussiness_profile.sucess_crop_logo"), { duration: 2000 })
     } catch (err) {
       console.error(err)
-      toast.error('Failed to crop image', { duration: 3000 })
+      toast.error(t("bussiness_profile.sucess_crop_logo"), { duration: 3000 })
     }
   }
 
@@ -452,14 +454,14 @@ const getCroppedImg = (
     let firstErrorMessage = '' // store only the first error to show once
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    const phoneRegex = /^\+?[0-9\-()]{7,16}$/
+    // const phoneRegex = /^\+?[0-9\-()]{7,16}$/
     const phoneCoRegex = /^\+?[0-9\-()]{7,15}$/
 
     // ---- Legal name ----
     if (!business?.company?.name?.trim()) {
-      setLegalNameError('Legal Company Name is required')
+      setLegalNameError(t("bussiness_profile.require_company_name"))
       if (!firstErrorMessage)
-        firstErrorMessage = 'Legal Company Name is required'
+        firstErrorMessage = t("bussiness_profile.require_company_name")
       isValid = false
     } else {
       setLegalNameError('')
@@ -468,41 +470,51 @@ const getCroppedImg = (
     // ---- Email ----
     const email = business?.company?.email ?? ''
     if (!email.trim()) {
-      setEmailError('Email is required')
-      if (!firstErrorMessage) firstErrorMessage = 'Email is required'
+      setEmailError(t("bussiness_profile.require_email"))
+
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_email")
       isValid = false
     } else if (!emailRegex.test(email)) {
-      setEmailError('Enter a valid email address')
-      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid email address'
+      setEmailError(t("bussiness_profile.valid_email"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.valid_email")
+
       isValid = false
     } else {
       setEmailError('')
     }
 
-    // ---- Company phone ----
     const phone = selectedPhone.replace(/\s+/g, '')
-    if (!phone.trim()) {
-      setPhoneError('Phone is required')
-      if (!firstErrorMessage) firstErrorMessage = 'Company phone is required'
-      isValid = false
-    } else if (!phoneRegex.test(phone)) {
-      setPhoneError('Enter a valid phone number')
-      if (!firstErrorMessage) firstErrorMessage = 'Enter a valid phone number'
+
+    // Count ALL digits in the entire phone
+    const totalDigits = phone.replace(/[^\d]/g, '').length
+
+
+    let isValidPhone = false
+
+    if (phone.startsWith('+')) {
+      isValidPhone = totalDigits >= 11 && totalDigits <= 16
+    } else {
+      // No country code: need 10-15 digits total
+      isValidPhone = totalDigits >= 10 && totalDigits <= 15
+    }
+
+    if (!phone.trim() || !isValidPhone) {
+      setPhoneError(t("bussiness_profile.require_phone"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.company_phone_required")
       isValid = false
     } else {
       setPhoneError('')
     }
-
     // ---- Work phone ----
     const workPhone = selectedWorkPhone?.replace(/\s+/g, '') ?? ''
     if (!workPhone.trim()) {
-      setError('Phone is required')
-      if (!firstErrorMessage) firstErrorMessage = 'Work phone is required'
+      setError(t("bussiness_profile.require_phone"))
+      if (!firstErrorMessage) firstErrorMessage = t("bussiness_profile.require_phone")
       isValid = false
     } else if (!phoneCoRegex.test(workPhone)) {
-      setError('Enter a valid phone number')
+      setError(t("bussiness_profile.valid_phone"))
       if (!firstErrorMessage)
-        firstErrorMessage = 'Enter a valid work phone number'
+        firstErrorMessage = t("bussiness_profile.valid_phone")
       isValid = false
     } else {
       setError('')
@@ -593,7 +605,7 @@ const getCroppedImg = (
       setSaveStatus(true)
       // const latest = await getSuperAdmindetils()
       setIsFetching(false)
-      toast.success('Company Profile Updated', { duration: 3000 })
+      toast.success(t("bussiness_profile.company_profile_update"), { duration: 3000 })
       // setLatestBusiness(latest)
     } catch (err: any) {
       console.error(err)
@@ -602,7 +614,7 @@ const getCroppedImg = (
         toast.error(errormessage, { duration: 3000 })
         setEmailError(errormessage)
       } else {
-        toast.error('Failed to Update Company Profile', { duration: 3000 })
+        toast.error(t("bussiness_profile.fail_company_profile_update"), { duration: 3000 })
       }
     } finally {
       setLoading(false)
@@ -619,7 +631,7 @@ const getCroppedImg = (
     const value = e.target.value
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(value)) {
-      setEmailError('Enter a valid email address')
+      setEmailError(t("bussiness_profile.valid_email"))
     } else {
       setEmailError('')
     }
@@ -716,7 +728,7 @@ const getCroppedImg = (
       <div className='mt-2 p-2'>
         <div className='mb-1 flex flex-col md:flex-row md:items-center md:justify-between'>
           <CardTitle className='text-md  ms-7 text-[#111322]'>
-            Logo
+            {t("bussiness_profile.label_logo")}
           </CardTitle>
         </div>
 
@@ -728,11 +740,10 @@ const getCroppedImg = (
                 <div className='max-h-[90vh] w-full max-w-4xl overflow-auto rounded-lg bg-white p-6 shadow-lg'>
                   <DialogHeader className='mb-4'>
                     <DialogTitle className='text-xl font-semibold'>
-                      Crop Company Logo
+                      {t("bussiness_profile.label_crop_logo")}
                     </DialogTitle>
                     <p className='mt-2 text-sm text-gray-600'>
-                      Adjust the crop area to fit your company logo. Drag the
-                      corners or edges to resize, and drag inside to reposition.
+                      {t("bussiness_profile.label_crop_logo_desc")}
                     </p>
                   </DialogHeader>
 
@@ -783,13 +794,13 @@ const getCroppedImg = (
                       onClick={handleCropCancel}
                       className='min-w-[100px]'
                     >
-                      Cancel
+                      {t("bussiness_profile.button_cancel")}
                     </Button>
                     <Button
                       onClick={handleCropComplete}
                       className='min-w-[100px] bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btn-color)]/90'
                     >
-                      Apply Crop
+                      {t("bussiness_profile.button_apply_crop")}
                     </Button>
                   </DialogFooter>
                 </div>
@@ -832,7 +843,7 @@ const getCroppedImg = (
                   Company Logo
                 </Label> */}
                 <p className=' text-muted-foreground mb-4 max-w-xs pr-[35px] text-xs'>
-                  We support PNGs, JPEGs and GIFs under 2MB.
+                  {t("bussiness_profile.logo_desc")}
                 </p>
                 {(permission.includes('settings.business_profile.add') ||
                   permission.includes('settings.business_profile.edit')) && (
@@ -855,7 +866,7 @@ const getCroppedImg = (
                         className=' gap-2 text-xs sm:w-24'
                       >
                         <Trash2 className='h-4 w-4' />
-                        Remove
+                        {t("bussiness_profile.button_remove")}
                       </Button>
 
                       <Button
@@ -863,7 +874,7 @@ const getCroppedImg = (
                         className=' gap-2 bg-[var(--crm-btn-color)] text-xs hover:bg-[var(--crm-btn-color)]/90 sm:w-24'
                       >
                         <Upload className='h-4 w-4' />
-                        Upload
+                        {t("bussiness_profile.button_upload")}
                       </Button>
                     </div>
                   )}
@@ -879,9 +890,9 @@ const getCroppedImg = (
           {/* Right Column - Form Fields */}
           <div className='col-span-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 lg:border-gray-300 xl:pl-6 xl:grid-cols-3'>
             <div className='space-y-2'>
-              <Label className=' text-sm'>Company Name<span className='text-red-500'>*</span></Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_company_name")}<span className='text-red-500'>*</span></Label>
               <Input
-                placeholder='Legal Company Name'
+                placeholder={t("bussiness_profile.placeholder_company_name")}
                 className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.name ?? ''}
                 onChange={(e) => {
@@ -921,11 +932,11 @@ const getCroppedImg = (
 
             <div className='space-y-2'>
               <Label className=' text-sm'>
-                Company Email <span className='text-red-500'>*</span>
+                {t("bussiness_profile.label_company_email")}<span className='text-red-500'>*</span>
               </Label>
               <Input
                 type='email'
-                placeholder='Enter Company Email'
+                placeholder={t("bussiness_profile.placeholder_company_email")}
                 className={` ${emailError ? 'border-red-500' : ''} py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.email ?? ''}
                 onChange={handleEmailChange}
@@ -952,7 +963,7 @@ const getCroppedImg = (
 
             <div className='space-y-2'>
               <Label className=' text-sm text-nowrap'>
-                Company Phone <span className='text-red-500'>*</span>
+                {t("bussiness_profile.label_company_phone")} <span className='text-red-500'>*</span>
               </Label>
               <div>
                 <PhoneInput
@@ -970,7 +981,7 @@ const getCroppedImg = (
                   containerStyle={{ width: '100%' }}
                   inputProps={{
                     name: 'work_phone',
-                    placeholder: 'Enter Phone Number',
+                    placeholder: t("bussiness_profile.placeholder_company_phone"),
                     autoFocus: false,
                   }}
                   enableSearch
@@ -983,9 +994,9 @@ const getCroppedImg = (
             </div>
 
             <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
-              <Label className=' text-sm'>Company Website</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_company_website")}</Label>
               <Input
-                placeholder='https://www.example.com'
+                placeholder={t("bussiness_profile.placeholder_company_website")}
                 className={` py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 value={business?.company?.business_website}
                 onChange={handleWebsiteChange}
@@ -993,12 +1004,12 @@ const getCroppedImg = (
               />
               {websiteError && (
                 <p className='mt-1 text-sm text-red-500'>
-                  Please enter a valid website URL
+                  {t("bussiness_profile.valid_website_url")}
                 </p>
               )}
             </div>
             <div className='space-y-2 lg:block xl:translate-y-[-30px]'>
-              <Label className=' text-sm'>Industry</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_industry")}</Label>
               <Select
                 value={selectedBusinessIndustry}
                 onValueChange={(value: any) =>
@@ -1009,7 +1020,7 @@ const getCroppedImg = (
                 <SelectTrigger
                   className={` w-full rounded-md border  py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
-                  <SelectValue placeholder='Select Industry' />
+                  <SelectValue placeholder={t("bussiness_profile.placeholder_industry")} />
                 </SelectTrigger>
                 <SelectContent>
                   {businessIndustry.map((ins) => (
@@ -1028,15 +1039,15 @@ const getCroppedImg = (
         <Separator />
         <div className='space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-            Company Physical Address
+            {t("bussiness_profile.label_company_physical_address")}
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
-              <Label className=' text-sm'>Street Address</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_address")}</Label>
               <Textarea
                 id='street'
-                placeholder='Enter Street Address'
+                placeholder={t("bussiness_profile.placeholder_address")}
                 className=' min-h-9 rounded-md py-2 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.address}
                 onChange={(e) =>
@@ -1076,7 +1087,7 @@ const getCroppedImg = (
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedCountry ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-                Country
+                {t("bussiness_profile.label_country")}
               </label>
 
               <div className='relative'>
@@ -1123,7 +1134,7 @@ const getCroppedImg = (
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                        No results found
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1135,12 +1146,12 @@ const getCroppedImg = (
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedState ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-                State / Prov / Region
+                {t("bussiness_profile.label_state")}
               </label>
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select State'
+                  placeholder={t("bussiness_profile.placeholder_state")}
                   value={selectedStateName}
                   onChange={(e) => handleStateSearch(e.target.value)}
                   onFocus={handleStateFocus}
@@ -1179,7 +1190,7 @@ const getCroppedImg = (
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                        No results found
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1190,12 +1201,13 @@ const getCroppedImg = (
               <label
                 className={` mb-1 block text-sm font-medium ${isFocusedCity ? 'text-blue-500' : 'text-[#030712]'}`}
               >
-                City
+                {t("bussiness_profile.label_city")}
+
               </label>
 
               <div className='relative'>
                 <Input
-                  placeholder='Search or select City'
+                  placeholder={t("bussiness_profile.placeholder_city")}
                   value={selectedCityName}
                   onChange={(e) => handleCitySearch(e.target.value)}
                   onFocus={handleCityFocus}
@@ -1234,7 +1246,7 @@ const getCroppedImg = (
                       ))
                     ) : (
                       <div className='px-3 py-2 text-gray-400'>
-                        No results found
+                        {t("bussiness_profile.no_result_found")}
                       </div>
                     )}
                   </div>
@@ -1245,10 +1257,10 @@ const getCroppedImg = (
           {/* Row 2 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
-              <Label className=' text-sm'>Postal/Zip code</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_postal/zip_code")} </Label>
               <Input
                 id='postal'
-                placeholder='Enter Postal/Zip code'
+                placeholder={t("bussiness_profile.placeholder_postal/zip_code")}
                 className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={business?.company?.zip_code ?? ''}
                 onChange={(e) => {
@@ -1299,7 +1311,7 @@ const getCroppedImg = (
                   ))}
                 </SelectContent>
               </Select> */}
-              <Label className=' text-sm'>Time Zone</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_timezone")}</Label>
               <TimezoneSearch
                 value={selectedTimeZone}
                 onValueChange={(value) =>
@@ -1324,26 +1336,26 @@ const getCroppedImg = (
         </div>
         <div className='translate-y-[-20px] space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-            Authorized Representative
+            {t("bussiness_profile.label_authorized_representative")}
           </h3>
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2'>
-              <Label className=' text-sm'>First Name</Label>
+              <Label className=' text-sm'>{t("contact.first_name")}</Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder='Enter First Name'
+                placeholder={t("contact.placeholder_first_name")}
                 value={selectedFirstName}
                 onChange={(e) => setSelectedFirstName(e.target.value)}
                 disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
-              <Label className=' text-sm'>Last Name</Label>
+              <Label className=' text-sm'>{t("contact.last_name")}</Label>
 
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder='Enter Last Name'
+                placeholder={t("contact.placeholder_last_name")}
                 value={selectedLastName}
                 onChange={(e) => setSelectedLastName(e.target.value)}
                 disabled={!hasAccess}
@@ -1351,21 +1363,21 @@ const getCroppedImg = (
             </div>
             <div className='space-y-2'>
               <Label className=' text-sm'>
-                Representative Email
+                {t("bussiness_profile.label_representative_email")}
               </Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder='Representative Email'
+                placeholder={t("bussiness_profile.placeholder_representative_email")}
                 value={selectedResEmail}
                 onChange={(e) => setSelectedResEmail(e.target.value)}
                 disabled={!hasAccess}
               />
             </div>
             <div className='space-y-2'>
-              <Label className=' text-sm'>Job Position</Label>
+              <Label className=' text-sm'>{t("bussiness_profile.label_job_position")} </Label>
               <Input
                 className=' w-full py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
-                placeholder='Job Position'
+                placeholder={t("bussiness_profile.placeholder_job_position")}
                 value={selectedJobPosition}
                 onChange={(e) => setSelectedJobPosition(e.target.value)}
                 disabled={!hasAccess}
@@ -1376,7 +1388,7 @@ const getCroppedImg = (
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='translate-y-[-8px] space-y-2'>
               <Label className=' text-sm text-nowrap'>
-                Phone Number (With Country Code)
+                {t("bussiness_profile.label_phone_number")}
               </Label>
               <div>
                 <PhoneInput
@@ -1396,7 +1408,8 @@ const getCroppedImg = (
                   containerStyle={{ width: '100%' }}
                   inputProps={{
                     name: 'work_phone',
-                    placeholder: 'Enter Phone Number',
+                    placeholder: t("bussiness_profile.placeholder_company_phone"),
+
                     autoFocus: false,
                   }}
                   enableSearch
@@ -1438,13 +1451,13 @@ const getCroppedImg = (
         </div>
         <div className='space-y-6 py-6'>
           <h3 className='text-md  text-[#111322]'>
-            Company Information
+            {t("bussiness_profile.label_company_information")}
           </h3>
 
           {/* Row 1 */}
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4'>
             <div className='space-y-2 md:col-span-1'>
-              <Label className=' text-sm'>Company Type</Label>
+              <Label className=' text-sm'> {t("bussiness_profile.label_company_type")}  </Label>
               <Select
                 value={selectedBusinessType}
                 onValueChange={(value) => setSelectedBusinessType(value)}
@@ -1453,7 +1466,7 @@ const getCroppedImg = (
                 <SelectTrigger
                   className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
-                  <SelectValue placeholder='Select Company Type' />
+                  <SelectValue placeholder={t("bussiness_profile.placeholder_company_type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {businessTypes.map((type) => (
@@ -1466,7 +1479,7 @@ const getCroppedImg = (
             </div>
             <div className='space-y-2'>
               <Label className=' text-sm'>
-                Company Registration ID Type
+                {t("bussiness_profile.label_registration_id_type")}
               </Label>
               <Select
                 value={selectedBusinessReg}
@@ -1476,7 +1489,7 @@ const getCroppedImg = (
                 <SelectTrigger
                   className={` w-full rounded-md border py-4.5 focus:outline-none focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500`}
                 >
-                  <SelectValue placeholder='Select Company Registration ID' />
+                  <SelectValue placeholder={t("bussiness_profile.placeholder_registration_id_type")} />
                 </SelectTrigger>
                 <SelectContent>
                   {businessReg.map((reg) => (
@@ -1489,11 +1502,11 @@ const getCroppedImg = (
             </div>
             <div className='space-y-2'>
               <Label className=' text-sm'>
-                Company Registration Number
+                {t("bussiness_profile.label_company_registration_number")}
               </Label>
               <Input
                 id='country'
-                placeholder='Company Registration Number'
+                placeholder={t("bussiness_profile.placeholder_company_registration_number")}
                 className=' py-4.5 focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500'
                 value={businessRegistrationNo}
                 onChange={(e) => setBusinessRegistrationNo(e.target.value)}
@@ -1545,10 +1558,11 @@ const getCroppedImg = (
               {loading ? (
                 <>
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                  Updating...
+                  {t("bussiness_profile.label_loading")}
                 </>
               ) : (
-                'Update Profile'
+
+                t("bussiness_profile.button_update")
               )}
             </Button>
           )}
@@ -1561,3 +1575,4 @@ const getCroppedImg = (
     </>
   )
 }
+

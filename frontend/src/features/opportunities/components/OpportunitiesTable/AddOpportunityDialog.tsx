@@ -43,6 +43,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 type Pipeline = {
   id: number
@@ -404,18 +405,19 @@ export function AddOpportunityDialog({
 
   const safeFetch = async <T,>(
     fn: () => Promise<T>,
-    setter: React.Dispatch<React.SetStateAction<T>>
+    setter: React.Dispatch<React.SetStateAction<T>>,
+    identifier?: string // Add an optional identifier
   ): Promise<void> => {
     try {
       const res = await fn()
-      if (fn.name === "getTags") {
+      if (identifier === "getTags") { // Use the identifier instead of fn.name
         const formattedData = processTags(res as any)
         setter(formattedData as any)
       } else {
         setter(res)
       }
     } catch (error) {
-      console.error(`Failed to fetch ${fn.name}:`, error)
+      console.error(`Failed to fetch ${identifier || 'data'}:`, error)
     }
   }
 
@@ -438,7 +440,7 @@ export function AddOpportunityDialog({
       await Promise.allSettled([
         safeFetch(getPipelines, setPipelines),
         safeFetch(getStatuses, setStatuses),
-        safeFetch(getTags, setTags),
+        safeFetch(getTags, setTags, "getTags"),
         safeFetch(getIndustryTypes, setIndustryTypes),
         // safeFetch(getEmployees, setEmployees),
         // safeFetch(getSources, setSources),
@@ -487,15 +489,24 @@ export function AddOpportunityDialog({
           {type === 'column' ? (
             <CirclePlus className='h-5 w-5 cursor-pointer hover:scale-110' />
           ) : (
-            <Button
-              variant='default'
-              size='icon'
-              onClick={() => onOpenChange(true)}
-              className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
-            >
-              <CirclePlus className='h-4 w-4' />
-              {type === 'grid' ? 'Add' : ''}
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='default'
+                    size='icon'
+                    onClick={() => onOpenChange(true)}
+                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
+                  >
+                    <CirclePlus className='h-4 w-4' />
+                    {type === 'grid' ? 'Add' : ''}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Add Opportunity</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           )}
         </DialogTrigger>
       )}

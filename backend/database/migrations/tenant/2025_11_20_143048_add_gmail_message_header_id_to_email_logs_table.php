@@ -8,9 +8,11 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('email_logs', function (Blueprint $table) {
-            $table->string('gmail_message_header_id', 512)
-                  ->after('id')
-                  ->nullable();
+            if (!Schema::hasColumn('email_logs', 'gmail_message_header_id')) {
+                $table->string('gmail_message_header_id', 512)
+                      ->after('id')
+                      ->nullable();
+            }
         });
     }
 

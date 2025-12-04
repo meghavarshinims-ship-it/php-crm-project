@@ -17,13 +17,13 @@ import { useParams,useNavigate } from '@tanstack/react-router'
 export const MediaStorageControls = ({
   sortBy,
   onSort,
-
   onAddFile,
   onAddFolder,
   isLoading,
   isfolderLoading,
     searchQuery,
   onSearch,
+  allowedExtensions
 }: {
   sortBy: string
   onSort: (value: string) => void
@@ -35,6 +35,7 @@ export const MediaStorageControls = ({
   searchQuery: string
   onSearch: (query: string) => void
    isTrashEnabled?: boolean
+   allowedExtensions:string[]
 }) => {
   const fileRef = useRef<HTMLInputElement | null>(null)
   const { isTrashEnabled, storageProvider,handleDisconnectDrive,disconnecting } = useMediaStorage()
@@ -86,6 +87,7 @@ export const MediaStorageControls = ({
                   //  e.target.value = "" // IMPORTANT: allow selecting same file again
                   }
                 }}
+                  accept={allowedExtensions.join(",")}  
               />
             <Button
               onClick={() => fileRef?.current?.click()}

@@ -57,14 +57,17 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
     const [sourcesReady, setSourcesReady] = useState(false);
     const [statusReady, setStatusReady] = useState(false);
     const canAutoSearch = useRef(false);
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
+
 
 
     // DEFAULT DATE RANGE
     useEffect(() => {
         const today = new Date();
-        const firstDay = new Date(today.getFullYear(),today.getMonth() - 1,1);
+        const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
         const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
         setDateRange({ from: firstDay, to: lastDay });
+        setVisibleMonth(firstDay);
         setDatesReady(true);
     }, []);
 
@@ -142,7 +145,6 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sort_by: sort_by || "Contact_Name",
                 sort_order,
             };
-            console.log("filters=====", filters)
 
             const result = await getOpportunityConversionReport(filters);
 
@@ -186,7 +188,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                 sourceIds: selectedSources,
                 status,
                 export: "excel",
-                sort_by: sort_by || "Opportunity",
+                sort_by: sort_by || "Contact_Name",
                 sort_order: sort_order || "dsc",
             };
 
@@ -242,7 +244,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
 
                 {/* DATE RANGE PICKER */}
                 <Popover>
-                    <PopoverTrigger asChild>
+                    {/* <PopoverTrigger asChild>
                         <Button
                             id="date"
                             variant="outline"
@@ -262,6 +264,17 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                                 <span>Select date range</span>
                             )}
                         </Button>
+                    </PopoverTrigger> */}
+                    <PopoverTrigger asChild>
+                        <Button variant="outline" className="w-[240px] justify-start">
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {dateRange?.from
+                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                    dateRange.to!,
+                                    "dd MMM yyyy"
+                                )}`
+                                : "Select date range"}
+                        </Button>
                     </PopoverTrigger>
 
                     <PopoverContent className="w-auto p-2" align="start">
@@ -269,7 +282,9 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={(value) => setDateRange(value || undefined)} // FIXED
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}                 // ✅ controls visible view
+                            onMonthChange={setVisibleMonth}      // ✅ allow navigation
                             initialFocus
                         />
                     </PopoverContent>
@@ -280,7 +295,7 @@ const OpportunityConversionToolbar: React.FC<OpportunityConversionToolbarProps> 
                     <TeamMemberMultiSelect
                         value={ownerIds}
                         onValueChange={setOwnerIds}
-                        placeholder="Select team members"
+                        placeholder="Select Employee"
                     />
                 </div>
 
