@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Check, ChevronsUpDown, Loader2 } from 'lucide-react'
+import { Check, ChevronsUpDown, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -18,23 +18,23 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 
-interface Option {
-  label: string
-  value: string
-}
 
-interface SearchableSelectProps {
-  options?: Option[]
-  value?: any
+export interface SearchableSelectProps {
+  options?: Array<{ label: string; value: string }>
+  value?: string
   onValueChange?: (value: string) => void
   placeholder?: string
   searchPlaceholder?: string
   emptyMessage?: string
   className?: string
-  onSearch?: (query: string) => Promise<Option[]>
-  searchResults?: Option[]
+  onSearch?: (query: string) => Promise<any>
+  searchResults?: Array<{ label: string; value: string }>
   isLoading?: boolean
   debounceMs?: number
+  // New props for add functionality
+  allowAdd?: boolean
+  addNewLabel?: string
+  onAddNew?: (searchQuery: string) => void
 }
 
 export function SearchableSelect({
@@ -49,10 +49,14 @@ export function SearchableSelect({
   searchResults = [],
   isLoading = false,
   debounceMs = 300,
+  allowAdd = false,
+  addNewLabel = 'Add new',
+  onAddNew,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState('')
   const [internalLoading, setInternalLoading] = React.useState(false)
+  const [isCreating, setIsCreating] = React.useState(false)
   const [selectedOptionCache, setSelectedOptionCache] = React.useState<{
     label: string
     value: string
@@ -78,7 +82,7 @@ export function SearchableSelect({
   }, [searchQuery, onSearch, debounceMs])
 
   const displayOptions = onSearch ? searchResults : options
-  const showLoading = isLoading || internalLoading
+  const showLoading = isLoading || internalLoading || isCreating
 
   let selectedOption: any = displayOptions.find((option) => option.value == value)
   if (!selectedOption && value && selectedOptionCache?.value == value) {
@@ -110,6 +114,13 @@ export function SearchableSelect({
     }
   }, [open])
 
+  // Check if we should show the "Add new" option
+  const showAddNew = allowAdd &&
+    onAddNew &&
+    searchQuery.trim() !== '' &&
+    finalDisplayOptions.length === 0 &&
+    !showLoading
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -118,7 +129,7 @@ export function SearchableSelect({
           role='combobox'
           aria-expanded={open}
           className={cn(
-            'w-full justify-between bg-white border  border-gray-300',
+            'w-full justify-between bg-white border border-gray-300',
             className,
             !selectedOption && 'text-muted-foreground font-normal'
           )}
@@ -148,32 +159,57 @@ export function SearchableSelect({
             )}
             {!showLoading && (
               <>
-                <CommandEmpty>{emptyMessage}</CommandEmpty>
-                <CommandGroup>
-                  {finalDisplayOptions.map((option) => (
+                {!showAddNew && <CommandEmpty>{emptyMessage}</CommandEmpty>}
+
+                {showAddNew ? (
+                  <CommandGroup>
                     <CommandItem
-                      key={option.value}
-                      value={option.value}
-                      onSelect={() => {
-                        onValueChange?.(
-                          option.value === value ? '' : option.value
-                        )
-                        setOpen(false)
-                        if (onSearch) {
+                      onSelect={async () => {
+                        setIsCreating(true)
+                        try {
+                          await onAddNew?.(searchQuery)
+                          setOpen(false)
                           setSearchQuery('')
+                        } catch (error) {
+                          console.error('Failed to create:', error)
+                        } finally {
+                          setIsCreating(false)
                         }
                       }}
+                      className='cursor-pointer'
                     >
-                      <Check
-                        className={cn(
-                          'mr-2 h-4 w-4',
-                          value === option.value ? 'opacity-100' : 'opacity-0'
-                        )}
-                      />
-                      {option.label}
+                      <Plus className='mr-2 h-4 w-4' />
+                      <span className='font-medium'>{addNewLabel}</span>
+                      {/* <span className='ml-1 text-muted-foreground'>"{searchQuery}"</span> */}
                     </CommandItem>
-                  ))}
-                </CommandGroup>
+                  </CommandGroup>
+                ) : (
+                  <CommandGroup>
+                    {finalDisplayOptions.map((option) => (
+                      <CommandItem
+                        key={option.value}
+                        value={option.value}
+                        onSelect={() => {
+                          onValueChange?.(
+                            option.value === value ? '' : option.value
+                          )
+                          setOpen(false)
+                          if (onSearch) {
+                            setSearchQuery('')
+                          }
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            'mr-2 h-4 w-4',
+                            value === option.value ? 'opacity-100' : 'opacity-0'
+                          )}
+                        />
+                        {option.label}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                )}
               </>
             )}
           </CommandList>

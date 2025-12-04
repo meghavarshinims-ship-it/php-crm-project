@@ -1,12 +1,13 @@
 import { ReactNode, useEffect, useState } from 'react'
 import axios from 'axios'
 import { useQuery } from '@tanstack/react-query'
-import { getContactsForAppointment } from '@/api/contact'
+import { createContact, getContactsForAppointment } from '@/api/contact'
 import { cn } from '@/lib/utils'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
 import { AlertCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 type Props = {
   value: string
@@ -14,6 +15,7 @@ type Props = {
   errorMessage?: string
   label?: string | ReactNode
   required?: boolean
+  allowAdd?: boolean
 }
 
 const useListContacts = (params: any) => {
@@ -34,6 +36,7 @@ export const ContactSearch = ({
   errorMessage,
   label,
   required,
+  allowAdd = false,
 }: Props) => {
   const [contactSearch, setContactSearch] = useState('')
   const [selectedContact, setSelectedContact] = useState<{
@@ -43,13 +46,13 @@ export const ContactSearch = ({
 
   const debouncedSearchValue = useDebounce(contactSearch, 500)
 
-  const { data: contactsResponse, isLoading: contactsLoading } =
+  const { data: contactsResponse, isLoading: contactsLoading, refetch } =
     useListContacts({
       name: debouncedSearchValue,
       limit: 20,
     })
 
-  // Fetch the selected timezone if it's not in the current list
+  // Fetch the selected contact if it's not in the current list
   useEffect(() => {
     if (!value) {
       setSelectedContact(null)
@@ -79,7 +82,7 @@ export const ContactSearch = ({
           })
         })
         .catch((error) => {
-          console.error('Failed to fetch timezone:', error)
+          console.error('Failed to fetch contact:', error)
         })
     }
   }, [value, contactsResponse])
@@ -108,7 +111,39 @@ export const ContactSearch = ({
     return Array.from(optionsMap.values())
   }
 
-  // console.log('Merged Options:', mergedOptions())
+  const handleAddNewContact = async (searchQuery: string) => {
+    try {
+      // Parse the search query - assume format is "FirstName LastName"
+      const nameParts = searchQuery.trim().split(' ')
+      const firstName = nameParts[0] || searchQuery
+      const lastName = nameParts.slice(1).join(' ') || ''
+
+      // Create FormData with the contact details
+      const formData = new FormData()
+      formData.append('first_name', firstName)
+      if (lastName) {
+        formData.append('last_name', lastName)
+      }
+      formData.append('contact_created_from_opportunity', '1')
+
+      // Call the API to create contact
+      const newContact = await createContact(formData)
+
+      // Automatically select the newly created contact
+      onValueChange(newContact.id?.toString())
+
+      // Refetch contacts to update the list
+      await refetch()
+
+      // Show success message
+      toast.success(`Contact "${searchQuery}" created successfully!`, { duration: 3000 })
+
+    } catch (error) {
+      console.error('Failed to create contact:', error)
+      toast.error('Failed to create contact. Please try again.', { duration: 3000 })
+      throw error
+    }
+  }
 
   return (
     <div>
@@ -133,6 +168,9 @@ export const ContactSearch = ({
         searchResults={mergedOptions()}
         isLoading={contactsLoading}
         debounceMs={300}
+        allowAdd={allowAdd}
+        addNewLabel='Add new contact'
+        onAddNew={handleAddNewContact}
       />
       {errorMessage && (
         <div className='flex items-center gap-1 mt-1'>

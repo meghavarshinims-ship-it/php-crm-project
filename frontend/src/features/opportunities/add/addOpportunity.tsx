@@ -386,6 +386,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                       }
                     }}
                     errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                    allowAdd={true}
                   />
                   {/* {errors.contact_id && (
                   <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
@@ -396,20 +397,21 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                 </div>
 
                 <div className='space-y-2'>
-                  <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                  {/* <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label> */}
+                  <Label>Primary Email</Label>
                   <Input
                     placeholder='Enter Primary Email'
                     value={formData.email}
-                    readOnly={true}
+                    // readOnly={true}
                     onChange={(e) => handleChange('email', e.target.value)}
                     className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                   />
-                  {errors.email && (
+                  {/* {errors.email && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-sm'>
                       <AlertCircle className='h-4 w-4' />
                       {errors.email}
                     </p>
-                  )}
+                  )} */}
                 </div>
                 <div className='space-y-2'>
                   <Label>Primary Phone No</Label>
@@ -424,7 +426,7 @@ export function AddOpportunity({ pipeline, stageId }: any) {
                     dropdownClass='overflow-auto top-8'
                     containerClass='flex-1'
                     buttonStyle={{ border: 'none', background: 'transparent' }}
-                    disabled={true}
+                    // disabled={true}
                   />
                   {errors.phone_no && (
                     <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>

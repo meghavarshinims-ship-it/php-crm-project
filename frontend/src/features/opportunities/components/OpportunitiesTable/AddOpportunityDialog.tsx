@@ -282,13 +282,13 @@ export function AddOpportunityDialog({
       if (!value.trim()) error = 'Primary contact name is required.'
     }
 
-    if (field === 'email') {
-      if (!value.trim()) {
-        error = 'Primary email is required.'
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-        error = 'Enter a valid email.'
-      }
-    }
+    // if (field === 'email') {
+    //   if (!value.trim()) {
+    //     error = 'Primary email is required.'
+    //   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    //     error = 'Enter a valid email.'
+    //   }
+    // }
 
     if (field === 'opportunity_stage_id') {
       if (!value.trim()) error = 'Stage name is required.'
@@ -558,6 +558,7 @@ export function AddOpportunityDialog({
                         }
                       }}
                       errorMessage={!formData.contact_id ? errors?.contact_id : ''}
+                      allowAdd={true}
                     />
 
                     {/* <div className='relative'>
@@ -648,20 +649,21 @@ export function AddOpportunityDialog({
                   </div>
 
                   <div className='space-y-2'>
-                    <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label>
+                    {/* <Label>Primary Email<span className="text-red-500 ml-[-5px]">*</span></Label> */}
+                    <Label>Primary Email</Label>
                     <Input
                       placeholder='Enter Primary Email'
                       value={formData.email}
-                      readOnly={true}
+                      // readOnly={true}
                       onChange={(e) => handleChange('email', e.target.value)}
                       className={`${!formData.email && errors.email ? 'border-destructive' : ''}`}
                     />
-                    {!formData.email && errors.email && (
+                    {/* {!formData.email && errors.email && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                         <AlertCircle className='h-4 w-4' />
                         {errors.email}
                       </p>
-                    )}
+                    )} */}
                   </div>
                   <div className='space-y-2'>
                     <Label>Primary Phone No</Label>
@@ -676,7 +678,7 @@ export function AddOpportunityDialog({
                       dropdownClass='overflow-auto top-8'
                       containerClass='flex-1'
                       buttonStyle={{ border: 'none', background: 'transparent' }}
-                      disabled={true}
+                      // disabled={true}
                     />
                     {errors.phone_no && (
                       <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
