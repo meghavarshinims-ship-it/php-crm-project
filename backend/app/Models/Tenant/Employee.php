@@ -18,10 +18,14 @@ use Illuminate\Notifications\Notifiable;
 use OwenIt\Auditing\Auditable;
 use OwenIt\Auditing\Contracts\Auditable as AuditableContract;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Auth\Passwords\CanResetPassword;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 
-class Employee extends Authenticatable implements AuditableContract, HasMedia
+class Employee extends Authenticatable implements AuditableContract, HasMedia, CanResetPasswordContract
 {
-    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes, Auditable, InteractsWithMedia;
+    use HasApiTokens, Notifiable, AuditableFieldsTrait, SoftDeletes, Auditable, InteractsWithMedia, CanResetPassword;
 
     protected $connection = 'tenant';
 
@@ -80,10 +84,12 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->belongsTo(Country::class);
     }
+    
     public function pipelineShare()
     {
         return $this->hasMany(PipelineShare::class, 'user_id'); 
     }
+    
     public function city(): BelongsTo
     {
         return $this->belongsTo(City::class);
@@ -125,10 +131,12 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
       return $this->belongsTo(Role::class,'role_id');
     }
+    
     public function isSuperAdmin(): bool
     {
         return $this->role && $this->role->isSuperAdmin();
     }
+    
     /**
      * Check if employee has specific permission
      */
@@ -156,10 +164,12 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->hasPermission("{$module}.{$action}");
     }
+    
     public function pipelineShares()
     {
         return $this->hasMany(PipelineShare::class, 'employee_id');
     }
+    
     public function integrations()
     {
         return $this->hasMany(Integration::class, 'master_id');
@@ -169,8 +179,48 @@ class Employee extends Authenticatable implements AuditableContract, HasMedia
     {
         return $this->belongsTo(Company::class, 'company_id', 'id');
     }
-        public function billings()
+    
+    public function billings()
     {
         return $this->hasMany(Billing::class);
     }
+    
+    /**
+     * Password Reset Methods
+     */
+    
+    public function getEmailForPasswordReset()
+    {
+        return $this->work_email;
+    }
+
+    public function routeNotificationForMail($notification)
+    {
+        return $this->work_email;
+    }
+    
+   public function sendPasswordResetNotification($token)
+{
+    $url = env('FRONTEND_URL') . '/reset-password?token=' . $token . '&email=' . urlencode($this->work_email);
+    
+    $this->notify(new class($url) extends ResetPassword {
+        public $url;
+        
+        public function __construct($url)
+        {
+            $this->url = $url;
+        }
+        
+        public function toMail($notifiable)
+        {
+            return (new MailMessage)
+                ->from(config('mail.from.address'), config('mail.from.name'))
+                ->replyTo(config('mail.support.address', config('mail.from.address')))
+                ->subject('Reset Your Password')
+                ->line('You requested a password reset.')
+                ->action('Reset Password', $this->url)
+                ->line('If you did not request a password reset, no further action is required.');
+        }
+    });
+}
 }

@@ -49,6 +49,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search';
 import { Label } from '@/components/ui/label';
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search';
+// import { AddOpportunityDialog } from '@/features/opportunities/components/OpportunitiesTable/AddOpportunityDialog';
 
 // Skeleton Component
 function ClientDetailSkeleton() {
@@ -141,6 +142,7 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
     const [selectedCountryId, setSelectedCountryId] = useState<number | null>(null);
     const [selectedStateId, setSelectedStateId] = useState<number | null>(null);
     const [country, setCountry] = useState<string | null>(null);
+    // const [addOpportunityOpen, setAddOpportunityOpen] = useState(false);
     const { t } = useTranslation();
     // const [sourceOptions, setSourceOptions] = useState<any[]>([]);
     const queryClient = useQueryClient();
@@ -561,10 +563,16 @@ function ClientDetailForm({ contactId, setActiveTab, setProfileData }: ClientDet
             </div>
         );
     }
-    
+
     return (
-        <div className="rounded-xl border p-2 shadow-sm h-auto flex flex-col">
+        <div className="rounded-xl border p-2 shadow-sm h-[calc(100vh-50px)] flex flex-col">
             <p className='px-4 py-4 font-semibold text-lg'>{t("contact.details.contact_information")}</p>
+            {/* <div className='flex items-center justify-between w-full'>
+                <AddOpportunityDialog
+                    open={addOpportunityOpen}
+                    onOpenChange={setAddOpportunityOpen}
+                />
+            </div> */}
 
             {/* Contact Header */}
             <ContactHeader
