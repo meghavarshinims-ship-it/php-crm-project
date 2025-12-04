@@ -14,7 +14,7 @@ import { Contact } from '@/types/contact'
 import { AlertCircle, Loader2, Upload } from 'lucide-react'
 import PhoneInput from 'react-phone-input-2'
 import 'react-phone-input-2/lib/style.css'
-import { getEmployees, getSources } from '@/api/Opportunity'
+import { getEmployees, getSources, getSourcesById } from '@/api/Opportunity'
 
 // import { useContacts } from '@/hooks/useContact'
 import {
@@ -37,13 +37,15 @@ import { Avatar, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Form } from '@/components/ui/form'
 import { Separator } from '@/components/ui/separator'
-import { SourceSelect } from '@/features/opportunities/components/OpportunitiesTable/SourceSelect'
 import { InputField } from '../form/InputField'
-import { MultiSelectField } from '../form/Multiselect'
+// import { MultiSelectField } from '../form/Multiselect'
 import { SelectField } from '../form/SelectField'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { getUserLocation } from '@/api/Employee'
 import { DatePickerDOB } from '../components/datePickerContact'
+import { TeamMemberMultiSelect, TeamMemberSearch } from '@/components/searchable-dropdowns/team-member-search'
+import { Label } from '@/components/ui/label'
+import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
 
 interface PhoneInputFieldProps {
   name: string
@@ -169,7 +171,7 @@ function AddContact(): React.ReactElement {
   const [hasCustomImage, setHasCustomImage] = useState<boolean>(false)
   // const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   // const [passwordError, setPasswordError] = useState<string | null>(null)
-  const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
+  // const [openDropdown, setOpenDropdown] = useState<keyof Contact | null>(null)
 
   // const [countries, setCountries] = useState([]);
   // const [states, setStates] = useState([]);
@@ -207,7 +209,7 @@ function AddContact(): React.ReactElement {
   const permission = usePermissionStore((state) => state.industryType)
   const [sources, setSources] = useState([])
   const [country, setCountry] = useState<string | null>(null)
-  
+
 
   const navigate = useNavigate()
   const { identifier } = useParams({ strict: false })
@@ -266,7 +268,7 @@ function AddContact(): React.ReactElement {
       state: '',
       city: '',
       zipCode: '',
-      dob:"",
+      dob: "",
       preferredCommunities: [],
       preferredRegion: [],
       preferredHomeDesign: [],
@@ -296,6 +298,7 @@ function AddContact(): React.ReactElement {
       followers: [],
       contactSource: '',
       source_id: '',
+      source: '',
     },
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -559,9 +562,9 @@ function AddContact(): React.ReactElement {
           data.secondaryRelationship
         )
 
-      if(data.contactSource.length > 0){
-        formData.append('source', data.contactSource)
-        formData.append('source_id', data.source_id)
+      if (data.contactSource) {
+        formData.append('source', data.source)
+        formData.append('source_id', data.contactSource)
       }
 
       // Realtor Info
@@ -636,12 +639,12 @@ function AddContact(): React.ReactElement {
     }
   }
 
-  const employeeOptions: { label: string; value: string }[] = employees.map(
-    (emp) => ({
-      label: `${emp.username}`,
-      value: emp.id.toString(),
-    })
-  )
+  // const employeeOptions: { label: string; value: string }[] = employees.map(
+  //   (emp) => ({
+  //     label: `${emp.username}`,
+  //     value: emp.id.toString(),
+  //   })
+  // )
 
   const CustomFormMessage = ({
     error,
@@ -723,11 +726,12 @@ function AddContact(): React.ReactElement {
   console.log(sources)
 
   useEffect(() => {
-      getUserLocation().then((res) => {
-        setCountry(res.country.name);
-        setSelectedCountryId(res?.country?.id)
-      })
-    }, [])
+    getUserLocation().then((res) => {
+      setCountry(res.country.name);
+      setSelectedCountryId(res?.country?.id)
+    })
+  }, [])
+
 
   return (
     <>
@@ -858,13 +862,13 @@ function AddContact(): React.ReactElement {
                   form={form}
                 />
 
-              <DatePickerDOB
-                label="Date of Birth"  // The label that will appear above the date picker
-                placeholder="Select Date of Birth"
-                value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
-                onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
-              //  error={errors.dob}  // Optional error message
-              />
+                <DatePickerDOB
+                  label="Date of Birth"  // The label that will appear above the date picker
+                  placeholder="Select Date of Birth"
+                  value={form.watch('dob') || ''}  // use form.watch to get current dob value in 'YYYY-MM-DD' format
+                  onChange={(val) => form.setValue('dob', val)}  // Updates form with 'YYYY-MM-DD'
+                //  error={errors.dob}  // Optional error message
+                />
 
                 {/* <InputField
                   name="nickName"
@@ -923,7 +927,7 @@ function AddContact(): React.ReactElement {
                   onCountryCodeChange={(code) =>
                     form.setValue('phone_number_country_code', code)
                   }
-                  // required={true}
+                // required={true}
                 />
                 {permission && permission === 'homeBuilder' && (
                   <PhoneInputField
@@ -935,19 +939,89 @@ function AddContact(): React.ReactElement {
                     }
                   />
                 )}
-                <InputField
-                  name='address'
-                  label='Street Address'
-                  placeholder='Enter Address'
+
+                <TagMultiSelectField
                   form={form}
-                  handleInputTrim={handleInputTrim}
-                  as='textarea'
-                  rules={
-                    {
-                      // required: { value: true, message: "Address is required" }
-                    }
-                  }
+                  tags={tagsOptions}
+                  fetchTags={fetchTags}
+                  mode='contact'
                 />
+                <Controller
+                  control={form.control}
+                  name="contactSource"
+                  render={({ field }) => (
+                    <SourceSearch
+                      value={field.value || ""}
+                      label={<Label className="mb-2">Source</Label>}
+                      onValueChange={async (value) => {
+                        // update the main field
+                        field.onChange(value);
+
+                        // also update hidden field in form
+                        form.setValue("contactSource", value);
+
+                        // Fetch source details to get the name
+                        try {
+                          const source = await getSourcesById(Number(value));
+                          form.setValue("source", source?.name || "");
+                        } catch (error) {
+                          console.error("Failed to fetch source:", error);
+                        }
+                      }}
+                    />
+                  )}
+                />
+
+
+                {/* {permission && permission === 'homeBuilder' && (
+                  <> */}
+
+                <Controller
+                  control={form.control}
+                  name="owner_id"
+                  rules={{ required: "Owner is required" }}
+                  render={({ field, fieldState }) => (
+                    <div className="space-y-2">
+                      <TeamMemberSearch
+                        label={
+                          <Label>
+                            Owner (Assign To)
+                          </Label>
+                        }
+                        value={field.value}
+                        onValueChange={(val) => field.onChange(val)}
+                        placeholder="Select Owner"
+                      />
+
+                      {fieldState.error && (
+                        <p className="text-destructive flex items-center gap-1 text-sm">
+                          <AlertCircle className="h-4 w-4" />
+                          {fieldState.error.message}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                />
+
+                <Controller
+                  control={form.control}
+                  name="followers"
+                  render={({ field }) => (
+                    <TeamMemberMultiSelect
+                      label="Followers"
+                      value={field.value ?? []}
+                      onValueChange={(val) => {
+                        const ownerId = form.getValues("owner_id");
+                        const filtered = val.filter((v: string) => v !== ownerId); // remove if owner added
+                        const uniqueValues = Array.from(new Set(filtered));       // remove duplicates
+                        field.onChange(uniqueValues);
+                      }}
+                      className="bg-white"
+                      placeholder="Select Followers"
+                    />
+                  )}
+                />
+                {/* </>)} */}
 
                 {/* <InputField
                   name="password"
@@ -1018,12 +1092,12 @@ function AddContact(): React.ReactElement {
                   label='Country'
                   // placeholder={country ? country : 'Select Country'}
                   placeholder={
-                  country ? (
-                    <span className="text-black">{country}</span>
-                  ) : (
-                    'Select Country'
-                  )
-                }
+                    country ? (
+                      <span className="text-black">{country}</span>
+                    ) : (
+                      'Select Country'
+                    )
+                  }
                   options={countries}
                   form={form}
                   onValueChange={(val) => {
@@ -1078,6 +1152,22 @@ function AddContact(): React.ReactElement {
                 // }}
                 // handleInputTrim={handleInputTrim}
                 />
+
+                <InputField
+                  name='address'
+                  label='Address'
+                  placeholder='Enter Address'
+                  form={form}
+                  handleInputTrim={handleInputTrim}
+                  as='textarea'
+                  rules={
+                    {
+                      // required: { value: true, message: "Address is required" }
+                    }
+                  }
+                />
+
+
                 {permission && permission === 'homeBuilder' && (
                   <SelectField
                     name='priceRange'
@@ -1110,12 +1200,7 @@ function AddContact(): React.ReactElement {
                   setOpenDropdown={setOpenDropdown}
                   addNewTag={true}
                 /> */}
-                <TagMultiSelectField
-                  form={form}
-                  tags={tagsOptions}
-                  fetchTags={fetchTags}
-                  mode='contact'
-                />
+
 
 
 
@@ -1205,42 +1290,6 @@ function AddContact(): React.ReactElement {
                   label="Financial Fit"
                   form={form}
                 /> */}
-
-                {permission && permission === 'homeBuilder' && (
-                  <SelectField
-                    name='owner_id'
-                    label='Owner (Assign To)'
-                    placeholder='Select Owner'
-                    options={employeeOptions}
-                    form={form}
-                  />
-                )}
-
-                {permission && permission === 'homeBuilder' && (
-                  <MultiSelectField
-                    name='followers'
-                    label='Followers'
-                    placeholder='Select Followers'
-                    options={employeeOptions}
-                    form={form}
-                    openDropdown={openDropdown}
-                    setOpenDropdown={setOpenDropdown}
-                  />
-                )}
-
-                <SourceSelect
-                  onChange={(value) => {
-                    form.setValue('contactSource', value)
-                  }}
-                  sources={sources}
-                  value={contactSource}
-                  onSourceAdd={async () => {
-                    await fetchSources()
-                  }}
-                  setValue={(value: any) => {
-                    form.setValue('source_id', value)
-                  }}
-                />
               </div>
             </section>
 
@@ -1517,7 +1566,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='button'
                 variant='outline'
-                className='h-[48px] w-[155px]'
+                className=' '
                 onClick={() => navigate({ to: `/${identifier}/contacts/` })}
               >
                 Cancel
@@ -1526,7 +1575,7 @@ function AddContact(): React.ReactElement {
               <Button
                 type='submit'
                 disabled={isSubmitting}
-                className='h-[48px] w-[155px] bg-[var(--crm-btn-color)]'
+                className='  bg-[var(--crm-btn-color)]'
               >
                 {isSubmitting ? (
                   <Loader2 className='mr-2 h-4 w-4 animate-spin' />

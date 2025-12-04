@@ -14,16 +14,18 @@ class ResellerCreationWelcomeMail extends Mailable
 
     public $reseller;
     public $employee;
-    public $password; // Add password property
+    public $password;
+    public $resetUrl; // Add reset URL property
 
     /**
      * Create a new message instance.
      */
-    public function __construct($reseller, $employee, $password) // Add password parameter
+    public function __construct($reseller, $employee, $password, $resetUrl) // Add resetUrl parameter
     {
         $this->reseller = $reseller;
         $this->employee = $employee;
-        $this->password = $password; // Store password
+        $this->password = $password;
+        $this->resetUrl = $resetUrl; // Store reset URL
     }
 
     /**
@@ -48,7 +50,8 @@ class ResellerCreationWelcomeMail extends Mailable
             with: [
                 'reseller' => $this->reseller,
                 'employee' => $this->employee,
-                'password' => $this->password, // Pass password to view
+                'password' => $this->password,
+                'resetUrl' => $this->resetUrl, // Pass reset URL to view
             ],
         );
     }

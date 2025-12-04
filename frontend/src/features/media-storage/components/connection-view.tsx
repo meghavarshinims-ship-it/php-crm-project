@@ -4,19 +4,16 @@ import { Card, CardContent } from '@/components/ui/card'
 import { GoogleDriveIcon } from '@/components/icons/custom-icons'
 import { useConnectStorage } from '../hooks/useConnectStorage'
 import { usePermissionStore } from '@/stores/permissionStore'
-import { useMediaStorage } from '../context/media-storage-context'
-import { STORAGE_PROVIDERS } from '../types'
+
 export function ConnectionView() {
   const { mutateAsync: connect, isPending } = useConnectStorage()
-  // const { mutateAsync: connectFilesentry } = useConnectFilesentry()
-
   const handleConnectGoogleDrive = async () => {
     console.log('Connecting to Google Drive...')
     // Add Google Drive connection logic here
     await connect()
   }
 
-  const { handleChangeDrive } = useMediaStorage()
+
 
 
 const permission = usePermissionStore((state) => state.permissions);
@@ -49,15 +46,7 @@ const permission = usePermissionStore((state) => state.permissions);
             </Button>
 }
 
-            <Button
-              onClick={() => handleChangeDrive(STORAGE_PROVIDERS.FILESENTRY)}
-              variant='outline'
-              className='w-full bg-transparent'
-              size='lg'
-            >
-              Connect Filesentry 
-  
-            </Button>
+           
           </div>
         </CardContent>
       </Card>

@@ -18,6 +18,17 @@ interface RenameDialogProps {
   currentFileName: string
   onRename: (newName: string) => Promise<void>
   isLoading?: boolean
+    isFolder?: boolean
+}
+
+function splitNameAndExt(filename: string) {
+  const lastDot = filename.lastIndexOf('.')
+  if (lastDot === -1) return { name: filename, ext: '' }
+
+  return {
+    name: filename.substring(0, lastDot),
+    ext: filename.substring(lastDot)
+  }
 }
 
 export function RenameDialog({
@@ -26,21 +37,29 @@ export function RenameDialog({
   currentFileName,
   onRename,
   isLoading = false,
+  isFolder=false
 }: RenameDialogProps) {
-  const [fileName, setFileName] = useState(currentFileName)
 
-  const handleSave = async () => {
-    if (fileName.trim()) {
-      await onRename(fileName.trim())
-      onOpenChange(false)
-      setFileName('')
-    }
+
+  const { name, ext } = splitNameAndExt(currentFileName)
+const [fileName, setFileName] = useState(isFolder ? currentFileName : name)
+
+   const handleSave = async () => {
+    if (!fileName.trim()) return
+
+    const finalName = isFolder ? fileName.trim() : fileName.trim() + ext
+
+    await onRename(finalName)
+    onOpenChange(false)
+    setFileName('')
   }
 
   const handleCancel = () => {
-    setFileName(currentFileName)
+    setFileName(isFolder ? currentFileName : name)
     onOpenChange(false)
   }
+
+
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -49,7 +68,7 @@ export function RenameDialog({
         onClick={(e) => e.stopPropagation()}
         hideClose
       >
-        <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-4'>
+        <DialogHeader className='flex flex-row items-center justify-between space-y-0 pb-0'>
           <DialogTitle className='text-xl font-semibold'>Rename</DialogTitle>
           <Button
             variant='ghost'
@@ -62,10 +81,10 @@ export function RenameDialog({
         </DialogHeader>
 
         <div className='space-y-4'>
-          <div className='space-y-2'>
+          <div className='space-y-2 mb-0'>
             <Label
               htmlFor='fileName'
-              className='text-muted-foreground text-sm font-medium'
+              className='text-muted-foreground text-sm font-medium mb-1'
             >
               File Name
             </Label>
@@ -73,7 +92,7 @@ export function RenameDialog({
               id='fileName'
               value={fileName}
               onChange={(e) => setFileName(e.target.value)}
-              className='text-primary-700 border-blue-100 bg-blue-50'
+              className='text-primary-700'
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   handleSave()
@@ -88,18 +107,19 @@ export function RenameDialog({
               onClick={handleCancel}
               className='flex items-center gap-2 bg-transparent'
             >
-              <X className='h-4 w-4' />
+              <X className='h-4 w-4 hidden' />
               Cancel
             </Button>
             <Button
               onClick={handleSave}
               className='bg-primary flex items-center gap-2'
-              disabled={isLoading}
+             disabled={isLoading || !fileName.trim()}
+
             >
               {isLoading ? (
                 <LoaderCircle className='h-4 w-4 animate-spin' />
               ) : (
-                <Check className='h-4 w-4' />
+                <Check className='h-4 w-4 hidden' />
               )}
               Save
             </Button>

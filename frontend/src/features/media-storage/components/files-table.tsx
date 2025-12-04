@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import {
+  Copy,
   Download,
   File,
   FileImage,
@@ -39,7 +40,7 @@ import { useDeleteFile } from '../hooks/useDeleteFile'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { useRestoreFile } from '../hooks/useRestoreFile'
-import { FileItem } from '../types'
+import { FileItem, fileIcons } from '../types'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { FilePreviewModal } from './file-preview'
 import { RenameDialog } from './rename-dialog'
@@ -47,14 +48,21 @@ import { RenameDialog } from './rename-dialog'
 type Props = {
   files: FileItem[]
   isTrashEnabled?: boolean
+  onCopyLink: (file: string) => void;
 }
 
 const FileIcon = ({
   type,
   thumbnail,
+  format,
+  fromType,
+  url,
 }: {
   type: string
   thumbnail?: string
+  format?: string
+  fromType?: "FENTRY" | "GDRIVE" | null
+  url?: string
 }) => {
   const [isError, setIsError] = useState(false)
 
@@ -62,66 +70,100 @@ const FileIcon = ({
     setIsError(true)
   }
 
-  if (isError || !thumbnail) {
+  const previewFentryTypes = ["jpg", "jpeg", "png", "gif"]
+  const previewGdriveTypes = ["jpg", "jpeg", "png", "gif", "csv", "doc"]
+
+  const ext = format?.toLowerCase() || "";
+  let imageSrc =
+    fileIcons[ext] ||
+    "https://via.placeholder.com/400x200/e2e8f0/64748b?text=No+Image"
+
+  let isValidImage = false
+
+  // FENTRY
+  if (fromType === "FENTRY") {
+    if (previewFentryTypes.includes(ext!) && url) {
+      imageSrc = url
+      isValidImage = true
+    }
+  }
+
+  // GDRIVE
+  else if (fromType === "GDRIVE") {
+    if (previewGdriveTypes.includes(ext!) && thumbnail) {
+      imageSrc = thumbnail
+      isValidImage = true
+    }
+  }
+
+  if (isError) {
     switch (type) {
       case 'Video':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-            <FileVideo className='h-5 w-5 text-white' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1] ' />
           </div>
         )
       case 'Image':
         return (
-          <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-            <FileImage className='h-5 w-5 text-blue-600' />
+          <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+            <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
       default:
         return (
           <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-            <File className='h-5 w-5 text-gray-600' />
+            <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
           </div>
         )
     }
   }
-  if (thumbnail) {
+  if (thumbnail || !isValidImage) {
     return (
-      <img
-        src={thumbnail || '/placeholder.svg'}
-        alt='File thumbnail'
-        className='h-10 w-10 rounded object-cover'
-        onError={onError}
-      />
+      <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <img
+            src={imageSrc}
+            alt="File preview"
+            onError={onError}
+            className={`${
+              isValidImage
+                ? "h-10 w-10 rounded object-cover"
+                : "h-8 w-8 rounded object-cover"
+            }`}
+          />
+      </div>
+      
     )
   }
 
   switch (type) {
     case 'video':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-800'>
-          <FileVideo className='h-5 w-5 text-white' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileVideo className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     case 'image':
       return (
-        <div className='flex h-10 w-10 items-center justify-center rounded bg-blue-100'>
-          <FileImage className='h-5 w-5 text-blue-600' />
+        <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
+          <FileImage className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
     default:
       return (
         <div className='flex h-10 w-10 items-center justify-center rounded bg-gray-100'>
-          <File className='h-5 w-5 text-gray-600' />
+          <File className='h-5 w-5 text-[var(--crm-btn-color)] stroke-[1]' />
         </div>
       )
   }
 }
 
-export function FilesTable({ files, isTrashEnabled }: Props) {
+export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
   const { handleDownloadFile } = useMediaStorage()
 
+
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
-  const [selectAll, setSelectAll] = useState(false)
+  //const [selectAll, setSelectAll] = useState(false)
   const [isPreviewOpen, setIsPreviewOpen] = useState(false)
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null)
 
@@ -132,26 +174,26 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
   const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
   const { mutateAsync: rename } = useRenameFile()
-  const { mutateAsync: deleteFile } = useDeleteFile()
+  const { mutateAsync: deleteFile } = useDeleteFile('file')
   const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
   const { mutateAsync: deletePermanent, isPending: loadingDelete } =
     useDeletePermanent()
 
-  const handleSelectAll = (checked: boolean) => {
+  /*const handleSelectAll = (checked: boolean) => {
     setSelectAll(checked)
     if (checked) {
       setSelectedFiles(files.map((file) => file.id))
     } else {
       setSelectedFiles([])
     }
-  }
+  }*/
 
   const handleSelectFile = (fileId: string, checked: boolean) => {
     if (checked) {
       setSelectedFiles((prev) => [...prev, fileId])
     } else {
       setSelectedFiles((prev) => prev.filter((id) => id !== fileId))
-      setSelectAll(false)
+     // setSelectAll(false)
     }
   }
 
@@ -167,8 +209,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
       await rename({ id: selectedFile.id, name: newName })
       setIsRenameOpen(false)
       toast.success('File renamed successfully!', { duration: 3000 })
-    } catch (error) {
-      console.log('Rename error:', error)
+    } catch (_) {
       toast.error('Failed to rename file. Please try again.', {
         duration: 3000,
       })
@@ -181,9 +222,8 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
   const handleRestore = async (file: FileItem) => {
     try {
       await restore(file.id)
-      toast.success('File restored successfully!.')
-    } catch (error) {
-      console.log(error)
+      toast.success('File restored successfully!.', {duration:3000})
+    } catch (_) {
       toast.error('Failed to restore folder. Please try again.', {
         duration: 3000,
       })
@@ -199,8 +239,7 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
       toast.success(`File ${selectedFile?.name} deleted permanently!`, {
         duration: 3000,
       })
-    } catch (error) {
-      console.error(`Error while deleting folder`, error)
+    } catch (_) {
       toast.error('Failed to delete folder permanently. Please try again.', {
         duration: 3000,
       })
@@ -212,21 +251,18 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
 
   return (
     <div className='w-full'>
-      <div className='mb-6'>
-        <h1 className='text-2xl font-semibold text-gray-900'>Files</h1>
-      </div>
-
+  
       {/* Desktop Table */}
       <div className='hidden overflow-hidden rounded-lg border md:block'>
         <Table>
           <TableHeader>
             <TableRow className='bg-gray-50'>
-              <TableHead className='w-12'>
+             {/* <TableHead className='w-12'>
                 <Checkbox
                   checked={selectAll}
                   onCheckedChange={handleSelectAll}
                 />
-              </TableHead>
+              </TableHead>*/}
               <TableHead className='font-medium text-gray-900'>Name</TableHead>
               <TableHead className='font-medium text-gray-900'>
                 Updated On
@@ -243,11 +279,12 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {files.map((file, index) => (
+            {files?.length ? ( files.map((file, index) => (
               <FileRow
                 key={file.id}
                 file={file}
                 index={index}
+                onCopyLink={onCopyLink}
                 selectedFiles={selectedFiles}
                 handleSelectFile={handleSelectFile}
                 handleFilePreview={handleFilePreview}
@@ -263,7 +300,15 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                 handleRestore={handleRestore}
                 isLoadingRestore={loadingRestore}
               />
-            ))}
+            ))
+            ) : (
+          <tr>
+            <td colSpan={6} className="text-center py-8 text-gray-500">
+              No files found
+            </td>
+          </tr>
+        )}
+            
           </TableBody>
         </Table>
       </div>
@@ -280,7 +325,13 @@ export function FilesTable({ files, isTrashEnabled }: Props) {
                     handleSelectFile(file.id, checked as boolean)
                   }
                 />
-                <FileIcon type={file.type} thumbnail={file.thumbnail} />
+                <FileIcon
+                  type={file.type}
+                  thumbnail={file.thumbnail}
+                  format={file.format}
+                  fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+                  url={file.url}
+                />
                 <div className='min-w-0 flex-1'>
                   <h3 className='truncate font-medium text-gray-900'>
                     {file.name}
@@ -354,15 +405,16 @@ interface FileRowProps {
   isTrashView?: boolean
   handleRestore?: (file: FileItem) => Promise<void>
   handleDelete?: () => void
-
+      onCopyLink: (file: string) => void;
   isLoadingRestore?: boolean
 }
 
 export function FileRow({
   file,
   index,
-  selectedFiles,
-  handleSelectFile,
+  onCopyLink,
+ // selectedFiles,
+ // handleSelectFile,
   handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
@@ -375,24 +427,38 @@ export function FileRow({
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
+  const [isLoading, setLoading] = useState(false)
+
+
   return (
     <TableRow className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
-      <TableCell>
+    {/*  <TableCell>
         <Checkbox
           checked={selectedFiles.includes(file.id)}
           onCheckedChange={(checked) =>
             handleSelectFile(file.id, checked as boolean)
           }
         />
-      </TableCell>
+      </TableCell>*/}
       <TableCell>
         <div className='flex items-center gap-3'>
           {/* Assuming FileIcon is typed properly elsewhere */}
-          <FileIcon type={file.type} thumbnail={file.thumbnail} />
-          <button
-            onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
-          >
+          {/* <FileIcon type={file.type} thumbnail={file.thumbnail} /> */}
+          <FileIcon
+            type={file.type}
+            thumbnail={file.thumbnail}
+            format={file.format}
+            fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
+            url={file.url}
+          />
+            <button
+                onClick={() => {
+                  if (file.format?.toLowerCase() !== 'unknown') {
+                  handleFilePreview(file)
+                  }
+                }}
+              className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+            >
             {file.name}
           </button>
         </div>
@@ -449,6 +515,13 @@ export function FileRow({
                   Rename
                 </button>
                 <button
+                  onClick={() => onCopyLink(file.url ?? '')}
+                  className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
+                >
+                  <Copy className='h-4 w-4' />
+                  Copy URL
+                </button>
+                <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                   onClick={async () => {
                     setActionsOpen(false)
@@ -459,22 +532,28 @@ export function FileRow({
                   Download
                 </button>
                 <button
+                  disabled={isLoading}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                   onClick={async () => {
                     try {
+                      setLoading(true)
                       await deleteFile(file.id)
                       toast.success('File moved to trash', { duration: 3000 })
-                    } catch (err) {
-                      console.error(err)
+                    } catch (_) {
                       toast.error('Failed to move file to trash', {
                         duration: 3000,
                       })
                     } finally {
                       setActionsOpen(false)
+                       setLoading(false)
                     }
                   }}
                 >
-                  <Trash2 className='h-4 w-4' />
+                  {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>

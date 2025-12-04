@@ -33,7 +33,7 @@ class PhoneNoService
             $twilioPhoneNumbers = []; // fallback to empty
         }
         // ✅ Now fetch only numbers in our DB that also exist in Twilio
-        $query = PhoneNo::select('friendly_name', 'sms', 'mms', 'voice', 'phone_no')
+        $query = PhoneNo::select('friendly_name', 'sms', 'mms', 'voice', 'phone_no', 'country_code')
             ->where('record_status', 1)
             ->whereIn('phone_no', $twilioPhoneNumbers)
             ->when(!empty($search), function ($q) use ($search) {

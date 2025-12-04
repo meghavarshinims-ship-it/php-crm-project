@@ -12,7 +12,8 @@ import { deleteDocument } from "@/api/contact"
 import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import { useContactStore } from "@/stores/contactStore"
+import { useQueryClient } from "@tanstack/react-query"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 
 type Props = {
     open: boolean
@@ -23,14 +24,15 @@ type Props = {
 
 const ConfirmDeleteDocument = ({ open, setOpen, deleteDocumentId, contactId }: Props) => {
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const queryClient = useQueryClient()
+
 
     const handleDelete = async () => {
         setLoading(true)
         try {
-            await deleteDocument(contactId, {"media_id": Number(deleteDocumentId)})
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            await deleteDocument(contactId, { "media_id": Number(deleteDocumentId) })
+            queryClient.invalidateQueries({ queryKey: contactKeys.detail(contactId) });
+            queryClient.invalidateQueries({ queryKey: contactKeys.activities(contactId) });
             toast.success('Document deleted successfully', {
                 duration: 3000
             })

@@ -104,7 +104,17 @@ export const TeamMemberMultiSelect = ({
     else onValueChange(mergedOptions.map((m) => Number(m.value)))
   }
 
-  const selectedLabels = mergedOptions.filter((m) => value.includes(Number(m.value))).map((m) => m.label).join(", ")
+ const selectedItems = mergedOptions.filter(m =>
+  value.includes(Number(m.value))
+);
+
+const selectedLabels =
+  allSelected
+    ? "All"
+    : selectedItems.length >1
+      ? `${selectedItems.slice(0,2).map(m => m.label).join(", ")}...`
+      : selectedItems.map(m => m.label).join(", ");
+
 
   return (
     <div className="space-y-2">
@@ -115,7 +125,7 @@ export const TeamMemberMultiSelect = ({
           <Button
             variant="outline"
             className={cn(
-              "w-full justify-between text-left h-[36px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]",
+              "w-full justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]",
               className
             )}
           >
@@ -126,7 +136,7 @@ export const TeamMemberMultiSelect = ({
 
         <PopoverContent className="w-[240px] p-2" align="start">
           <Input
-            placeholder="Search team members..."
+            placeholder="Search Employee"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="mb-2 h-[35px] text-sm shadow-none focus:outline-none focus:ring-0"

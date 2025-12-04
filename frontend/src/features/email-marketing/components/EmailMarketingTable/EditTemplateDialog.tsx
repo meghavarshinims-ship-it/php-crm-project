@@ -67,7 +67,17 @@ const TEMPLATE_VARIABLES: Record<string, string> = {
   company_name: "{{Company Name}}",
   support_email: "{{Support Email}}",
   year: "{{Year}}",
-}
+  opportunity_name: "{{Opportunity Name}}",
+  opportunity_value: "{{Opportunity Value}}",
+  opportunity_stage: "{{Opportunity Stage}}",
+  opportunity_status: "{{Opportunity Status}}",
+  opportunity_source: "{{Opportunity Source}}",
+  opportunity_business_name: "{{Opportunity Business Name}}",
+  opportunity_pipeline: "{{Opportunity Pipeline}}",
+  task_status: "{{Task Status}}",
+  task_priority: "{{Task Priority}}"
+};
+
 
 const OPTIONS = [
   { label: "Contact ID", value: "contact_id" },
@@ -91,9 +101,21 @@ const OPTIONS = [
   { label: "Appointment Description", value: "appointment_description" },
   { label: "Appointment Location", value: "appointment_location" },
   { label: "Company Name", value: "company_name" },
-  { label: "Support Email", value: "support_email" }, 
+  { label: "Support Email", value: "support_email" },
   { label: "Year", value: "year" },
-]
+
+ 
+  { label: "Opportunity Name", value: "opportunity_name" },
+  { label: "Opportunity Value", value: "opportunity_value" },
+  { label: "Opportunity Stage", value: "opportunity_stage" },
+  { label: "Opportunity Status", value: "opportunity_status" },
+  { label: "Opportunity Source", value: "opportunity_source" },
+  { label: "Opportunity Business Name", value: "opportunity_business_name" },
+  { label: "Opportunity Pipeline", value: "opportunity_pipeline" },
+
+  { label: "Task Status", value: "task_status" },
+  { label: "Task Priority", value: "task_priority" }
+];
 
 export default function EditTemplateDialog({
   open,
@@ -170,10 +192,10 @@ export default function EditTemplateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[70%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden z-[9999]">
+      <DialogContent className="w-[95vw] rounded-2xl p-0 md:max-w-[80%] lg:max-w-[900px] xl:max-w-[1024px] overflow-hidden">
         <div className="grid h-[95vh] md:h-[560px] xl:h-[75vh] grid-rows-[auto,1fr,auto]">
-          <div className="px-6 pt-6 pb-2">
-            <DialogHeader className="mb-4 text-left">
+          <div className="px-2 md:px-6 pt-6 pb-2">
+            <DialogHeader className="mb-2 md:mb-4 text-left">
               <DialogTitle>Edit Email Template</DialogTitle>
             </DialogHeader>
           </div>
@@ -183,7 +205,7 @@ export default function EditTemplateDialog({
           {isLoading ? (
             <div className="p-6">Loading template data...</div>
           ) : (
-            <div className="pt-4 pb-0 overflow-y-auto px-6">
+            <div className="pt-4 pb-0 overflow-y-auto px-2 md:px-6">
               <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-0 md:gap-2">
                 <div className="pb-3">
                   <Label htmlFor="templateName" className="pb-2">Template Name<span className="text-red-500 -ml-2">*</span></Label>
@@ -319,7 +341,7 @@ export default function EditTemplateDialog({
             </div>
           )}
 
-          <div className="bg-background flex w-full justify-end gap-2 px-6 py-2">
+          <div className="bg-background flex w-full justify-end gap-2 px-2 md:px-6 py-2">
             <DialogFooter className="flex justify-end gap-2 pt-2">
               <Button variant="default" onClick={handleUpdate}>
                 Update

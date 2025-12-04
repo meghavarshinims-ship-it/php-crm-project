@@ -4,12 +4,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { MoreVertical, Trash2 } from 'lucide-react'
+import { MoreVertical, PencilLine, Trash2 } from 'lucide-react'
 import lockIcon from '@/assets/privateLockIcon.svg'
 import { ArrowUp, ArrowDown, ArrowDownUpIcon } from 'lucide-react'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
+// import EditIcon from '@/assets/Employee/EditIcon.svg'
 import { useContactStore } from '@/stores/contactStore'
 import { usePermissionStore } from '@/stores/permissionStore'
+import { useTranslation } from "react-i18next";
 
 interface ContactColumnOptions {
   selectedRows: Record<number, boolean>
@@ -47,7 +48,6 @@ export const avatarPalette = [
   { bg: "#E0E7FF", text: "#3730A3" },
 ];
 
-
 export const getContactColumns = ({
   selectedRows,
   toggleRow,
@@ -60,11 +60,13 @@ export const getContactColumns = ({
   identifier,
   handleSort,
   sorting,
-  setSorting,
+  setSorting
 }: ContactColumnOptions): ColumnDef<Contact>[] => [
     {
       accessorKey: 'name',
-      header: () => (
+      header: () => {
+        const { t } = useTranslation();
+        return (
         <div className="flex items-center mt-1 ml-2 w-[250px] gap-3">
           <Checkbox
             checked={allSelected}
@@ -76,19 +78,19 @@ export const getContactColumns = ({
             className="pl-4 text-black font-bold cursor-pointer flex items-center gap-1 mb-1"
             onClick={() => handleSort('first_name', sorting.sortOrder, setSorting)}
           >
-            Name
+            {t("contact.name")}
             {getSortIcon(
               sorting.sortBy === 'first_name' ? sorting.sortOrder : undefined
             )}
           </div>
         </div>
-      ),
+      )},
       cell: ({ row }) => {
         const contact = row.original
 
         const paletteIndex = contact.id % avatarPalette.length;
         const color = avatarPalette[paletteIndex];
-
+        
         return (
           <div className="flex items-center gap-3 ml-2 min-w-[250px] w-max pr-2">
             <Checkbox
@@ -100,7 +102,7 @@ export const getContactColumns = ({
             <div className="relative">
               <Avatar>
                 <AvatarImage src={contact.profile} className="object-contain" />
-                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-bold">{contact.name[0]}</AvatarFallback>
+                <AvatarFallback style={{ color: color.text, backgroundColor: color.bg }} className="font-normal">{contact.name[0]}</AvatarFallback>
               </Avatar>
               {contact.privateProfile && (
                 <img
@@ -122,22 +124,29 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'phone',
-      header: () => (
+      header: () =>{
+        const { t } = useTranslation();
+        return (
         <div
           className="font-bold text-black cursor-pointer"
         >
           <div className="flex items-center gap-1">
-            Phone No
+            {t("contact.phone_no")}
           </div>
         </div>
-      ),
+      )
+      }
+        ,
       cell: ({ row }) => (
         <div className="font-medium text-xs text-[#64676E]">+{row.original.phone}</div>
       ),
     },
     {
       accessorKey: 'tags',
-      header: () => (<div className="font-bold text-black">Tags</div>),
+      header: () => { 
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{ t("contact.tags") }</div>)
+      },
       cell: ({ row }) => {
         const tags = row.original.tags
         const colorClasses = [
@@ -174,26 +183,23 @@ export const getContactColumns = ({
         )
       },
     },
-    // {
-    //   accessorKey: 'Priority',
-    //   header: () => (<div className="font-bold text-black cursor-pointer flex items-center gap-1">Priority</div>),
-    //   cell: ({ row }) => (
-    //     <div className="font-semibold text-[#64676E]">{row.original.priority}</div>
-    //   ),
-    // },
+    
     {
       accessorKey: 'assigned agent',
-      header: () => (
+      header: () => {
+        const { t } = useTranslation();
+        return (
         <div
           className="font-bold text-black cursor-pointer"
         >
           <div className="flex items-center gap-1">
-            Created By
+            { t("contact.created_by") }
           </div>
         </div>
-      ),
+      )},
       cell: ({ row }) => {
-        const agent = row.original.agent
+        const agent = row.original.agent;
+        
         return (
         <div className="flex items-center gap-2">
           <Avatar className="w-5 h-5">
@@ -230,91 +236,50 @@ export const getContactColumns = ({
     },
     {
       accessorKey: 'lastContacted',
-      header: () => (
+      header: () => {
+        const { t } = useTranslation();
+        return (
         <div
           className="font-bold text-black cursor-pointer"
           onClick={() => handleSort('last_contacted_at', sorting.sortOrder, setSorting)}
         >
           <div className="flex items-center gap-1">
-            Last Contacted
+            { t("contact.last_contacted") }
             {getSortIcon(
             sorting.sortBy === 'last_contacted_at' ? sorting.sortOrder : undefined
           )}
           </div>
         </div>
-      ),
+      )},
       cell: ({ row }) => (
         <div className="font-medium text-xs text-[#64676E]">{row.original.lastContacted}</div>
       ),
     },
     {
       accessorKey: 'date',
-      header: () => (
+      header: () => {
+        const { t } = useTranslation();
+        return (
         <div
           className="font-bold text-black cursor-pointer flex items-center gap-1"
           onClick={() => handleSort('created_at', sorting.sortOrder, setSorting)}
         >
-          Date
+          { t("contact.date") }
           {getSortIcon(
             sorting.sortBy === 'created_at' ? sorting.sortOrder : undefined
           )}
         </div>
-      ),
+      )},
       cell: ({ row }: any) => (
         <div className="font-medium text-xs text-[#64676E]">{row.original.date}</div>
       ),
     },
-    
-    // {
-    //   accessorKey: 'actions',
-    //   header: () => (<div className="font-bold text-black">Action</div>),
-    //   enableSorting: false,
-    //   enableHiding: false,
-    //   cell: ({ row }) => {
-    //     const contact = row.original
-    //     const permission = usePermissionStore((state) => state.permissions);
-    //     return (
-    //       <div className="relative flex items-center">
-    //         <Popover>
-    //           <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>
-    //             <Button size="icon" variant="ghost">
-    //               <MoreVertical className="w-4 h-4" />
-    //             </Button>
-    //           </PopoverTrigger>
-    //           <PopoverContent className="w-[150px] h-auto p-0 right-0 absolute">
-    //             <div className="flex flex-col gap-2">
-    //               {permission.includes('contacts.edit') && 
-    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={() => {
-    //                   toggleRow(contact);
-    //                   navigate(`/${identifier}/contacts/clientDetail?id=${contact.id}`);
-    //                   }}>
-    //                   <img src={EditIcon} alt="" className='w-6 h-6' />
-    //                   <span className="text-md font-bold text-muted-foreground text-start">Edit</span>
-    //                 </div>
-    //               }
-
-
-    //               {permission.includes('contacts.delete') && 
-    //                 <div className="flex items-center gap-4 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4" onClick={(event) => {
-    //                   event.stopPropagation();
-    //                   setOpenDelete(true);
-    //                   toggleRow(contact);
-    //                   useContactStore.getState().setDeleteSingleRow(contact.id)
-    //                   }}>
-    //                   <Trash2 className="w-5 h-5" />
-    //                   <span className="text-md text-muted-foreground font-bold text-start">Delete</span>
-    //                 </div>
-    //               }
-    //             </div>
-    //           </PopoverContent>
-    //         </Popover>
-    //       </div>
-    //     )
-    //   }
-    // }
     {
       accessorKey: 'actions',
-      header: () => (<div className="font-bold text-black">Action</div>),
+      header: () => {
+        const { t } = useTranslation();
+        return (<div className="font-bold text-black">{ t("contact.action") }</div>)
+      },
       enableSorting: false,
       enableHiding: false,
       cell: ({ row }) => {
@@ -325,7 +290,7 @@ export const getContactColumns = ({
         const canEdit = permission.includes('contacts.edit');
         const canDelete = permission.includes('contacts.delete');
         const hasAnyAction = canEdit || canDelete;
-
+        const { t } = useTranslation();
         return (
           <div className="relative flex items-center">
             {hasAnyAction && (
@@ -345,8 +310,9 @@ export const getContactColumns = ({
                           navigate(`/${identifier}/contacts/edit/${contact.id}`);
                         }}
                       >
-                        <img src={EditIcon} alt="" className="w-5 h-5" />
-                        <span className="text-sm font-bold text-muted-foreground text-start">Edit</span>
+                        {/* <img src={EditIcon} alt="" className="w-5 h-5" /> */}
+                        <PencilLine className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground font-medium text-start">{t("contact.edit")}</span>
                       </div>
                     )}
 
@@ -360,8 +326,8 @@ export const getContactColumns = ({
                           useContactStore.getState().setDeleteSingleRow(contact.id);
                         }}
                       >
-                        <Trash2 className="w-5 h-5" />
-                        <span className="text-sm text-muted-foreground font-bold text-start">Delete</span>
+                        <Trash2 className="w-5 h-5 text-muted-foreground" />
+                        <span className="text-sm text-muted-foreground font-medium text-start">{t("contact.delete")}</span>
                       </div>
                     )}
                   </div>

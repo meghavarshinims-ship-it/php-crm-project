@@ -145,11 +145,12 @@ class GoogleConnectController extends Controller
                 ]);
             } else {
                 $mediaStorage->update([
-                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
+                     "status" => "connected",
                 ]);
             }
             
-            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage/google-drive";
+            $url = env("FRONTEND_URL") . "/$tenantIdentifier/media-storage/google-drive/home";
             
             return redirect($url);
         } catch (\Exception $e) {

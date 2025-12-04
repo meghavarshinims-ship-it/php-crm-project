@@ -30,7 +30,7 @@ const BillingTableToolbar: React.FC<Props> = ({
         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
         <Input
           type="text"
-          placeholder="Search company..."
+          placeholder="Search..."
           value={searchQuery}
           onChange={onSearch}
           className="pl-8"
@@ -43,7 +43,7 @@ const BillingTableToolbar: React.FC<Props> = ({
             <TooltipTrigger asChild>
               <Button
                 onClick={onAddBilling}
-                className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
                 variant="default"
               >
                 <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />

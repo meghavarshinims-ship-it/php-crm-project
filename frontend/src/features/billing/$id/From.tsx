@@ -31,7 +31,6 @@ import {
 import { useParams, useNavigate } from "@tanstack/react-router"
 import { useCreateBill, useUpdateBill } from "../hooks/useBilling"
 import { toast } from "@/lib/toast-utils"
-import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent } from "@/components/ui/card"
 import { useAuth } from "@/context/AuthContext"
 import { AlertCircle } from "lucide-react"
@@ -40,65 +39,20 @@ import { AlertCircle } from "lucide-react"
 export function AddBillingSkeleton() {
   return (
     <Card className="w-full rounded-xl bg-white shadow-sm">
-      <CardContent className="space-y-6 p-6 grid grid-cols-12 gap-6">
-        {/* Company */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            {/* Label Skeleton */}
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            {/* Input Skeleton */}
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
+          </div>
+        ))}
 
-        {/* Billing Frequency */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Type */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Month */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Billing Date */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Cost */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Due Days */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Tax Percentage */}
-        <div className="col-span-12 sm:col-span-4">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-10 w-full rounded-md" />
-        </div>
-
-        {/* Notes */}
-        <div className="col-span-12">
-          <Skeleton className="mb-2 h-5 w-40" />
-          <Skeleton className="h-24 w-full rounded-md" />
-        </div>
-
-        {/* Buttons */}
-        <div className="col-span-12 mt-4 flex justify-end">
-          <Skeleton className="h-10 w-24 rounded-md" />
-          <Skeleton className="ml-4 h-10 w-24 rounded-md" />
+        {/* Buttons Skeleton */}
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
         </div>
       </CardContent>
     </Card>
@@ -119,7 +73,7 @@ const billingSchema = z.object({
   .refine((val) => Number(val) > 0, {
     message: "Cost must be greater than 0",
   }),
-  billing_month: z.string().nonempty("Billing month is required"),
+  billing_month: z.string().optional(),
   billing_date: z.string().nonempty("Billing day is required"),
   billing_due_days: z
   .string()
@@ -144,10 +98,19 @@ const billingSchema = z.object({
   }),
   invoice_notes: z.string().optional(),
   total: z.string().optional(),
-})
+}).refine(
+  (data) => {
+    if (data.billing_frequency === "monthly") return true;
+    return !!data.billing_month;
+  },
+  {
+    message: "Billing month is required",
+    path: ["billing_month"],
+  }
+)
 
 type BillingFormValues = z.infer<typeof billingSchema>
-export const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
+const preventLeadingSpace = (value?: string) => (e: React.KeyboardEvent<HTMLInputElement>) => {
   if (["Backspace", "Delete", "Tab", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
   if ((value?.length ?? 0) === 0 && e.key === " ") {
     e.preventDefault();
@@ -167,6 +130,8 @@ const AddBillingForm: React.FC = () => {
     billing_frequency_options: [],
     billing_type_options: [],
     months: [],
+    month_dates: {},
+ 
   })
   const [costText, setCostText] = useState('')
   const [employeeCount, setEmployeeCount] = useState(0)
@@ -194,48 +159,41 @@ const AddBillingForm: React.FC = () => {
   const { mutateAsync: createBill, isPending: creating } = useCreateBill();
   const { mutateAsync: updateBill, isPending: updating } = useUpdateBill();
 
-  const loading = loadingDropdowns || loadingBilling || creating || updating;
   useEffect(() => {
-    const fetchData = async () => {
-       setLoadingDropdowns(true)
+    const fetchFormAndBilling = async () => {
+      setLoadingDropdowns(true);
+      setLoadingBilling(true);
       try {
-      const resellerId = company?.reseller_id ?? 0;
-       const res = await getBillingFormData(resellerId);
-        setFormData(res)
-      }  catch {
-        toast.error("Failed to load form data", { duration: 3000 })
+        const resellerId = company?.reseller_id ?? 0;
+        const formRes = await getBillingFormData(resellerId);
+        setFormData(formRes);
+        if (billingId) {
+          const billingData = await getBillById(billingId);
+          const companyId = String(billingData.company_id ?? "");
+          form.reset({
+            company_id: companyId,
+            billing_frequency: billingData.billing_frequency ?? "",
+            billing_type: billingData.billing_type ?? "",
+            cost: String(billingData.cost ?? ""),
+            billing_month: String(billingData.billing_month ?? ""),
+            billing_date: String(billingData.billing_date ?? ""),
+            billing_due_days: String(billingData.billing_due_days ?? ""),
+            tax_percentage: String(billingData.tax_percentage ?? ""),
+            invoice_notes: billingData.invoice_notes ?? "",
+            total: billingData.total !== undefined ? Number(billingData.total).toFixed(2) : "0.00", 
+          });
+        }
+      } catch (error) {
+        toast.error("Failed to load form data", { duration: 3000 });
+        console.error(error);
       } finally {
-        setLoadingDropdowns(false)
+        setLoadingDropdowns(false);
+        setLoadingBilling(false);
       }
-    }
-    fetchData()
-  }, [])
+    };
+    fetchFormAndBilling();
+  }, [billingId, company?.reseller_id]);
 
-  useEffect(() => {
-    const fetchBilling = async () => {
-      if (!billingId) return
-      setLoadingBilling(true)
-      try {
-        const billingData = await getBillById(billingId)
-        form.reset({
-          company_id: String(billingData.company_id ?? ""),
-          billing_frequency: billingData.billing_frequency ?? "",
-          billing_type: billingData.billing_type ?? "",
-          cost: String(billingData.cost ?? ""),
-          billing_month: String(billingData.billing_month ?? ""),
-          billing_date: String(billingData.billing_date ?? ""),
-          billing_due_days: String(billingData.billing_due_days ?? ""),
-          tax_percentage: String(billingData.tax_percentage ?? ""),
-          invoice_notes: billingData.invoice_notes ?? "",
-        })
-      } catch {
-        toast.error("Failed to load form data", { duration: 3000 })
-      } finally {
-        setLoadingBilling(false)
-      }
-    }
-    fetchBilling()
-  }, [billingId])
 
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
@@ -245,7 +203,7 @@ const AddBillingForm: React.FC = () => {
       billing_frequency: data.billing_frequency,
       billing_type: data.billing_type,
       cost: Number(data.cost),
-      billing_month: Number(data.billing_month),
+      billing_month: data.billing_frequency === "monthly" ? null : Number(data.billing_month),
       billing_date: Number(data.billing_date),
       billing_due_days: Number(data.billing_due_days),
       tax_percentage: Number(data.tax_percentage),
@@ -285,8 +243,17 @@ const AddBillingForm: React.FC = () => {
       }
     }
   }
+  const selectedMonth = form.watch("billing_month");
+    const billingDateOptions = React.useMemo(() => {
+    const monthNumber = Number(selectedMonth);
+    if (!selectedMonth) {
+      return Array.from({ length: 31 }, (_, i) => i + 1);
+    }
+    const totalDays = formData.month_dates[monthNumber];
+    return Array.from({ length: totalDays }, (_, i) => i + 1);
+  }, [selectedMonth, formData.month_dates]);
 
-  const billingDateOptions = Array.from({ length: 30 }, (_, i) => i + 1)
+
   const watchBillingFrequency = form.watch("billing_frequency")
   const watchType = form.watch("type")
   const watchBillingType = form.watch("billing_type")
@@ -371,7 +338,7 @@ useEffect(() => {
       </PageHeader>
       
           <Main className="bg-white px-4 py-6">
-            {loading ? (
+            {loadingDropdowns || loadingBilling ? (
                 <AddBillingSkeleton />
               ) : (
               <Form {...form}>
@@ -492,7 +459,11 @@ useEffect(() => {
                       label: "Billing Month",
                       options: formData.months,
                     },
-                  ].map(({ name, label, options }) => (
+                  ].map(({ name, label, options }) => {
+                     if (name === "billing_month" && watchBillingFrequency === "monthly") {
+                      return null;
+                    }
+                   return (
                     <div key={name} className="col-span-12 sm:col-span-4">
                       <FormField
                         control={form.control}
@@ -505,11 +476,12 @@ useEffect(() => {
                               {label} <span className="text-red-500">*</span>
                             </FormLabel>
                             <FormControl>
-                              <Select value={field.value} onValueChange={field.onChange}>
+                              <Select value={field.value ?? ''} onValueChange={field.onChange}>
                                 <SelectTrigger className="w-full">
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
+                                  <div className="max-h-64 overflow-y-auto">
                                   {options.map((opt) => {
                                     let displayLabel = opt.label;
                                     if (name === "billing_type" && opt.value === "employee") {
@@ -522,6 +494,7 @@ useEffect(() => {
                                       </SelectItem>
                                     );
                                   })}
+                                  </div>
                                 </SelectContent>
                               </Select>
                             </FormControl>
@@ -535,7 +508,7 @@ useEffect(() => {
                         )}}
                       />
                     </div>
-                  ))}
+                  )})}
 
                   
 
@@ -549,7 +522,7 @@ useEffect(() => {
                         return (
                         <FormItem>
                           <FormLabel className="gap-1">
-                            Billing Days <span className="text-red-500">*</span>
+                            Billing Generation Date <span className="text-red-500">*</span>
                           </FormLabel>
                           <FormControl>
                             <Select value={field.value} onValueChange={field.onChange}>
@@ -557,11 +530,13 @@ useEffect(() => {
                                 <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
+                                <div className="max-h-64 overflow-y-auto">
                                 {billingDateOptions.map((day) => (
                                   <SelectItem key={day} value={String(day)}>
                                     {day}
                                   </SelectItem>
                                 ))}
+                                </div>
                               </SelectContent>
                             </Select>
                           </FormControl>
@@ -629,7 +604,7 @@ useEffect(() => {
                                 type="number"
                                 placeholder={`Enter ${label}`}
                                 {...field}
-                                onKeyDown={preventLeadingSpace(field.value)}
+                                onKeyDown={preventLeadingSpace(field.value ?? '')}
                               />
                             </FormControl>
                              {fieldError && (

@@ -1,13 +1,12 @@
-import { Checkbox } from '@/components/ui/checkbox'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Check, EllipsisVertical, Loader2 } from 'lucide-react'
+import { Check, EllipsisVertical, Loader2, PencilLine, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ColumnDef } from '@tanstack/react-table';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Button } from '@/components/ui/button'
-import EditIcon from '@/assets/Employee/EditIcon.svg'
+// import EditIcon from '@/assets/Employee/EditIcon.svg'
 // import linkIcon from '@/assets/Employee/linkIcon.svg'
-import cancelicon from '@/assets/Employee/cancelicon.svg'
+// import cancelicon from '@/assets/Employee/cancelicon.svg'
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { terminateEmployee } from '@/api/Employee';
 // import LockIcon from '@/assets/Employee/LockIcon.svg'
@@ -32,8 +31,8 @@ export interface Employee {
 
 
 export const getEmployeeColumns = ({
-    selectedRows,
-    toggleRow,
+    // selectedRows,
+    // toggleRow,
     onStatusChangeSuccess,
     // firstRecord
 }: any): ColumnDef<Employee, any>[] => [
@@ -55,20 +54,20 @@ export const getEmployeeColumns = ({
                 return (
                     <div className="flex items-center gap-4 pl-2">
                         {/* ✅ Checkbox moved here */}
-                        <Checkbox
+                        {/* <Checkbox
                             checked={!!selectedRows[emp.id]}
                             onClick={(e) => {
                                 e.stopPropagation()
                                 toggleRow(e, emp)
                             }}
                             className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
-                        />
+                        /> */}
 
                         {/* ✅ Name + Email section */}
                         <div className="flex items-center gap-3">
                             <Avatar>
                                 <AvatarImage src={emp?.profile_picture || ''} />
-                                <AvatarFallback className="font-bold" style={{ color: color.text, backgroundColor: color.bg }}>
+                                <AvatarFallback className="font-normal" style={{ color: color.text, backgroundColor: color.bg }}>
                                     {emp?.first_name
                                         ? emp.first_name.charAt(0).toUpperCase()
                                         : "?"}
@@ -124,174 +123,6 @@ export const getEmployeeColumns = ({
             },
             size: 100,
         },
-        // {
-        //     id: 'action',
-        //     header: () => (
-        //         <div className="font-semibold w-[100px]">Action</div>
-        //     ),
-        //     cell: ({ row }) => {
-        //         const emp = row.original
-        //         const ellipsisRef = useRef<HTMLDivElement>(null)
-        //         const [menuOpen, setMenuOpen] = useState(false)
-
-        //         return (
-        //             <div className='flex items-center gap-4 relative'>
-        //                 <div ref={ellipsisRef} className="cursor-pointer px-2" onClick={e => {
-        //                     e.stopPropagation()
-        //                     setMenuOpen(!menuOpen)
-        //                 }}>
-        //                     <EllipsisVertical className="h-4 w-4" />
-        //                 </div>
-        //                 {/* <ActionMenu open={menuOpen} anchorEl={ellipsisRef.current} onClose={() => setMenuOpen(false)} /> */}
-        //             </div>
-        //         )
-        //     },
-        // }
-
-
-        //         {
-        //             id: "action",
-        //             header: () => <div className="font-semibold">Action</div>,
-        //             cell: ({ row }: any) => {
-        //                 const emp = row.original;
-        //                 // const [open, setOpen] = useState(false);
-        //                 const { identifier } = useParams({ strict: false });
-        //                 const navigate = useNavigate();
-        //                 const [popoverOpen, setPopoverOpen] = useState(false);
-        //                 const [dialogOpen, setDialogOpen] = useState(false);
-        //                 const [loading, setLoading] = useState(false);
-        //                 const status = emp.status?.toLowerCase() ?? "";
-        //                 const permission = usePermissionStore((state) => state.permissions);
-        //                 console.log(permission);
-        //                 const onEdit = () => {
-        //                     setPopoverOpen(true);
-        //                     navigate({ to: `/${identifier}/employees/edit/${emp.id}` });
-        //                 };
-
-        //                 const handleToggleStatus = async () => {
-        //                     setLoading(true);
-        //                     try {
-        //                         await terminateEmployee(emp.id);
-        //                         // onTerminateSuccess?.(emp.id);
-        //                         const newStatus = emp.status?.toLowerCase() === "active" ? "Inactive" : "Active";
-        //                         onStatusChangeSuccess?.(emp.id, newStatus);
-        //                         toast.success(
-        //                             newStatus === "Inactive" ? "Employee terminated successfully!" : "Employee activated successfully!", { duration: 3000 });
-        //                     } catch (error) {
-        //                         toast.error(
-        //                             emp.status?.toLowerCase() === "active" ? "Termination failed!" : "Activation failed!", { duration: 3000 });
-        //                         console.error("Termination failed", error);
-        //                     } finally {
-        //                         setLoading(false);
-        //                         setDialogOpen(false);
-        //                         setPopoverOpen(false);
-        //                     }
-        //                 };
-        //                 useEffect(() => {
-        //                     if (dialogOpen) setPopoverOpen(true);
-        //                     if (!dialogOpen) setPopoverOpen(false);
-        //                 }, [dialogOpen]);
-        //                 // const onActivationLink = () => {
-        //                 //     setOpen(false)
-        //                 //     // your activation link logic
-        //                 //     console.log('Activation Link', emp)
-        //                 // }
-
-        //                 // const onResetPassword = () => {
-        //                 //     setOpen(false)
-        //                 //     // your reset password logic
-        //                 //     console.log('Reset Password', emp)
-        //                 // }
-
-        //                 return (
-        //                     <div className="relative flex items-center w-full">
-        //                         <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
-        //                             <PopoverTrigger asChild>
-        //                                 <Button size="icon" variant="ghost" aria-label="Open action menu">
-        //                                     <EllipsisVertical className="w-4 h-4" />
-        //                                 </Button>
-        //                             </PopoverTrigger>
-        //                             <PopoverContent className="w-[155px] p-0 right-0 absolute" align='end'>
-        //                                 <div className="flex flex-col gap-2 w-full">
-        //                                     {permission.includes('employees.edit') && 
-        //                                     <button
-        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
-        //                                         onClick={onEdit}
-        //                                     >
-        //                                         <img src={EditIcon} alt="editIcon" />
-        //                                         Edit
-        //                                     </button>
-        //                                      }
-        //                                      {permission.includes('employees.delete') && 
-        //                                     <button
-        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4 text-sm font-semibold text-[#64748B]"
-        //                                         onClick={() => {
-        //                                             // setPopoverOpen(false);
-        //                                             setDialogOpen(true);
-        //                                         }}
-        //                                     >
-        //                                         {status === "active" ? <img src={cancelicon} alt="cancelIcon" /> : <Check className='w-4 h-4' />}
-        //                                         {/* <img src={cancelicon} alt="cancelIcon" /> */}
-        //                                         {status === "active" ? "Terminate" : "Activate"}
-        //                                     </button>
-        //                                     }
-        //                                     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        //                                         <DialogContent className="sm:max-w-[425px]">
-        //                                             <DialogHeader>
-        //                                                 <DialogTitle>{status === "active" ? "Terminate" : "Activate"} Employee</DialogTitle>
-        //                                                 <DialogDescription>
-        //                                                     Are you sure you want to {status === "active" ? "terminate" : "activate"} {emp.first_name} {emp.last_name}?
-        //                                                 </DialogDescription>
-        //                                             </DialogHeader>
-        //                                             <DialogFooter>
-        //                                                 <DialogClose asChild>
-        //                                                     <Button variant="outline" disabled={loading}>
-        //                                                         Cancel
-        //                                                     </Button>
-        //                                                 </DialogClose>
-        //                                                 <Button
-        //                                                     onClick={handleToggleStatus}
-        //                                                     variant={status === "active" ? "destructive" : "default"}
-        //                                                     disabled={loading}
-        //                                                 >
-        //                                                     {loading ? (
-        //                                                         <>
-        //                                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        //                                                             {status === "active" ? "Terminating..." : "Activating..."}
-        //                                                         </>
-        //                                                     ) : (
-        //                                                         status === "active" ? "Terminate" : "Activate"
-        //                                                     )}
-        //                                                 </Button>
-        //                                             </DialogFooter>
-        //                                         </DialogContent>
-        //                                     </Dialog>
-        //                                     {/* <button
-        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
-        // "
-        //                                         onClick={onActivationLink}
-        //                                     >
-        //                                         <img src={linkIcon} alt="linkIcon" />
-        //                                         Activation Link
-        //                                     </button>
-        //                                     <button
-        //                                         className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm font-bold whitespace-nowrap
-        // "
-        //                                         onClick={onResetPassword}
-        //                                     >
-        //                                         <img src={LockIcon} alt="LockIcon" />
-        //                                         Reset Password
-        //                                     </button> */}
-        //                                 </div>
-        //                             </PopoverContent>
-        //                         </Popover>
-        //                     </div>
-        //                 )
-        //             }
-        //         }
-
-
-
         {
             id: "action",
             header: () => <div className="font-semibold">Action</div>,
@@ -308,6 +139,9 @@ export const getEmployeeColumns = ({
                 // Check user permissions
                 const canEdit = permission.includes('employees.edit') && emp.id !== 1;
                 const canDelete = permission.includes('employees.delete') && emp.id !== 1;
+                
+                // const canEdit = permission.includes('employees.edit') ;
+                // const canDelete = permission.includes('employees.delete') ;
                 const hasAnyAction = canEdit || canDelete;
 
                 const onEdit = () => {
@@ -323,8 +157,8 @@ export const getEmployeeColumns = ({
                         onStatusChangeSuccess?.(emp.id, newStatus);
                         toast.success(
                             newStatus === "Inactive"
-                                ? "Employee terminated successfully!"
-                                : "Employee activated successfully!",
+                                ? "Employee inactivated successfully"
+                                : "Employee activated successfully",
                             { duration: 3000 }
                         );
                     } catch (error) {
@@ -361,13 +195,14 @@ export const getEmployeeColumns = ({
                                 </PopoverTrigger>
 
                                 <PopoverContent className="w-[155px] p-0 right-0 absolute" align="end">
-                                    <div className="flex flex-col gap-2 w-full">
+                                    <div className="flex flex-col w-full">
                                         {canEdit && (
                                             <button
                                                 className="flex items-center gap-2 cursor-pointer hover:bg-[#F3F4F8] h-full py-2 px-4 text-sm display font-semibold text-[#64748B]"
                                                 onClick={onEdit}
                                             >
-                                                <img src={EditIcon} alt="editIcon" />
+                                                {/* <img src={EditIcon} alt="editIcon" /> */}
+                                                <PencilLine className="w-5 h-5 text-muted-foreground" />
                                                 Edit
                                             </button>
                                         )}
@@ -378,11 +213,12 @@ export const getEmployeeColumns = ({
                                                 onClick={() => setDialogOpen(true)}
                                             >
                                                 {status === "active" ? (
-                                                    <img src={cancelicon} alt="cancelIcon" />
+                                                    // <img src={cancelicon} alt="cancelIcon" />
+                                                    <X className="w-5 h-5 text-muted-foreground" />
                                                 ) : (
-                                                    <Check className="w-4 h-4" />
+                                                    <Check className="w-5 h-5 text-muted-foreground" />
                                                 )}
-                                                {status === "active" ? "Deactivate" : "Activate"}
+                                                {status === "active" ? "Inactivate" : "Activate"}
                                             </button>
                                         )}
 
@@ -390,11 +226,11 @@ export const getEmployeeColumns = ({
                                             <DialogContent className="sm:max-w-[425px]">
                                                 <DialogHeader>
                                                     <DialogTitle>
-                                                        {status === "active" ? "Deactivate" : "Activate"} Employee
+                                                        {status === "active" ? "Inactivate" : "Activate"} Employee
                                                     </DialogTitle>
                                                     <DialogDescription>
                                                         Are you sure you want to{" "}
-                                                        {status === "active" ? "deactivate" : "activate"}{" "}
+                                                        {status === "active" ? "Inactivate" : "activate"}{" "}
                                                         {emp.first_name} {emp.last_name}?
                                                     </DialogDescription>
                                                 </DialogHeader>
@@ -412,10 +248,10 @@ export const getEmployeeColumns = ({
                                                         {loading ? (
                                                             <>
                                                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                                {status === "active" ? "Deactivating..." : "Activating..."}
+                                                                {status === "active" ? "Inactivating..." : "Activating..."}
                                                             </>
                                                         ) : (
-                                                            status === "active" ? "Deactivate" : "Activate"
+                                                            status === "active" ? "Inactivate" : "Activate"
                                                         )}
                                                     </Button>
                                                 </DialogFooter>

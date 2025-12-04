@@ -2,6 +2,8 @@ import { useState } from "react"
 import type { ColumnDef } from "@tanstack/react-table"
 import { FileText, Bell, PlusCircle, MoreVertical, ArrowUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import dayjs from "dayjs";
+
 // import { Checkbox } from "@/components/ui/checkbox"
 import {
   Popover,
@@ -33,6 +35,7 @@ export interface Invoice {
   status: string
   payment_date: string
   paid_amount:string
+  due_date:string
 }
 
 export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
@@ -91,16 +94,16 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     ),
   },
   {
-    accessorKey: "client",
+    accessorKey: "company_name",
     header: ({column}) => (
     <Button
         variant="ghost"
         className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
         onClick={() =>
-              column.toggleSorting(column.getIsSorted() === "asc")
-            }
+          column.toggleSorting(column.getIsSorted() === "asc")
+        }
           >
-          Client
+          Companies
             <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
           </Button>
     ),
@@ -109,7 +112,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
     ),
   },
   {
-    accessorKey: "frequency",
+    accessorKey: "billing_frequency",
     header: ({column}) => (
        <Button
         variant="ghost"
@@ -124,38 +127,47 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
     ),
     cell: ({ row }) => (
-      <div className="text-gray-600">
-        {row.original.billing_frequency?.toUpperCase() ?? "-"}
-      </div>
+     <div className="text-gray-600 capitalize">
+      {row.original.billing_frequency ?? "-"}
+     </div>
 
     ),
   },
   {
-    accessorKey: "total",
-    header: () => <div className="w-15 font-semibold">$Total</div>,
+    accessorKey: "total_amount",
+    header: () => <div className="w-15 font-semibold">Total Cost</div>,
       cell: ({ row }) => {
       // Convert string to numbers
       const total = Number(row.original.total_amount);
       return (
         <div className="font-semibold">
-          {total.toFixed(2)}
+          ${total.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
         </div>
       );
     },
 
   },
-  {
-    accessorKey: "paid",
-    header: () => <div className="w-15 font-semibold">$Paid</div>,
-    cell: ({ row }) => { 
-      
-      return (
-      <div className="font-semibold text-green-600">{row.original.paid_amount}</div>
-    )} ,
+{
+  accessorKey: "paid",
+  header: () => <div className="w-15 font-semibold">Paid</div>,
+  cell: ({ row }) => {
+    const paidAmount = Number(row.original.paid_amount || 0);
+
+    return (
+      <div className="font-semibold text-green-600">
+        $
+        {paidAmount.toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}
+      </div>
+    );
   },
+},
+
   {
     accessorKey: "due",
-    header: () => <div className="w-15 font-semibold">$Due</div>,
+    header: () => <div className="w-15 font-semibold">Due</div>,
     cell: ({ row }) => {
       // Convert string to numbers
         const total = Number(row.original.total_amount);
@@ -165,7 +177,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div className="font-semibold">
-          {dueAmount.toFixed(2)}
+          ${dueAmount.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2,})}
         </div>
       );
     },
@@ -211,16 +223,16 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
 
       return (
         <div
-          className={`flex items-center justify-center capitalize gap-2 p-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
+          className={`flex items-center justify-center max-w-[120px] capitalize gap-2 px-2 py-1 ${colors.bg} ${colors.text} rounded-sm text-sm font-semibold`}
         >
-          <span className={`w-2 h-2 rounded-full ${colors.dot}`} />
-          {uiStatus}
+          <span className={`w-2 h-2 rounded-full flex-shrink-0 ${colors.dot}`} />
+          <div className="truncate">{uiStatus}</div>
         </div>
       )
     },
   },
   {
-    accessorKey: "paymentDate",
+    accessorKey: "payment_date",
     header: ({column}) =>
        (
        <Button
@@ -230,7 +242,7 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
               column.toggleSorting(column.getIsSorted() === "asc")
             }
           >
-          Payment Date
+          Paid Date
             <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
           </Button>
 
@@ -239,6 +251,30 @@ export const getInvoiceColumns = (): ColumnDef<Invoice, any>[] => [
       <div className="text-gray-600">{row.original.payment_date}</div>
     ),
   },
+  {
+    accessorKey: "due_date",
+    header: ({column}) =>
+       (
+       <Button
+        variant="ghost"
+        className="font-semibold flex items-center gap-1 hover:bg-transparent !p-0 !px-0 !py-0 "
+        onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
+          >
+          Due Date
+            <ArrowUpDown className="ml-1 h-4 w-4 text-gray-800" />
+          </Button>
+
+    ),
+ cell: ({ row }) => (
+  <div className="text-gray-600">
+    {dayjs(row.original.due_date).format("MM/DD/YYYY")}
+  </div>
+),
+
+  },
+  
   {
     id: "action",
     header: () => <div className="text-center font-semibold">Action</div>,

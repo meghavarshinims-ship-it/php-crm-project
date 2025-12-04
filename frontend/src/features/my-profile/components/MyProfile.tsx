@@ -18,6 +18,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent,
   AlertDialogHeader, AlertDialogTitle, AlertDialogDescription,
   AlertDialogFooter, AlertDialogCancel, AlertDialogAction 
 } from "@/components/ui/alert-dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 
 const MyProfile = () => {
     const textRef = useRef<HTMLDivElement | null>(null)
@@ -76,6 +77,7 @@ const MyProfile = () => {
     const [phone, setPhone] = useState<string>('')
     const [telephone, settelePhone] = useState<string>("");
     const [attachedFileData, setAttachedFileData] = useState<any[]>([])
+    const [confirmDialog, setConfirmDialog] = useState(false);
     
 
 
@@ -724,9 +726,8 @@ const MyProfile = () => {
                         <Input
                             placeholder="Enter First name"
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs  !placeholder:text-xs
-                    ${errors.firstName ? "border-red-500 focus-visible:ring-red-500" : ""}`}
+                                        !text-sm placeholder:text-xs  !placeholder:text-xs
+                    ${errors.firstName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={firstName}
                             maxLength={50}
                             onChange={(e) => {
@@ -754,13 +755,12 @@ const MyProfile = () => {
                         <label
                             className={`block text-sm font-medium mb-1 `}
                         >
-                            Last Name
+                            Last Name<span className='text-destructive'>*</span>
                         </label>
                         <Input
                             placeholder="Enter Last name"
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5 
-                focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500" : ""}`}
+                                        !text-sm placeholder:text-xs !placeholder:text-xs ${errors.lastName ? "border-red-500 focus-visible:ring-red-200" : ""}`}
                             value={lastName}
                             maxLength={50}
                             onChange={(e) => {
@@ -805,8 +805,7 @@ const MyProfile = () => {
                             value={email}
                             onChange={handleEmailChange}
                             className={`w-full text-xs sm:text-sm rounded-md border py-4.5
-                    focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                    focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500" : " "}`}
+                                        !text-sm placeholder:text-xs !placeholder:text-xs ${emailError ? "border-red-500 focus-visible:ring-red-200" : " "}`}
                             
                         />
                         {emailError && <p className="text-xs  text-red-500 mt-1">{emailError}</p>}
@@ -826,8 +825,7 @@ const MyProfile = () => {
                                 onChange={(_, __, ___, formattedValue) => {
                                     setPhone(formattedValue)
                                 }}
-                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                            focus-visible:bg-blue-50'
+                                inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
                                 buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white '
                                 dropdownClass='overflow-auto top-8'
                                 inputStyle={{ width: '100% !important' }}
@@ -874,8 +872,7 @@ const MyProfile = () => {
                             onChange={(_, __, ___, formattedValue) => {
                                 settelePhone(formattedValue)
                             }}
-                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                        focus-visible:bg-blue-50'
+                            inputClass='flex items-center border border-[#D1D5DB] rounded-md overflow-hidden bg-white focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]'
                             buttonClass='flex items-center gap-1 px-2 py-2 border-r border-[#e2e8f0] min-w-[20px] bg-white'
                             dropdownClass='overflow-auto top-8'
                             inputStyle={{ width: '100% !important' }}
@@ -913,8 +910,7 @@ const MyProfile = () => {
                                 onFocus={handleCalendarFocus}
                                 autoComplete="off"
                                 className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
-                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                             !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
 
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -931,7 +927,7 @@ const MyProfile = () => {
                             </div>
 
                             {isCalendarDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredCalendars.length > 0 ? (
                                         filteredCalendars.map((cal) => (
                                             <div
@@ -973,8 +969,7 @@ const MyProfile = () => {
                                 onFocus={handleLanguageFocus}
                                 autoComplete="off"
                                 className="w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
-                       focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                       focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                            !text-sm placeholder:text-xs !placeholder:text-xs"
                             />
 
                             <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -991,7 +986,7 @@ const MyProfile = () => {
                             </div>
 
                             {isLanguageDropdownOpen && (
-                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[999] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredLanguages.length > 0 ? (
                                         filteredLanguages.map((lan) => (
                                             <div
@@ -1033,8 +1028,7 @@ const MyProfile = () => {
                                 onFocus={handleTimezoneFocus}
                                 autoComplete="off"
                                 className={`w-full pr-20 text-xs sm:text-sm rounded-md border py-4.5
-                                            focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                            focus-visible:bg-blue-50 !text-sm placeholder:text-xs 
+                                            !text-sm placeholder:text-xs 
                                             ${time ? 'placeholder:text-black' : 'placeholder:text-gray-400'}`}
                             />
 
@@ -1052,7 +1046,7 @@ const MyProfile = () => {
                             </div>
 
                             {isTimezoneDropdownOpen && (
-                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-md max-h-60 overflow-auto text-sm">
+                                <div className="absolute z-[15] mt-1 w-full bg-white border border-gray-200 rounded-md shadow-md max-h-60 overflow-auto text-sm">
                                     {filteredTimeZones.length > 0 ? (
                                         filteredTimeZones.map((tz) => (
                                             <div
@@ -1096,8 +1090,7 @@ const MyProfile = () => {
                                     name="current-password"
                                     autoComplete="new-password"
                                     className="w-full text-xs sm:text-sm rounded-md border pr-10 py-4.5
-                                        focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500
-                                        focus-visible:bg-blue-50 !text-sm placeholder:text-xs !placeholder:text-xs"
+                                                !text-sm placeholder:text-xs !placeholder:text-xs"
                                  
                                 />
                                 {errors.currentPassword && (
@@ -1131,7 +1124,7 @@ const MyProfile = () => {
                                     placeholder='Enter new password'
                                     value={newPassword}
                                     onChange={(e) => handlePasswordChange(e.target.value)}
-                                    className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-10  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${passwordError && newPassword.length > 0 ? 'border-red-500' : newPassword.length > 0 && !passwordError ? 'border-green-500' : 'border-gray-300'}`}
                                    
                                 />
                                 <button
@@ -1201,7 +1194,7 @@ const MyProfile = () => {
                                     placeholder='Confirm new password'
                                     value={confirmPassword}
                                     onChange={(e) => handleConfirmPasswordChange(e.target.value)}
-                                    className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs focus-visible:border-blue-500 focus-visible:bg-blue-50 focus-visible:ring-2 focus-visible:ring-blue-500 sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
+                                    className={`pr-12  !placeholder:text-xs w-full rounded-md border !text-sm text-xs py-4.5 placeholder:text-xs sm:text-sm ${confirmPasswordError ? 'border-red-500' : confirmPassword.length > 0 && !confirmPasswordError ? 'border-green-500' : 'border-gray-300'}`}
                                   
                                 />
                                 <button
@@ -1337,7 +1330,7 @@ const MyProfile = () => {
 
             {/* Update button with call */}
             <div className="mt-6 flex justify-end pr-4 sm:pr-6">
-                <Button className="bg-[#5D5BD4] text-white  px-3 py-3 text-sm rounded" onClick={handleUpdateProfile}>
+                <Button className="bg-[var(--crm-btn-color)] text-white  px-3 py-3 text-sm rounded" onClick={() => setConfirmDialog(true)}>
                     {loading ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1348,6 +1341,33 @@ const MyProfile = () => {
                     )}
                 </Button>
             </div>
+            <Dialog open={confirmDialog} onOpenChange={setConfirmDialog}>
+                    <DialogContent className="sm:max-w-[425px]">
+                        <DialogHeader>
+                            <DialogTitle>Confirm Update</DialogTitle>
+                            <DialogDescription>
+                                Are you sure you want to apply changes to your company account?
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <Button variant="outline" disabled={loading}>
+                                    Cancel
+                                </Button>
+                            </DialogClose>
+                            <Button
+                                variant="destructive"
+                                onClick={() => {
+                                    handleUpdateProfile();
+                                    setConfirmDialog(false);
+                                }}
+                                disabled={loading}
+                            >
+                                {loading ? "Updating..." : "Yes, Apply"}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
         </>
     );
 };

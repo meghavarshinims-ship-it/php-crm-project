@@ -31,6 +31,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { buildApiParams } from "./FiltersPanel"
 
 type Deal = {
     id: string
@@ -185,7 +186,7 @@ function DraggableCard({ deal }: { deal: Deal }) {
                         <div className="flex items-center gap-2">
                             <img src={OpportunityAmount} alt="amt" />
                             <p className="text-xs text-gray-500">
-                                Opportunity Amount: <span className="font-semibold text-black">{deal.value}</span>
+                                Opportunity Amount: <span className="font-semibold text-black">$ {formatAmount(Number(deal?.value?.split("$")[1] ?? 0))}</span>
                             </p>
                         </div>
 
@@ -286,6 +287,14 @@ function DraggableCard({ deal }: { deal: Deal }) {
     )
 }
 
+function formatAmount(value: number) {
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(value);
+}
+
+
 function Column({
     column,
     onDrop,
@@ -339,7 +348,7 @@ function Column({
                     throttledLoadMore();
                 }
             },
-            { 
+            {
                 threshold: 0.1,
                 rootMargin: '50px' // Start loading slightly before reaching the end
             }
@@ -379,7 +388,7 @@ function Column({
                                     <div className="flex items-center gap-2 text-xs">
                                         <p className="flex items-center gap-2">
                                             <img src={DollorIcon} className="w-4 h-4" alt="price" />
-                                            <span className="text-black font-semibold">${column.totalAmount.toFixed(2)}</span>
+                                            <span className="text-black font-semibold">$ {formatAmount(Number(column?.totalAmount?.toFixed(2)))}</span>
                                         </p>
                                         <span className="text-[#64748B]">{column.count} Leads</span>
                                     </div>
@@ -475,6 +484,8 @@ export default function KanbanBoard() {
 
     const queryClient = useQueryClient();
 
+    const activeFilters = useOpportunitiesStore((state) => state.activeFilters)
+
     // Fetch stages
     const { data: stages, isLoading: stagesLoading } = useQuery({
         queryKey: ['opportunity-stages', selectedPipeline],
@@ -487,22 +498,24 @@ export default function KanbanBoard() {
 
     // Fetch initial opportunities
     const { data: opportunitiesData, isLoading: opportunitiesLoading } = useQuery({
-        queryKey: ['opportunities-kanban', selectedPipeline, identifier],
+        queryKey: ['opportunities-kanban', selectedPipeline, identifier, activeFilters],
         queryFn: async () => {
             if (!selectedPipeline || !identifier) return null;
-            
-            const params: any = {
-                tenantname: identifier,
-                page: 1,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
-            
-            const response = await getOpportunitiesByStage(params);
+
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier,
+                1
+            );
+
+            const response = await getOpportunitiesByStage(params as any);
             return response;
         },
         enabled: !!selectedPipeline && !!identifier,
-        staleTime: 30000, // 30 seconds
+        staleTime: 30000,
         refetchOnWindowFocus: false,
     });
 
@@ -566,22 +579,23 @@ export default function KanbanBoard() {
 
         const nextPage = column.currentPage + 1;
 
-        // Set loading state
-        setColumns(prev => prev.map(col => 
-            col.title === stageName 
+        setColumns(prev => prev.map(col =>
+            col.title === stageName
                 ? { ...col, isLoadingMore: true }
                 : col
         ));
 
         try {
-            const params: any = {
-                tenantname: identifier,
-                page: nextPage,
-                view: 'grid',
-                pipeline_id: selectedPipeline
-            };
+            // ⭐ CHANGED: Use buildApiParams with activeFilters
+            const params = buildApiParams(
+                activeFilters,
+                selectedPipeline,
+                'grid',
+                identifier as string,
+                nextPage
+            );
 
-            const response = await getOpportunitiesByStage(params);
+            const response = await getOpportunitiesByStage(params as any);
             const newStageData = response[stageName];
 
             if (newStageData) {
@@ -606,9 +620,8 @@ export default function KanbanBoard() {
                     return col;
                 }));
             } else {
-                // No more data
-                setColumns(prev => prev.map(col => 
-                    col.title === stageName 
+                setColumns(prev => prev.map(col =>
+                    col.title === stageName
                         ? { ...col, hasMore: false, isLoadingMore: false }
                         : col
                 ));
@@ -616,15 +629,14 @@ export default function KanbanBoard() {
         } catch (error) {
             console.error("Error loading more opportunities:", error);
             toast.error("Failed to load more opportunities");
-            
-            // Reset loading state on error
-            setColumns(prev => prev.map(col => 
-                col.title === stageName 
+
+            setColumns(prev => prev.map(col =>
+                col.title === stageName
                     ? { ...col, isLoadingMore: false }
                     : col
             ));
         }
-    }, [columns, selectedPipeline, identifier]);
+    }, [columns, selectedPipeline, identifier, activeFilters]);
 
     // Mutation for reordering deals
     const reorderMutation = useMutation({
@@ -658,7 +670,7 @@ export default function KanbanBoard() {
         onSuccess: (_, variables) => {
             const stageName = columns.find(col => col.id === variables.stageId)?.title;
             toast.success(`Successfully moved to ${stageName}`, { duration: 3000 });
-            
+
             // Refetch to get updated data
             queryClient.invalidateQueries({ queryKey: ['opportunities-kanban'] });
         },
@@ -668,8 +680,108 @@ export default function KanbanBoard() {
         }
     });
 
-    const handleDrop = async (e: React.DragEvent, targetStageName: string) => {
+    // const handleDrop = async (e: React.DragEvent, targetStageName: string) => {
+    //     e.preventDefault();
+
+    //     if (dragInProgress === false) return;
+
+    //     const dealId = e.dataTransfer.getData("dealId");
+    //     if (!dealId) return;
+
+    //     let sourceStageName: string | null = null;
+    //     let draggedDeal: Deal | null = null;
+
+    //     const previousColumns = [...columns];
+
+    //     // Find the source column and deal
+    //     for (const col of previousColumns) {
+    //         const dealIndex = col.deals.findIndex((d) => String(d.id) === String(dealId));
+    //         if (dealIndex !== -1) {
+    //             draggedDeal = col.deals[dealIndex];
+    //             sourceStageName = col.title;
+    //             break;
+    //         }
+    //     }
+
+    //     if (!draggedDeal || !sourceStageName) {
+    //         console.error("Invalid drag operation");
+    //         return;
+    //     }
+
+    //     // If dropped in the same column, just reorder
+    //     if (sourceStageName === targetStageName) {
+    //         const targetColumn = previousColumns.find(col => col.title === targetStageName);
+    //         if (targetColumn) {
+    //             const orderData = targetColumn.deals.map((d, i) => ({
+    //                 id: Number(d.id),
+    //                 order: i + 1,
+    //             }));
+
+    //             reorderMutation.mutate({
+    //                 stageId: targetColumn.id,
+    //                 order: orderData
+    //             });
+    //         }
+    //         return;
+    //     }
+
+    //     // Optimistic UI update: Move deal to new column
+    //     const newColumns = previousColumns.map((col) => {
+    //         if (col.title === sourceStageName) {
+    //             return {
+    //                 ...col,
+    //                 deals: col.deals.filter((d) => String(d.id) !== String(dealId)),
+    //                 count: col.count - 1,
+    //                 totalAmount: col.totalAmount - parseFloat(draggedDeal!.value.replace('$', ''))
+    //             };
+    //         } else if (col.title === targetStageName) {
+    //             return {
+    //                 ...col,
+    //                 deals: [...col.deals, draggedDeal!],
+    //                 count: col.count + 1,
+    //                 totalAmount: col.totalAmount + parseFloat(draggedDeal!.value.replace('$', ''))
+    //             };
+    //         }
+    //         return col;
+    //     });
+
+    //     setColumns(newColumns);
+
+    //     try {
+    //         // Get target stage ID
+    //         const targetColumn = newColumns.find(col => col.title === targetStageName);
+
+    //         if (targetColumn) {
+    //             // First update the stage
+    //             await updateStageMutation.mutateAsync({
+    //                 dealId: Number(dealId),
+    //                 stageId: targetColumn.id,
+    //                 contact_id: draggedDeal?.contact_id,
+    //                 opportunity_name: draggedDeal?.opp_name
+    //             });
+
+    //             // Then reorder
+    //             const orderData = targetColumn.deals.map((d, i) => ({
+    //                 id: Number(d.id),
+    //                 order: i + 1,
+    //             }));
+
+    //             await reorderMutation.mutateAsync({
+    //                 stageId: targetColumn.id,
+    //                 order: orderData
+    //             });
+    //         }
+
+    //     } catch (error) {
+    //         console.error("Error during drag and drop:", error);
+    //         // Revert to previous state on error
+    //         setColumns(previousColumns);
+    //         // toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
+    //     }
+    // };
+    const handleDrop = async (e: React.DragEvent, targetStageName: string, dropIndex?: number) => {
         e.preventDefault();
+        e.stopPropagation();
 
         if (dragInProgress === false) return;
 
@@ -678,6 +790,7 @@ export default function KanbanBoard() {
 
         let sourceStageName: string | null = null;
         let draggedDeal: Deal | null = null;
+        let sourceIndex: number = -1;
 
         const previousColumns = [...columns];
 
@@ -687,6 +800,7 @@ export default function KanbanBoard() {
             if (dealIndex !== -1) {
                 draggedDeal = col.deals[dealIndex];
                 sourceStageName = col.title;
+                sourceIndex = dealIndex;
                 break;
             }
         }
@@ -696,22 +810,57 @@ export default function KanbanBoard() {
             return;
         }
 
-        // If dropped in the same column, just reorder
+        // If dropped in the same column, reorder
         if (sourceStageName === targetStageName) {
             const targetColumn = previousColumns.find(col => col.title === targetStageName);
-            if (targetColumn) {
-                const orderData = targetColumn.deals.map((d, i) => ({
+            if (!targetColumn) return;
+
+            // If no dropIndex provided or same position, do nothing
+            if (dropIndex === undefined || dropIndex === sourceIndex) {
+                return;
+            }
+
+            // Create a new array with reordered deals
+            const reorderedDeals = [...targetColumn.deals];
+            const [removed] = reorderedDeals.splice(sourceIndex, 1);
+            reorderedDeals.splice(dropIndex, 0, removed);
+
+            // Optimistic update
+            const newColumns = previousColumns.map((col) => {
+                if (col.title === targetStageName) {
+                    return {
+                        ...col,
+                        deals: reorderedDeals
+                    };
+                }
+                return col;
+            });
+
+            setColumns(newColumns);
+
+            try {
+                // Send reorder request with updated positions
+                const orderData = reorderedDeals.map((d, i) => ({
                     id: Number(d.id),
                     order: i + 1,
                 }));
 
-                reorderMutation.mutate({
+                await reorderMutation.mutateAsync({
                     stageId: targetColumn.id,
                     order: orderData
                 });
+            } catch (error) {
+                console.error("Error during reorder:", error);
+                // Revert to previous state on error
+                setColumns(previousColumns);
             }
+
             return;
         }
+
+        // Different column - move deal
+        const targetColumn = previousColumns.find(col => col.title === targetStageName);
+        if (!targetColumn) return;
 
         // Optimistic UI update: Move deal to new column
         const newColumns = previousColumns.map((col) => {
@@ -723,9 +872,17 @@ export default function KanbanBoard() {
                     totalAmount: col.totalAmount - parseFloat(draggedDeal!.value.replace('$', ''))
                 };
             } else if (col.title === targetStageName) {
+                const newDeals = [...col.deals];
+                // Insert at specific position if dropIndex provided, otherwise append
+                if (dropIndex !== undefined) {
+                    newDeals.splice(dropIndex, 0, draggedDeal!);
+                } else {
+                    newDeals.push(draggedDeal!);
+                }
+
                 return {
                     ...col,
-                    deals: [...col.deals, draggedDeal!],
+                    deals: newDeals,
                     count: col.count + 1,
                     totalAmount: col.totalAmount + parseFloat(draggedDeal!.value.replace('$', ''))
                 };
@@ -736,26 +893,25 @@ export default function KanbanBoard() {
         setColumns(newColumns);
 
         try {
-            // Get target stage ID
-            const targetColumn = newColumns.find(col => col.title === targetStageName);
-            
-            if (targetColumn) {
+            const targetColumnData = newColumns.find(col => col.title === targetStageName);
+
+            if (targetColumnData) {
                 // First update the stage
                 await updateStageMutation.mutateAsync({
                     dealId: Number(dealId),
-                    stageId: targetColumn.id,
+                    stageId: targetColumnData.id,
                     contact_id: draggedDeal?.contact_id,
                     opportunity_name: draggedDeal?.opp_name
                 });
 
-                // Then reorder
-                const orderData = targetColumn.deals.map((d, i) => ({
+                // Then reorder in the target column
+                const orderData = targetColumnData.deals.map((d, i) => ({
                     id: Number(d.id),
                     order: i + 1,
                 }));
 
                 await reorderMutation.mutateAsync({
-                    stageId: targetColumn.id,
+                    stageId: targetColumnData.id,
                     order: orderData
                 });
             }
@@ -764,7 +920,6 @@ export default function KanbanBoard() {
             console.error("Error during drag and drop:", error);
             // Revert to previous state on error
             setColumns(previousColumns);
-            // toast.error("Failed to move deal. Changes reverted.", { duration: 3000 });
         }
     };
 
@@ -783,11 +938,14 @@ export default function KanbanBoard() {
                 </div>
             ) : (
                 <div className="flex gap-4 p-6 pl-3 overflow-x-auto">
-                    {columns.map((col) => (
+                    {columns.map((col, index) => (
                         <Column
                             key={col.id}
                             column={col}
-                            onDrop={handleDrop}
+                            onDrop={(e) => {
+                                e.stopPropagation();
+                                handleDrop(e, col.title, index);
+                            }}
                             onAddOpportunity={() => {
                                 setColumnData({ pipeline: col.pipeline, stageId: col.id });
                                 setOpenAddDialog(true);

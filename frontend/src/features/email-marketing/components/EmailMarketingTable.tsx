@@ -1,9 +1,10 @@
-import SwitchTabs from './EmailMarketingTable/SwitchTabs'
+import TableFolderTemplates from './EmailMarketingTable/TableFoldersTemplates'
 
 export default function EmailMarketingTable() {
   return (
     <div className="space-y-6 rounded-md bg-white">
-      <SwitchTabs />
+      {/* <SwitchTabs /> */}
+      <TableFolderTemplates />
     </div>
   );
 }

@@ -188,7 +188,8 @@ export default function WeekView({ date }: WeekViewProps) {
                       {positioned.map((event) => {
                         const startPixels = timeToPixels(event.start_time)
                         const endPixels = timeToPixels(event.end_time)
-                        const height = Math.max(endPixels - startPixels, 45)
+                        const height = endPixels - startPixels
+                        const showTime = height > 35;
 
                         const columnWidth = 100 / event.groupSize
                         const leftOffset = columnWidth * event.col
@@ -213,7 +214,9 @@ export default function WeekView({ date }: WeekViewProps) {
                             height={height}
                             viewType='week'
                             fullWidth={false}
+                            showTime={showTime}
                             style={{
+                              display: 'block',
                               position: 'absolute',
                               left: `${leftOffset}%`,
                               width: `${columnWidth}%`,

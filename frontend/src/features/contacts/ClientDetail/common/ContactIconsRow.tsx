@@ -1,0 +1,110 @@
+// src/components/contact/ContactIconsRow.tsx
+
+import React from 'react';
+import { Mail, Phone, Folder, NotepadText, Tag, MessageSquareMore, MessageCircle } from 'lucide-react';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import FolderIcon from '@/assets/Contact/FolderIcon.svg';
+import MessageSquareMoreIcon from '@/assets/Contact/MessageIcon.svg';
+import TagIcon from '@/assets/Contact/TagsIcon.svg';
+import { useContactStore } from '@/stores/contactStore';
+
+type TabKey = "call" | "chat" | "email" | "notes" | "task" | 'document';
+
+interface IconsRowProps {
+    setActiveTab: (tab: TabKey) => void;
+    setOpenShowAllTags: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const IconsRow: React.FC<IconsRowProps> = ({
+    setActiveTab,
+    // setOpenShowAllTags,
+}) => {
+    const iconLabels: Record<string, string> = {
+        Mail: "Email",
+        Phone: "Call",
+        MessageSquareMore: "Chat",
+        Folder: "Documents",
+        Tag: "Tags",
+        NotepadText: "Task",
+        MessageCircle: "WhatsApp",
+    };
+
+    return (
+        <TooltipProvider>
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 w-auto lg:w-full lg:flex-col lg:items-center">
+                {[Mail, Phone, MessageSquareMore, Folder, NotepadText, MessageCircle].map((Icon, i) => {
+                    const iconMap: Record<any, any> = {
+                        MessageSquareMore: MessageSquareMoreIcon,
+                        Folder: FolderIcon,
+                        Tag: TagIcon,
+                        MessageCircle: "/images/clientdetail/whatsapp.svg",
+                    };
+
+                    const isCustomImg =
+                        Icon === MessageSquareMore ||
+                        Icon === Folder ||
+                        Icon === Tag ||
+                        Icon === MessageCircle;
+
+                    const label = iconLabels[Icon.displayName || Icon.name] || "Action";
+
+                    return (
+                        <Tooltip key={i}>
+                            <TooltipTrigger asChild>
+                                <div
+                                    className="brounded-md cursor-pointer flex justify-center items-center"
+                                    style={{ width: '60px', height: '60px' }}
+                                    onClick={() => {
+                                        switch (Icon) {
+                                            case MessageSquareMore:
+                                                useContactStore.getState().setShowWhatsAppChat(false);
+                                                setActiveTab("chat");
+                                                break;
+                                            case Folder:
+                                                setActiveTab("document");
+                                                break;
+                                            // case Tag:
+                                            //     setOpenShowAllTags(true);
+                                            //     break;
+                                            case NotepadText:
+                                                setActiveTab("task");
+                                                break;
+                                            case MessageCircle:
+                                                setActiveTab("chat");
+                                                useContactStore.getState().setShowWhatsAppChat(true);
+                                                break;
+                                            case Mail:
+                                                setActiveTab("email");
+                                                break;
+                                            case Phone:
+                                                setActiveTab("call");
+                                                break;
+                                        }
+                                    }}
+                                >
+                                    {isCustomImg ? (
+                                        <img
+                                            src={iconMap[Icon.displayName || Icon.name]}
+                                            alt={label}
+                                            className="w-4 h-4 cursor-pointer"
+                                        />
+                                    ) : (
+                                        <Icon className="w-4 h-4 cursor-pointer text-[#505050]" />
+                                    )}
+                                </div>
+                            </TooltipTrigger>
+                            <TooltipContent side="top" sideOffset={-20}>
+                                <p>{label}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    );
+                })}
+            </div>
+        </TooltipProvider>
+    );
+};

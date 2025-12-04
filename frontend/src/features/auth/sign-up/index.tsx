@@ -40,17 +40,17 @@ export default function SignUp() {
 
   return (
     <AuthLayout>
-      <div className="w-full max-w-[700px] mx-auto my-auto pt-5">
-        <Card className='gap-4 shadow-none border-0 px-5'>
-          <CardHeader className="pb-2 px-0">
+      <div className="w-full max-w-[700px] mx-auto my-auto">
+        <Card className='gap-4 shadow-none border-0 px-5 py-0 2xl:gap-10'>
+          <CardHeader className="px-0">
             <CardTitle className='text-[24px] lg:text-[28px] font-bold tracking-tight text-[#444CE7] leading-[38px]'>
               Create Your Company Account
             </CardTitle>
-            <CardDescription className="mt-1 text-[16px] lg:text-[16px] text-[#000000] mb-2">
+            <CardDescription className="mt-1 text-[14px] lg:text-[14px] text-[#000000] mb-2">
               Get started with your personalized CRM platform in minutes
               <br />
 
-              <p className="text-muted-foreground mt-1 text-[14px] lg:text-[16px]">
+              <p className="text-muted-foreground mt-1 text-[13px] lg:text-[13px]">
                 Already have an account?{' '}
                 <Link
                   to={signInLink as any}

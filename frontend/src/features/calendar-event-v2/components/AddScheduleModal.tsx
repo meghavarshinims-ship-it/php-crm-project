@@ -42,9 +42,11 @@ import axios from "axios"
 import ColorPickerPopover from "@/components/ui/ColorPicker"
 import GuestSelect from "./GuestSelect"
 import ColorIconSvg from "@/assets/background-color.svg"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import BellIcon from "@/assets/bell.svg"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
+import { useNavigate, useParams } from "@tanstack/react-router"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -63,6 +65,7 @@ interface AddScheduleModalProps {
   inlineMode?: boolean;
   opportunityId?: string | number
   selectedDate?: Date | null
+  contactInvalidateQueries?: () => void
 }
 
 // ✅ Static time list like Google Calendar (12:00 AM → 11:30 PM, 30-min steps)
@@ -113,9 +116,12 @@ export default function AddScheduleModal({
   inlineMode = false,
   selectedDate,
   appointmentSource = "Calendar Source",
+  // contactInvalidateQueries
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
+  const { identifier } = useParams({ strict: false })
+  const navigate = useNavigate()
 
   // For MiniCalendar
   const [currentDate, setCurrentDate] = useState(new Date())
@@ -405,6 +411,13 @@ export default function AddScheduleModal({
     }
   }, [calendars, selectedCalendarId])
 
+  const invalidateContactAppointments = () => {
+    if (!contactId) return;
+    const normalizedContactId = Number(contactId);
+    if (!Number.isFinite(normalizedContactId)) return;
+    queryClient.invalidateQueries({ queryKey: contactKeys.appointments(normalizedContactId) });
+  };
+
   const handleSave = async () => {
     const newErrors: any = {}
 
@@ -470,8 +483,14 @@ export default function AddScheduleModal({
       } else {
         await createAppointment(payload)
         toast.success("Appointment created successfully", { duration: 3000 })
+        if (opportunityId) {
+          navigate({ to: `/${identifier}/opportunities/` })
+        }
       }
-
+      // if (contactInvalidateQueries) {
+      //   contactInvalidateQueries()
+      // }
+      invalidateContactAppointments();
       queryClient.invalidateQueries({ queryKey: ["appointment", appointmentId] });
       queryClient.invalidateQueries({ queryKey: ['list-appointments'] })
       clearForm()

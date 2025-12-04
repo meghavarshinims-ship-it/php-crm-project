@@ -12,26 +12,27 @@ import { deleteCallLog } from "@/api/contact"
 import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import { useContactStore } from "@/stores/contactStore"
+import { useQueryClient } from "@tanstack/react-query"
+import { contactKeys } from "@/hooks/queries/useContactQueries"
 
 type Props = {
     open: boolean
     setOpen: React.Dispatch<React.SetStateAction<boolean>>
     deleteCallLogId: number | string
     refreshData: () => void
+    contactId?: number
 }
 
-const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData }: Props) => {
+const ConfirmDeleteCallLog = ({ open, setOpen, deleteCallLogId, refreshData, contactId }: Props) => {
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
+    const queryClient = useQueryClient()
 
     const handleDelete = async () => {
         setLoading(true)
         try {
             await deleteCallLog(deleteCallLogId as number)
             refreshData();
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
+            queryClient.invalidateQueries({ queryKey: contactKeys.callLogs(Number(contactId)) });
             toast.success('call log deleted successfully', {
                 duration: 3000
             })

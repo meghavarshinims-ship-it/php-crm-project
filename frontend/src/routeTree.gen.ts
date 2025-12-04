@@ -114,7 +114,7 @@ import { Route as IdentifierAuthenticatedEmailMarketingFolderIdRouteImport } fro
 import { Route as IdentifierAuthenticatedCreateTemplateEditTemplateEditIdRouteImport } from './routes/$identifier/_authenticated/create-template/edit/$templateEditId'
 import { Route as IdentifierAuthenticatedContactsEditIdRouteImport } from './routes/$identifier/_authenticated/contacts/edit/$id'
 import { Route as IdentifierWidgetBookingCalendarNameSuccessIndexRouteImport } from './routes/$identifier/widget/booking/$calendarName/success/index'
-import { Route as IdentifierAuthenticatedMediaStorageStorageSplatIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/$storage/$/index'
+import { Route as IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRouteImport } from './routes/$identifier/_authenticated/media-storage/$storage/$folderId/index'
 
 const IdentifierRouteImport = createFileRoute('/$identifier')()
 
@@ -719,10 +719,10 @@ const IdentifierWidgetBookingCalendarNameSuccessIndexRoute =
     path: '/widget/booking/$calendarName/success/',
     getParentRoute: () => IdentifierRoute,
   } as any)
-const IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute =
-  IdentifierAuthenticatedMediaStorageStorageSplatIndexRouteImport.update({
-    id: '/media-storage/$storage/$/',
-    path: '/media-storage/$storage/$/',
+const IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute =
+  IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRouteImport.update({
+    id: '/media-storage/$storage/$folderId/',
+    path: '/media-storage/$storage/$folderId/',
     getParentRoute: () => IdentifierAuthenticatedRouteRoute,
   } as any)
 
@@ -827,7 +827,7 @@ export interface FileRoutesByFullPath {
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
-  '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/media-storage/$storage/$folderId': typeof IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute
   '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 export interface FileRoutesByTo {
@@ -929,7 +929,7 @@ export interface FileRoutesByTo {
   '/$identifier/products/add': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/reseller/$id': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName': typeof IdentifierWidgetBookingCalendarNameIndexRoute
-  '/$identifier/media-storage/$storage/$': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/media-storage/$storage/$folderId': typeof IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute
   '/$identifier/widget/booking/$calendarName/success': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 export interface FileRoutesById {
@@ -1037,7 +1037,7 @@ export interface FileRoutesById {
   '/$identifier/_authenticated/products/add/': typeof IdentifierAuthenticatedProductsAddIndexRoute
   '/$identifier/_authenticated/reseller/$id/': typeof IdentifierAuthenticatedResellerIdIndexRoute
   '/$identifier/widget/booking/$calendarName/': typeof IdentifierWidgetBookingCalendarNameIndexRoute
-  '/$identifier/_authenticated/media-storage/$storage/$/': typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  '/$identifier/_authenticated/media-storage/$storage/$folderId/': typeof IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute
   '/$identifier/widget/booking/$calendarName/success/': typeof IdentifierWidgetBookingCalendarNameSuccessIndexRoute
 }
 export interface FileRouteTypes {
@@ -1143,7 +1143,7 @@ export interface FileRouteTypes {
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
-    | '/$identifier/media-storage/$storage/$'
+    | '/$identifier/media-storage/$storage/$folderId'
     | '/$identifier/widget/booking/$calendarName/success'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1245,7 +1245,7 @@ export interface FileRouteTypes {
     | '/$identifier/products/add'
     | '/$identifier/reseller/$id'
     | '/$identifier/widget/booking/$calendarName'
-    | '/$identifier/media-storage/$storage/$'
+    | '/$identifier/media-storage/$storage/$folderId'
     | '/$identifier/widget/booking/$calendarName/success'
   id:
     | '__root__'
@@ -1352,7 +1352,7 @@ export interface FileRouteTypes {
     | '/$identifier/_authenticated/products/add/'
     | '/$identifier/_authenticated/reseller/$id/'
     | '/$identifier/widget/booking/$calendarName/'
-    | '/$identifier/_authenticated/media-storage/$storage/$/'
+    | '/$identifier/_authenticated/media-storage/$storage/$folderId/'
     | '/$identifier/widget/booking/$calendarName/success/'
   fileRoutesById: FileRoutesById
 }
@@ -2099,11 +2099,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdentifierWidgetBookingCalendarNameSuccessIndexRouteImport
       parentRoute: typeof IdentifierRoute
     }
-    '/$identifier/_authenticated/media-storage/$storage/$/': {
-      id: '/$identifier/_authenticated/media-storage/$storage/$/'
-      path: '/media-storage/$storage/$'
-      fullPath: '/$identifier/media-storage/$storage/$'
-      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRouteImport
+    '/$identifier/_authenticated/media-storage/$storage/$folderId/': {
+      id: '/$identifier/_authenticated/media-storage/$storage/$folderId/'
+      path: '/media-storage/$storage/$folderId'
+      fullPath: '/$identifier/media-storage/$storage/$folderId'
+      preLoaderRoute: typeof IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRouteImport
       parentRoute: typeof IdentifierAuthenticatedRouteRoute
     }
   }
@@ -2206,7 +2206,7 @@ interface IdentifierAuthenticatedRouteRouteChildren {
   IdentifierAuthenticatedHomeDesignsAddIndexRoute: typeof IdentifierAuthenticatedHomeDesignsAddIndexRoute
   IdentifierAuthenticatedProductsAddIndexRoute: typeof IdentifierAuthenticatedProductsAddIndexRoute
   IdentifierAuthenticatedResellerIdIndexRoute: typeof IdentifierAuthenticatedResellerIdIndexRoute
-  IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute: typeof IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute
+  IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute: typeof IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute
 }
 
 const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRouteChildren =
@@ -2346,8 +2346,8 @@ const IdentifierAuthenticatedRouteRouteChildren: IdentifierAuthenticatedRouteRou
       IdentifierAuthenticatedProductsAddIndexRoute,
     IdentifierAuthenticatedResellerIdIndexRoute:
       IdentifierAuthenticatedResellerIdIndexRoute,
-    IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute:
-      IdentifierAuthenticatedMediaStorageStorageSplatIndexRoute,
+    IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute:
+      IdentifierAuthenticatedMediaStorageStorageFolderIdIndexRoute,
   }
 
 const IdentifierAuthenticatedRouteRouteWithChildren =

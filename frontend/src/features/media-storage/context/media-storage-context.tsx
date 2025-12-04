@@ -1,37 +1,32 @@
-import {
-  createContext,
-  useContext,
-  useState,
-  ReactNode,
-  useEffect,
-} from 'react'
-import { useParams, useRouter, useSearch } from '@tanstack/react-router'
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react'
+import { useParams } from '@tanstack/react-router'
 import { toast } from '@/lib/toast-utils'
 import { useCreateFolder } from '../hooks/useCreateFolder'
 import { useDebounce } from '../hooks/useDebounce'
 import { useDownloadFile } from '../hooks/useDownload'
 import { useDriveStatus } from '../hooks/useDriveStatus'
-import { useListFiles } from '../hooks/useListFiles'
+import { useListFiles, useListFolders } from '../hooks/useListFiles'
 import { useSetStorageProvider } from '../hooks/useSetStorageProvider'
 import { useUploadFile } from '../hooks/useUploadFile'
 import { DriveStatusResponse, STORAGE_PROVIDERS } from '../types'
 import { useDisconnectProvider } from '../hooks/useDisconnectProvider'
+import { ListFilesParams } from '../api/list-files'
+
 
 type ViewMode = 'grid' | 'list'
 
 interface MediaStorageContextValue {
-  // Query state (TanStack managed)
   driveStatus: ReturnType<typeof useDriveStatus>
   files: ReturnType<typeof useListFiles>
+  folders: ReturnType<typeof useListFolders>
 
-  // UI state
   search: string
   sortBy: string
   viewMode: ViewMode
-
   isLoading?: boolean
+  isfolderLoading?: boolean
+  isdownloadLoading?:boolean
   disconnecting?: boolean
-
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
   updatingStorageProvider?: boolean
@@ -46,172 +41,205 @@ interface MediaStorageContextValue {
   handleTrashView: (checked: boolean) => void
   handleDisconnectDrive: () => Promise<void>
 
+    params: ListFilesParams
+  setParams: React.Dispatch<React.SetStateAction<ListFilesParams>>
+  allowedExtensions: string[]
 }
 
-const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(
-  undefined
-)
+const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
 
 export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
-  const router = useRouter()
 
-  const { _splat } = useParams({
-    from: '/$identifier/_authenticated/media-storage/$storage/$/',
-  })
-  const folders = _splat ? _splat.split('/') : []
-
-  const lastFolder = folders.length > 0 ? folders[folders.length - 1] : null
-
-  const queryParams = useSearch({
-    from: '/$identifier/_authenticated/media-storage/$storage/$/',
+  const { folderId: rawFolderId,storage} = useParams({
+    from: '/$identifier/_authenticated/media-storage/$storage/$folderId/',
   })
 
-  // --- API State via React Query ---
-  const driveStatus = useDriveStatus()
-
-  const { mutateAsync: createFolder, isPending: loadingCreateFolder } =
-    useCreateFolder()
-  const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
-  const { mutateAsync: download, isPending: loadingDownload } =
-    useDownloadFile()
-  const {
-    mutateAsync: setStorageProvider,
-    isPending: updatingStorageProvider,
-  } = useSetStorageProvider()
-
-  const files = useListFiles(queryParams)
+  const lastFolder = !rawFolderId || rawFolderId === 'home' ? 'root' : rawFolderId
+ const isTrashView = lastFolder === 'trash'
 
 
-  // --- UI State ---
-  const [search, setSearch] = useState('')
-  const [sortBy, setSortBy] = useState('name-asc')
+ 
+  // MAIN PARAM STATE
+  const [params, setParams] = useState<ListFilesParams>({
+    folder: lastFolder,
+    search: '',
+    sort_by: 'name',
+    sort_direction: 'asc',
+    page: 1,
+    per_page: 25,
+    trashView: isTrashView,
+  })
 
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
-
-  // debounced value (only updates after 500ms of no typing)
-  const debouncedSearchValue = useDebounce(search, 500)
 
   useEffect(() => {
-    router.navigate({
-      to: '/$identifier/media-storage/$storage/$',
-      // @ts-ignore
-      search: (prev) => ({
-        ...prev,
-        search: debouncedSearchValue,
-      }),
-      replace: true,
-    })
-  }, [debouncedSearchValue, router])
+  const newFolder = !rawFolderId || rawFolderId === 'home' ? 'root' : rawFolderId
+  const trash = newFolder === 'trash'
+
+  setParams(prev => ({
+    ...prev,
+    folder: newFolder,
+    trashView: trash,
+    page: 1,
+  }))
+
+
+}, [rawFolderId])
+
+  // Local UI State
+  const [search, setSearch] = useState('')
+  const [sortBy, setSortBy] = useState('name-asc')
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    return (localStorage.getItem("viewMode") as ViewMode) || "grid";
+  });
+
+
+
+  const allowedExtensions = [
+  // Images
+  ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg",
+  // Video
+  ".mp4", ".mov", ".avi", ".mkv", ".wmv",
+  // Audio
+  ".mp3", ".wav", ".aac", ".m4a",
+  // Documents
+  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",
+  // Compressed
+  ".zip", ".rar"
+];
+
+
+  const debouncedSearchValue = useDebounce(search, 500)
+  const driveStatus = useDriveStatus()
+  const { mutateAsync: createFolder, isPending: isfolderLoading } = useCreateFolder()
+  const { mutateAsync: upload, isPending: uploadingFile } = useUploadFile()
+  const { mutateAsync: download, isPending: loadingDownload } = useDownloadFile()
+  const { mutateAsync: setStorageProvider, isPending: updatingStorageProvider } = useSetStorageProvider()
+  const { mutateAsync: disconnectProvider, isPending: disconnecting } = useDisconnectProvider(handleChangeDrive)
+
+
+  useEffect(() => {
+    setParams(prev => ({ ...prev, search: debouncedSearchValue, page: 1, pageToken: null }))
+  }, [debouncedSearchValue])
 
   const onSearch = (query: string) => setSearch(query)
+
   const handleSort = (value: string) => {
     setSortBy(value)
-    const [sort_by, sort_direction] = value.split('-')
-    router.navigate({
-      from: '/$identifier/media-storage/$storage/$',
-      // @ts-ignore
-      search: (prev) => ({
-        ...prev,
-        sort_by: sort_by,
-        sort_direction: sort_direction,
-      }),
-    })
+    const [sort_by, sort_direction] = value.split('-') as [string, 'asc' | 'desc']
+    setParams(prev => ({ ...prev, sort_by, sort_direction, page: 1, pageToken: null }))
   }
 
-  const handleChangeViewMode = (mode: ViewMode) => setViewMode(mode)
+    useEffect(() => {
+    localStorage.setItem("viewMode", viewMode);
+  }, [viewMode]);
 
-  const handleChangeDrive = async (value: STORAGE_PROVIDERS) => {
+  const handleChangeViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+  };
+
+  async function handleChangeDrive(value: STORAGE_PROVIDERS) {
     try {
       if (!value.trim().length) return
       await setStorageProvider(value)
-      toast.success(`Updated storage provider to ${value}`, { duration: 3000 })
-    } catch (error) {
-      toast.error(`Error while updating storage provider`, { duration: 2000 })
+      toast.success(`Updated storage provider to ${value}`, {duration:3000})
+    } catch {
+      toast.error(`Error while updating storage provider`)
     }
   }
 
-   const { mutateAsync: disconnectProvider, isPending: disconnecting } =
-  useDisconnectProvider(handleChangeDrive);
-
-
   const handleCreateFolder = async (name: string) => {
     try {
-      await createFolder({
-        name,
-        parentId: lastFolder ?? 'root',
-      })
-      toast.success('Folder created successfully!', { duration: 3000 })
-    } catch (error) {
-      toast.error('Failed to create folder. Please try again.', {
-        duration: 3000,
-      })
+      await createFolder({ name, parentId: lastFolder })
+      toast.success('Folder created successfully!', {duration:3000})
+    } catch {
+      toast.error('Failed to create folder.', {duration:3000})
     }
   }
 
   const handleUploadFiles = async (files: FileList) => {
-    for (const file of files) {
-      try {
-        const formData = new FormData()
-        formData.append('file', file)
-        formData.append('parent_id', lastFolder ?? 'root')
-        await upload(formData)
-        toast.success(`${file.name} uploaded successfully!`, { duration: 3000 })
-      } catch (error) {
-        toast.error(`Error while uploading file ${file.name}`, {
-          duration: 3000,
-        })
-      }
+  const validFiles: File[] = []
+  const invalidFiles: string[] = []
+
+  for (const file of files) {
+    const ext = "." + file.name.split(".").pop()?.toLowerCase()
+
+    if (allowedExtensions.includes(ext)) {
+      validFiles.push(file)
+    } else {
+      invalidFiles.push(file.name)
+    }
+  }
+
+  if (invalidFiles.length > 0) {
+    toast.error(`Unsupported files: ${invalidFiles.join(", ")}`, {
+      duration: 4000,
+    })
+  }
+
+  if (validFiles.length > 0) {
+    const dt = new DataTransfer()
+    validFiles.forEach((f) => dt.items.add(f))
+   await handleUploadFilesAfterValid(dt.files)
+  }
+}
+
+  const handleUploadFilesAfterValid = async (filesList: FileList) => {
+    try {
+      const fd = new FormData()
+      for (const file of filesList) fd.append('file[]', file)
+      fd.append('parent_id',lastFolder)
+      await upload(fd)
+      toast.success(`${filesList.length} file(s) uploaded!`, {duration:3000})
+    } catch {
+      toast.error('Error uploading files', {duration:3000})
     }
   }
 
   const handleDownloadFile = async (id: string, fileName: string) => {
     try {
-      toast.success(`Downloading "${fileName}"...`, { duration: 3000 })
-      await download({
-        id,
-        name: fileName,
-      })
-      toast.success(`File downloaded successfully!`, { duration: 3000 })
-    } catch (error) {
-      toast.error(`Error while downloading file`, { duration: 3000 })
+      toast.success(`Downloading "${fileName}"...`,{duration:3000})
+      await download({ id, name: fileName })
+      toast.success(`Download completed!`, {duration:3000})
+    } catch {
+      toast.error(`Download failed`, {duration:3000})
     }
   }
 
   const handleTrashView = (checked: boolean) => {
-    router.navigate({
-      from: '/$identifier/media-storage/$storage/$',
-      // @ts-ignore
-      search: (prev) => ({
-        ...prev,
-        trashView: checked,
-      }),
-    })
+    setParams(prev => ({ ...prev, trashView: checked, folder: checked ? 'trash' : 'root' }))
   }
 
   const handleDisconnectDrive = async () => {
-  try {
-    await disconnectProvider();
-    toast.success("Google Drive disconnected successfully", { duration: 3000 });
-  } catch (error) {
-    toast.error("Failed to disconnect drive", { duration: 3000 });
+    try {
+      await disconnectProvider()
+      toast.success('Google Drive disconnected', {duration:3000})
+    } catch {
+      toast.error('Failed to disconnect', {duration:3000})
+    }
   }
-};
 
 
+    const parsedStorage = storage
+    ?.toUpperCase()
+    .replace(/-/g, '_') as STORAGE_PROVIDERS
+
+const folderParams = { ...params, page: 1, per_page: 0 }
   const value: MediaStorageContextValue = {
-    // API
-    driveStatus: driveStatus,
-    files: files,
-    isTrashEnabled: queryParams.trashView,
-    storageProvider: driveStatus?.data,
-    updatingStorageProvider: updatingStorageProvider,
-
-    // UI
+    driveStatus,
+    files: useListFiles(params,parsedStorage),
+    folders: useListFolders(folderParams,parsedStorage),
     search,
     sortBy,
     viewMode,
-    isLoading: loadingCreateFolder || uploadingFile || loadingDownload,
+    isTrashEnabled: params.trashView,
+    storageProvider: driveStatus?.data,
+    updatingStorageProvider,
+    isLoading: uploadingFile,
+    isdownloadLoading:loadingDownload,
+    isfolderLoading,
     disconnecting,
+    params,
+    setParams,
     onSearch,
     handleSort,
     handleChangeViewMode,
@@ -220,21 +248,15 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     handleUploadFiles,
     handleDownloadFile,
     handleTrashView,
-    handleDisconnectDrive
+    handleDisconnectDrive,
+    allowedExtensions
   }
 
-  return (
-    <MediaStorageContext.Provider value={value}>
-      {children}
-    </MediaStorageContext.Provider>
-  )
+  return <MediaStorageContext.Provider value={value}>{children}</MediaStorageContext.Provider>
 }
 
-// Custom hook
 export const useMediaStorage = () => {
   const ctx = useContext(MediaStorageContext)
-  if (!ctx) {
-    throw new Error('useMediaStorage must be used inside MediaStorageProvider')
-  }
+  if (!ctx) throw new Error('useMediaStorage must be inside provider')
   return ctx
 }

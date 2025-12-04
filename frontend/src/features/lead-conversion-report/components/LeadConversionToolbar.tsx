@@ -1,30 +1,40 @@
 import React, { useState, useEffect, useRef } from "react";
 import { CalendarIcon, ChevronDown, FileDown, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { DateRange } from "react-day-picker";
-import { format, startOfMonth, endOfMonth } from "date-fns";
+import { format } from "date-fns";
 import { getLeadConversionReport } from "../../../api/leadConversionApi";
 import { TeamMemberMultiSelect } from "@/components/teamMultiselect";
 import { SourceSelect } from "./sourceSelect";
 import { listSources } from "../../../api/sourceApi";
 import { toast } from "sonner";
-import axios from "axios";
 import { listTeamMembers } from "@/features/calendar/api/list-team-members";
+import axios from "axios";
 
 interface LeadConversionToolbarProps {
-    onDataFetched: (data: any[]) => void;
+    onDataFetched: (rows: any[], total: number, lastPage: number) => void;
     onSearchTriggered: (status: boolean) => void;
+    page: number;
+    perPage: number;
+    searchSignal: number;
+    sort_by?: string;
+    sort_order?: "asc" | "desc";
+    setLoading: (status: boolean) => void;
+    loading?: boolean
 }
 
 const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     onDataFetched,
     onSearchTriggered,
+    page,
+    perPage,
+    searchSignal,
+    sort_by,
+    sort_order,
+    setLoading,
+    loading
 }) => {
 
     const [dateRange, setDateRange] = useState<DateRange | undefined>({
@@ -35,63 +45,51 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
     const [ownerIds, setOwnerIds] = useState<number[]>([]);
     const [sourceIds, setSourceIds] = useState<number[]>([]);
     const [sources, setSources] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [exporting, setExporting] = useState(false);
     const [filtersApplied, setFiltersApplied] = useState(false);
+    const [initialLoaded, setInitialLoaded] = useState(false);
+    const [exporting, setExporting] = useState(false);
     const [exportMenuOpen, setExportMenuOpen] = useState(false);
-    const [initialLoaded, setInitialLoaded] = useState(false);   // ⭐ ADDED
-
     const menuRef = useRef<HTMLDivElement | null>(null);
+    const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
 
-    // -------------------------------------------------------------------
-    // ⭐⭐ 1. INITIAL LOAD → SELECT CURRENT MONTH + ALL OWNERS + ALL SOURCES
-    // -------------------------------------------------------------------
     useEffect(() => {
+        setLoading(true)
         const loadDefaults = async () => {
-            // Set current month
-            const from = startOfMonth(new Date());
-            const to = endOfMonth(new Date());
-            setDateRange({ from, to });
+            // const from = startOfMonth(new Date());
+            // const to = endOfMonth(new Date());
+            // setDateRange({ from, to });
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            setDateRange({ from: firstDay, to: lastDay });
+            setVisibleMonth(firstDay);
 
-            // Load Team Members
             try {
                 const res = await listTeamMembers({ page: 1, limit: 500 });
-                const members = res?.data || [];
-                setOwnerIds(members.map((m: any) => m.id)); // select all
-            } catch (err) {
-                console.error("Error loading members:", err);
-            }
+                setOwnerIds(res?.data?.map((m: any) => m.id) || []);
+            } catch { }
 
-            // Load Sources
             try {
-                const res = await listSources();
+                const res = await listSources({ page: 1, limit: 500 });
                 setSources(res || []);
-                setSourceIds(res.map((s: any) => s.id)); // select all
-            } catch (err) {
-                console.error("Error loading sources:", err);
-            }
+                setSourceIds(res?.map((s: any) => s.id) || []);
+            } catch { }
 
-            // Mark filters-ready
-            setInitialLoaded(true);  // ⭐ THIS is the trigger
+            setTimeout(() => setInitialLoaded(true), 0);
         };
 
         loadDefaults();
     }, []);
 
     useEffect(() => {
-        if (!initialLoaded) return;  // run only once after defaults loaded
+        if (initialLoaded) handleSearch();
+    }, [initialLoaded, sort_by, sort_order, searchSignal]);
 
-        handleSearch();  // ⭐ AUTO SEARCH
-    }, [initialLoaded]);
     const handleSearch = async () => {
-        if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before searching.", { duration: 3000 });
-            return;
-        }
+        if (!dateRange?.from || !dateRange?.to) return;
 
         try {
             setLoading(true);
-            setFiltersApplied(true);
             onSearchTriggered(true);
 
             const filters = {
@@ -99,193 +97,164 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length ? ownerIds : undefined,
                 sourceIds: sourceIds.length ? sourceIds : undefined,
+                page,
+                limit: perPage,
+                sort_by: sort_by || "Source",
+                sort_order: sort_order || "asc",
             };
 
-            const result = await getLeadConversionReport(filters);
-            onDataFetched(result);
-             toast.success("Data fetched successfully!", { duration: 1000 });
+            const res = await getLeadConversionReport(filters);
 
-        } catch (error) {
-            toast.error("Failed to fetch data. Please try again.", { duration: 1000 });
+            onDataFetched(
+                Array.isArray(res.data) ? res.data : [],
+                res.pagination?.total ?? 0,
+                res.pagination?.last_page ?? 1
+            );
+
+        } catch {
+            toast.error("Failed to fetch data.");
         } finally {
             setLoading(false);
+            setFiltersApplied(true);
         }
     };
 
-    // -------------------------------------------------------------------
-    // CLEAR FILTERS
-    // -------------------------------------------------------------------
     const handleClearFilters = () => {
         setDateRange({ from: undefined, to: undefined });
         setOwnerIds([]);
         setSourceIds([]);
-        setFiltersApplied(false);
-        onDataFetched([]);
+        onDataFetched([], 0, 1);
         onSearchTriggered(false);
+        setFiltersApplied(false);
     };
-
-    // -------------------------------------------------------------------
-    // EXPORT
-    // -------------------------------------------------------------------
     const handleExport = async () => {
         if (!dateRange?.from || !dateRange?.to) {
-            toast.warning("Please select a date range before exporting.", { duration: 3000 });
+            toast.warning("Please select a date range.");
             return;
         }
 
         try {
             setExporting(true);
-            toast.info("Preparing Excel file...", { duration: 3000 });
 
-            const payload = {
+            const filters = {
                 from: format(dateRange.from, "yyyy-MM-dd"),
                 to: format(dateRange.to, "yyyy-MM-dd"),
                 ownerIds: ownerIds.length ? ownerIds : undefined,
                 sourceIds: sourceIds.length ? sourceIds : undefined,
+                sort_by: sort_by || "Source",
+                sort_order: sort_order || "asc",
                 export: "excel",
             };
 
-            const response = await axios.post("/reports/contacts-opportunities", payload, {
-                responseType: "blob",
-            });
+            const response = await axios.post(
+                "/reports/contacts-opportunities",
+                filters,
+                {
+                    responseType: "blob",
+                    headers: {
+                        Accept: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    },
+                }
+            );
 
+
+            // 🛑 Check content type
+            if (response.data.type === "application/json") {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    console.error("Server returned JSON instead of Excel:", reader.result);
+                };
+                reader.readAsText(response.data);
+
+                toast.error("Server returned JSON instead of Excel. Check backend export logic.");
+                return;
+            }
+
+            // Download
             const blob = new Blob([response.data], {
                 type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             });
 
             const url = window.URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.href = url;
-            link.download = "Lead_Conversion_Report.xlsx";
-            link.click();
+            console.log("url====", url)
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Lead_Conversion_Report.xlsx";
+            a.click();
             window.URL.revokeObjectURL(url);
 
-            toast.success("Excel downloaded successfully!", { duration: 3000 });
-
-        } catch (error) {
-            toast.error("Failed to export Excel.", { duration: 4000 });
+            toast.success("Excel downloaded!");
+        } catch (err) {
+            toast.error("Failed to export Excel.");
         } finally {
             setExporting(false);
             setExportMenuOpen(false);
         }
     };
 
-    // CLOSE EXPORT MENU
-    useEffect(() => {
-        if (!exportMenuOpen) return;
-
-        const handler = (e: MouseEvent) => {
-            if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-                setExportMenuOpen(false);
-            }
-        };
-
-        window.addEventListener("mousedown", handler);
-        return () => window.removeEventListener("mousedown", handler);
-    }, [exportMenuOpen]);
-
-    const hasActiveFilters =
-        dateRange?.from || dateRange?.to || ownerIds.length > 0 || sourceIds.length > 0;
-
     return (
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-4 bg-white mb-3">
+        <div className="flex flex-col lg:flex-row justify-between gap-4 bg-white mb-3">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2 items-center">
 
-            {/* LEFT FILTERS */}
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full lg:w-auto items-center">
-
-                {/* DATE RANGE PICKER */}
                 <Popover>
                     <PopoverTrigger asChild>
-                        <Button
-                            id="date"
-                            variant="outline"
-                            className="w-[240px] justify-start text-left text-[#62748e] font-normal text-sm gap-1 bg-white border-[#444ce7] h-[36px]"
-                        >
+                        <Button variant="outline" className="w-[240px] justify-start">
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {dateRange?.from ? (
-                                dateRange.to ? (
-                                    <>
-                                        {format(dateRange.from, "dd MMM yyyy")} -{" "}
-                                        {format(dateRange.to, "dd MMM yyyy")}
-                                    </>
-                                ) : (
-                                    format(dateRange.from, "dd MMM yyyy")
-                                )
-                            ) : (
-                                <span>Select date range</span>
-                            )}
+                            {dateRange?.from
+                                ? `${format(dateRange.from, "dd MMM yyyy")} - ${format(
+                                    dateRange.to!,
+                                    "dd MMM yyyy"
+                                )}`
+                                : "Select date range"}
                         </Button>
                     </PopoverTrigger>
+
                     <PopoverContent className="w-auto p-2" align="start">
                         <Calendar
                             mode="range"
                             numberOfMonths={2}
                             selected={dateRange}
-                            onSelect={setDateRange}
+                            onSelect={(value) => setDateRange(value || undefined)}
+                            month={visibleMonth}                
+                            onMonthChange={setVisibleMonth}     
                             initialFocus
+
                         />
                     </PopoverContent>
                 </Popover>
 
-                {/* TEAM MEMBER MULTI SELECT */}
                 <div className="w-[220px]">
-                    <TeamMemberMultiSelect
-                        value={ownerIds}
-                        onValueChange={setOwnerIds}
-                        placeholder="Select team members"
-                    />
+                    <TeamMemberMultiSelect value={ownerIds} onValueChange={setOwnerIds} placeholder="Select Employee" />
                 </div>
 
-                {/* SOURCE SELECT */}
                 <div className="w-[220px]">
-                    <SourceSelect
-                        sources={sources}
-                        value={sourceIds}
-                        onChange={setSourceIds}
-                    />
+                    <SourceSelect sources={sources} value={sourceIds} onChange={setSourceIds} />
                 </div>
 
-                {/* SEARCH BUTTON */}
-                <div className="flex items-center gap-2">
-                    <Button
-                        className="h-[36px] flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700"
-                        onClick={handleSearch}
-                        disabled={loading || exporting}
-                    >
+                <div className="flex gap-2">
+                    <Button onClick={handleSearch} disabled={loading}>
                         <Search className="w-4 h-4" />
                         {loading ? "Searching..." : "Search"}
                     </Button>
 
-                    {hasActiveFilters && filtersApplied && (
-                        <Button
-                            variant="outline"
-                            className="h-[36px] flex items-center gap-2 text-gray-700 border-gray-300"
-                            onClick={handleClearFilters}
-                        >
-                            <XCircle className="w-4 h-4 text-gray-600" />
-                            Clear
+                    {filtersApplied && (
+                        <Button variant="outline" onClick={handleClearFilters}>
+                            <XCircle className="w-4 h-4" /> Clear
                         </Button>
                     )}
                 </div>
             </div>
-
-            {/* EXPORT DROPDOWN */}
-            <div className="relative w-full sm:w-auto flex justify-end" ref={menuRef}>
-                <Button
-                    variant="outline"
-                    className="flex items-center gap-2 h-[36px] text-sm relative z-10"
-                    onClick={() => setExportMenuOpen((prev) => !prev)}
-                    disabled={loading || exporting}
-                >
+            <div className="relative" ref={menuRef}>
+                <Button variant="outline" className="h-[36px]" onClick={() => setExportMenuOpen(!exportMenuOpen)}>
                     <FileDown className="w-4 h-4" />
                     {exporting ? "Exporting..." : "Export"}
-                    <ChevronDown className="w-4 h-4 ml-1" />
+                    <ChevronDown className="w-4 h-4" />
                 </Button>
 
                 {exportMenuOpen && (
-                    <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white rounded-lg shadow-lg border border-gray-100 w-36 py-1">
+                    <div className="absolute right-0 top-[42px] w-36 bg-white border rounded shadow">
                         <div
-                            className="px-4 py-2 text-sm text-gray-800 cursor-pointer hover:bg-gray-50 transition"
+                            className="px-4 py-2 cursor-pointer hover:bg-gray-50"
                             onClick={handleExport}
                         >
                             Excel
@@ -294,6 +263,7 @@ const LeadConversionToolbar: React.FC<LeadConversionToolbarProps> = ({
                 )}
             </div>
         </div>
+
     );
 };
 

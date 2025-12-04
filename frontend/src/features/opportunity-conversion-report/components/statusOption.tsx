@@ -48,7 +48,7 @@ export function MultiSelectStatus({
     else onChange(STATUS_OPTIONS.map((o) => o.value))
   }
 
-  const selectedLabels = value.join(", ")
+  const selectedLabels =allSelected?"All":value.join(", ")
 
   return (
     <div className="space-y-2">
@@ -57,7 +57,7 @@ export function MultiSelectStatus({
           <Button
             variant="outline"
             className={cn(
-              "w-[180px] justify-between text-left h-[40px] bg-white border-[#444ce7] font-normal text-sm text-[#62748e]",
+              "w-[180px] justify-between text-left h-[36px] bg-white border-gray-300 font-normal text-sm text-[#62748e]",
               className
             )}
           >

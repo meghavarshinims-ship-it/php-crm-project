@@ -239,7 +239,7 @@ export const createDownloadHandler = (normalizeUrlFn?: (url: string) => string) 
 export interface EmailThreadConfig {
     email: any;
     onDelete?: (id: string | number) => void;
-    onStar?: (id: string | number, isStarred: boolean | number) => Promise<void> | void;
+    onStar?: (id: any, isStarred: boolean | number, contactId?: any) => Promise<void> | void;
     onRefresh?: () => void;
     downloadFile?: (url: string, fileName?: string) => void;
     ReplyComponent?: React.ComponentType<any>;
@@ -270,7 +270,7 @@ const EmailMessage: React.FC<{
     isExpanded: boolean;
     onToggleExpand: (e: React.MouseEvent) => void;
     onReply: () => void;
-    onStar: (isStarred: boolean) => void;
+    onStar: (isStarred: boolean, contactId?: number) => void;
 }> = ({
     email,
     config,
@@ -331,7 +331,7 @@ const EmailMessage: React.FC<{
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        onStar(!email.isStarred);
+                                        onStar(!email.isStarred, email.contact_id);
                                     }}
                                     className="opacity-0 group-hover:opacity-100 transition-opacity"
                                 >
@@ -390,7 +390,7 @@ const EmailMessage: React.FC<{
                                             <button
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    onStar(!email.isStarred);
+                                                    onStar(!email.isStarred, email.contactId);
                                                 }}
                                                 className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                                                 title="Star"
@@ -448,7 +448,9 @@ const EmailMessage: React.FC<{
                         </div>
 
                         {/* Email Content */}
-                        <div className="ml-13 mb-4">
+                        <div className="ml-13 mb-4" onClick={(e) => {
+                                                e.stopPropagation()
+                                            }}>
                             <div
                                 className="text-sm text-gray-800 leading-relaxed prose prose-sm max-w-none"
                                 dangerouslySetInnerHTML={{ __html: email.content }}
@@ -509,7 +511,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
     email,
     onDelete,
     onStar,
-    onRefresh,
+    // onRefresh,
     downloadFile,
     ReplyComponent,
     fallBackColorClasses,
@@ -548,11 +550,11 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
         });
     };
 
-    const handleStar = async (emailId: string | number, isStarred: boolean) => {
+    const handleStar = async (emailId: string | number, isStarred: boolean, contactId?: number) => {
         if (onStar) {
             try {
-                await onStar(emailId, isStarred);
-                if (onRefresh) onRefresh();
+                await onStar(emailId, isStarred, contactId);
+                // if (onRefresh) onRefresh();
             } catch (error) {
                 console.error('Failed to star email:', error);
             }
@@ -575,7 +577,7 @@ export const EmailThread: React.FC<EmailThreadConfig> = ({
                         toggleExpand(emailData.id)
                     }}
                     onReply={() => setReplyingTo(isReplying ? null : emailData.id)}
-                    onStar={(starred) => handleStar(emailData.id, starred)}
+                    onStar={(starred) => handleStar(emailData.id, starred, emailData.contactId)}
                 />
 
                 {/* Reply Editor */}

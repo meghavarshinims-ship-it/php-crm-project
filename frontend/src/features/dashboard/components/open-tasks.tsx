@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { getTasks } from '@/api/Dashboard';
 import { EmptyCardState } from "@/features/contacts/components/EmptyCard/EmptyState";
 import showEmptyIconTask from "@/assets/dashboard_emptytask.svg"
-
+import { useTranslation } from "react-i18next";
 type TaskItem = {
   title: string;
   description: string;
@@ -14,7 +14,7 @@ type TaskItem = {
 
 
 export function OpenTasks() {
-
+    const { t } = useTranslation();
     const [tasks, setTasks] = useState<TaskItem[]>([]); 
 
       useEffect(() => {
@@ -49,7 +49,7 @@ export function OpenTasks() {
         // <p>No Tasks found.</p>
         <EmptyCardState
             imageSrc={showEmptyIconTask}
-            title="No Tasks found"
+            title={t("dashboard.noTasksFound")}
         />
       ) : (
 
@@ -72,10 +72,10 @@ export function OpenTasks() {
             />*/}
             <div className="flex flex-1 justify-between items-start">
               <div className="space-y-1">
-                <p className="text-[16px] font-medium">{task.title}</p>
+                <p className="text-[15px] font-medium">{task.title}</p>
                 <p className="text-[11px] text-muted-foreground">{task.description}</p>
               </div>
-              <div className={`font-medium ml-4 whitespace-nowrap ${dateColor}`}>
+              <div className={`text-[15px] ml-4 whitespace-nowrap ${dateColor}`}>
                 {task.date}
               </div>
             </div>

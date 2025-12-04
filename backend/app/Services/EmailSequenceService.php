@@ -21,13 +21,16 @@ class EmailSequenceService
 {
     public function triggerWelcomeEmails($model, $model_type, $model_id)
     {
-        $contact = $this->getEmployeeDatas($model_type, $model_id);
-        $user = auth()->user();
-        if (!$user || $contact->dnd_mail == 1) {
-            return;
+        try {
+            $contact = $this->getEmployeeDatas($model_type, $model_id);
+            $user = auth()->user();
+            if (!$user || $contact->dnd_mail == 1) {
+                return;
+            }
+            $this->emailsequencesscheduled($model, $model_type, $model_id);
+            $this->sendEmail($model, $model_type, $model_id);
+        } catch (\Exception $e) {
         }
-        $this->emailsequencesscheduled($model, $model_type, $model_id);
-        $this->sendEmail($model, $model_type, $model_id);
     }
     private function emailsequencesscheduled($model, $model_type, $model_id, $baseDate = null)
     {
@@ -56,6 +59,9 @@ class EmailSequenceService
             }
 
             $this->updateSequences($seq->id);
+        }
+        if ($model == 'Task Created') {
+            $this->taskReminderEmailSequnce('Task Reminder', $model_type, $model_id);
         }
     }
     private function scheduleEmailStep($seq_id, $schedule_id, $seq)
@@ -188,14 +194,18 @@ class EmailSequenceService
         $ccEmails = !empty($sequenceStep->cc_email)
             ? array_map('trim', explode(',', $sequenceStep->cc_email))
             : [];
+        if (!empty($employee->ccemail_sequence)) {
+            $ccFromEmployee = array_map('trim', explode(',', $employee->ccemail_sequence));
+            $ccEmails = array_merge($ccEmails, $ccFromEmployee);
+        }
         $bccEmails = !empty($sequenceStep->bcc_email)
             ? array_map('trim', explode(',', $sequenceStep->bcc_email))
             : [];
-        if (isset($employee->task_email) && $employee->task_email != '') {
-            $tomail = $employee->task_email;
-        } else {
-            $tomail = $employee->email;
+        if (!empty($employee->bccemail_sequence)) {
+            $bccFromEmployee = array_map('trim', explode(',', $employee->bccemail_sequence));
+            $bccEmails = array_merge($bccEmails, $bccFromEmployee);
         }
+        $tomail = $employee->toemail_sequence;
         $mail = Mail::to($tomail);
         if (!empty($ccEmails)) {
             $mail->cc(is_array($ccEmails) ? $ccEmails : explode(',', $ccEmails));
@@ -210,13 +220,16 @@ class EmailSequenceService
         $sequenceData = EmailSequence::with(['schedules.steps'])->find($Sequencesid);
         $totalStepsCount = 0;
         $activeStepsCount = 0;
+        $sendercount = 0;
         foreach ($sequenceData->schedules as $scheduleItem) {
             $totalStepsCount += $scheduleItem->steps->count();
             $activeStepsCount += $scheduleItem->steps->where('email_sent', false)->count();
+            $sendercount += $scheduleItem->steps->where('email_sent', true)->count();
         }
         $sequenceData->update([
             'total_enrolled'   => $totalStepsCount,
             'active_enrolled'  => $activeStepsCount,
+            'emails_delivered'=> $sendercount,
         ]);
     }
     public function CronsendEmail($companydata)
@@ -304,6 +317,9 @@ class EmailSequenceService
                 'linkedin_url'   => $contact->linkedin_url,
                 'dnd_mail'    => $contact->dnd_mail,
                 'record_status'   => $contact->record_status,
+                'toemail_sequence'   => $contact->toemail_sequence,
+                'ccemail_sequence'   => $contact->ccemail_sequence,
+                'bccemail_sequence'   => $contact->bccemail_sequence,
             ];
             if (in_array($module_type, ['Notes', 'Notes Created', 'Notes Update']) && isset($contact->note)) {
                 $contactDetails->note = $contact->note->note ?? '';
@@ -389,7 +405,7 @@ class EmailSequenceService
             if (!$model) return null;
 
             if ($model->contact_id) {
-                return Contact::with('tags')->find($model->contact_id);
+                return Contact::with(['tags','owner'])->find($model->contact_id);
             }
 
             if ($model->opportunity_id) {
@@ -406,9 +422,17 @@ class EmailSequenceService
             case 'Contact Updated':
             case 'Add Contact Tag':
             case 'Birthday Reminder':
-            case 'Contact DND Mail':
-                //case 'Remove Contact Tag':    
-                $contact = Contact::with('tags')->find($module_id);
+            case 'Contact DND Mail':  
+                $contact = Contact::with(['tags','owner'])->find($module_id);
+                if ($contact) {
+                    if($module_type == 'Contact Updated' || $module_type == 'Add Contact Tag'){
+                        $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
+                    }else{
+                        $contact->toemail_sequence = $contact->email;
+                    }
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                }
                 break;
 
             case 'Notes':
@@ -416,23 +440,40 @@ class EmailSequenceService
             case 'Notes Update':
                 $note = Note::find($module_id);
                 $contact = $resolveContact($note);
-                $contact->note = $note;
+                if ($contact) {
+                    $contact->toemail_sequence = $contact->owner->work_email ?? $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                    $contact->note = $note;
+                }
                 break;
 
             case 'Task':
             case 'Task Created':
-                //case 'Task Reminder':
+            case 'Task Reminder':
                 $task = Task::with('assignedTo')->find($module_id);
                 $contact = $resolveContact($task);
-                $contact->task = $task;
+                if ($contact) {
+                    $contact->task = $task;
+                    $contact->toemail_sequence = $task->assignedTo->work_email ?? $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                }
+
                 break;
 
             case 'Appointment':
             case 'Appointment Created':
             case 'Appointment Update':
-                $appointment = CalendarAppointment::find($module_id);
+                $appointment = CalendarAppointment::with(['calendar.teamMember'])->find($module_id);
                 $contact = $resolveContact($appointment);
-                $contact->appointment = $appointment;
+                if ($contact) {
+                    $contact->appointment = $appointment;
+                    $contact->toemail_sequence = $contact->email;
+                    $contact->ccemail_sequence = $appointment->calendar->teamMember->work_email ?? '';
+                    $contact->bccemail_sequence = '';
+                }
+
                 break;
 
             case 'Opportunity':
@@ -440,15 +481,19 @@ class EmailSequenceService
             case 'Opportunity Updated':
             case 'Opportunity Status Changed':
             case 'Opportunity Stage Changed':
-                $opportunity = Opportunity::with(['source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
+                $opportunity = Opportunity::with(['owner', 'source_details', 'pipline', 'opportunity_stage', 'selected_opportunityStatus'])->find($module_id);
                 $contact = $resolveContact($opportunity);
-                $contact->opportunity = $opportunity;
+                if ($contact) {
+                    $contact->opportunity = $opportunity;
+                    $contact->toemail_sequence = $opportunity->owner->work_email ?? $contact->email;
+                    $contact->ccemail_sequence = '';
+                    $contact->bccemail_sequence = '';
+                }
                 break;
 
             default:
                 $contact = null;
         }
-
         return $contact;
     }
     public function formatSequencetable($response)
@@ -518,6 +563,9 @@ class EmailSequenceService
     public function jsonResponse($data, string $successMessage, string $emptyMessage)
     {
         $records = $data['data'] ?? [];
+        $meta = $data['pagination'] ?? null;
+        $sort = $data['sorting'] ?? null;
+        $links = $data['links'] ?? null;
         $hasData = false;
         if (is_array($records)) {
             $hasData = count($records) > 0;
@@ -526,19 +574,31 @@ class EmailSequenceService
         } elseif (!empty($records)) {
             $hasData = true;
         }
+
         if ($hasData) {
-            return response()->json([
-                'status' => true,
+            $response = [
+                'status'  => true,
                 'message' => $successMessage,
-                'data' => $records,
-            ], 200);
+                'data'    => $records,
+            ];
+            if ($meta !== null) {
+                $response['pagination'] = $meta;
+            }
+            if ($sort !== null) {
+                $response['sorting'] = $sort;
+            }
+            if ($links !== null) {
+                $response['links'] = $links;
+            }
+            return response()->json($response, 200);
         }
         return response()->json([
-            'status' => false,
+            'status'  => false,
             'message' => $emptyMessage,
-            'data' => [],
-        ], 404);
+            'data'    => [],
+        ], 200);
     }
+
     public function jsonError($errors = [], string $message = 'Validation failed.', int $statusCode = 422)
     {
         return response()->json([
@@ -671,7 +731,8 @@ class EmailSequenceService
     public function SequenceModellist(string $model): array
     {
         $data = [
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail', 'Birthday Reminder'],
+            // 'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail', 'Birthday Reminder'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Update'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],
@@ -719,19 +780,13 @@ class EmailSequenceService
     }
     private function scheduleEmailStepReverse($seq_id, $schedule_id, $seq, $dob, $timezone = 'Asia/Kolkata')
     {
-        // 1. Convert DOB to current year (Y-m-d format)
         $dobThisYear = Carbon::parse($dob)->setYear(now()->year)->format('Y-m-d');
-
-        // 2. Convert local birthday midnight -> UTC
         $baseDateLocal = Carbon::parse($dobThisYear, $timezone)->startOfDay();
         $baseDateUTC   = $baseDateLocal->copy()->setTimezone('UTC');
-
-        // 3. Get sequence steps
         $steps = EmailSequencesStep::where('record_status', 1)
             ->where('sequences_id', $seq_id)
             ->orderBy('step_order', 'ASC')
             ->get();
-
         $execUTC = $baseDateUTC->copy();
         foreach ($steps as $stp) {
             $duration = (float) $stp->wait_for_duration;
@@ -761,6 +816,108 @@ class EmailSequenceService
                 'sequences_steps_id' => $stp->id,
                 'step_order'         => $stp->step_order,
                 'execution_datetime' => $execUTC->toDateTimeString(),
+                'created_by'         => auth()->id() ?? null,
+                'created_ip'         => request()->ip(),
+            ]);
+        }
+    }
+    private function taskReminderEmailSequnce($model, $model_type, $model_id)
+    {
+        $sequence = EmailSequence::select('id')
+            ->active()->where('publish_at', 1)
+            ->where('trigger_event', $model)
+            ->get();
+        if ($sequence->isEmpty()) {
+            return;
+        }
+        $get_data = $this->getEmployeeDatas($model, $model_id);
+        if (!$get_data) {
+            return;
+        }
+        $baseDate = $get_data->task->start_date ?? null;
+        // dd($get_data->task->start_date);
+        foreach ($sequence as $seq) {
+            $schedule = EmailSequencesScheduled::create([
+                'trigger_for' => $model,
+                'module_type' => $model_type,
+                'module_id' => $model_id,
+                'sequences_id' => $seq->id,
+                'status' => 'opened',
+                'persentage_of_come' => 0,
+                'created_by' => auth()->id() ?? null,
+                'created_ip' => request()->ip(),
+            ]);
+            $this->scheduleEmailStepTaskReverse($seq->id, $schedule->id, $seq, $baseDate);
+        }
+    }
+    private function scheduleEmailStepTaskReverse($seq_id, $schedule_id, $seq, $date, $timezone = 'Asia/Kolkata')
+    {
+        $execLocal = Carbon::parse($date, $timezone);
+        $steps = EmailSequencesStep::where('record_status', 1)
+            ->where('sequences_id', $seq_id)
+            ->orderBy('step_order', 'ASC')
+            ->get();
+
+        foreach ($steps as $stp) {
+            $duration = (float) $stp->wait_for_duration;
+            switch ($stp->wait_for) {
+                case 'Minutes':
+                    $execLocal = $execLocal->copy()->subMinutes($duration);
+                    break;
+                case 'Hours':
+                    $execLocal = $execLocal->copy()->subHours($duration);
+                    break;
+                case 'Days':
+                    $execLocal = $execLocal->copy()->subDays($duration);
+                    if (!empty($stp->execution_time)) {
+                        [$h, $m] = explode(':', $stp->execution_time);
+                        $execLocal = $execLocal->copy()->setTime($h, $m, 0);
+                    }
+                    break;
+            }
+            $send_at = $execLocal->copy();
+            $daysOfWeek = [
+                0 => (bool) ($seq->include_sunday ?? false),
+                1 => (bool) ($seq->include_monday ?? false),
+                2 => (bool) ($seq->include_tuesday ?? false),
+                3 => (bool) ($seq->include_wednesday ?? false),
+                4 => (bool) ($seq->include_thursday ?? false),
+                5 => (bool) ($seq->include_friday ?? false),
+                6 => (bool) ($seq->include_saturday ?? false),
+            ];
+
+            if ($seq->specific_time == 1 && in_array(true, $daysOfWeek, true)) {
+                while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                    $send_at = $send_at->copy()->addDay();
+                }
+            }
+            if (
+                $seq->specific_time == 1 &&
+                !empty($seq->start_time) &&
+                !empty($seq->end_time)
+            ) {
+                $start = Carbon::parse($seq->start_time, $timezone)
+                    ->setDate($send_at->year, $send_at->month, $send_at->day);
+                $end = Carbon::parse($seq->end_time, $timezone)
+                    ->setDate($send_at->year, $send_at->month, $send_at->day);
+                if ($send_at->lt($start)) {
+                    $send_at = $start->copy();
+                }
+                elseif ($send_at->gt($end)) {
+                    $send_at = $start->copy()->addDay();
+                    if (in_array(true, $daysOfWeek, true)) {
+                        while (!$daysOfWeek[$send_at->dayOfWeek]) {
+                            $send_at = $send_at->copy()->addDay();
+                        }
+                    }
+                }
+            }
+            $execUTCFinal = $send_at->copy()->setTimezone('UTC');
+            EmailSequencesScheduledStep::create([
+                'scheduled_id'       => $schedule_id,
+                'sequences_steps_id' => $stp->id,
+                'step_order'         => $stp->step_order,
+                'execution_datetime' => $execUTCFinal->toDateTimeString(),
                 'created_by'         => auth()->id() ?? null,
                 'created_ip'         => request()->ip(),
             ]);

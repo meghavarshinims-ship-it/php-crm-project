@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/popover'
 import { SearchableSelect } from '@/components/ui/searchable-dropdown'
 import DataTableNewPagination, {
-  MetaShape,
+  
 } from '@/components/common-table/pagination/DataTableNewPagination'
 import { EmptyCardState } from '../contacts/components/EmptyCard/EmptyState'
 import { useDebounce } from '../media-storage/hooks/useDebounce'
@@ -28,6 +28,7 @@ import { useListCalendars } from './hooks/useListCalendars'
 import { useListTeamMembers } from './hooks/useListTeamMember'
 import { useToggleStatus } from './hooks/useToggleStatus'
 import AddCalendarModal from './manage-calendar/add-calendar-dialog'
+import { listCalendar } from './api/list-calendar'
 
 export default function CalendarManagement() {
   const router = useRouter()
@@ -85,7 +86,7 @@ export default function CalendarManagement() {
 
   const debouncedSearchTerm = useDebounce(searchTerm, 500)
 
-  const { data: listCalenderResponse, isLoading: loadingCalendars } =
+  const { data: listCalenderResponse, isLoading: loadingCalendars, isFetching: isFetchingCalendars } =
     useListCalendars({
       page: currentPage,
       limit: 10,
@@ -135,7 +136,7 @@ export default function CalendarManagement() {
   // const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 
   return (
-    <div className='min-h-screen bg-gray-50 p-6'>
+    <div className='min-h-screen bg-gray-50 p-2'>
       <div>
         {/* Header with Search and Filters */}
         <div className='mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between'>
@@ -271,7 +272,7 @@ export default function CalendarManagement() {
                 </tr>
               </thead>
               <tbody className='divide-y divide-gray-200'>
-                {loadingCalendars ? (
+                {loadingCalendars || isFetchingCalendars ? (
                   <tr>
                     <td colSpan={7}>
                       <div className='flex items-center justify-center py-8'>
@@ -371,7 +372,7 @@ export default function CalendarManagement() {
             </div>
           </div> */}
           {/* Only render pagination when data is loaded */}
-          {!loadingCalendars && listCalenderResponse?.data && (
+          {!loadingCalendars && !isFetchingCalendars && listCalenderResponse?.data && (
             <DataTableNewPagination
               table={minimalTable as any}
               page={currentPage}
@@ -389,24 +390,32 @@ export default function CalendarManagement() {
                   })
                 }
               }}
-              fetchMeta={async () => {
-                // ✅ Your calendar already fetches via useListCalendars
-                // So just return the existing meta
-                const meta = listCalenderResponse?.meta
-                const links = listCalenderResponse?.links
-                return { meta, links } as MetaShape
+              fetchMeta={async (filters) => {
+                return listCalendar({
+                  page: 1,
+                  limit: 10,
+                  status: filters?.status,
+                  type: filters?.type,
+                  team_member: filters?.ownedBy,
+                  custom_url: filters?.search,
+                })
               }}
-              fetchPage={async () => {
-                // ✅ Your calendar already handles page changes via useListCalendars
-                // Just return current data
-                return listCalenderResponse?.data ?? []
+              fetchPage={async (p, filters) => {
+                return listCalendar({
+                  page: p,
+                  limit: 10,
+                  status: filters?.status,
+                  type: filters?.type,
+                  team_member: filters?.ownedBy,
+                  custom_url: filters?.search,
+                }).then((res) => res.data)
               }}
               moduleKey='calendars'
               filters={filters} // ✅ Pass filters prop
             />
           )}
           {/* Show loading state for pagination */}
-          {loadingCalendars && (
+          {(loadingCalendars || isFetchingCalendars) && (
             <div className='flex items-center justify-center border-t px-4 py-3'>
               <LoaderCircle className='h-4 w-4 animate-spin text-gray-400' />
             </div>

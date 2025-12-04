@@ -28,6 +28,15 @@ class TaskResource extends JsonResource
                 ? refactorDateTimezone($this->start_date, "d/m/Y") 
                 : null,
             "due_date" => $this->due_date,
+            'start_time' => $this->start_time, // HH:MM
+            'end_time' => $this->end_time,     // HH:MM
+
+            // appointment datetimes
+            'appointment_start_time' => $this->appointment_start_time ? $this->appointment_start_time : null,
+            'appointment_end_time' => $this->appointment_end_time ? $this->appointment_end_time : null,
+
+            // appointment id
+            'appointment_id' => $this->appointment_id ?? null,
             "created_at" => $this->created_at,
             "formatted_due_date" => $this->due_date 
                 ? refactorDateTimezone($this->due_date, "d/m/Y") 

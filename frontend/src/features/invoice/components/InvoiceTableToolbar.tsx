@@ -48,7 +48,7 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
             variant={activeTab === tab.key ? "default" : "outline"}
             className={`h-8 px-4 text-sm font-medium rounded-md h-[38px] ${
               activeTab === tab.key
-                ? "bg-blue-600 text-white hover:bg-blue-700"
+                ? "bg-[var(--crm-btn-color)] text-white hover:bg-blue-700"
                 : "bg-gray-50 text-gray-700 hover:bg-gray-100"
             }`}
             onClick={() => handleTabChange(tab.key)}
@@ -64,7 +64,7 @@ const InvoiceFilterBar: React.FC<InvoiceFilterBarProps> = ({
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
           <Input
             type="text"
-            placeholder="Search clients..."
+            placeholder="Search..."
             value={searchQuery}
             onChange={handleSearchChange}
             className="pl-9 h-[38px] rounded-md"

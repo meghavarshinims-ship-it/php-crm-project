@@ -5,14 +5,20 @@ import { MediaStorageProvider } from './context/media-storage-context'
 import MediaStorage from './media-storage'
 
 export default function MediaStorageLayout() {
-  const { identifier } = useParams({ strict: false })
+  const { identifier,folderId } = useParams({ strict: false })
 
+  const backUrl = !folderId || folderId === "home"
+  ? `/${identifier}/`
+  : undefined;
   return (
     <MediaStorageProvider>
-      <PageHeader showBackButton backTo={`/${identifier}/`}>
+     <PageHeader
+      showBackButton
+      backTo={backUrl}
+      >
        Assets
       </PageHeader>
-      <Main className='h-screen bg-white pt-3 pl-3'>
+      <Main className=' bg-white pt-3 pl-3'>
         <MediaStorage />
       </Main>
     </MediaStorageProvider>

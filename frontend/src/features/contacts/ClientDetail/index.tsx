@@ -14,13 +14,16 @@ import { transformContactData } from '../components/ContactTable/table';
 import { PageHeader } from '@/components/ui/page-header';
 import { usePermissionStore } from '@/stores/permissionStore';
 import { useConnectionStatusStore } from '@/stores/connectionStatus';
-
+import { useTranslation } from "react-i18next";
 type TabKey = "call" | "chat" | "email" | "notes" | "task" | "tags";
 
 function ClientDetail() {
   // const { id }: any = useSearch({ from: '/$identifier/_authenticated/contacts/clientDetail' })
   const { id }: any = useParams({ from: "/$identifier/_authenticated/contacts/edit/$id" })
   const { identifier } = useParams({ strict: false })
+
+  const contactId = Number(id)
+  const isValidContactId = Number.isFinite(contactId)
 
   const [showActivity, setShowActivity] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>("call");
@@ -37,20 +40,40 @@ function ClientDetail() {
   const toggleActivity = () => setShowActivity(!showActivity);
 
   useEffect(() => {
+    if (!isValidContactId) return;
+
     const fetchContactById = async () => {
-      const response = await getContactById(id)
+      const response = await getContactById(contactId)
       const data: FormattedContact[] = transformContactData([response] as unknown as RawContact[]);
       setSelectedRowsState(data)
-      const whatsConfig = await checkCanSendCustomMessage(id)
+      const whatsConfig = await checkCanSendCustomMessage(contactId)
       useConnectionStatusStore.getState().setWhatsAppConfig(whatsConfig)
     }
     fetchContactById()
-  }, [id]);
+  }, [contactId, isValidContactId, setSelectedRowsState]);
+  const { t } = useTranslation();
+  if (!isValidContactId) {
+    return (
+      <>
+        <Header fixed>
+          <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
+          <div className='ml-auto flex items-center space-x-4'>
+            <ProfileDropdown />
+          </div>
+        </Header>
+        <Main className='pt-0 pb-0 bg-white pl-5'>
+          <div className="flex items-center justify-center h-full py-20">
+            <p className="text-muted-foreground">{t("contact.details.invalid_contact")}</p>
+          </div>
+        </Main>
+      </>
+    );
+  }
 
   return (
     <>
       <Header fixed>
-      <h2 className='text-2xl font-bold tracking-tight'>Contact Details</h2>
+      <h2 className='text-2xl font-bold tracking-tight'>{t("contact.details.page_title")}</h2>
       <div className='ml-auto flex items-center space-x-4'>
           <ProfileDropdown />
         </div>
@@ -71,15 +94,15 @@ function ClientDetail() {
             </div>
 
             <div className="col-span-1 md:col-span-8 lg:col-span-4 h-auto lg:h-full overflow-visible lg:overflow-hidden mb-4 lg:mb-0 flex flex-col bg-white rounded-xl">
-              <Clientdetailform contactId={id} setActiveTab={setActiveTab} setProfileData={setProfileData} />
+              <Clientdetailform contactId={contactId} setActiveTab={setActiveTab} setProfileData={setProfileData} />
             </div>
 
             <div className="col-span-1 md:col-span-8 lg:col-span-6 xl:col-span-6 h-auto lg:h-full overflow-visible lg:overflow-hidden flex flex-col mb-4 lg:mb-0 bg-white rounded-xl">
-              <ClientAdditionalInfo contactId={id} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
+              <ClientAdditionalInfo contactId={contactId} activeTab={activeTab} setActiveTab={setActiveTab} profileData={profileData} />
             </div>
 
             <div className="hidden lg:flex col-span-3 xl:col-span-4 h-full overflow-hidden flex-col space-y-4 rounded-xl">
-              <ClientActivity contactId={id} />
+              <ClientActivity contactId={contactId} />
             </div>
           </div>
 
@@ -90,7 +113,7 @@ function ClientDetail() {
                   <X className="cursor-pointer hover:text-red-600" onClick={toggleActivity} />
                 </div>
                 <div className="flex-1 overflow-y-auto p-4 h-[calc(100vh-100px)]">
-                  <ClientActivity contactId={id} />
+                  <ClientActivity contactId={contactId} />
                 </div>
               </div>
             </div>

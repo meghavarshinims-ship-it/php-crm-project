@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\RegionController;
 use App\Http\Controllers\Api\StatusController;
 use App\Http\Controllers\Api\TagsController;
 use App\Http\Controllers\Api\TasksController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TimezoneController;
 use App\Http\Controllers\Api\EmailCampaignController;
 use App\Http\Controllers\Api\EmailMarketingController;
@@ -117,6 +118,8 @@ Route::get('/test', function (Request $request) {
 
     ]);
 });
+
+    
 //temporarily add lead-fetch cron in url for testing purpose
 Route::get('/fetch-leads', function () {
     Artisan::call('leads:process');
@@ -281,8 +284,14 @@ Route::get('resellers/{id}', [ResellerController::class, 'show'])->where('id', '
 Route::put('resellers/update/{id}', [ResellerController::class, 'update'])->where('id', '[0-9]+');
 Route::delete('resellers/delete/{id}', [ResellerController::class, 'destroy'])->where('id', '[0-9]+');
 Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])->where('id', '[0-9]+');
+
+// Categories
+//----------------------------------
+Route::apiResource('categories', CategoryController::class);
+
     // after login
     Route::middleware('auth:sanctum')->group(function () {
+        
         Route::post('calendar-appointment/event/book', [CalendarAppointmentController::class, 'bookEventAppointment']);
         // New email box routes
         Route::prefix('reports')->group(function () {
@@ -661,26 +670,29 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         // Piplines
         //----------------------------------
         Route::apiResource("piplines", PiplineController::class);
-       
+        
         // Appointments
         //----------------------------------
         Route::apiResource("appointments", AppointmentController::class);
 
-        // Notes
-        //----------------------------------
-        Route::apiResource("notes", NotesController::class);
+        
+
+        Route::apiResource("notes", NotesController::class)->except(['update']);
+        Route::post("notes/{note}", [NotesController::class, "update"]);
 
         // Add Note Attachments
         //----------------------------------
         Route::post("note-attachments/{note}", [NoteAttachmentsController::class, "addAttachments"]);
+        Route::post('/save-language', [\App\Http\Controllers\Api\EmployeeController::class, 'saveLanguage']);
 
         // Delete Note Documents
         //----------------------------------
         Route::delete("note-attachments/{note}", [NoteAttachmentsController::class, "removeAttachments"]);
 
-        // Tasks
-        //----------------------------------
-        Route::apiResource("tasks", TasksController::class);
+        
+        Route::apiResource("tasks", TasksController::class)->except(['update']);
+        Route::post("tasks/{task}", [TasksController::class, "update"]);
+        
 
         // Add Task Attachments
         //----------------------------------
@@ -945,6 +957,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::post('/drive-provider', [GoogleDriveController::class, 'setProvider']);
         Route::get('/drive-status', [GoogleDriveController::class, 'status']);
         Route::get('/drive-list', [GoogleDriveController::class, 'listFiles']);
+         Route::get('/drive-list-folder', [GoogleDriveController::class, 'listFolders']);
         Route::post('/drive-folder', [GoogleDriveController::class, 'createFolder']);
         Route::post('/drive-upload', [GoogleDriveController::class, 'upload']);
         Route::delete('/drive-delete/{path}', [GoogleDriveController::class, 'delete']);
@@ -986,7 +999,8 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         //----------------------------------
         Route::post("filesentry-register", [FilesEntryController::class, "register"]);
         Route::post("filesentry-login", [FilesEntryController::class, "login"]);
-        Route::get("filesentry-folder-list", [FilesEntryController::class, "listFiles"]);
+        Route::get("/filesentry-files-list", [FilesEntryController::class, "listFilesOnly"]);
+          Route::get("/filesentry-files-list-folder", [FilesEntryController::class, "listFolders"]);
         Route::get('/filesentry-trash', [FilesEntryController::class, 'viewTrash']);
         Route::get('/filesentry-view/{path}', [FilesEntryController::class, 'viewFile']);
         Route::get('/filesentry-folder-detail/{path}', [FilesEntryController::class, 'folderDetail']);
@@ -996,6 +1010,7 @@ Route::get('resellers/edit/{id}/form-data', [ResellerController::class, 'edit'])
         Route::get('/filesentry-download/{path}', [FilesEntryController::class, 'download']);
         Route::put('filesentry-folder-rename/{path}', [FilesEntryController::class, 'renameFolder']);
         Route::delete('/filesentry-delete/{path}', [FilesEntryController::class, 'delete']);
+        Route::delete('/filesentry-hard-delete/{path}', [FilesEntryController::class, 'deleteHard']); 
         Route::get('/filesentry-breadcrumbs', [FilesEntryController::class, 'getBreadCrums']);
         Route::post("check-email", CheckEmailController::class);
 

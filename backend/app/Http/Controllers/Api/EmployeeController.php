@@ -129,7 +129,7 @@ class EmployeeController extends Controller
             : $firstName;
         $customUrl = generateUniqueCalendarUrl($identifier, $fullNameSlug);
         $calendarData = [
-            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))) . ' Default Calendar',
+            'name' => trim(ucfirst(strtolower($employee->first_name ?? '')) . ' ' . ucfirst(strtolower($employee->last_name ?? ''))),
             'description' => "This is {$employee->first_name} {$employee->last_name} default calendar",
             'team_member_id' => $employee->id,
             'custom_url' => $customUrl,
@@ -294,5 +294,11 @@ class EmployeeController extends Controller
         return ApiResponse::send(function () use ($request) {
             return $this->employeeService->listEmployeesWithPipeline($request);
         });
+    }
+
+    public function saveLanguage(Request $request){
+        $language = isset($request->params)?json_decode($request->params)->language:'en';
+        $user_id = auth()->user()->id;
+        Employee::where('id',$user_id)->update(['preferred_language'=>$language]);
     }
 }

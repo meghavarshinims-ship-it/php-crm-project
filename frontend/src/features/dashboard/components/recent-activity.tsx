@@ -17,7 +17,7 @@ export function RecentActivity() {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
 
   useEffect(() => {
-    async function fetchActivities() {
+    const fetchActivities = async () => {
       try {
         const res = await getRecentActivity();
         const formatted: ActivityItem[] = res.map((item: any) => ({
@@ -36,11 +36,15 @@ export function RecentActivity() {
       }
     }
 
-    fetchActivities();
-  }, []);
+   fetchActivities();
+   const reload = () => {
+      fetchActivities();
+    };
+  window.addEventListener("languageChanged", reload);
+    return () => window.removeEventListener("languageChanged", reload);
+}, []);
 
-
-
+  
 
   return (
     <div className='space-y-8'>
@@ -55,7 +59,7 @@ export function RecentActivity() {
       ) : (
 <>
 {activities.map((activity) => {  
-
+ 
 
   const getIcon = (model: string) => {
     switch (model) {
@@ -99,15 +103,15 @@ export function RecentActivity() {
 
 
   return (
-<div className='flex items-center gap-4 mb-4'>
+<div className='flex items-start gap-4 mb-4'>
 
- <div className="col-span-2">
+ <div className="col-span-2 pt-1">
   {getIcon(activity?.model)}
   </div>
  <div className="col-span-10">
-        <div className='flex flex-1 flex-wrap items-center justify-between'>
+        <div className='flex flex-1 flex-wrap items-start justify-between'>
           <div className="space-y-1">
-            <p className='text-[16px] break-all font-medium'>{activity.title}</p>
+            <p className='text-[15px] font-medium'>{activity.title}</p>
           
           </div>
           

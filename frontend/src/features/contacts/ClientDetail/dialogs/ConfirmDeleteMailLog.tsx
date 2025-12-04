@@ -12,7 +12,6 @@ import { deleteMailLog } from "@/api/contact"
 import { toast } from '@/lib/toast-utils'
 import { useState } from "react"
 import { Loader2 } from "lucide-react"
-import { useContactStore } from "@/stores/contactStore"
 
 type Props = {
     open: boolean
@@ -23,14 +22,11 @@ type Props = {
 
 const ConfirmDeleteMailLog = ({ open, setOpen, deleteMailId, refreshData }: Props) => {
     const [loading, setLoading] = useState(false)
-    const setIsAnyThingChangedInContactDetails = useContactStore((state) => state.setIsAnyThingChangedInContactDetails)
-    const isAnyThingChangedInContactDetails = useContactStore((state) => state.isAnyThingChangedInContactDetails)
 
     const handleDelete = async () => {
         setLoading(true)
         try {
             await deleteMailLog(deleteMailId as number)
-            setIsAnyThingChangedInContactDetails(!isAnyThingChangedInContactDetails)
             toast.success('Mail log deleted successfully', {
                 duration: 3000
             })

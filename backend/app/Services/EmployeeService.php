@@ -13,6 +13,8 @@ use App\Constants\Pagination;
 use App\Constants\Role;
 use App\Models\Tenant\Language;
 use App\Models\Tenant\Pipline;
+use Illuminate\Support\Facades\Password; // ADD THIS
+use Illuminate\Support\Facades\Mail;
 class EmployeeService
 {
     /**
@@ -176,73 +178,101 @@ class EmployeeService
     /**
      * Create a new employee with related data and business logic.
      */
-    public function createEmployee(Request $request)
-    {
-        return DB::transaction(function () use ($request) {
-            $tenantIdentifier = getCurrentTenant();
-            $data = $request->all();
-            $data["first_name"] = ucfirst(strtolower($request->first_name));
+public function createEmployee(Request $request)
+{
+    return DB::transaction(function () use ($request) {
+        $tenantIdentifier = getCurrentTenant();
+        $data = $request->all();
+        $data["first_name"] = ucfirst(strtolower($request->first_name));
 
-            // Handle profile picture upload
-            if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
-                $data['profile_picture'] = $data['profile_picture']->store("{$tenantIdentifier}/employee_profiles", 'public');
-            }
+        // Handle profile picture upload
+        if (isset($data['profile_picture']) && $data['profile_picture'] instanceof UploadedFile) {
+            $data['profile_picture'] = $data['profile_picture']->store("{$tenantIdentifier}/employee_profiles", 'public');
+        }
 
-            // Hash password
-            $originalPassword = $data['password'];
-            $data['password'] = Hash::make($data['password']);
+        // Hash password
+        $originalPassword = $data['password'];
+        $data['password'] = Hash::make($data['password']);
 
-            // Generate unique employee_id (e.g., EMP0001)
-            $lastEmployee = Employee::orderBy('id', 'desc')->first();
-            $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
-            $data['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
+        // Generate unique employee_id
+        $lastEmployee = Employee::orderBy('id', 'desc')->first();
+        $nextId = $lastEmployee ? $lastEmployee->id + 1 : 1;
+        $data['employee_id'] = 'EMP' . str_pad($nextId, 4, '0', STR_PAD_LEFT);
 
+        $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
+        $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
+        $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
+        
+        $language = Language::first();
+        $data["language_id"] = $language ? $language->id : null;
+        
+        $employee = Employee::create($data);
 
-            $data['role_id'] = !empty($data['role_id']) ? $data['role_id'] : null;
-            $data['timezone_id'] = !empty($data['timezone_id']) ? $data['timezone_id'] : null;
-            $data['job_title'] = !empty($data['job_title']) ? $data['job_title'] : '';
-            // $data['permission'] = json_encode($role->permission);
-            $language = Language::first();
-            if($language){
-                $data["language_id"] = $language->id;
-            }else{
-                $data["language_id"] = null;
-            }
+        $authUser = $request->user();
+        
+        // Get company information
+        $company = null;
+        
+        // First, try to get the company from the master employee record
+        $masterEmployee = \App\Models\MasterEmployee::where('work_email', $employee->work_email)
+            ->orWhere('username', $employee->username)
+            ->first();
             
-
-            $employee = Employee::create($data);
-
-            $authUser = $request->user();
-
-            if (class_basename($authUser) == class_basename(Employee::class)) {
-                $email = $authUser->work_email;
-            } else {
-                $email = $authUser->email;
+        if ($masterEmployee && $masterEmployee->company_id) {
+            // Get company from master database
+            $company = \App\Models\Company::on('mysql')->find($masterEmployee->company_id);
+        }
+        
+        // If not found in master, fallback to existing logic
+        if (!$company) {
+            if (method_exists($authUser, 'company') && $authUser->company) {
+                $company = $authUser->company;
+            } elseif (class_exists('\App\Models\Company')) {
+                $company = \App\Models\Company::first();
             }
+        }
+        
+        // Create fallback company object
+        if (!$company) {
+            $company = new \stdClass();
+            $company->id = 1;
+            $company->name = config('app.name', 'Our Company');
+            $company->identifierUrl = url('/');
+        }
 
-            // Send welcome email
-            $user = User::where('email', $email)->first();
-            if($user){
-                 $company = $user->company;
+        // Generate password reset token and URL
+        $resetUrl = null;
+        if (!empty($employee->work_email)) {
+            $token = Password::broker('employees')->createToken($employee);
+            $frontendUrl = env('FRONTEND_URL');
+            $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employee->work_email);
+        }
 
-                $companyObj = new \stdClass();
-                $companyObj->id = $company->id;
-                $companyObj->name = $company->name;
-                $companyObj->companyUrl = $company->identifierUrl;
+        // Prepare objects for email
+        $employeeObj = new \stdClass();
+        $employeeObj->id = $employee->id;
+        $employeeObj->name = $employee->first_name . ' ' . ($employee->last_name ?? '');
+        $employeeObj->username = $employee->username;
+        $employeeObj->email = $employee->work_email;
+        
+        $companyObj = new \stdClass();
+        $companyObj->id = $company->id ?? 1;
+        $companyObj->name = $company->name ?? config('app.name', 'Our Company');
+        $companyObj->companyUrl = $company->identifierUrl ?? url('/');
 
-                $employeeObj = new \stdClass();
-                $employeeObj->id = $employee->id;
-                $employeeObj->name = $employee->first_name . ' ' . $employee->last_name;
-                $employeeObj->username = $employee->username;
-                $employeeObj->email = $employee->work_email;
+        if (!empty($employeeObj->email)) {
+            // Send email directly
+            Mail::to($employeeObj->email)->send(
+                new \App\Mail\EmployeeRegistrationMail($companyObj, $employeeObj, $originalPassword, $resetUrl)
+            );
 
-                SendEmployeeRegistrationJob::dispatch($companyObj, $employeeObj, $originalPassword);
-            }
-            
+            // Dispatch job asynchronously
+            SendEmployeeRegistrationJob::dispatch($companyObj, $employee, $originalPassword);
+        }
 
-            return $employee->load(["calendar","language",'role','country','city','state']);
-        });
-    }
+        return $employee->load(["calendar","language",'role','country','city','state']);
+    });
+}
 
     /**
      * Update an existing employee and its relations.

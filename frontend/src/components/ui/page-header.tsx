@@ -14,6 +14,7 @@ type PageHeaderProps = {
   showBackButton?: boolean
   backTo?: string
   hideSidebar?: boolean
+  onclick?: () => void
 }
 
 export function PageHeader({
@@ -21,6 +22,7 @@ export function PageHeader({
   showBackButton,
   backTo,
   hideSidebar,
+  onclick
 }: PageHeaderProps) {
   const navigate = useNavigate()
   const { company } = useAuth()
@@ -28,6 +30,7 @@ export function PageHeader({
   const handleBack = () => {
     if (backTo) {
       navigate({ to: backTo })
+      onclick?.()
     }else {
       // ✅ Otherwise, just go back in history
       if (window.history.length > 1) {
@@ -53,9 +56,8 @@ export function PageHeader({
             <ChevronLeft className="w-4 h-4" />
           </Button>
         )}
-        <h1 className="text-xs md:text-2xl font-bold">{children}</h1>
+        <h1 className="text-xs md:text-xl font-bold">{children}</h1>
       </div>
-
       <div className="ml-auto flex items-center space-x-4">
         {company?.crm_type !== "admin" && <NotificationPopup />}
         <ProfileDropdown />

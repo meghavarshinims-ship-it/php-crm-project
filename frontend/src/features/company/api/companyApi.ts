@@ -16,6 +16,7 @@ export interface Company {
   contact_person?: string
   timezone_id?: number
   logo?: string | File | null 
+   favicon?: string | File | null 
 }
 
 // 🧩 Payload for creating a new company

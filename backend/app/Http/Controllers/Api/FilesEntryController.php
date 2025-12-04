@@ -7,6 +7,7 @@ use App\Models\Tenant\Company;
 use App\Models\Tenant\Filesentry;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class FilesEntryController extends Controller
 {
@@ -20,7 +21,7 @@ class FilesEntryController extends Controller
 
         $tenant = $masterCompany->identifier;
 
-        return Http::withHeaders([
+        return Http::withoutVerifying()->withHeaders([
             'X-Source-System' => 'arches-crm',
             'X-Tenant'        => $tenant,
         ]);
@@ -85,83 +86,78 @@ class FilesEntryController extends Controller
         ]);
     }
 
-    public function listFiles(Request $request)
-    {
-        $filesEntry = Filesentry::where('user_id', auth()->id())->first();
+public function listFilesOnly(Request $request)
+{
+    $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
-        if (!$filesEntry || !$filesEntry->token) {
-            return response()->json([
-                'error'   => true,
-                'message' => 'No authentication token found. Please login first.',
-            ], 403);
-        }
-
-        $folderId = $request->input('folder', "root");
-        $page     = max(1, (int) $request->input('pageToken', 1));
-        $perPage  = max(1, (int) $request->input('per_page', 50));
-
-        $files = $this->fetchFilesFlat($filesEntry->token, $folderId, $request);
-
-        $totalFiles   = $this->countFiles($files);
-        $totalFolders = $this->countFolders($files);
-
-        $offset   = ($page - 1) * $perPage;
-        $paginated = array_slice($files, $offset, $perPage);
-
+    if (!$filesEntry || !$filesEntry->token) {
         return response()->json([
-            'data'           => $paginated,
-            'total'          => count($files),
-            'total_files'    => $totalFiles,
-            'total_folders'  => $totalFolders,
-            'folder_counts'  => [],
-            'nextPageToken'  => $request->has("pageToken") ? $page + 1 : 1,
-            'pageToken'      => $page,
-            'per_page'       => $perPage,
-            'sort_by'        => $request->input('sort_by', 'name'),
-            'sort_direction' => $request->input('sort_direction', 'asc'),
-            'current_folder' => $folderId,
-        ]);
+            'error'   => true,
+            'message' => 'No authentication token found. Please login first.',
+        ], 403);
     }
 
-    private function fetchFilesFlat($token, $parentId = 0, $request)
-    {
-        $url = rtrim(config("services.filesentry.url"), "/") . "/api/getFileList";
+    $folderId = $request->input('folder', "root");
+    $page     = max(1, (int) $request->input('page', 1));
+    $perPage  = max(1, (int) $request->input('per_page', 50));
+    $result = $this->fetchFilesOnly($filesEntry->token, $folderId, $page, $perPage, $request);
+    $files = $result['files'];
+    $meta = $result['meta'] ?? [];
+     $total = $result['total'] ?? count($files);
 
-        $params = [
-            'token'         => $token,
-            'parent_folder' => $parentId,
+
+    return response()->json([
+        'data'           => $files,
+        'per_page'       => $perPage,
+        'current_page'   => $page,
+        'current_folder' => $folderId,
+        'total'          => $total,
+        'meta' => $meta
+    ]);
+}
+
+private function fetchFilesOnly($token, $parentId = "root", $page = 1, $perPage = 50, $request = null)
+{
+    $url = rtrim(config("services.filesentry.url"), "/") . "/api/crm/files";
+
+    $params = [
+        'token'         => $token,
+        'parent_folder' => $parentId,
+        'type'          => 0, // type 0 = files only
+        'start'         => $page,
+        'end'           => $perPage,
+    ];
+
+    if ($request->input('sort_by') && $request->input('sort_direction')) {
+        $orderMap = [
+            'name' => "name:{$request->input('sort_direction')}",
+            'size' => "size:{$request->input('sort_direction')}",
+            'date' => "date:{$request->input('sort_direction')}",
         ];
+        $params['order_by'] = $orderMap[$request->input('sort_by')] ?? null;
+    }
 
-        if ($request->input('sort_by') && $request->input('sort_direction')) {
-            $orderMap = [
-                'name' => "name:{$request->input('sort_direction')}",
-                'size' => "size:{$request->input('sort_direction')}",
-                'date' => "date:{$request->input('sort_direction')}",
-            ];
-            $params['order_by'] = $orderMap[$request->input('sort_by')] ?? null;
-        }
+    if ($request->input('search')) {
+        $params['search_key'] = $request->input('search');
+    }
 
-        if ($request->input('search')) {
-            $params['search_key'] = $request->input('search');
-        }
+    $response = $this->httpWithSystemHeaders()->get($url, $params);
 
-        $response = $this->httpWithSystemHeaders()->get($url, $params);
+    if (!$response->successful()) {
+        return ['files' => [], 'total' => 0];
+    }
 
-        if (!$response->successful()) {
-            return [];
-        }
+    $data = $response->json();
 
-        $data = $response->json();
-        $files = $data['data'] ?? [];
 
-        $results = [];
+    $files = $data['files'] ?? [];
+    $meta = $data['meta'] ?? [];
+    $total = $data['total'] ?? count($files);
 
-        foreach ($files as $file) {
-            $isFolder = ($file['assest_type'] ?? '') === 'folder'
-                || ($file['img_type'] === null && $file['file_size'] == 0);
-
-            $fileData = [
-                'type'           => $isFolder ? 'dir' : 'file',
+    $results = [];
+    foreach ($files as $file) {
+        $results[] = [
+               'type'           =>  'file',
                 'path'           => $file['key'],
                 'name'           => $file['title_of_assest'],
                 'size'           => (int) ($file['file_size'] ?? 0),
@@ -170,24 +166,95 @@ class FilesEntryController extends Controller
                 'date_formatted' => $this->formatDate($file['modified_at'] ?? null),
                 'mimetype'       => $file['img_type'] ?? null,
                 'url'            => $file['file_path'] ?? null,
-                'webViewLink'    => $isFolder ? null : ($file['file_path'] ?? null),
+                'webViewLink'    => $file['file_path'] ?? null,
                 'thumbnailLink'  => $file['thumbnail_path'] ?? null,
-                'is_folder'      => $isFolder,
-            ];
-
-            if ($isFolder) {
-                $children = $this->fetchFilesFlat($token, $file['key'], $request);
-
-                $assetCount = count($children);
-                $fileData['asset_count'] = $assetCount;
-                $fileData['assets_text'] = sprintf('%02d Assets', $assetCount);
-            }
-
-            $results[] = $fileData;
-        }
-
-        return $results;
+                'is_folder'      => null,
+                 'fromType'      => 'FENTRY',
+        ];
     }
+
+
+    return ['files' => $results, 'total' => $total,'meta'=>$meta];
+}
+
+
+
+public function listFolders(Request $request)
+{
+    $filesEntry = Filesentry::where('user_id', auth()->id())->first();
+
+    if (!$filesEntry || !$filesEntry->token) {
+        return response()->json([
+            'error'   => true,
+            'message' => 'No authentication token found. Please login first.',
+        ], 403);
+    }
+
+    $folderId = $request->input('folder', "root");
+
+    $result = $this->fetchFolders($filesEntry->token, $folderId,$request);
+   
+    return response()->json([
+        'folders'        => $result['folders'],
+        'current_folder' => $folderId,
+        'breadcrumbs' =>  $result['breadcrumbs'],
+    ]);
+}
+
+private function fetchFolders($token, $parentId = "root",$request)
+{
+    $url = rtrim(config("services.filesentry.url"), "/") . "/api/crm/folders";
+
+    $params = [
+        'token'         => $token,
+        'parent_folder' => $parentId,
+        'type'          => 1, 
+        'start'         => 1,
+        'end'           => 1000, 
+    ];
+
+
+    if ($request->input('sort_by') && $request->input('sort_direction')) {
+        $orderMap = [
+            'name' => "name:{$request->input('sort_direction')}",
+            'size' => "size:{$request->input('sort_direction')}",
+            'date' => "date:{$request->input('sort_direction')}",
+        ];
+        $params['order_by'] = $orderMap[$request->input('sort_by')] ?? null;
+    }
+
+    if ($request->input('search')) {
+        $params['search_key'] = $request->input('search');
+    }
+
+    $response = $this->httpWithSystemHeaders()->get($url, $params);
+
+
+    if (!$response->successful()) {
+        return ['folders' => []];
+    }
+
+    
+
+    $data = $response->json();
+
+    $folders = $data['folders'] ?? [];
+    $breadcrumbs = $data['breadcrumbs'] ?? [];
+
+
+    $results = [];
+    foreach ($folders as $folder) {
+        $results[] = [
+            'id'   => $folder['id'],
+            'name' => $folder['title_of_assest'],
+            'files_count' => $folder['files_count'],
+        ];
+    }
+
+
+    return ['folders' => $results,'breadcrumbs'=> $breadcrumbs];
+}
+
 
     private function countFiles($items)
     {
@@ -236,16 +303,8 @@ class FilesEntryController extends Controller
         $parentId = $request->parent_id ?? 0;
         $folderName = trim($request->name);
 
-        $children = $this->fetchFilesFlat($filesEntry->token, $parentId, $request);
-        $exists = collect($children)->first(function ($c) use ($folderName) {
-            return strcasecmp(trim($c['name']), $folderName) === 0;
-        });
-
-        if ($exists) {
-            $folderName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentId, $folderName, true, $request);
-        }
-
-        $url = config("services.filesentry.url") . "/api/createFolder";
+  
+        $url = config("services.filesentry.url") . "/api/crm/create-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -258,8 +317,10 @@ class FilesEntryController extends Controller
 
         $response = $this->httpWithSystemHeaders()->asMultipart()->get($url, $params);
 
+
         if ($response->successful()) {
             $data = $response->json();
+
 
             return response()->json([
                 'message'   => 'Folder created',
@@ -285,7 +346,7 @@ class FilesEntryController extends Controller
 
         $newName = trim($request->name);
 
-        // Get current folder detail to compare name and find parent
+      /*  // Get current folder detail to compare name and find parent
         $detailUrl = rtrim(config("services.filesentry.url"), "/") . "/api/getFolderDetail/" . $filesEntry->token . "/" . $path;
         $detailResp = $this->httpWithSystemHeaders()->get($detailUrl);
         $currentName = null;
@@ -306,20 +367,8 @@ class FilesEntryController extends Controller
                 'name'      => $currentName,
             ], 200);
         }
-
-        $children = $this->fetchFilesFlat($filesEntry->token, $parentFolder, $request);
-        $conflict = collect($children)->first(function ($c) use ($newName, $path) {
-            // some entries use 'path' as key — ensure we don't match the same item id
-            $sameName = strcasecmp(trim($c['name']), $newName) === 0;
-            $sameId = (string) ($c['path'] ?? '') === (string) $path;
-            return $sameName && !$sameId;
-        });
-
-        if ($conflict) {
-            $newName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentFolder, $newName, true, $request);
-        }
-
-        $url = config("services.filesentry.url") . "/api/createFolder";
+*/
+        $url = config("services.filesentry.url") . "/api/crm/rename-file-folder";
 
         $params = [
             "token"       => $filesEntry->token,
@@ -363,70 +412,98 @@ class FilesEntryController extends Controller
         ]);
     }
 
-    public function upload(Request $request)
+    public function deleteHard(Request $request, $path)
     {
-        $request->validate([
-            'file'      => 'required|file|max:51200',
-            'parent_id' => 'nullable',
-        ]);
-
         $filesEntry = Filesentry::where('user_id', auth()->id())->first();
 
-        $parentId = $request->parent_id ?? 0;
-        $originalName = $request->file('file')->getClientOriginalName();
-        $uploadName = $originalName;
+        $url = config("services.filesentry.url") . "/api/deleteFilesHard/" . $filesEntry->token . "/" . $path;
 
-        // Check for existing file with same name in parent; if exists generate unique name
-        $children = $this->fetchFilesFlat($filesEntry->token, $parentId, $request);
-        $exists = collect($children)->first(function ($c) use ($originalName) {
-            return strcasecmp(trim($c['name']), trim($originalName)) === 0;
-        });
-
-        if ($exists) {
-            $uploadName = $this->generateUniqueNameForFilesentry($filesEntry->token, $parentId, $originalName, false, $request);
-        }
-
-        $url = config("services.filesentry.url") . "/api/hexaFileUpload";
-
-        $multipart = [
-            [
-                'name'     => 'token',
-                'contents' => $filesEntry->token,
-            ],
-            [
-                'name'     => 'hexa_file[]',
-                'contents' => fopen($request->file('file')->getRealPath(), 'r'),
-                'filename' => $uploadName,
-            ],
-        ];
-
-        if ($request->parent_id) {
-            $multipart[] = [
-                'name'     => 'parent_folder',
-                'contents' => $request->parent_id,
-            ];
-        }
-
-        $response = $this->httpWithSystemHeaders()->asMultipart()->post($url, $multipart);
+        $response = $this->httpWithSystemHeaders()->asMultipart()->get($url);
 
         if ($response->successful()) {
-            $json = $response->json();
-            $uploadedFile = $json['data'][0];
-
-            return response()->json([
-                'message' => 'Uploaded',
-                'id'      => $uploadedFile['key'],
-                'name'    => $uploadedFile['title_of_assest'] ?? $uploadName,
-                'url'     => $uploadedFile['file_path'],
-            ]);
+            return response()->json(['message' => 'File Deleted']);
         }
 
         return response()->json([
             'error'   => true,
             'status'  => $response->status(),
-            'message' => $response->body() ?? 'Error in file upload',
+            'message' => $response->body() ?? 'Not deleted',
         ]);
     }
+
+public function upload(Request $request)
+{
+    $request->validate([
+        'file'      => 'required',
+        'file.*'    => 'file|max:1048576',
+        'parent_id' => 'nullable',
+    ]);
+
+    $filesEntry = Filesentry::where('user_id', auth()->id())->first();
+
+    if (!$filesEntry || !$filesEntry->token) {
+        return response()->json([
+            'error' => true,
+            'message' => 'Filesentry token missing'
+        ], 400);
+    }
+
+    $parentId = $request->parent_id ?? 0;
+    $url = config("services.filesentry.url") . "/api/hexaFileUpload";
+
+    $multipart = [];
+
+    // Token
+    $multipart[] = [
+        'name'     => 'token',
+        'contents' => $filesEntry->token,
+    ];
+
+    // Parent folder
+    if ($parentId) {
+        $multipart[] = [
+            'name'     => 'parent_folder',
+            'contents' => $parentId,
+        ];
+    }
+
+    // Loop files
+    foreach ($request->file('file') as $file) {
+        $multipart[] = [
+            'name'     => 'hexa_file[]',
+            'contents' => fopen($file->getRealPath(), 'r'),
+            'filename' => $file->getClientOriginalName(),
+        ];
+    }
+
+    // Send with system headers + verify=false
+    $response = $this->httpWithSystemHeaders()->send('POST', $url, [
+        'multipart' => $multipart
+    ]);
+
+
+
+
+    if ($response->successful()) {
+        $json = $response->json();
+         
+        $uploadedFile = $json['data'][0];
+
+        return response()->json([
+            'message' => 'Uploaded',
+            'id'      => $uploadedFile['key'],
+            'name'    => $uploadedFile['title_of_assest'] ?? $uploadedFile['key'],
+            'url'     => $uploadedFile['file_path'],
+        ]);
+    }
+
+
+    return response()->json([
+        'error'   => true,
+        'status'  => $response->status(),
+        'message' => $response->body(),
+    ], $response->status());
+}
 
     public function download(Request $request, $path)
     {
@@ -438,9 +515,12 @@ class FilesEntryController extends Controller
 
         if ($response->successful()) {
             $json = $response->json();
+      
             $downloadUrl = $json['data'][0]['shared_path'];
 
-            $fileResponse = Http::get($downloadUrl);
+          $fileResponse = Http::withOptions([
+                'verify' => false
+            ])->get($downloadUrl);
 
             if (!$fileResponse->ok()) {
                 return response()->json([
@@ -449,7 +529,10 @@ class FilesEntryController extends Controller
                 ], 400);
             }
 
+            
+
             $filename = "downloaded_file_" . $path;
+        
 
             return response($fileResponse->body(), 200)
                 ->header('Content-Type', $fileResponse->header('Content-Type') ?? 'application/octet-stream')
@@ -519,17 +602,40 @@ class FilesEntryController extends Controller
             ], 403);
         }
 
-        $page    = max(1, (int) $request->input('page', 1));
+      $page    = max(1, (int) $request->input('page', 1));
         $perPage = max(1, (int) $request->input('per_page', 50));
+
+        $params = [
+            "token" => $filesEntry->token,
+            "start" => $page - 1,
+            "end"   => $perPage,
+        ];
+
+        // sorting
+        if ($request->input('sort_by') && $request->input('sort_direction')) {
+            $orderMap = [
+                'name' => "name:{$request->input('sort_direction')}",
+                'size' => "size:{$request->input('sort_direction')}",
+                'date' => "date:{$request->input('sort_direction')}",
+            ];
+
+            if (isset($orderMap[$request->input('sort_by')])) {
+                $params['order_by'] = $orderMap[$request->input('sort_by')];
+            }
+        }
+
+        // search
+        if ($request->filled('search')) {
+            $params['search_key'] = $request->input('search');
+        }
 
         $url = rtrim(config("services.filesentry.url"), "/") . "/api/listAllTrash";
 
-        $response = $this->httpWithSystemHeaders()->asForm()->post($url, [
-            "token" => $filesEntry->token,
-            "start" => ($page - 1) * $perPage,
-            "end"   => $perPage,
-        ]);
+        $response = $this->httpWithSystemHeaders()
+            ->asForm()
+            ->post($url, $params);
 
+       
         if (!$response->successful()) {
             return response()->json([
                 'success' => false,
@@ -538,8 +644,14 @@ class FilesEntryController extends Controller
             ], 400);
         }
 
+
         $data = $response->json();
+
+
+   
+
         $files = $data['data'] ?? [];
+         $meta = $data['meta'] ?? [];
 
         $results = [];
 
@@ -556,9 +668,10 @@ class FilesEntryController extends Controller
                 'date_formatted' => $this->formatDate($file['deleted_at'] ?? null),
                 'mimetype'       => $file['file_type'] ?? null,
                 'url'            => null,
-                'webViewLink'    => null,
-                'thumbnailLink'  => null,
+                 'webViewLink'    => $file['file_path'] ?? null,
+                'thumbnailLink'  => $file['thumbnail_path'] ?? null,
                 'is_folder'      => $isFolder,
+                  'fromType'      => 'FENTRY',
             ];
 
             $results[] = $fileData;
@@ -566,6 +679,7 @@ class FilesEntryController extends Controller
 
         return response()->json([
             'data'           => $results,
+            'meta'           => $meta,
             'total'          => $data['total'] ?? count($files),
             'total_files'    => collect($results)->where('is_folder', false)->count(),
             'total_folders'  => collect($results)->where('is_folder', true)->count(),

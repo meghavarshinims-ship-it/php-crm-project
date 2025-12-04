@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { useNotifications } from '@/hooks/use-notifications';
 import { NotificationItem } from './notification-item';
 import { useParams } from '@tanstack/react-router';
-
+import LanguageSwitcher from "@/components/i18n-language-translator/LanguageSwitcher"
 export function NotificationPopup() {
   const {
     notifications,
@@ -88,8 +88,11 @@ export function NotificationPopup() {
   };
 
   return (
+    
     <Popover open={open} onOpenChange={setOpen}>
+      <LanguageSwitcher />
       <PopoverTrigger asChild>
+
         <Button variant="ghost" size="icon" className="relative">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
@@ -119,7 +122,7 @@ export function NotificationPopup() {
             <TabsTrigger
               value="all"
               className={cn(
-                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent',
+                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-[#ffffffb8]',
                 'py-3 font-medium'
               )}
             >
@@ -128,7 +131,7 @@ export function NotificationPopup() {
             <TabsTrigger
               value="unread"
               className={cn(
-                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent',
+                'flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-[#ffffffb8]',
                 'py-3 font-medium'
               )}
             >

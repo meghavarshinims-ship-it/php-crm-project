@@ -11,6 +11,7 @@ use App\Models\Company as MasterCompany;
 use App\Models\Country;
 use App\Models\State;
 use App\Models\Timezone;
+use App\Models\Category;
 use App\Traits\AuditableFieldsTrait;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -29,7 +30,7 @@ class Company extends Model
     protected $guarded = [];
 
     protected $appends = [
-        'logo',
+        'logo','favicon'
     ];
 
     public function resolveRouteBinding($value, $field = null)
@@ -65,6 +66,11 @@ class Company extends Model
         return $this->belongsTo(Timezone::class);
     }
 
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function businessType()
     {
         return $this->belongsTo(BusinessType::class);
@@ -91,6 +97,12 @@ class Company extends Model
 
         return $logo ? url("storage/{$logo}") : null;
     }
+    public function getFaviconAttribute()
+{
+    $favicon = $this->attributes['favicon'] ?? null;
+    return $favicon ? url("storage/{$favicon}") : null;
+}
+
     public function employees()
 {
     return $this->hasMany(Employee::class, 'company_id', 'id');
