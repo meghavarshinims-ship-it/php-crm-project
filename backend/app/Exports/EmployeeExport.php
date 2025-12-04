@@ -24,9 +24,9 @@ class EmployeeExport implements FromCollection, WithHeadings
 
         foreach ($this->employees as $employee) {
             $data[] = [
-                "employee_id" => $employee->employee_id ?? '',
+                // "employee_id" => $employee->employee_id ?? '',
                 "name" => $employee->first_name . ' ' . $employee->last_name ?? '',
-                "email" => $employee->personal_email ?? '',
+                "email" => $employee->work_email ?? '',
                 "job_title" => $employee->job_title ?? '',
                 "city" => $employee->city->name ?? '',
                 "status"      => $employee->is_active ? 'Active' : 'Inactive',
@@ -40,7 +40,7 @@ class EmployeeExport implements FromCollection, WithHeadings
     public function headings(): array
     {
         return [
-            "Employee ID",
+            // "Employee ID",
             "Name",
             "Email",
             "Job Title",
