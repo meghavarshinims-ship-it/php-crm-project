@@ -127,7 +127,7 @@ const UnreadEmailViewer: React.FC<unreadReadEmailViewerProps> = ({
                   />
                 ) : (
                   <span className="text-sm">
-                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : "?"}
+                   {email.contact?.first_name ? email.contact.first_name.charAt(0).toUpperCase() : 'U'}
                   </span>
                 )}
               </span>
