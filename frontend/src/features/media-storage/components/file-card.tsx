@@ -137,12 +137,12 @@ export const FileCard = ({
               alt={file.name}
               onError={() => setError(true)}
               className={`${
-                isValidImage ? 'h-full w-full object-cover' : 'h-20 w-20 object-cover'
+                isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
               }`}
             />
           )}
           {!isError && file.type === 'Video' && (
-            <div className="absolute inset-0 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center justify-center hidden">
               <div className="rounded-full bg-[#F0F1FE] p-2">
                 <Play className="h-6 w-6 text-white" />
               </div>
@@ -298,7 +298,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileImage className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileImage className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -307,7 +307,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <Video className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <Video className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -316,7 +316,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <File className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <File className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -325,7 +325,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileAudio className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileAudio className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
