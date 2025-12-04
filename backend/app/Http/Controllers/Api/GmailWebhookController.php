@@ -299,6 +299,7 @@ class GmailWebhookController extends Controller
                                 //     'employee_id' => $employeeId,
                                 //     'message_id' => $messageAdded['message']['id']
                                 // ]);
+                                Log::info('Process New Message', ['employee_id' => $employeeId]);
                                 $this->processNewMessage($accessToken, $messageAdded['message']['id'], $employeeId);
                             }
                         }
@@ -568,6 +569,7 @@ class GmailWebhookController extends Controller
                 // ]);
 
                 // Store the reply in database
+                
                 $this->storeEmailReply([
                     'gmail_message_header_id' => $messageIdHeader,
                     'message_id' => $messageId,
@@ -1018,83 +1020,86 @@ class GmailWebhookController extends Controller
             // ]);
 
             // Store the reply in email_logs table
-            $emailLog = \App\Models\Tenant\EmailLog::on('tenant')->create([
-                'gmail_message_header_id' => $replyData['gmail_message_header_id'],
-                'parent_id' => $originalEmail ? $originalEmail->id : null,
-                'agent_id' => $replyData['employee_id'] ?? ($originalEmail ? $originalEmail->agent_id : null),
-                'to_email' => $replyData['to'],
-                'subject' => $replyData['subject'],
-                'body' => $replyData['body'],
-                'contact_id' => $contact->id,
-                'message_id' => $replyData['message_id'],
-                'thread_id' => $replyData['thread_id'],
-                'in_reply_to' => $replyData['in_reply_to'],
-                'references' => $replyData['references'],
-                'email_type' => 'reply',
-                'provider' => 'gmail',
-                'status' => 'received',
-                'received_at' => $replyData['received_at'],
-                'sent_at' => $replyData['received_at'], // For consistency
-                'is_read' => false
-            ]);
+            if(!\App\Models\Tenant\EmailLog::on('tenant')->where('message_id', $replyData['message_id'])->exists()){
+                Log::error('Duplicate Mail', [$replyData['message_id']
+                    ]);
+                $emailLog = \App\Models\Tenant\EmailLog::on('tenant')->create([
+                    'gmail_message_header_id' => $replyData['gmail_message_header_id'],
+                    'parent_id' => $originalEmail ? $originalEmail->id : null,
+                    'agent_id' => $replyData['employee_id'] ?? ($originalEmail ? $originalEmail->agent_id : null),
+                    'to_email' => $replyData['to'],
+                    'subject' => $replyData['subject'],
+                    'body' => $replyData['body'],
+                    'contact_id' => $contact->id,
+                    'message_id' => $replyData['message_id'],
+                    'thread_id' => $replyData['thread_id'],
+                    'in_reply_to' => $replyData['in_reply_to'],
+                    'references' => $replyData['references'],
+                    'email_type' => 'reply',
+                    'provider' => 'gmail',
+                    'status' => 'received',
+                    'received_at' => $replyData['received_at'],
+                    'sent_at' => $replyData['received_at'], // For consistency
+                    'is_read' => false
+                ]);
 
             // Store attachments using addMedia
-            if (!empty($replyData['attachments'])) {
-                $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
-            } else {
-                // Log::info('No attachments to store for this reply', [
-                //     'email_log_id' => $emailLog->id
-                // ]);
-            }
-
-            // Mark original email as having replies if found
-            if ($originalEmail) {
-                $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
-            }
-
-            // Create in-app notification for agent about incoming email reply
-            try {
-                $agent = $contact->agent ?? null;
-                $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
-                if ($contactName === '') {
-                    $contactName = $contact->email ?? $contact->phone_no ?? $fromEmail;
-                }
-
-                $preview = \Illuminate\Support\Str::limit(strip_tags($replyData['body'] ?? ''), 80);
-                $attachmentsCount = count($replyData['attachments'] ?? []);
-
-                // Title remains unchanged (contact name is used in frontend directly)
-                $title = "Email received from {$contactName}";
-                
-                // Description: show message preview or attachment info only
-                if (!empty($preview)) {
-                    $description = $preview;
-                } elseif ($attachmentsCount > 0) {
-                    $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                if (!empty($replyData['attachments'])) {
+                   // $this->storeEmailAttachmentsWithAddMedia($emailLog, $replyData['attachments']);
                 } else {
-                    $description = "New email received";
+                    // Log::info('No attachments to store for this reply', [
+                    //     'email_log_id' => $emailLog->id
+                    // ]);
                 }
-
-                \App\Models\Tenant\Notification::on('tenant')->create([
-                    'title' => $title,
-                    'description' => $description,
-                    'related_model' => 'EmailLog',
-                    'related_model_id' => $emailLog->id,
-                    'type' => 'in_app',
-                    'created_by_user_id' => null,
-                    'assigned_to_user_id' => $agent?->id ?? $emailLog->agent_id,
-                    'is_read' => false,
-                    'is_email_sent' => false,
-                    'is_active' => true,
-                ]);
-            } catch (\Exception $e) {
-                Log::error('Failed to create notification for email reply', [
-                    'error' => $e->getMessage(),
-                    'email_log_id' => $emailLog->id ?? null,
-                    'contact_id' => $contact->id
-                ]);
+    
+                // Mark original email as having replies if found
+                if ($originalEmail) {
+                    $originalEmail->update(['is_read' => false]); // Mark as unread to notify agent
+                }
+    
+                // Create in-app notification for agent about incoming email reply
+                try {
+                    $agent = $contact->agent ?? null;
+                    $contactName = trim(($contact->first_name ?? '') . ' ' . ($contact->last_name ?? ''));
+                    if ($contactName === '') {
+                        $contactName = $contact->email ?? $contact->phone_no ?? $fromEmail;
+                    }
+    
+                    $preview = \Illuminate\Support\Str::limit(strip_tags($replyData['body'] ?? ''), 80);
+                    $attachmentsCount = count($replyData['attachments'] ?? []);
+    
+                    // Title remains unchanged (contact name is used in frontend directly)
+                    $title = "Email received from {$contactName}";
+                    
+                    // Description: show message preview or attachment info only
+                    if (!empty($preview)) {
+                        $description = $preview;
+                    } elseif ($attachmentsCount > 0) {
+                        $description = "📎 {$attachmentsCount} attachment" . ($attachmentsCount > 1 ? 's' : '');
+                    } else {
+                        $description = "New email received";
+                    }
+    
+                    \App\Models\Tenant\Notification::on('tenant')->create([
+                        'title' => $title,
+                        'description' => $description,
+                        'related_model' => 'EmailLog',
+                        'related_model_id' => $emailLog->id,
+                        'type' => 'in_app',
+                        'created_by_user_id' => null,
+                        'assigned_to_user_id' => $agent?->id ?? $emailLog->agent_id,
+                        'is_read' => false,
+                        'is_email_sent' => false,
+                        'is_active' => true,
+                    ]);
+                } catch (\Exception $e) {
+                    Log::error('Failed to create notification for email reply', [
+                        'error' => $e->getMessage(),
+                        'email_log_id' => $emailLog->id ?? null,
+                        'contact_id' => $contact->id
+                    ]);
+                }
             }
-
             // Log::info('Email reply stored successfully in database', [
             //     'employee_id' => $replyData['employee_id'] ?? null,
             //     'message_id' => $replyData['message_id'],

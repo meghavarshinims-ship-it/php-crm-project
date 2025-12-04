@@ -41,19 +41,24 @@ class MessageService
         if (!$integration) {
             throw new \Exception("Twilio integration not configured for this tenant!");
         }
-
+    
         $value = json_decode($integration->value);
 
         $sid   = $value->TWILIO_SID ?? null;
         $token = $value->TWILIO_TOKEN ?? null;
-        $from  = $value->TWILIO_FROM ?? null;
-
+        if (!is_null(auth()->user()->phone_no)) {
+            $from  = $value->TWILIO_FROM ?? null;
+        }else{
+            $from  = auth()->user()->phone_no;
+        }
+        
         if (!$sid || !$token || !$from) {
             throw new \Exception("Twilio credentials missing in DB integration!");
         }
 
         $this->twilioClient = new \Twilio\Rest\Client($sid, $token);
         $this->fromNumber   = $from;
+        
     }
 
 
@@ -108,7 +113,6 @@ class MessageService
                 // Default → US number from DB
                 $params['from'] = $this->fromNumber;
             }
-
             if ($type === MessageLog::TYPE_WHATSAPP) {
 
                 $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
@@ -193,6 +197,8 @@ class MessageService
            
 
         } catch (\Exception $e) {
+             Log::error('$params',[$params,$e->getMessage()]);
+           
             Log::error('Failed to send message via Twilio', [
                 'error' => $e->getMessage(),
                 'to' => $to,
@@ -759,10 +765,12 @@ class MessageService
         try {
             // Get template details
             $template = WhatsAppTemplate::findOrFail($templateId);
-            
+             
             // Get WhatsApp credentials from integrations
             $accessToken = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'access_token');
-            
+            //$accessToken = "EAASwhZCZCXiVYBQMlO3XfIVzReCqrMJjhcabk5TYHWrXMN76oG8IUZBzZCdFIh3d4zZCe5IKrfzKM0Y3tOoRL9CPJBOS0Ggk2kVcb5lSsQfD73YPMOz7x6rZCpebAQwsyHGVSrZCDnoE2EUoWSzErrwVZCOERNgcxTo2DYvp6c3KcOZCcsyEuVR5tLPfppzchfYQvRAZDZD";
+            //$accessToken = "EAASwhZCZCXiVYBQARgKeHFXRCguwp3Qo9YEfIjLQlyFD2q8NbzMPRUq4nd1seSbkd6olJE4HDB5Jgh1PHsXbQa3IOJh8KZCC8qwRUcxOxxdgy0bLow6G1VJ6CltZAluPrukAqxcztXYgyWjhd1eEoppFPPr3HisQqvDAelsTEE1oQTS6i4yuMMAF2GIo6ZA0FjAZDZD";
+             Log::error('$accessToken', [$accessToken]);
             $selectedWaba = Integration::getValue(Integration::PROVIDER_WHATSAPP, 'business_account_id');
             $activeWhatsAppNumber = WhatsAppPhoneNumber::where('is_active', true)->where('business_account_id', $selectedWaba)->first();
             
@@ -833,12 +841,15 @@ class MessageService
                     'message_log_id' => $messageLog->id
                 ]);
             } else {
-                Log::error('Failed to send WhatsApp template message', [
+                Log::error('Failed to send WhatsApp template messagesss', [
                     'contact_id' => $contact->id,
                     'template_id' => $templateId,
                     'phone_no' => $phoneNo,
                     'error' => $response->json(),
-                    'status_code' => $response->status()
+                    'status_code' => $response->status(),
+                    'phone_no_id' => 'https://graph.facebook.com/v23.0/{$phoneNumberId}/messages',
+                    '$phoneNumberId' => $phoneNumberId,
+                    '$payload'    => $payload
                 ]);
             }
 
