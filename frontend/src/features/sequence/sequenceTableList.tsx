@@ -118,7 +118,7 @@ export default function SequenceTableList() {
           created_at: new Date(item.created_at).toLocaleString(),
           totalEnrolled: item.total_enrolled ?? 0,
           activeEnrolled: item.active_enrolled ?? 0,
-          delivered: item.delivered ?? 0,
+          delivered: item.emails_delivered ?? 0,
           Opened: item.emails_opened ?? 0,
           Clicked: item.emails_clicked ?? 0,
           Replied: item.emails_replied ?? 0,
