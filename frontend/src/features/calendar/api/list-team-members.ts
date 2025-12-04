@@ -4,6 +4,7 @@ import { TeamMemberResponse } from '../types'
 type Params = {
   page: number
   limit: number
+  is_active: number
   q?: string
   name?: string
 }
