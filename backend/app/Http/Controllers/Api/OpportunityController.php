@@ -177,11 +177,22 @@ class OpportunityController extends Controller
                     if (!empty($owner_id)) {
                         $filterQuery->whereIn('owner_id', $owner_id);
                     }
-                    if(!empty($opportunity_status_id)){
-                        $filterQuery->whereIn('opportunity_status_id', $opportunity_status_id);
-                        if (in_array(null, $opportunity_status_id, true)) {
-                            $filterQuery->orWhereNull('opportunity_status_id');
-                        }
+                    if (!empty($opportunity_status_id)) {
+
+                        $includeNull = in_array(null, $opportunity_status_id) || in_array(1, $opportunity_status_id);
+                    
+                        // Remove null explicitly from array
+                        $statusList = array_filter($opportunity_status_id, fn($v) => !is_null($v));
+                    
+                        $filterQuery->where(function($q) use ($statusList, $includeNull) {
+                            if (!empty($statusList)) {
+                                $q->whereIn('opportunity_status_id', $statusList);
+                            }
+                    
+                            if ($includeNull) {
+                                $q->orWhereNull('opportunity_status_id');
+                            }
+                        });
                     }
                     if(!empty($opportunity_value)){
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
