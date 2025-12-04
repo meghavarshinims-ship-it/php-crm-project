@@ -12,8 +12,10 @@ use App\Models\Tenant\OpportunityFollowers;
 use App\Models\Tenant\OpportunityStage;
 use Illuminate\Http\Request;
 use DB;
+use App\Models\Tenant\Contact;
 use App\Services\EmailSequenceService;
 
+use Illuminate\Validation\Rule;
 class OpportunityController extends Controller
 {
     /**
@@ -175,11 +177,22 @@ class OpportunityController extends Controller
                     if (!empty($owner_id)) {
                         $filterQuery->whereIn('owner_id', $owner_id);
                     }
-                    if(!empty($opportunity_status_id)){
-                        $filterQuery->whereIn('opportunity_status_id', $opportunity_status_id);
-                        if (in_array(null, $opportunity_status_id, true)) {
-                            $filterQuery->orWhereNull('opportunity_status_id');
-                        }
+                    if (!empty($opportunity_status_id)) {
+
+                        $includeNull = in_array(null, $opportunity_status_id) || in_array(1, $opportunity_status_id);
+                    
+                        // Remove null explicitly from array
+                        $statusList = array_filter($opportunity_status_id, fn($v) => !is_null($v));
+                    
+                        $filterQuery->where(function($q) use ($statusList, $includeNull) {
+                            if (!empty($statusList)) {
+                                $q->whereIn('opportunity_status_id', $statusList);
+                            }
+                    
+                            if ($includeNull) {
+                                $q->orWhereNull('opportunity_status_id');
+                            }
+                        });
                     }
                     if(!empty($opportunity_value)){
                         $filterQuery->whereIn('opportunity_value', $opportunity_value);
@@ -194,7 +207,7 @@ class OpportunityController extends Controller
                     ->get();
                 foreach ($opportunities as $k => $v) {
 
-                    if (isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])) {
+                    if (isset($opportunity_stage_name[$v->opportunity_stage_id])&&isset($opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]])) {
                         $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]][] = array('opportunity_name' => $v->opportunity_name, 'source' => $v->source_details->name ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '');
                     } else {
                         $opportunity_list[$opportunity_stage_name[$v->opportunity_stage_id]] = ['total' => $total[$v->opportunity_stage_id], "count" => $count[$v->opportunity_stage_id], array('opportunity_name' => $v->opportunity_name, 'source' => $v->source_details->name ?? '', 'opportunity_amount' => $v->opportunity_value, 'opportunity_id' => $v->id, 'contact_id' => $v->contact_id, 'owner_name' => trim($v->owner->first_name . ' ' . ($v->owner->last_name ?? '')), 'contact_name' => trim($v->single_contact->first_name . ' ' . ($v->owner->single_contact->last_name ?? '')), 'status' => $v->selected_opportunityStatus->status ?? '')];
@@ -293,8 +306,34 @@ class OpportunityController extends Controller
      */
     public function store(OpportunityRequest $request)
     {
+        $contact_id  = $request->contact_id;
+        $contact_data = [];
+        $rules = [];
+        if(!empty($contact_id)){
+            if(!empty($request->email)){
+                $contact_data['email'] = $request->email;
+                
+                $rules['email'] = [
+                    'required',
+                    'email:rfc,dns',
+                    Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")
+                        ->ignore(id: $contact_id),
+                ];
+            }
+            if(!empty($request->phone_no)){
+                $contact_data['phone_no'] = $request->phone_no;
+                //  $rules['phone_no'] = [
+                //     'min:5'
+                // ];
+            }
+            if(!empty($contact_data)){
+                $validated = $request->validate($rules);
+                Contact::where('id',$contact_id)->update($contact_data);
+            }
+            
+        }
         $opportunity = Opportunity::createFromRequest($request);
-
+        
         $opportunity = new OpportunityResource($opportunity);
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);
@@ -340,7 +379,7 @@ class OpportunityController extends Controller
 
             // Trigger Status Change Email
 
-            if ($oldStatus != $request->opportunity_status_id) {
+            if ($oldStatus != $opportunityResource->opportunity_status_id) {
 
                 $this->emailSequenceService->triggerWelcomeEmails(
                     'Opportunity Status Changed',
@@ -350,7 +389,7 @@ class OpportunityController extends Controller
             }
 
             // Trigger Stage Change Email 
-            if ($oldStage != $request->opportunity_stage_id) {
+            if ($oldStage != $opportunityResource->opportunity_stage_id) {
 
                 $this->emailSequenceService->triggerWelcomeEmails(
                     'Opportunity Stage Changed',

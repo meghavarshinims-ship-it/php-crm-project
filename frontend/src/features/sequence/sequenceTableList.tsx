@@ -17,6 +17,8 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { Route as SwitchTabsRoute } from "@/routes/$identifier/_authenticated/sequence/switchTabs";
 
 import { Switch } from "@/components/ui/switch";
+import { useTranslation } from "react-i18next"
+
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +59,7 @@ export const getSortIcon = (sort: any) => {
 export default function SequenceTableList() {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+        const { t } = useTranslation(); 
 
   const navigate = useNavigate();
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
@@ -115,7 +118,7 @@ export default function SequenceTableList() {
           created_at: new Date(item.created_at).toLocaleString(),
           totalEnrolled: item.total_enrolled ?? 0,
           activeEnrolled: item.active_enrolled ?? 0,
-          delivered: item.delivered ?? 0,
+          delivered: item.emails_delivered ?? 0,
           Opened: item.emails_opened ?? 0,
           Clicked: item.emails_clicked ?? 0,
           Replied: item.emails_replied ?? 0,
@@ -175,7 +178,7 @@ export default function SequenceTableList() {
   const columns: ColumnDef<any>[] = [
     {
       accessorKey: "name",
-      header: "Title",
+      header: t("sequence.label_title"),
       enableSorting: true,
       cell: ({ row }) => {
         const text = row.original.name;
@@ -208,24 +211,24 @@ export default function SequenceTableList() {
       },
     },
 
-    { accessorKey: "totalEnrolled", header: "Total Enrolled" },
-    { accessorKey: "activeEnrolled", header: "Active Enrolled" },
-    { accessorKey: "delivered", header: "Delivered" },
-    { accessorKey: "Opened", header: "Opened" },
-    { accessorKey: "Clicked", header: "Clicked" },
-    { accessorKey: "Replied", header: "Replied" },
-    { accessorKey: "bounced", header: "Bounced" },
-    { accessorKey: "Owner", header: "Owner" },
+    { accessorKey: "totalEnrolled", header: t("sequence.label_total_enrolled") },
+    { accessorKey: "activeEnrolled", header: t("sequence.label_active_enrolled")},
+    { accessorKey: "delivered", header: t("sequence.label_delivered") },
+    { accessorKey: "Opened", header: t("sequence.label_opened") },
+    { accessorKey: "Clicked", header:t("sequence.label_clicked") },
+    { accessorKey: "Replied", header: t("sequence.label_replied") },
+    { accessorKey: "bounced", header:t("sequence.label_bounced") },
+    { accessorKey: "Owner", header: t("sequence.label_owner") },
 
     {
       accessorKey: "created_at",
-      header: "Created On",
+      header:t("sequence.label_created_on"),
       enableSorting: true,
     },
 
     {
       accessorKey: "record_status",
-      header: "Status",
+      header:t("sequence.label_status"),
       cell: ({ row }) => (
         <span
           className={`px-3 py-1 text-xs font-semibold rounded-full ${row.original.publish_at ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"
@@ -238,7 +241,7 @@ export default function SequenceTableList() {
 
     {
       accessorKey: "toggle",
-      header: "Enabled / Disabled",
+      header: t("sequence.label_enabled/disabled"),
       cell: ({ row }) => (
         <Switch className="mx-auto !block"
           data-no-nav
@@ -252,7 +255,7 @@ export default function SequenceTableList() {
 
     {
       accessorKey: "actions",
-      header: "Actions",
+      header: t("sequence.label_actions"),
       enableSorting: false,
       cell: ({ row }) => (
         <DropdownMenu>
@@ -271,7 +274,7 @@ export default function SequenceTableList() {
                 })
               }
             >
-              <Pencil className="mr-2" /> Edit
+              <Pencil className="mr-2" /> {t("sequence.button_edit")}
             </DropdownMenuItem>
 
             <DropdownMenuItem
@@ -279,7 +282,7 @@ export default function SequenceTableList() {
               className="text-red-600 cursor-pointer"
               onClick={() => setDeleteTarget(row.original)}
             >
-              <Trash2 className="mr-2" /> Delete
+              <Trash2 className="mr-2" />{t("sequence.button_delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -368,17 +371,17 @@ export default function SequenceTableList() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete sequence?</AlertDialogTitle>
-            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t("sequence.button_delete_sequence")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("sequence.dialog_desc")}</AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("sequence.button_cancel")}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-red-600"
               onClick={() => deleteTarget && handleDeleteSequence(deleteTarget.id)}
             >
-              Delete
+              {t("sequence.button_delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -209,8 +209,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       await rename({ id: selectedFile.id, name: newName })
       setIsRenameOpen(false)
       toast.success('File renamed successfully!', { duration: 3000 })
-    } catch (error) {
-      console.log('Rename error:', error)
+    } catch (_) {
       toast.error('Failed to rename file. Please try again.', {
         duration: 3000,
       })
@@ -224,8 +223,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
     try {
       await restore(file.id)
       toast.success('File restored successfully!.', {duration:3000})
-    } catch (error) {
-      console.log(error)
+    } catch (_) {
       toast.error('Failed to restore folder. Please try again.', {
         duration: 3000,
       })
@@ -241,8 +239,7 @@ export function FilesTable({ files, isTrashEnabled,onCopyLink }: Props) {
       toast.success(`File ${selectedFile?.name} deleted permanently!`, {
         duration: 3000,
       })
-    } catch (error) {
-      console.error(`Error while deleting folder`, error)
+    } catch (_) {
       toast.error('Failed to delete folder permanently. Please try again.', {
         duration: 3000,
       })
@@ -418,7 +415,7 @@ export function FileRow({
   onCopyLink,
  // selectedFiles,
  // handleSelectFile,
- // handleFilePreview,
+  handleFilePreview,
   setSelectedFile,
   setIsRenameOpen,
   handleDownloadFile,
@@ -430,7 +427,7 @@ export function FileRow({
 }: FileRowProps) {
   const [actionsOpen, setActionsOpen] = useState(false)
 
-
+  const [isLoading, setLoading] = useState(false)
 
 
   return (
@@ -454,10 +451,14 @@ export function FileRow({
             fromType={file.fromType as "FENTRY" | "GDRIVE" | null}
             url={file.url}
           />
-          <button
-           // onClick={() => handleFilePreview(file)}
-            className='w-full truncate text-left font-medium text-gray-900'
-          >
+            <button
+                onClick={() => {
+                  if (file.format?.toLowerCase() !== 'unknown') {
+                  handleFilePreview(file)
+                  }
+                }}
+              className='w-full truncate text-left font-medium text-gray-900 hover:text-blue-600'
+            >
             {file.name}
           </button>
         </div>
@@ -531,22 +532,28 @@ export function FileRow({
                   Download
                 </button>
                 <button
+                  disabled={isLoading}
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] hover:bg-gray-50'
                   onClick={async () => {
                     try {
+                      setLoading(true)
                       await deleteFile(file.id)
                       toast.success('File moved to trash', { duration: 3000 })
-                    } catch (err) {
-                      console.error(err)
+                    } catch (_) {
                       toast.error('Failed to move file to trash', {
                         duration: 3000,
                       })
                     } finally {
                       setActionsOpen(false)
+                       setLoading(false)
                     }
                   }}
                 >
-                  <Trash2 className='h-4 w-4' />
+                  {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>

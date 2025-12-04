@@ -7,6 +7,8 @@ import AddTrigger from "./AddTrigger";
 import AddSequence from "./addSequence";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { useTranslation } from "react-i18next"
+
 // import { Route as SequenceListRoute } from "@/routes/$identifier/_authenticated/sequence/";
 
 
@@ -92,6 +94,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
         value instanceof Date ? new Date(1970, 0, 1, value.getHours(), value.getMinutes()) : new Date(1970, 0, 1, 0, 0)
     );
     const [open, setOpen] = React.useState(false);
+    
 
     // Sync with prop changes
     React.useEffect(() => {
@@ -112,6 +115,7 @@ export function TimePicker({ label, value, onChange }: TimePickerProps) {
 
     const selectedHour = selectedTime.getHours();
     const selectedMinute = selectedTime.getMinutes();
+    
 
     return (
         <div className="flex flex-col gap-1">
@@ -204,6 +208,8 @@ const TrigarList = ({ trigarId, handleOpenSequenceDrawer, index, sequenceData }:
 
 
 const AddTrigar = ({ setTriggerModalOpen }: any) => {
+        const { t } = useTranslation();
+
     return (
         <div className="text-left w-full text-[#155dfc] z-1 relative border border-dashed border-[#155dfc] bg-[#558aff14] rounded-[10px]">
             <Button
@@ -211,7 +217,7 @@ const AddTrigar = ({ setTriggerModalOpen }: any) => {
                 className="flex items-center justify-start gap-2 w-full pr-36 bg-[#e7f0ff] text-[#1a73e8] shadow-none hover:bg-[#e4efff] font-medium rounded-lg py-8 transition-all"
             >
                 <span className="text-xl leading-none bg-[#d5e6ff] p-2 rounded-[6px]">＋</span>
-                Add New Trigger
+                {t("sequence.add_new_trigger")}
             </Button>
             {/* <div className="text-sm mt-3">No triggers added yet.</div> */}
         </div>
@@ -279,7 +285,7 @@ const SequenceTitleComponent = ({
     setSequenceTitle,
     setTitleError,
 }: any) => {
-
+const { t } = useTranslation();  
     return (
         <div className="bg-white z-10 w-full mx-auto mt-3 mb-6 relative">
             {/* Label (optional) */}
@@ -293,7 +299,7 @@ const SequenceTitleComponent = ({
             <Input
                 type="text"
                 id="seqTitle"
-                placeholder="Enter sequence title"
+                placeholder={t("sequence.placeholder_sequence_title")}
                 className={`w-full ${titleError ? "border-red-500" : ""}`}
                 value={sequenceTitle ?? ""}
                 onChange={(e) => {
@@ -441,7 +447,7 @@ const WorkflowSettings = ({
             }));
         }
     }, [sequenceData]);
-
+        const { t } = useTranslation();
     // ✅ Function to apply changes
     const handleApply
         = async () => {
@@ -478,9 +484,9 @@ const WorkflowSettings = ({
             try {
                 const res = await updateSetting(sequenceId, payload);
                 setSequenceData(res)
-                toast.success("Workflow settings updated successfully!", { duration: 1000 });
+                toast.success(t("sequence.workflow_sucess"), { duration: 1000 });
             } catch (err) {
-                toast.error("Failed to update workflow settings!", { duration: 1000 });
+                toast.error(t("sequence.workflow_failed"), { duration: 1000 });
                 console.error(err);
             }
         };
@@ -837,6 +843,8 @@ const ExecutionTimeSelector = ({ value = "", onChange }: any) => {
 
 
 export default function SwitchTabs() {
+        const { t } = useTranslation();   // ← inside component (ok)
+
     const [activeTab, setActiveTab] = useState("overview");
     const [drawerOpen, setDrawerOpen] = useState(false);
     const [triggerModalOpen, setTriggerModalOpen] = useState(false);
@@ -935,15 +943,15 @@ export default function SwitchTabs() {
 
             if (idToUse) {
                 await PushToLive({ publish_at: 1, record_status: 1 }, idToUse);
-                toast.success("Workflow pushed live successfully!", { duration: 1000 });
+                toast.success(t("sequence.workflow_push_sucess"), { duration: 1000 });
                 handleCancel()
             } else {
-                toast.error("Unable to retrieve sequence ID.", { duration: 1000 });
+                toast.error(t("sequence.retrieve_failed"), { duration: 1000 });
             }
 
         } catch (error: any) {
-            console.error("Push live failed:", error);
-            toast.error("Failed to push live. Please try again.", { duration: 1000 });
+            console.error(t("sequence.workflow_push_live_fail"), error);
+            toast.error(t("sequence.workflow_push_fail"), { duration: 1000 });
         } finally {
             setIsSaving(false);
         }
@@ -954,7 +962,7 @@ export default function SwitchTabs() {
 
         // Validation
         if (!sequenceTitle?.trim()) {
-            setTitleError("Sequence title is required");
+            setTitleError(t("sequence.sequence_title_valid"));
             setIsSaving(false);
             return null;
         } else {
@@ -962,14 +970,14 @@ export default function SwitchTabs() {
         }
 
         if (!triggers?.length) {
-            toast.error("Trigger required!", { duration: 1000 });
+            toast.error(t("sequence.trigger_require"), { duration: 1000 });
             setIsSaving(false);
             return null;
         }
 
         const allSequences = triggers.flatMap((t) => t.sequences || []);
         if (!allSequences.length) {
-            toast.error("Sequence required!", { duration: 1000 });
+            toast.error(t("sequence.sequence_require"), { duration: 1000 });
             setIsSaving(false);
             return null;
         }
@@ -981,7 +989,7 @@ export default function SwitchTabs() {
                 trigger_event: "lead contacted",
                 total_enrolled: sequenceData?.totalEnrolled ?? 0,
                 active_enrolled: sequenceData?.activeEnrolled ?? 0,
-                emails_delivered: sequenceData?.delivered ?? 0,
+                emails_delivered: sequenceData?.emails_delivered ?? 0,
                 emails_opened: sequenceData?.Opened ?? 0,
                 emails_clicked: sequenceData?.Clicked ?? 0,
                 emails_replied: sequenceData?.Replied ?? 0,
@@ -1118,7 +1126,7 @@ export default function SwitchTabs() {
 
         } catch (error) {
             console.error("❌ Error saving workflow:", error);
-            toast.error("Failed to save workflow!", { duration: 2000 });
+            toast.error(t("sequence.save_workflow_fail"), { duration: 2000 });
             return null;
         } finally {
             setIsSaving(false);
@@ -1393,14 +1401,14 @@ export default function SwitchTabs() {
                         value="overview"
                         className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     >
-                        Overview
+                        {t("sequence.overview")}
                     </TabsTrigger>
                     <TabsTrigger
                         value="settings"
                         disabled={!sequenceId}
                         className="relative pb-2 h-[40px] text-base font-medium data-[state=active]:text-[var(--crm-btn-color)] px-4 text-gray-600 after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#5D5BD4] after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform data-[state=active]:shadow-none data-[state=active]:bg-[#F9F9FF] py-6"
                     >
-                        Settings
+                        {t("sequence.settings")}
                     </TabsTrigger>
                 </TabsList>
 
@@ -1530,7 +1538,7 @@ export default function SwitchTabs() {
                                             {/* Append End button */}
                                             <div className="w-full flex justify-center mt-4">
                                                 <button className="relative z-10 bg-gray-100 border border-gray-300 rounded-full px-2 hover:bg-gray-200">
-                                                    <span className="text-sm font-semibold text-gray-600 px-1">End</span>
+                                                    <span className="text-sm font-semibold text-gray-600 px-1">{t("sequence.end")}</span>
                                                 </button>
                                             </div>
                                         </div>
@@ -1557,7 +1565,7 @@ export default function SwitchTabs() {
                             variant="outline"
                             onClick={handleCancel}
                         >
-                            Cancel
+                           {t("sequence.button_cancel")}
                         </Button>
 
                         <Button
@@ -1565,7 +1573,7 @@ export default function SwitchTabs() {
                             disabled={isSaving}
                             onClick={() => handleSaveWorkflow(0, 0)}
                         >
-                            {isSaving ? 'Saving...' : sequenceId ? 'Update Workflow' : 'Save Workflow'}
+                            {isSaving ? 'Saving...' : sequenceId ? t("sequence.update_workflow") : t("sequence.save_workflow")}
                         </Button>
 
                         {!sequenceData?.publish_at && (
@@ -1574,7 +1582,7 @@ export default function SwitchTabs() {
                                 disabled={isSaving}
                                 onClick={handlePushLive}
                             >
-                                {isSaving ? 'Processing...' : 'Push Live'}
+                                {isSaving ?  t("sequence.processing") : t("sequence.push_live")}
                             </Button>
                         )}
                     </div>

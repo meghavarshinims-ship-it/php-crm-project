@@ -47,6 +47,7 @@ import { contactKeys } from "@/hooks/queries/useContactQueries"
 // import MeetingLinkIcon from "@/assets/link.svg"
 import MeetingLinkVideoIcon from "@/assets/video-on.svg"
 import { useTranslation } from "react-i18next"
+import { useNavigate, useParams } from "@tanstack/react-router"
 // import UsersIcon from "@/assets/users.svg"
 // import DescriptionIcon from "@/assets/description.svg"
 // import LoactionIcon from "@/assets/location.svg"
@@ -120,6 +121,8 @@ export default function AddScheduleModal({
 }: AddScheduleModalProps) {
 
   const queryClient = useQueryClient()
+  const { identifier } = useParams({ strict: false })
+  const navigate = useNavigate()
 
   const { t } = useTranslation()
   // For MiniCalendar
@@ -482,6 +485,9 @@ export default function AddScheduleModal({
       } else {
         await createAppointment(payload)
         toast.success(t('calendar.create_appointment_success'), { duration: 3000 })
+        if (opportunityId) {
+          navigate({ to: `/${identifier}/opportunities/` })
+        }
       }
       // if (contactInvalidateQueries) {
       //   contactInvalidateQueries()

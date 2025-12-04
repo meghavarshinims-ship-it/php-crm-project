@@ -153,10 +153,9 @@ class PermissionsSeeder extends Seeder
         // Disable foreign key checks to safely delete
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-        // Clear existing pivot table and permissions
-        DB::table('role_permissions')->delete();
-        Permission::query()->delete();
-        Role::query()->delete();
+        DB::table('role_permissions')->truncate();
+        Permission::query()->truncate();
+        Role::query()->truncate();
 
         // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
@@ -296,62 +295,55 @@ class PermissionsSeeder extends Seeder
             ['name' => 'settings.calendar_master.view', 'display_name' => 'View Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'view'],
             ['name' => 'settings.calendar_master.delete', 'display_name' => 'Delete Calendar Master', 'module' => 'settings.calendar_master', 'action' => 'delete'],
 
+
             //newly added settings permissions
-            ['name' => 'settings.phone.access', 'display_name' => 'Phone Settings Access', 'module' => 'settings.phone', 'action' => 'access'],
+            ['name' => 'settings.phone.access', 'display_name' => 'Phone Settings', 'module' => 'settings.phone', 'action' => 'access'],
             ['name' => 'settings.phone.add', 'display_name' => 'Create Phone Setting', 'module' => 'settings.phone', 'action' => 'add'],
             ['name' => 'settings.phone.view', 'display_name' => 'View Phone Setting', 'module' => 'settings.phone', 'action' => 'view'],
             ['name' => 'settings.phone.delete', 'display_name' => 'Delete Phone Setting', 'module' => 'settings.phone', 'action' => 'delete'],
 
-            ['name' => 'settings.billing.access', 'display_name' => 'Billing Settings Access', 'module' => 'settings.billing', 'action' => 'access'],
+            ['name' => 'settings.billing.access', 'display_name' => 'Billing Settings', 'module' => 'settings.billing', 'action' => 'access'],
             ['name' => 'settings.billing.add', 'display_name' => 'Create Billing Setting', 'module' => 'settings.billing', 'action' => 'add'],
             ['name' => 'settings.billing.edit', 'display_name' => 'Edit Billing Setting', 'module' => 'settings.billing', 'action' => 'edit'],
             ['name' => 'settings.billing.view', 'display_name' => 'View Billing Setting', 'module' => 'settings.billing', 'action' => 'view'],
             ['name' => 'settings.billing.delete', 'display_name' => 'Delete Billing Setting', 'module' => 'settings.billing', 'action' => 'delete'],
 
 
-            ['name' => 'automation.sequence.access', 'display_name' => 'Sequence Access', 'module' => 'automation.sequence', 'action' => 'access'],
+            ['name' => 'automation.sequence.access', 'display_name' => 'Sequence', 'module' => 'automation.sequence', 'action' => 'access'],
             ['name' => 'automation.sequence.add', 'display_name' => 'Create Sequence', 'module' => 'automation.sequence', 'action' => 'add'],
             ['name' => 'automation.sequence.edit', 'display_name' => 'Edit Sequence', 'module' => 'automation.sequence', 'action' => 'edit'],
             ['name' => 'automation.sequence.view', 'display_name' => 'View Sequence', 'module' => 'automation.sequence', 'action' => 'view'],
             ['name' => 'automation.sequence.delete', 'display_name' => 'Delete Sequence', 'module' => 'automation.sequence', 'action' => 'delete'],
 
-            ['name' => 'automation.email_templates.access', 'display_name' => 'Email Template Access', 'module' => 'automation.email_templates', 'action' => 'access'],
+            ['name' => 'automation.email_templates.access', 'display_name' => 'Email Template', 'module' => 'automation.email_templates', 'action' => 'access'],
             ['name' => 'automation.email_templates.add', 'display_name' => 'Create Email Template', 'module' => 'automation.email_templates', 'action' => 'add'],
             ['name' => 'automation.email_templates.edit', 'display_name' => 'Edit Email Template', 'module' => 'automation.email_templates', 'action' => 'edit'],
             ['name' => 'automation.email_templates.view', 'display_name' => 'View Email Template', 'module' => 'automation.email_templates', 'action' => 'view'],
             ['name' => 'automation.email_templates.delete', 'display_name' => 'Delete Email Template', 'module' => 'automation.email_templates', 'action' => 'delete'],
 
-            ['name' => 'reports.lead_conversion.access', 'display_name' => 'Lead Conversion Report Access', 'module' => 'reports.lead_conversion', 'action' => 'access'],
+            ['name' => 'reports.lead_conversion.access', 'display_name' => 'Lead Conversion Report', 'module' => 'reports.lead_conversion', 'action' => 'access'],
             ['name' => 'reports.lead_conversion.view', 'display_name' => 'Lead Conversion Report View', 'module' => 'reports.lead_conversion', 'action' => 'view'],
 
-            ['name' => 'reports.sales_month.access', 'display_name' => 'Sales Month Report Access', 'module' => 'reports.sales_month', 'action' => 'access'],
+            ['name' => 'reports.sales_month.access', 'display_name' => 'Sales Month Report', 'module' => 'reports.sales_month', 'action' => 'access'],
             ['name' => 'reports.sales_month.view', 'display_name' => 'Sales Month Report View', 'module' => 'reports.sales_month', 'action' => 'view'],
 
-            ['name' => 'reports.lost_deals.access', 'display_name' => 'Lost Deals Report Access', 'module' => 'reports.lost_deals', 'action' => 'access'],
+            ['name' => 'reports.lost_deals.access', 'display_name' => 'Lost Deals Report', 'module' => 'reports.lost_deals', 'action' => 'access'],
             ['name' => 'reports.lost_deals.view', 'display_name' => 'Lost Deals Report View', 'module' => 'reports.lost_deals', 'action' => 'view'],
 
-            ['name' => 'reports.opportunity_conversion.access', 'display_name' => 'Contact to Opportunity Conversion Report Access', 'module' => 'reports.opportunity_conversion', 'action' => 'access'],
+            ['name' => 'reports.opportunity_conversion.access', 'display_name' => 'Contact to Opportunity Conversion Report', 'module' => 'reports.opportunity_conversion', 'action' => 'access'],
             ['name' => 'reports.opportunity_conversion.view', 'display_name' => 'Contact to Opportunity Conversion Report View', 'module' => 'reports.opportunity_conversion', 'action' => 'view'],
 
-            ['name' => 'products.access', 'display_name' => 'Products Access', 'module' => 'products', 'action' => 'access'],
+            ['name' => 'products.access', 'display_name' => 'Products', 'module' => 'products', 'action' => 'access'],
             ['name' => 'products.add', 'display_name' => 'Create Product', 'module' => 'products', 'action' => 'add'],
             ['name' => 'products.edit', 'display_name' => 'Edit Product', 'module' => 'products', 'action' => 'edit'],
             ['name' => 'products.view', 'display_name' => 'View Product', 'module' => 'products', 'action' => 'view'],
-            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],
-
-            ['name' => 'assets.access', 'display_name' => 'Assets Access', 'module' => 'assets', 'action' => 'access'],
-            ['name' => 'assets.add', 'display_name' => 'Create Asset', 'module' => 'assets', 'action' => 'add'],
-            ['name' => 'assets.edit', 'display_name' => 'Edit Asset', 'module' => 'assets', 'action' => 'edit'],
-            ['name' => 'assets.view', 'display_name' => 'View Asset', 'module' => 'assets', 'action' => 'view'],
-            ['name' => 'assets.delete', 'display_name' => 'Delete Asset', 'module' => 'assets', 'action' => 'delete'],
+            ['name' => 'products.delete', 'display_name' => 'Delete Product', 'module' => 'products', 'action' => 'delete'],           
 
             ['name' => 'sites.access', 'display_name' => 'Sites', 'module' => 'sites', 'action' => 'access'],
             ['name' => 'sites.add', 'display_name' => 'Create Sites', 'module' => 'sites', 'action' => 'add'],
             ['name' => 'sites.edit', 'display_name' => 'Edit Sites', 'module' => 'sites', 'action' => 'edit'],
             ['name' => 'sites.view', 'display_name' => 'View Sites', 'module' => 'sites', 'action' => 'view'],
             ['name' => 'sites.delete', 'display_name' => 'Delete Sites', 'module' => 'sites', 'action' => 'delete'],
-
-
 
         ];
 

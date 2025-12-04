@@ -1,0 +1,97 @@
+/* Custom scrollbar for route planner - invisible */
+.route-planner-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.route-planner-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* Custom marker styles for Leaflet */
+.custom-user-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-selected-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-route-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+.custom-default-marker {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Leaflet popup styling */
+.leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+
+.leaflet-popup-content {
+  margin: 12px;
+  font-size: 14px;
+}
+
+/* Hide Leaflet attribution */
+.leaflet-control-attribution {
+  display: none !important;
+}
+
+/* Animated Route Arrow */
+@keyframes pulse-arrow {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+.animated-route-arrow {
+  animation: pulse-arrow 1.5s ease-in-out infinite;
+}
+
+/* Animated Polyline Drawing */
+.leaflet-interactive {
+  transition: stroke-dashoffset 0.3s ease;
+}
+
+/* Route Marker Animation */
+@keyframes marker-appear {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.custom-route-marker {
+  animation: marker-appear 0.5s ease-out;
+}
+
+/* Enhanced Select Dropdown Styling */
+select {
+  background-image: none !important;
+}
+
+select::-ms-expand {
+  display: none;
+}
+
+/* Smooth transitions for select elements */
+select:focus {
+  transform: translateY(-1px);
+}
+

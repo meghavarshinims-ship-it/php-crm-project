@@ -80,7 +80,7 @@ const permission = usePermissionStore((state) => state.permissions);
                             {t("sites.edifice_description")}
                         </CardDescription>
                     </CardHeader>
-                    {permission.includes('settings.sites.add') && 
+                    {permission.includes('sites.add') && 
                     <CardContent className="mt-4 px-3">
                         <Button
                             className="w-full bg-white hover:bg-black text-black hover:text-white border shadow-sm"

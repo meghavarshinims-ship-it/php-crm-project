@@ -160,46 +160,40 @@ const AddBillingForm: React.FC = () => {
   const { mutateAsync: updateBill, isPending: updating } = useUpdateBill();
 
   useEffect(() => {
-    const fetchData = async () => {
-       setLoadingDropdowns(true)
+    const fetchFormAndBilling = async () => {
+      setLoadingDropdowns(true);
+      setLoadingBilling(true);
       try {
-      const resellerId = company?.reseller_id ?? 0;
-       const res = await getBillingFormData(resellerId);
-        setFormData(res)
-      }  catch {
-        toast.error("Failed to load form data", { duration: 3000 })
+        const resellerId = company?.reseller_id ?? 0;
+        const formRes = await getBillingFormData(resellerId);
+        setFormData(formRes);
+        if (billingId) {
+          const billingData = await getBillById(billingId);
+          const companyId = String(billingData.company_id ?? "");
+          form.reset({
+            company_id: companyId,
+            billing_frequency: billingData.billing_frequency ?? "",
+            billing_type: billingData.billing_type ?? "",
+            cost: String(billingData.cost ?? ""),
+            billing_month: String(billingData.billing_month ?? ""),
+            billing_date: String(billingData.billing_date ?? ""),
+            billing_due_days: String(billingData.billing_due_days ?? ""),
+            tax_percentage: String(billingData.tax_percentage ?? ""),
+            invoice_notes: billingData.invoice_notes ?? "",
+            total: billingData.total !== undefined ? Number(billingData.total).toFixed(2) : "0.00", 
+          });
+        }
+      } catch (error) {
+        toast.error("Failed to load form data", { duration: 3000 });
+        console.error(error);
       } finally {
-        setLoadingDropdowns(false)
+        setLoadingDropdowns(false);
+        setLoadingBilling(false);
       }
-    }
-    fetchData()
-  }, [])
+    };
+    fetchFormAndBilling();
+  }, [billingId, company?.reseller_id]);
 
-  useEffect(() => {
-    const fetchBilling = async () => {
-      if (!billingId) return
-      setLoadingBilling(true)
-      try {
-        const billingData = await getBillById(billingId)
-        form.reset({
-          company_id: String(billingData.company_id ?? ""),
-          billing_frequency: billingData.billing_frequency ?? "",
-          billing_type: billingData.billing_type ?? "",
-          cost: String(billingData.cost ?? ""),
-          billing_month: String(billingData.billing_month ?? ""),
-          billing_date: String(billingData.billing_date ?? ""),
-          billing_due_days: String(billingData.billing_due_days ?? ""),
-          tax_percentage: String(billingData.tax_percentage ?? ""),
-          invoice_notes: billingData.invoice_notes ?? "",
-        })
-      } catch {
-        toast.error("Failed to load form data", { duration: 3000 })
-      } finally {
-        setLoadingBilling(false)
-      }
-    }
-    fetchBilling()
-  }, [billingId])
 
   const onSubmit = async (data: BillingFormValues) => {
     const payload = {
@@ -487,6 +481,7 @@ useEffect(() => {
                                   <SelectValue placeholder={`Select ${label}`} />
                                 </SelectTrigger>
                                 <SelectContent>
+                                  <div className="max-h-64 overflow-y-auto">
                                   {options.map((opt) => {
                                     let displayLabel = opt.label;
                                     if (name === "billing_type" && opt.value === "employee") {
@@ -499,6 +494,7 @@ useEffect(() => {
                                       </SelectItem>
                                     );
                                   })}
+                                  </div>
                                 </SelectContent>
                               </Select>
                             </FormControl>
@@ -534,11 +530,13 @@ useEffect(() => {
                                 <SelectValue placeholder="Select Day" />
                               </SelectTrigger>
                               <SelectContent>
+                                <div className="max-h-64 overflow-y-auto">
                                 {billingDateOptions.map((day) => (
                                   <SelectItem key={day} value={String(day)}>
                                     {day}
                                   </SelectItem>
                                 ))}
+                                </div>
                               </SelectContent>
                             </Select>
                           </FormControl>

@@ -5,6 +5,8 @@ import { listTimezones } from '@/features/calendar/api/list-timezone'
 import { useDebounce } from '@/features/media-storage/hooks/useDebounce'
 import { Label } from '../ui/label'
 import { SearchableSelect } from '../ui/searchable-dropdown'
+import { useTranslation } from "react-i18next";
+
 
 type Props = {
   value: string
@@ -46,6 +48,7 @@ export const TimezoneSearch = ({
     label: string
     value: string
   } | null>(null)
+const { t } = useTranslation();
 
   const debouncedSearchValue = useDebounce(timezoneSearch, 500)
 
@@ -124,7 +127,7 @@ export const TimezoneSearch = ({
       <SearchableSelect
         value={value}
         onValueChange={onValueChange}
-        placeholder={'Select Timezone1'}
+       placeholder={t("bussiness_profile.placeholder_timezone")}
         searchPlaceholder='Search timezones...'
         emptyMessage='No timezone found.'
         className={cn('w-full', errorMessage && 'border-destructive')}

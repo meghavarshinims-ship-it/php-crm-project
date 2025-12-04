@@ -10,10 +10,11 @@ import { LoaderCircle } from 'lucide-react'
 import { useDeletePermanent } from '../hooks/useDeletePermanent'
 import { useRenameFile } from '../hooks/useRenameFile'
 import { RenameDialog } from './rename-dialog'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 
 export const FileCard = ({
   file,
- // onSelect,
+  onSelect,
   isTrashEnabled,
   onCopyLink
 }: {
@@ -29,6 +30,7 @@ export const FileCard = ({
 
   const { handleDownloadFile } = useMediaStorage()
   const { mutateAsync: deleteFile } = useDeleteFile('file')
+    const [confirmDeleteDialog, setConfirmDeleteDialog] = useState(false)
 
     const { mutateAsync: restore, isPending: loadingRestore } = useRestoreFile()
     const { mutateAsync: deletePermanent, isPending: loadingDelete } =
@@ -74,6 +76,7 @@ export const FileCard = ({
   }
 
   const handleDelete = async () => {
+      setLoading(true)
     try {
       await deleteFile(file.id)
       toast.success('File moved to trash', { duration: 3000 })
@@ -81,6 +84,7 @@ export const FileCard = ({
       toast.error('Failed to move file to trash', { duration: 3000 })
     } finally {
       setActionsOpen(false)
+      setLoading(false)
     }
   }
 
@@ -117,7 +121,11 @@ export const FileCard = ({
   return (
     <div
       className="cursor-pointer overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md relative"
-    //  onClick={() => onSelect?.(file)}
+      onClick={() => {
+      if (ext !== 'unknown') {
+        onSelect?.(file)
+      }
+    }}
     >
       <div>
         <div className="relative aspect-video flex items-center justify-center">
@@ -129,12 +137,12 @@ export const FileCard = ({
               alt={file.name}
               onError={() => setError(true)}
               className={`${
-                isValidImage ? 'h-full w-full object-cover' : 'h-20 w-20 object-cover'
+                isValidImage ? 'h-full w-full object-cover' : 'w-15 object-cover'
               }`}
             />
           )}
           {!isError && file.type === 'Video' && (
-            <div className="absolute inset-0 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center justify-center hidden">
               <div className="rounded-full bg-[#F0F1FE] p-2">
                 <Play className="h-6 w-6 text-white" />
               </div>
@@ -208,8 +216,13 @@ export const FileCard = ({
                 <button
                   onClick={handleDelete}
                   className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#64748B] hover:bg-gray-50"
-                >
-                  <Trash2 className="h-4 w-4" />
+                      disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <LoaderCircle className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-4 w-4" />
+                    )}
                   Move to trash
                 </button>
               </>
@@ -234,7 +247,9 @@ export const FileCard = ({
 
                 <button
                   className='flex w-full items-center gap-2 px-3 py-2 text-left text-sm font-medium text-[#64748B] text-red-400 hover:bg-gray-50'
-                  onClick={handleDeletePermanent}
+                  onClick={() => {
+                  setConfirmDeleteDialog(true)
+                }}
                   disabled={loadingDelete}
                 >
                   {loadingDelete ? (
@@ -259,7 +274,15 @@ export const FileCard = ({
           onRename={handleRename}
           isLoading={isLoading}
         />
-    
+      {isTrashEnabled && (
+              <DeleteConfirmDialog
+                open={confirmDeleteDialog}
+                onOpenChange={setConfirmDeleteDialog}
+                itemName={file?.name}
+                onConfirm={handleDeletePermanent}
+                isLoading={loadingDelete}
+              />
+      )}
 
     </div>
   )
@@ -275,7 +298,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileImage className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileImage className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -284,7 +307,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <Video className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <Video className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -293,7 +316,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <File className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <File className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )
@@ -302,7 +325,7 @@ const ErrorFallback = ({
       return (
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="rounded-full p-2">
-            <FileAudio className="h-20 w-20 text-[var(--crm-btn-color)] stroke-[1]" />
+            <FileAudio className="h-20 w-19 text-[var(--crm-btn-color)] stroke-[1]" />
           </div>
         </div>
       )

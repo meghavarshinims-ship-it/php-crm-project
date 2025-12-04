@@ -43,7 +43,7 @@ const ResellerTableToolbar: React.FC<Props> = ({
             <TooltipTrigger asChild>
               <Button
                 onClick={onAddReseller}
-                className="p-2 bg-[var(--crm-btn-color)] text-white rounded-lg"
+                className="p-2 bg-[var(--crm-btn-color)] text-white rounded-md"
                 variant="default"
               >
                 <img src="/images/Employee/AddIcon.svg" alt="AddIcon" />

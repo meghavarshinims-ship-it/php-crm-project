@@ -25,6 +25,7 @@ interface MediaStorageContextValue {
   viewMode: ViewMode
   isLoading?: boolean
   isfolderLoading?: boolean
+  isdownloadLoading?:boolean
   disconnecting?: boolean
   isTrashEnabled?: boolean
   storageProvider?: DriveStatusResponse
@@ -42,6 +43,7 @@ interface MediaStorageContextValue {
 
     params: ListFilesParams
   setParams: React.Dispatch<React.SetStateAction<ListFilesParams>>
+  allowedExtensions: string[]
 }
 
 const MediaStorageContext = createContext<MediaStorageContextValue | undefined>(undefined)
@@ -54,7 +56,6 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
 
   const lastFolder = !rawFolderId || rawFolderId === 'home' ? 'root' : rawFolderId
  const isTrashView = lastFolder === 'trash'
-
 
 
  
@@ -80,12 +81,31 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     trashView: trash,
     page: 1,
   }))
+
+
 }, [rawFolderId])
 
   // Local UI State
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('name-asc')
-  const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const [viewMode, setViewMode] = useState<ViewMode>(() => {
+    return (localStorage.getItem("viewMode") as ViewMode) || "grid";
+  });
+
+
+
+  const allowedExtensions = [
+  // Images
+  ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg",
+  // Video
+  ".mp4", ".mov", ".avi", ".mkv", ".wmv",
+  // Audio
+  ".mp3", ".wav", ".aac", ".m4a",
+  // Documents
+  ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt",
+  // Compressed
+  ".zip", ".rar"
+];
 
 
   const debouncedSearchValue = useDebounce(search, 500)
@@ -109,7 +129,13 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     setParams(prev => ({ ...prev, sort_by, sort_direction, page: 1, pageToken: null }))
   }
 
-  const handleChangeViewMode = (mode: ViewMode) => setViewMode(mode)
+    useEffect(() => {
+    localStorage.setItem("viewMode", viewMode);
+  }, [viewMode]);
+
+  const handleChangeViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+  };
 
   async function handleChangeDrive(value: STORAGE_PROVIDERS) {
     try {
@@ -130,7 +156,34 @@ export const MediaStorageProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
-  const handleUploadFiles = async (filesList: FileList) => {
+  const handleUploadFiles = async (files: FileList) => {
+  const validFiles: File[] = []
+  const invalidFiles: string[] = []
+
+  for (const file of files) {
+    const ext = "." + file.name.split(".").pop()?.toLowerCase()
+
+    if (allowedExtensions.includes(ext)) {
+      validFiles.push(file)
+    } else {
+      invalidFiles.push(file.name)
+    }
+  }
+
+  if (invalidFiles.length > 0) {
+    toast.error(`Unsupported files: ${invalidFiles.join(", ")}`, {
+      duration: 4000,
+    })
+  }
+
+  if (validFiles.length > 0) {
+    const dt = new DataTransfer()
+    validFiles.forEach((f) => dt.items.add(f))
+   await handleUploadFilesAfterValid(dt.files)
+  }
+}
+
+  const handleUploadFilesAfterValid = async (filesList: FileList) => {
     try {
       const fd = new FormData()
       for (const file of filesList) fd.append('file[]', file)
@@ -181,7 +234,8 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     isTrashEnabled: params.trashView,
     storageProvider: driveStatus?.data,
     updatingStorageProvider,
-    isLoading: uploadingFile || loadingDownload,
+    isLoading: uploadingFile,
+    isdownloadLoading:loadingDownload,
     isfolderLoading,
     disconnecting,
     params,
@@ -195,7 +249,7 @@ const folderParams = { ...params, page: 1, per_page: 0 }
     handleDownloadFile,
     handleTrashView,
     handleDisconnectDrive,
-    
+    allowedExtensions
   }
 
   return <MediaStorageContext.Provider value={value}>{children}</MediaStorageContext.Provider>

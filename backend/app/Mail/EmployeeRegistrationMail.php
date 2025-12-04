@@ -15,15 +15,19 @@ class EmployeeRegistrationMail extends Mailable
     public $company;
     public $employee;
     public $password;
+    public $resetUrl;
+    public $signinUrl;  
 
     /**
      * Create a new message instance.
      */
-    public function __construct($company, $employee,$password)
+    public function __construct($company, $employee, $password, $resetUrl = null, $signinUrl = null)
     {
         $this->company = $company;
         $this->employee = $employee;
         $this->password = $password;
+        $this->resetUrl = $resetUrl;
+        $this->signinUrl = $signinUrl;  
     }
 
     /**
@@ -49,6 +53,8 @@ class EmployeeRegistrationMail extends Mailable
                 'company' => $this->company,
                 'employee' => $this->employee,
                 'password' => $this->password,
+                'resetUrl' => $this->resetUrl,
+                'signinUrl' => $this->signinUrl, 
             ],
         );
     }

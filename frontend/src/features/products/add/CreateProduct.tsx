@@ -27,6 +27,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import { Calendar as CalendarComponent } from '@/components/ui/calendar'
 import { toast } from '@/lib/toast-utils'
+import { useTranslation } from "react-i18next"
+
 
 // Date picker component with MM/dd/yyyy format
 const formatDate = (date?: Date) => {
@@ -46,6 +48,7 @@ interface DatePickerProps {
 }
 
 const DatePicker = ({ id, value, onChange, placeholder = "Select date", className }: DatePickerProps) => {
+  
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState<Date | undefined>(value)
 
@@ -87,6 +90,8 @@ const DatePicker = ({ id, value, onChange, placeholder = "Select date", classNam
 
 export default function CreateProduct() {
   const navigate = useNavigate()
+      const { t } = useTranslation();
+
   const params = useParams({ strict: false })
   const identifier = (params as any)?.identifier
   // const [productImage, setProductImage] = useState<string>('/images/formAvatar.png')
@@ -134,14 +139,14 @@ export default function CreateProduct() {
   }
 
   const handleSave = () => {
-    toast.success('Product saved successfully', { duration: 3000 })
+    toast.success(t("product_list.product_sucess"), { duration: 3000 })
     setTimeout(() => {
       navigate({ to: `/${identifier}/products` })
     }, 500)
   }
 
   const handleSaveAndNew = () => {
-    toast.success('Product saved successfully', { duration: 3000 })
+    toast.success(t("product_list.product_sucess"), { duration: 3000 })
     clearForm()
   }
 
@@ -152,7 +157,7 @@ export default function CreateProduct() {
         <div className="space-y-1">
           <div className="flex items-center gap-3">
             <div>
-              <h1 className="p-2 text-2xl font-bold text-gray-900">Create Product</h1>
+              <h1 className="p-2 text-2xl font-bold text-gray-900">{t("product_list.product_create_header")}</h1>
          </div>
           </div>
         </div>
@@ -162,21 +167,21 @@ export default function CreateProduct() {
             onClick={handleCancel}
             className="flex-1 sm:flex-none bg-white text-black border border-gray-300 hover:bg-gray-50 rounded-md shadow-none h-9 px-4 font-medium"
           >
-            Cancel
+            {t("product_list.button_cancel")}
           </Button>
           <Button 
             type="button"
             onClick={handleSaveAndNew}
             className="flex-1 sm:flex-none bg-gray-100 text-black border border-gray-400 hover:bg-gray-200 rounded-md shadow-none h-9 px-4 font-medium"
           >
-            Save and New
+            {t("product_list.button_save_new")}
           </Button>
           <Button 
             type="button"
             className="bg-[var(--crm-btn-color)] text-white hover:bg-[var(--crm-btnHover-color)] rounded-md flex-1 sm:flex-none shadow-none h-9 px-4 font-medium" 
             onClick={handleSave}
           >
-            Save
+            {t("product_list.button_save")}
           </Button>
         </div>
       </div>
@@ -186,7 +191,7 @@ export default function CreateProduct() {
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              Product Image
+              {t("product_list.label_product_image")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -215,8 +220,8 @@ export default function CreateProduct() {
                 </label>
               </div>
               <div className="flex-1">
-                <p className="text-sm font-medium text-gray-700 mb-1">Upload Product Image</p>
-                <p className="text-xs text-muted-foreground">Recommended: 500x500px, JPG or PNG format</p>
+                <p className="text-sm font-medium text-gray-700 mb-1">{t("product_list.label_upload_product_image")}</p>
+                <p className="text-xs text-muted-foreground">{t("product_list.label_upload_product_image_desc")}</p>
               </div>
             </div>
           </CardContent>
@@ -226,14 +231,14 @@ export default function CreateProduct() {
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              Product Information
+             {t("product_list.header_product_information")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="product-owner" className="text-sm font-semibold text-gray-700">
-                  Product Owner
+                    {t("product_list.label_product_owner")}
                 </Label>
                 <Input
                   id="product-owner"
@@ -244,34 +249,34 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="product-code" className="text-sm font-semibold text-gray-700">
-                  Product Code
+                 {t("product_list.label_product_code")}
                 </Label>
                 <Input 
                   id="product-code" 
-                  placeholder="Enter product code"
+                  placeholder= {t("product_list.placeholder_product_code")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="product-active" className="text-sm font-semibold text-gray-700">
-                  Product Active
+                 {t("product_list.label_product_active")}
                 </Label>
                 <Select>
                   <SelectTrigger id="product-active" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder="Select status" />
+                    <SelectValue placeholder= {t("product_list.placeholder_product_active")}/>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="yes">
                       <div className="flex items-center gap-2">
                         <CheckCircle2 className="h-4 w-4 text-green-600" />
-                        <span>Active</span>
+                        <span>{t("product_list.active")}</span>
                       </div>
                     </SelectItem>
                     <SelectItem value="no">
                       <div className="flex items-center gap-2">
                         <div className="h-4 w-4 rounded-full border-2 border-gray-400"></div>
-                        <span>Inactive</span>
+                        <span>{t("product_list.inactive")}</span>
                       </div>
                     </SelectItem>
                   </SelectContent>
@@ -280,11 +285,11 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="product-name" className="text-sm font-semibold text-gray-700">
-                  Product Name <span className="text-destructive ml-1">*</span>
+                  {t("product_list.label_product_name")}<span className="text-destructive ml-1">*</span>
                 </Label>
                 <Input 
                   id="product-name" 
-                  placeholder="Enter product name"
+                 placeholder= {t("product_list.placeholder_product_name")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -292,41 +297,41 @@ export default function CreateProduct() {
               <div className="space-y-2">
                 <Label htmlFor="vendor-name" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Building2 className="h-3.5 w-3.5 text-gray-500" />
-                  Vendor Name
+                   {t("product_list.label_vendor_name")}
                 </Label>
                 <Input 
                   id="vendor-name" 
-                  placeholder="Enter vendor name"
+                  placeholder={t("product_list.placeholder_vendor_name")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="manufacturer" className="text-sm font-semibold text-gray-700">
-                  Manufacturer
+                  {t("product_list.label_manufacturer")}
                 </Label>
                 <Select>
                   <SelectTrigger id="manufacturer" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder="Select manufacturer" />
+                    <SelectValue  placeholder={t("product_list.placeholder_manufacturer")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="manufacturer1">Manufacturer 1</SelectItem>
-                    <SelectItem value="manufacturer2">Manufacturer 2</SelectItem>
+                    <SelectItem value="manufacturer1">{t("product_list.manufacture_1")}</SelectItem>
+                    <SelectItem value="manufacturer2">{t("product_list.manufacture_2")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="product-category" className="text-sm font-semibold text-gray-700">
-                  Product Category
+                  {t("product_list.label_product_category")}
                 </Label>
                 <Select>
                   <SelectTrigger id="product-category" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder="Select category" />
+                    <SelectValue placeholder={t("product_list.placeholder_product_category")}  />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="category1">Category 1</SelectItem>
-                    <SelectItem value="category2">Category 2</SelectItem>
+                    <SelectItem value="category1">{t("product_list.category_1")}</SelectItem>
+                    <SelectItem value="category2">{t("product_list.category_2")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -334,13 +339,13 @@ export default function CreateProduct() {
               <div className="space-y-2">
                 <Label htmlFor="sales-start-date" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                  Sales Start Date
+                  {t("product_list.label_sales_start_date")}
                 </Label>
                 <DatePicker 
                   id="sales-start-date"
                   value={salesStartDate}
                   onChange={setSalesStartDate}
-                  placeholder="Select sales start date"
+                  placeholder={t("product_list.placeholder_sales_start_date")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -348,13 +353,13 @@ export default function CreateProduct() {
               <div className="space-y-2">
                 <Label htmlFor="sales-end-date" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                  Sales End Date
+                     {t("product_list.label_sales_end_date")}
                 </Label>
                 <DatePicker 
                   id="sales-end-date"
                   value={salesEndDate}
                   onChange={setSalesEndDate}
-                  placeholder="Select sales end date"
+                  placeholder={t("product_list.placeholder_sales_end_date")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -362,13 +367,13 @@ export default function CreateProduct() {
               <div className="space-y-2">
                 <Label htmlFor="support-start-date" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                  Support Start Date
+                  {t("product_list.label_support_start_date")}
                 </Label>
                 <DatePicker 
                   id="support-start-date"
                   value={supportStartDate}
                   onChange={setSupportStartDate}
-                  placeholder="Select support start date"
+                  placeholder={t("product_list.placeholder_support_start_date")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -376,13 +381,13 @@ export default function CreateProduct() {
               <div className="space-y-2">
                 <Label htmlFor="support-end-date" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-500" />
-                  Support End Date
+                    {t("product_list.label_support_end_date")}
                 </Label>
                 <DatePicker 
                   id="support-end-date"
                   value={supportEndDate}
                   onChange={setSupportEndDate}
-                  placeholder="Select support end date"
+                  placeholder={t("product_list.placeholder_support_end_date")}
                   className="h-10 border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20"
                 />
               </div>
@@ -394,14 +399,14 @@ export default function CreateProduct() {
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              Price Information
+               {t("product_list.header_price_information")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="unit-price" className="text-sm font-semibold text-gray-700">
-                  Unit Price
+                {t("product_list.label_unit_price")}
                 </Label>
                 <Input 
                   id="unit-price" 
@@ -413,22 +418,22 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="tax" className="text-sm font-semibold text-gray-700">
-                  Tax
+                   {t("product_list.label_tax")}
                 </Label>
                 <Select>
                   <SelectTrigger id="tax" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder="Select tax" />
+                    <SelectValue placeholder={t("product_list.placeholder_tax")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="tax1">Tax 1</SelectItem>
-                    <SelectItem value="tax2">Tax 2</SelectItem>
+                    <SelectItem value="tax1">{t("product_list.tax_1")}</SelectItem>
+                    <SelectItem value="tax2">{t("product_list.tax_2")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="commission-rate" className="text-sm font-semibold text-gray-700">
-                  Commission Rate
+                   {t("product_list.label_commission_rate")}
                 </Label>
                 <Input 
                   id="commission-rate" 
@@ -444,7 +449,7 @@ export default function CreateProduct() {
                   className="h-5 w-5 border-2 border-gray-300 data-[state=checked]:bg-[var(--crm-btn-color)] data-[state=checked]:border-[var(--crm-btn-color)]"
                 />
                 <Label htmlFor="taxable" className="cursor-pointer text-sm font-semibold text-gray-700">
-                  Taxable
+                  {t("product_list.checkbox_tax")}
                 </Label>
               </div>
             </div>
@@ -455,30 +460,30 @@ export default function CreateProduct() {
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              Stock Information
+              {t("product_list.header_stock_information")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-2">
                 <Label htmlFor="charge-unit" className="text-sm font-semibold text-gray-700">
-                  Charge Unit
+                {t("product_list.label_charge_unit")}
                 </Label>
                 <Select defaultValue="box">
                   <SelectTrigger id="charge-unit" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="box">Box</SelectItem>
-                    <SelectItem value="piece">Piece</SelectItem>
-                    <SelectItem value="unit">Unit</SelectItem>
+                    <SelectItem value="box">{t("product_list.box")}</SelectItem>
+                    <SelectItem value="piece">{t("product_list.piece")}</SelectItem>
+                    <SelectItem value="unit">{t("product_list.unit")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="quantity-in-stock" className="text-sm font-semibold text-gray-700">
-                  Quantity in Stock
+                 {t("product_list.label_quantity_in_stock")}
                 </Label>
                 <Input 
                   id="quantity-in-stock" 
@@ -490,22 +495,22 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="handler" className="text-sm font-semibold text-gray-700">
-                  Handler
+                   {t("product_list.label_handler")}
                 </Label>
                 <Select>
                   <SelectTrigger id="handler" className="w-full h-10 border-gray-300 focus:border-[var(--crm-btn-color)]">
-                    <SelectValue placeholder="Select handler" />
+                    <SelectValue  placeholder={t("product_list.placeholder_handler")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="handler1">Handler 1</SelectItem>
-                    <SelectItem value="handler2">Handler 2</SelectItem>
+                    <SelectItem value="handler1">{t("product_list.handler_1")}</SelectItem>
+                    <SelectItem value="handler2">{t("product_list.handler_2")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="qty-ordered" className="text-sm font-semibold text-gray-700">
-                  Qty Ordered
+                  {t("product_list.label_qty_ordered")}
                 </Label>
                 <Input 
                   id="qty-ordered" 
@@ -517,7 +522,7 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="reorder-level" className="text-sm font-semibold text-gray-700">
-                  Reorder Level
+                {t("product_list.label_reorder_level")}
                 </Label>
                 <Input 
                   id="reorder-level" 
@@ -529,7 +534,7 @@ export default function CreateProduct() {
 
               <div className="space-y-2">
                 <Label htmlFor="quantity-in-demand" className="text-sm font-semibold text-gray-700">
-                  Quantity in Demand
+                {t("product_list.label_quantity_in_demand")}
                 </Label>
                 <Input 
                   id="quantity-in-demand" 
@@ -546,21 +551,22 @@ export default function CreateProduct() {
         <Card className="border-gray-200 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
-              Description Information
+               {t("product_list.header_description_information")}
+              
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="">
               <Label htmlFor="description" className="text-sm font-semibold text-gray-700">
-                Description
+                 {t("product_list.label_description")}
               </Label>
               <Textarea
                 id="description"
-                placeholder="Enter detailed product description..."
+               placeholder={t("product_list.placeholder_description")}
                 className="min-h-[140px] border-gray-300 focus:border-[var(--crm-btn-color)] focus:ring-[var(--crm-btn-color)]/20 resize-none"
               />
               <p className="text-xs text-muted-foreground mt-1">
-                Provide a comprehensive description of your product features and benefits
+                {t("product_list.desc_content")}
               </p>
             </div>
           </CardContent>

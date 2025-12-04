@@ -8,11 +8,12 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
+import { Tag } from "@/features/contacts/ClientDetail/types/ContactFormTypes";
 
 type Props = {
     open: boolean,
     setOpen: React.Dispatch<React.SetStateAction<boolean>>,
-    tagsData: { id: number, name: string }[]
+    tagsData: Tag[];
 }
 
 const ShowAllTagsDialog = ({ open, setOpen, tagsData }: Props) => {
