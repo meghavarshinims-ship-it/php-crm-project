@@ -7,7 +7,7 @@ import { addNotes, addTask, sendMail } from "@/api/contact";
 import { toast } from '@/lib/toast-utils'
 import { Loader2 } from "lucide-react";
 import { useSearch } from "@tanstack/react-router";
-import { fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
+import { extractTime, fetchDefaultCalendar, SingleEmailSelect, TaskDatePicker, TimePicker } from "@/features/contacts/ClientDetail/common/CreationModel";
 import AiAssistanceButton from "@/components/commonAiAssistance/AiAssistanceButton";
 import { getUserLocation } from "@/api/Employee";
 import { useDebounce } from "@/features/media-storage/hooks/useDebounce";
@@ -340,27 +340,14 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
-                formData.append("start_time", taskReq.slot.start_time);
-                formData.append("end_time", taskReq.slot.start_time);
+                formData.append("start_time", extractTime(taskReq.slot.start_time));
+                // formData.append("end_time", extractTime(taskReq.slot.end_time));
             }
             if (taskReq.slot.end_time.length > 0) {
-                const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
-                formData.append('appointment_end_time', formattedEnd);
+                formData.append('end_time', taskReq.slot.end_time);
             }
             if (taskReq.timezone.length > 0) formData.append('timezone', taskReq.timezone)
 
-            function to24HourFormat(date: any, time: any) {
-                // Convert date MM/DD/YYYY → YYYY-MM-DD
-                const [month, day, year] = date.split('/');
-                const formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-
-                // Convert time with AM/PM to 24-hour using Date()
-                const dt = new Date(`${formattedDate} ${time}`);
-                const hours = dt.getHours().toString().padStart(2, '0');
-                const minutes = dt.getMinutes().toString().padStart(2, '0');
-
-                return `${formattedDate} ${hours}:${minutes}`; // final: Y-m-d H:i
-            }
             if (editMode) {
                 await axios.post(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
@@ -714,10 +701,10 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Adding...
+                                {editMode ? "Updating..." : "Adding..."}
                             </>
                         ) : (
-                            'Add Task'
+                            editMode ? "Update Task" : "Add Task"
                         )}
                     </Button>
                 </div>
