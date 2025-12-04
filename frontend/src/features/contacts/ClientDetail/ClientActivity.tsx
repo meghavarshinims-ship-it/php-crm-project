@@ -147,7 +147,7 @@ function RecentActivitiesSkeleton() {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
+        <h2 className='mb-4 text-lg font-medium'>Recent Activities</h2>
         <div className='sticky top-10 space-y-6'>
           {[...Array(3)].map((_, i) => (
             <div key={i}>
@@ -368,7 +368,7 @@ function RecentActivities({ contactId }: { contactId: number }) {
       }}
     >
       <CardContent className='p-0'>
-        <h2 className='mb-4 text-lg font-medium'>Recent Updates</h2>
+        <h2 className='mb-4 text-lg font-medium'>Recent Activities</h2>
         <div className='sticky top-10 max-h-[calc(100vh-435px)] space-y-6 overflow-y-auto'>
           {Object.entries(groupedActivities).map(([date, events]: any) => (
             <div key={date}>

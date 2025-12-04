@@ -1484,9 +1484,9 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
         <div className="border rounded-xl p-3 flex flex-col gap-3 shadow-sm mb-4"
             onClick={(e) => { setExpanded(!expanded); e.stopPropagation() }}
         >
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="flex flex-col gap-2 w-full">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 w-full">
+                    <div className="flex flex-col sm:flex-row items-start justify-between gap-4 w-full">
                         <div className="flex flex-col gap-2">
                             <h5 className="font-semibold text-sm text-black">{title}</h5>
 
@@ -1568,7 +1568,7 @@ function TaskCard({ title, user, date, status, onDelete, onEdit, avatar, descrip
                         {description}
                     </p>
                     {!expanded && (description.length > 50 || attachments.length > 0) && (
-                        <span className="text-blue-600 text-xs mt-1 block">Read more</span>
+                        <span className="text-blue-600 text-xs mt-3 block">Read more</span>
                     )}
                 </div>
             )}
