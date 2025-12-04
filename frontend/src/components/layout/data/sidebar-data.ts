@@ -38,6 +38,7 @@ import {
   LostDealsReportsidebarIcon,
   DollorIcon,
   ProductHubIcon,
+  RoutePlannerIcon,
 } from '@/components/icons/custom-icons'
 import { useDriveStatus } from '@/features/media-storage/hooks/useDriveStatus'
 import { type SidebarData } from '../types'
@@ -204,6 +205,11 @@ export function getSidebarData(identifier: any): SidebarData {
             url: `/${identifier}/email`,
             icon: EmailMarketingsidebaricon,
             permission: 'email.view',
+          },
+          {
+            title: 'Route Planner',
+            url: `/${identifier}/route`,
+            icon: RoutePlannerIcon,
           },
           {
             title: t("menu.products"),
