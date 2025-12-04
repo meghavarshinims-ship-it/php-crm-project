@@ -13,21 +13,24 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useEmployeeFormValidator } from './validators'
 
 function AddEmployeeSkeleton() {
   return (
-    <Card className='w-full rounded-xl bg-white shadow-sm'>
-      <CardContent className='space-y-6 p-6'>
-        {[...Array(4)].map((_, i) => (
-          <div key={i}>
-            <Skeleton className="mb-2 h-6 w-48" />
-            <Skeleton className="h-10 w-full rounded-md" />
+    <Card className="w-full rounded-xl bg-white shadow-sm">
+      <CardContent className="grid grid-cols-12 gap-6 p-6">
+        {[...Array(9)].map((_, i) => (
+          <div key={i} className="col-span-12 sm:col-span-4 flex flex-col gap-2">
+            <div className="h-5 w-24 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-10 w-full bg-gray-200 rounded-md animate-pulse"></div>
           </div>
         ))}
+        <div className="col-span-12 mt-6 flex justify-end gap-4">
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+          <div className="h-10 w-24 bg-gray-200 rounded-md animate-pulse"></div>
+        </div>
       </CardContent>
     </Card>
   )
@@ -140,6 +143,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
 
   const [countryChangedByUser, setCountryChangedByUser] = useState(false);
   const [stateChangedByUser, setStateChangedByUser] = useState(false);
+
+  const [loadingStates, setLoadingStates] = useState<boolean>(false)
+  const [loadingCities, setLoadingCities] = useState<boolean>(false)
 
   // Country select onChange
   const handleCountryChange = (value: string) => {
@@ -275,29 +281,35 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
         // Load cascade data sequentially and set form data at the end
         if (empData.country) {
           try {
+            setLoadingStates(true)
             const statesRes = await getStatesByCountry(Number(empData.country))
             const statesData = statesRes.map((s: { id: number; name: string }) => ({
               label: s.name,
               value: String(s.id),
             }))
             setStates(statesData)
-
-            if (empData.state) {
-              try {
-                const citiesRes = await getCitiesByState(Number(empData.state))
-                const citiesData = citiesRes.map((c: { id: number; name: string }) => ({
-                  label: c.name,
-                  value: String(c.id),
-                }))
-                setCities(citiesData)
-              } catch (error) {
-                console.error('Error loading cities:', error)
-                toast.error('Failed to load cities.', { duration: 3000 })
-              }
-            }
           } catch (error) {
             console.error('Error loading states:', error)
             toast.error('Failed to load states.', { duration: 3000 })
+          } finally {
+            setLoadingStates(false)
+          }
+
+          if (empData.state) {
+            try {
+              setLoadingCities(true)
+              const citiesRes = await getCitiesByState(Number(empData.state))
+              const citiesData = citiesRes.map((c: { id: number; name: string }) => ({
+                label: c.name,
+                value: String(c.id),
+              }))
+              setCities(citiesData)
+            } catch (error) {
+              console.error('Error loading cities:', error)
+              toast.error('Failed to load cities.', { duration: 3000 })
+            } finally {
+              setLoadingCities(false)
+            }
           }
         }
 
@@ -476,6 +488,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     }
 
     const fetchStates = async () => {
+      setLoadingStates(true)
       try {
         const res = await getStatesByCountry(Number(selectedCountryId))
         const statesData = res.map((s: { id: number; name: string }) => ({
@@ -492,6 +505,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       } catch (error) {
         console.error('Error in country change:', error)
         toast.error('Failed to load states.', { duration: 3000 })
+      } finally {
+        setLoadingStates(false)
       }
     }
 
@@ -515,6 +530,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
     }
 
     const fetchCities = async () => {
+      setLoadingCities(true)
       try {
         const res = await getCitiesByState(Number(selectedStateId))
         const citiesData = res.map((c: { id: number; name: string }) => ({
@@ -530,6 +546,8 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
       } catch (error) {
         console.error('Error in state change:', error)
         toast.error('Failed to load cities.', { duration: 3000 })
+      } finally {
+        setLoadingCities(false)
       }
     }
 
@@ -777,7 +795,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   const submitButtonLabel = loading
     ? currentEmployeeId
       ? 'Updating...'
-      : 'Saving...'
+      : 'Submitting...'
     : currentEmployeeId
       ? 'Update'
       : 'Submit'
@@ -794,15 +812,15 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
   if (loadingStatic) return <AddEmployeeSkeleton />
   if (loadingPhone) return <AddEmployeeSkeleton />
   return (
-    <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate>
-      <section className='px-2'>
+    <form className='space-y-6 py-4' onSubmit={handleSubmit} noValidate autoComplete='off'>
+      <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Login Details
         </h2>
         <div className='grid gap-6 md:grid-cols-2'>
           <div className='space-y-2'>
             <Label>
-              User Name<span className='text-destructive -ml-2'>*</span>
+              User Name<span className='text-destructive -ml-1.5'>*</span>
             </Label>
             <Input
               placeholder='Enter User Name'
@@ -811,22 +829,24 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               aria-invalid={!!errors.username}
               aria-describedby='username-error'
             />
-            {errors.username && (
-              <p
-                id='username-error'
-                className='text-destructive mt-1 flex items-center gap-1 text-xs'
-              >
-                <AlertCircle className='h-4 w-4' />
-                {errors.username}
-              </p>
-            )}
+            <div className="h-[24px]">
+              {errors.username && (
+                <p
+                  id='username-error'
+                  className='text-destructive mt-1 flex items-center gap-1 text-xs'
+                >
+                  <AlertCircle className='h-4 w-4' />
+                  {errors.username}
+                </p>
+              )}
+            </div>
           </div>
 
           <div className='space-y-2'>
             <div className='flex items-center gap-1'>
               <Label>
                 Password
-                {type !== 'edit' && <span className='text-destructive -ml-2'>*</span>}
+                {type !== 'edit' && <span className='text-destructive -ml-1.5'>*</span>}
               </Label>
             </div>
 
@@ -864,6 +884,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             </div>
 
             {/*  Only show error when touched or in add mode */}
+            <div className="h-[24px]">
             {((type !== 'edit') || passwordTouched) && errors.password && (
               <p
                 id='password-error'
@@ -873,12 +894,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 {errors.password}
               </p>
             )}
+            </div>
           </div>
 
         </div>
       </section>
 
-      <section className='px-2'>
+      <section className='px-2 mb-1'>
         <h2 className='mb-4 border-b-1 border-[#D5D7DA] pb-2 text-lg font-semibold'>
           Personal Details
         </h2>
@@ -925,6 +947,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   formData.personal_email ||
                   'Email Address'}
               </p>
+              <p className="text-xs text-gray-500 mt-4 w-full">Supported file types: PNG, JPG</p>
             </div>
             <input
               ref={fileInputRef}
@@ -939,7 +962,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
             <div key={field} className={`space-y-2`}>
               <Label>
                 {label}
-                {required && <span className='text-destructive -ml-2'>*</span>}
+                {required && <span className='text-destructive -ml-1.5'>*</span>}
               </Label>
               {field === 'mobile_no' || field === 'work_phone_no' ? (
                 <PhoneInput
@@ -975,6 +998,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 // minLength={5}
                 />
               )}
+              <div className="h-[24px]">
               {errors[field] && (
                 <p
                   id={`${field}-error`}
@@ -984,6 +1008,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   {errors[field]}
                 </p>
               )}
+              </div>
             </div>
           ))}
           <div className='space-y-2'>
@@ -1054,12 +1079,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 </div>
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.country && (
               <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                 <AlertCircle className='h-4 w-4' />
                 {errors.country}
               </p>
             )}
+            </div>
           </div>
 
           <div className='space-y-2'>
@@ -1108,26 +1135,30 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   />
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                  {filteredStates.length > 0 ? (
-                    filteredStates.map((s) => (
-                      <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
-                        {s.label}
-                      </SelectItem>
-                    ))
-                  ) : (
-                    <div className='text-muted-foreground px-4 py-2 text-sm'>
-                      No data found
-                    </div>
-                  )}
+                  {loadingStates ? (
+                    <div className="px-4 py-2 text-sm text-muted-foreground">Loading...</div>
+                  ) : filteredStates.length > 0 ? (
+                      filteredStates.map((s) => (
+                        <SelectItem key={s.value} value={s.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
+                          {s.label}
+                        </SelectItem>
+                      ))
+                    ) : (
+                      <div className='text-muted-foreground px-4 py-2 text-sm'>
+                        No data found
+                      </div>
+                    )}
                 </div>
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.state && (
               <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                 <AlertCircle className='h-4 w-4' />
                 {errors.state}
               </p>
             )}
+            </div>
           </div>
 
           <div className='space-y-2'>
@@ -1174,7 +1205,9 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                   />
                 </div>
                 <div className="max-h-64 overflow-y-auto">
-                  {filteredCities.length > 0 ? (
+                  {loadingCities ? (
+                    <div className="px-4 py-2 text-sm text-muted-foreground">Loading...</div>
+                  ) : filteredCities.length > 0 ? (
                     filteredCities.map((c) => (
                       <SelectItem key={c.value} value={c.value} className="text-xs sm:text-md lg:text-[14px] pr-2 sm:pr-3 cursor-pointer">
                         {c.label}
@@ -1188,12 +1221,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 </div>
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.city && (
               <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                 <AlertCircle className='h-4 w-4' />
                 {errors.city}
               </p>
             )}
+            </div>
           </div>
 
           <div className='space-y-2'>
@@ -1209,6 +1244,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               aria-describedby='address-error'
               maxLength={300}
             />
+            <div className="h-[24px]">
             {errors.address && (
               <p
                 id='address-error'
@@ -1218,6 +1254,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 {errors.address}
               </p>
             )}
+            </div>
           </div>
           <div className='space-y-2'>
             <Label>Timezone</Label>
@@ -1282,6 +1319,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 </div>
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.timezone && (
               <p
                 id='timezone-error'
@@ -1291,12 +1329,13 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 {errors.timezone}
               </p>
             )}
+            </div>
           </div>
-          {
-            companyData?.crm_type === "homeBuilder" &&
+          {companyData?.crm_type === "homeBuilder" &&
             <div className='space-y-2'>
-              <Label>Sales Agent</Label>
+              <Label htmlFor="salesAgentCheckbox" className='cursor-pointer'>Sales Agent</Label>
               <Checkbox
+                id="salesAgentCheckbox"
                 className="scale-125 bg-white border-[1.5px] border-gray-300 shadow-none"
                 checked={formData.is_sales_agent === "1"}
                 onCheckedChange={(checked) =>
@@ -1324,6 +1363,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
               aria-invalid={!!errors.job_title}
               aria-describedby='job_title-error'
             />
+            <div className="h-[24px]">
             {errors.job_title && (
               <p
                 id='job_title-error'
@@ -1333,9 +1373,10 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 {errors.job_title}
               </p>
             )}
+            </div>
           </div>
           <div className='space-y-2'>
-            <Label>Employee Role<span className='text-destructive -ml-2'>*</span></Label>
+            <Label>Employee Role<span className='text-destructive -ml-1.5'>*</span></Label>
             <Select
               value={formData.role_id}
               onValueChange={(val) => handleChange('role_id', val)}
@@ -1352,6 +1393,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 ))}
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.role_id && (
               <p
                 id='job_title-error'
@@ -1361,6 +1403,7 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 {errors.role_id}
               </p>
             )}
+            </div>
           </div>
 
           <div className='space-y-2'>
@@ -1428,12 +1471,14 @@ export default function EmployeeForm({ type = 'add' }: { type: string }) {
                 )}
               </SelectContent>
             </Select>
+            <div className="h-[24px]">
             {errors.phoneNo && (
               <p className='text-destructive mt-1 flex items-center gap-1 text-xs'>
                 <AlertCircle className='h-4 w-4' />
                 {errors.phoneNo}
               </p>
             )}
+            </div>
           </div>
         </div>
       </section>

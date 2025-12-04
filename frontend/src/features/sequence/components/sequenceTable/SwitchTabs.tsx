@@ -989,7 +989,7 @@ export default function SwitchTabs() {
                 trigger_event: "lead contacted",
                 total_enrolled: sequenceData?.totalEnrolled ?? 0,
                 active_enrolled: sequenceData?.activeEnrolled ?? 0,
-                emails_delivered: sequenceData?.delivered ?? 0,
+                emails_delivered: sequenceData?.emails_delivered ?? 0,
                 emails_opened: sequenceData?.Opened ?? 0,
                 emails_clicked: sequenceData?.Clicked ?? 0,
                 emails_replied: sequenceData?.Replied ?? 0,
