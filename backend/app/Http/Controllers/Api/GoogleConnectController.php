@@ -145,7 +145,8 @@ class GoogleConnectController extends Controller
                 ]);
             } else {
                 $mediaStorage->update([
-                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE
+                    "provider" => MediaStorageSetting::PROVIDER_GOOGLE_DRIVE,
+                     "status" => "connected",
                 ]);
             }
             

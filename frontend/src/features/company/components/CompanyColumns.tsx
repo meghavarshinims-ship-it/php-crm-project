@@ -115,7 +115,7 @@ export const getCompanyColumns = ({
           />
         ) : (
           <div
-            className="h-8 w-8 rounded-full flex items-center justify-center font-semibold"
+            className="h-8 w-8 rounded-full flex items-center justify-center font-normal"
             style={{ backgroundColor: colors.bg, color: colors.text }}
           >
             {company.company_name?.[0].toUpperCase()}
@@ -296,7 +296,7 @@ columns.push({
                 className="flex items-center gap-3 cursor-pointer hover:bg-[#F3F4F8] py-2 px-4"
                 onClick={handleEdit}
               >
-                <Pencil className="w-4 h-4 text-muted-foreground" />
+                <Pencil className="w-5 h-5 text-muted-foreground" />
                 <span className="text-sm font-semibold text-muted-foreground ml-1">
                   Edit
                 </span>

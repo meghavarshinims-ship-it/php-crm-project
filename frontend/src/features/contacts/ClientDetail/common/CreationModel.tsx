@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import axios from "axios";
 import { useQueryClient } from "@tanstack/react-query";
 import { contactKeys } from "@/hooks/queries/useContactQueries";
+import { useOpportunitiesStore } from "@/stores/opportunitiesStore";
 
 function resetObj(prev: any) {
     return {
@@ -642,12 +643,16 @@ export function TimePicker({
 
     // Only notify parent when user makes a selection (not on initial mount)
     useEffect(() => {
+        const timeString = `${selectedHour}:${selectedMinute}`
+        
+        if (timeString === "00:00") {
+            return
+        }
+
         if (isInitialMount.current) {
             isInitialMount.current = false
             return
         }
-
-        const timeString = `${selectedHour}:${selectedMinute}`
         onChange?.(timeString)
     }, [selectedHour, selectedMinute])
 
@@ -835,7 +840,7 @@ const TaskModel = ({
     const [teamMemberSearch, setTeamMemberSearch] = useState('')
     const queryClient = useQueryClient()
     const [removedFileData, setRemovedFileData] = useState<any>([]);
-    const [fetching, setFetching] = useState(false);
+    const fetching = useOpportunitiesStore((state) => state.fetchingUpdatedTask)
 
     const debouncedSearchValue = useDebounce(teamMemberSearch, 500)
     const { data: teamMembersResponse, isLoading: teamMemberLoading } =
@@ -958,9 +963,7 @@ const TaskModel = ({
             }
 
             if (editMode) {
-                console.log("🔵 PUT API CALL → /tasks/" + taskData.id);
-                console.log("Form Data Values:", Object.fromEntries(formData.entries()));
-                await axios.put(`/tasks/${taskData.id}`, formData)
+                await axios.post(`/tasks/${taskData.id}`, formData)
                 toast.success("Task updated successfully", { duration: 3000 })
 
                 setEditMode(false)
