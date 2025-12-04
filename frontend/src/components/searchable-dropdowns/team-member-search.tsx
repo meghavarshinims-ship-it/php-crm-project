@@ -50,6 +50,7 @@ export const TeamMemberSearch = ({
     useListTeamMembers({
       page: 1,
       limit: 20,
+      is_active: 1,
       q: debouncedSearchValue,
     })
 

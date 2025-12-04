@@ -41,6 +41,7 @@ export const ScrollableUserList: React.FC<UserListProps> = ({
       listTeamMembers({
         page: pageParam,
         limit: 20,
+        is_active: 1,
         name: debouncedSearchQuery,
       }),
     getNextPageParam: (lastPage) => {
