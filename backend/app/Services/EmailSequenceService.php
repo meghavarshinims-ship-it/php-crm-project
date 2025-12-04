@@ -732,7 +732,7 @@ class EmailSequenceService
     {
         $data = [
             // 'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail', 'Birthday Reminder'],
-            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created','Task Reminder', 'Contact DND Mail'],
+            'Contacts' => ['Contact Created', 'Contact Updated', 'Add Contact Tag', 'Notes Created', 'Task Created', 'Contact DND Mail'],
             'Opportunities' => ['Opportunity Created', 'Opportunity Updated', 'Opportunity Status Changed', 'Opportunity Stage Changed'],
             'Appointments' => ['Appointment Created', 'Appointment Update'],
             //'Payments' => ['Invoice', 'Payment Received', 'Refund Issued', 'Doucments'],

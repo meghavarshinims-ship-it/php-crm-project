@@ -57,10 +57,10 @@ export function SourceSelect({
     };
 
     // ✅ Clear All Button (manual clear)
-    const handleClearAll = () => {
-        onChange([]);
-        setSearchTerm("");
-    };
+    // const handleClearAll = () => {
+    //     onChange([]);
+    //     setSearchTerm("");
+    // };
 
     // ✅ Filter by search term
     const filteredSources = localSources.filter((src) =>
@@ -70,15 +70,28 @@ export function SourceSelect({
 value.length === localSources.length && localSources.length > 0;
 
     // ✅ Determine selected labels
-    const selectedLabels = allSelected
-    ? "All"
-    : localSources
-          .filter((src) => value.includes(src.id))
-          .map((src) => src.name)
-          .join(", ");
+    // const selectedLabels = allSelected
+    // ? "All"
+    // : localSources
+    //       .filter((src) => value.includes(src.id))
+    //       .map((src) => src.name)
+    //       .join(", ");
 
-    // ⚡ NEW: Check if all options are selected
-    // const allSelected = value.length === localSources.length && localSources.length > 0;
+// ✅ selected sources based on value
+const selectedSources = localSources.filter(src =>
+  value.includes(src.id)
+);
+
+// ✅ label logic: max 2 + ...
+const selectedLabels = allSelected
+  ? "All"
+  : selectedSources.length > 2
+    ? `${selectedSources
+        .slice(0, 2)
+        .map(src => src.name)
+        .join(", ")}...`
+    : selectedSources.map(src => src.name).join(", ");
+
 
     return (
         <div className="space-y-2">
@@ -123,14 +136,14 @@ value.length === localSources.length && localSources.length > 0;
                     )}
 
                     {/* ✅ Clear All Button (only visible when some selected) */}
-                    {value.length > 0 && !allSelected && (
+                    {/* {value.length > 0 && !allSelected && (
                         <div
                             onClick={handleClearAll}
                             className="text-xs text-blue-600 hover:underline cursor-pointer mb-2 px-2"
                         >
                             Clear Selection
                         </div>
-                    )}
+                    )} */}
 
                     {/* ✅ Source List */}
                     <div className="max-h-56 overflow-y-auto space-y-1">

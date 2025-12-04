@@ -42,7 +42,7 @@ export function EmptyCardState({
         <p className="text-sm text-gray-500 text-center">{description}</p>
       )}
 
-      <div className="mt-3 flex gap-2">
+      {/* <div className="mt-3 flex gap-2">
         {primaryButton && (
           <Button onClick={primaryButton.onClick}>
             {primaryButton.label}
@@ -53,7 +53,7 @@ export function EmptyCardState({
             {secondaryButton.label}
           </Button>
         )}
-      </div>
+      </div> */}
     </div>
   );
 }
