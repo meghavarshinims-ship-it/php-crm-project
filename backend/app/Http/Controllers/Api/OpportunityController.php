@@ -311,9 +311,9 @@ class OpportunityController extends Controller
             }
             if(!empty($request->phone_no)){
                 $contact_data['phone_no'] = $request->phone_no;
-                 $rules['phone_no'] = [
-                    'min:5'
-                ];
+                //  $rules['phone_no'] = [
+                //     'min:5'
+                // ];
             }
             if(!empty($contact_data)){
                 $validated = $request->validate($rules);
