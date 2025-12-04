@@ -513,7 +513,6 @@ const Email: FC = () => {
                           imageSrc={EmptyNoEmail}
                           title="Please select an email to view"
                           description="No email selected to view"
-                          primaryButton={{ label: "Compose", onClick: () => setShowCompose(true) }}
                         />
                       </div>
                     )}
