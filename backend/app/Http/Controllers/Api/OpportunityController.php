@@ -12,8 +12,10 @@ use App\Models\Tenant\OpportunityFollowers;
 use App\Models\Tenant\OpportunityStage;
 use Illuminate\Http\Request;
 use DB;
+use App\Models\Tenant\Contact;
 use App\Services\EmailSequenceService;
 
+use Illuminate\Validation\Rule;
 class OpportunityController extends Controller
 {
     /**
@@ -293,8 +295,34 @@ class OpportunityController extends Controller
      */
     public function store(OpportunityRequest $request)
     {
+        $contact_id  = $request->contact_id;
+        $contact_data = [];
+        $rules = [];
+        if(!empty($contact_id)){
+            if(!empty($request->email)){
+                $contact_data['email'] = $request->email;
+                
+                $rules['email'] = [
+                    'required',
+                    'email:rfc,dns',
+                    Rule::unique("tenant.contacts", "email")->whereNull("deleted_at")
+                        ->ignore(id: $contact_id),
+                ];
+            }
+            if(!empty($request->phone_no)){
+                $contact_data['phone_no'] = $request->phone_no;
+                 $rules['phone_no'] = [
+                    'min:5'
+                ];
+            }
+            if(!empty($contact_data)){
+                $validated = $request->validate($rules);
+                Contact::where('id',$contact_id)->update($contact_data);
+            }
+            
+        }
         $opportunity = Opportunity::createFromRequest($request);
-
+        
         $opportunity = new OpportunityResource($opportunity);
         try {
             $this->emailSequenceService->triggerWelcomeEmails('Opportunity Created', 'Opportunity', $opportunity->id);

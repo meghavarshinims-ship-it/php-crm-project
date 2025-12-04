@@ -3,12 +3,17 @@
 namespace App\Jobs;
 
 use App\Mail\EmployeeRegistrationMail;
+use App\Models\Tenant\Employee;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class SendEmployeeRegistrationJob implements ShouldQueue
 {
@@ -21,7 +26,7 @@ class SendEmployeeRegistrationJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct($company, $employee,$password)
+    public function __construct($company, $employee, $password)
     {
         $this->company = $company;
         $this->employee = $employee;
@@ -33,8 +38,42 @@ class SendEmployeeRegistrationJob implements ShouldQueue
      */
     public function handle(): void
     {
-        Mail::to($this->employee->email)
-            ->send(new EmployeeRegistrationMail($this->company, $this->employee, $this->password));
+        $employeeModel = $this->employee;
+        
+        if (!$employeeModel) {
+            return;
+        }
+        
+        $resetUrl = null;
+        $signinUrl = null;
+        
+        if (!empty($employeeModel->work_email)) {
+            // Generate reset URL
+            $token = Password::broker('employees')->createToken($employeeModel);
+            $frontendUrl = env('FRONTEND_URL');
+            $resetUrl = $frontendUrl . '/reset-password?token=' . $token . '&email=' . urlencode($employeeModel->work_email);
+            
+            // Generate sign-in URL
+            $signinUrl = $frontendUrl . '/sign-in';
+        }
+
+        if (!empty($employeeModel->work_email)) {
+            // Prepare employee object for email
+            $employeeObj = new \stdClass();
+            $employeeObj->id = $employeeModel->id;
+            $employeeObj->name = $employeeModel->first_name . ' ' . ($employeeModel->last_name ?? '');
+            $employeeObj->username = $employeeModel->username;
+            $employeeObj->email = $employeeModel->work_email;
+            
+            Mail::to($employeeModel->work_email)
+                ->send(new EmployeeRegistrationMail(
+                    $this->company,
+                    $employeeObj,
+                    $this->password,
+                    $resetUrl,
+                    $signinUrl
+                ));
+        }
     }
 
     /**
@@ -42,11 +81,6 @@ class SendEmployeeRegistrationJob implements ShouldQueue
      */
     public function failed(\Throwable $exception): void
     {
-        // Log the failure or send notification to admin
-        \Log::error('Emoployee registration email failed', [
-            'company_id' => $this->company->id,
-            'employee_id' => $this->employee->id,
-            'error' => $exception->getMessage()
-        ]);
+        // Silent failure handling
     }
 }

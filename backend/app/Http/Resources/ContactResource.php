@@ -7,6 +7,15 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ContactResource extends JsonResource
 {
+    
+       protected $view;
+
+    public function __construct($resource, $view = '')
+    {
+        parent::__construct($resource);
+        $this->view = $view;
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -14,6 +23,50 @@ class ContactResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        
+        if($this->view =='list'){
+            
+            return [
+            "id" => $this->id,
+            "first_name" => $this->first_name.'1',
+            "last_name" => $this->last_name ?? '',
+            "gender" => $this->gender,
+            "nick_name" => $this->nick_name,
+            "email" => $this->email,
+            "phone_no" => $this->phone_no,
+            "home_phone_no" => $this->home_phone_no,
+              "agent" => new EmployeeResource(
+                $this->agent
+            ),
+             'tags' => TagResource::collection(
+                $this->tags
+            ),
+                  "created_at" => $this->created_at,
+            "updated_at" => $this->updated_at,
+            "last_contacted_at" => $this->last_contacted_at,
+            "formatted_last_contacted_at" => $this->last_contacted_at 
+                ? refactorDateTimezone($this->last_contacted_at, 'M d, Y h:i a') 
+                : null,
+            "formatted_agent_assign_date" => $this->agent_assign_date 
+                ? refactorDateTimezone($this->agent_assign_date, 'M d, Y') 
+                : null,
+
+            "formatted_created_at" => $this->created_at 
+                ? refactorDateTimezone($this->created_at, 'M d, Y h:i a') 
+                : null,
+
+            "formatted_updated_at" => $this->updated_at 
+                ? refactorDateTimezone($this->updated_at, 'M d, Y') 
+                : null,
+                  "owner" => new EmployeeResource(
+                $this->owner
+            ),
+            ];
+            
+        } else {
+            
+   
+            
         return [
             "id" => $this->id,
             "first_name" => $this->first_name,
@@ -104,7 +157,8 @@ class ContactResource extends JsonResource
                     "status" => $this->source_details?->status,
                 ]
                 : null,
-            "agent" => new EmployeeResource(
+                
+           "agent" => new EmployeeResource(
                 $this->agent
             ),
             "owner" => new EmployeeResource(
@@ -159,6 +213,10 @@ class ContactResource extends JsonResource
             "homeDesigns" => HomeDesignResource::collection(
                 $this->homeDesigns
             )
+            
+            
         ];
+        
+        }
     }
 }
