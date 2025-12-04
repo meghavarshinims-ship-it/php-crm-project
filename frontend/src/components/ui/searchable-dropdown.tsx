@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Check, ChevronsUpDown, Loader2, Plus } from 'lucide-react'
+import { Check, ChevronsUpDown, FileX2, Loader2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,6 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { Separator } from './separator'
 
 
 export interface SearchableSelectProps {
@@ -159,30 +160,43 @@ export function SearchableSelect({
             )}
             {!showLoading && (
               <>
-                {!showAddNew && <CommandEmpty>{emptyMessage}</CommandEmpty>}
-
                 {showAddNew ? (
-                  <CommandGroup>
-                    <CommandItem
-                      onSelect={async () => {
-                        setIsCreating(true)
-                        try {
-                          await onAddNew?.(searchQuery)
-                          setOpen(false)
-                          setSearchQuery('')
-                        } catch (error) {
-                          console.error('Failed to create:', error)
-                        } finally {
-                          setIsCreating(false)
-                        }
-                      }}
-                      className='cursor-pointer'
-                    >
-                      <Plus className='mr-2 h-4 w-4' />
-                      <span className='font-medium'>{addNewLabel}</span>
-                      {/* <span className='ml-1 text-muted-foreground'>"{searchQuery}"</span> */}
-                    </CommandItem>
-                  </CommandGroup>
+                  <div className='py-6'>
+                    <div className='flex flex-col items-center justify-center text-center px-4 mb-4'>
+                      <div className='rounded-full bg-muted p-3 mb-3'>
+                        <FileX2 className='h-6 w-6 text-muted-foreground' />
+                      </div>
+                      <p className='text-sm font-medium text-muted-foreground'>
+                        No Data Available
+                      </p>
+                    </div>
+                    <Separator />
+                    <div className='px-2 mt-3'>
+                      <CommandItem
+                        onSelect={async () => {
+                          setIsCreating(true)
+                          try {
+                            await onAddNew?.(searchQuery)
+                            setOpen(false)
+                            setSearchQuery('')
+                          } catch (error) {
+                            console.error('Failed to create:', error)
+                          } finally {
+                            setIsCreating(false)
+                          }
+                        }}
+                        className='cursor-pointer justify-center items-center'
+                      >
+                        <Plus className='h-4 w-4 text-primary' />
+                        <span className='text-primary font-medium text-xs'>
+                          <p className='text-sm'>{searchQuery}</p>
+                          <p className='text-xs'>({addNewLabel})</p>
+                        </span>
+                      </CommandItem>
+                    </div>
+                  </div>
+                ) : finalDisplayOptions.length === 0 ? (
+                  <CommandEmpty>{emptyMessage}</CommandEmpty>
                 ) : (
                   <CommandGroup>
                     {finalDisplayOptions.map((option) => (

@@ -169,7 +169,7 @@ export const ContactSearch = ({
         isLoading={contactsLoading}
         debounceMs={300}
         allowAdd={allowAdd}
-        addNewLabel='Add new contact'
+        addNewLabel='Create New Contact'
         onAddNew={handleAddNewContact}
       />
       {errorMessage && (
