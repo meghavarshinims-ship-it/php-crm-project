@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use App\Constants\Pagination;
 use App\Constants\Role;
 use App\Models\Tenant\Language;
+use App\Models\Tenant\Calendar;
 use App\Models\Tenant\Pipline;
 use Illuminate\Support\Facades\Password; // ADD THIS
 use Illuminate\Support\Facades\Mail;
@@ -321,7 +322,11 @@ public function createEmployee(Request $request)
         $employee = Employee::findOrFail($id);
         $employee->is_active = !$employee->is_active;
         $employee->save();
-
+        if($employee->is_active){
+            Calendar::where('team_member_id', $id)->update(['status' => 'active']);
+        } else {
+            Calendar::where('team_member_id', $id)->update(['status' => 'inactive']);
+        }   
         return $employee;
     }
 
