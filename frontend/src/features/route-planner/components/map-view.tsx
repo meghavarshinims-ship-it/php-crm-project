@@ -104,7 +104,7 @@ function AnimatedPolyline({
   pathOptions: any
 }) {
   const [animatedPositions, setAnimatedPositions] = useState<[number, number][]>([])
-  const animationRef = useRef<number>()
+  const animationRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     // Validate positions array
@@ -265,7 +265,7 @@ export function MapView({
   currentRoute,
   userLocation,
   onMarkerClick,
-  hoveredLeadId,
+  hoveredLeadId: _hoveredLeadId,
   mapType,
   onMapTypeChange,
 }: MapViewProps) {
@@ -435,7 +435,6 @@ export function MapView({
           const isSelected = selectedLeads.includes(lead.id)
           const routePosition = getRoutePosition(lead.id)
           const inRoute = isInRoute(lead.id)
-          const isHovered = hoveredLeadId === lead.id
 
           // Determine icon based on state
           let icon

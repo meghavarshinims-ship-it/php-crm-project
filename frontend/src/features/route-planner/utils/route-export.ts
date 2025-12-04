@@ -7,10 +7,9 @@ import { RoutePlan, UserLocation, Lead } from '../types'
 export async function exportRouteToPDF(
   route: RoutePlan,
   userLocation: UserLocation,
-  leads: Lead[]
+  _leads: Lead[]
 ): Promise<void> {
   const doc = new jsPDF()
-  const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
   const margin = 20
   let yPosition = margin
@@ -103,7 +102,7 @@ export async function exportRouteToPDF(
 export function exportToGoogleMaps(
   route: RoutePlan,
   userLocation: UserLocation,
-  leads: Lead[]
+  _leads: Lead[]
 ): void {
   // Build waypoints
   const waypoints = route.order
@@ -133,7 +132,7 @@ export function exportToGoogleMaps(
 export function exportToAppleMaps(
   route: RoutePlan,
   userLocation: UserLocation,
-  leads: Lead[]
+  _leads: Lead[]
 ): void {
   // Build waypoints for Apple Maps
   const waypoints = route.order

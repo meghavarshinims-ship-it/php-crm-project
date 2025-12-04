@@ -2,7 +2,7 @@ import { MapPin, Calendar, Clock, AlertCircle, GripVertical } from 'lucide-react
 import { Lead } from '../types'
 import { cn } from '@/lib/utils'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { getTimeWindowInfo, getUrgencyColorClasses, UrgencyLevel } from '../utils/time-window-calculator'
+import { getTimeWindowInfo, getUrgencyColorClasses } from '../utils/time-window-calculator'
 import { RoutePlan, UserLocation } from '../types'
 
 interface LeadCardProps {

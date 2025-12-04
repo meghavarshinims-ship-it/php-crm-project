@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { Lead, RoutePlan } from '../types'
+import { RoutePlan } from '../types'
 import { STATIC_LEADS } from '../constants'
 
 export type MapType = 'standard' | 'satellite' | 'street'
