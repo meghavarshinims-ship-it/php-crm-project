@@ -28,12 +28,6 @@ const NotesModel = ({ contact_id, refreshData, opportunityId, noteId }: { contac
     const [removedFileData, setRemovedFileData] = useState<any>([]);
     const [fetching, setFetching] = useState(false);
 
-    // 🔹 Load note data when editing
-    useEffect(() => {
-        if (noteId) {
-            getNoteById(noteId);
-        }
-    }, [noteId]);
 
     useEffect(() => {
         if (noteId) {
@@ -327,26 +321,6 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             formData.append('start_date', formattedDate)
             formData.append('due_date', formattedDate)
 
-            // Format appointment times properly (remove AM/PM and format as yyyy-MM-dd HH:mm)
-            const formatTimeFor24Hour = (time12h: string) => {
-                const [time, modifier] = time12h.split(' ')
-                let [hours, minutes] = time.split(':')
-
-                if (hours === '12') {
-                    hours = modifier === 'AM' ? '00' : '12'
-                } else if (modifier === 'PM') {
-                    hours = String(parseInt(hours, 10) + 12)
-                }
-
-                return `${hours.padStart(2, '0')}:${minutes}`
-            }
-
-            const startTime24 = taskReq.slot.start_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.start_time) : '00:00'
-            const endTime24 = taskReq.slot.end_time.length > 0 ? formatTimeFor24Hour(taskReq.slot.end_time) : '00:00'
-
-            formData.append('appointment_start_time', `${startTime24}`)
-            formData.append('appointment_end_time', `${endTime24}`)
-
             if (taskReq.timezone) {
                 formData.append('timezone', taskReq.timezone)
             }
@@ -366,11 +340,8 @@ const TaskModel = ({ contact_id, refreshData, opportunityId, editMode, taskData,
             }
             if (taskReq.assigned_to.length > 0) formData.append('assigned_to', taskReq.assigned_to)
             if (taskReq.slot.start_time.length > 0) {
-                const formattedStart = to24HourFormat(taskReq.due_date, taskReq.slot.start_time);
-                const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
-
-                formData.append("appointment_start_time", formattedStart);
-                formData.append("appointment_end_time", formattedEnd);
+                formData.append("start_time", taskReq.slot.start_time);
+                formData.append("end_time", taskReq.slot.start_time);
             }
             if (taskReq.slot.end_time.length > 0) {
                 const formattedEnd = to24HourFormat(taskReq.due_date, taskReq.slot.end_time);
