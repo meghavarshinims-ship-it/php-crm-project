@@ -43,6 +43,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { FormProvider, useForm } from 'react-hook-form'
 import { TagMultiSelectField } from '@/components/TagMultiSelect'
 import { SourceSearch } from '@/components/searchable-dropdowns/source-search'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 type Pipeline = {
   id: number
@@ -488,15 +489,24 @@ export function AddOpportunityDialog({
           {type === 'column' ? (
             <CirclePlus className='h-5 w-5 cursor-pointer hover:scale-110' />
           ) : (
-            <Button
-              variant='default'
-              size='icon'
-              onClick={() => onOpenChange(true)}
-              className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
-            >
-              <CirclePlus className='h-4 w-4' />
-              {type === 'grid' ? 'Add' : ''}
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant='default'
+                    size='icon'
+                    onClick={() => onOpenChange(true)}
+                    className={`bg-[var(--crm-btn-color)] hover:bg-[var(--crm-btnHover-color)] hover:shadow ${type === 'grid' ? 'w-auto' : ''} px-4`}
+                  >
+                    <CirclePlus className='h-4 w-4' />
+                    {type === 'grid' ? 'Add' : ''}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Add Opportunity</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           )}
         </DialogTrigger>
       )}
